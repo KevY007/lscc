@@ -315,6 +315,8 @@ AntiDeAMX()
 #define COLOR_COP 							0x3366FFFF
 #define COLOR_FUGITIVE						0xAA3333AA
 
+#define COLOR_PRESIDENT						0xFFF8C2FF
+
 #define MAX_SPIKES                 			75
 #define MAX_ROADBLOCKS						50
 #define MAX_TELEPORTS						200
@@ -890,6 +892,9 @@ new fugitiveShownTick = 0;
 new gameStartTick = 0;
 new Cooldown[MAX_PLAYERS];
 new NOSCooldown[MAX_PLAYERS];
+
+new bool:presidentShown = false;
+new presidentShownTick = 0;
 
 new Float:escapeValue = 0.0;
 new PlayerBar:escapeBar[MAX_PLAYERS];
@@ -18984,8 +18989,6 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			{
 				SendClientMessage(President, COLOR_GREEN, "TIP: {FFFFFF}Don't leave the bulletproof limo unless you have no other choice. You were given a silencer for protection.");
 				if(playa != President) SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch:{ffffff} We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
-
-				SetPlayerColor(President, 0xFFF8C2FF);
 			}
 			else
 			{
@@ -19020,6 +19023,9 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	fugitiveShownCount = 0;
 	fugitiveShown = true;
 	fugitiveShownTick = GetTickCount();
+
+	presidentShown = true;
+	presidentShownTick = GetTickCount();
 	      
 	foreach(new i : Fugitives)
 	{
@@ -19098,6 +19104,7 @@ public PutPresidentInVehicle(Precednik)
         {
             PutPlayerInVehicle(Precednik, limo, 2);
             PlayerPlaySound(Precednik, 1057, 0.0, 0.0, 0.0);
+			SetPlayerColor(Precednik, 0xFFF8C2FF);
         }    
     }
 }
@@ -21220,6 +21227,25 @@ public TimeUpdate()
 				    	SetPlayerColor(i, COLOR_FUGITIVE);
                         HidePlayerFromMap(i);
 					}
+				}
+			}
+			if(gameMap == 7)
+			{
+				if(presidentShown == true)
+				{
+					if(GetTickDiff(GetTickCount(), fugitiveShownTick) < 37000 && fugitiveShownTick != 0)
+					{
+						SetPlayerColor(President, COLOR_PRESIDENT);
+						ShowPlayerOnMap(President);
+					}
+					else
+					{
+						presidentShown = false;
+						presidentShownTick = 0;
+
+						SetPlayerColor(President, COLOR_PRESIDENT);
+						HidePlayerFromMap(President);
+					}				
 				}
 			}
 	    }
