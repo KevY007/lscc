@@ -863,6 +863,8 @@ new PlayerInfo[MAX_PLAYERS + 100][ePlayerData];
 new bool:acBypass[MAX_PLAYERS];
 new bool:playerBypassMute[MAX_PLAYERS];
 
+new bool:copsCanEnter = false;
+
 new Iterator:GameVehicles<MAX_VEHICLES>;
 new Iterator:AdminVehicles<MAX_VEHICLES>;
 new Iterator:FreeroamVehicles<MAX_VEHICLES>;
@@ -6428,6 +6430,17 @@ public MoveVehicleOutsidePNS(pnsid, vehicleid, Float: x, Float: y, Float: z, Flo
 	return 1;
 }
 
+forward AllowCopsEnter();
+public AllowCopsEnter()
+{
+	copsCanEnter = true;
+	foreach(new c : Cops)
+	{
+	    SendClientMessageEx(c, COLOR_ACMD, "[#]{FFFFFF} Cops are now allowed to (/enter) buildings.");
+	}
+	return 1;	
+}
+
 CMD:enter(playerid)
 {
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid]) return 1;
@@ -6436,6 +6449,8 @@ CMD:enter(playerid)
 	{
 		return SendClientMessageEx(playerid, COLOR_RED, "Please wait, you cannot spam this command!");
 	}
+
+	if(PlayerInfo[playerid][currentTeam] == 1 && !copsCanEnter) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 20 seconds after a fugitive enters one!");
 
 	if(IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0)
 	{
@@ -6493,7 +6508,11 @@ CMD:enter(playerid)
 
 		SetTimerEx("SetPlayerWorld", 2800, false, "dd", playerid, 23);
 
-		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) SetPlayerShot(playerid, "Armed Robbery");
+		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+		{
+			SetPlayerShot(playerid, "Armed Robbery");
+			if(!copsCanEnter) SetTimer("AllowCopsEnter", 20000, false);
+		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1433.8127, -968.4239, 37.3910)) // Bank Back Entrance
 	{
@@ -6510,7 +6529,11 @@ CMD:enter(playerid)
 
 		SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 23);
 
-		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) SetPlayerShot(playerid, "Armed Robbery");
+		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+		{
+			SetPlayerShot(playerid, "Armed Robbery");
+			if(!copsCanEnter) SetTimer("AllowCopsEnter", 20000, false);
+		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1797.4961, -1578.8918, 14.0853)) // County Jail Entrance
 	{
@@ -6527,7 +6550,11 @@ CMD:enter(playerid)
 
 		SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 22);
 
-		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) SetPlayerShot(playerid, "Armed Robbery");
+		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+		{
+			SetPlayerShot(playerid, "Armed Robbery");
+			if(!copsCanEnter) SetTimer("AllowCopsEnter", 20000, false);
+		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1772.3499, -1548.4374, 9.9063)) // Yard -> Cell block
 	{
@@ -6595,7 +6622,11 @@ CMD:enter(playerid)
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This teleport has a fee of %d tokens. It has been deducted from your tokens.", TeleportInfo[i][Fee]);
 			}
 
-			if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) SetPlayerShot(playerid, "Armed Robbery");
+			if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+			{
+				SetPlayerShot(playerid, "Armed Robbery");
+				if(!copsCanEnter) SetTimer("AllowCopsEnter", 20000, false);
+			}
 
 			if(Iter_Contains(Fugitives, playerid) && strfind(TeleportInfo[i][Name], "roof", true) == -1)
 			{
@@ -15973,6 +16004,8 @@ StopGame(reason)
 
 	dini_Remove("CrashedPlayers.ini");
 
+	copsCanEnter = false;
+
 	gameStatus = 0;
 	escapeValue = 0.0;
 	ResetSpikes();
@@ -18400,6 +18433,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		new takenF[MAX_PLAYERS], pos = 0;
 		new FugitivesCount = Iter_Count(Fugitives);
 
+		copsCanEnter = false;
 
 		while(FugitivesCount > 0)
 		{
