@@ -16005,6 +16005,11 @@ StopGame(reason)
 		{
 			if(gameMap == 5) SendClientMessageToAllEx(COLOR_GOLD, "The heist has ended. All cops have been killed");
 			else if(gameMap == 6) SendClientMessageToAllEx(COLOR_DARKGREEN, "The Prison has been completely seized by the criminals.");
+			else if(gameMap == 7) 
+			{
+				if(President == -1) SendClientMessageToAllEx(COLOR_GOLD, "The president has been assasinated by the fugitives.");
+				else SendClientMessageToAllEx(COLOR_GOLD, "The president and his security has been killed.");
+			}
 			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. All cops are dead.");
 
 			foreach(new i : Fugitives)
@@ -16053,6 +16058,17 @@ StopGame(reason)
 					return 1;
 				}
 			}
+			else if (gameMap == 7)
+			{
+				SendClientMessageToAllEx(COLOR_GOLD, "Nobody wins! President didn't get to the city hall in time whilst fugitives failed to assasinate the president.");
+				President = -1;
+
+				foreach(new i : Player)
+				{
+					PlayerInfo[i][Score] += 1;
+					PlayerInfo[i][Tokens] += 100;
+				}
+			}
 			else
 			{
 				SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. Fugitives escaped.");
@@ -16071,17 +16087,20 @@ StopGame(reason)
 		case 4:
 		{
 			if(gameMap != 5)  SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. The only alive cop went AFK");
+			if(gameMap != 7)  SendClientMessageToAllEx(COLOR_GOLD, "The PtP has ended. The only alive cop went AFK");
 			else SendClientMessageToAllEx(COLOR_GOLD, "The heist has ended. The last alive cop went AFK");
 		}
 		case 5:
 		{
 			if(gameMap != 5)  SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. The only alive fugitive went AFK");
+			if(gameMap != 7)  SendClientMessageToAllEx(COLOR_GOLD, "The PtP has ended. The only alive cop went AFK");
 			else SendClientMessageToAllEx(COLOR_GOLD, "The heist has ended. The last alive fugitive went AFK");
 		}
 		case 6:
 		{
 			if(gameMap == 5) SendClientMessageToAllEx(COLOR_GOLD, "The heist has failed. Robbers were detained");
 			else if(gameMap == 6) SendClientMessageToAllEx(COLOR_DARKGREEN, "The Prison has been retaken by the police and all the inmates have been detained again.");
+			else if(gameMap == 7) SendClientMessageToAllEx(COLOR_DARKGREEN, "Secret service has detained all the fugitives.");
 			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. Fugitives were detained successfully");
 			foreach(new i : Cops)
 			{
@@ -16101,6 +16120,15 @@ StopGame(reason)
 				    PlayerInfo[i][Tokens] += 500;
 				}
 			}
+			else if(gameMap == 7)
+			{
+				SendClientMessageToAllEx(COLOR_GOLD, "President was successfully transported to the city hall.");
+				foreach(new i : Cops)
+				{
+				    PlayerInfo[i][Score] += 5;
+				    PlayerInfo[i][Tokens] += 350;					
+				}
+			}
 		}
 		default:
 		{
@@ -16113,7 +16141,7 @@ StopGame(reason)
 			        PlayerInfo[i][Tokens] += 125;
 			    }
 			}
-			else
+			else if(gameMap == 5)
 			{
 				if(!IsPlayerConnected(RobberySquadLeader) || RobberySquadLeader == -1)
 				{
@@ -16129,8 +16157,20 @@ StopGame(reason)
 					}
 				}
 			}
+			else if(gameMap == 7)
+			{
+				SendClientMessageToAllEx(COLOR_GOLD, "All fugitives have are dead, the president is now safe.");
+					foreach(new i : Cops)
+					{
+						PlayerInfo[i][Score] += 5;
+						PlayerInfo[i][Tokens] += 250;
+					}				
+			}
 		}
 	}
+
+	President = -1;
+
     foreach(new i : Player)
 	{
 		SetPlayerSkillLevel(i, WEAPONSKILL_SHOTGUN, 9999);
@@ -17979,6 +18019,8 @@ public OnPlayerPickUpPickup(playerid, pickupid)
 	return 1;
 }
 
+new normalRounds = 0;
+
 StartGame() // New version 4/1/20 by Dimitri protect the president.
 {
     if(gameStatus != 0 && gameStatus != 2) return 0;
@@ -18016,11 +18058,22 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
     escapeValue = 0.0;
     hasFugitivesShot = false;
     gameStatus = 1;
-    gameMap = random(sizeof(mapLocations));
-    if(nextGameMap != -1)
-    {
-        gameMap = nextGameMap;
-    }
+
+	if(normalRounds < 10)
+	{
+		gameMap = random(sizeof(mapLocations));
+		if(nextGameMap != -1)
+		{
+			gameMap = nextGameMap;
+			normalRounds++;
+		}
+	}
+	else
+	{
+		gameMap = randomEx(5, 7);
+		normalRounds = 0;
+	}
+
 	new Iterator:gamePlayers<MAX_PLAYERS>;
 	new Iterator:Donators<MAX_PLAYERS>;
 	new Iterator:DonatorsProcessed<MAX_PLAYERS>;
@@ -19305,7 +19358,7 @@ public OnPlayerEnterCheckpoint(playerid)
                     SendClientMessageEx(playboys, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Damn, the president has reached the city hall, no way we're getting to him now!");
                 }
             }
-            President = -1;
+			StopGame(7);
         }    
     }
 	if(gameMap == 5)
@@ -20030,8 +20083,10 @@ public OnPlayerDeath(playerid, killerid, reason)
             {
                 SendClientMessageEx(playa, 0xFFEC8BFF, "[WALKIE TALKIE] %s: Yes, I got him! The president is dead!", PlayerName(killerid, true));
             }
-        }    
+        } 
+		StopGame(1);   
     }
+
 	playerTazed[playerid] = false;
 	KillTimer(tazeTimer[playerid]);
     if(gPlayerUsingLoopingAnim[playerid])
