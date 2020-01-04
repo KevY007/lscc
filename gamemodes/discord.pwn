@@ -1,0 +1,816 @@
+#include <discord-connector>
+#include <discord-command>
+
+#define CHAN_STAFF "staff-bot"
+
+stock SendDCByName(const channel[], const messageText[], {Float, _}:...)
+{
+	new
+		formattedText[256];
+	
+	va_format(formattedText, sizeof formattedText, messageText, va_start<2>);
+
+    new DCC_Channel: channelId = DCC_FindChannelByName(channel);
+    DCC_SendChannelMessage(channelId, formattedText);
+	return 1;
+}
+
+DISCORD:shotstats(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+        
+	new target;
+	if(sscanf(params, "u", target)) return DCC_SendChannelMessage(channel, "USAGE: shotstats [playerid]");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Target is not connected!");
+
+	new Float: hitPercent = floatmul(floatdiv(float(PlayerShotsHit[target]), float(PlayerShotsTotal[target])), 100.0);
+	new Float: headshotPercent = floatmul(floatdiv(float(PlayerShotsHeads[target]), float(PlayerShotsHit[target])), 100.0);
+
+	new strMsg[512];
+	format(strMsg, 512, "```js");
+	format(strMsg, 512, "%s\nTotal Hits: [%d]\nHits: [%d]\nHeadshots: [%d]", strMsg, PlayerShotsTotal[target], \
+		PlayerShotsHit[target], PlayerShotsHeads[target]);
+
+	format(strMsg, 512, "%s\nAccuracy: [%0.2f%%]\nHead Accuracy: [%0.2f%%]", strMsg, hitPercent, headshotPercent);
+
+	format(strMsg, 512, "%s```", strMsg);
+
+ 	DCC_SendChannelMessage(channel, strMsg);
+	return 1;
+}
+
+DISCORD:resetshotstats(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+        
+	new target;
+	if(sscanf(params, "u", target)) return DCC_SendChannelMessage(channel, "USAGE: resetshotstats [playerid]");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Target is not connected!");
+
+	PlayerShotsHeads[target] = 0;
+	PlayerShotsTotal[target] = 0;
+	PlayerShotsHit[target] = 0;
+
+ 	DCC_SendChannelMessage(channel, "***Target /shotstats reset!***");
+	return 1;
+}
+
+
+DISCORD:bancheck(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new namez[256];
+
+	if(!sscanf(params, "s[256]", namez))
+	{
+		new
+			Query[256],
+			Cache: cache,
+			msgString[512];
+
+        mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+	    cache = mysql_query(Database, Query);
+	    cache_set_active(cache);
+		
+	    if (cache_num_rows())
+	    {
+	        new lIP[64], banned = 0, name[MAX_PLAYER_NAME], banner[MAX_PLAYER_NAME], bandate[128], banreason[128], bantime = 0, accid;
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "IP", lIP, 64);
+			cache_get_value_name(0, "Banner", banner, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "BanDate", bandate, 128);
+			cache_get_value_name(0, "BanReason", banreason, 128);
+			cache_get_value_name_int(0, "BanTime", bantime);
+			cache_get_value_name_int(0, "Banned", banned);
+			cache_get_value_name_int(0, "ID", accid);
+
+			strreplace(name, "_", " ");
+			if(banned == 1)
+			{
+				format(msgString, 512, "```\n%s (Account ID %d) is banned.\n", name, accid);
+				strcat(msgString, sprintf("Account ID: %d\n", accid));
+				strcat(msgString, sprintf("Banned By: %s\n", banner));
+				strcat(msgString, sprintf("Ban Date: %s\n", bandate));
+				strcat(msgString, sprintf("Ban Reason: %s\n", banreason));
+				new RemainingBanTime = bantime - gettime();
+				new Days, Hours, Minutes, Seconds;
+				StoDHMS(RemainingBanTime, Days, Hours, Minutes, Seconds);
+				if(Days > 0)
+				{
+					if(Days == 1) strcat(msgString, sprintf("Ban Expires: %d day %d hours\n", Days, Hours));
+					else strcat(msgString, sprintf("Ban Expires: %d days %d hours\n", Days, Hours));
+				}
+				else
+				{
+			 		if(Hours > 0)
+					{
+			  			if(Hours == 1) strcat(msgString, sprintf("Ban Expires: %d hour %d minutes\n", Hours, Minutes));
+				    	else strcat(msgString, sprintf("Ban Expires: %d hours %d minutes\n", Hours, Minutes));
+					}
+					else
+					{
+			  			if(Minutes > 0)
+				    	{
+			      			if(Minutes == 1) strcat(msgString, sprintf("Ban Expires: %d minute %d seconds\n", Minutes, Seconds));
+				    		else strcat(msgString, sprintf("Ban Expires: %d minutes %d seconds\n", Minutes, Seconds));
+					    }
+					    else
+					    {
+			      			if(Seconds > 1) strcat(msgString, sprintf("Ban Expires: %d seconds\n", Seconds));
+				        	else strcat(msgString, sprintf("Ban Expires: Now\n"));
+					    }
+					}
+				}
+				strcat(msgString, sprintf("Last IP: %s\n", lIP));
+				strcat(msgString, sprintf("IP Banned: No\n```"));
+				DCC_SendChannelMessage(channel, msgString);
+			}
+			if(banned >= 2)
+			{
+			    strcat(msgString, sprintf("```\n%s (Account ID %d) is banned.\n", name, accid));
+				strcat(msgString, sprintf("Account ID: %d\n", accid));
+				strcat(msgString, sprintf("Banned By: %s\n", banner));
+				strcat(msgString, sprintf("Ban Date: %s\n", bandate));
+				strcat(msgString, sprintf("Ban Reason: %s\n", banreason));
+				strcat(msgString, sprintf("Last IP: %s\n", lIP));
+				strcat(msgString, sprintf("IP Banned: Yes\n```"));
+				DCC_SendChannelMessage(channel, msgString);
+			}
+			if(banned == 0) DCC_SendChannelMessage(channel, sprintf("**%s (Account ID %d) is not banned!**", name, accid));
+		}
+		else
+		{
+			DCC_SendChannelMessage(channel, "**Any account with that name was not found!**");
+		}
+		cache_delete(cache);
+		return 1;
+	}
+	DCC_SendChannelMessage(channel, "USAGE: bancheck (player name)");
+	return 1;
+}
+
+DISCORD:kick(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+        
+	new target, reason[128];
+	if(sscanf(params, "us[128]", target, reason)) return DCC_SendChannelMessage(channel, "USAGE: kick [playerid] [reason]");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Target is not connected!");
+	if(PlayerInfo[target][Admin] >= 5) return DCC_SendChannelMessage(channel, "ERROR: Really nigga?");
+	new prntStr[512];
+	format(prntStr, 512, COLOR_ADMINCOMMAND"[DISCORD] %s has kicked %s for %s", user, PlayerName(target, true), reason);
+	foreach(new i : Player) SendClientMessageEx(i, COLOR_WHITE, prntStr);
+
+
+	if(PlayerInfo[target][LoggedIn] == true) 
+	{
+		AddToAdminRecord(target, sprintf("DC: %s", user), "Kicked for %s.", reason);
+		SavePlayer(target);
+	}
+
+	SetTimerEx("KickPlayerEx", 1000, false, "i", target);
+
+ 	DCC_SendChannelMessage(channel, "***Target kicked!***");
+	return 1;
+}
+
+DISCORD:ban(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new target, reason[128], hours;
+	if(sscanf(params, "uds[127]", target, hours, reason)) return DCC_SendChannelMessage(channel, "USAGE: ban [playerid] [hours] [reason]");
+	if(hours < 1 || hours > 8760) return DCC_SendChannelMessage(channel, "Ban time cannot be less than 1 or more than 8760 hours!");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Target is not connected");
+    if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "ERROR: Really nigga?");
+
+    Log("Admin", PlayerName(target), "%s Banned By DC: %s for %s (%d hours).", TimeDate(), user, reason, hours);
+
+	if(PlayerInfo[target][LoggedIn] == true) 
+	{
+		AddToAdminRecord(target, sprintf("DC: %s", user), "Banned for %d hours: %s", hours, reason);
+	}
+
+	BanPlayer(sprintf("DC: %s", user), target, reason, false, hours, false);
+
+    DCC_SendChannelMessage(channel, "***Target banned!***");
+	return 1;
+}
+
+DISCORD:mute(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new target, time, reason[128];
+	if(sscanf(params, "uds[127]", target, time, reason)) return DCC_SendChannelMessage(channel, "USAGE: mute [playerid] [time] [reason]");		
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+    if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "*ERROR: Really nigga?*");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
+
+	PlayerInfo[target][Muted] = 1;
+	PlayerInfo[target][MuteTimeLeft] += 60 * time;
+	format(PlayerInfo[target][MuteReason], 128, reason);
+
+	new prntStr[512];
+	format(prntStr, 512, "AdmCmd: %s was muted by [DC] %s for %d minutes, reason: %s", PlayerName(target, true), user, time, reason);
+	
+	new len = strlen(prntStr);
+	new string2[128];
+	format(string2, 128, "");
+	new splitpos = 100;
+    if(len > 128)
+	{
+		for(new c = 128; c > 0; c--)
+		{
+			if(prntStr[c] == ' ' || prntStr[c] ==  ',' || prntStr[c] ==  '.')
+			{
+			    splitpos = c;
+			    break;
+			}
+			if(c <= 1)
+			{
+			    splitpos = 100;
+			}
+		}
+	    strcat(string2, "..");
+		strcat(string2, prntStr[splitpos]);
+		prntStr[splitpos] = EOS;
+	}
+	foreach(new i : Player) 
+	{
+		SendClientMessageEx(i, COLOR_ACMD, prntStr);
+		if(len > 128) SendClientMessageEx(i, COLOR_ACMD, string2);
+	}
+
+    AddToAdminRecord(target, sprintf("[DC] %s", user), "Muted for %s. (%d minutes)", reason, time);
+	DCC_SendChannelMessage(channel, "*Target muted!*");
+	return 1;
+}
+
+DISCORD:unmute(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new target;
+	if(sscanf(params, "u", target)) return DCC_SendChannelMessage(channel, "USAGE: unmute [playerid]");		
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+    if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "*ERROR: Really nigga?*");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
+
+    if(PlayerInfo[target][Muted] == 0) return DCC_SendChannelMessage(channel, "*ERROR: Target not muted.*");
+	PlayerInfo[target][Muted] = 0;
+	PlayerInfo[target][MuteTimeLeft] = 0;
+
+	foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by {FF6347}[DC] %s", PlayerName(target, true), user));
+	DCC_SendChannelMessage(channel, "*Target unmuted!*");
+	return 1;
+}
+
+DISCORD:jail(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new target, reason[128], time;
+	if(sscanf(params, "uds[127]", target, time, reason)) return DCC_SendChannelMessage(channel, "USAGE: jail [playerid] [time] [reason]");		
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+    if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "*ERROR: Really nigga?*");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
+
+	JailPlayer(target, time, reason);
+
+	new prntStr[512];
+	format(prntStr, 512, "AdmCmd: %s was jailed by [DC] %s for %d minutes, reason: %s", PlayerName(target, true), user, time, reason);
+	
+	new len = strlen(prntStr);
+	new string2[128];
+	format(string2, 128, "");
+	new splitpos = 100;
+    if(len > 128)
+	{
+		for(new c = 128; c > 0; c--)
+		{
+			if(prntStr[c] == ' ' || prntStr[c] ==  ',' || prntStr[c] ==  '.')
+			{
+			    splitpos = c;
+			    break;
+			}
+			if(c <= 1)
+			{
+			    splitpos = 100;
+			}
+		}
+	    strcat(string2, "..");
+		strcat(string2, prntStr[splitpos]);
+		prntStr[splitpos] = EOS;
+	}
+	foreach(new i : Player) 
+	{
+		SendClientMessageEx(i, COLOR_ACMD, prntStr);
+		if(len > 128) SendClientMessageEx(i, COLOR_ACMD, string2);
+	}
+
+    AddToAdminRecord(target, sprintf("[DC] %s", user), "Jailed for %s for %d minutes.", reason, time);
+	
+	inDM[target] = -1;
+	DCC_SendChannelMessage(channel, "*Target jailed!*");
+	return 1;
+}
+
+DISCORD:warn(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new target, reason[128];
+	if(sscanf(params, "us[127]", target, reason)) return DCC_SendChannelMessage(channel, "USAGE: warn [playerid] [reason]");		
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+    if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "*ERROR: Really nigga?*");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
+
+	PlayerInfo[target][Warns]++;
+	format(PlayerInfo[target][LastWarnReason], 127, reason);
+	new prntStr[512];
+	format(prntStr, 512, "AdmCmd: %s was warned by [DC] %s, reason: %s", PlayerName(target, true), user, reason);
+
+	new len = strlen(prntStr);
+	new string2[128];
+	format(string2, 128, "");
+	new splitpos = 100;
+    if(len > 128)
+	{
+		for(new c = 128; c > 0; c--)
+		{
+			if(prntStr[c] == ' ' || prntStr[c] ==  ',' || prntStr[c] ==  '.')
+			{
+			    splitpos = c;
+			    break;
+			}
+			if(c <= 1)
+			{
+			    splitpos = 100;
+			}
+		}
+	    strcat(string2, "..");
+		strcat(string2, prntStr[splitpos]);
+		prntStr[splitpos] = EOS;
+	}
+	foreach(new i : Player) 
+	{
+		SendClientMessageEx(i, COLOR_ACMD, prntStr);
+		if(len > 128) SendClientMessageEx(i, COLOR_ACMD, string2);
+	}
+
+    AddToAdminRecord(target, sprintf("[DISCORD] %s", user),  "Warned for %s. (Total: %d)", reason, PlayerInfo[target][Warns]);
+    SavePlayer(target);
+	CheckWarns(target);
+    DCC_SendChannelMessage(channel, "**Target warned!**");
+	return 1;
+}
+
+DISCORD:unjail(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new target;
+	if(sscanf(params, "u", target)) return DCC_SendChannelMessage(channel, "USAGE: unjail [playerid]");		
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+    if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "*ERROR: Really nigga?*");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
+    if(PlayerInfo[target][Jailed] == 0) return DCC_SendChannelMessage(channel, "You cannot unjail someone who is not jailed!");
+	PlayerInfo[target][Jailed] = 0;
+	PlayerInfo[target][JailTimeLeft] = 0;
+
+	SpawnPlayer(target);
+	AdminMsgToAll(sprintf("{FF6347}%s was unjailed by [DC] %s", PlayerName(target, true), user));
+    DCC_SendChannelMessage(channel, "**Target unjailed!**");
+	return 1;
+}
+
+
+
+DISCORD:ipban(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new target, reason[128];
+	if(sscanf(params, "us[127]", target, reason)) return DCC_SendChannelMessage(channel, "USAGE: ipban [playerid] [reason]");		
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+    if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "*ERROR: Really nigga?*");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
+
+	BanPlayer(sprintf("DC: %s", user), target, reason, true);
+	AddToAdminRecord(target, sprintf("DC: %s", user), "IP-Banned for %s.", reason);
+	
+	Log("Admin", PlayerName(target), "%s ipbanned by DC: %s for %s.", TimeDate(), user, reason);
+
+    DCC_SendChannelMessage(channel, "**Target permanently banned!**");
+	return 1;
+}
+
+DISCORD:unban(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new namez[256], accid;
+	if(!sscanf(params, "s[256]", namez))
+	{
+        new 
+        	Query[256], Cache: cache;
+
+	    mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+	    cache = mysql_query(Database, Query);
+	     
+	    if (cache_num_rows())
+	    {
+	        new lIP[64], banned = 0, name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME];
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "IP", lIP, MAX_PLAYER_NAME);
+			cache_get_value_name_int(0, "ID", accid);
+			cache_get_value_name_int(0, "Banned", banned);
+			strreplace(name, "_", " ");
+		    if(banned >= 1)
+		    {
+		        mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET \
+				`Banned` = %d, `Banner` = '%e', `BanReason` = '%e', `BanTime` = %d, `BanDate` = '%e' WHERE `ID` = %d",\
+				0, "NaN", "NaN", 0, "NaN", accid);
+
+				mysql_tquery(Database, Query);
+
+				DCC_SendChannelMessage(channel, "**Target unbanned!**");
+				new cmd[128];
+				format(cmd, 128, "unbanip %s", lIP);
+				SendRconCommand(cmd);
+
+				format(cmd, 128, "[DC] %s has unbanned %s", user, name);
+				AdminMsgToAll(cmd);
+		    }
+			if(banned == 0) DCC_SendChannelMessage(channel, "*Target is not banned!*");
+		}
+		else
+		{				
+			DCC_SendChannelMessage(channel, "**Target name account not found!**");
+		}
+	    cache_delete(cache);
+		return 1;
+	}
+	DCC_SendChannelMessage(channel, "USAGE: unban [player name]");
+	return 1;
+}
+
+
+DISCORD:oipban(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new namez[256], accid, reason[128];
+	
+	if(!sscanf(params, "s[256]s[256]", namez, reason))
+	{
+        new string[512];
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+		new Cache: cache = mysql_query(Database, string);
+		cache_set_active(cache);
+		if(cache_num_rows())
+		{
+			new lIP[64], banned = 0, name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME], cLevel = 0;
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "IP", lIP, 64);
+			cache_get_value_name_int(0, "Banned", banned);
+			cache_get_value_name_int(0, "ID", accid);
+            cache_get_value_name_int(0, "Admin", cLevel);
+			if(cLevel >= 3) return DCC_SendChannelMessage(channel, "**You cannot ban admins above level 3 or equal in discord.**"), cache_delete(cache);
+
+			strreplace(name, "_", " ");
+			if(banned == 2) DCC_SendChannelMessage(channel, "**Target is already banned!**");
+		    else
+		    {
+		        AddToAdminRecordEx(accid, sprintf("[DC] %s", user), "Offline-IP banned for %s", reason);
+		        
+		        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
+				`Banned` = %d, `Banner` = '[DC] %e', `BanReason` = '%e', `BanDate` = '%e' WHERE `ID` = %d",\
+				2, user, reason, TimeDate(), accid);
+
+				DCC_SendChannelMessage(channel, "**Target has been offline banned!**");
+
+				mysql_query(Database, string);
+				new prntStr[512];
+				format(prntStr, 512, "AdmCmd: %s was offline-permanently banned by [DC] %s, reason: %s", name, user, reason);
+				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
+				new cmd[128];
+				format(cmd, 128, "banip %s", lIP);
+				SendRconCommand(cmd);
+				Log("Admin", nStore, "%s O-IPBanned By [DC] %s for %s. (%d hours)", TimeDate(), user, reason);
+		    }
+		}
+		else
+		{
+			DCC_SendChannelMessage(channel, "*Any account with that name was not found!*");
+		}
+		cache_delete(cache);
+		return 1;
+	}
+	DCC_SendChannelMessage(channel, "USAGE: oipban [player name] [reason]");
+	return 1;
+}
+
+DISCORD:help(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+	DCC_SendChannelMessage(channel, "```html\n\
+	players - status - kick - o(oc) - help - pm - (ip)ban - a(dmin) - tickrate - bancheck\n\
+	mute - unmute - jail - unjail - warn - oipban - unban - shotstats - resetshotstats```");
+
+	return 1;
+}
+
+DISCORD:pm(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new iPlayer, iText[128];
+ 	if( sscanf ( params, "us[128]", iPlayer, iText)) return DCC_SendChannelMessage(channel, "USAGE: pm [playerid] [msg]");
+  	if(!IsPlayerConnected(iPlayer)) return DCC_SendChannelMessage(channel, "Target not connected");
+  	if(PlayerInfo[iPlayer][LoggedIn] == false) return DCC_SendChannelMessage(channel, "Target not logged in");
+   	SendClientMessageEx(iPlayer, COLOR_ACMD, "(( %s [DISCORD]: %s ))", user, iText);
+    DCC_SendChannelMessage(channel, "**Message sent!**");
+
+    if(GetPVarInt(iPlayer, "DC_PM_CD") == 0)
+    {
+        SendClientMessageEx(iPlayer, COLOR_POWDERBLUE, "TIP: You can reply using /dcpm.");
+        SetPVarInt(iPlayer, "DC_PM_CD", gettime() - 1);
+    }
+	return 1;
+}
+
+DISCORD:cmds(DCC_Channel: channel, DCC_User: author, const params[])
+{
+	return discord_help(channel, author, params);
+}
+
+DISCORD:players(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+	new count = 0;
+	new szString[1024] = "```";
+	foreach(new i : Player)
+	{
+	    count++;
+	    if(count == 1)
+		{
+			SendDCByName(CHAN_STAFF, "`Name    -    Score    -    Ping`\n");
+		}
+	    if(PlayerInfo[i][LoggedIn] == true)
+	    {
+            if(isPlayerAFK(i, 2))
+			    format(szString, sizeof szString, "%s\n[AFK] %s (%d) - %d - %d", szString, PlayerName(i, true), i, PlayerInfo[i][Score], GetPlayerPing(i));
+            else
+                format(szString, sizeof szString, "%s\n%s (%d) - %d - %d", szString, PlayerName(i, true), i, PlayerInfo[i][Score], GetPlayerPing(i));
+	    }
+	    else
+	    {
+	        format(szString, sizeof szString, "%s\n%s (%d) - Logging In - %d", szString, PlayerName(i, true), i, GetPlayerPing(i));
+	    }
+	}
+	strcat(szString, "```");
+
+	if(count == 0)
+		DCC_SendChannelMessage(channel, "`No players are currently online!`");
+	else 
+		DCC_SendChannelMessage(channel, szString);
+
+	return 1;
+}
+
+DISCORD:status(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+	if(gameStatus == 0 || gameStatus == 2)
+	{
+		return DCC_SendChannelMessage(channel, "```html\nCopchase is not running.```");
+	}
+	if(gameStatus == 1)
+	{
+		new szString[1024] = "```html\n";
+		format(szString, sizeof szString, "%sCopchase is running right now on %s.\n\n", szString, mapNames[gameMap]);
+
+		new teamPlayers[2];
+		teamPlayers[0] = 0;
+		teamPlayers[1] = 0;
+		new Float:pHP;
+		new Float:pAR;
+		foreach(new i : Player)
+		{
+		    if(PlayerInfo[i][LoggedIn] == true)
+		    {
+		        if(PlayerInfo[i][inGame] == true && PlayerInfo[i][currentTeam] == 1)
+		        {
+					teamPlayers[0]++;
+		            GetPlayerHealth(i, pHP);
+		            GetPlayerArmour(i, pAR);
+		            strcat(szString, sprintf("Cop %s - %0.1f HP - %0.1f AR\n", PlayerName(i, true), pHP, pAR));
+				}
+				if(PlayerInfo[i][inGame] == true && PlayerInfo[i][currentTeam] == 2)
+		        {
+					teamPlayers[1]++;
+		            GetPlayerHealth(i, pHP);
+		            GetPlayerArmour(i, pAR);
+		        	strcat(szString, sprintf("Fugitive %s - %0.1f HP - %0.1f AR\n", PlayerName(i, true), pHP, pAR));
+				}
+		    }
+		}
+		strcat(szString, sprintf("```\n`Total %d Cops %d Fugitives`", teamPlayers[0], teamPlayers[1]));
+		DCC_SendChannelMessage(channel, szString);
+	}
+	return 1;
+}
+
+DISCORD:o(DCC_Channel: channel, DCC_User: author, const params[]) return discord_ooc(channel, author, params);
+DISCORD:admin(DCC_Channel: channel, DCC_User: author, const params[]) return discord_admin(channel, author, params);
+
+DISCORD:a(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+  	new textI[256];
+	if(sscanf(params, "s[256]", textI)) return DCC_SendChannelMessage(channel, "USAGE: a(dmin) <text>");
+
+	foreach(new i : Player)
+	{
+	    if(PlayerInfo[i][LoggedIn] && PlayerInfo[i][Admin] > 0)
+	    {
+	        SendClientMessageEx(i, COLOR_WHITE, COLOR_ADMINCOMMAND"[ADMIN CHAT] %s: %s", user, textI);
+		}
+	}
+
+	SendDCByName(CHAN_STAFF, "`[ADMIN CHAT] %s: %s`", user, textI);
+	return 1;
+}
+
+DISCORD:ooc(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+        
+  	new iText[ 256 ];
+  	if(sscanf(params, "s[256]", iText))
+	{
+		DCC_SendChannelMessage(channel, "USAGE: o(oc) [text]");
+		return 1;
+	}
+
+	new text[256];
+	format(text, 256, "{8bbc8b}(( {FFFFFF}[DISCORD] %s: %s {8bbc8b}))", user, iText);	
+ 	new
+			string2[129],
+			splitpos;
+	new len = strlen(text);
+
+
+    if(len > 129)
+	{
+		for(new c = 128; c > 0; c--)
+		{
+			if(text[c] == ' ' || text[c] ==  ',' || text[c] ==  '.')
+			{
+			    splitpos = c;
+			    break;
+			}
+		}
+		strcat(string2, sprintf("{8bbc8b}(( {FFFFFF}[DISCORD] %s: ", user));
+		strcat(string2, text[splitpos]);
+		text[splitpos] = EOS;
+	}
+
+ 	foreach(new f : Player)
+ 	{
+ 	    if(len > 129)
+ 	    {
+ 			SendClientMessageEx(f, -1, text);
+ 			SendClientMessageEx(f, -1, string2);
+		}
+		else SendClientMessageEx(f, -1, text);
+ 	}
+
+	SendDCByName(CHAN_STAFF, "**[OOC] %s: %s**", user, iText);	
+	return 1;
+}
+
+DISCORD:unbanip(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+  	new iText[ 512 ];
+
+  	if(sscanf(params, "s[512]", iText))
+	{
+		DCC_SendChannelMessage(channel, "USAGE: unbanip [ip]");
+		return 1;
+	}
+    
+	new cmd[512];
+	format(cmd, 512, "unbanip %s", iText);
+	SendRconCommand(cmd);
+	SendRconCommand("reloadbans");
+
+	DCC_SendChannelMessage(channel, "**IP has been successfully unbanned!**");	
+	return 1;
+}
+
+
+DISCORD:tickrate(DCC_Channel: channel, DCC_User: author) {
+
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+	new
+		string[50];
+
+	format(string, sizeof string, ":stopwatch: Tick: %i", GetServerTickRate());
+	DCC_SendChannelMessage(channel, string);
+
+	return 1;
+}
+
+public OnDiscordCommandPerformed(DCC_Channel: channel, DCC_User: author, bool: success) {
+
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+	if (!success) {
+		return DCC_SendChannelMessage(channel, ":x: The command you specified doesn't exist.");
+	}
+
+	return 1;
+}
