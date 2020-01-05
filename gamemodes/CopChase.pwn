@@ -16038,6 +16038,11 @@ StopGame(reason)
 
 	dini_Remove("CrashedPlayers.ini");
 
+	DestroyObject(limo_flags[0]);
+	DestroyObject(limo_flags[1]);
+	DestroyObject(limo_flags[2]);
+	DestroyObject(limo_flags[3]);
+
 	copsCanEnter = false;
 
 	gameStatus = 0;
@@ -16048,13 +16053,6 @@ StopGame(reason)
 	{
  		if(IsValidVehicle(vehicleid))
   		{
-			if(gameMap == 7)
-			{
-				DestroyObject(limo_flags[0]);
-				DestroyObject(limo_flags[1]);
-				DestroyObject(limo_flags[2]);
-				DestroyObject(limo_flags[3]);
-			}
 
   			if(veicolo_callsign_status[vehicleid])
 	  		{
@@ -18309,6 +18307,11 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
     ResetSpikes();
     ResetRoadblocks();
 
+	DestroyObject(limo_flags[0]);
+	DestroyObject(limo_flags[1]);
+	DestroyObject(limo_flags[2]);
+	DestroyObject(limo_flags[3]);
+
     dini_Remove("CrashedPlayers.ini");
 
     foreach(new vehicleid : GameVehicles)
@@ -18959,10 +18962,10 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				}
 			}
 
+			SetTimer("SpawnPTP", 20000, false);
+
 			foreach(new z : gamePlayers)
-			{
-				SetTimer("SpawnPTP", 10000, false);
-				
+			{				
 				SetPlayerPos(z, 1863.0574, -1776.5015, 0);
 				SetPlayerCameraPos(z, 1863.0574, -1776.5015, 52.2224);
 				SetPlayerCameraLookAt(z, 1862.0540, -1776.5020, 51.5823);
