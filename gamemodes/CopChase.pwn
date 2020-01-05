@@ -16466,8 +16466,8 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 	return 1;
 }
 
-forward SpawnFugitivesPTP();
-public SpawnFugitivesPTP()
+forward SpawnPTP();
+public SpawnPTP()
 {
 	if(gameMap != 7) return 0;
 
@@ -16489,6 +16489,85 @@ public SpawnFugitivesPTP()
 		
 		GiveFugitiveWeapons(z);
 	}	
+
+	foreach(new playa : Player)
+	{
+		if(PlayerInfo[playa][currentTeam] == 1 || PlayerInfo[playa][currentTeam] == 2)
+		{
+			new cnt = 0;
+			while(President == -1)
+			{
+				President = Iter_Random(Cops);
+
+				if(!IsPlayerConnected(President)) 
+				{
+					President = -1;
+					cnt++;
+				}
+				if(cnt >= 10) { SendRconCommand("gmx"); break; }
+			}
+
+			if(PlayerInfo[playa][currentTeam] == 1)
+			{
+				SetPlayerPos(playa, 1795.1248 + random(2),-1797.1208 + random(2),13.5487 + random(2));
+				SetPlayerFacingAngle(playa, 270);
+			    SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5);
+
+				SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
+				playa, 1795.1248 + random(2), -1797.1208 + random(2), 13.5487 + random(2), \
+				0, 0, 0);		
+				SetTimerEx("PutPresidentInVehicle", 2500, false, "d", President);
+
+				if(playa != President) 
+				{
+					SetPlayerSkin(playa, randomEx(163, 166));		
+					GiveCopWeapons(playa);
+				}
+				else
+				{
+
+					if(PlayerInfo[playa][Donator] > 0) SetPlayerSkin(playa, 20057); // Donators get PUTIN skin.
+					else SetPlayerSkin(playa, 295); // Currently set to TORENO skin.	
+					ResetPlayerWeapons(playa);
+					GivePlayerWeapon(playa, 22, 50);
+					SetPlayerSkillLevel(playa, WEAPONSKILL_PISTOL, 0);
+					GivePlayerWeapon(playa, 3, 1);
+
+					ShowPlayerOnMap(playa);
+					SetPlayerColor(playa, COLOR_PRESIDENT);
+					SetPlayerArmour(playa, 50.0);
+				}
+
+				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
+				else SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You are the president! You should take cover or protect yourself from the fugitives! (( you must enter the checkpoint to win ))");
+			}	
+			if(PlayerInfo[playa][currentTeam] == 2)
+			{
+				SendClientMessage(playa, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: They will set off! Hurry, get in a car and catch up to them!");
+			}
+		}		
+	}
+	GameTextForPlayer(President, "YOU ARE THE PRESIDENT!", 2000, 4);
+
+	SetTimer("SendTipPTP", 5000, false);
+	return 1;
+}
+
+forward SendTipPTP();
+public SendTipPTP()
+{
+	foreach(new playa : Player)
+	{
+		if(PlayerInfo[playa][currentTeam] == 1)
+		{
+			if(playa == President) SendClientMessage(President, COLOR_GREEN, "TIP: {FFFFFF}Don't leave the bulletproof limo unless you have no other choice. You were given a silencer for protection.");
+			else if(playa != President) SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch:{ffffff} We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
+		}
+		if(PlayerInfo[playa][currentTeam] == 2)
+		{
+			SendClientMessage(playa, COLOR_GREEN, "TIP:{FFFFFF} You can try to cut the president convoy's way in order to stop them.");
+		}
+	}
 	return 1;
 }
 
@@ -18876,17 +18955,25 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				}
 			}
 
-			foreach(new z : Fugitives)
+			foreach(new z : gamePlayers)
 			{
-				SetTimer("SpawnFugitivesPTP", 10000, false);
+				SetTimer("SpawnPTP", 10000, false);
 				
 				SetPlayerPos(z, 1863.0574, -1776.5015, 0);
 				SetPlayerCameraPos(z, 1863.0574, -1776.5015, 52.2224);
 				SetPlayerCameraLookAt(z, 1862.0540, -1776.5020, 51.5823);
 
-				SendClientMessageEx(z, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You must assassinate {ff0000}the president {ffffff}before he gets to his destination.");
-				SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Our insider says the president is leaving the courtroom in Unity.");
-				SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: He will be transported to the city hall in San Fierro. He is protected well, so watch out!");				
+				if(PlayerInfo[z][currentTeam] == 2)
+				{
+					SendClientMessageEx(z, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You must assassinate {ff0000}the president {ffffff}before he gets to his destination.");
+					SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Our insider says the president is leaving the courtroom in Unity.");
+					SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: He will be transported to the city hall in San Fierro. He is protected well, so watch out!");		
+				}
+				if(PlayerInfo[z][currentTeam] == 1)
+				{
+					SendClientMessageEx(z, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: The president will be waiting in the bulletproof limo. The fugitives will be here soon, so you will have to hurry.");
+					SendClientMessageEx(z, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Pick a vehicle, and transport the president safely to the city hall in San Fierro.");
+				}		
 			}										
 		}
 	}
@@ -18980,59 +19067,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		}
 		else if(gameMap == 7)
 		{
-			new cnt = 0;
-			while(President == -1)
-			{
-				President = Iter_Random(Cops);
 
-				if(!IsPlayerConnected(President)) 
-				{
-					President = -1;
-					cnt++;
-				}
-				if(cnt >= 10) { SendRconCommand("gmx"); break; }
-			}
-
-			if(PlayerInfo[playa][currentTeam] == 1)
-			{
-				SetPlayerPos(playa, 1795.1248 + random(2),-1797.1208 + random(2),13.5487 + random(2));
-				SetPlayerFacingAngle(playa, 270);
-			    SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5);
-
-				SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
-				playa, 1795.1248 + random(2), -1797.1208 + random(2), 13.5487 + random(2), \
-				0, 0, 0);		
-				SetTimerEx("PutPresidentInVehicle", 2500, false, "d", President);
-
-				if(playa != President) 
-				{
-					SetPlayerSkin(playa, randomEx(163, 166));		
-					GiveCopWeapons(playa);
-				}
-				else
-				{
-
-					if(PlayerInfo[playa][Donator] > 0) SetPlayerSkin(playa, 20057); // Donators get PUTIN skin.
-					else SetPlayerSkin(playa, 295); // Currently set to TORENO skin.	
-					ResetPlayerWeapons(playa);
-					GivePlayerWeapon(playa, 22, 50);
-					SetPlayerSkillLevel(playa, WEAPONSKILL_PISTOL, 0);
-					GivePlayerWeapon(playa, 3, 1);
-
-					ShowPlayerOnMap(playa);
-					SetPlayerColor(playa, COLOR_PRESIDENT);
-					SetPlayerArmour(playa, 50.0);
-				}
-
-				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
-				else SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You are the president! You should take cover or protect yourself from the fugitives! (( you must enter the checkpoint to win ))");
-				SendClientMessageEx(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: The president is in the bulletproof limo. The fugitives will be here soon, so you will have to hurry.");
-				SendClientMessageEx(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Pick a vehicle, and transport the president safely to the city hall in San Fierro.");
-			}	
-			if(PlayerInfo[playa][currentTeam] == 2)
-			{
-				SendClientMessage(playa, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: They will set off! Hurry, get in a car and catch up to them!");
-			}			
 		}
 		else
 		{
@@ -19083,8 +19118,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			}			
 			else if(gameMap == 7)
 			{
-				if(playa == President) SendClientMessage(President, COLOR_GREEN, "TIP: {FFFFFF}Don't leave the bulletproof limo unless you have no other choice. You were given a silencer for protection.");
-				else if(playa != President) SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch:{ffffff} We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
+
 			}
 			else
 			{
