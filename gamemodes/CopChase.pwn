@@ -16501,6 +16501,8 @@ public SpawnPTP()
 		SetPlayerPos(z, 1937.4355 + random(5), -1573.7035 + random(5), 13.5897 + random(5));
 		SetPlayerFacingAngle(z, 180.0);
 		SetPlayerInterior(z, 0);
+		TogglePlayerControllable(z, false);
+
 		//  X = 2765.9624  Y = -1944.5760  Z = 13.3069  ANGLE = 0
 		SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffff", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5);
 		SetPlayerSkin(z, PlayerInfo[z][FugitiveSkin]);
@@ -16572,7 +16574,7 @@ public SpawnPTP()
 	}
 	GameTextForPlayer(President, "YOU ARE THE PRESIDENT!", 2000, 4);
 
-	SetTimer("SendTipPTP", 5000, false);
+	SetTimer("SendTipPTP", 2000, false);
 	return 1;
 }
 
@@ -16588,6 +16590,7 @@ public SendTipPTP()
 		}
 		if(PlayerInfo[playa][currentTeam] == 2)
 		{
+			TogglePlayerControllable(playa, true);
 			SendClientMessage(playa, COLOR_GREEN, "TIP:{FFFFFF} You can try to cut the president convoy's way in order to stop them.");
 		}
 	}
