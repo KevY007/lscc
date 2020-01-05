@@ -101,9 +101,6 @@
 #define RPC_ServerJoin (137)
 #define RPC_ServerQuit (138)
 
-#define isAcceptedDBWeapon(%1) ((%1 >= 22 && %1 <= 34) || %1 == 38) // Which weapons using Q and E can scroll to
-new pweapon[MAX_PLAYERS] = {0,...};
-
 new bool:PlayerInvisibleFor[MAX_PLAYERS][MAX_PLAYERS];
 
 new PlayerAFK[MAX_PLAYERS],
@@ -1560,6 +1557,12 @@ stock GetWeaponSlot(wid)
         return -1;
 }
 
+SetPlayerArmedWeaponEx(playerid, weaponid)
+{
+    SetPVarInt(playerid, "switch_WeaponID", weaponid);
+    return SetPlayerArmedWeapon(playerid, weaponid);
+}
+
 stock CreateDakarVehicles()
 {
 	
@@ -2012,27 +2015,6 @@ CMD:dakarcars(playerid, params[])
 	CreateDakarVehicles();
 	return 1;
 }
-
-//GetWeaponSlot(weaponid)
-//{
-//    new slot;
-//   switch(weaponid) {
-//        case 0,1: slot = 0;
-//        case 2 .. 9: slot = 1;
-//        case 10 .. 15: slot = 10;
-//        case 16 .. 18, 39: slot = 8;
-//        case 22 .. 24: slot =2;
-//        case 25 .. 27: slot = 3;
-//        case 28, 29, 32: slot = 4;
-//       case 30, 31: slot = 5;
-//        case 33, 34: slot = 6;
-//        case 35 .. 38: slot = 7;
-//        case 40: slot = 12;
-//       case 41 .. 43: slot = 9;
-//       case 44 .. 46: slot = 11;
-//    }
-//    return slot;
-//}
 
 Float: GetPlayerMaxHealth(target)
 {
@@ -4969,6 +4951,9 @@ VehiclePrice(modelid)
 	}
 	return price;
 }
+
+IsBulletWeapon(weaponid)
+    return (WEAPON_COLT45 <= weaponid <= WEAPON_SNIPER) || weaponid == WEAPON_MINIGUN;
 
 forward public KickPlayerEx(banned);
 public KickPlayerEx(banned)
@@ -9952,8 +9937,6 @@ public OnPlayerIpCheck(playerid, corrupt_check)
 
 public OnPlayerConnect(playerid)
 {
-	pweapon[playerid] = 0;
-
 	DakarPlayer[playerid] = 0;
 	DakarPlayerCP[playerid] = 0;
 
@@ -16307,6 +16290,13 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 	UpdatePlayerVariable(playerid);
 	TextdrawStatusHandler(playerid);
 
+    if(newstate == PLAYER_STATE_PASSENGER)
+    {
+        new weapID = GetPlayerWeapon(playerid);
+        SetPVarInt(playerid, "switch_WeaponID", weapID);
+        if(IsBulletWeapon(weapID)) SendClientMessage(playerid, COLOR_ACMD, "[?] {FFFFFF}You can scroll drive-by weapons using ~k~~CONVERSATION_YES~/~k~~CONVERSATION_NO~.");
+    }
+
 	if(newstate == PLAYER_STATE_PASSENGER || newstate == PLAYER_STATE_DRIVER)
 	{
 		new vid = GetPlayerVehicleID(playerid);
@@ -17568,35 +17558,40 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			    }
 			}
 		}
-		if(GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && (newkeys & 64 || newkeys & 256) && IsPlayerUsingDB(playerid))
-        {
-                new wd[13][2], w = pweapon[playerid], s = GetWeaponSlot(w), acceptedSlots[] = {2,3,4,5,6}, first = acceptedSlots[0], last = acceptedSlots[sizeof(acceptedSlots)-1];
-                if(isAcceptedDBWeapon(w))
-                {
-                        for(new i = 0; i < 13; i++) GetPlayerWeaponData(playerid,i,wd[i][0],wd[i][1]);
-                        new found = w;
-                        if(newkeys & 64) // next
-                        {
-                                for(new i = s + 1; i <= last && found == w; i++) if(isAcceptedDBWeapon(wd[i][0])) found = wd[i][0];
-                                if(found == w) for(new i = first; i < s && found == w; i++) if(isAcceptedDBWeapon(wd[i][0])) found = wd[i][0];
-                                if(found != w)
-                                {
-                                        SetPlayerArmedWeapon(playerid,found);
-                                        pweapon[playerid] = found;
-                                }
-                        }
-                        else if(newkeys & 256) // previous
-                        {
-                                for(new i = s - 1; i >= first && found == w; i--) if(isAcceptedDBWeapon(wd[i][0])) found = wd[i][0];
-                                if(found == w) for(new i = last; i > s && found == w; i--) if(isAcceptedDBWeapon(wd[i][0])) found = wd[i][0];
-                                if(found != w)
-                                {
-                                        SetPlayerArmedWeapon(playerid,found);
-                                        pweapon[playerid] = found;
-                                }
-                        }
-                }
-        }
+		if(GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsBulletWeapon(GetPVarInt(playerid, "switch_WeaponID")))
+		{
+			// Next Weapon
+			if(newkeys & KEY_YES)
+			{
+				new curWeap = GetPVarInt(playerid, "switch_WeaponID"), weapSlot = GetWeaponSlot(curWeap), weapID, weapAmmo;
+			
+				for(new i = weapSlot + 1; i <= 7; i++)
+				{
+					GetPlayerWeaponData(playerid, i, weapID, weapAmmo);
+					if(IsBulletWeapon(weapID) && weapID != curWeap)
+					{
+						SetPlayerArmedWeaponEx(playerid, weapID);
+						break;
+					}
+				}
+			}
+	
+			// Previous Weapon
+			if(newkeys & KEY_NO)
+			{
+				new curWeap = GetPVarInt(playerid, "switch_WeaponID"), weapSlot = GetWeaponSlot(curWeap), weapID, weapAmmo;
+			
+				for(new i = weapSlot - 1; i >= 2; i--)
+				{
+					GetPlayerWeaponData(playerid, i, weapID, weapAmmo);
+					if(IsBulletWeapon(weapID) && weapID != curWeap)
+					{
+						SetPlayerArmedWeaponEx(playerid, weapID);
+						break;
+					}
+				}
+			}
+		}
 		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
 		{
 			if(PRESSING(newkeys, KEY_HANDBRAKE))
