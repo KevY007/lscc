@@ -17708,14 +17708,14 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					}
 				}
 		    }
-			if(PRESSED(KEY_SUBMISSION))
+			if (GetPlayerVehicleSeat(playerid) == 0)
 			{
-				if(IsPlayerSpawned(playerid))
+				if (newkeys & KEY_SUBMISSION) 
 				{
-					cmd_engine(playerid);
+					return cmd_engine(playerid);
 				}
 			}
-			if(PRESSED(KEY_CTRL_BACK))
+			if(newkeys & KEY_CTRL_BACK)
 			{
 				if(IsPlayerSpawned(playerid))
 				{
