@@ -4064,9 +4064,13 @@ DonatorLevelName(playerid, bool:color = false)
 		    default:
 		    {
 		    	format(name, 32, "Player");
-		    	if(PlayerInfo[playerid][Score] >= 10000)
+		    	if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000)
 		    	{
 		    		format(name, 32, "Legend");
+		    	}
+		    	if(PlayerInfo[playerid][Score] >= 20000)
+		    	{
+		    		format(name, 32, "O.G.");
 		    	}
 		    }
 		}
