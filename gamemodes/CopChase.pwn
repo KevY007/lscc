@@ -16531,9 +16531,9 @@ public SpawnPTP()
 					if(PlayerInfo[playa][Donator] > 0) SetPlayerSkin(playa, 20057); // Donators get PUTIN skin.
 					else SetPlayerSkin(playa, 295); // Currently set to TORENO skin.	
 					ResetPlayerWeapons(playa);
-					GivePlayerWeapon(playa, 22, 50);
+					GivePlayerWeapon(playa, 3, 1);					
 					SetPlayerSkillLevel(playa, WEAPONSKILL_PISTOL, 0);
-					GivePlayerWeapon(playa, 3, 1);
+					GivePlayerWeapon(playa, 22, 100);
 
 					ShowPlayerOnMap(playa);
 					SetPlayerColor(playa, COLOR_PRESIDENT);
@@ -16978,7 +16978,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				return 0;
 			}
 			#if defined ANTICHEAT
-			if(weaponid < 25 || weaponid > 34)
+			if((weaponid < 25 || weaponid > 34) || weaponid != 22)
 			{
 				if(AntiCheatTakeAction(playerid, false))
 				{
