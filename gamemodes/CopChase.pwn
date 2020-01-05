@@ -16471,10 +16471,14 @@ public SpawnPTP()
 {
 	if(gameMap != 7) return 0;
 
+	foreach(new i : Player)
+	{
+		SetCameraBehindPlayer(i);
+	}
+
 	foreach(new z : Fugitives)
 	{
-		SetCameraBehindPlayer(z);
-			
+
 		SetPlayerPos(z, 1937.4355 + random(5), -1573.7035 + random(5), 13.5897 + random(5));
 		SetPlayerFacingAngle(z, 180.0);
 		SetPlayerInterior(z, 0);
