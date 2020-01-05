@@ -18795,22 +18795,17 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 			// POLICE VEHICLES
 			// The Limousine
-			Iter_Add(GameVehicles, CreateVehicle(409,1482.3877,-1737.3627,13.2811,271.0298,0,0, -1, 0));
-			// Police Bikes
-			Iter_Add(GameVehicles, CreateVehicle(523,1488.2789,-1737.4032,13.1154,271.3130,0,0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(523,1488.2789,-1737.4032,13.1154,271.3130,0,0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(523,1458.9019,-1737.3040,13.0336,268.5152,0,0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(523,1507.4010,-1737.0118,12.9488,272.1773,0,0, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(409,1816.1539,-1782.9178,13.2604,179.6478,0,0, -1, 0));
 			// Police Cruisers
-			Iter_Add(GameVehicles, CreateVehicle(596,1471.6652,-1737.3209,13.1812,269.5417,0,1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(596,1493.8253,-1737.0474,13.1803,270.7801,0,1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(596,1816.2091,-1798.2247,13.1858,180.4711,0,1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(596,1816.2069,-1768.1309,13.1797,179.1117,0,1, -1, 0));
 			// FBI Ranchers
-			Iter_Add(GameVehicles, CreateVehicle(490,1464.4561,-1737.1136,13.5876,270.1578,0,0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(490,1500.7058,-1736.7225,13.5872,270.8568,0,0, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(490,1816.0482,-1790.9846,13.5872,180.9182,0,0, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(490,1816.0889,-1774.4573,13.5877,179.7558,0,0, -1, 0));
 			//-------------------------------------------------------------------------------|
 			//FUGITIVE VEHICLES
 			// Tahoma
-			Iter_Add(GameVehicles, CreateVehicle( 566,2774.5481,-1927.6755,13.1893,0.4987,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(566,2774.5481,-1927.6755,13.1893,0.4987,-1,-1, -1, 0));
 			Iter_Add(GameVehicles, CreateVehicle(566,2774.6531,-1938.6592,13.2052,0.2871,-1,-1, -1, 0));
 			// Huntley
 			Iter_Add(GameVehicles, CreateVehicle(579,2774.5056,-1950.1398,13.3710,0.9795,-1,-1, -1, 0));
