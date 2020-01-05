@@ -283,7 +283,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.3"
+#define SCRIPT_VERSION             			"5.4.4"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -6491,7 +6491,7 @@ CMD:enter(playerid)
 		return SendClientMessageEx(playerid, COLOR_RED, "Please wait, you cannot spam this command!");
 	}
 
-	if(PlayerInfo[playerid][currentTeam] == 1 && !copsCanEnter) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 20 seconds after a fugitive enters one!");
+	if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 20 seconds after a fugitive enters one!");
 
 	if(IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0)
 	{
@@ -6552,7 +6552,7 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Armed Robbery");
-			if(!copsCanEnter) SetTimer("AllowCopsEnter", 20000, false);
+			if(copsCanEnter == false) SetTimer("AllowCopsEnter", 20000, false);
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1433.8127, -968.4239, 37.3910)) // Bank Back Entrance
@@ -6573,7 +6573,7 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Armed Robbery");
-			if(!copsCanEnter) SetTimer("AllowCopsEnter", 20000, false);
+			if(copsCanEnter == false) SetTimer("AllowCopsEnter", 20000, false);
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1797.4961, -1578.8918, 14.0853)) // County Jail Entrance
@@ -6594,7 +6594,7 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Armed Robbery");
-			if(!copsCanEnter) SetTimer("AllowCopsEnter", 20000, false);
+			if(copsCanEnter == false) SetTimer("AllowCopsEnter", 20000, false);
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1772.3499, -1548.4374, 9.9063)) // Yard -> Cell block
@@ -6666,7 +6666,7 @@ CMD:enter(playerid)
 			if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 			{
 				SetPlayerShot(playerid, "Armed Robbery");
-				if(!copsCanEnter) SetTimer("AllowCopsEnter", 20000, false);
+				if(copsCanEnter == false) SetTimer("AllowCopsEnter", 20000, false);
 			}
 
 			if(Iter_Contains(Fugitives, playerid) && strfind(TeleportInfo[i][Name], "roof", true) == -1)
@@ -15148,6 +15148,7 @@ CMD:rewards(playerid)
  	strcat(tutStr, "{00CCFF}Killing all Cops {FF0000}: {FFFFFF}+5 Score & +100 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Escaping/Timer full {FF0000}: {FFFFFF}+10 Score & +100 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Stashing Burrito in Bank Robbery {FF0000}: {FFFFFF}+10 Score & +500 Tokens.\n");
+	strcat(tutStr, "{00CCFF}Transporting President to the City Hall {FF0000}: {FFFFFF}+5 Score & +500 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Killing all Fugitives {FF0000}: {FFFFFF}+10 Score & +125 Tokens.\n");
 
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{0099FF}Copchase{FFFFFF} Rewards", tutStr, "Okay", "");
@@ -16202,7 +16203,7 @@ StopGame(reason)
 				foreach(new i : Cops)
 				{
 				    PlayerInfo[i][Score] += 5;
-				    PlayerInfo[i][Tokens] += 350;					
+				    PlayerInfo[i][Tokens] += 500;					
 				}
 			}
 		}
@@ -16471,7 +16472,7 @@ public RemoveFromVeh(target, playerid)
 		SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}You've been dragged out from the vehicle!");
 		new prntStr[512];
 		format(prntStr, 512, COLOR_ADMINCOMMAND"[!] {FFFFFF}Fugitive %s has been dragged out from the vehicle by Cop %s", PlayerName(target, true), PlayerName(playerid, true));
-		foreach(new i : Player) SendClientMessageEx(i, COLOR_WHITE, prntStr);
+		foreach(new i : Player){if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2) SendClientMessageEx(i, COLOR_WHITE, prntStr);} 
 	}
 	else
 	{
@@ -21233,7 +21234,7 @@ public TimeUpdate()
 			{
 				if(presidentShown == true)
 				{
-					if(GetTickDiff(GetTickCount(), fugitiveShownTick) < 37000 && fugitiveShownTick != 0)
+					if(GetTickDiff(GetTickCount(), presidentShown) < 37000 && presidentShownTick != 0)
 					{
 						SetPlayerColor(President, COLOR_PRESIDENT);
 						ShowPlayerOnMap(President);
