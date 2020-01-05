@@ -16052,10 +16052,10 @@ StopGame(reason)
 	{
  		if(IsValidVehicle(vehicleid))
   		{
-			DestroyObject(limo_flags[vehicleid][0]);
-			DestroyObject(limo_flags[vehicleid][1]);
-			DestroyObject(limo_flags[vehicleid][2]);
-			DestroyObject(limo_flags[vehicleid][3]);
+			DestroyDynamicObject(limo_flags[vehicleid][0]);
+			DestroyDynamicObject(limo_flags[vehicleid][1]);
+			DestroyDynamicObject(limo_flags[vehicleid][2]);
+			DestroyDynamicObject(limo_flags[vehicleid][3]);
   			if(veicolo_callsign_status[vehicleid])
 	  		{
 		  		Delete3DTextLabel(veicolo_callsign_testo[vehicleid]);
@@ -18337,10 +18337,10 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	{
  		if(IsValidVehicle(vehicleid))
   		{
-			DestroyObject(limo_flags[vehicleid][0]);
-			DestroyObject(limo_flags[vehicleid][1]);
-			DestroyObject(limo_flags[vehicleid][2]);
-			DestroyObject(limo_flags[vehicleid][3]);
+			DestroyDynamicObject(limo_flags[vehicleid][0]);
+			DestroyDynamicObject(limo_flags[vehicleid][1]);
+			DestroyDynamicObject(limo_flags[vehicleid][2]);
+			DestroyDynamicObject(limo_flags[vehicleid][3]);
   			if(Iter_Contains(DerbyVehicles, vehicleid)) continue;
   			if(Iter_Contains(AdminVehicles, vehicleid)) continue;
   			if(Iter_Contains(FreeroamVehicles, vehicleid)) continue;
@@ -18983,6 +18983,13 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 					SetDynamicObjectMaterial(limo_flags[v][3], 1, 14802, "lee_bdupsflat", "USAflag", 0);
 					AttachDynamicObjectToVehicle(limo_flags[v][3], v, 0.720, 3.493, 0.000, 0.000, 0.000, 270.000);													
 				}
+				if (gameMap != 7)
+				{
+					DestroyDynamicObject(limo_flags[v][0]);
+					DestroyDynamicObject(limo_flags[v][1]);
+					DestroyDynamicObject(limo_flags[v][2]);
+					DestroyDynamicObject(limo_flags[v][3]);
+				}
 			}
 
 			SetTimer("SpawnPTP", 20000, false);
@@ -19254,10 +19261,10 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	{
 		foreach(new vehs : GameVehicles)
 		{
-			DestroyObject(limo_flags[vehs][0]);
-			DestroyObject(limo_flags[vehs][1]);
-			DestroyObject(limo_flags[vehs][2]);
-			DestroyObject(limo_flags[vehs][3]);
+			DestroyDynamicObject(limo_flags[vehs][0]);
+			DestroyDynamicObject(limo_flags[vehs][1]);
+			DestroyDynamicObject(limo_flags[vehs][2]);
+			DestroyDynamicObject(limo_flags[vehs][3]);
 		}
 	}
 
