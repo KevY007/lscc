@@ -16464,6 +16464,21 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 	return 1;
 }
 
+forward FreezeForPTP();
+public FreezeForPTP()
+{
+	if(gameMap != 7) return 0;
+
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2)
+		{
+			TogglePlayerControllable(i, false);
+		}
+	}
+	return 1;
+}
+
 forward SpawnPTP();
 public SpawnPTP()
 {
@@ -16471,7 +16486,11 @@ public SpawnPTP()
 
 	foreach(new i : Player)
 	{
-		SetCameraBehindPlayer(i);
+		if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2)
+		{
+			SetCameraBehindPlayer(i);
+			TogglePlayerControllable(i, true);
+		}
 	}
 
 	foreach(new z : Fugitives)
@@ -19084,6 +19103,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	    SetTimerEx("Freeze", 500, false, "d", playa);
 	    SetTimerEx("Freeze", 2000, false, "d", playa);
 	    SetTimerEx("UnfreezeForGame", 10000, false, "d", playa);
+		if(gameMap == 7) SetTimer("FreezePTP", 10000, false);
 
 		if(PlayerInfo[playa][currentTeam] == 2) 
 		{
