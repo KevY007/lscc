@@ -18916,9 +18916,11 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				}
 				else
 				{
-					SetPlayerSkin(playa, 20062); // CAN BE SET TO THE TRUMP SKIN IF YOU WANT		
+
+					if(PlayerInfo[playa][Donator] > 0) SetPlayerSkin(playa, 20057); // Donators get PUTIN skin.
+					else SetPlayerSkin(playa, 20062); // Currently set to TRUMP skin.		
 					ResetPlayerWeapons(playa);
-					GivePlayerWeapon(playa, 23, 100);
+					GivePlayerWeapon(playa, 22, 100);
 					GivePlayerWeapon(playa, 3, 1);
 				}
 
@@ -21229,7 +21231,7 @@ public TimeUpdate()
 			{
 				if(presidentShown == true)
 				{
-					if(GetTickDiff(GetTickCount(), presidentShown) < 37000 && presidentShownTick != 0)
+					if(GetTickDiff(GetTickCount(), presidentShownTick) < 37000 && presidentShownTick != 0)
 					{
 						SetPlayerColor(President, COLOR_PRESIDENT);
 						ShowPlayerOnMap(President);
