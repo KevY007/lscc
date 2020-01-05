@@ -17301,6 +17301,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				SetPlayerHealth(damagedid, 0.0); // to trigger OnPlayerDeath() and the robbery leader will be swapped.
 			}
+			if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 1 && (President == damagedid && gameMap == 7))
+			{
+				SetPlayerHealth(damagedid, 0.0); // to trigger OnPlayerDeath() and the President will be considered dead.
+			}			
 
 			if(PlayerInfo[damagedid][currentTeam] == 1)
 			{
@@ -20196,13 +20200,16 @@ public OnPlayerDeath(playerid, killerid, reason)
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 1 && (President == playerid && gameMap == 7))
     {
         President = -1;
-        foreach(new playa : Player)
-        {
-            if(PlayerInfo[playa][currentTeam] == 2)
-            {
-                SendClientMessageEx(playa, 0xFFEC8BFF, "[WALKIE TALKIE] %s: Yes, I got him! The president is dead!", PlayerName(killerid, true));
-            }
-        } 
+		if(IsPlayerConnected(killerid))
+		{
+			foreach(new playa : Player)
+			{
+				if(PlayerInfo[playa][currentTeam] == 2)
+				{
+					SendClientMessageEx(playa, 0xFFEC8BFF, "[WALKIE TALKIE] %s: Yes, I got him! The president is dead!", PlayerName(killerid, true));
+				}
+			} 
+		}
 		StopGame(1);   
     }
 
@@ -23918,7 +23925,7 @@ CMD:engine(playerid, const params[])
    				SendClientMessageEx(playerid, COLOR_RED, "The vehicle is totalled!");
 			    return 1;
 			}
-			if(IsCopVehicle(vid))
+			if(IsCopVehicle(vid) && gameMap != 7)
 			{
 			    if(PlayerInfo[playerid][currentTeam] == 2)
 			    {
