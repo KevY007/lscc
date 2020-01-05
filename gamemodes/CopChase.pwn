@@ -24151,11 +24151,19 @@ CMD:colorcar(playerid, const params[])
     return 1;
 }
 
+new bool:canUseLock[MAX_PLAYERS] = true;
+
+forward lockCooldown(playerid);
+public lockCooldown(playerid)
+{
+	canUseLock[playerid] = true;
+}
+
 CMD:lock(playerid)
 {
     new vid = GetClosestVehicle(playerid, 3.0);
     new string[128];
-    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this right now!");
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || !canUseLock[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this right now!");
     if(!IsValidVehicle(vid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not close enough to a vehicle!");
 
 	if(Iter_Contains(AdminVehicles, vid) && PlayerInfo[playerid][Admin] < 1)
@@ -24197,6 +24205,8 @@ CMD:lock(playerid)
 		cmd_me(playerid, sprintf("unlocks the doors of the %s.", GetVehicleNameFromModelEx(GetVehicleModel(vid), vehicleTeam[vid])));
 		format(string, sizeof(string), "~g~%s UNLOCKED", GetVehicleNameFromModelEx(GetVehicleModel(vid), vehicleTeam[vid]));
 		GameTextForPlayer(playerid, string, 1500, 4);
+		canUseLock[playerid] = false;
+		SetTimerEx("lockCooldown", 2000, false, "i", playerid);
     } 
     else 
     {
@@ -24208,6 +24218,8 @@ CMD:lock(playerid)
 		cmd_me(playerid, sprintf("locks the doors of the %s.", GetVehicleNameFromModelEx(GetVehicleModel(vid), vehicleTeam[vid])));
 		format(string, sizeof(string), "~r~%s LOCKED", GetVehicleNameFromModelEx(GetVehicleModel(vid), vehicleTeam[vid]));
 		GameTextForPlayer(playerid, string, 1500, 4);
+		canUseLock[playerid] = false;
+		SetTimerEx("lockCooldown", 2000, false, "i", playerid);
     }
     return 1;
 }
