@@ -6477,7 +6477,7 @@ CMD:enter(playerid)
 	}
 
 	if(gameMap == 7) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");
-	
+
 	if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 20 seconds after a fugitive enters one!");
 
 	if(IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0)
@@ -16977,11 +16977,32 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				}
 				if(tazerEquipped[playerid] && Iter_Contains(Cops, playerid)) { damage = 0; penetration = 0; }
 			}
-			case 33,34:
+			case 33:
 			{
 				damage = 50.0;
 				penetration = 100.0;
-				if(bodypart == 9) damage = 169.0; penetration = 99.9;
+				if(bodypart == 9)
+				{
+					if(GetVehicleModel(GetPlayerVehicleID(damagedid) != 409))
+					{
+						damage = 169.0; penetration = 99.9;
+					}
+					else
+					{
+						damage = 30.0;
+						penetration = 50.0;
+					}
+				}
+			}
+			case 34:
+			{
+				damage = 50.0;
+				penetration = 100.0;
+				if(bodypart == 9)
+				{
+					damage = 169.0;
+					penetration = 100.0;
+				}								
 			}
 			case 27:
 			{
@@ -18947,6 +18968,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 					ShowPlayerOnMap(playa);
 					SetPlayerColor(playa, COLOR_PRESIDENT);
+					SetPlayerArmour(playa, 150.0);
 				}
 
 				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
