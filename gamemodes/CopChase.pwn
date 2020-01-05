@@ -17647,9 +17647,12 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				{
 				    if(IsPlayerSpawned(playerid))
 					{
-					    if(GetTickDiff(GetTickCount(), lastTazerTick[playerid]) < 500 && lastTazerTick[playerid] != 0)
+						if(playerid != President)
 						{
-						    return 1;
+							if(GetTickDiff(GetTickCount(), lastTazerTick[playerid]) < 500 && lastTazerTick[playerid] != 0)
+							{
+								return 1;
+							}
 						}
 						lastTazerTick[playerid] = GetTickCount();
 						cmd_gps(playerid);
@@ -20027,7 +20030,7 @@ public Freeze(playerid)
 CMD:gps(playerid)
 {
 	if(!PlayerInfo[playerid][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in copchase!");
-	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
+	if(PlayerInfo[playerid][currentTeam] != 1 || playerid == President) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(GPS[playerid] == true)
 	{
 		GPS[playerid] = false;
