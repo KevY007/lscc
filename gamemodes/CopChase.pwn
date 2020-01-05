@@ -1536,7 +1536,7 @@ stock IsPlayerUsingDB(playerid,bool:withsomeone = false)
                 new v = GetPlayerVehicleID(playerid);
                 for(new i = 0; i < MAX_PLAYERS && !hassomeone; i++) if(IsPlayerConnected(i) && IsPlayerInVehicle(i,v) && GetPlayerState(i) == PLAYER_STATE_DRIVER) hassomeone = true;
         }
-    return GetPlayerCameraMode(playerid) == 55 && (!withsomeone || (withsomeone && hassomeone));
+    	return GetPlayerCameraMode(playerid) == 55 && (!withsomeone || (withsomeone && hassomeone));
 }
 stock GetWeaponSlot(wid)
 {
@@ -2013,26 +2013,26 @@ CMD:dakarcars(playerid, params[])
 	return 1;
 }
 
-GetWeaponSlot(weaponid)
-{
-    new slot;
-    switch(weaponid) {
-        case 0,1: slot = 0;
-        case 2 .. 9: slot = 1;
-        case 10 .. 15: slot = 10;
-        case 16 .. 18, 39: slot = 8;
-        case 22 .. 24: slot =2;
-        case 25 .. 27: slot = 3;
-        case 28, 29, 32: slot = 4;
-        case 30, 31: slot = 5;
-        case 33, 34: slot = 6;
-        case 35 .. 38: slot = 7;
-        case 40: slot = 12;
-        case 41 .. 43: slot = 9;
-        case 44 .. 46: slot = 11;
-    }
-    return slot;
-}
+//GetWeaponSlot(weaponid)
+//{
+//    new slot;
+//   switch(weaponid) {
+//        case 0,1: slot = 0;
+//        case 2 .. 9: slot = 1;
+//        case 10 .. 15: slot = 10;
+//        case 16 .. 18, 39: slot = 8;
+//        case 22 .. 24: slot =2;
+//        case 25 .. 27: slot = 3;
+//        case 28, 29, 32: slot = 4;
+//       case 30, 31: slot = 5;
+//        case 33, 34: slot = 6;
+//        case 35 .. 38: slot = 7;
+//        case 40: slot = 12;
+//       case 41 .. 43: slot = 9;
+//       case 44 .. 46: slot = 11;
+//    }
+//    return slot;
+//}
 
 Float: GetPlayerMaxHealth(target)
 {
@@ -9952,7 +9952,7 @@ public OnPlayerIpCheck(playerid, corrupt_check)
 
 public OnPlayerConnect(playerid)
 {
-	pweapon[playerid] = 0, 1;
+	pweapon[playerid] = 0;
 
 	DakarPlayer[playerid] = 0;
 	DakarPlayerCP[playerid] = 0;
@@ -16236,11 +16236,11 @@ StopGame(reason)
 			else if(gameMap == 7)
 			{
 				SendClientMessageToAllEx(COLOR_GOLD, "All fugitives have are dead, the president is now safe.");
-					foreach(new i : Cops)
-					{
-						PlayerInfo[i][Score] += 5;
-						PlayerInfo[i][Tokens] += 250;
-					}				
+				foreach(new i : Cops)
+				{
+					PlayerInfo[i][Score] += 5;
+					PlayerInfo[i][Tokens] += 250;
+				}				
 			}
 		}
 	}
