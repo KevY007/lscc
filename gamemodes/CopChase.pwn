@@ -97,6 +97,7 @@
 #include "mapping\4.9-mappings.pwn"
 #include "mapping\5.0-mappings.pwn"
 #include "mapping\5.3-mappings.pwn"
+#include "mapping\5.4-mappings.pwn"
 
 #define RPC_ServerJoin (137)
 #define RPC_ServerQuit (138)
@@ -195,6 +196,7 @@ CreateMappings()
 	CreateSFMintMapping();
 	CreateV50Mapping();
 	CreateV53Mapping();
+	CreateV54Mapping();
 
 	printf("\n       > Created %d objects in mappings.\n", GetObjectCount());
     return 1;
@@ -225,6 +227,7 @@ InitMappings(playerid)
 	InitSFMintMapping(playerid);
 	InitV50Mapping(playerid);
 	InitV53Mapping(playerid);
+	InitV54Mapping(playerid);
 
 	return 1;
 }
@@ -889,9 +892,6 @@ new fugitiveShownTick = 0;
 new gameStartTick = 0;
 new Cooldown[MAX_PLAYERS];
 new NOSCooldown[MAX_PLAYERS];
-
-new bool:presidentShown = false;
-new presidentShownTick = 0;
 
 new Float:escapeValue = 0.0;
 new PlayerBar:escapeBar[MAX_PLAYERS];
@@ -18926,10 +18926,13 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				{
 
 					if(PlayerInfo[playa][Donator] > 0) SetPlayerSkin(playa, 20057); // Donators get PUTIN skin.
-					else SetPlayerSkin(playa, 20062); // Currently set to TRUMP skin.		
+					else SetPlayerSkin(playa, 295); // Currently set to TORENO skin.	
 					ResetPlayerWeapons(playa);
-					GivePlayerWeapon(playa, 22, 100);
+					GivePlayerWeapon(playa, 23, 50);
 					GivePlayerWeapon(playa, 3, 1);
+
+					ShowPlayerOnMap(playa);
+					SetPlayerColor(playa, COLOR_PRESIDENT);
 				}
 
 				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
@@ -19029,9 +19032,6 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	fugitiveShownCount = 0;
 	fugitiveShown = true;
 	fugitiveShownTick = GetTickCount();
-
-	presidentShown = true;
-	presidentShownTick = GetTickCount();
 	      
 	foreach(new i : Fugitives)
 	{
@@ -21233,25 +21233,6 @@ public TimeUpdate()
 				    	SetPlayerColor(i, COLOR_FUGITIVE);
                         HidePlayerFromMap(i);
 					}
-				}
-			}
-			if(gameMap == 7)
-			{
-				if(presidentShown == true)
-				{
-					if(GetTickDiff(GetTickCount(), presidentShownTick) < 37000 && presidentShownTick != 0)
-					{
-						SetPlayerColor(President, COLOR_PRESIDENT);
-						ShowPlayerOnMap(President);
-					}
-					else
-					{
-						presidentShown = false;
-						presidentShownTick = 0;
-
-						SetPlayerColor(President, COLOR_PRESIDENT);
-						HidePlayerFromMap(President);
-					}				
 				}
 			}
 	    }
