@@ -6476,6 +6476,8 @@ CMD:enter(playerid)
 		return SendClientMessageEx(playerid, COLOR_RED, "Please wait, you cannot spam this command!");
 	}
 
+	if(gameMap == 7) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");
+	
 	if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 20 seconds after a fugitive enters one!");
 
 	if(IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0)
@@ -6656,12 +6658,15 @@ CMD:enter(playerid)
 
 			if(Iter_Contains(Fugitives, playerid) && strfind(TeleportInfo[i][Name], "roof", true) == -1)
 			{
-				foreach(new c : Cops)
+				if(gameMap != 7)
 				{
-					SetPlayerCheckpoint(c, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], 2.0);
-					new name[MAX_PLAYER_NAME];
-    				GetPlayerName(playerid, name, sizeof(name));
-				    SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive %s last seen entering %s. GPS Set.", name, TeleportInfo[i][Name]);
+					foreach(new c : Cops)
+					{
+						SetPlayerCheckpoint(c, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], 2.0);
+						new name[MAX_PLAYER_NAME];
+						GetPlayerName(playerid, name, sizeof(name));
+						SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive %s last seen entering %s. GPS Set.", name, TeleportInfo[i][Name]);
+					}
 				}
 			}
 		}
