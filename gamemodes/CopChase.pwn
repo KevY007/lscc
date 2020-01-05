@@ -16294,7 +16294,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
     {
         new weapID = GetPlayerWeapon(playerid);
         SetPVarInt(playerid, "switch_WeaponID", weapID);
-        if(IsBulletWeapon(weapID)) SendClientMessage(playerid, COLOR_ACMD, "[?] {FFFFFF}You can scroll drive-by weapons using ~k~~CONVERSATION_YES~/~k~~CONVERSATION_NO~.");
+        if(IsBulletWeapon(weapID)) SendClientMessage(playerid, COLOR_ACMD, "[?] {FFFFFF}You can scroll drive-by weapons using Q and E keys.");
     }
 
 	if(newstate == PLAYER_STATE_PASSENGER || newstate == PLAYER_STATE_DRIVER)
@@ -17569,7 +17569,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		if(GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsBulletWeapon(GetPVarInt(playerid, "switch_WeaponID")))
 		{
 			// Next Weapon
-			if(newkeys & KEY_YES)
+			if(newkeys & KEY_ANALOG_LEFT)
 			{
 				new curWeap = GetPVarInt(playerid, "switch_WeaponID"), weapSlot = GetWeaponSlot(curWeap), weapID, weapAmmo;
 			
@@ -17585,7 +17585,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			}
 	
 			// Previous Weapon
-			if(newkeys & KEY_NO)
+			if(newkeys & KEY_ANALOG_RIGHT)
 			{
 				new curWeap = GetPVarInt(playerid, "switch_WeaponID"), weapSlot = GetWeaponSlot(curWeap), weapID, weapAmmo;
 			
