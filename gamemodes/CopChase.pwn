@@ -18952,8 +18952,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 			if(PlayerInfo[playa][currentTeam] == 1)
 			{
-				SetPlayerPos(playa, 1480.0913 + random(2), -1743.3312 + random(2), 13.5469 + random(2));
-				SetPlayerFacingAngle(playa, 0);
+				SetPlayerPos(playa, 1795.1248 + random(2),-1797.1208 + random(2),13.5487 + random(2));
+				SetPlayerFacingAngle(playa, 270);
 			    SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5);
 
 				SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
