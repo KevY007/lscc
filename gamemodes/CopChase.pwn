@@ -17708,6 +17708,20 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					}
 				}
 		    }
+			if(PRESSED(KEY_SUBMISSION))
+			{
+				if(IsPlayerSpawned(playerid))
+				{
+					cmd_engine(playerid);
+				}
+			}
+			if(PRESSED(KEY_CTRL_BACK))
+			{
+				if(IsPlayerSpawned(playerid))
+				{
+					cmd_lock(playerid);
+				}
+			}
 		    if(PRESSED(KEY_SPRINT) && playerTazed[playerid] == false && playerCuffed[playerid] == false)
 		    {
 		    	if(BodypartHits[playerid][4] >= 1 || BodypartHits[playerid][5] >= 1 && playerWounded[playerid] == 0)
@@ -23917,7 +23931,7 @@ CMD:rentvehicle(playerid)
 	return 1;
 }
 
-CMD:engine(playerid, const params[])
+CMD:engine(playerid)
 {
     if(IsPlayerInAnyVehicle(playerid))
     {
@@ -24019,7 +24033,7 @@ CMD:colorcar(playerid, const params[])
     return 1;
 }
 
-CMD:lock(playerid, const params[])
+CMD:lock(playerid)
 {
     new vid = GetClosestVehicle(playerid, 3.0);
     new string[128];
