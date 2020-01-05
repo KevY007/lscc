@@ -1,3 +1,9 @@
+new Float:LobbySpawns[][4] =
+{
+    {1209.7380,1333.4351,3011.0005,0.0},
+    {1210.7380,1334.4351,3011.0005,0.0}
+};
+
 CreateV54Mapping()
 {
 	// Big building in Unity by Dimitri

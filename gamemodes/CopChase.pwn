@@ -76,7 +76,7 @@
 #endif
 
 #include "mapping\objectcounter.pwn"
-#include "mapping\lobby.pwn" 
+#include "mapping\old_lobby.pwn" 
 #include "mapping\bank.pwn" 
 #include "mapping\derby.pwn" 
 #include "mapping\adminjail.pwn" 
@@ -7306,8 +7306,8 @@ public OnGameModeInit()
     Create3DTextLabel("{FFA500}Help\n{AFAFAF}/cmds\n/tutorial\n/rewards\n", COLOR_GOLD, 2013.6339,-2042.7061,4421.7646,10.0, 1, 0);
     CreatePickup(1239, 23, 2013.6339,-2042.7061,4421.7646, 1);
 
-    Create3DTextLabel("{FFA500}Parkour\n{AFAFAF}/parkour1\n/parkour2\n/parkour3\n/parkour4\n", COLOR_GOLD, 2009.8639,-2060.6775,4421.7739,7.0, 1, 0);
-    CreatePickup(1239, 23, 2009.8639,-2060.6775,4421.7739, 1);
+    Create3DTextLabel("{FFA500}Parkour\n{AFAFAF}/parkour1\n/parkour2\n/parkour3\n/parkour4\n", COLOR_GOLD, 1221.7253,1346.5873,3011.0005,7.0, 1, 0);
+    CreatePickup(1239, 23, 1221.7253,1346.5873,3011.0005, 1);
 
 	// Prison
 
@@ -12675,7 +12675,7 @@ CMD:parkour1(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 2009.8639,-2060.6775,4421.7739)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1221.7253,1346.5873,3011.0005)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, -3404.9995, 1569.8923, 18.5673);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -12704,7 +12704,7 @@ CMD:parkour2(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 2009.8639,-2060.6775,4421.7739)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1221.7253,1346.5873,3011.0005)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, -812.9838, -2149.4014, 152.2032);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -12725,7 +12725,7 @@ CMD:parkour3(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 2009.8639,-2060.6775,4421.7739)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1221.7253,1346.5873,3011.0005)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, 1475.7789, -1346.7761, 164.0319);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -12746,7 +12746,7 @@ CMD:parkour4(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 2009.8639,-2060.6775,4421.7739)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1221.7253,1346.5873,3011.0005)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, -4432.8271, 1437.2273, 130.4577);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
