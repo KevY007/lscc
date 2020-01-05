@@ -476,7 +476,7 @@ new CountdownCount = 666;
 
 new ElevatorBoostTimer; 
 
-new limo_flags[4];
+new limo_flags[MAX_VEHICLES][4];
 
 new Float:rappelLastZ[MAX_PLAYERS];
 new Rope[MAX_PLAYERS];
@@ -16042,11 +16042,6 @@ StopGame(reason)
 
 	dini_Remove("CrashedPlayers.ini");
 
-	DestroyObject(limo_flags[0]);
-	DestroyObject(limo_flags[1]);
-	DestroyObject(limo_flags[2]);
-	DestroyObject(limo_flags[3]);
-
 	copsCanEnter = false;
 
 	gameStatus = 0;
@@ -16057,7 +16052,10 @@ StopGame(reason)
 	{
  		if(IsValidVehicle(vehicleid))
   		{
-
+			DestroyObject(limo_flags[vehicleid][0]);
+			DestroyObject(limo_flags[vehicleid][1]);
+			DestroyObject(limo_flags[vehicleid][2]);
+			DestroyObject(limo_flags[vehicleid][3]);
   			if(veicolo_callsign_status[vehicleid])
 	  		{
 		  		Delete3DTextLabel(veicolo_callsign_testo[vehicleid]);
@@ -17126,12 +17124,12 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					if(GetVehicleModel(GetPlayerVehicleID(damagedid) != 409))
 					{
-						damage = 169.0; penetration = 99.9;
+						damage = 90.0; penetration = 99.9;
 					}
 					else
 					{
-						damage = 30.0;
-						penetration = 50.0;
+						damage = 70.0;
+						penetration = 100.0;
 					}
 				}
 			}
@@ -18330,17 +18328,16 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
     ResetSpikes();
     ResetRoadblocks();
 
-	DestroyObject(limo_flags[0]);
-	DestroyObject(limo_flags[1]);
-	DestroyObject(limo_flags[2]);
-	DestroyObject(limo_flags[3]);
-
     dini_Remove("CrashedPlayers.ini");
 
     foreach(new vehicleid : GameVehicles)
 	{
  		if(IsValidVehicle(vehicleid))
   		{
+			DestroyObject(limo_flags[vehicleid][0]);
+			DestroyObject(limo_flags[vehicleid][1]);
+			DestroyObject(limo_flags[vehicleid][2]);
+			DestroyObject(limo_flags[vehicleid][3]);
   			if(Iter_Contains(DerbyVehicles, vehicleid)) continue;
   			if(Iter_Contains(AdminVehicles, vehicleid)) continue;
   			if(Iter_Contains(FreeroamVehicles, vehicleid)) continue;
@@ -18970,18 +18967,18 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 					SetVehicleParamsEx(v, true, false, false, false, false, false, false);	
 
 
-					limo_flags[0] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-					SetDynamicObjectMaterial(limo_flags[0], 1, 14802, "lee_bdupsflat", "USAflag", 0);
-					AttachDynamicObjectToVehicle(limo_flags[0], v, 0.680, -3.381, 0.019, 0.000, 0.000, -87.599);
-					limo_flags[1] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-					SetDynamicObjectMaterial(limo_flags[1], 1, 14802, "lee_bdupsflat", "USAflag", 0);
-					AttachDynamicObjectToVehicle(limo_flags[1], v, -0.697, -3.412, 0.020, 0.000, 0.000, 275.000);
-					limo_flags[2] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-					SetDynamicObjectMaterial(limo_flags[2], 1, 14802, "lee_bdupsflat", "USAflag", 0);
-					AttachDynamicObjectToVehicle(limo_flags[2], v, -0.710, 3.513, -0.020, 0.000, 0.000, 630.000);
-					limo_flags[3] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-					SetDynamicObjectMaterial(limo_flags[3], 1, 14802, "lee_bdupsflat", "USAflag", 0);
-					AttachDynamicObjectToVehicle(limo_flags[3], v, 0.720, 3.493, 0.000, 0.000, 0.000, 270.000);													
+					limo_flags[v][0] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+					SetDynamicObjectMaterial(limo_flags[v][0], 1, 14802, "lee_bdupsflat", "USAflag", 0);
+					AttachDynamicObjectToVehicle(limo_flags[v][0], v, 0.680, -3.381, 0.019, 0.000, 0.000, -87.599);
+					limo_flags[v][1] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+					SetDynamicObjectMaterial(limo_flags[v][1], 1, 14802, "lee_bdupsflat", "USAflag", 0);
+					AttachDynamicObjectToVehicle(limo_flags[v][1], v, -0.697, -3.412, 0.020, 0.000, 0.000, 275.000);
+					limo_flags[v][2] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+					SetDynamicObjectMaterial(limo_flags[v][2], 1, 14802, "lee_bdupsflat", "USAflag", 0);
+					AttachDynamicObjectToVehicle(limo_flags[v][2], v, -0.710, 3.513, -0.020, 0.000, 0.000, 630.000);
+					limo_flags[v][3] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+					SetDynamicObjectMaterial(limo_flags[v][3], 1, 14802, "lee_bdupsflat", "USAflag", 0);
+					AttachDynamicObjectToVehicle(limo_flags[v][3], v, 0.720, 3.493, 0.000, 0.000, 0.000, 270.000);													
 				}
 			}
 
@@ -19252,10 +19249,13 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 	if(gameMap != 7)
 	{
-		DestroyObject(limo_flags[0]);
-		DestroyObject(limo_flags[1]);
-		DestroyObject(limo_flags[2]);
-		DestroyObject(limo_flags[3]);
+		foreach(new vehs : GameVehicles)
+		{
+			DestroyObject(limo_flags[vehs][0]);
+			DestroyObject(limo_flags[vehs][1]);
+			DestroyObject(limo_flags[vehs][2]);
+			DestroyObject(limo_flags[vehs][3]);
+		}
 	}
 
 	CallElevator(-1, 0);
