@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -475,6 +475,8 @@ new CountdownTimer;
 new CountdownCount = 666;
 
 new ElevatorBoostTimer; 
+
+new limo_flags[4];
 
 new Float:rappelLastZ[MAX_PLAYERS];
 new Rope[MAX_PLAYERS];
@@ -3267,9 +3269,9 @@ new Float:mapFugitiveLocations[][2][4] =
 		{2682.3931,1079.8193,1311.9430,328.0753},
 		{2697.1785,1080.3884,1311.9430,54.8407}
 	},
-	{
-		{2764.5342,-1944.4790,13.2669,0.2256},
-		{2764.5339,-1932.0721,13.2623,359.9700}
+	{ // PtP
+		{1940.3939,-1565.3044,13.6153,165.9698},
+		{1934.3691,-1560.6669,13.6024,155.9430}
 	},
 	{ // Palomino Creek
 		{2206.6062,-65.9002,26.7944,269.9634},
@@ -16046,6 +16048,14 @@ StopGame(reason)
 	{
  		if(IsValidVehicle(vehicleid))
   		{
+			if(gameMap == 7)
+			{
+				DestroyObject(limo_flags[0]);
+				DestroyObject(limo_flags[1]);
+				DestroyObject(limo_flags[2]);
+				DestroyObject(limo_flags[3]);
+			}
+
   			if(veicolo_callsign_status[vehicleid])
 	  		{
 		  		Delete3DTextLabel(veicolo_callsign_testo[vehicleid]);
@@ -16082,6 +16092,7 @@ StopGame(reason)
 				PlayerInfo[i][Score] += 5;
 				PlayerInfo[i][Tokens] += 100;
 				if(gameMap == 5) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 235;
+				if(gameMap == 7) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 400;
 			}
 		}
 		case 2:
@@ -16452,6 +16463,32 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
         }
     }
 	#endif
+	return 1;
+}
+
+forward SpawnFugitivesPTP();
+public SpawnFugitivesPTP()
+{
+	if(gameMap != 7) return 0;
+
+	foreach(new z : Fugitives)
+	{
+		SetCameraBehindPlayer(z);
+			
+		SetPlayerPos(z, 1937.4355 + random(5), -1573.7035 + random(5), 13.5897 + random(5));
+		SetPlayerFacingAngle(z, 180.0);
+		SetPlayerInterior(z, 0);
+		//  X = 2765.9624  Y = -1944.5760  Z = 13.3069  ANGLE = 0
+		SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffff", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5);
+		SetPlayerSkin(z, PlayerInfo[z][FugitiveSkin]);
+		
+		new ammo = 0;
+		if(PlayerInfo[z][Donator] > 0) ammo += 100;
+		GivePlayerWeapon(z, 24, ammo+99);
+		GivePlayerWeapon(z, 25, ammo+25);
+		
+		GiveFugitiveWeapons(z);
+	}	
 	return 1;
 }
 
@@ -18796,26 +18833,24 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			// POLICE VEHICLES
 			// The Limousine
 			Iter_Add(GameVehicles, CreateVehicle(409,1816.1539,-1782.9178,13.2604,179.6478,0,0, -1, 0));
-			// Police Cruisers
-			Iter_Add(GameVehicles, CreateVehicle(596,1816.2091,-1798.2247,13.1858,180.4711,0,1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(596,1816.2069,-1768.1309,13.1797,179.1117,0,1, -1, 0));
+			// Premier (unmarked cruiser)
+			Iter_Add(GameVehicles, CreateVehicle(426,1816.2091,-1798.2247,13.1858,180.4711,0,1, -1, 1));
+			Iter_Add(GameVehicles, CreateVehicle(426,1816.2069,-1768.1309,13.1797,179.1117,0,1, -1, 1));
 			// FBI Ranchers
-			Iter_Add(GameVehicles, CreateVehicle(490,1816.0482,-1790.9846,13.5872,180.9182,0,0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(490,1816.0889,-1774.4573,13.5877,179.7558,0,0, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(490,1816.0482,-1790.9846,13.5872,180.9182,0,0, -1, 1));
+			Iter_Add(GameVehicles, CreateVehicle(490,1816.0889,-1774.4573,13.5877,179.7558,0,0, -1, 1));
 			//-------------------------------------------------------------------------------|
 			//FUGITIVE VEHICLES
-			// Tahoma
-			Iter_Add(GameVehicles, CreateVehicle(566,2774.5481,-1927.6755,13.1893,0.4987,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(566,2774.6531,-1938.6592,13.2052,0.2871,-1,-1, -1, 0));
+			// Savanna
+			Iter_Add(GameVehicles, CreateVehicle(567,1932.7963,-1588.7189,13.4347,180.3612,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(567,1932.7207,-1577.0889,13.4359,180.3849,-1,-1, -1, 0));
 			// Huntley
-			Iter_Add(GameVehicles, CreateVehicle(579,2774.5056,-1950.1398,13.3710,0.9795,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(579,2774.3013,-1960.3513,13.3012,0.5780,-1,-1, -1, 0));	
+			Iter_Add(GameVehicles, CreateVehicle(579,1940.7910,-1581.8645,13.4407,181.2509,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(579,1940.1488,-1593.7585,13.4255,178.9538,-1,-1, -1, 0));	
 			// Sultan
-			Iter_Add(GameVehicles, CreateVehicle(560,2774.3208,-1969.2693,13.1465,359.9070,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(560,2774.4424,-1975.7040,13.1675,0.3578,-1,-1, -1, 0));
-			// Freeway
-			Iter_Add(GameVehicles, CreateVehicle(463,2773.6016,-1982.3289,12.9204,0.6450,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(463,2775.2861,-1982.6133,13.1070,359.3191,-1,-1, -1, 0));	
+			Iter_Add(GameVehicles, CreateVehicle(560,1929.2054,-1563.8975,13.4601,231.0890,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(560,1928.7902,-1556.0116,13.4725,228.1030,-1,-1, -1, 0));
+
 			//-------------------------------------------------------------------------------|
 			foreach(new v : GameVehicles)
 			{
@@ -18823,28 +18858,36 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				{
 					SetVehicleHealth(v, 5000.0);
 					vehicleTeam[v] = 1;
-					SetVehicleParamsEx(v, true, false, false, false, false, false, false);					
+					SetVehicleParamsEx(v, true, false, false, false, false, false, false);	
+
+
+					limo_flags[0] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+					SetDynamicObjectMaterial(limo_flags[0], 1, 14802, "lee_bdupsflat", "USAflag", 0);
+					AttachDynamicObjectToVehicle(limo_flags[0], v, 0.680, -3.381, 0.019, 0.000, 0.000, -87.599);
+					limo_flags[1] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+					SetDynamicObjectMaterial(limo_flags[1], 1, 14802, "lee_bdupsflat", "USAflag", 0);
+					AttachDynamicObjectToVehicle(limo_flags[1], v, -0.697, -3.412, 0.020, 0.000, 0.000, 275.000);
+					limo_flags[2] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+					SetDynamicObjectMaterial(limo_flags[2], 1, 14802, "lee_bdupsflat", "USAflag", 0);
+					AttachDynamicObjectToVehicle(limo_flags[2], v, -0.710, 3.513, -0.020, 0.000, 0.000, 630.000);
+					limo_flags[3] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+					SetDynamicObjectMaterial(limo_flags[3], 1, 14802, "lee_bdupsflat", "USAflag", 0);
+					AttachDynamicObjectToVehicle(limo_flags[3], v, 0.720, 3.493, 0.000, 0.000, 0.000, 270.000);													
 				}
 			}
 
 			foreach(new z : Fugitives)
 			{
-				SetPlayerPos(z, 2765.9624 + random(5), -1944.5760 + random(5), 13.3069 + random(5));
-				SetPlayerFacingAngle(z, 0.0);
-				SetPlayerInterior(z, 0);
-				//  X = 2765.9624  Y = -1944.5760  Z = 13.3069  ANGLE = 0
-				SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffff", z, mapFugitiveLocations[gameMap][0][0] + random(5), mapFugitiveLocations[gameMap][0][1] + random(5), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5);
-				SetPlayerSkin(z, PlayerInfo[z][FugitiveSkin]);
-				new ammo = 0;
-				if(PlayerInfo[z][Donator] > 0) ammo += 100;
-
-				GivePlayerWeapon(z, 24, ammo+99);
-				GivePlayerWeapon(z, 25, ammo+25);
+				SetTimer("SpawnFugitivesPTP", 10000, false);
 				
-				GiveFugitiveWeapons(z);
+				SetPlayerPos(z, 1863.0574, -1776.5015, 0);
+				SetPlayerCameraPos(z, 1863.0574, -1776.5015, 52.2224);
+				SetPlayerCameraLookAt(z, 1862.0540, -1776.5020, 51.5823);
 
-				SetPlayerShot(z, "Assault on a Government Employee");
-			}											
+				SendClientMessageEx(z, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You must assassinate {ff0000}the president {ffffff}before he gets to his destination.");
+				SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Our insider says the president is leaving the courtroom in Unity.");
+				SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: He will be transported to the city hall in San Fierro. He is protected well, so watch out!");				
+			}										
 		}
 	}
 
@@ -18957,7 +19000,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			    SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5);
 
 				SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
-				playa, 1480.0913 + random(2), -1743.3312 + random(2), 13.5469 + random(2), \
+				playa, 1795.1248 + random(2), -1797.1208 + random(2), 13.5487 + random(2), \
 				0, 0, 0);		
 				SetTimerEx("PutPresidentInVehicle", 2500, false, "d", President);
 
@@ -18972,12 +19015,13 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 					if(PlayerInfo[playa][Donator] > 0) SetPlayerSkin(playa, 20057); // Donators get PUTIN skin.
 					else SetPlayerSkin(playa, 295); // Currently set to TORENO skin.	
 					ResetPlayerWeapons(playa);
-					GivePlayerWeapon(playa, 23, 50);
+					GivePlayerWeapon(playa, 22, 50);
+					SetPlayerSkillLevel(playa, WEAPONSKILL_PISTOL, 0);
 					GivePlayerWeapon(playa, 3, 1);
 
 					ShowPlayerOnMap(playa);
 					SetPlayerColor(playa, COLOR_PRESIDENT);
-					SetPlayerArmour(playa, 150.0);
+					SetPlayerArmour(playa, 50.0);
 				}
 
 				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
@@ -18987,9 +19031,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			}	
 			if(PlayerInfo[playa][currentTeam] == 2)
 			{
-				SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You must assassinate {ff0000}the president {ffffff}before he gets to his destination.");
-				SendClientMessageEx(playa, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Our insider says the president is at the city hall in Pershing Square.");
-				SendClientMessageEx(playa, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: He will be transported to the city hall in San Fierro. He is protected well, so watch out!");
+				SendClientMessage(playa, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: They will set off! Hurry, get in a car and catch up to them!");
 			}			
 		}
 		else
@@ -19019,7 +19061,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			}
 			else if(gameMap == 7)
 			{
-				SendClientMessage(playa, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: They will set off! Hurry, get in a car and catch up to them!");
+				
 			}
 			else
 			{
@@ -19041,8 +19083,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			}			
 			else if(gameMap == 7)
 			{
-				SendClientMessage(President, COLOR_GREEN, "TIP: {FFFFFF}Don't leave the bulletproof limo unless you have no other choice. You were given a silencer for protection.");
-				if(playa != President) SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch:{ffffff} We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
+				if(playa == President) SendClientMessage(President, COLOR_GREEN, "TIP: {FFFFFF}Don't leave the bulletproof limo unless you have no other choice. You were given a silencer for protection.");
+				else if(playa != President) SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch:{ffffff} We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
 			}
 			else
 			{
@@ -19096,6 +19138,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	CollisionTimer = SetTimer("reEnableCols", 1000, true);
 
 
+
 	new Iterator:Boats<611>;
 
 	Iter_Add(Boats, 472);
@@ -19104,6 +19147,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	Iter_Add(Boats, 430);
 	Iter_Add(Boats, 430);
 	Iter_Add(Boats, 430);
+	
 	new mdl = 430;
 
 	for(new idx = 0; idx < sizeof(boatLocs); idx++)
