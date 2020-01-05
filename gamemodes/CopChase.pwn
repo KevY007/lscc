@@ -8370,7 +8370,7 @@ CMD:tazer(playerid) return cmd_taser(playerid);
 CMD:taser(playerid)
 {
     if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
-	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
+	if(PlayerInfo[playerid][currentTeam] != 1 || playerid == President) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	if(CanUseTaser[playerid] == false) return SendClientMessageEx(playerid, COLOR_RED, "You cannot do this right now!");
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
@@ -8407,7 +8407,7 @@ CMD:taser(playerid)
 CMD:beanbag(playerid)
 {
     if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
-	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
+	if(PlayerInfo[playerid][currentTeam] != 1 || playerid == President) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	if(CanUseTaser[playerid] == false) return SendClientMessageEx(playerid, COLOR_RED, "You cannot do this right now!");
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
@@ -17442,7 +17442,7 @@ SetPlayerShot(playerid, typeOrWeapon[])
 {
 	if(PlayerInfo[playerid][hasShot] == false)
 	{
-		if(gameMap != 5)
+		if(gameMap != 5 && gameMap != 7)
 		{
 			new Float:x, Float:y, Float:z;
 			GetPlayerPos(playerid, Float:x, Float:y, Float:z);
@@ -17569,7 +17569,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		if(GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsBulletWeapon(GetPVarInt(playerid, "switch_WeaponID")))
 		{
 			// Next Weapon
-			if(newkeys & KEY_ANALOG_LEFT)
+			if(newkeys & KEY_LOOK_LEFT)
 			{
 				new curWeap = GetPVarInt(playerid, "switch_WeaponID"), weapSlot = GetWeaponSlot(curWeap), weapID, weapAmmo;
 			
@@ -17585,7 +17585,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			}
 	
 			// Previous Weapon
-			if(newkeys & KEY_ANALOG_RIGHT)
+			if(newkeys & KEY_LOOK_RIGHT)
 			{
 				new curWeap = GetPVarInt(playerid, "switch_WeaponID"), weapSlot = GetWeaponSlot(curWeap), weapID, weapAmmo;
 			
@@ -18803,6 +18803,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				GivePlayerWeapon(z, 25, ammo+25);
 				
 				GiveFugitiveWeapons(z);
+
+				SetPlayerShot(z, "Assault on a Government Employee");
 			}											
 		}
 	}
@@ -21258,7 +21260,7 @@ public OnPlayerStreamIn(playerid, forplayerid)
 	{
 		HidePlayerFromMap(playerid);
 	}
-	if(PlayerInfo[playerid][LoggedIn] && PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2)
+	if(PlayerInfo[playerid][LoggedIn] && PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2 && playerid != President)
 	{
 	    if(fugitiveShown == true)
 	    {
@@ -21271,7 +21273,7 @@ public OnPlayerStreamIn(playerid, forplayerid)
 			HidePlayerFromMap(playerid);
 		}
 	}
-	if(PlayerInfo[playerid][LoggedIn] && PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 1)
+	if(PlayerInfo[playerid][LoggedIn] && PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 1 && playerid != President)
 	{
 	    if(GPS[playerid] == true)
 	    {
@@ -21299,7 +21301,7 @@ public OnPlayerStreamOut(playerid, forplayerid)
 			}
 		}
 	}
-	if(PlayerInfo[playerid][LoggedIn] && PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2)
+	if(PlayerInfo[playerid][LoggedIn] && PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2 && playerid != President)
 	{
 	    if(fugitiveShown == true)
 	    {
@@ -21312,7 +21314,7 @@ public OnPlayerStreamOut(playerid, forplayerid)
 			HidePlayerFromMap(playerid);
 		}
 	}
-	if(PlayerInfo[playerid][LoggedIn] && PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 1)
+	if(PlayerInfo[playerid][LoggedIn] && PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 1 && playerid != President)
 	{
 	    if(GPS[playerid] == true)
 	    {
