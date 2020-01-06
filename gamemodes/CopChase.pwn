@@ -17899,7 +17899,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					return cmd_engine(playerid);
 				}
 			}
-			if(( !IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_WALK)) || (IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_FIRE)) && GetPlayerVehicleSeat(playerid == 0))
+			if(( !IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_WALK)) || (IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_FIRE)))
 			{
 				if(GetVehicleModel(playerid) != 497)
 				if(IsPlayerSpawned(playerid))
