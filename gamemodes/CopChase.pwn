@@ -19718,6 +19718,7 @@ public OnPlayerEnterCheckpoint(playerid)
 
 			SetPlayerHealth(President, 100.0);
 			GivePlayerWeapon(President, 29, 100);
+			SetPlayerColor(President, 0xFFF8C255);
 
             foreach(new playboys : Player)
             {
