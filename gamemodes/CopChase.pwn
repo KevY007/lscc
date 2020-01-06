@@ -1377,7 +1377,6 @@ realRepairVehicle(vehicleid)
 			}
 			case 426: SetVehicleHealth(vehicleid, 1500.0);
 			case 541: SetVehicleHealth(vehicleid, 1500.0);
-			case 490: SetVehicleHealth(vehicleid, 2500.0);
 		}
 	}
     return vehicleid;
