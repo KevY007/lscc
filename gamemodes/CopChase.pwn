@@ -10321,7 +10321,7 @@ public OnPlayerConnect(playerid)
 	PlayerTextDrawSetOutline(playerid, SpeedTD[playerid][2], 1);
 	PlayerTextDrawSetProportional(playerid, SpeedTD[playerid][2], 1);
 
-	SpeedTD[playerid][3] = CreatePlayerTextDraw(playerid, 290.799999, 436, "LOADING...");
+	SpeedTD[playerid][3] = CreatePlayerTextDraw(playerid, 270.799999, 436, "LOADING...");
 	PlayerTextDrawBackgroundColor(playerid, SpeedTD[playerid][3], 255);
 	PlayerTextDrawFont(playerid, SpeedTD[playerid][3], 1);
 	PlayerTextDrawLetterSize(playerid, SpeedTD[playerid][3], 0.2, 0.999);
