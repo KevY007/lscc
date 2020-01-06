@@ -9576,6 +9576,9 @@ CMD:pm(playerid, const params[])
   	SendClientMessageEx(playerid, COLOR_GOLD, "(( PM sent %s(%d): %s ))", PlayerName(iPlayer, true), iPlayer, iText);
 
   	SendAdminMessage(sprintf("%s to %s (PM): %s", PlayerName(playerid, true), PlayerName(iPlayer, true), iText), 5, true);
+
+	PlayerPlaySound(playerid, 1085, 0.0, 0.0, 0.0);
+	PlayerPlaySound(iPlayer, 1085, 0.0, 0.0, 0.0);
   
 	if(isPlayerAFK(iPlayer)) SendClientMessageEx(playerid, COLOR_GREY, "%s is currently AFK. They may not respond", PlayerName(iPlayer, true));
 
@@ -16347,8 +16350,15 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 	{
 		if(PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2)
 		{
-			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing LEFT ALT and turn the engine on or off by pressing 2 .");
+			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing 2 and turn on the engine with /e(ngine).");
 		}
+	}
+	if(newstate == PLAYER_STATE_ONFOOT && oldstate == PLAYER_STATE_DRIVER)
+	{
+		if(PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2)
+		{
+			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing LEFT ALT when on-foot.");
+		}		
 	}
 
 	if(newstate == PLAYER_STATE_PASSENGER || newstate == PLAYER_STATE_DRIVER)
@@ -16529,7 +16539,7 @@ public SpawnPTP()
 		if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2)
 		{
 			SetCameraBehindPlayer(i);
-			TogglePlayerControllable(i, true);
+			TogglePlayerControllable(i, false);
 		}
 	}
 
@@ -16540,9 +16550,7 @@ public SpawnPTP()
 		SetPlayerPos(z, 1937.4355 + random(5), -1573.7035 + random(5), 13.5897 + random(5));
 		SetPlayerFacingAngle(z, 180.0);
 		SetPlayerInterior(z, 0);
-		TogglePlayerControllable(z, false);
 
-		//  X = 2765.9624  Y = -1944.5760  Z = 13.3069  ANGLE = 0
 		SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffff", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5);
 		SetPlayerSkin(z, PlayerInfo[z][FugitiveSkin]);
 		
@@ -16625,6 +16633,7 @@ public SendTipPTP()
 	{
 		if(PlayerInfo[playa][currentTeam] == 1)
 		{
+			TogglePlayerControllable(playa, true);
 			if(playa == President) SendClientMessage(President, COLOR_GREEN, "TIP: {FFFFFF}Don't leave the bulletproof limo unless you have no other choice. You were given a Colt .45 for protection.");
 			else if(playa != President) SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch:{ffffff} We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
 		}
@@ -17892,19 +17901,14 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					}
 				}
 		    }
-			if (GetPlayerVehicleSeat(playerid) == 0)
-			{
-				if (newkeys & KEY_SUBMISSION) 
-				{
-					return cmd_engine(playerid);
-				}
-			}
-			if(( !IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_WALK)) || (IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_FIRE)))
+			if(( !IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_WALK)) || (IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_LOOK_BEHIND)))
 			{
 				if(GetVehicleModel(playerid) != 497)
-				if(IsPlayerSpawned(playerid))
 				{
-					cmd_lock(playerid);
+					if(IsPlayerSpawned(playerid))
+					{
+						cmd_lock(playerid);
+					}
 				}
 			}
 		    if(PRESSED(KEY_SPRINT) && playerTazed[playerid] == false && playerCuffed[playerid] == false)
@@ -17952,7 +17956,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			}
 		}
     }
-    if(PRESSED(KEY_FIRE) && (Rappel[playerid] == 0) && GetVehicleModel(playerid) == 497)
+    if(PRESSED(KEY_LOOK_BEHIND) && (Rappel[playerid] == 0) && GetVehicleModel(playerid) == 497)
 	{
 		if(IsPlayerInAnyVehicle(playerid))
 		{
@@ -24196,6 +24200,8 @@ CMD:rentvehicle(playerid)
 	return 1;
 }
 
+CMD:e(playerid) return cmd_engine(playerid);
+
 CMD:engine(playerid)
 {
     if(IsPlayerInAnyVehicle(playerid))
@@ -24436,7 +24442,7 @@ public OnVehicleSpawn(vehicleid)
 
 public OnVehicleDamageStatusUpdate(vehicleid, playerid)
 {	
-	if(vehicleid == 409 && gameMap == 7)
+	if(GetVehicleModel(vehicleid) == 409 && gameMap == 7)
 	{
 		// Get the damage status of all the components
 		new panels, doors, lights, tires;	
