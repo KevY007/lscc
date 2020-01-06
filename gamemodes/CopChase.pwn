@@ -895,6 +895,11 @@ new gameStartTick = 0;
 new Cooldown[MAX_PLAYERS];
 new NOSCooldown[MAX_PLAYERS];
 
+new ProtectPresidentStage = 0;
+new ProtectPresidentTimer;
+new ProtectPresidentGangZone;
+new PTPzone;
+
 new Float:escapeValue = 0.0;
 new PlayerBar:escapeBar[MAX_PLAYERS];
 new PlayerText:BarProgTD[MAX_PLAYERS];
@@ -7330,6 +7335,10 @@ public OnGameModeInit()
 	Create3DTextLabel("RR Department\n/exit", COLOR_ACMD, 2694.8682, 1103.8103, 1308.4700, 50.0, 24, 1); // From Cell Block.
 
 	// Prison end
+
+	// Protect The President GANG ZONE
+	PTPzone = CreateDynamicRectangle(-2750.2142639160156, 328.85691833496094, -2661.2142639160156, 421.85691833496094);
+	ProtectPresidentGangZone = GangZoneCreate(-2750.2142639160156, 328.85691833496094, -2661.2142639160156, 421.85691833496094);
 
 
     for(new id = 0; id < MAX_PLAYERS; id++)
@@ -14932,7 +14941,7 @@ CMD:languages(playerid)
 
 ShowBronzeDonatorPerks(playerid)
 {
-	static tutStr[6144];
+	static tutStr[6200];
     format(tutStr, 6144, "{FFD70F}Rank displayed above the head (3DTextLabel)\n");
     strcat(tutStr, "{FFD70F}Donator rank in our discord group\n");
     strcat(tutStr, "{FFD70F}One time usage of /fix or /flip every round (Both count)\n");
@@ -14940,6 +14949,7 @@ ShowBronzeDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Lower/Instant taser reload time\n");
     strcat(tutStr, "{FFD70F}Spawn with M4 as Fugitive in Copchase\n");
     strcat(tutStr, "{FFD70F}+3m taser/beanbag range\n");
+	strcat(tutStr, "{FFD70F}Ability to use /hitsound in Copchase\n");
     strcat(tutStr, "{FFD70F}/donatorwheels\n");
 	strcat(tutStr, "{FFD70F}/copcarcolor [color id 1] [color id 2]\n");
     strcat(tutStr, "{FFD70F}Rank in /o(oc) chat\n");
@@ -16140,7 +16150,8 @@ StopGame(reason)
 			}
 			else if (gameMap == 7)
 			{
-				SendClientMessageToAllEx(COLOR_GOLD, "Nobody wins! President didn't get to the city hall in time whilst fugitives failed to assasinate the president.");
+				if(ProtectPresidentStage == 0) SendClientMessageToAllEx(COLOR_GOLD, "Nobody wins! President didn't get to the city hall in time whilst fugitives failed to assasinate the president.");
+				else if(ProtectPresidentStage == 1) SendClientMessageToAllEx(COLOR_GOLD, "Nobody wins! The president left the area and the fugitives failed to assassinate the president.");
 				President = -1;
 
 				foreach(new i : Player)
@@ -16250,6 +16261,9 @@ StopGame(reason)
 	}
 
 	President = -1;
+	ProtectPresidentStage = 0;
+	KillTimer(ProtectPresidentTimer);
+	GangZoneHideForAll(ProtectPresidentGangZone);
 
     foreach(new i : Player)
 	{
@@ -17036,6 +17050,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[playerid][inGame] == true)
 		{
+			if(DMHitsound[playerid] && PlayerInfo[playerid][Donator] > 0) PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0);
+
 			if(PlayerInfo[damagedid][currentTeam] == 1)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 2)
@@ -18334,6 +18350,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
     KillTimer(robberyTimer);
     ResetSpikes();
     ResetRoadblocks();
+
+	ProtectPresidentStage = 0;
 
     dini_Remove("CrashedPlayers.ini");
 
@@ -19637,25 +19655,83 @@ CMD:robbank(playerid)
 	return 1;
 }
 
+public OnPlayerLeaveDynamicArea(playerid, areaid)
+{
+	if(areaid == PTPzone && gameMap == 7)
+	{
+		StopGame(2);
+	}
+	return 1;
+}
+
+new timeInZonePTP = 60;
+
+forward winPTP();
+public winPTP()
+{
+	if(timeInZonePTP > 0)
+	{
+		timeInZonePTP--;
+		foreach(new i : Player)
+		{
+                if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2)
+                {
+					new gametext[15];
+					format(gametext, sizeof(gametext), "~b~~h~~h~%d", timeInZonePTP);
+					GameTextForPlayer(i, gametext, 1000, 4);
+                }    			
+		}
+	}
+	else if(timeInZonePTP <= 0)
+	{
+			foreach(new playboys : Player)
+			{
+				if(PlayerInfo[playboys][currentTeam] == 1)
+				{
+					SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Good job team, the backup has arrived and the president is now safe.");
+					SetPlayerHealth(President, 65535.0);
+				}    
+				if(PlayerInfo[playboys][currentTeam] == 2)
+				{
+					SendClientMessageEx(playboys, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Damn, the president's backup has arrived, no way we're getting to him now!");
+				}
+			}
+			StopGame(7);
+	}
+}
+
 public OnPlayerEnterCheckpoint(playerid)
 {
     if(gameMap == 7)
     {
         if(playerid == President)
         {
+			ProtectPresidentStage = 1;
+			ProtectPresidentTimer = SetTimer("winPTP", 1000, true);
+			timeFrozen = true;
+			timeInZonePTP = 60;
+
+			GangZoneShowForAll(ProtectPresidentGangZone, 0xFFFF00FF);
+
+			SetPlayerHealth(President, 100.0);
+			GivePlayerWeapon(President, 29, 100);
+
             foreach(new playboys : Player)
             {
                 if(PlayerInfo[playboys][currentTeam] == 1)
                 {
-                    SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Well done! The president was successfully transported and is now safe.");
-                    SetPlayerHealth(President, 65535.0);
+                    SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Well done! Wait at the city hall, backup will be here in a minute!");
+					SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Watch out though, the fugitives are still on their way!");
+					if(playboys != President) SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Protect the president until backup arrives! {9c9c9c}(1 minute)");
+					else if(playboys == President) SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Stay in the area marked on your minimap until backup arrives. You were given an MP5 for protection.");
                 }    
                 if(PlayerInfo[playboys][currentTeam] == 2)
                 {
-                    SendClientMessageEx(playboys, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Damn, the president has reached the city hall, no way we're getting to him now!");
+                    SendClientMessageEx(playboys, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Damn, the president has reached the city hall, but there's still a chance to get him!");
+					SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE:{FFFFFF} The president has arrived at the city hall, but his backup hasn't, so there's still a chance...");
+					SendClientMessageEx(playboys, -1, "... , go there and try to kill him, you have 60 seconds to do so before the backup arrives.");
                 }
-            }
-			StopGame(7);
+            }			
         }    
     }
 	if(gameMap == 5)
