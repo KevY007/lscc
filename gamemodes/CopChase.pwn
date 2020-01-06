@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -10321,7 +10321,7 @@ public OnPlayerConnect(playerid)
 	PlayerTextDrawSetOutline(playerid, SpeedTD[playerid][2], 1);
 	PlayerTextDrawSetProportional(playerid, SpeedTD[playerid][2], 1);
 
-	SpeedTD[playerid][3] = CreatePlayerTextDraw(playerid, 220.799999, 436, "LOADING...");
+	SpeedTD[playerid][3] = CreatePlayerTextDraw(playerid, 290.799999, 436, "LOADING...");
 	PlayerTextDrawBackgroundColor(playerid, SpeedTD[playerid][3], 255);
 	PlayerTextDrawFont(playerid, SpeedTD[playerid][3], 1);
 	PlayerTextDrawLetterSize(playerid, SpeedTD[playerid][3], 0.2, 0.999);
