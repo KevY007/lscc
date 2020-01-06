@@ -16946,6 +16946,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 	}
 	if(playerid != INVALID_PLAYER_ID)
 	{
+		if(DMHitsound[playerid] == true && PlayerInfo[playerid][Donator] > 0) PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0);
+
 		if(IsPlayerConnected(playerid) && PlayerInfo[playerid][currentTeam] == 1 && tazerEquipped[playerid] == true)
 		{
 			if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 2 && !PlayerInfo[damagedid][hasShot])
@@ -17070,8 +17072,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[playerid][inGame] == true)
 		{
-			if(DMHitsound[playerid] && PlayerInfo[playerid][Donator] > 0) PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0);
-
+			
 			if(PlayerInfo[damagedid][currentTeam] == 1)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 2)
@@ -17416,7 +17417,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		{
 			if(IndicatorGiveTimer[playerid] != 0) KillTimer(IndicatorGiveTimer[playerid]);
 
-			if(DMHitsound[playerid]) PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0);
 
 			IndicatorHits[playerid]++;
 			IndicatorDamage[playerid] += damage;
@@ -17901,6 +17901,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			}
 			if(( !IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_WALK)) || (IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_FIRE)) && GetPlayerVehicleSeat(playerid == 0))
 			{
+				if(GetVehicleModel(playerid) != 497)
 				if(IsPlayerSpawned(playerid))
 				{
 					cmd_lock(playerid);
@@ -17951,7 +17952,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			}
 		}
     }
-    if(PRESSED(KEY_FIRE) && (Rappel[playerid] == 0))
+    if(PRESSED(KEY_FIRE) && (Rappel[playerid] == 0) && GetVehicleModel(playerid) == 497)
 	{
 		if(IsPlayerInAnyVehicle(playerid))
 		{
@@ -19007,6 +19008,11 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			//-------------------------------------------------------------------------------|
 			foreach(new v : GameVehicles)
 			{
+				if(GetVehicleModel(v) == 560)
+				{
+					vehicleTeam[v] = 2;
+				}
+
 				if(GetVehicleModel(v) == 409) // Limo HP set to 5000
 				{
 					SetVehicleHealth(v, 5000.0);
@@ -19735,7 +19741,7 @@ public OnPlayerEnterCheckpoint(playerid)
 			timeFrozen = true;
 			timeInZonePTP = 60;
 
-			GangZoneShowForAll(ProtectPresidentGangZone, 0xFFFF00FF);
+			GangZoneFlashForAll(ProtectPresidentGangZone, 0xFFFF00AA);
 
 			SetPlayerHealth(President, 100.0);
 			GivePlayerWeapon(President, 29, 100);
