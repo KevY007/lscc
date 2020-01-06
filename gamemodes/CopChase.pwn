@@ -19043,24 +19043,34 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			Iter_Add(GameVehicles, CreateVehicle(490,1816.0889,-1774.4573,13.5877,179.7558,0,0, -1, 1));
 			//-------------------------------------------------------------------------------|
 			//FUGITIVE VEHICLES
-			// Savanna
-			Iter_Add(GameVehicles, CreateVehicle(567,1932.7963,-1588.7189,13.4347,180.3612,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(567,1932.7207,-1577.0889,13.4359,180.3849,-1,-1, -1, 0));
+			// Admiral
+			Iter_Add(GameVehicles, CreateVehicle(445,1932.7963,-1588.7189,13.4347,180.3612,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(445,1932.7207,-1577.0889,13.4359,180.3849,-1,-1, -1, 0));
 			// Huntley
 			Iter_Add(GameVehicles, CreateVehicle(579,1940.7910,-1581.8645,13.4407,181.2509,-1,-1, -1, 0));
 			Iter_Add(GameVehicles, CreateVehicle(579,1940.1488,-1593.7585,13.4255,178.9538,-1,-1, -1, 0));	
 			// Sultan
 			Iter_Add(GameVehicles, CreateVehicle(560,1929.2054,-1563.8975,13.4601,231.0890,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(560,1928.7902,-1556.0116,13.4725,228.1030,-1,-1, -1, 0));
 
 			//-------------------------------------------------------------------------------|
 			foreach(new v : GameVehicles)
 			{
-				if(GetVehicleModel(v) == 560)
+				if(GetVehicleModel(v) == 560 || 567 || 579 || 445)
 				{
 					vehicleTeam[v] = 2;
 				}
-
+				if(GetVehicleModel(v) == 490) // FBI Rancher HP set to 2500
+				{
+					SetVehicleHealth(v, 2500.0);
+					vehicleTeam[v] = 1;
+					SetVehicleParamsEx(v, true, false, false, false, false, false, false);
+				}				
+				if(GetVehicleModel(v) == 426) // Premier HP set to 1500
+				{
+					SetVehicleHealth(v, 1500.0);
+					vehicleTeam[v] = 1;
+					SetVehicleParamsEx(v, true, false, false, false, false, false, false);
+				}
 				if(GetVehicleModel(v) == 409) // Limo HP set to 5000
 				{
 					SetVehicleHealth(v, 5000.0);
@@ -24486,12 +24496,10 @@ public OnVehicleSpawn(vehicleid)
 
 public OnVehicleDamageStatusUpdate(vehicleid, playerid)
 {	
-	if(GetVehicleModel(vehicleid) == 409 && gameMap == 7)
+	if(GetVehicleModel(vehicleid) == 409)
 	{
-		new panels, doors, lights, tires;	
-		GetVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
-		UpdateVehicleDamageStatus(vehicleid, panels, doors, lights, 0); //Setting tires to 15 will pop them all
-		return 1;
+		GetPlayerVehicleID(vehicleid);
+		RepairVehicleTires(vehicleid);
 	}
 	return 1;
 }
