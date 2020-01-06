@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -6379,6 +6379,11 @@ CMD:carbomb(playerid, const params[])
 
 		new Float: vX, Float: vY, Float: vZ;
 		GetVehiclePos(PlayerInfo[playerid][CarBombOn], vX, vY, vZ);
+
+		foreach(new pl : Player)
+		{
+			if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn])) SetPlayerHealth(pl, 0.0);
+		}
 
 		CreateExplosion(vX, vY, vZ, 6, 15.0);
 		SetVehicleHealth(PlayerInfo[playerid][CarBombOn], 69.42);
@@ -16928,9 +16933,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					TogglePlayerControllable(damagedid, false);
 
-					ApplyAnimation(damagedid, "PED", "KO_SPIN_L", 4.1, false, true, true, true, 0, false);
-
-					SetTimerEx("ApplyTackledAnim", 500, false, "d", damagedid);
+					SetTimerEx("ApplyTackledAnim", 500, false, "dd", playerid, damagedid);
 				
 					cmd_me(playerid, sprintf("runs at %s and tried to tackle them to the ground.", PlayerName(damagedid, true)));
 					tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", 7000, false, "i", damagedid);
@@ -17686,9 +17689,11 @@ SetPlayerShot(playerid, typeOrWeapon[])
 	fugitiveShownTick = GetTickCount();
 }
 
-forward public ApplyTackledAnim(hitid);
-public ApplyTackledAnim(hitid)
+forward public ApplyTackledAnim(tackler, hitid);
+public ApplyTackledAnim(tackler, hitid)
 {
+	ApplyAnimation(tackler, "PED", "KO_SPIN_L", 4.1, false, true, true, true, 0, false);
+
 	TogglePlayerControllable(hitid, false);
 
 	ApplyAnimation(hitid, "PED", "KO_SPIN_L", 4.1, false, true, true, true, 0, false);
