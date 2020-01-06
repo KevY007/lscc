@@ -16668,7 +16668,13 @@ public SendTipPTP()
 		{
 			TogglePlayerControllable(playa, true);
 			if(playa == President) SendClientMessage(President, COLOR_GREEN, "TIP: {FFFFFF}Don't leave the bulletproof limo unless you have no other choice. You were given a Colt .45 for protection.");
-			else if(playa != President) SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch:{ffffff} We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
+			else if(playa != President) 
+			{
+				SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch:{ffffff} We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
+
+				SetPlayerHealth(playa, 100.0);
+				SetPlayerArmour(playa, 100.0);
+			}
 		}
 		if(PlayerInfo[playa][currentTeam] == 2)
 		{
@@ -16676,6 +16682,9 @@ public SendTipPTP()
 			SendClientMessage(playa, COLOR_GREEN, "TIP:{FFFFFF} You can try to cut the president convoy's way in order to stop them.");
 			HidePlayerFromMap(playa);
 			SetPlayerColor(playa, 0xAA333300); // Hide fugitives from map
+
+			SetPlayerHealth(playa, 100.0);
+			SetPlayerArmour(playa, 100.0);			
 		}
 	}
 	return 1;
