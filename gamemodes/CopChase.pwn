@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -1370,13 +1370,14 @@ realRepairVehicle(vehicleid)
 			case 597: SetVehicleHealth(vehicleid, 1450.0);
 			case 497: SetVehicleHealth(vehicleid, 5000.0);
 			case 560: SetVehicleHealth(vehicleid, 1650.0);
+			case 409: SetVehicleHealth(vehicleid, 5000.0);
 			case 402:
 			{
 				SetVehicleHealth(vehicleid, 1536.0);
 			}
 			case 426:
 			{
-				SetVehicleHealth(vehicleid, 1728.0);
+				SetVehicleHealth(vehicleid, 1500.0);
 			}
 			case 541: SetVehicleHealth(vehicleid, 1500.0);
 		}
@@ -4969,7 +4970,7 @@ VehiclePrice(modelid)
 }
 
 IsBulletWeapon(weaponid)
-    return (WEAPON_COLT45 <= weaponid <= WEAPON_SNIPER) || weaponid == WEAPON_MINIGUN;
+    return (25 <= weaponid <= 34);
 
 forward public KickPlayerEx(banned);
 public KickPlayerEx(banned)
@@ -16346,7 +16347,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 	{
 		if(PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2)
 		{
-			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing H and turn the engine on or off by pressing 2 .");
+			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing LEFT ALT and turn the engine on or off by pressing 2 .");
 		}
 	}
 
@@ -16598,7 +16599,8 @@ public SpawnPTP()
 
 					ShowPlayerOnMap(playa);
 					SetPlayerColor(playa, COLOR_PRESIDENT);
-					SetPlayerArmour(playa, 50.0);
+					SetPlayerHealth(playa, 150.0);
+					SetPlayerArmour(playa, 100.0);
 				}
 
 				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
@@ -17038,7 +17040,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				return 0;
 			}
 			#if defined ANTICHEAT
-			if((weaponid < 25 || weaponid > 34) || weaponid != 22)
+			if((weaponid < 25 || weaponid > 34))
 			{
 				if(AntiCheatTakeAction(playerid, false))
 				{
@@ -17897,7 +17899,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					return cmd_engine(playerid);
 				}
 			}
-			if(( !IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_CTRL_BACK)) || (IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_CROUCH)))
+			if(( !IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_WALK)) || (IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_FIRE)) && GetPlayerVehicleSeat(playerid == 0))
 			{
 				if(IsPlayerSpawned(playerid))
 				{
@@ -18542,7 +18544,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 	new Float:percentPeopleTTL = 40.0;
 
-	if(gameMap == 5 || gameMap == 6 || gameMap == 7) percentPeopleTTL = 50.0;
+	if(gameMap == 5 || gameMap == 6) percentPeopleTTL = 50.0;
 
 	new fugitives = floatround(Iter_Count(gamePlayers) * (percentPeopleTTL / 100), floatround_round);
 
@@ -20850,6 +20852,17 @@ DestroyVehicleAttachments(vehicleid)
 	VehicleAttachments[5][vehicleid] = INVALID_OBJECT_ID;
 	VehicleAttachments[6][vehicleid] = INVALID_OBJECT_ID;
 	VehicleAttachments[7][vehicleid] = INVALID_OBJECT_ID;
+
+	DestroyDynamicObject(limo_flags[vehicleid][0]);
+	DestroyDynamicObject(limo_flags[vehicleid][1]);
+	DestroyDynamicObject(limo_flags[vehicleid][2]);
+	DestroyDynamicObject(limo_flags[vehicleid][3]);
+
+	limo_flags[vehicleid][0] = INVALID_OBJECT_ID;
+	limo_flags[vehicleid][1] = INVALID_OBJECT_ID;
+	limo_flags[vehicleid][2] = INVALID_OBJECT_ID;
+	limo_flags[vehicleid][3] = INVALID_OBJECT_ID;
+
 	return 1;
 }
 
@@ -21412,17 +21425,28 @@ public TimeUpdate()
 		        StopGame(2);
 		    }
 
-			if(escapeValue >= 70.0)
+			if(escapeValue >= 70.0 && gameMap != 7)
 			{
 				foreach(new p : Fugitives)
 				{
 					if(PlayerInfo[p][hasShot] == false)
 					{
 						SetPlayerShot(p, "Aiding Armed Suspects");
-						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}More than 70 percent of the time has elapsed, you have the shot tag now");
+						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}More than 70 percent of the time has elapsed, you have the shot tag now.");
 					}
 				}
 			}
+			if(escapeValue >= 20.0 && gameMap == 7)
+			{
+				foreach(new p : Fugitives)
+				{
+					if(PlayerInfo[p][hasShot] == false)
+					{
+						SetPlayerShot(p, "Attempted Assault on a Government Employee");
+						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}20 percent of the time has elapsed, you have the shot tag now.");
+					}
+				}
+			}			
 		}
 	
 		if(copCount == copWounded)
@@ -24403,6 +24427,24 @@ public OnVehicleSpawn(vehicleid)
 	RepairVehicle(vehicleid);
     return 1;
 }
+
+public OnVehicleDamageStatusUpdate(vehicleid, playerid)
+{	
+	if(vehicleid == 409 && gameMap == 7)
+	{
+		// Get the damage status of all the components
+		new panels, doors, lights, tires;	
+		GetVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
+	
+		// Set the tires to 0, which means none are popped
+		tires = 0;
+	
+		// Update the vehicle's damage status with unpopped tires
+		UpdateVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
+	}
+	return 1;
+}
+   
 
 public OnVehicleDeath(vehicleid, killerid)
 {
