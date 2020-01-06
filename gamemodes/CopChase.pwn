@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -1375,11 +1375,9 @@ realRepairVehicle(vehicleid)
 			{
 				SetVehicleHealth(vehicleid, 1536.0);
 			}
-			case 426:
-			{
-				SetVehicleHealth(vehicleid, 1500.0);
-			}
+			case 426: SetVehicleHealth(vehicleid, 1500.0);
 			case 541: SetVehicleHealth(vehicleid, 1500.0);
+			case 490: SetVehicleHealth(vehicleid, 2500.0);
 		}
 	}
     return vehicleid;
@@ -24494,6 +24492,7 @@ public OnVehicleDamageStatusUpdate(vehicleid, playerid)
 		new panels, doors, lights, tires;	
 		GetVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
 		UpdateVehicleDamageStatus(vehicleid, panels, doors, lights, 0); //Setting tires to 15 will pop them all
+		return 1;
 	}
 	return 1;
 }
