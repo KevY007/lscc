@@ -3844,7 +3844,7 @@ TextdrawStatusHandler(playerid)
 
 
 
-			if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && fugitiveShown == true))
+			if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && fugitiveShown == true) && gameMap != 7)
 			{
 				PlayerTextDrawSetString(playerid, visibleText[playerid], "~r~Visible");
 				PlayerTextDrawShow(playerid, visibleText[playerid]);
@@ -4475,6 +4475,8 @@ LoadClans()
 
 HidePlayerFromMap(playerid)
 {
+	if(gameMap == 7) return 0;
+
 	foreach(new p : Player)
 	{
 	    SetPlayerMarkerForPlayer( p, playerid, ( GetPlayerColor( playerid ) & 0xFFFFFF00 ) );
@@ -4484,6 +4486,8 @@ HidePlayerFromMap(playerid)
 
 ShowPlayerOnMap(playerid)
 {
+	if(gameMap == 7) return 0;
+
 	foreach(new p : Player)
 	{
 		SetPlayerMarkerForPlayer( p, playerid, ( GetPlayerColor( playerid ) | 0x000000CC ) );
@@ -16567,7 +16571,7 @@ public SpawnPTP()
 				else
 				{
 
-					if(PlayerInfo[playa][Donator] > 0) SetPlayerSkin(playa, 20057); // Donators get PUTIN skin.
+					if(PlayerInfo[playa][Donator] > 0) SetPlayerSkin(playa, 20062); // Donators get TRUMP skin.
 					else SetPlayerSkin(playa, 295); // Currently set to TORENO skin.	
 					ResetPlayerWeapons(playa);
 					GivePlayerWeapon(playa, 3, 1);					
@@ -18961,7 +18965,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 			// POLICE VEHICLES
 			// The Limousine
-			Iter_Add(GameVehicles, CreateVehicle(409,1816.1539,-1782.9178,13.2604,179.6478,0,0, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(409,1816.1539,-1782.9178,13.2604,179.6478,1,1, -1, 0));
 			// Premier (unmarked cruiser)
 			Iter_Add(GameVehicles, CreateVehicle(426,1816.2091,-1798.2247,13.1858,180.4711,0,1, -1, 1));
 			Iter_Add(GameVehicles, CreateVehicle(426,1816.2069,-1768.1309,13.1797,179.1117,0,1, -1, 1));
@@ -20302,7 +20306,7 @@ CMD:gps(playerid)
 	    ShowPlayerOnMap(playerid);
 	    UpdatePlayerVariable(playerid);
 	}
-	if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && fugitiveShown == true))
+	if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && fugitiveShown == true) && gameMap != 7)
 	{
 		PlayerTextDrawSetString(playerid, visibleText[playerid], "~r~Visible");
 		PlayerTextDrawShow(playerid, visibleText[playerid]);
@@ -21473,26 +21477,29 @@ public TimeUpdate()
 	        }
 	        if(fugitiveShown == true)
 			{
-			    if(GetTickDiff(GetTickCount(), fugitiveShownTick) < 37000 && fugitiveShownTick != 0)
+				if(gameMap != 7)
 				{
-				    foreach(new i : Fugitives)
-				    {
-				    	PlayerTextDrawSetString(i, visibleText[i], "~r~Visible");
-						PlayerTextDrawShow(i, visibleText[i]);
-				        SetPlayerColor(i, COLOR_FUGITIVE);
-						ShowPlayerOnMap(i);
-				    }
-				}
-				else
-				{
-				    fugitiveShown = false;
-				    fugitiveShownCount = 0;
-				    fugitiveShownTick = 0;
-				    foreach(new i : Fugitives)
-				    {
-						PlayerTextDrawHide(i, visibleText[i]);
-				    	SetPlayerColor(i, COLOR_FUGITIVE);
-                        HidePlayerFromMap(i);
+					if(GetTickDiff(GetTickCount(), fugitiveShownTick) < 37000 && fugitiveShownTick != 0)
+					{
+						foreach(new i : Fugitives)
+						{
+							PlayerTextDrawSetString(i, visibleText[i], "~r~Visible");
+							PlayerTextDrawShow(i, visibleText[i]);
+							SetPlayerColor(i, COLOR_FUGITIVE);
+							ShowPlayerOnMap(i);
+						}
+					}
+					else
+					{
+						fugitiveShown = false;
+						fugitiveShownCount = 0;
+						fugitiveShownTick = 0;
+						foreach(new i : Fugitives)
+						{
+							PlayerTextDrawHide(i, visibleText[i]);
+							SetPlayerColor(i, COLOR_FUGITIVE);
+							HidePlayerFromMap(i);
+						}
 					}
 				}
 			}
