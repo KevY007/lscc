@@ -898,7 +898,6 @@ new NOSCooldown[MAX_PLAYERS];
 new ProtectPresidentStage = 0;
 new ProtectPresidentTimer;
 new ProtectPresidentGangZone;
-new PTPzone;
 
 new Float:escapeValue = 0.0;
 new PlayerBar:escapeBar[MAX_PLAYERS];
@@ -6493,7 +6492,7 @@ CMD:enter(playerid)
 
 	if(gameMap == 7) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");
 
-	if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 20 seconds after a fugitive enters one!");
+	if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
 
 	if(IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0)
 	{
@@ -7337,7 +7336,6 @@ public OnGameModeInit()
 	// Prison end
 
 	// Protect The President GANG ZONE
-	PTPzone = CreateDynamicRectangle(-2750.2142639160156, 328.85691833496094, -2661.2142639160156, 421.85691833496094);
 	ProtectPresidentGangZone = GangZoneCreate(-2750.2142639160156, 328.85691833496094, -2661.2142639160156, 421.85691833496094);
 
 
@@ -19216,11 +19214,14 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	fugitiveShownCount = 0;
 	fugitiveShown = true;
 	fugitiveShownTick = GetTickCount();
-	      
+ 
 	foreach(new i : Fugitives)
 	{
-		PlayerTextDrawSetString(i, visibleText[i], "~r~Visible");
-		PlayerTextDrawShow(i, visibleText[i]);
+		if(gameMap != 7)
+		{
+			PlayerTextDrawSetString(i, visibleText[i], "~r~Visible");
+			PlayerTextDrawShow(i, visibleText[i]);
+		}
 		SetPlayerColor(i, COLOR_FUGITIVE);
 		ShowPlayerOnMap(i);
 	}
@@ -19655,15 +19656,6 @@ CMD:robbank(playerid)
 	return 1;
 }
 
-public OnPlayerLeaveDynamicArea(playerid, areaid)
-{
-	if(areaid == PTPzone && gameMap == 7)
-	{
-		StopGame(2);
-	}
-	return 1;
-}
-
 new timeInZonePTP = 60;
 
 forward winPTP();
@@ -19671,15 +19663,22 @@ public winPTP()
 {
 	if(timeInZonePTP > 0)
 	{
-		timeInZonePTP--;
-		foreach(new i : Player)
+		if(IsPlayerInRangeOfPoint(President, 55.0, -2706.5339,376.2255,4.9687))
 		{
-                if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2)
-                {
-					new gametext[15];
-					format(gametext, sizeof(gametext), "~b~~h~~h~%d", timeInZonePTP);
-					GameTextForPlayer(i, gametext, 1000, 4);
-                }    			
+			timeInZonePTP--;
+			foreach(new i : Player)
+			{
+					if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2)
+					{
+						new gametext[15];
+						format(gametext, sizeof(gametext), "~b~~h~~h~%d", timeInZonePTP);
+						GameTextForPlayer(i, gametext, 1000, 4);
+					}    			
+			}
+		}
+		else if(!IsPlayerInRangeOfPoint(President, 55.0, -2706.5339,376.2255,4.9687))
+		{
+			StopGame(2);
 		}
 	}
 	else if(timeInZonePTP <= 0)
