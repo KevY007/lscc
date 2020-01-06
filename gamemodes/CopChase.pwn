@@ -10321,7 +10321,7 @@ public OnPlayerConnect(playerid)
 	PlayerTextDrawSetOutline(playerid, SpeedTD[playerid][2], 1);
 	PlayerTextDrawSetProportional(playerid, SpeedTD[playerid][2], 1);
 
-	SpeedTD[playerid][3] = CreatePlayerTextDraw(playerid, 270.799999, 436, "LOADING...");
+	SpeedTD[playerid][3] = CreatePlayerTextDraw(playerid, 265.799999, 436, "LOADING...");
 	PlayerTextDrawBackgroundColor(playerid, SpeedTD[playerid][3], 255);
 	PlayerTextDrawFont(playerid, SpeedTD[playerid][3], 1);
 	PlayerTextDrawLetterSize(playerid, SpeedTD[playerid][3], 0.2, 0.999);
@@ -12173,11 +12173,11 @@ public PlayerUpdateTimer(playerid)
 			GetVehicleParamsEx(vid, engine, lights, alarm, doors, bonnet, boot, objective);
 			if (doors == 1)
 			{
-				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door status: ~r~Locked"));
+				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door Status: ~r~Locked"));
 			}
 			else 
 			{
-				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door status: ~g~Unlocked"));
+				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door Status: ~g~Unlocked"));
 			}
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][0]);
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][1]);
@@ -12242,11 +12242,11 @@ public PlayerUpdateTimer(playerid)
 			GetVehicleParamsEx(vid, engine, lights, alarm, doors, bonnet, boot, objective);
 			if (doors == 1)
 			{
-				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door status: ~r~Locked"));
+				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door Status: ~r~Locked"));
 			}
 			else 
 			{
-				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door status: ~g~Unlocked"));
+				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door Status: ~g~Unlocked"));
 			}			
 		}
 	}
