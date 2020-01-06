@@ -4475,8 +4475,6 @@ LoadClans()
 
 HidePlayerFromMap(playerid)
 {
-	if(gameMap == 7) return 0;
-
 	foreach(new p : Player)
 	{
 	    SetPlayerMarkerForPlayer( p, playerid, ( GetPlayerColor( playerid ) & 0xFFFFFF00 ) );
@@ -6382,7 +6380,7 @@ CMD:carbomb(playerid, const params[])
 		new Float: vX, Float: vY, Float: vZ;
 		GetVehiclePos(PlayerInfo[playerid][CarBombOn], vX, vY, vZ);
 
-		CreateExplosion(vX, vY, vZ, 0, 10.0);
+		CreateExplosion(vX, vY, vZ, 6, 15.0);
 		SetVehicleHealth(PlayerInfo[playerid][CarBombOn], 69.42);
 
 		PlayerInfo[playerid][CarBombOn] = -1;
@@ -8321,17 +8319,17 @@ public DeployTaserBeanbag(playerid, stage, beanbag)
 			case 0:
 			{
 				SetPlayerChatBubble(playerid, sprintf("* is deploying a beanbag. *"), COLOR_ME2, 25.0, 700);
-				SetTimerEx("DeployTaserBeanbag", 500, false, "ddd", playerid, 1, 1);
+				SetTimerEx("DeployTaserBeanbag", 1250, false, "ddd", playerid, 1, 1);
 			}
 			case 1:
 			{
 				SetPlayerChatBubble(playerid, sprintf("* is deploying a beanbag.. *"), COLOR_ME2, 25.0, 700);
-				SetTimerEx("DeployTaserBeanbag", 500, false, "ddd", playerid, 2, 1);
+				SetTimerEx("DeployTaserBeanbag", 1250, false, "ddd", playerid, 2, 1);
 			}
 			case 2:
 			{
 				SetPlayerChatBubble(playerid, sprintf("* is deploying a beanbag... *"), COLOR_ME2, 25.0, 700);
-				SetTimerEx("DeployTaserBeanbag", 500, false, "ddd", playerid, 3, 1);
+				SetTimerEx("DeployTaserBeanbag", 1250, false, "ddd", playerid, 3, 1);
 			}
 			case 3:
 			{
@@ -8387,6 +8385,7 @@ CMD:tackle(playerid)
 	}
 	else
 	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[ ! ] {FFFFFF}Tackling mode has been disabled.");
 		tackleMode[playerid] = false;
 	}
 	return 1;
@@ -8443,7 +8442,7 @@ CMD:beanbag(playerid)
 	    //if(GetPlayerWeapon(playerid) != 24) return SendClientMessageEx(playerid, COLOR_RED, "You must be holding your deagle!");
 
 		SetPlayerChatBubble(playerid, sprintf("* is deploying a beanbag *"), COLOR_ME2, 25.0, 700);
-		SendClientMessageEx(playerid, COLOR_ACMD, "[#] {FFFFFF}Beanbag will deploy in 2 seconds...");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[#] {FFFFFF}Beanbag will deploy in 4 seconds...");
 		CanUseTaser[playerid] = false;
 
 		SetTimerEx("DeployTaserBeanbag", 250, false, "ddd", playerid, 0, 1);
@@ -14468,7 +14467,13 @@ CMD:unbanip(playerid, const params[])
 CMD:hitsound(playerid)
 {
 	DMHitsound[playerid] = !DMHitsound[playerid];
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}DM Hitsounds have been %s.", DMHitsound ? "enabled" : "disabled");
+	
+	if(!DMHitsound[playerid]) SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You have disabled hitsounds!");
+	else if(DMHitsound[playerid])
+	{
+		SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have enabled hitsounds!");
+		if(PlayerInfo[playerid][Donator] == 0) SendClientMessage(playerid, COLOR_RED, "You will only hear hitsounds in deathmatch! Donators can hear it in copchase too (/donorperks)!");
+	} 
 	return 1;
 }
 
@@ -16332,6 +16337,13 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
         SetPVarInt(playerid, "switch_WeaponID", weapID);
         if(IsBulletWeapon(weapID)) SendClientMessage(playerid, COLOR_ACMD, "[?] {FFFFFF}You can scroll drive-by weapons using Q and E keys.");
     }
+	if(newstate == PLAYER_STATE_DRIVER)
+	{
+		if(PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2)
+		{
+			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing H and turn the engine on or off by pressing 2 .");
+		}
+	}
 
 	if(newstate == PLAYER_STATE_PASSENGER || newstate == PLAYER_STATE_DRIVER)
 	{
@@ -16517,6 +16529,7 @@ public SpawnPTP()
 
 	foreach(new z : Fugitives)
 	{
+		HidePlayerFromMap(z);
 
 		SetPlayerPos(z, 1937.4355 + random(5), -1573.7035 + random(5), 13.5897 + random(5));
 		SetPlayerFacingAngle(z, 180.0);
@@ -16911,7 +16924,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		{
 			if(PlayerInfo[playerid][currentTeam] != PlayerInfo[damagedid][currentTeam])
 			{
-				if((PlayerInfo[damagedid][currentTeam] == 2 && PlayerInfo[damagedid][hasShot] == true) == false)
+				if(PlayerInfo[damagedid][currentTeam] == 2)
 				{
 					TogglePlayerControllable(damagedid, false);
 
@@ -17879,7 +17892,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					return cmd_engine(playerid);
 				}
 			}
-			if(newkeys & KEY_CTRL_BACK)
+			if(( !IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_CTRL_BACK)) || (IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_CROUCH)))
 			{
 				if(IsPlayerSpawned(playerid))
 				{
@@ -19022,8 +19035,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			{				
 				for(new num = 0; num < 50; num++) SendClientMessageEx(z, -1, " ");
 				SetPlayerPos(z, 1863.0574, -1776.5015, 0);
-				SetPlayerCameraPos(z, 1863.0574, -1776.5015, 52.2224);
-				SetPlayerCameraLookAt(z, 1862.0540, -1776.5020, 51.5823);
+				SetPlayerCameraPos(z, 1831.1312, -1740.4637, 13.4378);
+				SetPlayerCameraLookAt(z, 1830.4620, -1741.2163, 13.4677);
 
 				if(PlayerInfo[z][currentTeam] == 2)
 				{
