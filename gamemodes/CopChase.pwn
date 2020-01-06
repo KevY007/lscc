@@ -6549,7 +6549,7 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Armed Robbery");
-			if(copsCanEnter == false) SetTimer("AllowCopsEnter", 20000, false);
+			if(copsCanEnter == false) SetTimer("AllowCopsEnter", 10000, false);
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1433.8127, -968.4239, 37.3910)) // Bank Back Entrance
@@ -6570,7 +6570,7 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Armed Robbery");
-			if(copsCanEnter == false) SetTimer("AllowCopsEnter", 20000, false);
+			if(copsCanEnter == false) SetTimer("AllowCopsEnter", 10000, false);
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1797.4961, -1578.8918, 14.0853)) // County Jail Entrance
@@ -6591,7 +6591,7 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Armed Robbery");
-			if(copsCanEnter == false) SetTimer("AllowCopsEnter", 20000, false);
+			if(copsCanEnter == false) SetTimer("AllowCopsEnter", 10000, false);
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1772.3499, -1548.4374, 9.9063)) // Yard -> Cell block
@@ -6663,7 +6663,7 @@ CMD:enter(playerid)
 			if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 			{
 				SetPlayerShot(playerid, "Armed Robbery");
-				if(copsCanEnter == false) SetTimer("AllowCopsEnter", 20000, false);
+				if(copsCanEnter == false) SetTimer("AllowCopsEnter", 10000, false);
 			}
 
 			if(Iter_Contains(Fugitives, playerid) && strfind(TeleportInfo[i][Name], "roof", true) == -1)
