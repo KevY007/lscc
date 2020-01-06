@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
