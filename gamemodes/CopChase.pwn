@@ -21500,7 +21500,7 @@ public TimeUpdate()
 					if(PlayerInfo[p][hasShot] == false)
 					{
 						SetPlayerShot(p, "Attempted Assault on a Government Employee");
-						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}20 percent of the time has elapsed, you have the shot tag now.");
+						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}40 percent of the time has elapsed, you have the shot tag now.");
 					}
 				}
 			}			
@@ -24491,7 +24491,9 @@ public OnVehicleDamageStatusUpdate(vehicleid, playerid)
 {	
 	if(GetVehicleModel(vehicleid) == 409 && gameMap == 7)
 	{
-		RepairVehicleTires(vehicleid);
+		new panels, doors, lights, tires;	
+		GetVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
+		UpdateVehicleDamageStatus(vehicleid, panels, doors, lights, 0); //Setting tires to 15 will pop them all
 	}
 	return 1;
 }
