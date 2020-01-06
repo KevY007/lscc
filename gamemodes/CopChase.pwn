@@ -16502,7 +16502,7 @@ public SpawnPTP()
 	foreach(new z : Fugitives)
 	{
 
-		//SetPlayerPos(z, 1937.4355 + random(5), -1573.7035 + random(5), 13.5897 + random(5)); - commenting this should prevent the extra setplayerpos
+		SetPlayerPos(z, 1937.4355 + random(5), -1573.7035 + random(5), 13.5897 + random(5));
 		SetPlayerFacingAngle(z, 180.0);
 		SetPlayerInterior(z, 0);
 		TogglePlayerControllable(z, false);
@@ -16538,7 +16538,7 @@ public SpawnPTP()
 
 			if(PlayerInfo[playa][currentTeam] == 1)
 			{
-				// SetPlayerPos(playa, 1795.1248 + random(2),-1797.1208 + random(2),13.5487 + random(2)); - same as for fugitives, this should prevent the extra setplayerpos
+				SetPlayerPos(playa, 1795.1248 + random(2),-1797.1208 + random(2),13.5487 + random(2));
 				SetPlayerFacingAngle(playa, 270);
 			    SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5);
 
