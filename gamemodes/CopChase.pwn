@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -16933,9 +16933,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					TogglePlayerControllable(damagedid, false);
 
-					SetTimerEx("ApplyTackledAnim", 500, false, "dd", playerid, damagedid);
+					SetTimerEx("ApplyTackledAnim", 750, false, "dd", playerid, damagedid);
 				
-					cmd_me(playerid, sprintf("runs at %s and tried to tackle them to the ground.", PlayerName(damagedid, true)));
+					cmd_me(playerid, sprintf("runs at %s and tries to tackle them to the ground.", PlayerName(damagedid, true)));
 					tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", 7000, false, "i", damagedid);
 					playerTazed[damagedid] = true;
 				}
