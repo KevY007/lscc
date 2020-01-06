@@ -17739,9 +17739,12 @@ SetPlayerShot(playerid, typeOrWeapon[])
 		allowCopsShootTimer = SetTimer("allowCopsToShoot", 1, false);
 	}
 	UpdatePlayerVariable(playerid);
-	fugitiveShownCount = 0;
-	fugitiveShown = true;
-	fugitiveShownTick = GetTickCount();
+	if(gameMap != 7)
+	{
+		fugitiveShownCount = 0;
+		fugitiveShown = true;
+		fugitiveShownTick = GetTickCount();
+	}
 }
 
 forward public ApplyTackledAnim(tackler, hitid);
@@ -21490,7 +21493,7 @@ public TimeUpdate()
 					}
 				}
 			}
-			if(escapeValue >= 20.0 && gameMap == 7)
+			if(escapeValue >= 40.0 && gameMap == 7)
 			{
 				foreach(new p : Fugitives)
 				{
@@ -24488,15 +24491,7 @@ public OnVehicleDamageStatusUpdate(vehicleid, playerid)
 {	
 	if(GetVehicleModel(vehicleid) == 409 && gameMap == 7)
 	{
-		// Get the damage status of all the components
-		new panels, doors, lights, tires;	
-		GetVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
-	
-		// Set the tires to 0, which means none are popped
-		tires = 0;
-	
-		// Update the vehicle's damage status with unpopped tires
-		UpdateVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
+		RepairVehicleTires(vehicleid);
 	}
 	return 1;
 }
