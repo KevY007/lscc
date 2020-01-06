@@ -19661,7 +19661,7 @@ new timeInZonePTP = 60;
 forward winPTP();
 public winPTP()
 {
-	if(timeInZonePTP > 0)
+	if(timeInZonePTP > 0 && President != -1)
 	{
 		if(IsPlayerInRangeOfPoint(President, 55.0, -2706.5339,376.2255,4.9687))
 		{
