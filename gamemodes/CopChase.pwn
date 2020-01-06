@@ -18593,7 +18593,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 	new Float:percentPeopleTTL = 40.0;
 
-	if(gameMap == 5 || gameMap == 6) percentPeopleTTL = 50.0;
+	if(gameMap == 5 || gameMap == 6 || gameMap == 7) percentPeopleTTL = 50.0;
 
 	new fugitives = floatround(Iter_Count(gamePlayers) * (percentPeopleTTL / 100), floatround_round);
 
