@@ -879,7 +879,7 @@ new LEASkinList = mS_INVALID_LISTID;
 new FugitiveSkinList = mS_INVALID_LISTID;
 new AdminSkinList = mS_INVALID_LISTID;
 new PlayerText:InfoBox[MAX_PLAYERS], PlayerText:InfoBoxTitle[MAX_PLAYERS];
-new PlayerText:SpeedTD[MAX_PLAYERS][3];
+new PlayerText:SpeedTD[MAX_PLAYERS][4];
 new bool:Pulsating[MAX_PLAYERS];
 new PulsateSide[MAX_PLAYERS];
 new gameStatus = 0;
@@ -3884,12 +3884,14 @@ TextdrawStatusHandler(playerid)
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][0]);
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][1]);
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][2]);
+			PlayerTextDrawShow(playerid, SpeedTD[playerid][3]);
 		}
 		else
 		{
 			PlayerTextDrawHide(playerid, SpeedTD[playerid][0]);
 			PlayerTextDrawHide(playerid, SpeedTD[playerid][1]);
 			PlayerTextDrawHide(playerid, SpeedTD[playerid][2]);
+			PlayerTextDrawHide(playerid, SpeedTD[playerid][3]);
 		}
 	}
 	else
@@ -3897,6 +3899,7 @@ TextdrawStatusHandler(playerid)
 		PlayerTextDrawHide(playerid, SpeedTD[playerid][0]);
 		PlayerTextDrawHide(playerid, SpeedTD[playerid][1]);
 		PlayerTextDrawHide(playerid, SpeedTD[playerid][2]);
+		PlayerTextDrawHide(playerid, SpeedTD[playerid][3]);
 
 		HidePlayerProgressBar(playerid, escapeBar[playerid]);
 		PlayerTextDrawHide(playerid, visibleText[playerid]);
@@ -10318,6 +10321,14 @@ public OnPlayerConnect(playerid)
 	PlayerTextDrawSetOutline(playerid, SpeedTD[playerid][2], 1);
 	PlayerTextDrawSetProportional(playerid, SpeedTD[playerid][2], 1);
 
+	SpeedTD[playerid][3] = CreatePlayerTextDraw(playerid, 220.799999, 436, "LOADING...");
+	PlayerTextDrawBackgroundColor(playerid, SpeedTD[playerid][3], 255);
+	PlayerTextDrawFont(playerid, SpeedTD[playerid][3], 1);
+	PlayerTextDrawLetterSize(playerid, SpeedTD[playerid][3], 0.2, 0.999);
+	PlayerTextDrawColor(playerid, SpeedTD[playerid][3], -1);
+	PlayerTextDrawSetOutline(playerid, SpeedTD[playerid][3], 1);
+	PlayerTextDrawSetProportional(playerid, SpeedTD[playerid][3], 1); 
+
 	
 	escapeBar[playerid] = CreatePlayerProgressBar(playerid, 510.000000, 420.000000, 130.000000, 11.500000, 0x2969FFFF, 98.000000, BAR_DIRECTION_RIGHT);
 	// old bar col: 559845375 (blue)
@@ -12158,9 +12169,20 @@ public PlayerUpdateTimer(playerid)
 
 			PlayerTextDrawSetString(playerid, SpeedTD[playerid][2], sprintf("Vehicle Health: ~g~%.0f%%", percentage));
 
+			new engine, lights, alarm, doors, bonnet, boot, objective;
+			GetVehicleParamsEx(vid, engine, lights, alarm, doors, bonnet, boot, objective);
+			if (doors == 1)
+			{
+				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door status: ~r~Locked"));
+			}
+			else 
+			{
+				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door status: ~g~Unlocked"));
+			}
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][0]);
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][1]);
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][2]);
+			PlayerTextDrawShow(playerid, SpeedTD[playerid][3]);
 		}
 	}
 	else if(GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
@@ -12215,6 +12237,17 @@ public PlayerUpdateTimer(playerid)
 			new Float:percentage = (((hp - 250.0) / (1000.0 - 250.0)) * 100.0);
 
 			PlayerTextDrawSetString(playerid, SpeedTD[playerid][2], sprintf("Vehicle Health: ~g~%.0f%%", percentage));
+
+			new engine, lights, alarm, doors, bonnet, boot, objective;
+			GetVehicleParamsEx(vid, engine, lights, alarm, doors, bonnet, boot, objective);
+			if (doors == 1)
+			{
+				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door status: ~r~Locked"));
+			}
+			else 
+			{
+				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door status: ~g~Unlocked"));
+			}			
 		}
 	}
 
