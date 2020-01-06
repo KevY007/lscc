@@ -19020,6 +19020,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 			foreach(new z : gamePlayers)
 			{				
+				for(new num = 0; num < 50; num++) SendClientMessageEx(z, -1, " ");
 				SetPlayerPos(z, 1863.0574, -1776.5015, 0);
 				SetPlayerCameraPos(z, 1863.0574, -1776.5015, 52.2224);
 				SetPlayerCameraLookAt(z, 1862.0540, -1776.5020, 51.5823);
