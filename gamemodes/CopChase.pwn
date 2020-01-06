@@ -23165,7 +23165,7 @@ CMD:game(playerid, const params[])
 
 		if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	    if(StartGame()) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been started by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-		else SendClientMessageEx(playerid, COLOR_RED, "Couldn't start the copchase! Is one already going on?");
+		else SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Couldn't start the copchase! Is one already going on?");
 
 		Log("Game", "Server", "%s Force game start attempt by %s.", TimeDate(), PlayerName(playerid, true));
 	}
@@ -23175,7 +23175,7 @@ CMD:game(playerid, const params[])
 
 		if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	    if(StopGame(3)) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been stopped by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-		else SendClientMessageEx(playerid, COLOR_RED, "Couldn't stop the copchase! Is one even started?");
+		else SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Couldn't stop the copchase! Is one even started?");
 		Log("Game", "Server", "%s Force game stop attempt by %s.", TimeDate(), PlayerName(playerid, true));
 	}
 	else if(!strcmp(option, "driveby"))
