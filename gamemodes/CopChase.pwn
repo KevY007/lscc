@@ -16574,7 +16574,7 @@ public SpawnPTP()
 	}
 	GameTextForPlayer(President, "YOU ARE THE PRESIDENT!", 2000, 4);
 
-	SetTimer("SendTipPTP", 2000, false);
+	SetTimer("SendTipPTP", 4000, false);
 	return 1;
 }
 
