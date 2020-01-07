@@ -19892,7 +19892,7 @@ CMD:robbank(playerid)
 	return 1;
 }
 
-new timeInZonePTP = 60;
+new timeInZonePTP = 90;
 
 forward winPTP();
 public winPTP()
