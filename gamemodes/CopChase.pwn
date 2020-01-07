@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -14505,11 +14505,14 @@ CMD:unbanip(playerid, const params[])
 
 CMD:hitsound(playerid)
 {
-	DMHitsound[playerid] = !DMHitsound[playerid];
-	
-	if(!DMHitsound[playerid]) SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You have disabled hitsounds!");
-	else if(DMHitsound[playerid])
+	if(DMHitsound[playerid] == true) 
 	{
+		SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You have disabled hitsounds!");
+		DMHitsound[playerid] = false;
+	}
+	else if(DMHitsound[playerid] == false)
+	{
+		DMHitsound[playerid] = true;
 		SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have enabled hitsounds!");
 		if(PlayerInfo[playerid][Donator] == 0) SendClientMessage(playerid, COLOR_RED, "You will only hear hitsounds in deathmatch! Donators can hear it in copchase too (/donorperks)!");
 	} 
@@ -16952,6 +16955,14 @@ public OnVehicleModEx(playerid, vehicleid, componentid, illegal)
 
 public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 {
+	if(issuerid != INVALID_PLAYER_ID)
+	{
+		if(DMHitsound[issuerid] == true)
+		{
+			if(PlayerInfo[issuerid][Donator] > 0 && (PlayerInfo[issuerid][currentTeam] == 2 || PlayerInfo[issuerid][currentTeam] == 1)){ PlayerPlaySound(issuerid, 17802, 0.0, 0.0, 0.0); }
+			else if(inDM[issuerid] > -1) { PlayerPlaySound(issuerid, 17802, 0.0, 0.0, 0.0); }
+		}
+	}
     if(issuerid != INVALID_PLAYER_ID && PlayerInfo[playerid][inGame] && PlayerInfo[issuerid][inGame])
     {
 		if(PlayerInfo[issuerid][currentTeam] == 1 && PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot]
@@ -16996,8 +17007,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 	}
 	if(playerid != INVALID_PLAYER_ID)
 	{
-		if(DMHitsound[playerid] == true && PlayerInfo[playerid][Donator] > 0) PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0);
-
 		if(IsPlayerConnected(playerid) && PlayerInfo[playerid][currentTeam] == 1 && tazerEquipped[playerid] == true)
 		{
 			if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 2 && !PlayerInfo[damagedid][hasShot])
@@ -19799,9 +19808,10 @@ public OnPlayerEnterCheckpoint(playerid)
 			timeFrozen = true;
 			timeInZonePTP = 60;
 
-			GangZoneFlashForAll(ProtectPresidentGangZone, 0xFFFF00AA);
+			GangZoneShowForAll(ProtectPresidentGangZone, 0xFFFF00CC);
 
-			SetPlayerHealth(President, 100.0);
+			SetPlayerHealth(President, 200.0);
+			SetPlayerArmour(President, 150.0);
 			GivePlayerWeapon(President, 29, 100);
 			SetPlayerColor(President, 0xFFF8C255);
 
@@ -19812,7 +19822,7 @@ public OnPlayerEnterCheckpoint(playerid)
                     SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Well done! Wait at the city hall, backup will be here in a minute!");
 					SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Watch out though, the fugitives are still on their way!");
 					if(playboys != President) SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Protect the president until backup arrives! {9c9c9c}(1 minute)");
-					else if(playboys == President) SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Stay in the area marked on your minimap until backup arrives. You were given an MP5 for protection.");
+					else if(playboys == President) SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Stay in the area marked on your minimap until backup arrives. You were given an MP5 and additional armour for protection.");
                 }    
                 if(PlayerInfo[playboys][currentTeam] == 2)
                 {
@@ -24498,7 +24508,6 @@ public OnVehicleDamageStatusUpdate(vehicleid, playerid)
 {	
 	if(GetVehicleModel(vehicleid) == 409)
 	{
-		GetPlayerVehicleID(vehicleid);
 		RepairVehicleTires(vehicleid);
 	}
 	return 1;
