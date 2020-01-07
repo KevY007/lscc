@@ -476,7 +476,7 @@ new CountdownCount = 666;
 
 new ElevatorBoostTimer; 
 
-new limo_flags[MAX_VEHICLES][4];
+new limo_attachments[MAX_VEHICLES][8];
 
 new Float:rappelLastZ[MAX_PLAYERS];
 new Rope[MAX_PLAYERS];
@@ -16117,10 +16117,8 @@ StopGame(reason)
 	{
  		if(IsValidVehicle(vehicleid))
   		{
-			DestroyDynamicObject(limo_flags[vehicleid][0]);
-			DestroyDynamicObject(limo_flags[vehicleid][1]);
-			DestroyDynamicObject(limo_flags[vehicleid][2]);
-			DestroyDynamicObject(limo_flags[vehicleid][3]);
+			for(new i=0;i<8;i++){ DestroyDynamicObject(limo_attachments[vehicleid][i]); }
+
   			if(veicolo_callsign_status[vehicleid])
 	  		{
 		  		Delete3DTextLabel(veicolo_callsign_testo[vehicleid]);
@@ -18489,10 +18487,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	{
  		if(IsValidVehicle(vehicleid))
   		{
-			DestroyDynamicObject(limo_flags[vehicleid][0]);
-			DestroyDynamicObject(limo_flags[vehicleid][1]);
-			DestroyDynamicObject(limo_flags[vehicleid][2]);
-			DestroyDynamicObject(limo_flags[vehicleid][3]);
+			for(new i=0;i<8;i++){ DestroyDynamicObject(limo_attachments[vehicleid][i]); }
+
   			if(Iter_Contains(DerbyVehicles, vehicleid)) continue;
   			if(Iter_Contains(AdminVehicles, vehicleid)) continue;
   			if(Iter_Contains(FreeroamVehicles, vehicleid)) continue;
@@ -19137,25 +19133,22 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 					SetVehicleParamsEx(v, true, false, false, false, false, false, false);	
 
 
-					limo_flags[v][0] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-					SetDynamicObjectMaterial(limo_flags[v][0], 1, 14802, "lee_bdupsflat", "USAflag", 0);
-					AttachDynamicObjectToVehicle(limo_flags[v][0], v, 0.680, -3.381, 0.019, 0.000, 0.000, -87.599);
-					limo_flags[v][1] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-					SetDynamicObjectMaterial(limo_flags[v][1], 1, 14802, "lee_bdupsflat", "USAflag", 0);
-					AttachDynamicObjectToVehicle(limo_flags[v][1], v, -0.697, -3.412, 0.020, 0.000, 0.000, 275.000);
-					limo_flags[v][2] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-					SetDynamicObjectMaterial(limo_flags[v][2], 1, 14802, "lee_bdupsflat", "USAflag", 0);
-					AttachDynamicObjectToVehicle(limo_flags[v][2], v, -0.710, 3.513, -0.020, 0.000, 0.000, 630.000);
-					limo_flags[v][3] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-					SetDynamicObjectMaterial(limo_flags[v][3], 1, 14802, "lee_bdupsflat", "USAflag", 0);
-					AttachDynamicObjectToVehicle(limo_flags[v][3], v, 0.720, 3.493, 0.000, 0.000, 0.000, 270.000);													
+					limo_attachments[v][0] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+					SetDynamicObjectMaterial(limo_attachments[v][0], 1, 14802, "lee_bdupsflat", "USAflag", 0);
+					AttachDynamicObjectToVehicle(limo_attachments[v][0], v, 0.680, -3.381, 0.019, 0.000, 0.000, -87.599);
+					limo_attachments[v][1] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+					SetDynamicObjectMaterial(limo_attachments[v][1], 1, 14802, "lee_bdupsflat", "USAflag", 0);
+					AttachDynamicObjectToVehicle(limo_attachments[v][1], v, -0.697, -3.412, 0.020, 0.000, 0.000, 275.000);
+					limo_attachments[v][2] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+					SetDynamicObjectMaterial(limo_attachments[v][2], 1, 14802, "lee_bdupsflat", "USAflag", 0);
+					AttachDynamicObjectToVehicle(limo_attachments[v][2], v, -0.710, 3.513, -0.020, 0.000, 0.000, 630.000);
+					limo_attachments[v][3] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+					SetDynamicObjectMaterial(limo_attachments[v][3], 1, 14802, "lee_bdupsflat", "USAflag", 0);
+					AttachDynamicObjectToVehicle(limo_attachments[v][3], v, 0.720, 3.493, 0.000, 0.000, 0.000, 270.000);													
 				}
 				if (gameMap != 7)
 				{
-					DestroyDynamicObject(limo_flags[v][0]);
-					DestroyDynamicObject(limo_flags[v][1]);
-					DestroyDynamicObject(limo_flags[v][2]);
-					DestroyDynamicObject(limo_flags[v][3]);
+					for(new i=0;i<8;i++){ DestroyDynamicObject(limo_attachments[v][i]); }
 				}
 			}
 
@@ -19432,10 +19425,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	{
 		foreach(new vehs : GameVehicles)
 		{
-			DestroyDynamicObject(limo_flags[vehs][0]);
-			DestroyDynamicObject(limo_flags[vehs][1]);
-			DestroyDynamicObject(limo_flags[vehs][2]);
-			DestroyDynamicObject(limo_flags[vehs][3]);
+			for(new i=0;i<8;i++){ DestroyDynamicObject(limo_attachments[vehs][i]); }
 		}
 	}
 
@@ -21052,16 +21042,7 @@ DestroyVehicleAttachments(vehicleid)
 	VehicleAttachments[6][vehicleid] = INVALID_OBJECT_ID;
 	VehicleAttachments[7][vehicleid] = INVALID_OBJECT_ID;
 
-	DestroyDynamicObject(limo_flags[vehicleid][0]);
-	DestroyDynamicObject(limo_flags[vehicleid][1]);
-	DestroyDynamicObject(limo_flags[vehicleid][2]);
-	DestroyDynamicObject(limo_flags[vehicleid][3]);
-
-	limo_flags[vehicleid][0] = INVALID_OBJECT_ID;
-	limo_flags[vehicleid][1] = INVALID_OBJECT_ID;
-	limo_flags[vehicleid][2] = INVALID_OBJECT_ID;
-	limo_flags[vehicleid][3] = INVALID_OBJECT_ID;
-
+	for(new i=0;i<8;i++){ DestroyDynamicObject(limo_attachments[vehicleid][i]); limo_attachments[vehicleid][i] = INVALID_OBJECT_ID;}
 	return 1;
 }
 
