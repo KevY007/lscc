@@ -283,7 +283,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.4-R2"
+#define SCRIPT_VERSION             			"5.4.4-R3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -18044,6 +18044,17 @@ public DeActivateRappel(playerid)
 	return 1;
 }
 
+/*
+new limoTireFix_timer;
+
+forward fixLimousineTiresPTP(limo_id);
+public fixLimousineTiresPTP(limo_id)
+{
+	new panels, doors, lights, tires;	
+	GetVehicleDamageStatus(limo_id, panels, doors, lights, tires);
+	UpdateVehicleDamageStatus(limo_id, panels, doors, lights, 0); // THE 0 IS FOR TIRES, WILL AUTOMATICALLY REPAIR THEM
+}*/
+
 public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ)
 {
 	if(PlayerInfo[playerid][LoggedIn] == false || weaponid == 0) return Kick(playerid);
@@ -18194,9 +18205,13 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 	if(GetVehicleModel(hitid) == 409 && gameMap == 7)
 	{
+		//KillTimer(limoTireFix_timer);
+
 		new panels, doors, lights, tires;	
 		GetVehicleDamageStatus(hitid, panels, doors, lights, tires);
-		UpdateVehicleDamageStatus(hitid, panels, doors, lights, 0); // THE 0 IS FOR TIRES, WILL AUTOMATICALLY REPAIR THEM
+		UpdateVehicleDamageStatus(hitid, panels, doors, lights, encode_tires(0, 0, 0, 0)); // THE 0 IS FOR TIRES, WILL AUTOMATICALLY REPAIR THEM
+
+		//limoTireFix_timer = SetTimerEx("fixLimousineTiresPTP", 100, false, "d", hitid);
 	}
 
     if(PlayerInfo[playerid][inGame] == true)
