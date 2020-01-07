@@ -19145,20 +19145,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 					AttachDynamicObjectToVehicle(limo_attachments[v][2], v, -0.710, 3.513, -0.020, 0.000, 0.000, 630.000);
 					limo_attachments[v][3] = CreateDynamicObject(19306,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
 					SetDynamicObjectMaterial(limo_attachments[v][3], 1, 14802, "lee_bdupsflat", "USAflag", 0);
-					AttachDynamicObjectToVehicle(limo_attachments[v][3], v, 0.720, 3.493, 0.000, 0.000, 0.000, 270.000);
-					limo_attachments[v][4] = CreateDynamicObject(19613,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-					SetDynamicObjectMaterial(limo_attachments[v][4], 0, 19297, "matlights", "invisible", 0);
-					AttachDynamicObjectToVehicle(limo_attachments[v][4], v, -0.800, -2.752, -0.760, 0.000, 0.000, 0.000);
-					limo_attachments[v][5] = CreateDynamicObject(19613,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-					SetDynamicObjectMaterial(limo_attachments[v][5], 0, 19297, "matlights", "invisible", 0);
-					AttachDynamicObjectToVehicle(limo_attachments[v][5], v, -0.780, 2.722, -0.820, 0.000, 0.000, 0.000);
-					limo_attachments[v][6] = CreateDynamicObject(19613,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-					SetDynamicObjectMaterial(limo_attachments[v][6], 0, 19297, "matlights", "invisible", 0);
-					AttachDynamicObjectToVehicle(limo_attachments[v][6], v, 0.820, 2.711, -0.800, 0.000, 0.000, 0.000);
-					limo_attachments[v][7] = CreateDynamicObject(19613,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-					SetDynamicObjectMaterial(limo_attachments[v][7], 0, 19297, "matlights", "invisible", 0);
-					AttachDynamicObjectToVehicle(limo_attachments[v][7], v, 0.830, -2.761, -0.780, 0.000, 0.000, 0.000);					
-
+					AttachDynamicObjectToVehicle(limo_attachments[v][3], v, 0.720, 3.493, 0.000, 0.000, 0.000, 270.000);													
 				}
 				if (gameMap != 7)
 				{
