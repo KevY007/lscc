@@ -19475,11 +19475,19 @@ public PutPresidentInVehicle(Precednik)
 	{
 		if(i != President && i != Driver) cnt++;
 	}
+	new cnt2 = 0;
 	if(cnt == 1)
 	{
-		foreach(new i : Cops)
+		
+		while(LimoP1 == -1)
 		{
-			if(i != President && i != Driver) LimoP1 = i;
+			LimoP1 = Iter_Random(Cops);
+			if(!IsPlayerConnected(LimoP1) || LimoP1 == President || LimoP1 == Driver) 
+			{
+				LimoP1 = -1;
+				cnt2++;
+			}
+			if(cnt2 >= 15) { StopGame(8); break; }
 		}		
 	}
 	else if(cnt >= 2)
