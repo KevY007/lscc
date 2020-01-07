@@ -7090,6 +7090,7 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 
+	EnableStuntBonusForAll(0);
 
 	CreateDynamicObject(983, 382.119537, 2528.107178, 16.193573, 0.0000, 0.0000, 268.8997, -1, -1, -1, 200.0);
 	dakarvrata = CreateDynamicObject(2634, 412.052856, 2533.540527, 19.192669, 0.0000, 0.0000, 91.1003, -1, -1, -1, 200.0);
@@ -19171,8 +19172,11 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			{				
 				for(new num = 0; num < 50; num++) SendClientMessageEx(z, -1, " ");
 				SetPlayerPos(z, 1863.0574, -1776.5015, 0);
-				SetPlayerCameraPos(z, 1831.1312, -1740.4637, 13.4378);
-				SetPlayerCameraLookAt(z, 1830.4620, -1741.2163, 13.4677);
+				SetPlayerCameraPos(z, 1829.8926, -1815.1865, 13.2599);
+				SetPlayerCameraLookAt(z, 1829.0520, -1814.6409, 13.2898);
+
+				InterpolateCameraPos(z, 1829.8926, -1815.1865, 13.2599, 1830.2633, -1764.2789, 13.2567, 20000, CAMERA_MOVE);
+				InterpolateCameraLookAt(z, 1829.0520, -1814.6409, 13.2898, 1829.4172, -1764.8171, 13.2866, 20000, CAMERA_MOVE);
 
 				if(PlayerInfo[z][currentTeam] == 2)
 				{
