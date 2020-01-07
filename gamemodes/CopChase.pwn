@@ -17364,9 +17364,17 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
-					SetVehicleHealth(vehicleid, (vHp - (damage * 6.0)));
+					SetVehicleHealth(vehicleid, (vHp - (damage * 4.0)));
 					damage = damage / 5;
 					penetration = 50.0;
+				}
+				case 409:
+				{
+					new Float: vHp;
+					GetVehicleHealth(vehicleid, vHp);
+					SetVehicleHealth(vehicleid, (vHp - (damage * 3.0)));
+					damage = damage / 5;
+					penetration = 15.0;					
 				}
 				case 490:
 				{
