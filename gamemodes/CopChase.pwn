@@ -19118,6 +19118,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				if(GetVehicleModel(v) == 560 || 567 || 579 || 445)
 				{
 					vehicleTeam[v] = 2;
+					SetVehicleHealth(v, 1350.0);
 				}
 				if(GetVehicleModel(v) == 490) // FBI Rancher HP set to 2500
 				{
@@ -19943,7 +19944,7 @@ public OnPlayerEnterCheckpoint(playerid)
 			ProtectPresidentStage = 1;
 			ProtectPresidentTimer = SetTimer("winPTP", 1000, true);
 			timeFrozen = true;
-			timeInZonePTP = 60;
+			timeInZonePTP = 90;
 
 			GangZoneShowForAll(ProtectPresidentGangZone, 0xFFFF00CC);
 
@@ -19958,14 +19959,14 @@ public OnPlayerEnterCheckpoint(playerid)
                 {
                     SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Well done! Wait at the city hall, backup will be here in a minute!");
 					SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Watch out though, the fugitives are still on their way!");
-					if(playboys != President) SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Protect the president until backup arrives! {9c9c9c}(1 minute)");
+					if(playboys != President) SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Protect the president until backup arrives! {9c9c9c}(90 seconds)");
 					else if(playboys == President) SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Stay in the area marked on your minimap until backup arrives. You were given an MP5 and additional armour for protection.");
                 }    
                 if(PlayerInfo[playboys][currentTeam] == 2)
                 {
                     SendClientMessageEx(playboys, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Damn, the president has reached the city hall, but there's still a chance to get him!");
 					SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE:{FFFFFF} The president has arrived at the city hall, but his backup hasn't, so there's still a chance...");
-					SendClientMessageEx(playboys, -1, "... , go there and try to kill him, you have 60 seconds to do so before the backup arrives.");
+					SendClientMessageEx(playboys, -1, "... , go there and try to kill him, you have 90 seconds to do so before the backup arrives.");
                 }
             }			
         }    
