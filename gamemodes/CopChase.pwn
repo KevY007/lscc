@@ -16270,6 +16270,13 @@ StopGame(reason)
 				}
 			}
 		}
+		case 8:
+		{
+			if(gameMap == 7)
+			{
+				SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} Not enough players to start Protect the President (player(s) left).");
+			}
+		}
 		default:
 		{
 			if(gameMap != 5)
@@ -16562,6 +16569,17 @@ public FreezeForPTP()
 	return 1;
 }
 
+forward UnfreezeFugitivesPTP(fug);
+public UnfreezeFugitivesPTP(fug)
+{
+	foreach(new z : Fugitives)
+	{
+		TogglePlayerControllable(z, true);
+		GameTextForPlayer(z, "~g~~h~~h~Unfrozen!", 1500, 4);
+	}
+	return 1;
+}
+
 forward SpawnPTP();
 public SpawnPTP()
 {
@@ -16593,6 +16611,10 @@ public SpawnPTP()
 		GivePlayerWeapon(z, 25, ammo+25);
 		
 		GiveFugitiveWeapons(z);
+
+		TogglePlayerControllable(z, false);
+		SetTimerEx("UnfreezeFugitivesPTP", 5000, false, "d", z);
+		GameTextForPlayer(z, "~w~Unfreezing in 5 seconds...", 3000, 4);
 	}	
 
 	foreach(new playa : Player)
@@ -19452,7 +19474,47 @@ public PutPresidentInVehicle(Precednik)
 			Driver = -1;
 			cnt++;
 		}
-		if(cnt >= 15) { SendRconCommand("gmx"); break; }
+		if(cnt >= 15) { StopGame(8); break; }
+	}
+
+	new LimoP1 = -1, LimoP2 = -1;
+	cnt = 0;
+
+	foreach(new i : Cops)
+	{
+		if(i != President && i != Driver) cnt++;
+	}
+	if(cnt == 1)
+	{
+		foreach(new i : Cops)
+		{
+			if(i != President && i != Driver) LimoP1 = i;
+		}		
+	}
+	else if(cnt >= 2)
+	{
+		cnt = 0;
+		while(LimoP1 == -1)
+		{
+			LimoP1 = Iter_Random(Cops);
+			if(!IsPlayerConnected(LimoP1) || LimoP1 == President || LimoP1 == Driver) 
+			{
+				LimoP1 = -1;
+				cnt++;
+			}
+			if(cnt >= 15) { StopGame(8); break; }
+		}
+		cnt = 0;
+		while(LimoP2 == -1)
+		{
+			LimoP2 = Iter_Random(Cops);
+			if(!IsPlayerConnected(LimoP2) || LimoP2 == President || LimoP2 == Driver || LimoP2 == LimoP1) 
+			{
+				LimoP2 = -1;
+				cnt++;
+			}
+			if(cnt >= 15) { StopGame(8); break; }
+		}	
 	}
 
     foreach(new limo : GameVehicles)
@@ -19462,12 +19524,27 @@ public PutPresidentInVehicle(Precednik)
             PutPlayerInVehicle(Precednik, limo, 2);
 			PutPlayerInVehicle(Driver, limo, 0);
 
+			if(LimoP1 != -1)
+			{
+				PutPlayerInVehicle(LimoP1, limo, 1);
+				GivePlayerWeapon(LimoP1, 31, 100);
+				if(LimoP2 != -1)
+				{
+					PutPlayerInVehicle(LimoP2, limo, 4);
+					GivePlayerWeapon(LimoP2, 31, 100);
+				}
+			}
+
             PlayerPlaySound(Precednik, 1057, 0.0, 0.0, 0.0);
 			PlayerPlaySound(Driver, 1057, 0.0, 0.0, 0.0);
 
 			SetPlayerColor(Precednik, 0xFFF8C2FF);
 
 			GameTextForPlayer(Driver, "~b~~h~You are the driver!", 2000, 4);
+
+			new engine, lights, alarm, doors, bonnet, boot, objective;
+			GetVehicleParamsEx(limo, engine, lights, alarm, doors, bonnet, boot, objective);
+			SetVehicleParamsEx(limo, engine, lights, alarm, 1, bonnet, boot, objective); // lock limo doors
         }    
     }
 }
