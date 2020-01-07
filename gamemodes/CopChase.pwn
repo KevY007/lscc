@@ -24508,7 +24508,11 @@ public OnVehicleDamageStatusUpdate(vehicleid, playerid)
 {	
 	if(GetVehicleModel(vehicleid) == 409)
 	{
-		RepairVehicleTires(vehicleid);
+		GameTextForPlayer(playerid, "~r~~h~ Limo tires are bulletproof!", 1500, 6);
+
+		new panels, doors, lights, tires;	
+		GetVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
+		UpdateVehicleDamageStatus(vehicleid, panels, doors, lights, 0); // THE 0 IS FOR TIRES, WILL AUTOMATICALLY REPAIR THEM
 	}
 	return 1;
 }
