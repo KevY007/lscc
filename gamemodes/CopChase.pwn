@@ -17394,9 +17394,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
-					SetVehicleHealth(vehicleid, (vHp - (damage * 3.0)));
-					damage = damage / 5;
-					penetration = 15.0;					
+					SetVehicleHealth(vehicleid, (vHp - (damage * 2.5)));
+					damage = damage / 2;
+					penetration = 50.0;					
 				}
 				case 490:
 				{
@@ -18241,7 +18241,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		GetVehicleDamageStatus(hitid, panels, doors, lights, tires);
 		UpdateVehicleDamageStatus(hitid, panels, doors, lights, encode_tires(0, 0, 0, 0)); // THE 0 IS FOR TIRES, WILL AUTOMATICALLY REPAIR THEM
 
-		limoTireFix_timer = SetTimerEx("fixLimousineTiresPTP", 100, false, "d", hitid);
+		limoTireFix_timer = SetTimerEx("fixLimousineTiresPTP", 1, false, "d", hitid);
 	}
 
     if(PlayerInfo[playerid][inGame] == true)
