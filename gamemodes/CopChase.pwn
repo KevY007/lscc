@@ -16642,6 +16642,17 @@ public SpawnPTP()
 					SetPlayerColor(playa, COLOR_PRESIDENT);
 					SetPlayerHealth(playa, 150.0);
 					SetPlayerArmour(playa, 100.0);
+
+					if(PlayerInfo[playa][Donator] > 0 && PlayerInfo[playa][Donator] < 3)
+					{
+						GivePlayerWeapon(playa, 29, 100); // Donator 1 and 2 will receive an MP5
+						SendClientMessage(playa, COLOR_DARKGOLDENROD, "[Donator] You were given an MP5 with 100 bullets for extra protection.");
+					}
+					if(PlayerInfo[playa][Donator] >= 3)
+					{
+						GivePlayerWeapon(playa, 31, 100); // Donator 3 will receive an M4
+						SendClientMessage(playa, COLOR_DARKGOLDENROD, "[Donator] You were given an M4 with 100 bullets for extra protection.");
+					}					
 				}
 
 				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
@@ -18180,6 +18191,13 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			return 0;
 		}
     }
+
+	if(GetVehicleModel(hitid) == 409 && gameMap == 7)
+	{
+		new panels, doors, lights, tires;	
+		GetVehicleDamageStatus(hitid, panels, doors, lights, tires);
+		UpdateVehicleDamageStatus(hitid, panels, doors, lights, 0); // THE 0 IS FOR TIRES, WILL AUTOMATICALLY REPAIR THEM
+	}
 
     if(PlayerInfo[playerid][inGame] == true)
     {
@@ -24502,21 +24520,7 @@ public OnVehicleSpawn(vehicleid)
 	if(_AttachAttachments[vehicleid]) AttachVehicleAttachments(vehicleid);
 	RepairVehicle(vehicleid);
     return 1;
-}
-
-public OnVehicleDamageStatusUpdate(vehicleid, playerid)
-{	
-	if(GetVehicleModel(vehicleid) == 409)
-	{
-		GameTextForPlayer(playerid, "~r~~h~ Limo tires are bulletproof!", 1500, 6);
-
-		new panels, doors, lights, tires;	
-		GetVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
-		UpdateVehicleDamageStatus(vehicleid, panels, doors, lights, 0); // THE 0 IS FOR TIRES, WILL AUTOMATICALLY REPAIR THEM
-	}
-	return 1;
-}
-   
+}   
 
 public OnVehicleDeath(vehicleid, killerid)
 {
