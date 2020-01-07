@@ -14990,8 +14990,8 @@ CMD:languages(playerid)
 
 ShowBronzeDonatorPerks(playerid)
 {
-	static tutStr[6200];
-    format(tutStr, 6144, "{FFD70F}Rank displayed above the head (3DTextLabel)\n");
+	static tutStr[6300];
+    format(tutStr, 6300, "{FFD70F}Rank displayed above the head (3DTextLabel)\n");
     strcat(tutStr, "{FFD70F}Donator rank in our discord group\n");
     strcat(tutStr, "{FFD70F}One time usage of /fix or /flip every round (Both count)\n");
     strcat(tutStr, "{FFD70F}+60 ammo on AK/M4 and +30 in deagle/shotgun in Copchase\n");
@@ -14999,6 +14999,7 @@ ShowBronzeDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Spawn with M4 as Fugitive in Copchase\n");
     strcat(tutStr, "{FFD70F}+3m taser/beanbag range\n");
 	strcat(tutStr, "{FFD70F}Ability to use /hitsound in Copchase\n");
+	strcat(tutStr, "{FFD70F}Receive MP5 as president in Protect the President\n");
     strcat(tutStr, "{FFD70F}/donatorwheels\n");
 	strcat(tutStr, "{FFD70F}/copcarcolor [color id 1] [color id 2]\n");
     strcat(tutStr, "{FFD70F}Rank in /o(oc) chat\n");
@@ -15034,14 +15035,15 @@ ShowSilverDonatorPerks(playerid)
 
 ShowGoldDonatorPerks(playerid)
 {
-	static tutStr[6144];
-	format(tutStr, 6144, "{FFD70F}All silver donator features\n");
+	static tutStr[6200];
+	format(tutStr, 6200, "{FFD70F}All silver donator features\n");
     strcat(tutStr, "{FFD70F}Three times usage of /fix or /flip every round (Both count)\n");
     strcat(tutStr, "{FFD70F}Dune spawn chance in derby\n");
     strcat(tutStr, "{FFD70F}+9m taser/beanbag range\n");
 	strcat(tutStr, "{FFD70F}10X Nitros instead of 2X in /nitrous\n");
     strcat(tutStr, "{FFD70F}+150 ammo on AK/M4 and +80 in deagle/shotgun in Copchase\n");    
-    strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");
+    strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");    
+    strcat(tutStr, "{FFD70F}Receive an M4 as president in Protect the President\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Rhino & Hunter in Freeroam\n");
     strcat(tutStr, "{FFD70F}Ability to change vehicle's color at any time\n");
     strcat(tutStr, "{FFD70F}Ability to select fugitives skin as cop\n");
@@ -16155,7 +16157,7 @@ StopGame(reason)
 				PlayerInfo[i][Score] += 5;
 				PlayerInfo[i][Tokens] += 100;
 				if(gameMap == 5) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 235;
-				if(gameMap == 7) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 400;
+				if(gameMap == 7) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 300;
 			}
 		}
 		case 2:
@@ -16569,17 +16571,6 @@ public FreezeForPTP()
 	return 1;
 }
 
-forward UnfreezeFugitivesPTP(fug);
-public UnfreezeFugitivesPTP(fug)
-{
-	foreach(new z : Fugitives)
-	{
-		TogglePlayerControllable(z, true);
-		GameTextForPlayer(z, "~g~~h~~h~Unfrozen!", 1500, 4);
-	}
-	return 1;
-}
-
 forward SpawnPTP();
 public SpawnPTP()
 {
@@ -16611,10 +16602,6 @@ public SpawnPTP()
 		GivePlayerWeapon(z, 25, ammo+25);
 		
 		GiveFugitiveWeapons(z);
-
-		TogglePlayerControllable(z, false);
-		SetTimerEx("UnfreezeFugitivesPTP", 5000, false, "d", z);
-		GameTextForPlayer(z, "~w~Unfreezing in 5 seconds...", 3000, 4);
 	}	
 
 	foreach(new playa : Player)
