@@ -33,7 +33,7 @@
 				"pawno/include"
 			],
 			"constants": {
-				"_DEBUG": "2"
+				"_DEBUG": "0"
 			}
 		}
 	],
