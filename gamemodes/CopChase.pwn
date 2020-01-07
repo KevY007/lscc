@@ -16584,7 +16584,7 @@ public SpawnPTP()
 		SetPlayerFacingAngle(z, 180.0);
 		SetPlayerInterior(z, 0);
 
-		SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffff", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5);
+		//SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffff", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5);
 		SetPlayerSkin(z, PlayerInfo[z][FugitiveSkin]);
 		
 		new ammo = 0;
@@ -16618,9 +16618,9 @@ public SpawnPTP()
 				SetPlayerFacingAngle(playa, 270);
 			    SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5);
 
-				SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
+				/*SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
 				playa, 1795.1248 + random(2), -1797.1208 + random(2), 13.5487 + random(2), \
-				0, 0, 0);		
+				0, 0, 0);		*/
 				SetTimerEx("PutPresidentInVehicle", 2500, false, "d", President);
 
 				if(playa != President) 
@@ -19433,13 +19433,33 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 forward PutPresidentInVehicle(Precednik);
 public PutPresidentInVehicle(Precednik)
 {
+	new Driver = -1;
+	new cnt = 0;
+
+	while(Driver == -1)
+	{
+		Driver = Iter_Random(Cops);
+		if(!IsPlayerConnected(Driver) || Driver == President) 
+		{
+			Driver = -1;
+			cnt++;
+		}
+		if(cnt >= 15) { SendRconCommand("gmx"); break; }
+	}
+
     foreach(new limo : GameVehicles)
     {
         if(GetVehicleModel(limo) == 409)
         {
             PutPlayerInVehicle(Precednik, limo, 2);
+			PutPlayerInVehicle(Driver, limo, 0);
+
             PlayerPlaySound(Precednik, 1057, 0.0, 0.0, 0.0);
+			PlayerPlaySound(Driver, 1057, 0.0, 0.0, 0.0);
+
 			SetPlayerColor(Precednik, 0xFFF8C2FF);
+
+			GameTextForPlayer(Driver, "~b~~h~You are the driver!", 2000, 4);
         }    
     }
 }
