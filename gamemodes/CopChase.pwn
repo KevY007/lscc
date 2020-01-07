@@ -25360,7 +25360,7 @@ Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 	if(!response) return 1;
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
     if(listitem > sizeof(mapLocations) || listitem < 0) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
-	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to %s by %s.", mapNames[listitem], PlayerName(playerid, true));
+	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s.", mapNames[listitem], PlayerName(playerid, true));
 	nextGameMap = listitem;
 	Log("Map Change", "Server", "%s Next map changed to %s by %s.", TimeDate(), mapNames[listitem], PlayerName(playerid, true));
 	return 1;
