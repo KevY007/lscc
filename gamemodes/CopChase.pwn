@@ -18044,7 +18044,7 @@ public DeActivateRappel(playerid)
 	return 1;
 }
 
-/*
+
 new limoTireFix_timer;
 
 forward fixLimousineTiresPTP(limo_id);
@@ -18052,8 +18052,8 @@ public fixLimousineTiresPTP(limo_id)
 {
 	new panels, doors, lights, tires;	
 	GetVehicleDamageStatus(limo_id, panels, doors, lights, tires);
-	UpdateVehicleDamageStatus(limo_id, panels, doors, lights, 0); // THE 0 IS FOR TIRES, WILL AUTOMATICALLY REPAIR THEM
-}*/
+	UpdateVehicleDamageStatus(limo_id, panels, doors, lights, encode_tires(0, 0, 0, 0)); // THE 0 IS FOR TIRES, WILL AUTOMATICALLY REPAIR THEM
+}
 
 public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ)
 {
@@ -18205,13 +18205,13 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 	if(GetVehicleModel(hitid) == 409 && gameMap == 7)
 	{
-		//KillTimer(limoTireFix_timer);
+		KillTimer(limoTireFix_timer);
 
 		new panels, doors, lights, tires;	
 		GetVehicleDamageStatus(hitid, panels, doors, lights, tires);
 		UpdateVehicleDamageStatus(hitid, panels, doors, lights, encode_tires(0, 0, 0, 0)); // THE 0 IS FOR TIRES, WILL AUTOMATICALLY REPAIR THEM
 
-		//limoTireFix_timer = SetTimerEx("fixLimousineTiresPTP", 100, false, "d", hitid);
+		limoTireFix_timer = SetTimerEx("fixLimousineTiresPTP", 100, false, "d", hitid);
 	}
 
     if(PlayerInfo[playerid][inGame] == true)
