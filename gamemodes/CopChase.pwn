@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -1627,11 +1627,6 @@ public OnPlayerExitVehicle(playerid, vehicleid)
 		DakarPlayer[playerid] = 0;
 		DakarPlayerCP[playerid] = 0;
 		SendClientMessage(playerid, COLOR_ORANGE, "[DAKAR EVENT]: You're kicked out of the event because you left the vehicle!");
-	}
-	if(playerWounded[playerid] > 0)
-	{
- 		ApplyAnimation(playerid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-		SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", playerid, vehicleid, GetPlayerVehicleSeat(playerid));		
 	}
 	return 1;
 }
@@ -17685,21 +17680,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetTimerEx("KillWoundedPlayer", 20000, false, "d", damagedid);
 
 
-			if(!IsPlayerInAnyVehicle(damagedid))
-			{
-				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-				SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
-			}
-			else
-			{
-				new Float:ppx, Float:ppy, Float:ppz;
-				GetPlayerPos(damagedid,  ppx, ppy, ppz);
-				SetPlayerPos(damagedid, ppx, ppy, ppz+2.5);
-				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-				SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", damagedid, GetPlayerVehicleID(damagedid), GetPlayerVehicleSeat(damagedid));				
-			}			
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
 
@@ -17719,22 +17702,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 
 
-			if(!IsPlayerInAnyVehicle(damagedid))
-			{
-				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-				SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
-			}
-			else
-			{
-				new Float:ppx, Float:ppy, Float:ppz;
-				GetPlayerPos(damagedid, ppx, ppy, ppz);
-				SetPlayerPos(damagedid, ppx, ppy, ppz+2.5);				
-				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);	
-				SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", damagedid, GetPlayerVehicleID(damagedid), GetPlayerVehicleSeat(damagedid));			
-			}	
-
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			GameTextForPlayer(damagedid, "~b~BRUTALLY WOUNDED", 5000, 3);
 			SetPlayerDrunkLevel(damagedid, 2500);
 
@@ -17863,18 +17833,12 @@ public KillWoundedPlayer(playerid)
 forward ApplyWoundedAnim(player);
 public ApplyWoundedAnim(player)
 {
-	if(!IsPlayerInAnyVehicle(player)) ApplyAnimation(player, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-	else ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-}
-forward ApplyWoundedAnimEx(player, veh, seatidd);
-public ApplyWoundedAnimEx(player, veh, seatidd)
-{
-	/*PutPlayerInVehicle(player, veh, seatidd);
-	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);
-	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);*/
-
-	ApplyAnimation(player, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-	return 1;
+	if(!IsPlayerInAnyVehicle(player))
+	{
+		TogglePlayerControllable(player, false);
+		ApplyAnimation(player, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+	}
+	else ApplyAnimation(player, "PED", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
 }
 
 forward public BunnyHopWork(playerid);
@@ -18335,22 +18299,9 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		SendClientMessageEx(hitid, COLOR_ACMD, "[!] {FFFFFF}You are now completely dead. You will be respawned in 20 seconds or sooner.");
 		ResetPlayerWeapons(hitid);
 		SetTimerEx("KillWoundedPlayer", 20000, false, "d", hitid);
-
-
-		if(!IsPlayerInAnyVehicle(hitid)){
-			ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			SetTimerEx("ApplyWoundedAnim", 500, false, "d", hitid);
-		}
-		else
-		{
-			new Float:ppx, Float:ppy, Float:ppz;
-			GetPlayerPos(hitid, ppx, ppy, ppz);
-			SetPlayerPos(hitid, ppx, ppy, ppz+2.5);			
-			ApplyAnimation(hitid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-			ApplyAnimation(hitid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-			SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", hitid, GetPlayerVehicleID(hitid), GetPlayerVehicleSeat(hitid));
-		}
+		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+		SetTimerEx("ApplyWoundedAnim", 500, false, "d", hitid);
 		SetTimerEx("UpdatePlayerVariable", 500, false, "d", hitid);
 		return 0;
 	}
