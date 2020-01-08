@@ -9335,8 +9335,8 @@ CMD:r(playerid, const params[])
   	    }
 		if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap == 7)
 		{
-			if(p != President) SendClientMessageEx(p, 0x6763D9FF, "{FFEC8B}**[SECRET SERVICE] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
-			else SendClientMessageEx(p, 0x6763D9FF, "{FFEC8B}**[SECRET SERVICE] President %s: %s", PlayerName(playerid, true), iText); 
+			if(p != President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
+			else SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] President %s: %s", PlayerName(playerid, true), iText); 
 		}
   	}
   	return 1;
