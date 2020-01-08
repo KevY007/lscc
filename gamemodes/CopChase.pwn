@@ -12098,7 +12098,7 @@ public PlayerUpdateTimer(playerid)
 			(( Has been injured %d times.\n /damages %d for more information.\n\
 						))\n", count, playerid));
 
-		ResetPlayerWeapons(playerid);
+		SetPlayerArmedWeapon(playerid, 0);
 	}
 	else if(playerWounded[playerid] == 2)
 	{
@@ -16610,7 +16610,7 @@ public SpawnPTP()
 		SetPlayerFacingAngle(z, 180.0);
 		SetPlayerInterior(z, 0);
 
-		//SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffff", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5);
+		SetTimerEx("SetPlayerPosDelayed", 100, false, "dffff", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5);
 		SetPlayerSkin(z, PlayerInfo[z][FugitiveSkin]);
 		
 		new ammo = 0;
@@ -19921,7 +19921,7 @@ CMD:revive(playerid, params[])
 	}
 	else
 	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not close to that player!");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not close enough to that player!");
 	}	
 	return 1;
 }
