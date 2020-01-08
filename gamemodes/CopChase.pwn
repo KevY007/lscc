@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -283,7 +283,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.4-R3"
+#define SCRIPT_VERSION             			"5.4.5"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -1631,7 +1631,7 @@ public OnPlayerExitVehicle(playerid, vehicleid)
 	if(playerWounded[playerid] > 0)
 	{
  		ApplyAnimation(playerid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-		SetTimerEx("ApplyWoundedAnimEx", 500, false, "ddd", playerid, vehicleid, GetPlayerVehicleSeat(playerid));		
+		SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", playerid, vehicleid, GetPlayerVehicleSeat(playerid));		
 	}
 	return 1;
 }
@@ -5042,7 +5042,7 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
  		    	ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 				SetTimerEx("ApplyWoundedAnim", 500, false, "d", playerid);
  		    }
- 		    if(playerTazed[playerid] == true && playerWounded[playerid] == 0)
+ 		    if((playerTazed[playerid] == true || playerCuffed[playerid] == true) && playerWounded[playerid] == 0)
  		    {
  		    	ApplyAnimation(playerid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
 				ApplyAnimation(playerid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
@@ -16550,9 +16550,10 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 
 		if(IsVehicleBoat(vid))
 		{
-			if(PlayerInfo[playerid][Donator] == 0 && PlayerInfo[playerid][currentTeam] == 2)
+			if((PlayerInfo[playerid][Donator] == 0 && PlayerInfo[playerid][currentTeam] == 2) || gameMap == 7)
 			{
-				SendClientMessageEx(playerid, COLOR_RED, "You cannot operate this vehicle! (Donators only)");
+				if(gameMap != 7) SendClientMessageEx(playerid, COLOR_RED, "You cannot operate this vehicle! (Donators only)");
+				else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use boats in Protect the President!");
 				new Float:x, Float:y, Float:z;
 				GetPlayerPos(playerid, Float:x, Float:y, Float:z);
 				SetPlayerPos(playerid, Float:x, Float:y, Float:z + 2.5);
@@ -17688,7 +17689,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
 				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-				SetTimerEx("ApplyWoundedAnimEx", 500, false, "ddd", damagedid, GetPlayerVehicleID(damagedid), GetPlayerVehicleSeat(damagedid));				
+				SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", damagedid, GetPlayerVehicleID(damagedid), GetPlayerVehicleSeat(damagedid));				
 			}			
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
@@ -17717,7 +17718,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
 				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);	
-				SetTimerEx("ApplyWoundedAnimEx", 500, false, "ddd", damagedid, GetPlayerVehicleID(damagedid), GetPlayerVehicleSeat(damagedid));			
+				SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", damagedid, GetPlayerVehicleID(damagedid), GetPlayerVehicleSeat(damagedid));			
 			}	
 
 			GameTextForPlayer(damagedid, "~b~BRUTALLY WOUNDED", 5000, 3);
@@ -17767,7 +17768,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				}
 			}
 
-			if(IsPlayerInAnyVehicle(damagedid))
+			/*if(IsPlayerInAnyVehicle(damagedid))
 			{
 				new Float:X, Float:Y, Float:Z;
 				GetVehicleModelInfo(GetVehicleModel(GetPlayerVehicleID(damagedid)), VEHICLE_MODEL_INFO_SIZE, X, Y, Z);
@@ -17776,7 +17777,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				GetPlayerPos(damagedid, pX, pY, pZ);
 				pZ += Z;
 				SetPlayerPos(damagedid, pX, pY, pZ);
-			}
+			}*/
 
 			Attach3DTextLabelToPlayer(PlayerInfo[damagedid][hasShotTag], damagedid, 0.0, 0.0, 0.55);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
@@ -17854,14 +17855,11 @@ public ApplyWoundedAnim(player)
 forward ApplyWoundedAnimEx(player, veh, seatidd);
 public ApplyWoundedAnimEx(player, veh, seatidd)
 {
-	PutPlayerInVehicle(player, veh, seatidd);
+	/*PutPlayerInVehicle(player, veh, seatidd);
 	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);
-	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);
+	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);*/
 
-	TogglePlayerControllable(player, false);
-
-	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);
-	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);
+	ApplyAnimation(player, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 	return 1;
 }
 
@@ -18333,7 +18331,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		{
 			ApplyAnimation(hitid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(hitid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-			SetTimerEx("ApplyWoundedAnimEx", 500, false, "ddd", hitid, GetPlayerVehicleID(hitid), GetPlayerVehicleSeat(hitid));
+			SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", hitid, GetPlayerVehicleID(hitid), GetPlayerVehicleSeat(hitid));
 		}
 		SetTimerEx("UpdatePlayerVariable", 500, false, "d", hitid);
 		return 0;
@@ -27417,8 +27415,7 @@ CMD:gsign9(playerid, const params[])
 
 CMD:lranim(playerid, const params[])
 {
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_PASSENGER) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
 	if(IsInLowRider(playerid))
 	{
 		new choice;
