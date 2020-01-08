@@ -9329,10 +9329,15 @@ CMD:r(playerid, const params[])
 
   	foreach(new p : Player)
   	{
-  	    if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame]) 
+  	    if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap != 7) 
   	    {
   	    	SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
   	    }
+		if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap == 7)
+		{
+			if(p != President) SendClientMessageEx(p, 0x6763D9FF, "{FFEC8B}**[SECRET SERVICE] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
+			else SendClientMessageEx(p, 0x6763D9FF, "{FFEC8B}**[SECRET SERVICE] President %s: %s", PlayerName(playerid, true), iText); 
+		}
   	}
   	return 1;
 }
@@ -11001,6 +11006,13 @@ public PlayerActionTimer(playerid, target, action_type)
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've received 50 tokens for reviving your teammate. (%s)", PlayerName(target));
 				GameTextForPlayer(target, "~b~You were revived", 3000, 4);
 				SetPlayerChatBubble(target, "(( THIS PLAYER HAS BEEN REVIVED ))", COLOR_YELLOW, 20.0, 3000);	
+				foreach(new i : Player)
+				{
+					if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2)
+					{
+						SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} Player %s has been revived by %s !", PlayerName(target), PlayerName(playerid));
+					}
+				}
 			}
 		}
 	}
