@@ -15182,12 +15182,11 @@ CMD:revivehelp(playerid)
 {
 	static tutStr[6144];
     format(tutStr, 6144, "{FFD70F}You can revive a brutally wounded teammate with /revive command.\n");
-    strcat(tutStr, "{FFD70F}You can do it only if you're close to the fugitive\n");
-    strcat(tutStr, "{FFD70F}You can do it only if you're onfoot\n");
-    strcat(tutStr, "{FFD70F}Fugitive has to be driver/passenger in order to do the command on him\n");
-    strcat(tutStr, "{FFD70F}Cops can only use this command\n");
-    strcat(tutStr, "{FFD70F}You can only use this command when in copchase\n");
-    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Dragout Help", tutStr, "Okay", "");
+    strcat(tutStr, "{FFD70F}You can do it only if you're close to your downed teammate.\n");
+    strcat(tutStr, "{FFD70F}You can do it only if you're onfoot and crouching.\n");
+    strcat(tutStr, "{FFD70F}Only BRUTALLY WOUNDED teammates can be revived, DEAD teammates can't.\n");
+    strcat(tutStr, "{FFD70F}You can only use this command when in copchase.\n");
+    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Revive Help", tutStr, "Okay", "");
 	return 1;	
 }
 
@@ -23711,6 +23710,8 @@ CMD:cw(playerid, const params[])
 	        }
 	    }
 	}
+	format(option, sizeof(option), "* %s mutters something inside the vehicle.", PlayerName(playerid));
+	SetPlayerChatBubble(playerid, option, COLOR_ME2, 25.0, 5000);
 	return 1;
 }
 
