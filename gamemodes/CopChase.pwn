@@ -907,6 +907,9 @@ new Float:PTP_Destination[][3] =
 	{2373.3506,2469.7354,10.8203} // LV
 };
 
+new FugitiveVehicles_PTP[] = {400, 420, 445, 458, 492, 560, 579}; // Random vehicles that will spawn for fugitives in PTP
+#pragma unused FugitiveVehicles_PTP // to prevent a warning (symbol is never used: "FugitiveVehicles_PTP") because the compiler is dumb
+
 new Float:escapeValue = 0.0;
 new PlayerBar:escapeBar[MAX_PLAYERS];
 new PlayerText:BarProgTD[MAX_PLAYERS];
@@ -19165,23 +19168,25 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			Iter_Add(GameVehicles, CreateVehicle(490,1816.0889,-1774.4573,13.5877,179.7558,0,0, -1, 1));
 			//-------------------------------------------------------------------------------|
 			//FUGITIVE VEHICLES
-			// Admiral
-			Iter_Add(GameVehicles, CreateVehicle(445,1932.7963,-1588.7189,13.4347,180.3612,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(445,1932.7207,-1577.0889,13.4359,180.3849,-1,-1, -1, 0));
-			// Huntley
-			Iter_Add(GameVehicles, CreateVehicle(579,1940.7910,-1581.8645,13.4407,181.2509,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(579,1940.1488,-1593.7585,13.4255,178.9538,-1,-1, -1, 0));	
-			// Sultan
-			Iter_Add(GameVehicles, CreateVehicle(560,1929.2054,-1563.8975,13.4601,231.0890,-1,-1, -1, 0));
+			// These vehicles are random, check "FugitiveVehicles_PTP[]" for a list of vehicles.
+			Iter_Add(GameVehicles, CreateVehicle(random(sizeof(FugitiveVehicles_PTP)),1932.7963,-1588.7189,13.4347,180.3612,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(random(sizeof(FugitiveVehicles_PTP)),1932.7207,-1577.0889,13.4359,180.3849,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(random(sizeof(FugitiveVehicles_PTP)),1940.7910,-1581.8645,13.4407,181.2509,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(random(sizeof(FugitiveVehicles_PTP)),1940.1488,-1593.7585,13.4255,178.9538,-1,-1, -1, 0));	
+			Iter_Add(GameVehicles, CreateVehicle(random(sizeof(FugitiveVehicles_PTP)),1929.2054,-1563.8975,13.4601,231.0890,-1,-1, -1, 0));
 
 			//-------------------------------------------------------------------------------|
 			foreach(new v : GameVehicles)
 			{
-				if(GetVehicleModel(v) == 560 || 567 || 579 || 445)
+				for(new voz = 0; voz < sizeof(FugitiveVehicles_PTP); voz++)
 				{
-					vehicleTeam[v] = 2;
-					SetVehicleHealth(v, 1350.0);
+					if(GetVehicleModel(v) == voz)
+					{
+						vehicleTeam[v] = 2;
+						SetVehicleHealth(v, 1350.0);						
+					}
 				}
+
 				if(GetVehicleModel(v) == 490) // FBI Rancher HP set to 2500
 				{
 					SetVehicleHealth(v, 2500.0);
