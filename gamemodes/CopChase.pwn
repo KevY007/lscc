@@ -993,6 +993,7 @@ new playerWounded[MAX_PLAYERS];
 new beingCuffed[MAX_PLAYERS];
 new beingDragged[MAX_PLAYERS];
 new beingRevived[MAX_PLAYERS];
+new bool:isReviving[MAX_PLAYERS];
 
 new tazeTimer[MAX_PLAYERS];
 new weaponAmmo[MAX_PLAYERS][13];
@@ -10143,6 +10144,7 @@ public OnPlayerConnect(playerid)
 	beingCuffed[playerid] = -1;
 	beingDragged[playerid] = -1;
 	beingRevived[playerid] = -1;
+	isReviving[playerid] = false;
 	InitMappings(playerid);
 	pDrunkLevelLast[playerid] = 0;
 
@@ -10997,27 +10999,54 @@ public PlayerActionTimer(playerid, target, action_type)
 			}
 			case 4:
 			{
-				playerWounded[target] = 0;
-				beingRevived[target] = -1;
-				ResetPlayerDamages(target);
-				for(new i = 0; i < 10; i++)
+				new Float:trgx, Float:trgy, Float:trgz;
+				GetPlayerPos(target, trgx, trgy, trgz);
+				if(IsPlayerInRangeOfPoint(playerid, 4.0, trgx, trgy, trgz))
 				{
-					SetPlayerSkillLevel(playerid, i, 999);
-				}
-				SetPlayerHealth(target, 50);
-				SetPlayerArmour(target, 0);
-				TogglePlayerControllable(target, true);
-				PlayerInfo[playerid][Tokens] += 50;
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've received 50 tokens for reviving your teammate. (%s)", PlayerName(target));
-				GameTextForPlayer(target, "~b~You were revived", 3000, 4);
-				SetPlayerChatBubble(target, "(( THIS PLAYER HAS BEEN REVIVED ))", COLOR_YELLOW, 20.0, 3000);	
-				foreach(new i : Player)
-				{
-					if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2)
+					if(playerWounded[playerid] < 1)
 					{
-						SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} Player %s has been revived by %s !", PlayerName(target), PlayerName(playerid));
+						if(playerWounded[target] == 1)
+						{
+							playerWounded[target] = 0;
+							beingRevived[target] = -1;
+							isReviving[playerid] = false;
+							ResetPlayerDamages(target);
+							for(new i = 0; i < 10; i++)
+							{
+								SetPlayerSkillLevel(playerid, i, 999);
+							}
+							SetPlayerHealth(target, 50);
+							SetPlayerArmour(target, 0);
+							TogglePlayerControllable(target, true);
+							PlayerInfo[playerid][Tokens] += 50;
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've received 50 tokens for reviving your teammate. (%s)", PlayerName(target));
+							GameTextForPlayer(target, "~b~You were revived", 3000, 4);
+							SetPlayerChatBubble(target, "(( THIS PLAYER HAS BEEN REVIVED ))", COLOR_YELLOW, 20.0, 3000);	
+							foreach(new i : Player)
+							{
+								if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2)
+								{
+									SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} Player %s has been revived by %s !", PlayerName(target), PlayerName(playerid));
+								}
+							}
+						}
+						else
+						{
+							SendClientMessageEx(target, COLOR_ACMD, "[!]{FFFFFF} You are currently dead, %s's revive attempt has failed!", PlayerName(playerid));
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s is now dead, you can't revive them anymore!", PlayerName(target));
+						}
 					}
+					else
+					{
+						SendClientMessageEx(target, COLOR_ACMD, "[!]{FFFFFF} %s has been killed and failed to revive you!", PlayerName(playerid));
+						SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have been killed and failed to revive %s!", PlayerName(target));
+					}					
 				}
+				else
+				{
+					SendClientMessageEx(target, COLOR_ACMD, "[!]{FFFFFF} %s was too far from you and failed to revive you!", PlayerName(playerid));
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You moved away too far from %s and failed to revive them!", PlayerName(target));
+				}				
 			}
 		}
 	}
@@ -16420,6 +16449,7 @@ StopGame(reason)
 		canPlayaGetFinished[i] = false;
 		beingDragged[i] = -1;
 		beingRevived[i] = -1;
+		isReviving[i] = false;
 		Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_GOLD, " ");
 		PlayerInfo[i][InsideTp] = -1;
 		DisablePlayerCheckpoint(i);
@@ -17675,7 +17705,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			PlayerInfo[playerid][Score]++;
 			playerTazed[damagedid] = true;
 			playerWounded[damagedid] = 1;
-			ResetPlayerWeapons(damagedid);
+			SetPlayerArmedWeapon(damagedid, 0);
 
 			if(!IsPlayerInAnyVehicle(damagedid))
 			{
@@ -17825,9 +17855,13 @@ forward ApplyWoundedAnimEx(player, veh, seatidd);
 public ApplyWoundedAnimEx(player, veh, seatidd)
 {
 	PutPlayerInVehicle(player, veh, seatidd);
+	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);
+	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);
 
-	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
+	TogglePlayerControllable(player, false);
+
+	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);
+	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);
 	return 1;
 }
 
@@ -19229,23 +19263,23 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			//-------------------------------------------------------------------------------|
 			//FUGITIVE VEHICLES
 			// These vehicles are random, check "FugitiveVehicles_PTP[]" for a list of vehicles.
-			Iter_Add(GameVehicles, CreateVehicle(random(sizeof(FugitiveVehicles_PTP)),1932.7963,-1588.7189,13.4347,180.3612,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(random(sizeof(FugitiveVehicles_PTP)),1932.7207,-1577.0889,13.4359,180.3849,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(random(sizeof(FugitiveVehicles_PTP)),1940.7910,-1581.8645,13.4407,181.2509,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(random(sizeof(FugitiveVehicles_PTP)),1940.1488,-1593.7585,13.4255,178.9538,-1,-1, -1, 0));	
-			Iter_Add(GameVehicles, CreateVehicle(random(sizeof(FugitiveVehicles_PTP)),1929.2054,-1563.8975,13.4601,231.0890,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1932.7963,-1588.7189,13.4347,180.3612,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1932.7207,-1577.0889,13.4359,180.3849,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1940.7910,-1581.8645,13.4407,181.2509,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1940.1488,-1593.7585,13.4255,178.9538,-1,-1, -1, 0));	
+			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1929.2054,-1563.8975,13.4601,231.0890,-1,-1, -1, 0));
 
 			//-------------------------------------------------------------------------------|
 			foreach(new v : GameVehicles)
 			{
-				/*for(new voz = 0; voz < sizeof(FugitiveVehicles_PTP); voz++)
+				for(new voz = 0; voz < sizeof(FugitiveVehicles_PTP); voz++)
 				{
 					if(GetVehicleModel(v) == voz)
 					{
 						vehicleTeam[v] = 2;
 						SetVehicleHealth(v, 1350.0);						
 					}
-				}*/
+				}
 
 				if(GetVehicleModel(v) == 490) // FBI Rancher HP set to 2500
 				{
@@ -20027,6 +20061,7 @@ CMD:revive(playerid, params[])
 		SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}Your teammate %s is currently attempting to revive you.", PlayerName(playerid, true));
 		ApplyAnimation(playerid, "MEDIC", "CPR", 4.1, 0, 0, 0, 1, 0, 1);
 		beingRevived[target] = playerid;
+		isReviving[playerid] = true;
 		ActionTime[playerid] = 5;
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, target, 4);
 		PlayerInfo[playerid][ReviveCooldown] = gettime() + 30;
@@ -26836,7 +26871,7 @@ CMD:clear(playerid, const params[]) //92
 CMD:sa(playerid, const params[]) //92
 {
 	if (!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-	foreach(new i : Player) { if(beingRevived[i] == playerid) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this while reviving a player!"); break;}
+	if(isReviving[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while reviving!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
 	ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 	return 1;
