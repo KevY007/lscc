@@ -1627,6 +1627,11 @@ public OnPlayerExitVehicle(playerid, vehicleid)
 		DakarPlayerCP[playerid] = 0;
 		SendClientMessage(playerid, COLOR_ORANGE, "[DAKAR EVENT]: You're kicked out of the event because you left the vehicle!");
 	}
+	if(playerWounded[playerid] > 0)
+	{
+ 		ApplyAnimation(playerid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
+		SetTimerEx("ApplyWoundedAnim", 500, false, "d", playerid);		
+	}
 	return 1;
 }
 
@@ -17650,8 +17655,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			ResetPlayerWeapons(damagedid);
 			SetTimerEx("KillWoundedPlayer", 20000, false, "d", damagedid);
 
-			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			if(!IsPlayerInAnyVehicle(damagedid))
+			{
+				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			}
+			else
+			{
+				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
+				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);				
+			}
 			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
@@ -17670,8 +17683,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			playerWounded[damagedid] = 1;
 			ResetPlayerWeapons(damagedid);
 
-			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			if(!IsPlayerInAnyVehicle(damagedid))
+			{
+				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			}
+			else
+			{
+				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
+				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);				
+			}
 
 			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 
@@ -17685,6 +17706,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 
 			SendClientMessageEx(damagedid, COLOR_ACMD, "(( You were injured %d times. Do /damages %d to see your injuries. ))", count, damagedid);
+			SendClientMessageEx(damagedid, COLOR_GREEN, ">>{FFFFFF} You can still be revived by your teammates!");
 
 			Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
 				(( Has been injured %d times.\n /damages %d for more information.\n\
@@ -17802,7 +17824,8 @@ public KillWoundedPlayer(playerid)
 forward ApplyWoundedAnim(player);
 public ApplyWoundedAnim(player)
 {
-	ApplyAnimation(player, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+	if(!IsPlayerInAnyVehicle(player)) ApplyAnimation(player, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+	else ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
 }
 
 forward public BunnyHopWork(playerid);
@@ -18264,8 +18287,15 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		ResetPlayerWeapons(hitid);
 		SetTimerEx("KillWoundedPlayer", 20000, false, "d", hitid);
 
-		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+		if(!IsPlayerInAnyVehicle(hitid)){
+			ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+		}
+		else
+		{
+			ApplyAnimation(hitid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
+			ApplyAnimation(hitid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
+		}
 		SetTimerEx("ApplyWoundedAnim", 500, false, "d", hitid);
 		SetTimerEx("UpdatePlayerVariable", 500, false, "d", hitid);
 		return 0;
