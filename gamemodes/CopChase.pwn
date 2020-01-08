@@ -1005,6 +1005,8 @@ new gPlayerAnimLibsPreloaded[MAX_PLAYERS];
 new bool:CanUseTaser[MAX_PLAYERS];
 new bool:HUDStatus[MAX_PLAYERS];
 
+new bool:canPlayaGetFinished[MAX_PLAYERS] = false;
+
 #define	MAX_SONG_REQUESTS 50
 
 new bool:DJMode = false;
@@ -16345,6 +16347,7 @@ StopGame(reason)
 		SetPlayerSkillLevel(i, WEAPONSKILL_SHOTGUN, 9999);
 		beingCuffed[i] = -1;
 		playerWounded[i] = 0;
+		canPlayaGetFinished[i] = false;
 		beingDragged[i] = -1;
 		Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_GOLD, " ");
 		PlayerInfo[i][InsideTp] = -1;
@@ -17019,6 +17022,15 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
     return 0;
 }
 
+forward canBeFinished(deadid);
+public canBeFinished(deadid)
+{
+	if(canPlayaGetFinished[deadid] == true) return 0;
+
+	canPlayaGetFinished[deadid] = true;
+	return 1;
+}
+
 public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 {	
 	LastShotTime[damagedid] = GetTickCount();
@@ -17545,7 +17557,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			PlayerTextDrawSetString(damagedid, Indicator[damagedid], sprintf("GET: %d hit(s) %.0f dmg", IndicatorTake[damagedid], IndicatorTaken[damagedid]));
 		}
 
-		if(playerWounded[damagedid] == 1)
+		if(playerWounded[damagedid] == 1 && canPlayaGetFinished[damagedid] == true)
 		{
 			new count = 0;
 			for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
@@ -17578,7 +17590,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		if(hp <= 20 && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true)
 		{
 			TogglePlayerControllable(damagedid, false);
+			canPlayaGetFinished[damagedid] = false;
 			
+			SetTimerEx("canBeFinished", 3000, false, "d", damagedid);
 			
 			hp = 70.0;
 
