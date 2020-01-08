@@ -16741,9 +16741,14 @@ public SpawnPTP()
 				SetPlayerPos(playa, 1795.1248 + random(2),-1797.1208 + random(2),13.5487 + random(2));
 				SetPlayerFacingAngle(playa, 270);
 
-				PTP_currentDest = randomEx(0 , 1);
+				PTP_currentDest = random(1);
 				if(PTP_currentDest == 0) SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5); // San Fierro
 				else if(PTP_currentDest == 1) SetPlayerCheckpoint(playa,2373.3506,2469.7354,10.8203, 3.5); 
+				else
+				{
+					SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5);
+					PTP_currentDest = 0;
+				}
 
 				/*SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
 				playa, 1795.1248 + random(2), -1797.1208 + random(2), 13.5487 + random(2), \
@@ -17679,9 +17684,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			ResetPlayerWeapons(damagedid);
 			SetTimerEx("KillWoundedPlayer", 20000, false, "d", damagedid);
 
-			new Float:ppx, Float:ppy, Float:ppz;
-			GetPlayerPos(damagedid,  ppx, ppy, ppz);
-			SetPlayerPos(damagedid, ppx, ppy, ppz+2.5);
 
 			if(!IsPlayerInAnyVehicle(damagedid))
 			{
@@ -17691,6 +17693,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			else
 			{
+				new Float:ppx, Float:ppy, Float:ppz;
+				GetPlayerPos(damagedid,  ppx, ppy, ppz);
+				SetPlayerPos(damagedid, ppx, ppy, ppz+2.5);
 				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
 				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
 				SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", damagedid, GetPlayerVehicleID(damagedid), GetPlayerVehicleSeat(damagedid));				
@@ -17712,9 +17717,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			playerWounded[damagedid] = 1;
 			SetPlayerArmedWeapon(damagedid, 0);
 
-			new Float:ppx, Float:ppy, Float:ppz;
-			GetPlayerPos(damagedid, ppx, ppy, ppz);
-			SetPlayerPos(damagedid, ppx, ppy, ppz+2.5);
+
 
 			if(!IsPlayerInAnyVehicle(damagedid))
 			{
@@ -17724,6 +17727,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			else
 			{
+				new Float:ppx, Float:ppy, Float:ppz;
+				GetPlayerPos(damagedid, ppx, ppy, ppz);
+				SetPlayerPos(damagedid, ppx, ppy, ppz+2.5);				
 				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
 				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);	
 				SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", damagedid, GetPlayerVehicleID(damagedid), GetPlayerVehicleSeat(damagedid));			
@@ -18330,9 +18336,6 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		ResetPlayerWeapons(hitid);
 		SetTimerEx("KillWoundedPlayer", 20000, false, "d", hitid);
 
-		new Float:ppx, Float:ppy, Float:ppz;
-		GetPlayerPos(hitid, ppx, ppy, ppz);
-		SetPlayerPos(hitid, ppx, ppy, ppz+2.5);
 
 		if(!IsPlayerInAnyVehicle(hitid)){
 			ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
@@ -18341,6 +18344,9 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		}
 		else
 		{
+			new Float:ppx, Float:ppy, Float:ppz;
+			GetPlayerPos(hitid, ppx, ppy, ppz);
+			SetPlayerPos(hitid, ppx, ppy, ppz+2.5);			
 			ApplyAnimation(hitid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(hitid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
 			SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", hitid, GetPlayerVehicleID(hitid), GetPlayerVehicleSeat(hitid));
@@ -20158,8 +20164,10 @@ public OnPlayerEnterCheckpoint(playerid)
 			
 			if(PTP_currentDest == 0) timeInZonePTP = 120;
 			if(PTP_currentDest == 1) timeInZonePTP = 60;
+			else timeInZonePTP = 120;
 
-			GangZoneShowForAll(ProtectPresidentGangZone[PTP_currentDest], 0xFFFF00CC);
+			GangZoneShowForAll(ProtectPresidentGangZone[0], 0xFFFF00CC);
+			GangZoneShowForAll(ProtectPresidentGangZone[1], 0xFFFF00CC);
 
 			SetPlayerHealth(President, 150.0);
 			SetPlayerArmour(President, 100.0);
