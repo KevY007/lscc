@@ -1630,7 +1630,7 @@ public OnPlayerExitVehicle(playerid, vehicleid)
 	if(playerWounded[playerid] > 0)
 	{
  		ApplyAnimation(playerid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-		SetTimerEx("ApplyWoundedAnim", 500, false, "d", playerid);		
+		SetTimerEx("ApplyWoundedAnimEx", 500, false, "ddd", playerid, vehicleid, GetPlayerVehicleSeat(playerid));		
 	}
 	return 1;
 }
@@ -16483,15 +16483,8 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 	{
 		if(PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2)
 		{
-			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing 2 and turn on the engine with /e(ngine).");
+			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing ~k~~CONVERSATION_NO~ and turn on the engine with /e(ngine).");
 		}
-	}
-	if(newstate == PLAYER_STATE_ONFOOT && oldstate == PLAYER_STATE_DRIVER)
-	{
-		if(PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2)
-		{
-			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing LEFT ALT when on-foot.");
-		}		
 	}
 
 	if(newstate == PLAYER_STATE_PASSENGER || newstate == PLAYER_STATE_DRIVER)
@@ -17659,13 +17652,14 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+				SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			}
 			else
 			{
 				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);				
-			}
-			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
+				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
+				SetTimerEx("ApplyWoundedAnimEx", 500, false, "ddd", damagedid, GetPlayerVehicleID(damagedid), GetPlayerVehicleSeat(damagedid));				
+			}			
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
 
@@ -17687,14 +17681,14 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+				SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			}
 			else
 			{
 				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);				
-			}
-
-			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
+				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);	
+				SetTimerEx("ApplyWoundedAnimEx", 500, false, "ddd", damagedid, GetPlayerVehicleID(damagedid), GetPlayerVehicleSeat(damagedid));			
+			}	
 
 			GameTextForPlayer(damagedid, "~b~BRUTALLY WOUNDED", 5000, 3);
 			SetPlayerDrunkLevel(damagedid, 2500);
@@ -17826,6 +17820,15 @@ public ApplyWoundedAnim(player)
 {
 	if(!IsPlayerInAnyVehicle(player)) ApplyAnimation(player, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 	else ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
+}
+forward ApplyWoundedAnimEx(player, veh, seatidd);
+public ApplyWoundedAnimEx(player, veh, seatidd)
+{
+	PutPlayerInVehicle(player, veh, seatidd);
+
+	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
+	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
+	return 1;
 }
 
 forward public BunnyHopWork(playerid);
@@ -18263,7 +18266,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		PlayerInfo[playerid][WeaponShotTick][weaponid] = GetTickCount();
 	}
 
-	if(hittype == BULLET_HIT_TYPE_PLAYER && playerWounded[hitid] == 1)
+	if(hittype == BULLET_HIT_TYPE_PLAYER && playerWounded[hitid] == 1 && canPlayaGetFinished[hitid] == true)
 	{
 		new count = 0;
 		for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
@@ -18290,13 +18293,14 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		if(!IsPlayerInAnyVehicle(hitid)){
 			ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			SetTimerEx("ApplyWoundedAnim", 500, false, "d", hitid);
 		}
 		else
 		{
 			ApplyAnimation(hitid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(hitid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
+			SetTimerEx("ApplyWoundedAnimEx", 500, false, "ddd", hitid, GetPlayerVehicleID(hitid), GetPlayerVehicleSeat(hitid));
 		}
-		SetTimerEx("ApplyWoundedAnim", 500, false, "d", hitid);
 		SetTimerEx("UpdatePlayerVariable", 500, false, "d", hitid);
 		return 0;
 	}
@@ -18636,9 +18640,14 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		}
 	}
 	else
-	{
-		gameMap = randomEx(5, 7);
-		normalRounds = 0;
+	{	
+		new counter = 0;
+		foreach(new i : Player) {counter++;}
+		if(counter < 5) {normalRounds = 0;}
+		else if(counter >= 5) {
+			gameMap = randomEx(5, 7);
+			normalRounds = 0;
+		}
 	}
 
 	new Iterator:gamePlayers<MAX_PLAYERS>;
@@ -19229,14 +19238,14 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			//-------------------------------------------------------------------------------|
 			foreach(new v : GameVehicles)
 			{
-				for(new voz = 0; voz < sizeof(FugitiveVehicles_PTP); voz++)
+				/*for(new voz = 0; voz < sizeof(FugitiveVehicles_PTP); voz++)
 				{
 					if(GetVehicleModel(v) == voz)
 					{
 						vehicleTeam[v] = 2;
 						SetVehicleHealth(v, 1350.0);						
 					}
-				}
+				}*/
 
 				if(GetVehicleModel(v) == 490) // FBI Rancher HP set to 2500
 				{
