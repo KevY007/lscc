@@ -793,6 +793,7 @@ enum ePlayerData
  	JailTimeLeft,
  	CopCar,
 	FixFlipCooldown,
+	ReviveCooldown,
 	FugitiveCar,
 	LoadoutFugitive,
 	LoadoutCop,
@@ -10968,6 +10969,10 @@ public PlayerActionTimer(playerid, target, action_type)
 			{
 				playerWounded[target] = 0;
 				ResetPlayerDamages(target);
+				for(new i = 0; i < 10; i++)
+				{
+					SetPlayerSkillLevel(playerid, i, 999);
+				}
 				SetPlayerHealth(target, 50);
 				SetPlayerArmour(target, 0);
 				TogglePlayerControllable(target, true);
@@ -11021,7 +11026,7 @@ CMD:medkit(playerid, const params[])
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "dd", playerid, 0);
 
 		cmd_me(playerid, "sterlizes his wounds and bandages himself up.");
-		Cooldown[playerid] = gettime() + 30 * 2;
+		Cooldown[playerid] = gettime() + 30 * 1;
 	}
 	else if(!strcmp(option, "help"))
 	{
@@ -11162,7 +11167,6 @@ CMD:toolkit(playerid, const params[])
 		vehicleid = GetClosestVehicle(playerid, 3.0);
 	    if(!IsValidVehicle(vehicleid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not close enough to a vehicle!");
 	    if(HP >= 750.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use toolkit if the car health is less than 750.0!");
-		if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching!"); 
 		if(GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use toolkits while onfoot!");
 		if(gettime() < Cooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait before using a toolkit again!");
 		if(PlayerInfo[playerid][ToolKit] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have no toolkits!");
@@ -11201,7 +11205,7 @@ CMD:tirekit(playerid, const params[])
 		if(PlayerInfo[playerid][TireKits] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can hold max 3 tire kits per chase!");
 	    if(PlayerInfo[playerid][TireKitsBought] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have already bought 2 tirekits for this round!");
 		PlayerInfo[playerid][TireKitsBought] += 1;
-		PlayerInfo[playerid][Tokens] -= 350;
+		PlayerInfo[playerid][Tokens] -= 25;
 		PlayerInfo[playerid][TireKits] += 1;
 		cmd_me(playerid, "grabs out a tirekit from the vehicle.");
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've sucessfully bought one tirekit for 350 tokens!");
@@ -19886,23 +19890,30 @@ CMD:revive(playerid, params[])
 {
 	if(!IsPlayerConnected(playerid))return true;
 
+	if(gettime() < PlayerInfo[playerid][ReviveCooldown] && PlayerInfo[playerid][ReviveCooldown] != 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are on a cooldown! (%ds)", PlayerInfo[playerid][ReviveCooldown] - gettime());
+
 	new target;
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the game.");
 	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_ACMD, "USAGE:{FFFFFF} /revive [playerid/PartofName]");
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't revive yourself.");
-	if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}That player is not online.");
+	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot.");
+	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching.");
+	if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}This player is not online.");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
-	if(playerWounded[target] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}That player isn't brutally wounded.");
-	if(playerWounded[target] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}That player is dead.");
+	if(playerWounded[target] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player isn't brutally wounded.");
+	if(playerWounded[target] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player is dead.");
 	if(PlayerInfo[playerid][currentTeam] != PlayerInfo[target][currentTeam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only revive players from the same team.");
 	
 	new Float:pX, Float:pY, Float:pZ;
 	GetPlayerPos(target, pX, pY, pZ);
 	if(IsPlayerInRangeOfPoint(playerid, 3.0, pX, pY, pZ))
 	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're currently attempting to revive your teammate %s", PlayerName(target, true));
+		SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}Your teammate %s is currently attempting to revive you.", PlayerName(playerid, true));
 		ApplyAnimation(playerid,"MEDIC","CPR",4.1, 1, 1, 1, 1, 5000, 0);
 		ActionTime[playerid] = 5;
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, target, 4);
+		PlayerInfo[playerid][ReviveCooldown] = gettime() + 60;
 	}
 	else
 	{
