@@ -18009,24 +18009,6 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
     {
 		if(PlayerInfo[playerid][inGame] == true)
 		{
-		    if(PRESSED(KEY_NO))
-		    {
-				if(PlayerInfo[playerid][currentTeam] == 1)
-				{
-				    if(IsPlayerSpawned(playerid))
-					{
-						if(playerid != President)
-						{
-							if(GetTickDiff(GetTickCount(), lastTazerTick[playerid]) < 500 && lastTazerTick[playerid] != 0)
-							{
-								return 1;
-							}
-						}
-						lastTazerTick[playerid] = GetTickCount();
-						cmd_gps(playerid);
-					}
-				}
-		    }
 		    if(PRESSED(KEY_YES))
 		    {
 				if(PlayerInfo[playerid][currentTeam] == 1)
@@ -18046,7 +18028,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					}
 				}
 		    }
-			if(( !IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_WALK)) || (IsPlayerInAnyVehicle(playerid) && (newkeys & KEY_LOOK_BEHIND)))
+			if(newkeys & KEY_NO)
 			{
 				if(GetVehicleModel(playerid) != 497)
 				{
@@ -19997,7 +19979,7 @@ CMD:robbank(playerid)
 	return 1;
 }
 
-new timeInZonePTP = 90;
+new timeInZonePTP = 120;
 
 forward winPTP();
 public winPTP()
@@ -20049,7 +20031,9 @@ public OnPlayerEnterCheckpoint(playerid)
 			ProtectPresidentStage = 1;
 			ProtectPresidentTimer = SetTimer("winPTP", 1000, true);
 			timeFrozen = true;
-			timeInZonePTP = 90;
+			
+			if(PTP_currentDest == 0) timeInZonePTP = 120;
+			if(PTP_currentDest == 1) timeInZonePTP = 60;
 
 			GangZoneShowForAll(ProtectPresidentGangZone[PTP_currentDest], 0xFFFF00CC);
 
@@ -20058,20 +20042,23 @@ public OnPlayerEnterCheckpoint(playerid)
 			GivePlayerWeapon(President, 29, 100);
 			SetPlayerColor(President, 0xFFF8C255);
 
+			new newobj[128];
+			format(newobj, 128, "OBJECTIVE: {FFFFFF}Protect the president until backup arrives! {9c9c9c}(%d seconds)", timeInZonePTP);
             foreach(new playboys : Player)
             {
                 if(PlayerInfo[playboys][currentTeam] == 1)
                 {
                     SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Well done! Wait at the city hall, backup will be here in a minute!");
 					SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Watch out though, the fugitives are still on their way!");
-					if(playboys != President) SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Protect the president until backup arrives! {9c9c9c}(90 seconds)");
+					if(playboys != President) SendClientMessageEx(playboys, COLOR_GREEN, newobj);
 					else if(playboys == President) SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Stay in the area marked on your minimap until backup arrives. You were given an MP5 and additional armour for protection.");
                 }    
+				format(newobj, 128, "... , go there and try to kill him, you have %d seconds to do so before the backup arrives.", timeInZonePTP);
                 if(PlayerInfo[playboys][currentTeam] == 2)
                 {
                     SendClientMessageEx(playboys, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Damn, the president has reached the city hall, but there's still a chance to get him!");
 					SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE:{FFFFFF} The president has arrived at the city hall, but his backup hasn't, so there's still a chance...");
-					SendClientMessageEx(playboys, -1, "... , go there and try to kill him, you have 90 seconds to do so before the backup arrives.");
+					SendClientMessageEx(playboys, -1, newobj);
                 }
             }			
         }    
@@ -20624,6 +20611,9 @@ public Freeze(playerid)
 {
 	TogglePlayerControllable(playerid, false);
 }
+
+CMD:g(playerid){ return cmd_gps(playerid); }
+
 
 CMD:gps(playerid)
 {
@@ -26767,6 +26757,7 @@ CMD:clear(playerid, const params[]) //92
 CMD:sa(playerid, const params[]) //92
 {
 	if (!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
+	foreach(new i : Player) { if(beingRevived[i] == playerid) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this while reviving a player!"); break;}
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
 	ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 	return 1;
