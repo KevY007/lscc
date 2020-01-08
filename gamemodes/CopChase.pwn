@@ -10977,7 +10977,7 @@ public PlayerActionTimer(playerid, target, action_type)
 				SetPlayerArmour(target, 0);
 				TogglePlayerControllable(target, true);
 				GameTextForPlayer(target, "~b~You were revived", 3000, 4);
-				SetPlayerChatBubble(target, "(( THIS PLAYER HAS BEEN REVIVED ))", COLOR_ACMD, 20.0, 3000);	
+				SetPlayerChatBubble(target, "(( THIS PLAYER HAS BEEN REVIVED ))", COLOR_YELLOW, 20.0, 3000);	
 			}
 		}
 	}
@@ -19910,10 +19910,10 @@ CMD:revive(playerid, params[])
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're currently attempting to revive your teammate %s", PlayerName(target, true));
 		SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}Your teammate %s is currently attempting to revive you.", PlayerName(playerid, true));
-		ApplyAnimation(playerid,"MEDIC","CPR",4.1, 1, 1, 1, 1, 5000, 0);
+		ApplyAnimation(playerid, "MEDIC", "CPR", 4.1, 0, 0, 0, 1, 0, 1);
 		ActionTime[playerid] = 5;
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, target, 4);
-		PlayerInfo[playerid][ReviveCooldown] = gettime() + 60;
+		PlayerInfo[playerid][ReviveCooldown] = gettime() + 30;
 	}
 	else
 	{
