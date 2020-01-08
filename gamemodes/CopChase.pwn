@@ -18758,7 +18758,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	foreach(new p : gamePlayers)
 	{
 		ResetPlayerWeapons(p);
-		SetPlayerWeatherEx(p, weather);
+		if(weatherActive[p] == true) SetPlayerWeatherEx(p, weather);
 		SetPlayerTimeEx(p, time, 1);
 	}
 
