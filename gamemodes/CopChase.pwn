@@ -952,6 +952,8 @@ new locationCount = 0;
 new PlayerText:statsBar[MAX_PLAYERS];
 new PlayerText:visibleText[MAX_PLAYERS];
 
+new bool:weatherActive[MAX_PLAYERS];
+
 new PlayerText:ActionText[MAX_PLAYERS];
 new PlayerText:StartingText[MAX_PLAYERS];
 new ActionTimer[MAX_PLAYERS];
@@ -3751,7 +3753,8 @@ new RandomMSG[][] =
     "Make sure you add the server to your favs!",
     "Use /rules to see the server rules.",
     "Use /cmds to see the server commands.",
-    "Have you seen someone cheating? Please, contact an administrator ASAP"
+    "Have you seen someone cheating? Please, contact an administrator ASAP.",
+	"You can toggle random weather in copchase with the (/togweather) command."
 };
 
 AdminMsgToAll(msg[])
@@ -9994,6 +9997,8 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][ConnectionHours] = 0;
 	PlayerInfo[playerid][ConnectionMinutes] = 0;
 
+	weatherActive[playerid] = true;
+
 	PlayerInfo[playerid][PlacedBlockades] = 0;
 	SetPVarInt(playerid, "WeaponHackWarns", 0);
 	SetPVarInt(playerid, "WeaponAmHackWarns", 0);
@@ -14623,6 +14628,23 @@ CMD:help(playerid)
 	return 1;
 }
 
+CMD:togweather(playerid)
+{
+	if(weatherActive[playerid] == true)
+	{
+		weatherActive[playerid] = false;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have toggled random weather {FF0000}OFF{ffffff}.");
+		SetPlayerWeather(playerid, 0);
+		PlayerWeather[playerid] = 0;
+	}
+	else if(weatherActive[playerid] == false)
+	{
+		weatherActive[playerid] = true;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have toggled random weather {00FF00}ON{ffffff}.");
+	}
+	return 1;
+}
+
 CMD:setvw(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MANAGETELEPORTS)) 
@@ -16151,6 +16173,8 @@ StopGame(reason)
 	foreach(new p : Player) if(GetPlayerState(p) != PLAYER_STATE_SPECTATING && !Iter_Contains(DerbyPlayers, p)) SetPlayerTimeEx(p, 12), SetPlayerWeatherEx(p, 0);
 
 	dini_Remove("CrashedPlayers.ini");
+
+	SetWeatherEx(0);
 
 	copsCanEnter = false;
 
@@ -18685,6 +18709,10 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		return 0;
 	}
 	nextGameMap = -1;
+
+	weather = random(19);
+	time = random(23);
+
 	foreach(new p : gamePlayers)
 	{
 		ResetPlayerWeapons(p);

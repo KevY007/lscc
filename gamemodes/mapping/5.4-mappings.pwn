@@ -1916,7 +1916,7 @@ CreateV54Mapping()
 	CreateDynamicObject(19859, 1227.729980, 1351.317017, 3011.235107, 0.000000, 0.000000, 180.000000,-1,-1, -1, 500.0, 300.0); // 0
 
 	// San Fierro Building by einmalig
-new sfbuild;
+	new sfbuild;
 	sfbuild = CreateDynamicObject(19530,-2719.825,391.516,3.122,0.000,0.000,0.000,-1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(sfbuild, 0, 6487, "councl_law2", "rodeo3sjm", 0x00000000);
 	sfbuild = CreateDynamicObject(18766,-2677.114,345.169,2.296,0.000,0.000,0.000,-1,-1,-1,300.000,300.000);
