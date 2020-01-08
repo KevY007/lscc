@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -17679,6 +17679,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			ResetPlayerWeapons(damagedid);
 			SetTimerEx("KillWoundedPlayer", 20000, false, "d", damagedid);
 
+			new Float:ppx, Float:ppy, Float:ppz;
+			GetPlayerPos(damagedid,  ppx, ppy, ppz);
+			SetPlayerPos(damagedid, ppx, ppy, ppz+2.5);
+
 			if(!IsPlayerInAnyVehicle(damagedid))
 			{
 				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
@@ -17707,6 +17711,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			playerTazed[damagedid] = true;
 			playerWounded[damagedid] = 1;
 			SetPlayerArmedWeapon(damagedid, 0);
+
+			new Float:ppx, Float:ppy, Float:ppz;
+			GetPlayerPos(damagedid, ppx, ppy, ppz);
+			SetPlayerPos(damagedid, ppx, ppy, ppz+2.5);
 
 			if(!IsPlayerInAnyVehicle(damagedid))
 			{
@@ -18321,6 +18329,10 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		SendClientMessageEx(hitid, COLOR_ACMD, "[!] {FFFFFF}You are now completely dead. You will be respawned in 20 seconds or sooner.");
 		ResetPlayerWeapons(hitid);
 		SetTimerEx("KillWoundedPlayer", 20000, false, "d", hitid);
+
+		new Float:ppx, Float:ppy, Float:ppz;
+		GetPlayerPos(hitid, ppx, ppy, ppz);
+		SetPlayerPos(hitid, ppx, ppy, ppz+2.5);
 
 		if(!IsPlayerInAnyVehicle(hitid)){
 			ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
