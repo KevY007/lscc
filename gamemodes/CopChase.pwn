@@ -898,7 +898,14 @@ new NOSCooldown[MAX_PLAYERS];
 
 new ProtectPresidentStage = 0;
 new ProtectPresidentTimer;
-new ProtectPresidentGangZone;
+new ProtectPresidentGangZone[2];
+new PTP_currentDest = -1; // 0 is San Fierro, 1 is Las Venturas
+
+new Float:PTP_Destination[][3] =
+{
+	{-2754.2996,375.8710,4.1386}, // SF
+	{2373.3506,2469.7354,10.8203} // LV
+};
 
 new Float:escapeValue = 0.0;
 new PlayerBar:escapeBar[MAX_PLAYERS];
@@ -7349,7 +7356,8 @@ public OnGameModeInit()
 	// Prison end
 
 	// Protect The President GANG ZONE
-	ProtectPresidentGangZone = GangZoneCreate(-2750.2142639160156, 328.85691833496094, -2661.2142639160156, 421.85691833496094);
+	ProtectPresidentGangZone[0] = GangZoneCreate(-2750.2142639160156, 328.85691833496094, -2661.2142639160156, 421.85691833496094); // San Fierro
+	ProtectPresidentGangZone[1] = GangZoneCreate(2323, 2419.5, 2414, 2506.5); // Las Venturas
 
 
     for(new id = 0; id < MAX_PLAYERS; id++)
@@ -15167,6 +15175,19 @@ CMD:dragouthelp(playerid)
 	return 1;
 }
 
+CMD:revivehelp(playerid)
+{
+	static tutStr[6144];
+    format(tutStr, 6144, "{FFD70F}You can revive a brutally wounded teammate with /revive command.\n");
+    strcat(tutStr, "{FFD70F}You can do it only if you're close to the fugitive\n");
+    strcat(tutStr, "{FFD70F}You can do it only if you're onfoot\n");
+    strcat(tutStr, "{FFD70F}Fugitive has to be driver/passenger in order to do the command on him\n");
+    strcat(tutStr, "{FFD70F}Cops can only use this command\n");
+    strcat(tutStr, "{FFD70F}You can only use this command when in copchase\n");
+    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Dragout Help", tutStr, "Okay", "");
+	return 1;	
+}
+
 CMD:medkithelp(playerid)
 {
 	static tutStr[6144];
@@ -16131,6 +16152,8 @@ StopGame(reason)
 
 	copsCanEnter = false;
 
+	PTP_currentDest = -1;
+
 	gameStatus = 0;
 	escapeValue = 0.0;
 	ResetSpikes();
@@ -16343,7 +16366,8 @@ StopGame(reason)
 	President = -1;
 	ProtectPresidentStage = 0;
 	KillTimer(ProtectPresidentTimer);
-	GangZoneHideForAll(ProtectPresidentGangZone);
+	GangZoneHideForAll(ProtectPresidentGangZone[0]);
+	GangZoneHideForAll(ProtectPresidentGangZone[1]);
 
     foreach(new i : Player)
 	{
@@ -16649,7 +16673,10 @@ public SpawnPTP()
 			{
 				SetPlayerPos(playa, 1795.1248 + random(2),-1797.1208 + random(2),13.5487 + random(2));
 				SetPlayerFacingAngle(playa, 270);
-			    SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5);
+
+				PTP_currentDest = randomEx(0 , 1);
+				if(PTP_currentDest == 0) SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5); // San Fierro
+				else if(PTP_currentDest == 1) SetPlayerCheckpoint(playa,2373.3506,2469.7354,10.8203, 3.5); 
 
 				/*SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
 				playa, 1795.1248 + random(2), -1797.1208 + random(2), 13.5487 + random(2), \
@@ -16689,7 +16716,7 @@ public SpawnPTP()
 				}
 
 				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
-				else SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You are the president! You should take cover or protect yourself from the fugitives! (( you must enter the checkpoint to win ))");
+				if(playa == President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You are the president! You should take cover or protect yourself from the fugitives! (( you must enter the checkpoint to win ))");
 			}	
 			if(PlayerInfo[playa][currentTeam] == 2)
 			{
@@ -18516,6 +18543,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
     ResetSpikes();
     ResetRoadblocks();
 
+	PTP_currentDest = -1;
 	ProtectPresidentStage = 0;
 
     dini_Remove("CrashedPlayers.ini");
@@ -18771,7 +18799,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		SetPlayerSkin(player, PlayerInfo[player][CopSkin]);
 
 		SetTimerEx("SetPlayerPosDelayed", 1 + (player * 100), false, "dffffdd", \
-					player, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2] + 15.0, \
+					player, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2] + 30.0, \
 					0.0, 0, 0);
 
 		new model = -1;
@@ -19209,9 +19237,9 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 				if(PlayerInfo[z][currentTeam] == 2)
 				{
-					SendClientMessageEx(z, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You must assassinate {ff0000}the president {ffffff}before he gets to his destination.");
+					SendClientMessageEx(z, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You must assassinate {ff0000}the president {ffffff}before he gets to his destination. Work as a {FF0000}TEAM{ffffff}.");
 					SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Our insider says the president is leaving the courtroom in Unity.");
-					SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: He will be transported to the city hall in San Fierro. He is protected well, so watch out!");		
+					SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: He will be transported to the city hall in San Fierro or Las Venturas, it's on your to find out. He is protected well, so watch out!");		
 				}
 				if(PlayerInfo[z][currentTeam] == 1)
 				{
@@ -19512,8 +19540,7 @@ public PutPresidentInVehicle(Precednik)
 	}
 	new cnt2 = 0;
 	if(cnt == 1)
-	{
-		
+	{		
 		while(LimoP1 == -1)
 		{
 			LimoP1 = Iter_Random(Cops);
@@ -19973,7 +20000,7 @@ public winPTP()
 {
 	if(timeInZonePTP > 0 && President != -1)
 	{
-		if(IsPlayerInRangeOfPoint(President, 55.0, -2706.5339,376.2255,4.9687))
+		if(IsPlayerInRangeOfPoint(President, 65.0, PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2]))
 		{
 			timeInZonePTP--;
 			foreach(new i : Player)
@@ -19986,7 +20013,7 @@ public winPTP()
 					}    			
 			}
 		}
-		else if(!IsPlayerInRangeOfPoint(President, 55.0, -2706.5339,376.2255,4.9687))
+		else if(!IsPlayerInRangeOfPoint(President, 65.0, PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2]))
 		{
 			StopGame(2);
 		}
@@ -20020,10 +20047,10 @@ public OnPlayerEnterCheckpoint(playerid)
 			timeFrozen = true;
 			timeInZonePTP = 90;
 
-			GangZoneShowForAll(ProtectPresidentGangZone, 0xFFFF00CC);
+			GangZoneShowForAll(ProtectPresidentGangZone[PTP_currentDest], 0xFFFF00CC);
 
-			SetPlayerHealth(President, 200.0);
-			SetPlayerArmour(President, 150.0);
+			SetPlayerHealth(President, 150.0);
+			SetPlayerArmour(President, 100.0);
 			GivePlayerWeapon(President, 29, 100);
 			SetPlayerColor(President, 0xFFF8C255);
 
