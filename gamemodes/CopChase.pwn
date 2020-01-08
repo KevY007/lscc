@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -10908,8 +10908,8 @@ CMD:world(playerid, const params[])
 	return 1;
 }
 
-forward public PlayerActionTimer(playerid, action_type);
-public PlayerActionTimer(playerid, action_type)
+forward public PlayerActionTimer(playerid, target, action_type);
+public PlayerActionTimer(playerid, target, action_type)
 {
 	if(ActionTime[playerid] > 0)
 	{
@@ -10963,6 +10963,16 @@ public PlayerActionTimer(playerid, action_type)
 			{
 				new vehicleid = GetPVarInt(playerid, "RepairingTires");
 				RepairVehicleTires(vehicleid);
+			}
+			case 4:
+			{
+				playerWounded[target] = 0;
+				ResetPlayerDamages(target);
+				SetPlayerHealth(target, 50);
+				SetPlayerArmour(target, 0);
+				TogglePlayerControllable(target, true);
+				GameTextForPlayer(target, "~b~You were revived", 3000, 4);
+				SetPlayerChatBubble(target, "(( THIS PLAYER HAS BEEN REVIVED ))", COLOR_ACMD, 20.0, 3000);	
 			}
 		}
 	}
@@ -19869,6 +19879,35 @@ CMD:firstshooter(playerid)
 		case 2: SendClientMessageEx(playerid, COLOR_GOLD, "The first shooter in the last game was %s (Fugitive) who shot when the bar was %d percent full", FirstShooter, percent);
 		default: SendClientMessageEx(playerid, COLOR_GOLD, "The first shooter in the last game was %s (Unknown) who shot when the bar was %d percent full", FirstShooter, percent);
 	}
+	return 1;
+}
+
+CMD:revive(playerid, params[])
+{
+	if(!IsPlayerConnected(playerid))return true;
+
+	new target;
+	if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the game.");
+	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_ACMD, "USAGE:{FFFFFF} /revive [playerid/PartofName]");
+	if(target == playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't revive yourself.");
+	if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}That player is not online.");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
+	if(playerWounded[target] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}That player isn't brutally wounded.");
+	if(playerWounded[target] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}That player is dead.");
+	if(PlayerInfo[playerid][currentTeam] != PlayerInfo[target][currentTeam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only revive players from the same team.");
+	
+	new Float:pX, Float:pY, Float:pZ;
+	GetPlayerPos(target, pX, pY, pZ);
+	if(IsPlayerInRangeOfPoint(playerid, 3.0, pX, pY, pZ))
+	{
+		ApplyAnimation(playerid,"MEDIC","CPR",4.1, 1, 1, 1, 1, 5000, 0);
+		ActionTime[playerid] = 5;
+		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, target, 4);
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not close to that player!");
+	}	
 	return 1;
 }
 
