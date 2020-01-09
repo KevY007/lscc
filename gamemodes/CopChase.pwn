@@ -10937,8 +10937,8 @@ CMD:world(playerid, const params[])
 	return 1;
 }
 
-forward public PlayerActionTimer(playerid, target, action_type);
-public PlayerActionTimer(playerid, target, action_type)
+forward public PlayerActionTimer(playerid, action_type, target);
+public PlayerActionTimer(playerid, action_type, target)
 {
 	if(ActionTime[playerid] > 0)
 	{
@@ -20036,7 +20036,7 @@ CMD:revive(playerid, params[])
 		beingRevived[target] = playerid;
 		isReviving[playerid] = true;
 		ActionTime[playerid] = 5;
-		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, target, 4);
+		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 4, target);
 		PlayerInfo[playerid][ReviveCooldown] = gettime() + 15;
 	}
 	else
