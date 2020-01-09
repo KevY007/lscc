@@ -321,7 +321,9 @@ AntiDeAMX()
 #define FREEROAM_SPAWN_Z					25.0680
 #define FREEROAM_SPAWN_A					0.2429
 
-#define COLOR_COP 							0x3366FFFF
+//#define COLOR_COP 						0x3366FFFF
+
+#define COLOR_COP							0x8D8DFFFF
 #define COLOR_FUGITIVE						0xAA3333AA
 
 #define COLOR_PRESIDENT						0xFFF8C2FF
