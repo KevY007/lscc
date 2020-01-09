@@ -16783,15 +16783,6 @@ public SpawnPTP()
 				SetPlayerPos(playa, 1795.1248 + random(2),-1797.1208 + random(2),13.5487 + random(2));
 				SetPlayerFacingAngle(playa, 270);
 
-				PTP_currentDest = random(2);
-				if(PTP_currentDest == 0) SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5); // San Fierro
-				else if(PTP_currentDest == 1) SetPlayerCheckpoint(playa,2373.3506,2469.7354,10.8203, 3.5); 
-				else
-				{
-					SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5);
-					PTP_currentDest = 0;
-				}
-
 				/*SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
 				playa, 1795.1248 + random(2), -1797.1208 + random(2), 13.5487 + random(2), \
 				0, 0, 0);		*/
@@ -17295,7 +17286,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				return 0;
 			}
 			#if defined ANTICHEAT
-			if((weaponid < 25 || weaponid > 34 || weaponid != 22))
+			if((weaponid < 25 || weaponid > 34))
 			{
 				if(AntiCheatTakeAction(playerid, false))
 				{
@@ -17985,10 +17976,9 @@ public ApplyDiveAnim(playerid)
 	return 1;
 }
 
-forward revertDriveby(playerid, vehicleid, seatid, weaponid);
-public revertDriveby(playerid, vehicleid, seatid, weaponid)
+forward revertDriveby(playerid, weaponid);
+public revertDriveby(playerid, weaponid)
 {
-	PutPlayerInVehicle(playerid, vehicleid, seatid);
 	SetPlayerArmedWeapon(playerid, weaponid);
 	return 1;
 }
@@ -18013,12 +18003,12 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 
 		if((IsPlayerInAnyVehicle(playerid) && GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsPlayerDrivebying(playerid)) && newkeys & KEY_CROUCH)
 		{
-			new vseat = GetPlayerVehicleSeat(playerid);
-			new carid = GetPlayerVehicleID(playerid);
 			/*new Float:dXX, Float:dYY, Float:dZZ;
 			GetPlayerPos(playerid, dXX, dYY, dZZ);
 			SetPlayerPos(playerid, dXX, dYY, dZZ + 0.1);*/
-			SetTimerEx("revertDriveby", 100, false, "dddd", playerid, carid, vseat, GetPlayerWeapon(playerid));
+			ApplyAnimation(playerid,"PED","CAR_GETIN_RHS",4.1,0,0,0,0,1,1);
+
+			SetTimerEx("revertDriveby", 100, false, "dddd", playerid, GetPlayerWeapon(playerid));
 		}
 
 		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_FIRE) && PlayerInfo[playerid][inGame] &&
@@ -18478,7 +18468,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			return 0;
 		}
 		#if defined ANTICHEAT
-		if(weaponid < 25 || weaponid > 34 || weaponid != 22)
+		if(weaponid < 25 || weaponid > 34)
 		{
 		    if(AntiCheatTakeAction(playerid, false))
 		    {
@@ -19375,7 +19365,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				if(PlayerInfo[z][currentTeam] == 1)
 				{
 					SendClientMessageEx(z, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: The president will be waiting in the bulletproof limo. The fugitives will be here soon, so you will have to hurry.");
-					SendClientMessageEx(z, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Pick a vehicle, and transport the president safely to the city hall in San Fierro.");
+					SendClientMessageEx(z, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Pick a vehicle, and transport the president safely to the city hall, standby for more info.");
 				}		
 			}										
 		}
@@ -19690,6 +19680,32 @@ public PutPresidentInVehicle(Precednik)
 			SetVehicleParamsEx(limo, engine, lights, alarm, 1, bonnet, boot, objective); */ // No need to lock limo doors due to the anti NJ system.
         }    
     }
+	
+	PTP_currentDest = random(2);
+
+	foreach(new playa : Player)
+	{
+		
+		if(PTP_currentDest == 0)
+		{
+			SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5); // San Fierro
+			if(Driver != -1) SendClientMessageEx(Driver, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is San Fierro city hall, make sure the president gets there safely!");
+			else SendClientMessageEx(President, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is San Fierro city hall.");
+		}
+		else if(PTP_currentDest == 1)
+		{
+			SetPlayerCheckpoint(playa,2373.3506,2469.7354,10.8203, 3.5); 
+			if(Driver != -1) SendClientMessageEx(Driver, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is Las Venturas city hall, make sure the president gets there safely!");
+			else SendClientMessageEx(President, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is Las Venturas city hall.");
+		}
+		else
+		{
+			SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5);
+			PTP_currentDest = 0;
+			if(Driver != -1) SendClientMessageEx(Driver, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is San Fierro city hall, make sure the president gets there safely!");
+			else SendClientMessageEx(President, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is San Fierro city hall.");			
+		}		
+	}
 }
 
 forward public NotifyPrisonBreak();
