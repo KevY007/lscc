@@ -11119,7 +11119,7 @@ CMD:medkit(playerid, const params[])
 		ActionTime[playerid] = 7;
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "dd", playerid, 0);
 
-		cmd_me(playerid, "sterlizes his wounds and bandages himself up.");
+		cmd_me(playerid, "sterilizes his wounds and bandages himself up.");
 		Cooldown[playerid] = gettime() + 30 * 1;
 	}
 	else if(!strcmp(option, "help"))
@@ -11134,6 +11134,7 @@ CMD:lockpick(playerid, const params[])
 	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
 	
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not in the copchase!");
+	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only fugitives can use this command!");
 	new option[256];
 	if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] lockpick <buy/use>");
 
@@ -11260,7 +11261,7 @@ CMD:toolkit(playerid, const params[])
 	{
 		vehicleid = GetClosestVehicle(playerid, 3.0);
 	    if(!IsValidVehicle(vehicleid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not close enough to a vehicle!");
-	    if(HP >= 750.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use toolkit if the car health is less than 750.0!");
+	    if(HP >= 750.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use toolkit if the car health is lesser than 750.0!");
 		if(GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use toolkits while onfoot!");
 		if(gettime() < Cooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait before using a toolkit again!");
 		if(PlayerInfo[playerid][ToolKit] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have no toolkits!");
