@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -832,6 +832,7 @@ enum ePlayerData
 	fixesUsed,
 	MedKit,
 	MedKitBuy,
+	ReviveCount,
 	ToolKit,
 	ToolKitBuy,
 	CarBomb,
@@ -11005,6 +11006,7 @@ public PlayerActionTimer(playerid, target, action_type)
 							playerWounded[target] = 0;
 							beingRevived[target] = -1;
 							isReviving[playerid] = false;
+							PlayerInfo[playerid][ReviveCount] += 1;
 							ResetPlayerDamages(target);
 							for(new i = 0; i < 10; i++)
 							{
@@ -11014,14 +11016,15 @@ public PlayerActionTimer(playerid, target, action_type)
 							SetPlayerArmour(target, 0);
 							TogglePlayerControllable(target, true);
 							PlayerInfo[playerid][Tokens] += 50;
-							SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've received 50 tokens for reviving your teammate. (%s)", PlayerName(target));
+							SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You've received 50 tokens for reviving your teammate. (%s)", PlayerName(target));
+							SendClientMessageEx(target, COLOR_GREEN, ">>{FFFFFF} You have received your weapon loadout back!");
 							GameTextForPlayer(target, "~b~You were revived", 3000, 4);
 							SetPlayerChatBubble(target, "(( THIS PLAYER HAS BEEN REVIVED ))", COLOR_YELLOW, 20.0, 3000);	
 							foreach(new i : Player)
 							{
 								if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2)
 								{
-									SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} Player %s has been revived by %s !", PlayerName(target), PlayerName(playerid));
+									SendClientMessageEx(i, COLOR_ACMD, "[!]{FFFFFF} Player %s has been revived by %s!", PlayerName(target), PlayerName(playerid));
 								}
 							}
 						}
@@ -11616,6 +11619,7 @@ CMD:setteam(playerid, const params[])
 	PlayerInfo[target][fixesUsed] = 0;
 	PlayerInfo[target][MedKit] = 0;
 	PlayerInfo[target][MedKitBuy] = 0;
+	PlayerInfo[target][ReviveCount] = 0;
 	PlayerInfo[target][ToolKit] = 0;
 	PlayerInfo[target][CarBomb] = 0;
 	PlayerInfo[target][CarBombOn] = -1;
@@ -18689,6 +18693,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
    		    PlayerInfo[i][fixesUsed] = 0;
    		    PlayerInfo[i][MedKit] = 0;
    		    PlayerInfo[i][MedKitBuy] = 0;
+			PlayerInfo[i][ReviveCount] = 0;
    		    PlayerInfo[i][ToolKit] = 0;
 			PlayerInfo[i][CarBomb] = 0;
 			PlayerInfo[i][PlacedBlockades] = 0;
@@ -20009,10 +20014,11 @@ CMD:revive(playerid, params[])
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the game.");
 	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_ACMD, "USAGE:{FFFFFF} /revive [playerid/PartofName]");
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't revive yourself.");
-	if(gameStatus == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You couldn't revive your teammate. (%s)", PlayerName(target));
-	if(gameStatus == 0) return SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}Your teammate couldn't revive you. (%s)", PlayerName(playerid));
+	if(gameStatus == 0) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You couldn't revive your teammate. (%s)", PlayerName(target));
+	if(gameStatus == 0) return SendClientMessageEx(target, COLOR_GREEN, ">> {FFFFFF}Your teammate couldn't revive you. (%s)", PlayerName(playerid));
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot.");
-	if(IsPlayerConnected(beingRevived[target])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already being revived.");
+	if(PlayerInfo[playerid][ReviveCount] == 1) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You have already revived someone this round!");
+	if(IsPlayerConnected(beingRevived[target])) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}Target is already being revived.");
 	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching.");
 	if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}This player is not online.");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
@@ -20024,18 +20030,18 @@ CMD:revive(playerid, params[])
 	GetPlayerPos(target, pX, pY, pZ);
 	if(IsPlayerInRangeOfPoint(playerid, 3.0, pX, pY, pZ))
 	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're currently attempting to revive your teammate %s", PlayerName(target, true));
-		SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}Your teammate %s is currently attempting to revive you.", PlayerName(playerid, true));
+		SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You're currently attempting to revive your teammate %s", PlayerName(target, true));
+		SendClientMessageEx(target, COLOR_GREEN, ">> {FFFFFF}Your teammate %s is currently attempting to revive you.", PlayerName(playerid, true));
 		ApplyAnimation(playerid, "MEDIC", "CPR", 4.1, 0, 0, 0, 1, 0, 1);
 		beingRevived[target] = playerid;
 		isReviving[playerid] = true;
 		ActionTime[playerid] = 5;
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, target, 4);
-		PlayerInfo[playerid][ReviveCooldown] = gettime() + 30;
+		PlayerInfo[playerid][ReviveCooldown] = gettime() + 15;
 	}
 	else
 	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not close enough to that player!");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not near your teammate!");
 	}	
 	return 1;
 }
