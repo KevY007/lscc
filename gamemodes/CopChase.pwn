@@ -52,7 +52,6 @@
 //#include <sAwh> // Using rAgc instead for test
 #endif
 
-#include <antiNJ>
 #include <sscanf2>
 #include <YSI\y_iterate>
 #include <YSI\y_hooks>
@@ -1644,29 +1643,6 @@ public OnPlayerExitVehicle(playerid, vehicleid)
 		SendClientMessage(playerid, COLOR_ORANGE, "[DAKAR EVENT]: You're kicked out of the event because you left the vehicle!");
 	}
 	return 1;
-}
-
-
-
-public OnPlayerJackVehicle(playerid,victimid,vehicleid,bool:ninjajack)
-{
-	new Float:njX, Float:njY, Float:njZ;
-	ClearAnimations(playerid, 1);
-	GetPlayerPos(playerid, njX, njY, njZ);
-	SetPlayerPos(playerid, njX + random(2), njY - random(2), njZ + 0.5);
-	GameTextForPlayer(playerid, "~r~No ninja jacking!", 3000, 6);
-	TogglePlayerControllable(playerid, false);
-	SetTimerEx("unf_NinjaJack", 1000, false, "d", playerid);
-    return 1;
-}
-
-forward unf_NinjaJack(playerid);
-public unf_NinjaJack(playerid) { TogglePlayerControllable(playerid, true); return 1; }
-
-public OnPlayerGotJacked(playerid,jackerid,vehicleid)
-{
-	SendAdminMessage(sprintf("%s (%d) possibly ninja jacked player %s (%d).", PlayerName(jackerid), jackerid, PlayerName(playerid), playerid));
-    return 1;
 }
 
 public OnPlayerEnterRaceCheckpoint(playerid)
@@ -18019,7 +17995,7 @@ public revertDriveby(playerid, vehicleid, seatid, weaponid)
 
 public OnPlayerStartDriveby(playerid)
 {
-	SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can use ~k~~VEHICLE_HORN~ to stop drivebying, ~k~~VEHICLE_LOOKRIGHT~ and ~k~~VEHICLE_LOOKLEFT~ to scroll weapons.");
+	SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can use ~k~~VEHICLE_HORN~ to stop drivebying.");
 	return 1;
 }
 
@@ -18039,10 +18015,10 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		{
 			new vseat = GetPlayerVehicleSeat(playerid);
 			new carid = GetPlayerVehicleID(playerid);
-			new Float:dXX, Float:dYY, Float:dZZ;
+			/*new Float:dXX, Float:dYY, Float:dZZ;
 			GetPlayerPos(playerid, dXX, dYY, dZZ);
-			SetPlayerPos(playerid, dXX, dYY, dZZ + 0.1);
-			SetTimerEx("revertDriveby", 50, false, "dddd", playerid, carid, vseat, GetPlayerWeapon(playerid));
+			SetPlayerPos(playerid, dXX, dYY, dZZ + 0.1);*/
+			SetTimerEx("revertDriveby", 100, false, "dddd", playerid, carid, vseat, GetPlayerWeapon(playerid));
 		}
 
 		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_FIRE) && PlayerInfo[playerid][inGame] &&
@@ -20040,6 +20016,7 @@ CMD:firstshooter(playerid)
 }
 
 new reviveTextTimer[MAX_PLAYERS];
+new reviveCount[MAX_PLAYERS] = 0;
 
 CMD:revive(playerid, params[])
 {
@@ -20076,8 +20053,10 @@ CMD:revive(playerid, params[])
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 4, target);
 		PlayerInfo[playerid][ReviveCooldown] = gettime() + 15;
 
-		RevivingText[playerid] = Create3DTextLabel("(( |--------- ))", COLOR_DARKGREENLSRP, pX, pY, pZ, 25.0, -1, 0);
-		reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, 0);
+		RevivingText[playerid] = Create3DTextLabel("(( |--------- ))\nHELPING UP", COLOR_DARKGREENLSRP, pX, pY, pZ, 25.0, -1, 0);
+
+		reviveCount[playerid] = 0;
+		reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, true, "dd", playerid, reviveCount[playerid]);
 	}
 	else
 	{
@@ -20086,7 +20065,32 @@ CMD:revive(playerid, params[])
 	return 1;
 }
 
-forward updateRevivingText(playerid, stage);
+forward updateRevivingText(playerid, count);
+public updateRevivingText(playerid, count)
+{
+	switch(count)
+	{
+		case 0: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||-------- ))\nHELPING UP");
+		case 1: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||------- ))\nHELPING UP");
+		case 2: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||------ ))\nHELPING UP");
+		case 3: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||----- ))\nHELPING UP");
+		case 4: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||||---- ))\nHELPING UP");
+		case 5: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||--- ))\nHELPING UP");		
+		case 6: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||||||-- ))\nHELPING UP");
+		case 7: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||- ))\nHELPING UP");
+		case 8: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||| ))\nHELPING UP");
+		case 9: 
+		{
+			Delete3DTextLabel(RevivingText[playerid]);
+			KillTimer(reviveTextTimer[playerid]);
+			return 1;
+		}
+	}
+	count++;
+	return 1;
+}
+
+/*forward updateRevivingText(playerid, stage);
 public updateRevivingText(playerid, stage)
 {
 	if(IsPlayerConnected(playerid))
@@ -20155,7 +20159,7 @@ public updateRevivingText(playerid, stage)
 	}
 	else Delete3DTextLabel(RevivingText[playerid]);
 	return 1;
-}
+}*/
 
 CMD:robbank(playerid)
 {
