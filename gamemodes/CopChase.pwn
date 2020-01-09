@@ -105,6 +105,14 @@
 
 new bool:PlayerInvisibleFor[MAX_PLAYERS][MAX_PLAYERS];
 
+new bool:h_drivebying[MAX_PLAYERS];
+forward OnPlayerStartDriveby(playerid);
+forward OnPlayerStopDriveby(playerid);
+stock IsPlayerDrivebying(playerid)
+{
+	return h_drivebying[playerid] == true ? 1 : 0;
+}
+
 new PlayerAFK[MAX_PLAYERS],
 	Float:PlayerCurrentPos[MAX_PLAYERS][3];
 
@@ -10707,6 +10715,13 @@ public OnPlayerDisconnect(playerid, reason)
 	
 	if(PlayerInfo[playerid][LoggedIn])
 	{
+		h_drivebying[playerid] = false;
+
+		if(funcidx("H_db_OnPlayerDisconnect") != -1)
+		{
+			return CallLocalFunction("H_db_OnPlayerDisconnect", "ii", playerid, reason);
+		}
+
 		if(reason == 0 && gameStatus == 1 && PlayerInfo[playerid][inGame] && playerWounded[playerid] == 0) // AKA crashed/timed
 		{
 			new Float: pHP, Float: pAR, Float: posX, Float: posY, Float: posZ;
@@ -12410,6 +12425,22 @@ public OnPlayerUpdate(playerid)
 	           LandingChecker[playerid] = SetTimerEx("FallingChecker",350,1,"i",playerid);
 	        }
 	    }
+	}
+
+	if(GetPlayerCameraMode(playerid) == 55 && h_drivebying[playerid] == false)
+	{
+		h_drivebying[playerid] = true;
+		CallLocalFunction("OnPlayerStartDriveby", "i", playerid);
+	}
+	else if(GetPlayerCameraMode(playerid) != 55 && h_drivebying[playerid] == true)
+	{
+		h_drivebying[playerid] = false;
+		CallLocalFunction("OnPlayerStopDriveby", "i", playerid);
+	}
+
+	if(funcidx("H_db_OnPlayerUpdate") != -1)
+	{
+		return CallLocalFunction("H_db_OnPlayerUpdate", "i", playerid);
 	}
  
 	if(Pulsating[playerid] == true)
@@ -16768,7 +16799,7 @@ public SpawnPTP()
 				SetPlayerPos(playa, 1795.1248 + random(2),-1797.1208 + random(2),13.5487 + random(2));
 				SetPlayerFacingAngle(playa, 270);
 
-				PTP_currentDest = random(1);
+				PTP_currentDest = random(2);
 				if(PTP_currentDest == 0) SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5); // San Fierro
 				else if(PTP_currentDest == 1) SetPlayerCheckpoint(playa,2373.3506,2469.7354,10.8203, 3.5); 
 				else
@@ -17280,7 +17311,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				return 0;
 			}
 			#if defined ANTICHEAT
-			if((weaponid < 25 || weaponid > 34))
+			if((weaponid < 25 || weaponid > 34 || weaponid != 22))
 			{
 				if(AntiCheatTakeAction(playerid, false))
 				{
@@ -17970,6 +18001,20 @@ public ApplyDiveAnim(playerid)
 	return 1;
 }
 
+forward revertDriveby(playerid, vehicleid, seatid, weaponid);
+public revertDriveby(playerid, vehicleid, seatid, weaponid)
+{
+	PutPlayerInVehicle(playerid, vehicleid, seatid);
+	SetPlayerArmedWeapon(playerid, weaponid);
+	return 1;
+}
+
+public OnPlayerStartDriveby(playerid)
+{
+	SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can use ~k~~VEHICLE_HORN~ to stop drivebying, ~k~~VEHICLE_LOOKRIGHT~ and ~k~~VEHICLE_LOOKLEFT~ to scroll weapons.");
+	return 1;
+}
+
 public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 {
 	if(IsPlayerSpawned(playerid))
@@ -17980,6 +18025,16 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		{
 			ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
 			GameTextForPlayer(playerid, "~r~No c bugging!", 1500, 6);
+		}
+
+		if((IsPlayerInAnyVehicle(playerid) && GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsPlayerDrivebying(playerid)) && newkeys & KEY_CROUCH)
+		{
+			new vseat = GetPlayerVehicleSeat(playerid);
+			new carid = GetPlayerVehicleID(playerid);
+			new Float:dXX, Float:dYY, Float:dZZ;
+			GetPlayerPos(playerid, dXX, dYY, dZZ);
+			SetPlayerPos(playerid, dXX, dYY, dZZ + 0.1);
+			SetTimerEx("revertDriveby", 50, false, "dddd", playerid, carid, vseat, GetPlayerWeapon(playerid));
 		}
 
 		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_FIRE) && PlayerInfo[playerid][inGame] &&
@@ -18439,7 +18494,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			return 0;
 		}
 		#if defined ANTICHEAT
-		if(weaponid < 25 || weaponid > 34)
+		if(weaponid < 25 || weaponid > 34 || weaponid != 22)
 		{
 		    if(AntiCheatTakeAction(playerid, false))
 		    {
@@ -19635,8 +19690,9 @@ public PutPresidentInVehicle(Precednik)
     {
         if(GetVehicleModel(limo) == 409)
         {
-            PutPlayerInVehicle(Precednik, limo, 2);
-			if(Driver != -1) PutPlayerInVehicle(Driver, limo, 0);
+            
+			if(Driver != -1){ PutPlayerInVehicle(Driver, limo, 0); PutPlayerInVehicle(Precednik, limo, 2); }
+			else PutPlayerInVehicle(Precednik, limo, 0);
 
             PlayerPlaySound(Precednik, 1057, 0.0, 0.0, 0.0);
 			if(Driver != -1) PlayerPlaySound(Driver, 1057, 0.0, 0.0, 0.0);
@@ -20044,7 +20100,7 @@ public winPTP()
 {
 	if(timeInZonePTP > 0 && President != -1)
 	{
-		if(IsPlayerInRangeOfPoint(President, 85.0, PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2]))
+		if(IsPlayerInRangeOfPoint(President, 150.0, PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2]))
 		{
 			timeInZonePTP--;
 			foreach(new i : Player)
@@ -20057,7 +20113,7 @@ public winPTP()
 					}    			
 			}
 		}
-		else if(!IsPlayerInRangeOfPoint(President, 75.0, PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2]))
+		else if(!IsPlayerInRangeOfPoint(President, 100.0, PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2]))
 		{
 			StopGame(2);
 		}
