@@ -11006,6 +11006,8 @@ public PlayerActionTimer(playerid, action_type, target)
 							playerWounded[target] = 0;
 							beingRevived[target] = -1;
 							isReviving[playerid] = false;
+							playerCuffed[target] = false;
+							playerTazed[target] = false;
 							PlayerInfo[playerid][ReviveCount] += 1;
 							ResetPlayerDamages(target);
 							for(new i = 0; i < 10; i++)
