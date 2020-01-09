@@ -19611,62 +19611,23 @@ public PutPresidentInVehicle(Precednik)
 	new Driver = -1;
 	new cnt = 0;
 
-	while(Driver == -1)
-	{
-		Driver = Iter_Random(Cops);
-		if(!IsPlayerConnected(Driver) || Driver == President) 
-		{
-			Driver = -1;
-			cnt++;
-		}
-		if(cnt >= 15) { StopGame(8); break; }
-	}
-
-	new LimoP1 = -1, LimoP2 = -1;
-	cnt = 0;
-
 	foreach(new i : Cops)
 	{
 		if(i != President && i != Driver) cnt++;
 	}
-	new cnt2 = 0;
-	if(cnt == 1)
-	{		
-		while(LimoP1 == -1)
-		{
-			LimoP1 = Iter_Random(Cops);
-			if(!IsPlayerConnected(LimoP1) || LimoP1 == President || LimoP1 == Driver) 
-			{
-				LimoP1 = -1;
-				cnt2++;
-			}
-			if(cnt2 >= 15) { StopGame(8); break; }
-		}		
-	}
-	else if(cnt >= 2)
+	if(cnt >= 1)
 	{
 		cnt = 0;
-		while(LimoP1 == -1)
+		while(Driver == -1)
 		{
-			LimoP1 = Iter_Random(Cops);
-			if(!IsPlayerConnected(LimoP1) || LimoP1 == President || LimoP1 == Driver) 
+			Driver = Iter_Random(Cops);
+			if(!IsPlayerConnected(Driver) || Driver == President) 
 			{
-				LimoP1 = -1;
+				Driver = -1;
 				cnt++;
 			}
 			if(cnt >= 15) { StopGame(8); break; }
 		}
-		cnt = 0;
-		while(LimoP2 == -1)
-		{
-			LimoP2 = Iter_Random(Cops);
-			if(!IsPlayerConnected(LimoP2) || LimoP2 == President || LimoP2 == Driver || LimoP2 == LimoP1) 
-			{
-				LimoP2 = -1;
-				cnt++;
-			}
-			if(cnt >= 15) { StopGame(8); break; }
-		}	
 	}
 
     foreach(new limo : GameVehicles)
@@ -19674,29 +19635,18 @@ public PutPresidentInVehicle(Precednik)
         if(GetVehicleModel(limo) == 409)
         {
             PutPlayerInVehicle(Precednik, limo, 2);
-			PutPlayerInVehicle(Driver, limo, 0);
-
-			if(LimoP1 != -1)
-			{
-				PutPlayerInVehicle(LimoP1, limo, 1);
-				GivePlayerWeapon(LimoP1, 31, 100);
-				if(LimoP2 != -1)
-				{
-					PutPlayerInVehicle(LimoP2, limo, 4);
-					GivePlayerWeapon(LimoP2, 31, 100);
-				}
-			}
+			if(Driver != -1) PutPlayerInVehicle(Driver, limo, 0);
 
             PlayerPlaySound(Precednik, 1057, 0.0, 0.0, 0.0);
-			PlayerPlaySound(Driver, 1057, 0.0, 0.0, 0.0);
+			if(Driver != -1) PlayerPlaySound(Driver, 1057, 0.0, 0.0, 0.0);
 
 			SetPlayerColor(Precednik, 0xFFF8C2FF);
 
-			GameTextForPlayer(Driver, "~b~~h~You are the driver!", 2000, 4);
+			if(Driver != -1) GameTextForPlayer(Driver, "~b~~h~You are the driver!", 2000, 4);
 
-			new engine, lights, alarm, doors, bonnet, boot, objective;
+			/*new engine, lights, alarm, doors, bonnet, boot, objective;
 			GetVehicleParamsEx(limo, engine, lights, alarm, doors, bonnet, boot, objective);
-			SetVehicleParamsEx(limo, engine, lights, alarm, 1, bonnet, boot, objective); // lock limo doors
+			SetVehicleParamsEx(limo, engine, lights, alarm, 1, bonnet, boot, objective); */ // No need to lock limo doors due to the anti NJ system.
         }    
     }
 }
