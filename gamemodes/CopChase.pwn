@@ -976,8 +976,6 @@ new ActionTimer[MAX_PLAYERS];
 new ActionTime[MAX_PLAYERS];
 new cuffTimer[MAX_PLAYERS];
 
-new NinjaJackVictimCar[MAX_PLAYERS];
-
 new bool:copChaseManual = false;
 new bool:hasFugitivesShot = false;
 new GiveTaserAgainTimer[MAX_PLAYERS];
@@ -1653,13 +1651,12 @@ public OnPlayerExitVehicle(playerid, vehicleid)
 public OnPlayerJackVehicle(playerid,victimid,vehicleid,bool:ninjajack)
 {
 	new Float:njX, Float:njY, Float:njZ;
+	ClearAnimations(playerid, 1);
 	GetPlayerPos(playerid, njX, njY, njZ);
 	SetPlayerPos(playerid, njX + random(2), njY - random(2), njZ + 0.5);
 	GameTextForPlayer(playerid, "~r~No ninja jacking!", 3000, 6);
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("unf_NinjaJack", 1000, false, "d", playerid);
-
-	NinjaJackVictimCar[victimid] = vehicleid;
     return 1;
 }
 
@@ -1668,12 +1665,7 @@ public unf_NinjaJack(playerid) { TogglePlayerControllable(playerid, true); retur
 
 public OnPlayerGotJacked(playerid,jackerid,vehicleid)
 {
-	new Float:njX, Float:njY, Float:njZ;
-	GetPlayerPos(jackerid, njX, njY, njZ);
-	SetPlayerPos(jackerid, njX, njY, njZ + 0.5);	
-
-	PutPlayerInVehicle(playerid,NinjaJackVictimCar[playerid],0); // This will put victim of a ninja jack back into the car in case they somehow got ninja jacked.
-	SendAdminMessage(sprintf("%s (%d) possibly ninja jacked player %s (%d) , vehicle ID [%d]!", PlayerName(jackerid), jackerid, PlayerName(playerid), playerid), NinjaJackVictimCar[playerid]);
+	SendAdminMessage(sprintf("%s (%d) possibly ninja jacked player %s (%d).", PlayerName(jackerid), jackerid, PlayerName(playerid), playerid));
     return 1;
 }
 
@@ -10047,7 +10039,6 @@ public OnPlayerConnect(playerid)
 	DakarPlayerCP[playerid] = 0;
 
 	leg[playerid] = false;
-	NinjaJackVictimCar[playerid] = -1;
 
 	PlayerInfo[playerid][ConnectionSeconds] = 0;
 	PlayerInfo[playerid][ConnectionHours] = 0;
