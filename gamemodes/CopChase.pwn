@@ -17979,6 +17979,7 @@ public ApplyDiveAnim(playerid)
 forward revertDriveby(playerid, weaponid);
 public revertDriveby(playerid, weaponid)
 {
+	ClearAnimations(playerid, 1);
 	SetPlayerArmedWeapon(playerid, weaponid);
 	return 1;
 }
