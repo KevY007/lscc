@@ -5035,8 +5035,7 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
  		    if(playerWounded[playerid] > 0)
  		    {
  		    	//TogglePlayerControllable(playerid, false);
- 		    	ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-				SetTimerEx("ApplyWoundedAnim", 500, false, "d", playerid);
+				SetTimerEx("ApplyWoundedAnim", 100, false, "d", playerid);
  		    }
  		    if((playerTazed[playerid] == true || playerCuffed[playerid] == true) && playerWounded[playerid] == 0)
  		    {
@@ -17686,9 +17685,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetTimerEx("KillWoundedPlayer", 20000, false, "d", damagedid);
 
 
-			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
+			SetTimerEx("ApplyWoundedAnim", 100, false, "d", damagedid);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
 
@@ -17708,9 +17705,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 
 
-			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
+			SetTimerEx("ApplyWoundedAnim", 100, false, "d", damagedid);
 			GameTextForPlayer(damagedid, "~b~BRUTALLY WOUNDED", 5000, 3);
 			SetPlayerDrunkLevel(damagedid, 2500);
 
@@ -18305,9 +18300,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		SendClientMessageEx(hitid, COLOR_ACMD, "[!] {FFFFFF}You are now completely dead. You will be respawned in 20 seconds or sooner.");
 		ResetPlayerWeapons(hitid);
 		SetTimerEx("KillWoundedPlayer", 20000, false, "d", hitid);
-		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-		SetTimerEx("ApplyWoundedAnim", 500, false, "d", hitid);
+		SetTimerEx("ApplyWoundedAnim", 100, false, "d", hitid);
 		SetTimerEx("UpdatePlayerVariable", 500, false, "d", hitid);
 		return 0;
 	}
