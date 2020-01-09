@@ -832,6 +832,7 @@ enum ePlayerData
 	fixesUsed,
 	MedKit,
 	MedKitBuy,
+	ReviveCount,
 	ToolKit,
 	ToolKitBuy,
 	CarBomb,
@@ -1627,11 +1628,6 @@ public OnPlayerExitVehicle(playerid, vehicleid)
 		DakarPlayer[playerid] = 0;
 		DakarPlayerCP[playerid] = 0;
 		SendClientMessage(playerid, COLOR_ORANGE, "[DAKAR EVENT]: You're kicked out of the event because you left the vehicle!");
-	}
-	if(playerWounded[playerid] > 0)
-	{
- 		ApplyAnimation(playerid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-		SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", playerid, vehicleid, GetPlayerVehicleSeat(playerid));		
 	}
 	return 1;
 }
@@ -10941,8 +10937,8 @@ CMD:world(playerid, const params[])
 	return 1;
 }
 
-forward public PlayerActionTimer(playerid, target, action_type);
-public PlayerActionTimer(playerid, target, action_type)
+forward public PlayerActionTimer(playerid, action_type, target);
+public PlayerActionTimer(playerid, action_type, target)
 {
 	if(ActionTime[playerid] > 0)
 	{
@@ -11010,23 +11006,27 @@ public PlayerActionTimer(playerid, target, action_type)
 							playerWounded[target] = 0;
 							beingRevived[target] = -1;
 							isReviving[playerid] = false;
+							playerCuffed[target] = false;
+							playerTazed[target] = false;
+							PlayerInfo[playerid][ReviveCount] += 1;
 							ResetPlayerDamages(target);
 							for(new i = 0; i < 10; i++)
 							{
-								SetPlayerSkillLevel(playerid, i, 999);
+								SetPlayerSkillLevel(target, i, 999);
 							}
 							SetPlayerHealth(target, 50);
 							SetPlayerArmour(target, 0);
 							TogglePlayerControllable(target, true);
 							PlayerInfo[playerid][Tokens] += 50;
-							SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've received 50 tokens for reviving your teammate. (%s)", PlayerName(target));
+							SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You've received 50 tokens for reviving your teammate. (%s)", PlayerName(target));
+							SendClientMessageEx(target, COLOR_GREEN, ">>{FFFFFF} You have received your weapon loadout back!");
 							GameTextForPlayer(target, "~b~You were revived", 3000, 4);
 							SetPlayerChatBubble(target, "(( THIS PLAYER HAS BEEN REVIVED ))", COLOR_YELLOW, 20.0, 3000);	
 							foreach(new i : Player)
 							{
 								if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2)
 								{
-									SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} Player %s has been revived by %s !", PlayerName(target), PlayerName(playerid));
+									SendClientMessageEx(i, COLOR_ACMD, "[!]{FFFFFF} Player %s has been revived by %s!", PlayerName(target), PlayerName(playerid));
 								}
 							}
 						}
@@ -11621,6 +11621,7 @@ CMD:setteam(playerid, const params[])
 	PlayerInfo[target][fixesUsed] = 0;
 	PlayerInfo[target][MedKit] = 0;
 	PlayerInfo[target][MedKitBuy] = 0;
+	PlayerInfo[target][ReviveCount] = 0;
 	PlayerInfo[target][ToolKit] = 0;
 	PlayerInfo[target][CarBomb] = 0;
 	PlayerInfo[target][CarBombOn] = -1;
@@ -17685,21 +17686,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetTimerEx("KillWoundedPlayer", 20000, false, "d", damagedid);
 
 
-			if(!IsPlayerInAnyVehicle(damagedid))
-			{
-				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-				SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
-			}
-			else
-			{
-				new Float:ppx, Float:ppy, Float:ppz;
-				GetPlayerPos(damagedid,  ppx, ppy, ppz);
-				SetPlayerPos(damagedid, ppx, ppy, ppz+2.5);
-				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-				SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", damagedid, GetPlayerVehicleID(damagedid), GetPlayerVehicleSeat(damagedid));				
-			}			
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
 
@@ -17719,22 +17708,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 
 
-			if(!IsPlayerInAnyVehicle(damagedid))
-			{
-				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-				ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-				SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
-			}
-			else
-			{
-				new Float:ppx, Float:ppy, Float:ppz;
-				GetPlayerPos(damagedid, ppx, ppy, ppz);
-				SetPlayerPos(damagedid, ppx, ppy, ppz+2.5);				
-				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-				ApplyAnimation(damagedid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);	
-				SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", damagedid, GetPlayerVehicleID(damagedid), GetPlayerVehicleSeat(damagedid));			
-			}	
-
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			GameTextForPlayer(damagedid, "~b~BRUTALLY WOUNDED", 5000, 3);
 			SetPlayerDrunkLevel(damagedid, 2500);
 
@@ -17863,18 +17839,12 @@ public KillWoundedPlayer(playerid)
 forward ApplyWoundedAnim(player);
 public ApplyWoundedAnim(player)
 {
-	if(!IsPlayerInAnyVehicle(player)) ApplyAnimation(player, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-	else ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-}
-forward ApplyWoundedAnimEx(player, veh, seatidd);
-public ApplyWoundedAnimEx(player, veh, seatidd)
-{
-	/*PutPlayerInVehicle(player, veh, seatidd);
-	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);
-	ApplyAnimation(player, "ped", "CAR_dead_LHS", 4.1, 1, 1, 1, 1, 999999, 1);*/
-
-	ApplyAnimation(player, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-	return 1;
+	if(!IsPlayerInAnyVehicle(player))
+	{
+		TogglePlayerControllable(player, false);
+		ApplyAnimation(player, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+	}
+	else ApplyAnimation(player, "PED", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
 }
 
 forward public BunnyHopWork(playerid);
@@ -18335,22 +18305,9 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		SendClientMessageEx(hitid, COLOR_ACMD, "[!] {FFFFFF}You are now completely dead. You will be respawned in 20 seconds or sooner.");
 		ResetPlayerWeapons(hitid);
 		SetTimerEx("KillWoundedPlayer", 20000, false, "d", hitid);
-
-
-		if(!IsPlayerInAnyVehicle(hitid)){
-			ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			SetTimerEx("ApplyWoundedAnim", 500, false, "d", hitid);
-		}
-		else
-		{
-			new Float:ppx, Float:ppy, Float:ppz;
-			GetPlayerPos(hitid, ppx, ppy, ppz);
-			SetPlayerPos(hitid, ppx, ppy, ppz+2.5);			
-			ApplyAnimation(hitid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-			ApplyAnimation(hitid, "ped", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
-			SetTimerEx("ApplyWoundedAnimEx", 100, false, "ddd", hitid, GetPlayerVehicleID(hitid), GetPlayerVehicleSeat(hitid));
-		}
+		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+		SetTimerEx("ApplyWoundedAnim", 500, false, "d", hitid);
 		SetTimerEx("UpdatePlayerVariable", 500, false, "d", hitid);
 		return 0;
 	}
@@ -18738,6 +18695,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
    		    PlayerInfo[i][fixesUsed] = 0;
    		    PlayerInfo[i][MedKit] = 0;
    		    PlayerInfo[i][MedKitBuy] = 0;
+			PlayerInfo[i][ReviveCount] = 0;
    		    PlayerInfo[i][ToolKit] = 0;
 			PlayerInfo[i][CarBomb] = 0;
 			PlayerInfo[i][PlacedBlockades] = 0;
@@ -20058,10 +20016,11 @@ CMD:revive(playerid, params[])
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the game.");
 	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_ACMD, "USAGE:{FFFFFF} /revive [playerid/PartofName]");
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't revive yourself.");
-	if(gameStatus == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You couldn't revive your teammate. (%s)", PlayerName(target));
-	if(gameStatus == 0) return SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}Your teammate couldn't revive you. (%s)", PlayerName(playerid));
+	if(gameStatus == 0) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You couldn't revive your teammate. (%s)", PlayerName(target));
+	if(gameStatus == 0) return SendClientMessageEx(target, COLOR_GREEN, ">> {FFFFFF}Your teammate couldn't revive you. (%s)", PlayerName(playerid));
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot.");
-	if(IsPlayerConnected(beingRevived[target])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already being revived.");
+	if(PlayerInfo[playerid][ReviveCount] == 1) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You have already revived someone this round!");
+	if(IsPlayerConnected(beingRevived[target])) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}Target is already being revived.");
 	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching.");
 	if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}This player is not online.");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
@@ -20073,18 +20032,18 @@ CMD:revive(playerid, params[])
 	GetPlayerPos(target, pX, pY, pZ);
 	if(IsPlayerInRangeOfPoint(playerid, 3.0, pX, pY, pZ))
 	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're currently attempting to revive your teammate %s", PlayerName(target, true));
-		SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}Your teammate %s is currently attempting to revive you.", PlayerName(playerid, true));
+		SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You're currently attempting to revive your teammate %s", PlayerName(target, true));
+		SendClientMessageEx(target, COLOR_GREEN, ">> {FFFFFF}Your teammate %s is currently attempting to revive you.", PlayerName(playerid, true));
 		ApplyAnimation(playerid, "MEDIC", "CPR", 4.1, 0, 0, 0, 1, 0, 1);
 		beingRevived[target] = playerid;
 		isReviving[playerid] = true;
 		ActionTime[playerid] = 5;
-		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, target, 4);
-		PlayerInfo[playerid][ReviveCooldown] = gettime() + 30;
+		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 4, target);
+		PlayerInfo[playerid][ReviveCooldown] = gettime() + 15;
 	}
 	else
 	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not close enough to that player!");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not near your teammate!");
 	}	
 	return 1;
 }
