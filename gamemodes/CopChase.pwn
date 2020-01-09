@@ -6513,10 +6513,12 @@ forward AllowCopsEnter();
 public AllowCopsEnter()
 {
 	copsCanEnter = true;
+
 	foreach(new c : Cops)
 	{
 	    SendClientMessageEx(c, COLOR_ACMD, "[#]{FFFFFF} Cops are now allowed to (/enter) buildings.");
 	}
+	
 	return 1;	
 }
 
