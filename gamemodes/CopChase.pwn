@@ -19683,7 +19683,7 @@ public PutPresidentInVehicle(Precednik)
 	
 	PTP_currentDest = random(2);
 
-	foreach(new playa : Player)
+	foreach(new playa : Cops)
 	{	
 		if(PTP_currentDest == 0)
 		{
