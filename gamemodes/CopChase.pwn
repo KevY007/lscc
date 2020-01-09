@@ -52,6 +52,7 @@
 //#include <sAwh> // Using rAgc instead for test
 #endif
 
+#include <antiNJ>
 #include <sscanf2>
 #include <YSI\y_iterate>
 #include <YSI\y_hooks>
@@ -72,7 +73,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -283,7 +284,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.5"
+#define SCRIPT_VERSION             			"5.4.5-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"

@@ -6,6 +6,7 @@
 */
 
 #include <a_samp>
+#include <YSI\y_iterate>
 
 #if defined OPJV_INC
 	#endinput
@@ -17,12 +18,7 @@
     (((newkeys & (%0)) != (%0)) && ((oldkeys & (%0)) == (%0)))
 #define PRESSED(%0) \
     (((newkeys & (%0)) == (%0)) && ((oldkeys & (%0)) != (%0)))
-#tryinclude <foreach>
 
-#if !defined foreach
-    #define foreach(%1,%2) for (new %2 = 0; %2 < MAX_PLAYERS; %2++) if (IsPlayerConnected(%2))
-    #define __SSCANF_FOREACH__
-#endif
 
 enum _pInfo
 {
@@ -51,7 +47,7 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 {
 	if(!ispassenger)
 	{
-	    foreach(Player,i)
+	    foreach(new i : Player)
 		{
 		    if(!IsPlayerConnected(i) || !IsPlayerInAnyVehicle(i)) continue;
 			if(playerid != i && GetPlayerVehicleID(i) == vehicleid && GetPlayerState(i) == PLAYER_STATE_DRIVER)
