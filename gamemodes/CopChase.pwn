@@ -12087,7 +12087,7 @@ AFKCheck(playerid)
 	{
 		if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][LoginTick]) > 2500 && PlayerInfo[playerid][LoginTick] != 0)
 		{
-			SendClientMessageEx(playerid, COLOR_RED, "You have been AFK for too long!"); 
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for too long!"); 
 			Kick(playerid);
 		}
 	}
@@ -21667,7 +21667,7 @@ public TimeUpdate()
 			{
 				if(GetTickDiff(GetTickCount(), PlayerInfo[i][LoginTick]) > 2500 && PlayerInfo[i][LoginTick] != 0)
 				{
-					SendClientMessageEx(i, COLOR_RED, "You have been AFK for too long!"); 
+					SendClientMessageEx(i, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for too long!"); 
 					Kick(i);
 					continue;
 				}
