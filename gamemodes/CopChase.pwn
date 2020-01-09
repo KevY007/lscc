@@ -19684,27 +19684,31 @@ public PutPresidentInVehicle(Precednik)
 	PTP_currentDest = random(2);
 
 	foreach(new playa : Player)
-	{
-		
+	{	
 		if(PTP_currentDest == 0)
 		{
 			SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5); // San Fierro
-			if(Driver != -1) SendClientMessageEx(Driver, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is San Fierro city hall, make sure the president gets there safely!");
-			else SendClientMessageEx(President, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is San Fierro city hall.");
+
 		}
 		else if(PTP_currentDest == 1)
 		{
 			SetPlayerCheckpoint(playa,2373.3506,2469.7354,10.8203, 3.5); 
-			if(Driver != -1) SendClientMessageEx(Driver, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is Las Venturas city hall, make sure the president gets there safely!");
-			else SendClientMessageEx(President, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is Las Venturas city hall.");
 		}
 		else
 		{
 			SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5);
-			PTP_currentDest = 0;
-			if(Driver != -1) SendClientMessageEx(Driver, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is San Fierro city hall, make sure the president gets there safely!");
-			else SendClientMessageEx(President, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is San Fierro city hall.");			
+			PTP_currentDest = 0;		
 		}		
+	}
+	if(PTP_currentDest == 0)
+	{
+		if(Driver != -1) SendClientMessageEx(Driver, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is San Fierro city hall, make sure the president gets there safely!");
+		else SendClientMessageEx(President, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is San Fierro city hall.");
+	}
+	else if(PTP_currentDest == 1)
+	{
+		if(Driver != -1) SendClientMessageEx(Driver, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is Las Venturas city hall, make sure the president gets there safely!");
+		else SendClientMessageEx(President, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is Las Venturas city hall.");
 	}
 }
 
