@@ -875,6 +875,8 @@ new bool:playerBypassMute[MAX_PLAYERS];
 
 new bool:copsCanEnter = false;
 
+new bool: leg[MAX_PLAYERS] = false;
+
 new Iterator:GameVehicles<MAX_VEHICLES>;
 new Iterator:AdminVehicles<MAX_VEHICLES>;
 new Iterator:FreeroamVehicles<MAX_VEHICLES>;
@@ -1631,6 +1633,26 @@ public OnPlayerExitVehicle(playerid, vehicleid)
 		SendClientMessage(playerid, COLOR_ORANGE, "[DAKAR EVENT]: You're kicked out of the event because you left the vehicle!");
 	}
 	return 1;
+}
+
+public OnPlayerJackVehicle(playerid,victimid,vehicleid,bool:ninjajack)
+{
+	new Float:njX, Float:njY, Float:njZ;
+	GetPlayerPos(playerid, njX, njY, njZ);
+	SetPlayerPos(playerid, njX, njY, njZ + 0.5);
+	GameTextForPlayer(playerid, "~r~No ninja jacking!", 3000, 6);
+
+	SendAdminMessage(sprintf("%s attempted to ninja jack player %s (vehicle ID %d)!", PlayerName(playerid), PlayerName(victimid), vehicleid));
+    return 1;
+}
+public OnPlayerGotJacked(playerid,jackerid,vehicleid)
+{
+	if(!IsPlayerInVehicle(playerid, vehicleid))
+	{ 
+		PutPlayerInVehicle(playerid,vehicleid,0); // This will put victim of a ninja jack back into the car in case they somehow got ninja jacked.
+		SendAdminMessage(sprintf("%s possibly ninja jacked player %s (vehicle ID %d)!", PlayerName(jackerid), PlayerName(playerid), vehicleid));
+	}
+    return 1;
 }
 
 public OnPlayerEnterRaceCheckpoint(playerid)
@@ -10000,11 +10022,13 @@ public OnPlayerConnect(playerid)
 	DakarPlayer[playerid] = 0;
 	DakarPlayerCP[playerid] = 0;
 
+	leg[playerid] = false;
+
 	PlayerInfo[playerid][ConnectionSeconds] = 0;
 	PlayerInfo[playerid][ConnectionHours] = 0;
 	PlayerInfo[playerid][ConnectionMinutes] = 0;
 
-	weatherActive[playerid] = true;
+	weatherActive[playerid] = false;
 
 	PlayerInfo[playerid][PlacedBlockades] = 0;
 	SetPVarInt(playerid, "WeaponHackWarns", 0);
@@ -11014,6 +11038,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							{
 								SetPlayerSkillLevel(target, i, 999);
 							}
+							leg[target] = false;
 							SetPlayerHealth(target, 50);
 							SetPlayerArmour(target, 0);
 							TogglePlayerControllable(target, true);
@@ -17150,7 +17175,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					TogglePlayerControllable(damagedid, false);
 
-					SetTimerEx("ApplyTackledAnim", 750, false, "dd", playerid, damagedid);
+					SetTimerEx("ApplyTackledAnim", 500, false, "dd", playerid, damagedid);
 				
 					cmd_me(playerid, sprintf("runs at %s and tries to tackle them to the ground.", PlayerName(damagedid, true)));
 					tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", 7000, false, "i", damagedid);
@@ -17473,8 +17498,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		if(bodypart == 9) PlayerShotsHeads[playerid]++;
 		
 		if(PlayerInfo[damagedid][inGame] == true)
-		{
-			new bool: leg = false;
+		{	
 			switch(bodypart)
 			{
 				case 3: BodypartHits[damagedid][0]++;
@@ -17484,16 +17508,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				case 7: 
 				{
 					BodypartHits[damagedid][4]++;
-					if(BodypartHits[damagedid][4] == 2) leg = true;
+					if(BodypartHits[damagedid][4] == 2) leg[damagedid] = true;
 				}
 				case 8: 
 				{
 					BodypartHits[damagedid][5]++;
-					if(BodypartHits[damagedid][5] == 2) leg = true;
+					if(BodypartHits[damagedid][5] == 2) leg[damagedid] = true;
 				}
 				case 9: BodypartHits[damagedid][6]++;
 			}
-			if(leg) SendClientMessage(damagedid, COLOR_ACMD, "-> You've been hit in the leg, you're gonna struggle with running and jumping.");
+			if(leg[damagedid]) SendClientMessage(damagedid, COLOR_ACMD, "-> You've been hit in the leg, you're gonna struggle with running and jumping.");
 		}
 
 		if(playerWounded[damagedid] == 2) { damage = 0; penetration = 0; }
@@ -17968,7 +17992,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		if(PRESSED(KEY_FIRE) && PlayerInfo[playerid][inGame] == true && GetPlayerWeapon(playerid) == 0 && tackleMode[playerid] == true 
 		&& playerWounded[playerid] == 0 && playerTazed[playerid] == false && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
 		{
-			SetTimerEx("ApplyDiveAnim", 100, false, "d", playerid);
+			SetTimerEx("ApplyDiveAnim", 500, false, "d", playerid);
 		}
 
 		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_JUMP) && PlayerInfo[playerid][inGame])
@@ -20070,7 +20094,7 @@ public winPTP()
 {
 	if(timeInZonePTP > 0 && President != -1)
 	{
-		if(IsPlayerInRangeOfPoint(President, 65.0, PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2]))
+		if(IsPlayerInRangeOfPoint(President, 85.0, PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2]))
 		{
 			timeInZonePTP--;
 			foreach(new i : Player)
@@ -20083,7 +20107,7 @@ public winPTP()
 					}    			
 			}
 		}
-		else if(!IsPlayerInRangeOfPoint(President, 65.0, PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2]))
+		else if(!IsPlayerInRangeOfPoint(President, 75.0, PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2]))
 		{
 			StopGame(2);
 		}
