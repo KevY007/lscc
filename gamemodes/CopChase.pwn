@@ -11010,7 +11010,7 @@ public PlayerActionTimer(playerid, target, action_type)
 							ResetPlayerDamages(target);
 							for(new i = 0; i < 10; i++)
 							{
-								SetPlayerSkillLevel(playerid, i, 999);
+								SetPlayerSkillLevel(target, i, 999);
 							}
 							SetPlayerHealth(target, 50);
 							SetPlayerArmour(target, 0);
