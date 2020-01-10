@@ -5067,11 +5067,14 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 				{
 					if(GetPlayerVehicleSeat(i) == 0)
 					{
-						new Float:njX, Float:njY, Float:njZ;
-						GetPlayerPos(playerid, njX, njY, njZ);
-						SetPlayerPos(playerid, njX, njY, njZ);
-						GameTextForPlayer(playerid, "~r~No ninja jacking!", 3000, 6);
-						break;
+						if(playerWounded[i] == 0)
+						{
+							new Float:njX, Float:njY, Float:njZ;
+							GetPlayerPos(playerid, njX, njY, njZ);
+							SetPlayerPos(playerid, njX, njY, njZ);
+							GameTextForPlayer(playerid, "~r~No ninja jacking!", 3000, 6);
+							break;
+						}
 					}
 				}
 			}
