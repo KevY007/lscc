@@ -10737,6 +10737,8 @@ public OnPlayerDisconnect(playerid, reason)
 	PlayerCurrentPos[playerid][1] = 0;
 	PlayerCurrentPos[playerid][2] = 0;
 
+	DestroyDynamic3DTextLabel(RevivingText[playerid]);
+
 	KillTimer(PlayerInfo[playerid][UpdateTimer]);
 
 	if(ActionTime[playerid] != -1)
