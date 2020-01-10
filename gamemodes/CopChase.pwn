@@ -11089,8 +11089,9 @@ public PlayerActionTimer(playerid, action_type, target)
 							{
 								SetPlayerSkillLevel(target, i, 999);
 							}
-							UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, " ");
-							UpdateDynamic3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, " ");
+							
+							reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
+
 							leg[target] = false;
 							SetPlayerHealth(target, 50);
 							SetPlayerArmour(target, 0);
@@ -20142,7 +20143,7 @@ CMD:revive(playerid, params[])
 		UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |--------- ))\nHELPING UP");
 		Attach3DTextLabelToPlayer(RevivingText[target], target, 0.0, 0.0, 0.3);
 
-		reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "dd", target, ReviveStageCount[target]);
+		reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, ReviveStageCount[target]);
 
 		SendClientMessageToAll(0xABABABFF, "[DEBUG] : {ffffff}reviveTextTimer[playerid] = SetTimerEx('updateRevivingText', 500, false, 'dd', target, 0)");
 		SendClientMessageToAllEx(0xFF6347FF, "Timer has been set, player id = %d which matches player %s", target, PlayerName(target));
@@ -20154,8 +20155,8 @@ CMD:revive(playerid, params[])
 	return 1;
 }
 
-forward updateRevivingText(target, count);
-public updateRevivingText(target, count)
+forward updateRevivingText(playerid, target, count);
+public updateRevivingText(playerid, target, count)
 {
 	switch(count)
 	{
@@ -20171,7 +20172,7 @@ public updateRevivingText(target, count)
 		case 9: 
 		{
 			UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, " ");
-			UpdateDynamic3DTextLabelText(RevivingText[beingRevived[target]], COLOR_DARKGREENLSRP, " ");
+			UpdateDynamic3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, " ");
 			KillTimer(reviveTextTimer[target]);
 			ReviveStageCount[target] = -1;
 			SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff} switch(count) case 9 : Label {ff6347}deleted{ffffff}, timer killed.");
@@ -20180,7 +20181,7 @@ public updateRevivingText(target, count)
 	}
 	ReviveStageCount[target]++;
 	SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff} Variable {ffff00}count{ffffff} set to {ff6347}%d", ReviveStageCount[target]);
-	reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "dd", target, ReviveStageCount[target]);
+	reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, ReviveStageCount[target]);
 	SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff}reviveTextTimer[target] = SetTimerEx('updateRevivingText', 500, false, 'dd', playerid, %d [count]);",  ReviveStageCount[target]);
 	SendClientMessageToAllEx(0xFF6347FF, "Timer has been set, player id = %d which matches player %s", target, PlayerName(target));
 	return 1;
