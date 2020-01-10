@@ -885,6 +885,7 @@ new bool:acBypass[MAX_PLAYERS];
 new bool:playerBypassMute[MAX_PLAYERS];
 
 new bool:copsCanEnter = false;
+new bool:copsEnterTimer = false;
 
 new bool: leg[MAX_PLAYERS] = false;
 
@@ -6636,7 +6637,11 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Armed Robbery");
-			if(copsCanEnter == false) SetTimer("AllowCopsEnter", 10000, false);
+			if(copsCanEnter == false && copsEnterTimer == false)
+			{
+				SetTimer("AllowCopsEnter", 10000, false);
+				copsEnterTimer = true;
+			}
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1772.3499, -1548.4374, 9.9063)) // Yard -> Cell block
@@ -6708,7 +6713,11 @@ CMD:enter(playerid)
 			if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 			{
 				SetPlayerShot(playerid, "Armed Robbery");
-				if(copsCanEnter == false) SetTimer("AllowCopsEnter", 10000, false);
+				if(copsCanEnter == false && copsEnterTimer == false)
+				{
+					SetTimer("AllowCopsEnter", 10000, false);
+					copsEnterTimer = true;
+				}
 			}
 
 			if(Iter_Contains(Fugitives, playerid) && strfind(TeleportInfo[i][Name], "roof", true) == -1)
@@ -16267,6 +16276,7 @@ StopGame(reason)
 	SetWeatherEx(0);
 
 	copsCanEnter = false;
+	copsEnterTimer = false;
 
 	PTP_currentDest = -1;
 
@@ -19040,6 +19050,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		new FugitivesCount = Iter_Count(Fugitives);
 
 		copsCanEnter = false;
+		copsEnterTimer = false;
 
 		while(FugitivesCount > 0)
 		{
