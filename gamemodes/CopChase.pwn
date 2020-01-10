@@ -886,6 +886,7 @@ new bool:playerBypassMute[MAX_PLAYERS];
 
 new bool:copsCanEnter = false;
 new bool:copsEnterTimer = false;
+new CopsEnterTimer;
 
 new bool: leg[MAX_PLAYERS] = false;
 
@@ -5057,6 +5058,21 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 				ApplyAnimation(playerid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
 			}
  		}
+
+		foreach(new i : Player)
+		{
+			if(IsPlayerInVehicle(i, vehicleid))
+			{
+				if(GetPlayerVehicleSeat(i) == 0)
+				{
+					new Float:njX, Float:njY, Float:njZ;
+					GetPlayerPos(playerid, njX, njY, njZ);
+					SetPlayerPos(playerid, njX, njY, njZ + 0.5);
+					GameTextForPlayer(playerid, "~r~No ninja jacking!", 3000, 6);
+					break;
+				}
+			}
+		}
 	}
     return 1;
 }
@@ -6520,6 +6536,7 @@ public AllowCopsEnter()
 	    SendClientMessageEx(c, COLOR_ACMD, "[#]{FFFFFF} Cops are now allowed to (/enter) buildings.");
 	}
 	
+	KillTimer(CopsEnterTimer);
 	return 1;	
 }
 
@@ -6595,7 +6612,7 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Armed Robbery");
-			if(copsCanEnter == false) SetTimer("AllowCopsEnter", 10000, false);
+			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 10000, false);
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1433.8127, -968.4239, 37.3910)) // Bank Back Entrance
@@ -6616,7 +6633,7 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Armed Robbery");
-			if(copsCanEnter == false) SetTimer("AllowCopsEnter", 10000, false);
+			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 10000, false);
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1797.4961, -1578.8918, 14.0853)) // County Jail Entrance
@@ -6639,7 +6656,7 @@ CMD:enter(playerid)
 			SetPlayerShot(playerid, "Armed Robbery");
 			if(copsCanEnter == false && copsEnterTimer == false)
 			{
-				SetTimer("AllowCopsEnter", 10000, false);
+				CopsEnterTimer = SetTimer("AllowCopsEnter", 10000, false);
 				copsEnterTimer = true;
 			}
 		}
@@ -6715,7 +6732,7 @@ CMD:enter(playerid)
 				SetPlayerShot(playerid, "Armed Robbery");
 				if(copsCanEnter == false && copsEnterTimer == false)
 				{
-					SetTimer("AllowCopsEnter", 10000, false);
+					CopsEnterTimer = SetTimer("AllowCopsEnter", 10000, false);
 					copsEnterTimer = true;
 				}
 			}
@@ -17983,7 +18000,6 @@ public ApplyDiveAnim(playerid)
 forward revertDriveby(playerid, weaponid);
 public revertDriveby(playerid, weaponid)
 {
-	ClearAnimations(playerid, 1);
 	SetPlayerArmedWeapon(playerid, weaponid);
 	return 1;
 }
@@ -18013,7 +18029,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			SetPlayerPos(playerid, dXX, dYY, dZZ + 0.1);*/
 			ApplyAnimation(playerid,"PED","CAR_GETIN_RHS",4.1,0,0,0,0,1,1);
 
-			SetTimerEx("revertDriveby", 100, false, "dddd", playerid, GetPlayerWeapon(playerid));
+			SetTimerEx("revertDriveby", 500, false, "dddd", playerid, GetPlayerWeapon(playerid));
 		}
 
 		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_FIRE) && PlayerInfo[playerid][inGame] &&
@@ -18067,7 +18083,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			    }
 			}
 		}
-		if(GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsBulletWeapon(GetPVarInt(playerid, "switch_WeaponID")))
+		if(IsPlayerInAnyVehicle(playerid) && IsBulletWeapon(GetPVarInt(playerid, "switch_WeaponID")))
 		{
 			// Next Weapon
 			if(newkeys & KEY_LOOK_LEFT)
@@ -20103,29 +20119,12 @@ CMD:revive(playerid, params[])
 	return 1;
 }
 
-Update3DTextLabelRevive(Text3D:id, color, const text[], Float:x, Float:y, Float:z, Float:DrawDistance = 25.0, virtualworld = -1)
-{
-	Delete3DTextLabel(id);
-	id = Create3DTextLabel(text, color, x, y, z, DrawDistance, virtualworld);
-	return 1;
-}
-
 forward updateRevivingText(playerid, count, Float:x, Float:y, Float:z);
 public updateRevivingText(playerid, count, Float:x, Float:y, Float:z)
 {
 	switch(count)
 	{
-		case 0: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||-------- ))\nHELPING UP", x, y, z);
-		case 1: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||------- ))\nHELPING UP", x, y, z);
-		case 2: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||------ ))\nHELPING UP", x, y, z);
-		case 3: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||----- ))\nHELPING UP", x, y, z);
-		case 4: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||||---- ))\nHELPING UP", x, y, z);
-		case 5: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||--- ))\nHELPING UP", x, y, z);		
-		case 6: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||||||-- ))\nHELPING UP", x, y, z);
-		case 7: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||- ))\nHELPING UP", x, y, z);
-		case 8: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||| ))\nHELPING UP", x, y, z);
-
-		/*case 0: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||-------- ))\nHELPING UP");
+		case 0: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||-------- ))\nHELPING UP");
 		case 1: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||------- ))\nHELPING UP");
 		case 2: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||------ ))\nHELPING UP");
 		case 3: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||----- ))\nHELPING UP");
@@ -20133,15 +20132,18 @@ public updateRevivingText(playerid, count, Float:x, Float:y, Float:z)
 		case 5: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||--- ))\nHELPING UP");		
 		case 6: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||||||-- ))\nHELPING UP");
 		case 7: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||- ))\nHELPING UP");
-		case 8: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||| ))\nHELPING UP");*/
+		case 8: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||| ))\nHELPING UP");
 		case 9: 
 		{
 			Delete3DTextLabel(RevivingText[playerid]);
 			KillTimer(reviveTextTimer[playerid]);
+			reviveCount[playerid] = 0;
+			count = 0;
 			return 1;
 		}
 	}
 	count++;
+	reviveCount[playerid]++;
 	return 1;
 }
 
