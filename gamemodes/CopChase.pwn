@@ -522,6 +522,8 @@ new Float: LastSpeedZ[MAX_PLAYERS];
 new LastSpeedPosUpdate[MAX_PLAYERS];
 new LastShotTime[MAX_PLAYERS];
 
+new ReviveStageCount[MAX_PLAYERS];
+
 enum ePNSInfo
 {
 	Float: eX, Float: eY, Float: eZ, Float: iX, Float: iY, Float: iZ, bool: Locked
@@ -10055,6 +10057,7 @@ public OnPlayerConnect(playerid)
 	DakarPlayer[playerid] = 0;
 	DakarPlayerCP[playerid] = 0;
 
+	ReviveStageCount[playerid] = 0;
 	leg[playerid] = false;
 
 	PlayerInfo[playerid][ConnectionSeconds] = 0;
@@ -16533,6 +16536,7 @@ StopGame(reason)
 		SetPlayerSkillLevel(i, WEAPONSKILL_SHOTGUN, 9999);
 		beingCuffed[i] = -1;
 		playerWounded[i] = 0;
+		ReviveStageCount[i] = 0;
 		canPlayaGetFinished[i] = false;
 		beingDragged[i] = -1;
 		beingRevived[i] = -1;
@@ -18803,6 +18807,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		    GPS[i] = false;
 		    SetPlayerSkillLevel(i, WEAPONSKILL_SHOTGUN, 999999);
 	 		
+			ReviveStageCount[i] = 0;
    		    taken[i] = 0;
    		    PlayerInfo[i][currentTeam] = 0;
 			SetPlayerTeam(i, 0);
@@ -20126,7 +20131,7 @@ CMD:revive(playerid, params[])
 
 		RevivingText[playerid] = CreateDynamic3DTextLabel("(( |--------- ))\nHELPING UP", COLOR_DARKGREENLSRP, pX, pY, pZ, 25.0, -1, 0);
 
-		reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, 0);
+		reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, ReviveStageCount[playerid]);
 
 		SendClientMessageToAll(0xABABABFF, "[DEBUG] : {ffffff}reviveTextTimer[playerid] = SetTimerEx('updateRevivingText', 500, false, 'dd', playerid, 0)");
 		SendClientMessageToAllEx(0xFF6347FF, "Timer has been set, player id = %d which matches player %s", playerid, PlayerName(playerid));
@@ -20156,15 +20161,15 @@ public updateRevivingText(playerid, count)
 		{
 			Delete3DTextLabel(RevivingText[playerid]);
 			KillTimer(reviveTextTimer[playerid]);
-			count = 0;
+			ReviveStageCount[playerid] = 0;
 			SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff} switch(count) case 9 : Label {ff6347}deleted{ffffff}, timer killed.");
 			return 1;
 		}
 	}
-	count++;
-	SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff} Variable {ffff00}count{ffffff} set to {ff6347}%d", count);
-	reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, count);
-	SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff}reviveTextTimer[playerid] = SetTimerEx('updateRevivingText', 500, false, 'dd', playerid, %d [count]);", count);
+	ReviveStageCount[playerid]++;
+	SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff} Variable {ffff00}count{ffffff} set to {ff6347}%d", ReviveStageCount[playerid]);
+	reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, ReviveStageCount[playerid]);
+	SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff}reviveTextTimer[playerid] = SetTimerEx('updateRevivingText', 500, false, 'dd', playerid, %d [count]);",  ReviveStageCount[playerid]);
 	SendClientMessageToAllEx(0xFF6347FF, "Timer has been set, player id = %d which matches player %s", playerid, PlayerName(playerid));
 	return 1;
 }
