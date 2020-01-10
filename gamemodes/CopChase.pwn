@@ -17143,14 +17143,6 @@ public OnVehicleModEx(playerid, vehicleid, componentid, illegal)
 
 public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 {
-	if(issuerid != INVALID_PLAYER_ID)
-	{
-		if(DMHitsound[issuerid] == true)
-		{
-			if(PlayerInfo[issuerid][Donator] > 0 && (PlayerInfo[issuerid][currentTeam] == 2 || PlayerInfo[issuerid][currentTeam] == 1)){ PlayerPlaySound(issuerid, 17802, 0.0, 0.0, 0.0); }
-			else if(inDM[issuerid] > -1) { PlayerPlaySound(issuerid, 17802, 0.0, 0.0, 0.0); }
-		}
-	}
     if(issuerid != INVALID_PLAYER_ID && PlayerInfo[playerid][inGame] && PlayerInfo[issuerid][inGame])
     {
 		if(PlayerInfo[issuerid][currentTeam] == 1 && PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot]
@@ -17704,7 +17696,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			PlayerTextDrawSetString(damagedid, Indicator[damagedid], sprintf("GET: %d hit(s) %.0f dmg", IndicatorTake[damagedid], IndicatorTaken[damagedid]));
 		}
 
-		if(playerWounded[damagedid] == 1 && canPlayaGetFinished[damagedid] == true)
+		if(playerWounded[damagedid] == 1 && canPlayaGetFinished[damagedid] == true && (PlayerInfo[damagedid][currentTeam] != PlayerInfo[playerid][currentTeam]))
 		{
 			new count = 0;
 			for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
@@ -18345,7 +18337,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		PlayerInfo[playerid][WeaponShotTick][weaponid] = GetTickCount();
 	}
 
-	if(hittype == BULLET_HIT_TYPE_PLAYER && playerWounded[hitid] == 1 && canPlayaGetFinished[hitid] == true)
+	if(hittype == BULLET_HIT_TYPE_PLAYER && playerWounded[hitid] == 1 && canPlayaGetFinished[hitid] == true && (PlayerInfo[hitid][currentTeam] != PlayerInfo[playerid][currentTeam]))
 	{
 		new count = 0;
 		for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
@@ -18538,6 +18530,18 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		PlayerShotsHit[playerid]++;
 	}
 	PlayerShotsTotal[playerid]++;
+
+	if(hittype == BULLET_HIT_TYPE_PLAYER)
+	{
+		if(playerid != INVALID_PLAYER_ID)
+		{
+			if(DMHitsound[playerid] == true)
+			{
+				if(PlayerInfo[playerid][Donator] > 0 && (PlayerInfo[playerid][currentTeam] == 2 || PlayerInfo[playerid][currentTeam] == 1)){ PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0); }
+				else if(inDM[playerid] > -1) { PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0); }
+			}
+		}
+	}
 
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2)
 	{
