@@ -5059,17 +5059,20 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 			}
  		}
 
-		foreach(new i : Player)
+		if(!ispassenger)
 		{
-			if(IsPlayerInVehicle(i, vehicleid))
+			foreach(new i : Player)
 			{
-				if(GetPlayerVehicleSeat(i) == 0)
+				if(IsPlayerInVehicle(i, vehicleid))
 				{
-					new Float:njX, Float:njY, Float:njZ;
-					GetPlayerPos(playerid, njX, njY, njZ);
-					SetPlayerPos(playerid, njX, njY, njZ + 0.5);
-					GameTextForPlayer(playerid, "~r~No ninja jacking!", 3000, 6);
-					break;
+					if(GetPlayerVehicleSeat(i) == 0)
+					{
+						new Float:njX, Float:njY, Float:njZ;
+						GetPlayerPos(playerid, njX, njY, njZ);
+						SetPlayerPos(playerid, njX, njY, njZ);
+						GameTextForPlayer(playerid, "~r~No ninja jacking!", 3000, 6);
+						break;
+					}
 				}
 			}
 		}
