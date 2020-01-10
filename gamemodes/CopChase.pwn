@@ -522,7 +522,7 @@ new Float: LastSpeedZ[MAX_PLAYERS];
 new LastSpeedPosUpdate[MAX_PLAYERS];
 new LastShotTime[MAX_PLAYERS];
 
-new ReviveStageCount[MAX_PLAYERS];
+new ReviveStageCount[MAX_PLAYERS] = -1;
 
 enum ePNSInfo
 {
@@ -10059,7 +10059,7 @@ public OnPlayerConnect(playerid)
 	DakarPlayer[playerid] = 0;
 	DakarPlayerCP[playerid] = 0;
 
-	ReviveStageCount[playerid] = 0;
+	ReviveStageCount[playerid] = -1;
 	leg[playerid] = false;
 
 	PlayerInfo[playerid][ConnectionSeconds] = 0;
@@ -16545,7 +16545,7 @@ StopGame(reason)
 		SetPlayerSkillLevel(i, WEAPONSKILL_SHOTGUN, 9999);
 		beingCuffed[i] = -1;
 		playerWounded[i] = 0;
-		ReviveStageCount[i] = 0;
+		ReviveStageCount[i] = -1;
 		canPlayaGetFinished[i] = false;
 		beingDragged[i] = -1;
 		beingRevived[i] = -1;
@@ -16558,7 +16558,7 @@ StopGame(reason)
 	    BeanbagBullets[i] = 0;
 
 		KillTimer(reviveTextTimer[i]);
-		ReviveStageCount[i] = 0;
+		ReviveStageCount[i] = -1;
 		UpdateDynamic3DTextLabelText(RevivingText[i], COLOR_DARKGREENLSRP, " ");
 
 	    IsRappelling[i] = 0;
@@ -18821,7 +18821,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		    GPS[i] = false;
 		    SetPlayerSkillLevel(i, WEAPONSKILL_SHOTGUN, 999999);
 	 		
-			ReviveStageCount[i] = 0;
+			ReviveStageCount[i] = -1;
    		    taken[i] = 0;
    		    PlayerInfo[i][currentTeam] = 0;
 			SetPlayerTeam(i, 0);
@@ -20173,7 +20173,7 @@ public updateRevivingText(target, count)
 			UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, " ");
 			UpdateDynamic3DTextLabelText(RevivingText[beingRevived[target]], COLOR_DARKGREENLSRP, " ");
 			KillTimer(reviveTextTimer[target]);
-			ReviveStageCount[target] = 0;
+			ReviveStageCount[target] = -1;
 			SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff} switch(count) case 9 : Label {ff6347}deleted{ffffff}, timer killed.");
 			return 1;
 		}
