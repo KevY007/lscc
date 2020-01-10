@@ -20094,7 +20094,7 @@ CMD:revive(playerid, params[])
 		RevivingText[playerid] = Create3DTextLabel("(( |--------- ))\nHELPING UP", COLOR_DARKGREENLSRP, pX, pY, pZ, 25.0, -1, 0);
 
 		reviveCount[playerid] = 0;
-		reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, true, "dd", playerid, reviveCount[playerid]);
+		reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, true, "ddfff", playerid, reviveCount[playerid], pX, pY, pZ);
 	}
 	else
 	{
@@ -20103,12 +20103,29 @@ CMD:revive(playerid, params[])
 	return 1;
 }
 
-forward updateRevivingText(playerid, count);
-public updateRevivingText(playerid, count)
+Update3DTextLabelRevive(Text3D:id, color, const text[], Float:x, Float:y, Float:z, Float:DrawDistance = 25.0, virtualworld = -1)
+{
+	Delete3DTextLabel(id);
+	id = Create3DTextLabel(text, color, x, y, z, DrawDistance, virtualworld);
+	return 1;
+}
+
+forward updateRevivingText(playerid, count, Float:x, Float:y, Float:z);
+public updateRevivingText(playerid, count, Float:x, Float:y, Float:z)
 {
 	switch(count)
 	{
-		case 0: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||-------- ))\nHELPING UP");
+		case 0: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||-------- ))\nHELPING UP", x, y, z);
+		case 1: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||------- ))\nHELPING UP", x, y, z);
+		case 2: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||------ ))\nHELPING UP", x, y, z);
+		case 3: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||----- ))\nHELPING UP", x, y, z);
+		case 4: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||||---- ))\nHELPING UP", x, y, z);
+		case 5: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||--- ))\nHELPING UP", x, y, z);		
+		case 6: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||||||-- ))\nHELPING UP", x, y, z);
+		case 7: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||- ))\nHELPING UP", x, y, z);
+		case 8: Update3DTextLabelRevive(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||| ))\nHELPING UP", x, y, z);
+
+		/*case 0: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||-------- ))\nHELPING UP");
 		case 1: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||------- ))\nHELPING UP");
 		case 2: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||------ ))\nHELPING UP");
 		case 3: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||----- ))\nHELPING UP");
@@ -20116,7 +20133,7 @@ public updateRevivingText(playerid, count)
 		case 5: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||--- ))\nHELPING UP");		
 		case 6: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||||||-- ))\nHELPING UP");
 		case 7: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||- ))\nHELPING UP");
-		case 8: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||| ))\nHELPING UP");
+		case 8: Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||| ))\nHELPING UP");*/
 		case 9: 
 		{
 			Delete3DTextLabel(RevivingText[playerid]);
