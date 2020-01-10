@@ -20085,8 +20085,7 @@ CMD:firstshooter(playerid)
 	return 1;
 }
 
-//new reviveTextTimer[MAX_PLAYERS];
-//new reviveCount[MAX_PLAYERS] = -1;
+new reviveTextTimer[MAX_PLAYERS];
 
 CMD:revive(playerid, params[])
 {
@@ -20108,7 +20107,7 @@ CMD:revive(playerid, params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
 	if(playerWounded[target] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player isn't brutally wounded.");
 	if(playerWounded[target] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player is dead.");
-	if(PlayerInfo[playerid][currentTeam] != PlayerInfo[target][currentTeam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only revive players from the same team.");
+	//if(PlayerInfo[playerid][currentTeam] != PlayerInfo[target][currentTeam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only revive players from the same team.");
 	
 	new Float:pX, Float:pY, Float:pZ;
 	GetPlayerPos(target, pX, pY, pZ);
@@ -20125,11 +20124,12 @@ CMD:revive(playerid, params[])
 
 		RevivingText[playerid] = Create3DTextLabel("(( HELPING UP ))", COLOR_DARKGREENLSRP, pX, pY, pZ, 25.0, -1, 0);
 
-		//RevivingText[playerid] = CreateDynamic3DTextLabel("(( |--------- ))\nHELPING UP", COLOR_DARKGREENLSRP, pX, pY, pZ, 25.0, -1, 0);
-		//Attach3DTextLabelToPlayer(RevivingText[playerid], target, 0.0, 0.0, 0.3); // set the text label on the reviving target's head
+		RevivingText[playerid] = CreateDynamic3DTextLabel("(( |--------- ))\nHELPING UP", COLOR_DARKGREENLSRP, pX, pY, pZ, 25.0, -1, 0);
 
-		//reviveCount[playerid] = 0;
-		//reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "ddfff", playerid, reviveCount[playerid], pX, pY, pZ);
+		reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, 0);
+
+		SendClientMessageToAll(0xABABABFF, "[DEBUG] : {ffffff}reviveTextTimer[playerid] = SetTimerEx('updateRevivingText', 500, false, 'dd', playerid, 0)");
+		SendClientMessageToAllEx(0xFF6347FF, "Timer has been set, player id = %d which matches player %s", playerid, PlayerName(playerid));
 	}
 	else
 	{
@@ -20138,8 +20138,8 @@ CMD:revive(playerid, params[])
 	return 1;
 }
 
-/*forward updateRevivingText(playerid, count, Float:x, Float:y, Float:z);
-public updateRevivingText(playerid, count, Float:x, Float:y, Float:z)
+forward updateRevivingText(playerid, count);
+public updateRevivingText(playerid, count)
 {
 	switch(count)
 	{
@@ -20156,16 +20156,18 @@ public updateRevivingText(playerid, count, Float:x, Float:y, Float:z)
 		{
 			Delete3DTextLabel(RevivingText[playerid]);
 			KillTimer(reviveTextTimer[playerid]);
-			reviveCount[playerid] = -1;
 			count = 0;
+			SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff} switch(count) case 9 : Label {ff6347}deleted{ffffff}, timer killed.");
 			return 1;
 		}
 	}
 	count++;
-	reviveCount[playerid]++;
-	reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "ddfff", playerid, reviveCount[playerid], x, y, z);
+	SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff} Variable {ffff00}count{ffffff} set to {ff6347}%d", count);
+	reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, count);
+	SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff}reviveTextTimer[playerid] = SetTimerEx('updateRevivingText', 500, false, 'dd', playerid, %d [count]);", count);
+	SendClientMessageToAllEx(0xFF6347FF, "Timer has been set, player id = %d which matches player %s", playerid, PlayerName(playerid));
 	return 1;
-}*/
+}
 
 CMD:robbank(playerid)
 {
