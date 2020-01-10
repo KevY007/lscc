@@ -952,6 +952,7 @@ new Iterator:DerbyVehicles<MAX_VEHICLES>;
 new Iterator:Fugitives<MAX_PLAYERS>;
 new RobberySquadLeader = -1;
 new President = -1;
+new Driver = -1;
 new robberyProgress = 0;
 new robberyTimer;
 new Iterator:Cops<MAX_PLAYERS>;
@@ -6532,17 +6533,23 @@ public MoveVehicleOutsidePNS(pnsid, vehicleid, Float: x, Float: y, Float: z, Flo
 	return 1;
 }
 
+new bool:preventCopsEnterSpam = false;
+
 forward AllowCopsEnter();
 public AllowCopsEnter()
 {
 	copsCanEnter = true;
-
-	foreach(new c : Cops)
-	{
-	    SendClientMessageEx(c, COLOR_ACMD, "[#]{FFFFFF} Cops are now allowed to (/enter) buildings.");
-	}
 	
+	if(!preventCopsEnterSpam)
+	{
+		foreach(new c : Cops)
+		{
+			SendClientMessageEx(c, COLOR_ACMD, "[#]{FFFFFF} Cops are now allowed to (/enter) buildings.");
+		}
+	}	
 	KillTimer(CopsEnterTimer);
+	preventCopsEnterSpam = true;
+
 	return 1;	
 }
 
@@ -11067,6 +11074,8 @@ public PlayerActionTimer(playerid, action_type, target)
 							playerTazed[target] = false;
 							PlayerInfo[playerid][ReviveCount] += 1;
 							ResetPlayerDamages(target);
+							BodypartHits[playerid][5]  = 0;
+							BodypartHits[playerid][4]  = 0;
 							for(new i = 0; i < 10; i++)
 							{
 								SetPlayerSkillLevel(target, i, 999);
@@ -16813,6 +16822,27 @@ public SpawnPTP()
 				}
 				if(cnt >= 10) { SendRconCommand("gmx"); break; }
 			}
+			Driver = -1;
+			cnt = 0;
+			foreach(new i : Cops)
+			{
+				if(i != President && i != Driver) cnt++;
+			}
+
+			if(cnt >= 1)
+			{
+				cnt = 0;
+				while(Driver == -1)
+				{
+					Driver = Iter_Random(Cops);
+					if(!IsPlayerConnected(Driver) || Driver == President) 
+					{
+						Driver = -1;
+						cnt++;
+					}
+					if(cnt >= 15) { StopGame(8); break; }
+				}
+			}
 
 			if(PlayerInfo[playa][currentTeam] == 1)
 			{
@@ -16822,7 +16852,7 @@ public SpawnPTP()
 				/*SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
 				playa, 1795.1248 + random(2), -1797.1208 + random(2), 13.5487 + random(2), \
 				0, 0, 0);		*/
-				SetTimerEx("PutPresidentInVehicle", 2500, false, "d", President);
+				SetTimerEx("PutPresidentInVehicle", 2500, false, "dd", President, Driver);
 
 				if(playa != President) 
 				{
@@ -18694,6 +18724,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 	PTP_currentDest = -1;
 	ProtectPresidentStage = 0;
+	preventCopsEnterSpam = false;
 
     dini_Remove("CrashedPlayers.ini");
 
@@ -19676,45 +19707,23 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	return 1;
 }
 
-forward PutPresidentInVehicle(Precednik);
-public PutPresidentInVehicle(Precednik)
+forward PutPresidentInVehicle(Precednik, Vozac);
+public PutPresidentInVehicle(Precednik, Vozac)
 {
-	new Driver = -1;
-	new cnt = 0;
-
-	foreach(new i : Cops)
-	{
-		if(i != President && i != Driver) cnt++;
-	}
-	if(cnt >= 1)
-	{
-		cnt = 0;
-		while(Driver == -1)
-		{
-			Driver = Iter_Random(Cops);
-			if(!IsPlayerConnected(Driver) || Driver == President) 
-			{
-				Driver = -1;
-				cnt++;
-			}
-			if(cnt >= 15) { StopGame(8); break; }
-		}
-	}
-
     foreach(new limo : GameVehicles)
     {
         if(GetVehicleModel(limo) == 409)
         {
             
-			if(Driver != -1){ PutPlayerInVehicle(Driver, limo, 0); PutPlayerInVehicle(Precednik, limo, 2); }
+			if(Vozac != -1){ PutPlayerInVehicle(Vozac, limo, 0); PutPlayerInVehicle(Precednik, limo, 2); }
 			else PutPlayerInVehicle(Precednik, limo, 0);
 
             PlayerPlaySound(Precednik, 1057, 0.0, 0.0, 0.0);
-			if(Driver != -1) PlayerPlaySound(Driver, 1057, 0.0, 0.0, 0.0);
+			if(Vozac != -1) PlayerPlaySound(Vozac, 1057, 0.0, 0.0, 0.0);
 
 			SetPlayerColor(Precednik, 0xFFF8C2FF);
 
-			if(Driver != -1) GameTextForPlayer(Driver, "~b~~h~You are the driver!", 2000, 4);
+			if(Vozac != -1) GameTextForPlayer(Vozac, "~b~~h~You are the driver!", 2000, 4);
 
 			/*new engine, lights, alarm, doors, bonnet, boot, objective;
 			GetVehicleParamsEx(limo, engine, lights, alarm, doors, bonnet, boot, objective);
@@ -20227,12 +20236,19 @@ public OnPlayerEnterCheckpoint(playerid)
     {
         if(playerid == President)
         {
+			new Float:psHP, Float:psAR;
+			GetPlayerHealth(President, psHP);
+			GetPlayerArmour(President, psAR);
+
+			if(psHP < 100) SetPlayerHealth(President, 100.0);
+			if(psAR < 50) SetPlayerArmour(President, 50.0);
+
 			ProtectPresidentStage = 1;
 			ProtectPresidentTimer = SetTimer("winPTP", 1000, true);
 			timeFrozen = true;
 			
-			if(PTP_currentDest == 0) timeInZonePTP = 120;
-			if(PTP_currentDest == 1) timeInZonePTP = 60;
+			if(PTP_currentDest == 0) timeInZonePTP = 140;
+			if(PTP_currentDest == 1) timeInZonePTP = 85;
 			else timeInZonePTP = 120;
 
 			GangZoneShowForAll(ProtectPresidentGangZone[0], 0xFFFF00CC);
@@ -20243,8 +20259,9 @@ public OnPlayerEnterCheckpoint(playerid)
 			GivePlayerWeapon(President, 29, 100);
 			SetPlayerColor(President, 0xFFF8C255);
 
-			new newobj[128];
+			new newobj[128], newobj2[128];
 			format(newobj, 128, "OBJECTIVE: {FFFFFF}Protect the president until backup arrives! {9c9c9c}(%d seconds)", timeInZonePTP);
+			format(newobj2, 128, "... , go there and try to kill him, you have %d seconds to do so before the backup arrives.", timeInZonePTP);
             foreach(new playboys : Player)
             {
                 if(PlayerInfo[playboys][currentTeam] == 1)
@@ -20254,12 +20271,12 @@ public OnPlayerEnterCheckpoint(playerid)
 					if(playboys != President) SendClientMessageEx(playboys, COLOR_GREEN, newobj);
 					else if(playboys == President) SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Stay in the area marked on your minimap until backup arrives. You were given an MP5 and additional armour for protection.");
                 }    
-				format(newobj, 128, "... , go there and try to kill him, you have %d seconds to do so before the backup arrives.", timeInZonePTP);
+
                 if(PlayerInfo[playboys][currentTeam] == 2)
                 {
                     SendClientMessageEx(playboys, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Damn, the president has reached the city hall, but there's still a chance to get him!");
 					SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE:{FFFFFF} The president has arrived at the city hall, but his backup hasn't, so there's still a chance...");
-					SendClientMessageEx(playboys, -1, newobj);
+					SendClientMessageEx(playboys, -1, newobj2);
                 }
             }			
         }    
