@@ -7428,7 +7428,6 @@ public OnGameModeInit()
     for(new id = 0; id < MAX_PLAYERS; id++)
     {
     	PlayerInfo[id][hasShotTag] = Create3DTextLabel(" ", COLOR_GOLD, 0.0, 0.0, 999999.0, 150.0, 0, 1);
-		RevivingText[id] = CreateDynamic3DTextLabel(" ", COLOR_DARKGREENLSRP, 0.0, 0.0, 999999.0, 25.0, 0, 1);
     }
 
 	for(new id = 0; id < MAX_SONG_REQUESTS; id++)
@@ -10114,6 +10113,8 @@ public OnPlayerConnect(playerid)
 			PlayerInvisibleFor[p][playerid] = false;
 		}
 	}
+
+	RevivingText[playerid] = CreateDynamic3DTextLabel(" ", COLOR_DARKGREENLSRP, 0.0, 0.0, 999999.0, 25.0, 0, 1);
 	
 
 	SetPVarInt(playerid, "InvitedToClan", -1);
@@ -11087,6 +11088,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								SetPlayerSkillLevel(target, i, 999);
 							}
 							UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, " ");
+							UpdateDynamic3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, " ");
 							leg[target] = false;
 							SetPlayerHealth(target, 50);
 							SetPlayerArmour(target, 0);
@@ -20167,6 +20169,7 @@ public updateRevivingText(target, count)
 		case 9: 
 		{
 			UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, " ");
+			UpdateDynamic3DTextLabelText(RevivingText[beingRevived[target]], COLOR_DARKGREENLSRP, " ");
 			KillTimer(reviveTextTimer[target]);
 			ReviveStageCount[target] = 0;
 			SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff} switch(count) case 9 : Label {ff6347}deleted{ffffff}, timer killed.");
