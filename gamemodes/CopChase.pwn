@@ -11068,6 +11068,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							{
 								SetPlayerSkillLevel(target, i, 999);
 							}
+							Delete3DTextLabel(RevivingText[playerid]);
 							leg[target] = false;
 							SetPlayerHealth(target, 50);
 							SetPlayerArmour(target, 0);
@@ -20072,8 +20073,8 @@ CMD:firstshooter(playerid)
 	return 1;
 }
 
-new reviveTextTimer[MAX_PLAYERS];
-new reviveCount[MAX_PLAYERS] = -1;
+//new reviveTextTimer[MAX_PLAYERS];
+//new reviveCount[MAX_PLAYERS] = -1;
 
 CMD:revive(playerid, params[])
 {
@@ -20110,11 +20111,13 @@ CMD:revive(playerid, params[])
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 4, target);
 		PlayerInfo[playerid][ReviveCooldown] = gettime() + 15;
 
-		RevivingText[playerid] = CreateDynamic3DTextLabel("(( |--------- ))\nHELPING UP", COLOR_DARKGREENLSRP, pX, pY, pZ, 25.0, -1, 0);
-		Attach3DTextLabelToPlayer(RevivingText[playerid], target, 0.0, 0.0, 0.3); // set the text label on the reviving target's head
+		RevivingText[playerid] = Create3DTextLabel("(( HELPING UP ))", COLOR_DARKGREENLSRP, pX, pY, pZ, 25.0, -1, 0);
 
-		reviveCount[playerid] = 0;
-		reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "ddfff", playerid, reviveCount[playerid], pX, pY, pZ);
+		//RevivingText[playerid] = CreateDynamic3DTextLabel("(( |--------- ))\nHELPING UP", COLOR_DARKGREENLSRP, pX, pY, pZ, 25.0, -1, 0);
+		//Attach3DTextLabelToPlayer(RevivingText[playerid], target, 0.0, 0.0, 0.3); // set the text label on the reviving target's head
+
+		//reviveCount[playerid] = 0;
+		//reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "ddfff", playerid, reviveCount[playerid], pX, pY, pZ);
 	}
 	else
 	{
@@ -20123,7 +20126,7 @@ CMD:revive(playerid, params[])
 	return 1;
 }
 
-forward updateRevivingText(playerid, count, Float:x, Float:y, Float:z);
+/*forward updateRevivingText(playerid, count, Float:x, Float:y, Float:z);
 public updateRevivingText(playerid, count, Float:x, Float:y, Float:z)
 {
 	switch(count)
@@ -20149,77 +20152,6 @@ public updateRevivingText(playerid, count, Float:x, Float:y, Float:z)
 	count++;
 	reviveCount[playerid]++;
 	reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "ddfff", playerid, reviveCount[playerid], x, y, z);
-	return 1;
-}
-
-/*forward updateRevivingText(playerid, stage);
-public updateRevivingText(playerid, stage)
-{
-	if(IsPlayerConnected(playerid))
-	{
-		switch(stage)
-		{
-			case 0: 
-			{
-				Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||-------- ))");
-				KillTimer(reviveTextTimer[playerid]);
-				reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, 1);
-			}
-			case 1: 
-			{
-				Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||------- ))");
-				KillTimer(reviveTextTimer[playerid]);
-				reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, 2);
-			}
-			case 2: 
-			{
-				Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||------ ))");
-				KillTimer(reviveTextTimer[playerid]);
-				reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, 3);
-			}	
-			case 3: 
-			{
-				Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||----- ))");
-				KillTimer(reviveTextTimer[playerid]);
-				reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, 4);
-			}	
-			case 4: 
-			{
-				Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||||---- ))");
-				KillTimer(reviveTextTimer[playerid]);
-				reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, 5);
-			}
-			case 5: 
-			{
-				Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||--- ))");
-				KillTimer(reviveTextTimer[playerid]);
-				reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, 6);
-			}		
-			case 6: 
-			{
-				Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( ||||||||-- ))");
-				KillTimer(reviveTextTimer[playerid]);
-				reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, 7);
-			}
-			case 7: 
-			{
-				Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||- ))");
-				KillTimer(reviveTextTimer[playerid]);
-				reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, 8);
-			}
-			case 8: 
-			{
-				Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, "(( |||||||||| ))");
-				KillTimer(reviveTextTimer[playerid]);
-				reviveTextTimer[playerid] = SetTimerEx("updateRevivingText", 500, false, "dd", playerid, 9);
-			}	
-			case 9: 
-			{
-				Delete3DTextLabel(RevivingText[playerid]);
-			}							
-		}
-	}
-	else Delete3DTextLabel(RevivingText[playerid]);
 	return 1;
 }*/
 
