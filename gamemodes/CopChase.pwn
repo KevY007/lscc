@@ -11086,7 +11086,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							{
 								SetPlayerSkillLevel(target, i, 999);
 							}
-							Delete3DTextLabel(RevivingText[playerid]);
+							UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, " ");
 							leg[target] = false;
 							SetPlayerHealth(target, 50);
 							SetPlayerArmour(target, 0);
