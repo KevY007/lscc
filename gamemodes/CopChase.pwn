@@ -1436,12 +1436,12 @@ realRepairVehicle(vehicleid)
     RepairVehicle(vehicleid);
 
 	new bool: pVeh = false;
-	if(vehicleTeam[vehicleid] == 1) pVeh = true;
+	if(vehicleTeam[vehicleid] == 1 || vehicleTeam[vehicleid] == 2) pVeh = true;
 	else
 	{
 		foreach(new p : Player)
 		{
-			if(gameVehicle[p] == vehicleid && PlayerInfo[p][currentTeam] == 1) pVeh = true;
+			if((gameVehicle[p] == vehicleid && PlayerInfo[p][currentTeam] == 1) || (gameVehicle[p] == vehicleid && vehicleTeam[vehicleid] == 2)) pVeh = true;
 		}
 	}
 
@@ -7918,11 +7918,13 @@ CMD:fix(playerid, const params[])
 			//if(!Iter_Contains(Cops, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Only cops can use this command!");
 
 			
-			RepairVehicle(vehicleid);
+			realRepairVehicle(vehicleid);
 			PlayerInfo[playerid][fixesUsed]++;
-			PlayerInfo[playerid][FixFlipCooldown] = gettime() + 80;
-			SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD70F}DONATOR{FFFFFF}] You have used a /fix, you have %d left now & you cannot /fix or /flip for 80s now.", fixFlips-PlayerInfo[playerid][fixesUsed]);
+			PlayerInfo[playerid][FixFlipCooldown] = gettime() + 40;
+			SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD70F}DONATOR{FFFFFF}] You have used a /fix, you have %d left now & you cannot /fix or /flip for 40s now.", fixFlips-PlayerInfo[playerid][fixesUsed]);
 			foreach(new p : Player) SendClientMessageEx(p, COLOR_WHITE, "%s {FFFFFF}%s has fixed their vehicle.", DonatorLevelName(playerid, true), PlayerName(playerid, true));
+
+			if(GetVehicleModel(vehicleid) == 409 && gameMap == 7) SetVehicleHealth(vehicleid, 5000);
 		}
 		else 
 		{
@@ -8212,21 +8214,21 @@ CMD:unfreeze(playerid, const params[])
 }
 CMD:animlist(playerid, const params[])
 {
-	static strOmgZ[2048];
-	format(strOmgZ, 2048, "");
-    strcat(strOmgZ, "/fall - /fallback - /injured - /akick - /push - /lowbodypush - /handsup - /bomb - /drunk - /getarrested - /laugh - /sup\n");
-    strcat(strOmgZ, "/basket - /headbutt - /medic - /spray - /robman - /taichi - /lookout - /kiss - /cellin - /cellout - /crossarms - /lay\n");
-	strcat(strOmgZ, "/deal - /crack - /smokeanim - /groundsit - /chat - /chat2 - /dance - /fucku - /strip - /hide - /vomit - /eat - /chairsit - /reload\n");
-    strcat(strOmgZ, "/koface - /kostomach - /rollfall - /carjacked1 - /carjacked2 - /rcarjack1 - /rcarjack2 - /lcarjack1 - /lcarjack2 - /bat\n");
-    strcat(strOmgZ, "/lifejump - /exhaust - /leftslap - /carlock - /hoodfrisked - /lightcig - /tapcig - /box - /lay2 - /chant - /finger\n");
-    strcat(strOmgZ, "/shouting - /knife - /cop - /elbow - /kneekick - /airkick - /gkick - /gpunch - /fstance - /lowthrow - /highthrow - /aim\n");
-    strcat(strOmgZ, "/pee - /lean - /run - /poli - /surrender - /sit - /breathless - /seat - /rap - /cross - /ped - /jiggy - /gesture\n");
-    strcat(strOmgZ, "/sleep - /smoke - /urinate - /chora - /relax - /crabs - /stop - /wash - /mourn - /fuck - /tosteal\n");
-    strcat(strOmgZ, "/followme - /greeting - /still - /hitch - /palmbitch - /cpranim - /giftgiving - /slap2 - /pump - /cheer\n");
-    strcat(strOmgZ, "/dj - /entrenar - /foodeat - /wave - /slapass - /dealer - /dealstance - /gwalk - /inbedright - /inbedleft\n");
-	strcat(strOmgZ, "/wank - /sexy - /bj - /getup - /follow - /stand - /slapped - /slapass - /yes - /celebrate - /win - /checkout\n");
-	strcat(strOmgZ, "/thankyou - /invite1 - /scratch - /nod - /cry - /carsmoke - /benddown - /shakehead - /angry\n");
-	strcat(strOmgZ, "/cockgun - /bar - /liftup - /putdown - /die - /joint - /bed - /lranim\n");
+	static strOmgZ[2064];
+	format(strOmgZ, 2064, "");
+    strcat(strOmgZ, "{d1ffda}/fall - /fallback - /injured - /akick - /push - /lowbodypush - /handsup - /bomb - /drunk - /getarrested - /laugh - /sup\n");
+    strcat(strOmgZ, "{d1d5ff}/basket - /headbutt - /medic - /spray - /robman - /taichi - /lookout - /kiss - /cellin - /cellout - /crossarms - /lay\n");
+	strcat(strOmgZ, "{d1ffda}/deal - /crack - /smokeanim - /groundsit - /chat - /chat2 - /dance - /fucku - /strip - /hide - /vomit - /eat - /chairsit - /reload\n");
+    strcat(strOmgZ, "{d1d5ff}/koface - /kostomach - /rollfall - /carjacked1 - /carjacked2 - /rcarjack1 - /rcarjack2 - /lcarjack1 - /lcarjack2 - /bat\n");
+    strcat(strOmgZ, "{d1ffda}/lifejump - /exhaust - /leftslap - /carlock - /hoodfrisked - /lightcig - /tapcig - /box - /lay2 - /chant - /finger\n");
+    strcat(strOmgZ, "{d1d5ff}/shouting - /knife - /cop - /elbow - /kneekick - /airkick - /gkick - /gpunch - /fstance - /lowthrow - /highthrow - /aim\n");
+    strcat(strOmgZ, "{d1d5ff}/pee - /lean - /run - /poli - /surrender - /sit - /breathless - /seat - /rap - /cross - /ped - /jiggy - /gesture\n");
+    strcat(strOmgZ, "{d1ffda}/sleep - /smoke - /urinate - /chora - /relax - /crabs - /stop - /wash - /mourn - /fuck - /tosteal\n");
+    strcat(strOmgZ, "{d1d5ff}/followme - /greeting - /still - /hitch - /palmbitch - /cpranim - /giftgiving - /slap2 - /pump - /cheer\n");
+    strcat(strOmgZ, "{d1ffda}/dj - /entrenar - /foodeat - /wave - /slapass - /dealer - /dealstance - /gwalk - /inbedright - /inbedleft\n");
+	strcat(strOmgZ, "{d1d5ff}/wank - /sexy - /bj - /getup - /follow - /stand - /slapped - /slapass - /yes - /celebrate - /win - /checkout\n");
+	strcat(strOmgZ, "{d1ffda}/thankyou - /invite1 - /scratch - /nod - /cry - /carsmoke - /benddown - /shakehead - /angry\n");
+	strcat(strOmgZ, "{d1d5ff}/cockgun - /bar - /liftup - /putdown - /die - /joint - /bed - /lranim\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Animations", strOmgZ, "Ok", "Exit");
 	return 1;
 }
@@ -17101,7 +17103,8 @@ public SendTipPTP()
 			TogglePlayerControllable(playa, true);
 			SendClientMessage(playa, COLOR_GREEN, "TIP:{FFFFFF} You can try to cut the president convoy's way in order to stop them.");
 			HidePlayerFromMap(playa);
-			SetPlayerColor(playa, 0xAA333300); // Hide fugitives from map			
+			SetPlayerColor(playa, 0xAA333300); // Hide fugitives from map	
+			SetPlayerArmour(playa, 100.0);		
 		}
 	}
 	return 1;
@@ -17789,7 +17792,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
-					SetVehicleHealth(vehicleid, (vHp - (damage * 1.1)));
+					SetVehicleHealth(vehicleid, (vHp - (damage * 0.65)));
 					damage = damage / 2;
 					penetration = 50.0;					
 				}
@@ -19566,7 +19569,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		}
 		if(gameMap == 7)
 		{
-			hasFugitivesShot = true;
+			hasFugitivesShot = false;
 
 			KillTimer(allowCopsShootTimer);
 
