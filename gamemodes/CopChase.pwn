@@ -968,14 +968,31 @@ new NOSCooldown[MAX_PLAYERS];
 
 new ProtectPresidentStage = 0;
 new ProtectPresidentTimer;
-new ProtectPresidentGangZone[2];
-new PTP_currentDest = -1; // 0 is San Fierro, 1 is Las Venturas
+new ProtectPresidentGangZone[5];
+new PTP_currentDest = -1; // 0 is San Fierro, 1 is Las Venturas, 2 is Fort Carson, 3 is LVPD Training, 4 is Tierra Robada house
 
 new Float:PTP_Destination[][3] =
 {
 	{-2754.2996,375.8710,4.1386}, // SF
-	{2373.3506,2469.7354,10.8203} // LV
+	{2373.3506,2469.7354,10.8203}, // LV
+	{-184.1788,1105.9586,19.7422}, // FC CITY HALL
+	{947.1279,1733.2656,8.8516}, // POLICE TRAINING CENTER
+	{-703.9763,955.1984,12.4000} // PRESIDENT HOUSE
 };
+
+stock GetPTPDestName(dest_id)
+{
+	new string[64];
+	switch(dest_id)
+	{
+		case 0: format(string, 64, "San Fierro City Hall");
+		case 1: format(string, 64,  "Las Venturas City Hall");
+		case 2: format(string, 64, "Fort Carson City Hall");
+		case 3: format(string, 64, "Police Training Center");
+		case 4: format(string, 64, "President's house in Tierra Robada");
+	}
+	return string;
+}
 
 new FugitiveVehicles_PTP[] = {400, 420, 445, 458, 492, 560, 579}; // Random vehicles that will spawn for fugitives in PTP
 #pragma unused FugitiveVehicles_PTP // to prevent a warning (symbol is never used: "FugitiveVehicles_PTP") because the compiler is dumb
@@ -1005,7 +1022,7 @@ new Iterator:DerbyVehicles<MAX_VEHICLES>;
 new Iterator:Fugitives<MAX_PLAYERS>;
 new RobberySquadLeader = -1;
 new President = -1;
-new Driver = -1;
+//new Driver = -1;
 new robberyProgress = 0;
 new robberyTimer;
 new Iterator:Cops<MAX_PLAYERS>;
@@ -7298,9 +7315,11 @@ public OnGameModeInit()
 	EnableStuntBonusForAll(0);
 
 	CreateDynamicObject(983, 382.119537, 2528.107178, 16.193573, 0.0000, 0.0000, 268.8997, -1, -1, -1, 200.0);
+	
+	/*
 	dakarvrata = CreateDynamicObject(2634, 412.052856, 2533.540527, 19.192669, 0.0000, 0.0000, 91.1003, -1, -1, -1, 200.0);
 	dakarograda1 = CreateDynamicObject(982, 378.345764, 2489.771484, 16.167931, 0.0000, 0.0000, 359.1406, -1, -1, -1, 200.0);
-	dakarograda2 = CreateDynamicObject(982, 378.744781, 2515.375977, 16.184555, 0.0000, 0.0000, 359.1406, -1, -1, -1, 200.0);
+	dakarograda2 = CreateDynamicObject(982, 378.744781, 2515.375977, 16.184555, 0.0000, 0.0000, 359.1406, -1, -1, -1, 200.0);*/
 
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "***Server is starting. Version: %s***", SCRIPT_VERSION);
@@ -7552,7 +7571,9 @@ public OnGameModeInit()
 	// Protect The President GANG ZONE
 	ProtectPresidentGangZone[0] = GangZoneCreate(-2750.2142639160156, 328.85691833496094, -2661.2142639160156, 421.85691833496094); // San Fierro
 	ProtectPresidentGangZone[1] = GangZoneCreate(2323, 2419.5, 2414, 2506.5); // Las Venturas
-
+	ProtectPresidentGangZone[2] = GangZoneCreate(-201, 1083.5, -146, 1136.5); // FC
+	ProtectPresidentGangZone[3] = GangZoneCreate(932, 1700.5, 991, 1767.5);
+	ProtectPresidentGangZone[4] = GangZoneCreate(-713, 928.5, -662, 976.5);
 
     for(new id = 0; id < MAX_PLAYERS; id++)
     {
@@ -11386,7 +11407,7 @@ CMD:nitrous(playerid, const params[])
 
 		new vehicleid = GetPlayerVehicleID(playerid);
 
-		if(vehicleTeam[vehicleid] == 2 && PlayerInfo[playerid][Donator] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't buy nitrous inside a cop car!"); 
+		if(vehicleTeam[vehicleid] == 1 && PlayerInfo[playerid][Donator] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't buy nitrous inside a cop car!"); 
 
 		if(!IsPlayerInAnyVehicle(playerid))
 			vehicleid = GetClosestVehicle(playerid, 3.5);
@@ -16700,8 +16721,9 @@ StopGame(reason)
 	President = -1;
 	ProtectPresidentStage = 0;
 	KillTimer(ProtectPresidentTimer);
-	GangZoneHideForAll(ProtectPresidentGangZone[0]);
-	GangZoneHideForAll(ProtectPresidentGangZone[1]);
+
+	for(new i = 0 ; i < 5 ; i++){GangZoneHideForAll(ProtectPresidentGangZone[i]);}
+	
 
     foreach(new i : Player)
 	{
@@ -17002,7 +17024,7 @@ public SpawnPTP()
 				}
 				if(cnt >= 10) { SendRconCommand("gmx"); break; }
 			}
-			Driver = -1;
+			/*Driver = -1;
 			cnt = 0;
 			foreach(new i : Cops)
 			{
@@ -17022,7 +17044,7 @@ public SpawnPTP()
 					}
 					if(cnt >= 15) { StopGame(8); break; }
 				}
-			}
+			}*/
 
 			if(PlayerInfo[playa][currentTeam] == 1)
 			{
@@ -17032,7 +17054,7 @@ public SpawnPTP()
 				/*SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
 				playa, 1795.1248 + random(2), -1797.1208 + random(2), 13.5487 + random(2), \
 				0, 0, 0);		*/
-				SetTimerEx("PutPresidentInVehicle", 2500, false, "dd", President, Driver);
+				SetTimerEx("PutPresidentInVehicle", 2500, false, "dd", President/*, Driver*/);
 
 				if(playa != President) 
 				{
@@ -17047,7 +17069,7 @@ public SpawnPTP()
 					ResetPlayerWeapons(playa);
 					GivePlayerWeapon(playa, 3, 1);					
 					SetPlayerSkillLevel(playa, WEAPONSKILL_PISTOL, 0);
-					GivePlayerWeapon(playa, 32, 75);
+					GivePlayerWeapon(playa, 32, 100);
 
 					ShowPlayerOnMap(playa);
 					SetPlayerColor(playa, COLOR_PRESIDENT);
@@ -17387,7 +17409,7 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 			SetPlayerHealth(playerid, hp);
 			SetPlayerArmour(playerid, ar);
 
-			if(tackleMode[issuerid] != true && weaponid != 0) GameTextForPlayer(issuerid, "~r~ No deathmatching! [3]", 1500, 6);
+			if(tackleMode[issuerid] != true && weaponid != 0) GameTextForPlayer(issuerid, "~r~ No deathmatching!", 1500, 6);
 			return 1;
 		}
     }
@@ -17996,7 +18018,41 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 
 			SetTimerEx("ApplyWoundedAnim", 100, false, "d", damagedid);
-			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);			
+			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);	
+
+			SendDeathMessage(playerid, damagedid, weaponid);
+
+			if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 2 && (RobberySquadLeader == damagedid && gameMap == 5))
+			{
+				SetPlayerHealth(damagedid, 0.0); // to trigger OnPlayerDeath() and the robbery leader will be swapped.
+			}
+			if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 1 && (President == damagedid && gameMap == 7))
+			{
+				SetPlayerHealth(damagedid, 0.0); // to trigger OnPlayerDeath() and the President will be considered dead.
+			}			
+
+			PlayerInfo[playerid][Score]++;
+			PlayerInfo[playerid][Tokens]+=5;
+
+			if(PlayerInfo[damagedid][currentTeam] == 1)
+			{
+				if(PlayerInfo[playerid][currentTeam] == 2)
+				{
+					SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed Cop %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
+					PlayerInfo[playerid][Score]++;
+					PlayerInfo[playerid][Tokens] += 5;
+				}
+			}
+
+			if(PlayerInfo[damagedid][currentTeam] == 2)
+			{
+				if(PlayerInfo[playerid][currentTeam] == 1)
+				{
+					SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has killed Fugitive %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
+					PlayerInfo[playerid][Score]++;
+					PlayerInfo[playerid][Tokens] += 5;
+				}
+			}					
 		}
 		if(hp <= 20 && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && BodypartHits[damagedid][6] <= 1)
 		{
@@ -18261,9 +18317,10 @@ public ApplyDiveAnim(playerid)
 	return 1;
 }
 
-forward revertDriveby(playerid, weaponid);
-public revertDriveby(playerid, weaponid)
+forward revertDriveby(playerid, weaponid, veh, seat);
+public revertDriveby(playerid, weaponid, veh, seat)
 {
+	PutPlayerInVehicle(playerid, veh, seat);
 	SetPlayerArmedWeapon(playerid, weaponid);
 	return 1;
 }
@@ -18288,12 +18345,12 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 
 		if((IsPlayerInAnyVehicle(playerid) && GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsPlayerDrivebying(playerid)) && newkeys & KEY_CROUCH)
 		{
-			/*new Float:dXX, Float:dYY, Float:dZZ;
+			new Float:dXX, Float:dYY, Float:dZZ;
 			GetPlayerPos(playerid, dXX, dYY, dZZ);
-			SetPlayerPos(playerid, dXX, dYY, dZZ + 0.1);*/
+			SetPlayerPos(playerid, dXX, dYY, dZZ + 0.1);
 			ApplyAnimation(playerid,"PED","CAR_GETIN_RHS",4.1,0,0,0,0,1,1);
 
-			SetTimerEx("revertDriveby", 500, false, "dddd", playerid, GetPlayerWeapon(playerid));
+			SetTimerEx("revertDriveby", 500, false, "dddd", playerid, GetPlayerWeapon(playerid), GetPlayerVehicleID(playerid), GetPlayerVehicleSeat(playerid));
 		}
 
 		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_FIRE) && PlayerInfo[playerid][inGame] &&
@@ -19936,22 +19993,23 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	return 1;
 }
 
-forward PutPresidentInVehicle(Precednik, Vozac);
-public PutPresidentInVehicle(Precednik, Vozac)
+forward PutPresidentInVehicle(Precednik/*, Vozac*/);
+public PutPresidentInVehicle(Precednik/*, Vozac*/)
 {
     foreach(new vehs : GameVehicles)
     {
         if(GetVehicleModel(vehs) == 409)
         {          
-			if(Vozac != -1){ PutPlayerInVehicle(Vozac, vehs, 0); PutPlayerInVehicle(Precednik, vehs, 2); }
-			else PutPlayerInVehicle(Precednik, vehs, 0);
+			/*if(Vozac != -1){ PutPlayerInVehicle(Vozac, vehs, 0); PutPlayerInVehicle(Precednik, vehs, 2); }
+			else PutPlayerInVehicle(Precednik, vehs, 0);*/
+			PutPlayerInVehicle(President, vehs, 2);
 
             PlayerPlaySound(Precednik, 1057, 0.0, 0.0, 0.0);
-			if(Vozac != -1) PlayerPlaySound(Vozac, 1057, 0.0, 0.0, 0.0);
+			//if(Vozac != -1) PlayerPlaySound(Vozac, 1057, 0.0, 0.0, 0.0);
 
 			SetPlayerColor(Precednik, 0xFFF8C2FF);
 
-			if(Vozac != -1) GameTextForPlayer(Vozac, "~b~~h~You are the driver!", 2000, 4);
+			//if(Vozac != -1) GameTextForPlayer(Vozac, "~b~~h~You are the driver!", 2000, 4);
 
 			/*new engine, lights, alarm, doors, bonnet, boot, objective;
 			GetVehicleParamsEx(limo, engine, lights, alarm, doors, bonnet, boot, objective);
@@ -19959,34 +20017,12 @@ public PutPresidentInVehicle(Precednik, Vozac)
         }  	  
     }
 	
-	PTP_currentDest = random(2);
+	PTP_currentDest = random(5);
 
 	foreach(new playa : Cops)
 	{	
-		if(PTP_currentDest == 0)
-		{
-			SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5); // San Fierro
-
-		}
-		else if(PTP_currentDest == 1)
-		{
-			SetPlayerCheckpoint(playa,2373.3506,2469.7354,10.8203, 3.5); 
-		}
-		else
-		{
-			SetPlayerCheckpoint(playa,-2754.2996,375.8710,4.1386, 3.5);
-			PTP_currentDest = 0;		
-		}		
-	}
-	if(PTP_currentDest == 0)
-	{
-		if(Driver != -1) SendClientMessageEx(Driver, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is San Fierro city hall, make sure the president gets there safely!");
-		else SendClientMessageEx(President, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is San Fierro city hall.");
-	}
-	else if(PTP_currentDest == 1)
-	{
-		if(Driver != -1) SendClientMessageEx(Driver, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is Las Venturas city hall, make sure the president gets there safely!");
-		else SendClientMessageEx(President, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Your destination is Las Venturas city hall.");
+		SetPlayerCheckpoint(playa,PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2], 3.5);
+		SendClientMessageEx(playa, 0x6763D9FF, "**[SECRET SERVICE] Dispatch: You must deliver the president to %s .", GetPTPDestName(PTP_currentDest));
 	}
 }
 
@@ -20474,13 +20510,13 @@ public OnPlayerEnterCheckpoint(playerid)
 			timeFrozen = true;
 			
 			if(PTP_currentDest == 0) timeInZonePTP = 140;
-			if(PTP_currentDest == 1) timeInZonePTP = 85;
+			if(PTP_currentDest == 1 || PTP_currentDest == 2 || PTP_currentDest == 3) timeInZonePTP = 85;
+			if(PTP_currentDest == 5) timeInZonePTP = 100;
 			else timeInZonePTP = 120;
 
-			GangZoneShowForAll(ProtectPresidentGangZone[0], 0xFFFF00CC);
-			GangZoneShowForAll(ProtectPresidentGangZone[1], 0xFFFF00CC);
+			for(new i = 0 ; i < 5 ; i++) {GangZoneShowForAll(ProtectPresidentGangZone[i], 0xFFFF00CC);}
 
-			SetPlayerHealth(President, 150.0);
+			SetPlayerHealth(President, 100.0);
 			SetPlayerArmour(President, 100.0);
 			GivePlayerWeapon(President, 29, 100);
 			SetPlayerColor(President, 0xFFF8C255);
@@ -20492,7 +20528,7 @@ public OnPlayerEnterCheckpoint(playerid)
             {
                 if(PlayerInfo[playboys][currentTeam] == 1)
                 {
-                    SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Well done! Wait at the city hall, backup will be here in a minute!");
+                    SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Well done! Wait at the destination, backup will be here in a minute!");
 					SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Watch out though, the fugitives are still on their way!");
 					if(playboys != President) SendClientMessageEx(playboys, COLOR_GREEN, newobj);
 					else if(playboys == President) SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Stay in the area marked on your minimap until backup arrives. You were given an MP5 and additional armour for protection.");
@@ -20500,8 +20536,8 @@ public OnPlayerEnterCheckpoint(playerid)
 
                 if(PlayerInfo[playboys][currentTeam] == 2)
                 {
-                    SendClientMessageEx(playboys, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Damn, the president has reached the city hall, but there's still a chance to get him!");
-					SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE:{FFFFFF} The president has arrived at the city hall, but his backup hasn't, so there's still a chance...");
+                    SendClientMessageEx(playboys, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Damn, the president has reached the destination, but there's still a chance to get him!");
+					SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE:{FFFFFF} The president has arrived at the destination, but his backup hasn't, so there's still a chance...");
 					SendClientMessageEx(playboys, -1, newobj2);
                 }
             }			
