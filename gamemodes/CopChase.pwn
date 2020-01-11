@@ -17101,10 +17101,7 @@ public SendTipPTP()
 			TogglePlayerControllable(playa, true);
 			SendClientMessage(playa, COLOR_GREEN, "TIP:{FFFFFF} You can try to cut the president convoy's way in order to stop them.");
 			HidePlayerFromMap(playa);
-			SetPlayerColor(playa, 0xAA333300); // Hide fugitives from map
-
-			SetPlayerHealth(playa, 100.0);
-			SetPlayerArmour(playa, 100.0);			
+			SetPlayerColor(playa, 0xAA333300); // Hide fugitives from map			
 		}
 	}
 	return 1;
