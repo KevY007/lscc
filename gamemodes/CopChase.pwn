@@ -358,15 +358,15 @@ AntiDeAMX()
 
 #else
 
-#define MYSQL_HOSTNAME						"REMOVED"
+/*#define MYSQL_HOSTNAME						"REMOVED"
 #define MYSQL_USERNAME						"root"
 #define MYSQL_PASSWORD						"REMOVED"
-#define MYSQL_DATABASE						"REMOVED"
+#define MYSQL_DATABASE						"REMOVED"*/
 
-/*#define MYSQL_HOSTNAME						"localhost"
+#define MYSQL_HOSTNAME						"localhost"
 #define MYSQL_USERNAME						"REMOVED"
 #define MYSQL_PASSWORD						"REMOVED"
-#define MYSQL_DATABASE						"REMOVED"*/
+#define MYSQL_DATABASE						"REMOVED"
 
 //#define IP_PROTECTION_IP					"127.0.0.1"
 //#define IP_PROTECTION
@@ -24106,13 +24106,13 @@ CMD:setteambalance(playerid, const params[])
 	if(sscanf(params, "s[64]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setteambalance <copchase/event>");
 	if(!strcmp(option, "copchase"))
 	{
-		Dialog_Show(playerid, COPCHASE_PERCENT, DIALOG_STYLE_LIST, "{00c3ff}Copchase Team Percentage",
+		Dialog_Show(playerid, COPCHASE_PERCENT, DIALOG_STYLE_TABLIST_HEADERS, "{00c3ff}Copchase Team Percentage",
 		"Percent Cops\tPercent Fugitives\n\
 		{ff0000}10.0\t{00c23a}90.0\n\
 		{ff4400}20.0\t{6fff00}80.0\n\
 		{ff7700}30.0\t{a2ff00}70.0\n\
 		{ffa600}40.0\t{e1ff00}60.0\n\
-		{fff700}50.0\t50.0\n\
+		{fff700}50.0\t{fff700}50.0\n\
 		{e1ff00}60.0\t{ffa600}40.0\n\
 		{a2ff00}70.0\t{ff7700}30.0\n\
 		{6fff00}80.0\t{ff4400}20.0\n\
@@ -24121,13 +24121,13 @@ CMD:setteambalance(playerid, const params[])
 	}
 	else if(!strcmp(option, "event"))
 	{
-		Dialog_Show(playerid, EVENTS_PERCENT, DIALOG_STYLE_LIST, "{00c3ff}Event Team Percentage",
+		Dialog_Show(playerid, EVENTS_PERCENT, DIALOG_STYLE_TABLIST_HEADERS, "{00c3ff}Event Team Percentage",
 		"Percent Cops\tPercent Fugitives\n\
 		{ff0000}10.0\t{00c23a}90.0\n\
 		{ff4400}20.0\t{6fff00}80.0\n\
 		{ff7700}30.0\t{a2ff00}70.0\n\
 		{ffa600}40.0\t{e1ff00}60.0\n\
-		{fff700}50.0\t50.0\n\
+		{fff700}50.0\t{fff700}50.0\n\
 		{e1ff00}60.0\t{ffa600}40.0\n\
 		{a2ff00}70.0\t{ff7700}30.0\n\
 		{6fff00}80.0\t{ff4400}20.0\n\
@@ -24152,10 +24152,10 @@ Dialog:COPCHASE_PERCENT(playerid, response, listitem, inputtext[])
 		case 7: FugitivePercentage = 20.0;
 		case 8: FugitivePercentage = 10.0;
 	}
-	SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase team balance set to %d percent fugitives and %d percent cops by %s %s.", FugitivePercentage, (100.0-FugitivePercentage), AdminLevelName(playerid, false), PlayerName(playerid, true)));
+	SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase team balance set to %.00000f percent fugitives and %.000000f percent cops by %s %s.", FugitivePercentage, (100.0-FugitivePercentage), AdminLevelName(playerid, false), PlayerName(playerid, true)));
 	return 1;
 }
-Dialog:EVENT_PERCENT(playerid, response, listitem, inputtext[])
+Dialog:EVENTS_PERCENT(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;
 	switch(listitem)
@@ -24170,7 +24170,7 @@ Dialog:EVENT_PERCENT(playerid, response, listitem, inputtext[])
 		case 7: EventFugitivePercentage = 20.0;
 		case 8: EventFugitivePercentage = 10.0;
 	}
-	SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Event team balance set to %d percent fugitives and %d percent cops by %s %s.", FugitivePercentage, (100.0-FugitivePercentage), AdminLevelName(playerid, false), PlayerName(playerid, true)));
+	SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Event team balance set to %.00000f percent fugitives and %.00000f percent cops by %s %s.", EventFugitivePercentage, (100.0-EventFugitivePercentage), AdminLevelName(playerid, false), PlayerName(playerid, true)));
 	return 1;
 }
 
