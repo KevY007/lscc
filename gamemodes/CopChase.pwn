@@ -12326,15 +12326,14 @@ public PlayerUpdateTimer(playerid)
 		}
 
 		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-			(( Has been injured %d times.\n Use /revive %d to help them up.\n\
-						))\n", count, playerid));
+			(( Has been hit %d times and knocked\n out, /revive %d to help them up. ))", count, playerid));
 
 		SetPlayerArmedWeapon(playerid, 0);
 	}
 	else if(playerWounded[playerid] == 2)
 	{
 		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-			(( THIS PLAYER IS DEAD ))\n"));
+			(( THIS PLAYER IS DEAD ))"));
 
 		ResetPlayerWeapons(playerid);
 	}
