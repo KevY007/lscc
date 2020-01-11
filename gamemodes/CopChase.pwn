@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -3747,7 +3747,64 @@ new RandomCarLocs[][et_VehicleSpawn] = {
 
 new Iterator: Rentals<MAX_VEHICLES>;
 
+enum eLogQueue
+{
+	eType[48],
+	eHead[128],
+	eBody[384]
+};
+
+new LogQueue[10][eLogQueue];
+
 Log(const logType[], const logHead[], const logBody[], {Float, _}:...)
+{
+	if(Database == MYSQL_INVALID_HANDLE) return 0;
+
+	new free = -1;
+	for(new q = 0; q < sizeof LogQueue; q++)
+	{
+		if(strlen(LogQueue[q][eType]) <= 1)
+		{
+			free = q;
+			break;
+		}
+	}
+
+	if(free == -1) // simple/basic attempt by kevy at this queue system, if it's making performance badder (it shouldnt) then just make it same as LogInstant()
+	{
+		new
+			szQuery[768];
+
+		for(new q = 0; q < sizeof LogQueue; q++)
+		{
+			mysql_format(Database, szQuery, sizeof szQuery, "INSERT INTO `Logs` (`LogType`, `Header`, `Text`) VALUES ('%e', '%e', '%e')", 
+				LogQueue[q][eType], LogQueue[q][eHead], LogQueue[q][eBody]);
+
+			mysql_tquery(Database, szQuery);
+
+			//printf("[LOG] Queue Index & Clear %d - Executing: %s", q, szQuery);
+
+			format(LogQueue[q][eType], 48, "-"); // Reset LogQueue at index q
+		}
+
+		free = 0; // Set 0 queue index free since we cleared all old queue's now and all 0-9 are free.
+	}
+	
+	if(free != -1)
+	{
+		format(LogQueue[free][eType], 48, logType);
+		format(LogQueue[free][eHead], 128, logHead);
+	
+		va_format(LogQueue[free][eBody], 384, logBody, va_start<3>);
+
+		//printf("[LOG] Enqueued %d - Type: [%s] - Head: [%s] - Body: [%s]", free, LogQueue[free][eType], LogQueue[free][eHead], LogQueue[free][eBody]);
+	}
+	
+	
+	return 1;
+}
+
+LogInstant(const logType[], const logHead[], const logBody[], {Float, _}:...)
 {
 	if(Database == MYSQL_INVALID_HANDLE) return 0;
 	
@@ -7428,6 +7485,7 @@ public OnGameModeInit()
     for(new id = 0; id < MAX_PLAYERS; id++)
     {
     	PlayerInfo[id][hasShotTag] = Create3DTextLabel(" ", COLOR_GOLD, 0.0, 0.0, 999999.0, 150.0, 0, 1);
+		RevivingText[id] = Create3DTextLabel(" ", COLOR_DARKGREENLSRP, 0.0, 0.0, 999999.0, 25.0, 0, 1);
     }
 
 	for(new id = 0; id < MAX_SONG_REQUESTS; id++)
@@ -7491,7 +7549,7 @@ public OnGameModeInit()
 	ResetElevatorQueue();
 	Elevator_Initialize();
 
-	Log("Misc", "Server", "%s Server has started. Version: %s", TimeDate(), SCRIPT_VERSION);
+	LogInstant("Misc", "Server", "%s Server has started. Version: %s", TimeDate(), SCRIPT_VERSION);
 	SetWeatherEx(0);
     SetWorldTimeEx(12);
     return 1;
@@ -8723,7 +8781,7 @@ public OnGameModeExit()
 	DestroyAllDynamicMapIcons();
 	DestroyAllDynamicPickups();
 
-	Log("Misc", "Server", "%s Server is stopping. Version: %s", TimeDate(), SCRIPT_VERSION);
+	LogInstant("Misc", "Server", "%s Server is stopping. Version: %s", TimeDate(), SCRIPT_VERSION);
 	
 	SaveTeleports();
 	SaveClans();
@@ -10114,9 +10172,6 @@ public OnPlayerConnect(playerid)
 		}
 	}
 
-	RevivingText[playerid] = CreateDynamic3DTextLabel(" ", COLOR_DARKGREENLSRP, 0.0, 0.0, 999999.0, 25.0, 0, 1);
-	
-
 	SetPVarInt(playerid, "InvitedToClan", -1);
 	BunnyHopTimer[playerid] = -1;
 	BunnyHopCount[playerid] = 0;
@@ -10266,6 +10321,7 @@ public OnPlayerConnect(playerid)
     }
 
     Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
+	Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, " ");
 
     PlayerInfo[playerid][hasShot] = false;
 	PlayerWeather[playerid] = 0;
@@ -10737,8 +10793,6 @@ public OnPlayerDisconnect(playerid, reason)
 	PlayerCurrentPos[playerid][1] = 0;
 	PlayerCurrentPos[playerid][2] = 0;
 
-	DestroyDynamic3DTextLabel(RevivingText[playerid]);
-
 	KillTimer(PlayerInfo[playerid][UpdateTimer]);
 
 	if(ActionTime[playerid] != -1)
@@ -11085,6 +11139,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							ResetPlayerDamages(target);
 							BodypartHits[playerid][5]  = 0;
 							BodypartHits[playerid][4]  = 0;
+
 							for(new i = 0; i < 10; i++)
 							{
 								SetPlayerSkillLevel(target, i, 999);
@@ -11712,6 +11767,7 @@ CMD:setteam(playerid, const params[])
 
 	playerWounded[target] = 0;
 	Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, " ");
+	Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, " ");
 	if(!strcmp(team, "cop"))
 	{
 	    if(PlayerInfo[target][inGame] == false) PlayerInfo[target][inGame] = true;
@@ -11956,7 +12012,8 @@ public OnPlayerSpawn(playerid)
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 	Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, 0.0, 0.0, 0.55);
 
-	UpdateDynamic3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, " ");
+	Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, " ");
+	Attach3DTextLabelToPlayer(RevivingText[playerid], COLOR_DARKGREENLSRP, 0.0, 0.0, 0.0);
 
 	playerWounded[playerid] = 0;
 	BeanbagBullets[playerid] = 0;
@@ -12229,6 +12286,30 @@ public PlayerUpdateTimer(playerid)
 	}
 
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
+
+	if(inDM[playerid] == -1 && !PlayerInfo[playerid][InFreeroam] && !PlayerInfo[playerid][inGame]) 
+	{
+		new stringTag[64] = "";
+
+		if(PlayerInfo[playerid][Donator] >= 1 && !PlayerInfo[playerid][DonatorStatus])
+			stringTag = "{CD7F32}[Bronze Donator]";
+
+		if(PlayerInfo[playerid][Donator] >= 2 && !PlayerInfo[playerid][DonatorStatus])
+			stringTag = "{C0C0C0}[Silver Donator]";
+
+		if(PlayerInfo[playerid][Donator] >= 3 && !PlayerInfo[playerid][DonatorStatus])
+			stringTag = "{FFD700}[Gold Donator]";
+
+		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_WHITE, sprintf("%s\n{CC3300}Ping: %d\n%s", \
+			(isPlayerAFK(playerid, 2) ? (sprintf("AFK since %ds", gettime() - lastupdate[playerid])) : ""), \
+			GetPlayerPing(playerid), stringTag));
+	}
+
+	if(PlayerInfo[playerid][InFreeroam])
+	{
+		if(HiddenFromMap[playerid] == true && GetPlayerVirtualWorld(playerid) >= 256 && GetPlayerVirtualWorld(playerid) <= 512) Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_RED, " ");
+	}
+
 	if(!playerWounded[playerid])
 	{
 		if(PlayerInfo[playerid][hasShot] == true && PlayerInfo[playerid][currentTeam] == 2)
@@ -16560,7 +16641,6 @@ StopGame(reason)
 
 		KillTimer(reviveTextTimer[i]);
 		ReviveStageCount[i] = -1;
-		UpdateDynamic3DTextLabelText(RevivingText[i], COLOR_DARKGREENLSRP, " ");
 
 	    IsRappelling[i] = 0;
 	    KillTimer(LandingChecker[i]);
@@ -20140,8 +20220,8 @@ CMD:revive(playerid, params[])
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 4, target);
 		PlayerInfo[playerid][ReviveCooldown] = gettime() + 15;
 
-		UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |--------- ))\nHELPING UP");
-		Attach3DTextLabelToPlayer(RevivingText[target], target, 0.0, 0.0, 0.3);
+		Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |--------- ))\nHELPING UP");
+		Attach3DTextLabelToPlayer(RevivingText[target], target, 0.0, 0.0, 0.0);
 
 		reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, ReviveStageCount[target]);
 
@@ -20160,19 +20240,19 @@ public updateRevivingText(playerid, target, count)
 {
 	switch(count)
 	{
-		case 0: UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( ||-------- ))\nHELPING UP");
-		case 1: UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |||------- ))\nHELPING UP");
-		case 2: UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( ||||------ ))\nHELPING UP");
-		case 3: UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |||||----- ))\nHELPING UP");
-		case 4: UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( ||||||---- ))\nHELPING UP");
-		case 5: UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |||||||--- ))\nHELPING UP");		
-		case 6: UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( ||||||||-- ))\nHELPING UP");
-		case 7: UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |||||||||- ))\nHELPING UP");
-		case 8: UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |||||||||| ))\nHELPING UP");
+		case 0: Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( ||-------- ))\nHELPING UP");
+		case 1: Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |||------- ))\nHELPING UP");
+		case 2: Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( ||||------ ))\nHELPING UP");
+		case 3: Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |||||----- ))\nHELPING UP");
+		case 4: Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( ||||||---- ))\nHELPING UP");
+		case 5: Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |||||||--- ))\nHELPING UP");		
+		case 6: Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( ||||||||-- ))\nHELPING UP");
+		case 7: Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |||||||||- ))\nHELPING UP");
+		case 8: Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |||||||||| ))\nHELPING UP");
 		case 9: 
 		{
-			UpdateDynamic3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, " ");
-			UpdateDynamic3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, " ");
+			Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, " ");
+
 			KillTimer(reviveTextTimer[target]);
 			ReviveStageCount[target] = -1;
 			SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff} switch(count) case 9 : Label {ff6347}deleted{ffffff}, timer killed.");
@@ -23698,13 +23778,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	GPCIBanCheck = 1;
 	    	SendAdminMessage(sprintf("GPCI Ban & Evade Checking has been enabled by %s.", PlayerName(playerid, true)));
-			Log("Server Options", "Server", "%s GPCI Ban & Evade Checking has been enabled by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Server Options", "Server", "%s GPCI Ban & Evade Checking has been enabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	    else
 	    {
 	    	GPCIBanCheck = 0;
 	    	SendAdminMessage(sprintf("GPCI Ban & Evade Checking has been disabled by %s.", PlayerName(playerid, true)));
-			Log("Server Options", "Server", "%s GPCI Ban & Evade Checking has been disabled by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Server Options", "Server", "%s GPCI Ban & Evade Checking has been disabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	    ReloadServerOptions();
 	}
@@ -23718,13 +23798,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	ProxyCheck = 1;
 	    	SendAdminMessage(sprintf("Proxy/VPN Checking has been enabled by %s.", PlayerName(playerid, true)));
-			Log("Server Options", "Server", "%s Proxy/VPN checking enabled by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Server Options", "Server", "%s Proxy/VPN checking enabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	    else
 	    {
 	    	ProxyCheck = 0;
 	    	SendAdminMessage(sprintf("Proxy/VPN Checking has been disabled by %s.", PlayerName(playerid, true)));
-			Log("Server Options", "Server", "%s Proxy/VPN checking disabled by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Server Options", "Server", "%s Proxy/VPN checking disabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	    ReloadServerOptions();
 	}
@@ -23734,13 +23814,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	AntiBH = 1;
 	    	SendAdminMessage(sprintf("Anti Bunny Hop has been enabled by %s.", PlayerName(playerid, true)));
-			Log("Server Options", "Server", "%s Anti Bunny Hop enabled by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Server Options", "Server", "%s Anti Bunny Hop enabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	    else
 	    {
 	    	AntiBH = 0;
 	    	SendAdminMessage(sprintf("Anti Bunny Hop has been disabled by %s.", PlayerName(playerid, true)));
-			Log("Server Options", "Server", "%s Anti Bunny Hop disabled by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Server Options", "Server", "%s Anti Bunny Hop disabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	    ReloadServerOptions();
 	}
@@ -23750,13 +23830,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	AntiCBug = 1;
 	    	SendAdminMessage(sprintf("Anti C Bug has been enabled by %s.", PlayerName(playerid, true)));
-			Log("Server Options", "Server", "%s Anti C Bug enabled by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Server Options", "Server", "%s Anti C Bug enabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	    else
 	    {
 	    	AntiCBug = 0;
 	    	SendAdminMessage(sprintf("Anti C Bug has been disabled by %s.", PlayerName(playerid, true)));
-			Log("Server Options", "Server", "%s Anti C Bug disabled by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Server Options", "Server", "%s Anti C Bug disabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	    ReloadServerOptions();
 	}
@@ -23768,7 +23848,7 @@ CMD:serveroptions(playerid, const params[])
 	    MinSpecialMapPlayers = strval(par);
 	    ReloadServerOptions();
 	    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Minimum Special Map start players has been set to %d by %s %s.", MinSpecialMapPlayers, AdminLevelName(playerid, false), PlayerName(playerid, true)));
-		Log("Server Options", "Server", "%s Special map min players to %d by %s.", TimeDate(), MinSpecialMapPlayers, PlayerName(playerid, true));
+		LogInstant("Server Options", "Server", "%s Special map min players to %d by %s.", TimeDate(), MinSpecialMapPlayers, PlayerName(playerid, true));
 	}
 	else if(!strcmp(option, "ipkey"))
 	{
@@ -23778,7 +23858,7 @@ CMD:serveroptions(playerid, const params[])
 	    ReloadServerOptions();
 
 	   	SendAdminMessage(sprintf("IPStack Key has been updated by %s.", PlayerName(playerid, true)));
-		Log("Server Options", "Server", "%s IP Stack key updated to %s by %s.", TimeDate(), IPSTACK_ACCESSKEY, PlayerName(playerid, true));
+		LogInstant("Server Options", "Server", "%s IP Stack key updated to %s by %s.", TimeDate(), IPSTACK_ACCESSKEY, PlayerName(playerid, true));
 	}
 	else if(!strcmp(option, "proxykey"))
 	{
@@ -23788,7 +23868,7 @@ CMD:serveroptions(playerid, const params[])
 	    ReloadServerOptions();
 
 	   	SendAdminMessage(sprintf("Proxy Check Key has been updated by %s.", PlayerName(playerid, true)));
-		Log("Server Options", "Server", "%s Proxy Check key updated to %s by %s.", TimeDate(), PROXYCHECK_ACCESSKEY, PlayerName(playerid, true));
+		LogInstant("Server Options", "Server", "%s Proxy Check key updated to %s by %s.", TimeDate(), PROXYCHECK_ACCESSKEY, PlayerName(playerid, true));
 	}
 	else if(!strcmp(option, "slowooc"))
 	{
@@ -23796,13 +23876,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	SlowOOC = 1;
 	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("[OOC] Slow Mode has been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-			Log("Server Options", "Server", "%s Slow OOC Mode enabled by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Server Options", "Server", "%s Slow OOC Mode enabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	    else
 	    {
 			SlowOOC = 0;
 	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("[OOC] Slow Mode has been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-	   		Log("Server Options", "Server", "%s Slow OOC Mode disabled by %s.", TimeDate(), PlayerName(playerid, true));
+	   		LogInstant("Server Options", "Server", "%s Slow OOC Mode disabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	    ReloadServerOptions();
 	}
@@ -23812,13 +23892,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	UseExperimentalFeatures = 1;
 	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Experimental Features have been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-			Log("Server Options", "Server", "%s Experimental Features enabled by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Server Options", "Server", "%s Experimental Features enabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	    else
 	    {
 			UseExperimentalFeatures = 0;
 	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Experimental Features have been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-			Log("Server Options", "Server", "%s Experimental Features disabled by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Server Options", "Server", "%s Experimental Features disabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	}
 	else
@@ -23842,7 +23922,7 @@ CMD:game(playerid, const params[])
 	    if(StartGame()) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been started by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
 		else SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Couldn't start the copchase! Is one already going on?");
 
-		Log("Game", "Server", "%s Force game start attempt by %s.", TimeDate(), PlayerName(playerid, true));
+		LogInstant("Game", "Server", "%s Force game start attempt by %s.", TimeDate(), PlayerName(playerid, true));
 	}
 	else if(!strcmp(option, "stop"))
 	{
@@ -23851,7 +23931,7 @@ CMD:game(playerid, const params[])
 		if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	    if(StopGame(3)) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been stopped by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
 		else SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Couldn't stop the copchase! Is one even started?");
-		Log("Game", "Server", "%s Force game stop attempt by %s.", TimeDate(), PlayerName(playerid, true));
+		LogInstant("Game", "Server", "%s Force game stop attempt by %s.", TimeDate(), PlayerName(playerid, true));
 	}
 	else if(!strcmp(option, "driveby"))
 	{
@@ -23866,7 +23946,7 @@ CMD:game(playerid, const params[])
 		    gameDriveby = true;
 		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase drive-by has been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
 		}
-		Log("Game", "Server", "%s Game driveby toggle (%d) by %s.", TimeDate(), gameDriveby, PlayerName(playerid, true));
+		LogInstant("Game", "Server", "%s Game driveby toggle (%d) by %s.", TimeDate(), gameDriveby, PlayerName(playerid, true));
 	}
 	else if(!strcmp(option, "ooc"))
 	{
@@ -23880,7 +23960,7 @@ CMD:game(playerid, const params[])
 		    OOC = true;
 		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat has been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
 		}
-		Log("Game", "Server", "%s OOC toggle (%d) by %s.", TimeDate(), OOC, PlayerName(playerid, true));
+		LogInstant("Game", "Server", "%s OOC toggle (%d) by %s.", TimeDate(), OOC, PlayerName(playerid, true));
 	}
 	else if(!strcmp(option, "autostart"))
 	{
@@ -23889,13 +23969,13 @@ CMD:game(playerid, const params[])
 		{
 		    copChaseManual = false;
 		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Auto copchase start has been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-			Log("Game", "Server", "%s Auto start turned ON by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Game", "Server", "%s Auto start turned ON by %s.", TimeDate(), PlayerName(playerid, true));
 		}
 		else
 		{
 		    copChaseManual = true;
 		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Auto copchase start has been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-			Log("Game", "Server", "%s Auto start turned OFF by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Game", "Server", "%s Auto start turned OFF by %s.", TimeDate(), PlayerName(playerid, true));
 		}
 	}
 	else if(!strcmp(option, "freeze"))
@@ -23904,13 +23984,13 @@ CMD:game(playerid, const params[])
 		{
 		    timeFrozen = false;
 		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase time has been resumed by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-			Log("Game", "Server", "%s Timer resumed by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Game", "Server", "%s Timer resumed by %s.", TimeDate(), PlayerName(playerid, true));
 		}
 		else
 		{
 		    timeFrozen = true;
 		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase time has been paused by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-			Log("Game", "Server", "%s Timer paused by %s.", TimeDate(), PlayerName(playerid, true));
+			LogInstant("Game", "Server", "%s Timer paused by %s.", TimeDate(), PlayerName(playerid, true));
 		}
 	}
 	else
@@ -25782,7 +25862,7 @@ Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
     if(listitem > sizeof(mapLocations) || listitem < 0) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
 	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s.", mapNames[listitem], PlayerName(playerid, true));
 	nextGameMap = listitem;
-	Log("Map Change", "Server", "%s Next map changed to %s by %s.", TimeDate(), mapNames[listitem], PlayerName(playerid, true));
+	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", TimeDate(), mapNames[listitem], PlayerName(playerid, true));
 	return 1;
 }
 
