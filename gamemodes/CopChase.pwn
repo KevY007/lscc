@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -240,18 +240,47 @@ InitMappings(playerid)
 	return 1;
 }
 
-new BridgeRoadblocks[11];
+/*
+new BridgeRoadblocks[32];
 CreateBridgeRoadblocks()
 {
-	BridgeRoadblocks[0] = CreateDynamicObject(4518, 1694.32031, 395.10938, 31.16406,   356.85840, 0.00000, -1.23918);
-	BridgeRoadblocks[1] = CreateDynamicObject(4515, 604.52344, 352.53906, 19.73438,   356.85840, 0.00000, -0.61087);
-	BridgeRoadblocks[2] = CreateDynamicObject(4514, 440.04688, 587.44531, 19.73438,   356.85840, 0.00000, 2.53073);
-	BridgeRoadblocks[3] = CreateDynamicObject(4508, -953.88281, -271.20313, 38.42188,   3.14159, 0.00000, 1.76793);
-	BridgeRoadblocks[4] = CreateDynamicObject(4509, -981.95313, -410.18750, 38.42188,   356.85840, 0.00000, -1.34870);
-	BridgeRoadblocks[5] = CreateDynamicObject(4521, -84.67969, -909.34375, 18.24219,   3.14159, 0.00000, 2.03344);
-	BridgeRoadblocks[6] = CreateDynamicObject(4506, -18.22656, -1335.98438, 12.72656,   3.14159, 0.00000, 2.52818);
-	BridgeRoadblocks[7] = CreateDynamicObject(4505, 14.46094, -1347.32813, 11.67969,   3.14159, 0.00000, 2.52818);
-	BridgeRoadblocks[8] = CreateDynamicObject(4522, 93.31250, -1282.52344, 15.60938,   3.14159, 0.00000, 2.48215);
+	// LS-LV
+	BridgeRoadblocks[0] = CreateDynamicObject(8168, 1789.83203125, 703.189453125, 15.846367835999, 0.000000, 3, 99.24951171875, -1);
+	BridgeRoadblocks[1] = CreateDynamicObject(8168, 1784.8334960938, 703.94799804688, 16.070636749268, 0.000000, 357, 278.61096191406, -1);
+	BridgeRoadblocks[2] = CreateDynamicObject(966, 1781.4122314453, 697.32531738281, 14.636913299561, 0.000000, 0.000000, 348.09008789063, -1);
+	BridgeRoadblocks[3] = CreateDynamicObject(996, 1767.3087158203, 700.50506591797, 15.281567573547, 0.000000, 0.000000, 346.10510253906, -1);
+	BridgeRoadblocks[4] = CreateDynamicObject(997, 1781.6832275391, 697.34796142578, 14.698781013489, 0.000000, 3, 77.41455078125, -1);
+	BridgeRoadblocks[5] = CreateDynamicObject(997, 1792.7745361328, 706.38543701172, 13.948781013489, 0.000000, 2.999267578125, 81.379638671875, -1);
+	BridgeRoadblocks[6] = CreateDynamicObject(966, 1793.4289550781, 709.87982177734, 13.636913299561, 0.000000, 0.000000, 169.43664550781, -1);
+	BridgeRoadblocks[7] = CreateDynamicObject(996, 1800.8060302734, 708.38299560547, 14.281567573547, 0.000000, 0.000000, 346.10229492188, -1);
+	BridgeRoadblocks[8] = CreateDynamicObject(968, 1781.4133300781, 697.31750488281, 15.420023918152, 0.000000, -90.000000, 348.10229492188, -1);
+	BridgeRoadblocks[9] = CreateDynamicObject(968, 1793.6700439453, 709.84631347656, 14.405718803406, 0.000000, -90.000000, 169.43664550781, -1);
+	
+	//Richman
+	BridgeRoadblocks[10] = CreateDynamicObject( 8168, 612.73895263672, -1191.4602050781, 20.294105529785, 0.000000, 5, 318.31237792969, -1 );
+	BridgeRoadblocks[11] = CreateDynamicObject( 8168, 620.47265625, -1188.49609375, 20.044105529785, 0.000000, 352.99621582031, 138.94409179688, -1 );
+	BridgeRoadblocks[12] = CreateDynamicObject( 966, 613.97229003906, -1197.7174072266, 17.475030899048, 0.000000, 0.000000, 23.81982421875, -1 );
+	BridgeRoadblocks[13] = CreateDynamicObject( 997, 614.33209228516, -1194.3870849609, 17.709369659424, 0.000000, 0.000000, 266.70568847656, -1 );
+	BridgeRoadblocks[14] = CreateDynamicObject( 973, 602.98425292969, -1202.1643066406, 18.000516891479, 0.000000, 0.000000, 19.849853515625, -1 );
+	BridgeRoadblocks[15] = CreateDynamicObject( 968, 613.8935546875, -1197.7329101563, 18.109180450439, 0.000000, -90.000000, 23.81982421875, -1 );
+	BridgeRoadblocks[16] = CreateDynamicObject( 966, 619.42913818359, -1181.6597900391, 18.725030899048, 0.000000, 0.000000, 214.37744140625, -1 );
+	BridgeRoadblocks[17] = CreateDynamicObject( 973, 629.68823242188, -1176.0551757813, 19.500516891479, 0.000000, 0.000000, 21.831787109375, -1 );
+	BridgeRoadblocks[18] = CreateDynamicObject( 997, 619.26574707031, -1181.6518554688, 18.709369659424, 0.000000, 0.000000, 268.68908691406, -1 );
+	BridgeRoadblocks[19] = CreateDynamicObject( 968, 619.44201660156, -1181.6903076172, 19.525806427002, 0.000000, -90.000000, 214.37744140625, -1 );
+	
+	//Flint
+	BridgeRoadblocks[20] = CreateDynamicObject( 8168, 61.256042480469, -1533.3946533203, 6.1042537689209, 0.000000, 0.000000, 9.9252624511719, -1 );
+	BridgeRoadblocks[21] = CreateDynamicObject( 8168, 40.966598510742, -1529.5725097656, 6.1042537689209, 0.000000, 0.000000, 188.5712890625, -1 );
+	BridgeRoadblocks[22] = CreateDynamicObject( 968, 35.838928222656, -1525.9034423828, 5.0012145042419, 0.000000, -90.000000, 270.67565917969, -1 );
+	BridgeRoadblocks[23] = CreateDynamicObject( 966, 35.889751434326, -1526.0096435547, 4.2410612106323, 0.000000, 0.000000, 270.67565917969, -1 );
+	BridgeRoadblocks[24] = CreateDynamicObject( 966, 67.093727111816, -1536.8275146484, 3.9910612106323, 0.000000, 0.000000, 87.337799072266, -1 );
+	BridgeRoadblocks[25] = CreateDynamicObject( 968, 67.116600036621, -1536.8218994141, 4.7504549026489, 0.000000, -90.000000, 87.337799072266, -1 );
+	BridgeRoadblocks[26] = CreateDynamicObject( 973, 52.9794921875, -1531.9252929688, 5.090488910675, 0.000000, 0.000000, 352.06005859375, -1 );
+	BridgeRoadblocks[27] = CreateDynamicObject( 973, 49.042072296143, -1531.5065917969, 5.1758694648743, 0.000000, 0.000000, 352.05688476563, -1 );
+	BridgeRoadblocks[28] = CreateDynamicObject( 997, 68.289916992188, -1546.6020507813, 4.0626411437988, 0.000000, 0.000000, 119.09942626953, -1 );
+	BridgeRoadblocks[29] = CreateDynamicObject( 997, 34.5198097229, -1516.1402587891, 4.0626411437988, 0.000000, 0.000000, 292.50622558594, -1 );
+	BridgeRoadblocks[30] = CreateDynamicObject( 997, 35.903915405273, -1525.8717041016, 4.0626411437988, 0.000000, 0.000000, 342.13012695313, -1 );
+	BridgeRoadblocks[31] = CreateDynamicObject( 997, 63.914081573486, -1535.7126464844, 4.0626411437988, 0.000000, 0.000000, 342.130859375, -1 );	
 	return 1;
 }
 DestroyBridgeRoadblocks()
@@ -261,7 +290,9 @@ DestroyBridgeRoadblocks()
 		DestroyDynamicObject(BridgeRoadblocks[i]);
 	}
 	return 1;
-}
+}*/ 
+
+// ^^^ TO BE MAPPED BY EINMALIG / IVEK ^^^
  
 #pragma unused GetCoord3DZone
 #pragma unused IsVehicleCar
@@ -1433,6 +1464,13 @@ realRepairVehicle(vehicleid)
 			}
 			case 426: SetVehicleHealth(vehicleid, 1500.0);
 			case 541: SetVehicleHealth(vehicleid, 1500.0);
+		}
+		if(gameMap == 7)
+		{
+			if(GetVehicleModel(vehicleid) == 400 || 420 || 445 || 458 || 492 || 560 || 579)
+			{
+				SetVehicleHealth(vehicleid, 1500.0);						
+			}
 		}
 	}
     return vehicleid;
@@ -16441,7 +16479,7 @@ StopGame(reason)
 
 	SetWeatherEx(0);
 
-	DestroyBridgeRoadblocks();
+//	DestroyBridgeRoadblocks();
 
 	copsCanEnter = false;
 	copsEnterTimer = false;
@@ -19053,8 +19091,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 	if(fugitives == 0) fugitives = 1;
 	
-	if(gameMap != 5 && gameMap != 7) CreateBridgeRoadblocks();
-	else DestroyBridgeRoadblocks();
+//	if(gameMap != 5 && gameMap != 7) CreateBridgeRoadblocks();
+//	else DestroyBridgeRoadblocks();
 
 	for(new a = 0; a < fugitives; a++)
 	{
@@ -19514,7 +19552,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				if(GetVehicleModel(v) == 400 || 420 || 445 || 458 || 492 || 560 || 579)
 				{
 					vehicleTeam[v] = 2;
-					SetVehicleHealth(v, 1350.0);						
+					RepairVehicle(v);
+					SetVehicleHealth(v, 1500.0);						
 				}
 
 				if(GetVehicleModel(v) == 490) // FBI Rancher HP set to 2500
@@ -19855,8 +19894,7 @@ public PutPresidentInVehicle(Precednik, Vozac)
     foreach(new vehs : GameVehicles)
     {
         if(GetVehicleModel(vehs) == 409)
-        {
-            
+        {          
 			if(Vozac != -1){ PutPlayerInVehicle(Vozac, vehs, 0); PutPlayerInVehicle(Precednik, vehs, 2); }
 			else PutPlayerInVehicle(Precednik, vehs, 0);
 
@@ -19870,12 +19908,7 @@ public PutPresidentInVehicle(Precednik, Vozac)
 			/*new engine, lights, alarm, doors, bonnet, boot, objective;
 			GetVehicleParamsEx(limo, engine, lights, alarm, doors, bonnet, boot, objective);
 			SetVehicleParamsEx(limo, engine, lights, alarm, 1, bonnet, boot, objective); */ // No need to lock limo doors due to the anti NJ system.
-        }  
-
-		if(GetVehicleModel(vehs) == 400 || 420 || 445 || 458 || 492 || 560 || 579)
-		{
-			SetVehicleHealth(vehs, 1400.0);						
-		}	  
+        }  	  
     }
 	
 	PTP_currentDest = random(2);
@@ -20098,9 +20131,12 @@ public reEnableCols()
 	if(CollisionCount >= 31)
 	{
 		KillTimer(CollisionTimer);
-		foreach(new gv : GameVehicles)
+		if(gameMap != 7)
 		{
-			RepairVehicle(gv);
+			foreach(new gv : GameVehicles)
+			{
+				RepairVehicle(gv);
+			}
 		}
 		SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}All game vehicles have been fixed and collision has been enabled again.");
 	}
