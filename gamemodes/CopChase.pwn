@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -24855,7 +24855,7 @@ CMD:cmds(playerid)
 					{F4DCDC}[GAME] /car /skin /anims /scrollwep /report /rules /autojoin /cw /toys /buytoys");
 
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /admins /spec /medkit /toolkit /nitrous");
-	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /firstshooter /sellcar /squad /medkithelp /toolkithelp /lockpick");
+	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /firstshooter /sellcar /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle");
 
 	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb");
@@ -24869,7 +24869,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /discord /id /pay /help /donorperks /languages /l /lobby /derby");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill");
-	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /credits");
+	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /togweather /credits");
 
 	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan");
 
