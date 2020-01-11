@@ -243,12 +243,23 @@ InitMappings(playerid)
 new BridgeRoadblocks[11];
 CreateBridgeRoadblocks()
 {
-
+	BridgeRoadblocks[0] = CreateDynamicObject(4518, 1694.32031, 395.10938, 31.16406,   356.85840, 0.00000, -1.23918);
+	BridgeRoadblocks[1] = CreateDynamicObject(4515, 604.52344, 352.53906, 19.73438,   356.85840, 0.00000, -0.61087);
+	BridgeRoadblocks[2] = CreateDynamicObject(4514, 440.04688, 587.44531, 19.73438,   356.85840, 0.00000, 2.53073);
+	BridgeRoadblocks[3] = CreateDynamicObject(4508, -953.88281, -271.20313, 38.42188,   3.14159, 0.00000, 1.76793);
+	BridgeRoadblocks[4] = CreateDynamicObject(4509, -981.95313, -410.18750, 38.42188,   356.85840, 0.00000, -1.34870);
+	BridgeRoadblocks[5] = CreateDynamicObject(4521, -84.67969, -909.34375, 18.24219,   3.14159, 0.00000, 2.03344);
+	BridgeRoadblocks[6] = CreateDynamicObject(4506, -18.22656, -1335.98438, 12.72656,   3.14159, 0.00000, 2.52818);
+	BridgeRoadblocks[7] = CreateDynamicObject(4505, 14.46094, -1347.32813, 11.67969,   3.14159, 0.00000, 2.52818);
+	BridgeRoadblocks[8] = CreateDynamicObject(4522, 93.31250, -1282.52344, 15.60938,   3.14159, 0.00000, 2.48215);
 	return 1;
 }
 DestroyBridgeRoadblocks()
 {
-
+	for(new i = 0 ; i < sizeof(BridgeRoadblocks) ; i++)
+	{
+		DestroyDynamicObject(BridgeRoadblocks[i]);
+	}
 	return 1;
 }
  
@@ -16430,6 +16441,8 @@ StopGame(reason)
 
 	SetWeatherEx(0);
 
+	DestroyBridgeRoadblocks();
+
 	copsCanEnter = false;
 	copsEnterTimer = false;
 
@@ -19040,6 +19053,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 	if(fugitives == 0) fugitives = 1;
 	
+	if(gameMap != 5 && gameMap != 7) CreateBridgeRoadblocks();
+	else DestroyBridgeRoadblocks();
 
 	for(new a = 0; a < fugitives; a++)
 	{

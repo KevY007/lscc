@@ -2072,6 +2072,20 @@ CreateV54Mapping()
 	sfbuild = CreateDynamicObject(971,-2672.173,380.275,3.807,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);
 	sfbuild = CreateDynamicObject(971,-2672.173,370.855,3.807,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);
 
+	// Fences at the big jump from the countryside to San Fierro airport - to prevent this jump
+	tmpobjid = CreateDynamicObject(984,-1278.542,-742.873,66.571,6.399,0.000,113.099,-1,-1,-1,300.000,300.000);
+	tmpobjid = CreateDynamicObject(984,-1266.842,-737.882,65.044,6.699,0.000,113.099,-1,-1,-1,300.000,300.000);
+	tmpobjid = CreateDynamicObject(984,-1255.176,-732.906,63.460,7.599,0.000,113.099,-1,-1,-1,300.000,300.000);
+	tmpobjid = CreateDynamicObject(984,-1243.505,-727.928,61.767,7.599,0.000,113.099,-1,-1,-1,300.000,300.000);
+	tmpobjid = CreateDynamicObject(984,-1231.850,-722.956,59.965,8.399,0.000,113.099,-1,-1,-1,300.000,300.000);
+	tmpobjid = CreateDynamicObject(984,-1220.369,-717.930,57.745,11.300,0.000,113.099,-1,-1,-1,300.000,300.000);
+	tmpobjid = CreateDynamicObject(984,-1208.833,-713.012,55.239,11.300,0.000,113.099,-1,-1,-1,300.000,300.000);
+	tmpobjid = CreateDynamicObject(984,-1288.246,-750.409,67.793,4.500,0.000,142.599,-1,-1,-1,300.000,300.000);
+	tmpobjid = CreateDynamicObject(984,-1296.119,-760.432,68.827,4.500,0.000,141.099,-1,-1,-1,300.000,300.000);
+	tmpobjid = CreateDynamicObject(1323,-1224.104,-773.964,64.337,0.000,0.000,-52.599,-1,-1,-1,300.000,300.000);
+	tmpobjid = CreateDynamicObject(984,-1215.071,-773.203,63.499,0.000,0.000,42.899,-1,-1,-1,300.000,300.000);
+	tmpobjid = CreateDynamicObject(984,-1225.608,-783.614,63.499,0.000,0.000,39.499,-1,-1,-1,300.000,300.000);
+
 	return 1;
 }
 InitV54Mapping(playerid)
