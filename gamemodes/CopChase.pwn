@@ -240,6 +240,17 @@ InitMappings(playerid)
 	return 1;
 }
 
+new BridgeRoadblocks[11];
+CreateBridgeRoadblocks()
+{
+
+	return 1;
+}
+DestroyBridgeRoadblocks()
+{
+
+	return 1;
+}
  
 #pragma unused GetCoord3DZone
 #pragma unused IsVehicleCar
@@ -291,7 +302,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.6"
+#define SCRIPT_VERSION             			"5.4.6-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -5097,6 +5108,8 @@ public OnSavedBannedAccount(banned, ip[])
 	return 1;
 }
 
+new CanNinjaJackWarnBeSent[MAX_PLAYERS] = true;
+
 public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 {
 	if(PlayerInfo[playerid][inGame] == true)
@@ -5131,8 +5144,14 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 						{
 							new Float:njX, Float:njY, Float:njZ;
 							GetPlayerPos(playerid, njX, njY, njZ);
-							SetPlayerPos(playerid, njX, njY, njZ);
+							SetPlayerPos(playerid, njX, njY, njZ + 3.0);
 							GameTextForPlayer(playerid, "~r~No ninja jacking!", 3000, 6);
+							if(CanNinjaJackWarnBeSent[playerid])
+							{
+								SendAdminMessage(sprintf("%s (%d) has attempted to ninja-jack %s (%d) !", PlayerName(playerid), playerid, PlayerName(i), i));
+								SetTimerEx("NJ_warn_sent", 30000, false, "d", playerid);
+								CanNinjaJackWarnBeSent[playerid] = false;
+							}
 							break;
 						}
 					}
@@ -5141,6 +5160,12 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 		}
 	}
     return 1;
+}
+
+forward NJ_warn_sent(playerid);
+public NJ_warn_sent(playerid){
+	CanNinjaJackWarnBeSent[playerid] = true;
+	return 1;
 }
 
 ReloadServerOptions()
@@ -11299,11 +11324,18 @@ CMD:nitrous(playerid, const params[])
 	{
 		if(PlayerInfo[playerid][Tokens] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have enough tokens.");
 
-		if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only fugitive's can use this command.");
+		if(PlayerInfo[playerid][currentTeam] == 1 && PlayerInfo[playerid][Donator] < 3)
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only fugitives can use this command.");
+			SendClientMessageEx(playerid, COLOR_DARKGOLDENROD, ">>{9c9c9c} Gold donators can buy nitrous as cops.");
+			return 1;
+		}
 
 		if(gettime() < NOSCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait some time between each action.");
 
 		new vehicleid = GetPlayerVehicleID(playerid);
+
+		if(vehicleTeam[vehicleid] == 2 && PlayerInfo[playerid][Donator] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't buy nitrous inside a cop car!"); 
 
 		if(!IsPlayerInAnyVehicle(playerid))
 			vehicleid = GetClosestVehicle(playerid, 3.5);
@@ -15320,6 +15352,7 @@ ShowGoldDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}+150 ammo on AK/M4 and +80 in deagle/shotgun in Copchase\n");    
     strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");    
     strcat(tutStr, "{FFD70F}Receive an M4 as president in Protect the President\n");
+	strcat(tutStr, "{FFD70F}Ability to buy nitrous as a cop in copchase.\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Rhino & Hunter in Freeroam\n");
     strcat(tutStr, "{FFD70F}Ability to change vehicle's color at any time\n");
     strcat(tutStr, "{FFD70F}Ability to select fugitives skin as cop\n");
@@ -19458,17 +19491,15 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1940.7910,-1581.8645,13.4407,181.2509,-1,-1, -1, 0));
 			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1940.1488,-1593.7585,13.4255,178.9538,-1,-1, -1, 0));	
 			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1929.2054,-1563.8975,13.4601,231.0890,-1,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1949.05, -1589.21, 13.27, 200, -1, -1, -1, 0));
 
 			//-------------------------------------------------------------------------------|
 			foreach(new v : GameVehicles)
 			{
-				for(new voz = 0; voz < sizeof(FugitiveVehicles_PTP); voz++)
+				if(GetVehicleModel(v) == 400 || 420 || 445 || 458 || 492 || 560 || 579)
 				{
-					if(GetVehicleModel(v) == voz)
-					{
-						vehicleTeam[v] = 2;
-						SetVehicleHealth(v, 1350.0);						
-					}
+					vehicleTeam[v] = 2;
+					SetVehicleHealth(v, 1350.0);						
 				}
 
 				if(GetVehicleModel(v) == 490) // FBI Rancher HP set to 2500
@@ -19528,7 +19559,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				{
 					SendClientMessageEx(z, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You must assassinate {ff0000}the president {ffffff}before he gets to his destination. Work as a {FF0000}TEAM{ffffff}.");
 					SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Our insider says the president is leaving the courtroom in Unity.");
-					SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: He will be transported to the city hall in San Fierro or Las Venturas, it's on your to find out. He is protected well, so watch out!");		
+					SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: He will be transported to the city hall in San Fierro or Las Venturas, it's on you to find out. He is protected well, so watch out!");		
 				}
 				if(PlayerInfo[z][currentTeam] == 1)
 				{
@@ -19806,13 +19837,13 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 forward PutPresidentInVehicle(Precednik, Vozac);
 public PutPresidentInVehicle(Precednik, Vozac)
 {
-    foreach(new limo : GameVehicles)
+    foreach(new vehs : GameVehicles)
     {
-        if(GetVehicleModel(limo) == 409)
+        if(GetVehicleModel(vehs) == 409)
         {
             
-			if(Vozac != -1){ PutPlayerInVehicle(Vozac, limo, 0); PutPlayerInVehicle(Precednik, limo, 2); }
-			else PutPlayerInVehicle(Precednik, limo, 0);
+			if(Vozac != -1){ PutPlayerInVehicle(Vozac, vehs, 0); PutPlayerInVehicle(Precednik, vehs, 2); }
+			else PutPlayerInVehicle(Precednik, vehs, 0);
 
             PlayerPlaySound(Precednik, 1057, 0.0, 0.0, 0.0);
 			if(Vozac != -1) PlayerPlaySound(Vozac, 1057, 0.0, 0.0, 0.0);
@@ -19824,7 +19855,12 @@ public PutPresidentInVehicle(Precednik, Vozac)
 			/*new engine, lights, alarm, doors, bonnet, boot, objective;
 			GetVehicleParamsEx(limo, engine, lights, alarm, doors, bonnet, boot, objective);
 			SetVehicleParamsEx(limo, engine, lights, alarm, 1, bonnet, boot, objective); */ // No need to lock limo doors due to the anti NJ system.
-        }    
+        }  
+
+		if(GetVehicleModel(vehs) == 400 || 420 || 445 || 458 || 492 || 560 || 579)
+		{
+			SetVehicleHealth(vehs, 1400.0);						
+		}	  
     }
 	
 	PTP_currentDest = random(2);
@@ -22123,7 +22159,7 @@ public TimeUpdate()
 						foreach(new c : Cops)
 						{
 							if(TpID != -1) SetPlayerCheckpoint(c, TeleportInfo[TpID][eX], TeleportInfo[TpID][eY], TeleportInfo[TpID][eZ], 2.0);
-						    SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive last seen at %s", zone);
+						    if(gameMap != 7) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive last seen at %s", zone);
 						}
 				    }
 				}
