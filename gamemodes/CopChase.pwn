@@ -890,8 +890,6 @@ new bool:copsCanEnter = false;
 new bool:copsEnterTimer = false;
 new CopsEnterTimer;
 
-new bool: leg[MAX_PLAYERS] = false;
-
 new Iterator:GameVehicles<MAX_VEHICLES>;
 new Iterator:AdminVehicles<MAX_VEHICLES>;
 new Iterator:FreeroamVehicles<MAX_VEHICLES>;
@@ -10118,7 +10116,6 @@ public OnPlayerConnect(playerid)
 	DakarPlayerCP[playerid] = 0;
 
 	ReviveStageCount[playerid] = -1;
-	leg[playerid] = false;
 
 	PlayerInfo[playerid][ConnectionSeconds] = 0;
 	PlayerInfo[playerid][ConnectionHours] = 0;
@@ -11147,7 +11144,6 @@ public PlayerActionTimer(playerid, action_type, target)
 							
 							reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
 
-							leg[target] = false;
 							SetPlayerHealth(target, 50);
 							SetPlayerArmour(target, 0);
 							TogglePlayerControllable(target, true);
@@ -16965,7 +16961,7 @@ public SpawnPTP()
 					ResetPlayerWeapons(playa);
 					GivePlayerWeapon(playa, 3, 1);					
 					SetPlayerSkillLevel(playa, WEAPONSKILL_PISTOL, 0);
-					GivePlayerWeapon(playa, 22, 100);
+					GivePlayerWeapon(playa, 32, 75);
 
 					ShowPlayerOnMap(playa);
 					SetPlayerColor(playa, COLOR_PRESIDENT);
@@ -17661,6 +17657,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		
 		if(PlayerInfo[damagedid][inGame] == true)
 		{	
+			new bool:leg = false;
 			switch(bodypart)
 			{
 				case 3: BodypartHits[damagedid][0]++;
@@ -17670,16 +17667,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				case 7: 
 				{
 					BodypartHits[damagedid][4]++;
-					if(BodypartHits[damagedid][4] == 2) leg[damagedid] = true;
+					if(BodypartHits[damagedid][4] == 2) leg = true;
 				}
 				case 8: 
 				{
 					BodypartHits[damagedid][5]++;
-					if(BodypartHits[damagedid][5] == 2) leg[damagedid] = true;
+					if(BodypartHits[damagedid][5] == 2) leg = true;
 				}
 				case 9: BodypartHits[damagedid][6]++;
 			}
-			if(leg[damagedid]) SendClientMessage(damagedid, COLOR_ACMD, "-> You've been hit in the leg, you're gonna struggle with running and jumping.");
+			if(leg) SendClientMessage(damagedid, COLOR_ACMD, "-> You've been hit in the leg, you're gonna struggle with running and jumping.");
 		}
 
 		if(playerWounded[damagedid] == 2) { damage = 0; penetration = 0; }
@@ -20833,7 +20830,7 @@ GiveCopWeapons(c)
 	if(!HasUnlockedLoadout(c, PlayerInfo[c][LoadoutCop])) PlayerInfo[c][LoadoutCop] = 0;
 
 	GivePlayerWeapon(c, 3, 1);
-	GivePlayerWeapon(c, 17, 10);
+	GivePlayerWeapon(c, 17, 2);
 	switch(PlayerInfo[c][LoadoutCop])
 	{
 		case 4:
@@ -22776,7 +22773,7 @@ Dialog:LOCKER(playerid, response, listitem, inputtext[])
 			SetPlayerHealth(playerid, 100.0);
 			SetPlayerArmour(playerid, 125.0);
 		}
-		case 1: GivePlayerWeapon(playerid, 17, 100);
+		case 1: GivePlayerWeapon(playerid, 17, 5);
 		case 2: GivePlayerWeapon(playerid, 24, 3000);
 		case 3: GivePlayerWeapon(playerid, 29, 5000);
 		case 4: GivePlayerWeapon(playerid, 27, 3000);
