@@ -358,10 +358,15 @@ AntiDeAMX()
 
 #else
 
-#define MYSQL_HOSTNAME						"localhost"
+#define MYSQL_HOSTNAME						"REMOVED"
 #define MYSQL_USERNAME						"REMOVED"
 #define MYSQL_PASSWORD						"REMOVED"
 #define MYSQL_DATABASE						"REMOVED"
+
+/*#define MYSQL_HOSTNAME						"localhost"
+#define MYSQL_USERNAME						"REMOVED"
+#define MYSQL_PASSWORD						"REMOVED"
+#define MYSQL_DATABASE						"REMOVED"*/
 
 //#define IP_PROTECTION_IP					"127.0.0.1"
 //#define IP_PROTECTION
@@ -538,6 +543,9 @@ new CountdownTimer;
 new CountdownCount = 666;
 
 new ElevatorBoostTimer; 
+
+new Float:FugitivePercentage;
+new Float:EventFugitivePercentage;
 
 new limo_flags[MAX_VEHICLES][4];
 
@@ -7315,6 +7323,9 @@ public OnGameModeInit()
 	EnableStuntBonusForAll(0);
 
 	CreateDynamicObject(983, 382.119537, 2528.107178, 16.193573, 0.0000, 0.0000, 268.8997, -1, -1, -1, 200.0);
+
+	FugitivePercentage = 40.0;
+	EventFugitivePercentage = 50.0;
 	
 	/*
 	dakarvrata = CreateDynamicObject(2634, 412.052856, 2533.540527, 19.192669, 0.0000, 0.0000, 91.1003, -1, -1, -1, 200.0);
@@ -8866,6 +8877,9 @@ public OnGameModeExit()
 	{
 		Kick(p);
 	}
+
+	FugitivePercentage = 40.0;
+	EventFugitivePercentage = 50.0;
 	
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "***Server is stopping. Version: %s***", SCRIPT_VERSION);
@@ -12113,7 +12127,7 @@ public OnPlayerSpawn(playerid)
 	Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, 0.0, 0.0, 0.55);
 
 	Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, " ");
-	Attach3DTextLabelToPlayer(RevivingText[playerid], COLOR_DARKGREENLSRP, 0.0, 0.0, 0.0);
+	Attach3DTextLabelToPlayer(RevivingText[playerid], COLOR_DARKGREENLSRP, 0.0, 0.0, 0.25);
 
 	playerWounded[playerid] = 0;
 	BeanbagBullets[playerid] = 0;
@@ -15596,7 +15610,7 @@ CMD:rewards(playerid)
 	strcat(tutStr, "\n\n{FF0000}Game Rewards:\n");
 	strcat(tutStr, "{00CCFF}Kill in /DM {FF0000}: {FFFFFF}+1 Score.\n");
 	strcat(tutStr, "{00CCFF}Kill in Copchase {FF0000}: {FFFFFF}+1 Score & +5 Tokens.\n");
- 	strcat(tutStr, "{00CCFF}Arresting a Fugitive {FF0000}: {FFFFFF}+10 Score & +100 Tokens.\n");
+ 	strcat(tutStr, "{00CCFF}Arresting a Fugitive {FF0000}: {FFFFFF}+10 Score & +50 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Killing all Cops {FF0000}: {FFFFFF}+5 Score & +100 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Escaping/Timer full {FF0000}: {FFFFFF}+10 Score & +100 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Stashing Burrito in Bank Robbery {FF0000}: {FFFFFF}+10 Score & +500 Tokens.\n");
@@ -16557,7 +16571,7 @@ StopGame(reason)
 				PlayerInfo[i][Score] += 5;
 				PlayerInfo[i][Tokens] += 100;
 				if(gameMap == 5) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 235;
-				if(gameMap == 7) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 300;
+				if(gameMap == 7) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 400;
 			}
 		}
 		case 2:
@@ -16608,7 +16622,7 @@ StopGame(reason)
 				foreach(new i : Player)
 				{
 					PlayerInfo[i][Score] += 1;
-					PlayerInfo[i][Tokens] += 100;
+					PlayerInfo[i][Tokens] += 50;
 				}
 			}
 			else
@@ -16648,7 +16662,7 @@ StopGame(reason)
 			{
 			    PlayerInfo[i][Score] += 5;
 			    PlayerInfo[i][Tokens] += 100;
-			    if(gameMap == 5) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 235;
+			    if(gameMap == 5 || gameMap == 7) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 235;
 			}
 		}
 		case 7:
@@ -16681,14 +16695,32 @@ StopGame(reason)
 		}
 		default:
 		{
+			if(gameMap == 7 && ProtectPresidentStage == 0)
+			{
+				SendClientMessageToAllEx(COLOR_GOLD, "All fugitives are dead, the president is now safe.");
+				foreach(new i : Cops)
+				{
+					PlayerInfo[i][Score] += 10;
+					PlayerInfo[i][Tokens] += 250;
+				}
+			}
+			if(gameMap == 7 && ProtectPresidentStage > 0)
+			{
+				SendClientMessageToAllEx(COLOR_GOLD, "All fugitives are dead, the president is now safe and at his destination.");
+				foreach(new i : Cops)
+				{
+					PlayerInfo[i][Score] += 10;
+					PlayerInfo[i][Tokens] += 500;
+				}				
+			}
 			if(gameMap != 5)
 			{
-			    SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. All fugitives are dead.");
-			    foreach(new i : Cops)
-			    {
-			        PlayerInfo[i][Score] += 10;
-			        PlayerInfo[i][Tokens] += 125;
-			    }
+				SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. All fugitives are dead.");
+				foreach(new i : Cops)
+				{
+					PlayerInfo[i][Score] += 10;
+					PlayerInfo[i][Tokens] += 125;
+				}
 			}
 			else if(gameMap == 5)
 			{
@@ -16705,15 +16737,6 @@ StopGame(reason)
 						PlayerInfo[i][Tokens] += 250;
 					}
 				}
-			}
-			else if(gameMap == 7)
-			{
-				SendClientMessageToAllEx(COLOR_GOLD, "All fugitives have are dead, the president is now safe.");
-				foreach(new i : Cops)
-				{
-					PlayerInfo[i][Score] += 5;
-					PlayerInfo[i][Tokens] += 250;
-				}				
 			}
 		}
 	}
@@ -17022,7 +17045,7 @@ public SpawnPTP()
 					President = -1;
 					cnt++;
 				}
-				if(cnt >= 10) { SendRconCommand("gmx"); break; }
+				if(cnt >= 10) { StopGame(8); break; }
 			}
 			/*Driver = -1;
 			cnt = 0;
@@ -17098,6 +17121,7 @@ public SpawnPTP()
 		}		
 	}
 	GameTextForPlayer(President, "YOU ARE THE PRESIDENT!", 2000, 4);
+	PTP_currentDest = random(5);
 
 	SetTimer("SendTipPTP", 4000, false);
 	return 1;
@@ -17111,11 +17135,12 @@ public SendTipPTP()
 		if(PlayerInfo[playa][currentTeam] == 1)
 		{
 			TogglePlayerControllable(playa, true);
+			SetPlayerCheckpoint(playa,PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2], 3.5);
+			SendClientMessageEx(playa, 0x6763D9FF, "**[SECRET SERVICE] Dispatch: You must deliver the president to %s .", GetPTPDestName(PTP_currentDest));			
 			if(playa == President) SendClientMessage(President, COLOR_GREEN, "TIP: {FFFFFF}Don't leave the bulletproof limo unless you have no other choice. You were given a Colt .45 for protection.");
 			else if(playa != President) 
 			{
 				SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch:{ffffff} We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
-
 				SetPlayerHealth(playa, 100.0);
 				SetPlayerArmour(playa, 100.0);
 			}
@@ -17127,7 +17152,7 @@ public SendTipPTP()
 			HidePlayerFromMap(playa);
 			SetPlayerColor(playa, 0xAA333300); // Hide fugitives from map	
 			SetPlayerArmour(playa, 100.0);		
-		}
+		}	
 	}
 	return 1;
 }
@@ -17814,8 +17839,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
-					SetVehicleHealth(vehicleid, (vHp - (damage * 0.65)));
-					damage = damage / 2;
+					SetVehicleHealth(vehicleid, (vHp - (damage * 0.90)));
+					damage = damage / 1.5;
 					penetration = 50.0;					
 				}
 				case 490:
@@ -19188,9 +19213,9 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	    Iter_Remove(gamePlayers, Iter_Random(gamePlayers));
 	}*/
 
-	new Float:percentPeopleTTL = 40.0;
+	new Float:percentPeopleTTL = FugitivePercentage;
 
-	if(gameMap == 5 || gameMap == 6 || gameMap == 7) percentPeopleTTL = 50.0;
+	if(gameMap == 5 || gameMap == 6 || gameMap == 7) percentPeopleTTL = EventFugitivePercentage;
 
 	new fugitives = floatround(Iter_Count(gamePlayers) * (percentPeopleTTL / 100), floatround_round);
 
@@ -20016,14 +20041,6 @@ public PutPresidentInVehicle(Precednik/*, Vozac*/)
 			SetVehicleParamsEx(limo, engine, lights, alarm, 1, bonnet, boot, objective); */ // No need to lock limo doors due to the anti NJ system.
         }  	  
     }
-	
-	PTP_currentDest = random(5);
-
-	foreach(new playa : Cops)
-	{	
-		SetPlayerCheckpoint(playa,PTP_Destination[PTP_currentDest][0], PTP_Destination[PTP_currentDest][1], PTP_Destination[PTP_currentDest][2], 3.5);
-		SendClientMessageEx(playa, 0x6763D9FF, "**[SECRET SERVICE] Dispatch: You must deliver the president to %s .", GetPTPDestName(PTP_currentDest));
-	}
 }
 
 forward public NotifyPrisonBreak();
@@ -20528,6 +20545,8 @@ public OnPlayerEnterCheckpoint(playerid)
             {
                 if(PlayerInfo[playboys][currentTeam] == 1)
                 {
+					PlayerInfo[playboys][Tokens] += 100;
+
                     SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Well done! Wait at the destination, backup will be here in a minute!");
 					SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Watch out though, the fugitives are still on their way!");
 					if(playboys != President) SendClientMessageEx(playboys, COLOR_GREEN, newobj);
@@ -24071,6 +24090,82 @@ CMD:serveroptions(playerid, const params[])
 	return 1;
 }
 
+CMD:setteambalance(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	new option[32];
+	if(sscanf(params, "s[64]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setteambalance <copchase/event>");
+	if(!strcmp(option, "copchase"))
+	{
+		Dialog_Show(playerid, COPCHASE_PERCENT, DIALOG_STYLE_LIST, "{00c3ff}Copchase Team Percentage",
+		"Percent Cops\tPercent Fugitives\n\
+		{ff0000}10.0\t{00c23a}90.0\n\
+		{ff4400}20.0\t{6fff00}80.0\n\
+		{ff7700}30.0\t{a2ff00}70.0\n\
+		{ffa600}40.0\t{e1ff00}60.0\n\
+		{fff700}50.0\t50.0\n\
+		{e1ff00}60.0\t{ffa600}40.0\n\
+		{a2ff00}70.0\t{ff7700}30.0\n\
+		{6fff00}80.0\t{ff4400}20.0\n\
+		{00c23a}90.0\t{ff0000}10.0",
+		"Set", "Close");		
+	}
+	else if(!strcmp(option, "event"))
+	{
+		Dialog_Show(playerid, EVENTS_PERCENT, DIALOG_STYLE_LIST, "{00c3ff}Event Team Percentage",
+		"Percent Cops\tPercent Fugitives\n\
+		{ff0000}10.0\t{00c23a}90.0\n\
+		{ff4400}20.0\t{6fff00}80.0\n\
+		{ff7700}30.0\t{a2ff00}70.0\n\
+		{ffa600}40.0\t{e1ff00}60.0\n\
+		{fff700}50.0\t50.0\n\
+		{e1ff00}60.0\t{ffa600}40.0\n\
+		{a2ff00}70.0\t{ff7700}30.0\n\
+		{6fff00}80.0\t{ff4400}20.0\n\
+		{00c23a}90.0\t{ff0000}10.0",
+		"Set", "Close");			
+	}
+	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid option!");
+	return 1;
+}
+Dialog:COPCHASE_PERCENT(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 0;
+	switch(listitem)
+	{
+		case 0: FugitivePercentage = 90.0;
+		case 1: FugitivePercentage = 80.0;
+		case 2: FugitivePercentage = 70.0;
+		case 3: FugitivePercentage = 60.0;
+		case 4: FugitivePercentage = 50.0;
+		case 5: FugitivePercentage = 40.0;
+		case 6: FugitivePercentage = 30.0;
+		case 7: FugitivePercentage = 20.0;
+		case 8: FugitivePercentage = 10.0;
+	}
+	SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase team balance set to %d percent fugitives and %d percent cops by %s %s.", FugitivePercentage, (100.0-FugitivePercentage), AdminLevelName(playerid, false), PlayerName(playerid, true)));
+	return 1;
+}
+Dialog:EVENT_PERCENT(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 0;
+	switch(listitem)
+	{
+		case 0: EventFugitivePercentage = 90.0;
+		case 1: EventFugitivePercentage = 80.0;
+		case 2: EventFugitivePercentage = 70.0;
+		case 3: EventFugitivePercentage = 60.0;
+		case 4: EventFugitivePercentage = 50.0;
+		case 5: EventFugitivePercentage = 40.0;
+		case 6: EventFugitivePercentage = 30.0;
+		case 7: EventFugitivePercentage = 20.0;
+		case 8: EventFugitivePercentage = 10.0;
+	}
+	SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Event team balance set to %d percent fugitives and %d percent cops by %s %s.", FugitivePercentage, (100.0-FugitivePercentage), AdminLevelName(playerid, false), PlayerName(playerid, true)));
+	return 1;
+}
+
+
 CMD:game(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
@@ -24838,7 +24933,7 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ipban /getip /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /getgpci /ogetgpci /serverlogs /resetderby /ocheckstats", AdminLevelNameEx(3, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /removeallvehs /setteamar /setteamhp /setteamgun /setteamskin", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /removeallvehs /setteamar /setteamhp /setteamgun /setteamskin /setteambalance", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
