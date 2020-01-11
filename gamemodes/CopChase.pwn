@@ -17768,6 +17768,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		if(IsPlayerInAnyVehicle(damagedid))
 		{
 			new vehicleid = GetPlayerVehicleID(damagedid);
+			if(gameMap == 7)
+			{
+				if(GetVehicleModel(vehicleid) == 400 || 420 || 445 || 458 || 492 || 560 || 579)
+				{
+					new Float: vHp;
+					GetVehicleHealth(vehicleid, vHp);
+					SetVehicleHealth(vehicleid, (vHp - damage * 0.7));
+					damage = damage * 0.6;
+				}				
+			}
 			switch(GetVehicleModel(vehicleid))
 			{
 				case 528:
@@ -17958,7 +17968,37 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
 
-		if(hp <= 20 && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true)
+		if(hp <= 20 && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && BodypartHits[damagedid][6] > 1)
+		{
+			new count = 0;
+			for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
+			{
+				if(DamageInfo[damagedid][dmgid][dmgDamage] != 0) count++;
+			}
+
+			TogglePlayerControllable(damagedid, false);
+
+			Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+				(( THIS PLAYER IS DEAD ))\n"));
+
+			Attach3DTextLabelToPlayer(PlayerInfo[damagedid][hasShotTag], damagedid, 0.0, 0.0, 0.55);
+
+			GameTextForPlayer(damagedid, "~b~INSTANT DEATH", 5000, 3);
+
+			hp = 40.0;
+			playerWounded[damagedid] = 2;
+			playerTazed[damagedid] = false;
+			SetPlayerTimeEx(damagedid, 12);
+			SetPlayerWeatherEx(damagedid, 0);
+			SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You have been shot in the head and died instantly on the spot.");
+			ResetPlayerWeapons(damagedid);
+			SetTimerEx("KillWoundedPlayer", 20000, false, "d", damagedid);
+
+
+			SetTimerEx("ApplyWoundedAnim", 100, false, "d", damagedid);
+			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);			
+		}
+		if(hp <= 20 && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && BodypartHits[damagedid][6] <= 1)
 		{
 			TogglePlayerControllable(damagedid, false);
 			canPlayaGetFinished[damagedid] = false;
@@ -17972,8 +18012,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			playerWounded[damagedid] = 1;
 			SetPlayerArmedWeapon(damagedid, 0);
 
-
-
 			SetTimerEx("ApplyWoundedAnim", 100, false, "d", damagedid);
 			GameTextForPlayer(damagedid, "~b~BRUTALLY WOUNDED", 5000, 3);
 			SetPlayerDrunkLevel(damagedid, 2500);
@@ -17985,11 +18023,21 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 
 			SendClientMessageEx(damagedid, COLOR_ACMD, "(( You were injured %d times. Do /damages %d to see your injuries. ))", count, damagedid);
-			SendClientMessageEx(damagedid, COLOR_GREEN, ">>{FFFFFF} You can still be revived by your teammates!");
+			if(BodypartHits[damagedid][6] < 2) SendClientMessageEx(damagedid, COLOR_GREEN, ">>{FFFFFF} You can still be revived by your teammates!");
+			else SendClientMessageEx(damagedid, COLOR_RED, ">>{FFFFFF} You were shot in the head and cannot be revived by your teammates!"); 
 
-			Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+			if(BodypartHits[damagedid][6] < 2)
+			{
+				Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
 				(( Has been injured %d times.\n Use /revive %d to help them up.\n\
 							))\n", count, damagedid));
+			}
+			else
+			{
+				Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+				(( Has been injured %d times and\nshot in the head, they can't be revived.\n\
+							))\n", count, damagedid));
+			}
 
 			SendDeathMessage(playerid, damagedid, weaponid);
 
@@ -20288,7 +20336,8 @@ CMD:revive(playerid, params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
 	if(playerWounded[target] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player isn't brutally wounded.");
 	if(playerWounded[target] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player is dead.");
-	//if(PlayerInfo[playerid][currentTeam] != PlayerInfo[target][currentTeam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only revive players from the same team.");
+	if(BodypartHits[target][6] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player has been shot in the head - they cannot be revived!");
+	if(PlayerInfo[playerid][currentTeam] != PlayerInfo[target][currentTeam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only revive players from the same team.");
 	
 	new Float:pX, Float:pY, Float:pZ;
 	GetPlayerPos(target, pX, pY, pZ);
