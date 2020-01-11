@@ -20224,8 +20224,6 @@ CMD:revive(playerid, params[])
 
 		reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, ReviveStageCount[target]);
 
-		SendClientMessageToAll(0xABABABFF, "[DEBUG] : {ffffff}reviveTextTimer[playerid] = SetTimerEx('updateRevivingText', 500, false, 'dd', target, 0)");
-		SendClientMessageToAllEx(0xFF6347FF, "Timer has been set, player id = %d which matches player %s", target, PlayerName(target));
 	}
 	else
 	{
@@ -20254,15 +20252,11 @@ public updateRevivingText(playerid, target, count)
 
 			KillTimer(reviveTextTimer[target]);
 			ReviveStageCount[target] = -1;
-			SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff} switch(count) case 9 : Label {ff6347}deleted{ffffff}, timer killed.");
 			return 1;
 		}
 	}
 	ReviveStageCount[target]++;
-	SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff} Variable {ffff00}count{ffffff} set to {ff6347}%d", ReviveStageCount[target]);
 	reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, ReviveStageCount[target]);
-	SendClientMessageToAllEx(0xABABABFF, "[DEBUG] : {ffffff}reviveTextTimer[target] = SetTimerEx('updateRevivingText', 500, false, 'dd', playerid, %d [count]);",  ReviveStageCount[target]);
-	SendClientMessageToAllEx(0xFF6347FF, "Timer has been set, player id = %d which matches player %s", target, PlayerName(target));
 	return 1;
 }
 
