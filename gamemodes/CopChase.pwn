@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -344,7 +344,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.6-R1"
+#define SCRIPT_VERSION             			"5.4.6-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -5197,6 +5197,8 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
  		    if(playerWounded[playerid] > 0)
  		    {
  		    	//TogglePlayerControllable(playerid, false);
+				ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+				ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 				SetTimerEx("ApplyWoundedAnim", 100, false, "d", playerid);
  		    }
  		    if((playerTazed[playerid] == true || playerCuffed[playerid] == true) && playerWounded[playerid] == 0)
@@ -18010,7 +18012,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			ResetPlayerWeapons(damagedid);
 			SetTimerEx("KillWoundedPlayer", 20000, false, "d", damagedid);
 
-
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			SetTimerEx("ApplyWoundedAnim", 100, false, "d", damagedid);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
@@ -18041,7 +18044,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			ResetPlayerWeapons(damagedid);
 			SetTimerEx("KillWoundedPlayer", 20000, false, "d", damagedid);
 
-
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			SetTimerEx("ApplyWoundedAnim", 100, false, "d", damagedid);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);	
 
@@ -18093,7 +18097,11 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			playerWounded[damagedid] = 1;
 			SetPlayerArmedWeapon(damagedid, 0);
 
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			SetTimerEx("ApplyWoundedAnim", 100, false, "d", damagedid);
+			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+
 			GameTextForPlayer(damagedid, "~b~BRUTALLY WOUNDED", 5000, 3);
 			SetPlayerDrunkLevel(damagedid, 2500);
 
@@ -18234,7 +18242,6 @@ public ApplyWoundedAnim(player)
 {
 	if(!IsPlayerInAnyVehicle(player))
 	{
-		TogglePlayerControllable(player, false);
 		ApplyAnimation(player, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 	}
 	else ApplyAnimation(player, "PED", "CAR_dead_LHS", 4.1, 0, 1, 1, 1, 0, 1);
@@ -18722,6 +18729,8 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		SendClientMessageEx(hitid, COLOR_ACMD, "[!] {FFFFFF}You are now completely dead. You will be respawned in 20 seconds or sooner.");
 		ResetPlayerWeapons(hitid);
 		SetTimerEx("KillWoundedPlayer", 20000, false, "d", hitid);
+		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 		SetTimerEx("ApplyWoundedAnim", 100, false, "d", hitid);
 		SetTimerEx("UpdatePlayerVariable", 500, false, "d", hitid);
 		return 0;
