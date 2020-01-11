@@ -7930,7 +7930,7 @@ CMD:fix(playerid, const params[])
 			if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not spawned.");
 			if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not in any vehicle.");
 			new vehicleid = GetPlayerVehicleID(playerid);
-			RepairVehicle(vehicleid);
+			realRepairVehicle(vehicleid);
 		}
 	}
 	else
@@ -7942,7 +7942,7 @@ CMD:fix(playerid, const params[])
 		    if(!IsPlayerSpawned(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
 			if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Player is not in any vehicle");
 			new vehicleid = GetPlayerVehicleID(id);
-			RepairVehicle(vehicleid);
+			realRepairVehicle(vehicleid);
 			//if(!PlayerInfo[playerid][Anonymous]) AdminMsgToAll(sprintf("%s "COLOR_ADMINCOMMAND"%s has fixed %s's vehicle.", AdminLevelName(playerid, true), PlayerName(playerid, true), PlayerName(id, true)));
 		}
 		else cmd_fix(playerid, "");
@@ -17771,7 +17771,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
-					SetVehicleHealth(vehicleid, (vHp - damage * 0.7));
+					SetVehicleHealth(vehicleid, (vHp - damage / 2));
 					damage = damage * 0.6;
 				}				
 			}
@@ -17789,7 +17789,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
-					SetVehicleHealth(vehicleid, (vHp - (damage * 2.5)));
+					SetVehicleHealth(vehicleid, (vHp - (damage * 1.1)));
 					damage = damage / 2;
 					penetration = 50.0;					
 				}
