@@ -9325,16 +9325,12 @@ CMD:logs(playerid, const params[])
 	new dlgInfo[256];
 	format(dlgInfo, 256, "\
 		Anticheat\n\
-		Commands\n\
 		Admin\n\
 		Namechange\n\
-		Vehicle\n\
-		Taze\n\
 		Misc\n\
 		PM\n\
 		IP\n\
 		ISP\n\
-		Damage\n\
 		Session\n"); 
 	// WHEN ADDING NEW LOGS BE SURE TO ADD THE NEW LOG ENTRIES IN ONGAMEMODEINIT AND CHANGEPLAYERNAME FUNCTION SO LOGS CAN BE TRANSFERRED ON NC
 
@@ -12854,7 +12850,6 @@ public OnPlayerCommandPerformed(playerid,cmdtext[], success)
 	PlayerAFK[playerid] = 0;
 	if(strcmp(cmdtext, "/changepass", true, 10))
 	{
-		Log("Commands", PlayerName(playerid), "%s %s", TimeDate(), cmdtext);
 		foreach(new z : Player)
 		{
 		    if(PlayerInfo[z][LoggedIn] == true)
@@ -13927,19 +13922,10 @@ ChangePlayerName(playerid, newname[])
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Anticheat'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
 
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Commands'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Admin'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
 
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Namechange'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Vehicle'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Taze'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
 
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Misc'", newname, PlayerName(playerid));
@@ -13952,9 +13938,6 @@ ChangePlayerName(playerid, newname[])
 	mysql_tquery(Database, string);
 
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'ISP'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Damage'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
 
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Session'", newname, PlayerName(playerid));
@@ -16839,7 +16822,6 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 		lastInCar[vid] = PlayerInfo[playerid][ID];
 
 		LastVeh[playerid] = vid;
-		Log("Vehicle", PlayerName(playerid), "%s Tried to enter a %s (%d)", TimeDate(), GetVehicleNameFromModel(GetVehicleModel(vid)), vid);
 		if(playerTazed[playerid] == true)
 		{
 			playerTazed[playerid] = false;
@@ -17518,8 +17500,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					GetAnimationName(GetPlayerAnimationIndex(damagedid),animlib,32,animname,32);
 					if(strcmp(animname, "KO_skid_front") && strcmp(animname, "Sweet_injuredloop") || wasInVeh == true)
 					{
-						Log("Taze", PlayerName(damagedid), "%s Tased by %s using a %s.", TimeDate(), PlayerName(playerid), GetWeaponNameFromID(weaponid));
-						Log("Taze", PlayerName(playerid), "%s Tased %s using a %s.", TimeDate(), PlayerName(damagedid), GetWeaponNameFromID(weaponid));
 						SetPlayerDrunkLevel(playerid, 1000);
 						
 						TogglePlayerControllable(damagedid, false);
@@ -18192,15 +18172,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		GetPlayerHealth(damagedid, hp);
 		GetPlayerArmour(damagedid, armor);
-
-		if(weaponid != 0)
-		{
-			Log("Damage", PlayerName(playerid), "%s Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d)", TimeDate(), PlayerName(damagedid), \
-			GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
-
-			Log("Damage", PlayerName(damagedid), "%s Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", TimeDate(), PlayerName(playerid), \
-			GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
-		}
 	}
     return 1;
 }
