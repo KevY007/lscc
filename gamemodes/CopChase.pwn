@@ -344,7 +344,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.6-R3"
+#define SCRIPT_VERSION             			"5.4.7"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -562,6 +562,70 @@ new BeanbagBullets[MAX_PLAYERS];
 new LastVeh[MAX_PLAYERS];
 
 new ReportHandledBy[MAX_PLAYERS];
+new NumberOfReports = 0;
+#define MAX_REPORTS 15
+#define REPORT_DELETE_TIME 120000 // Time after which the report will be cleared (in ms).
+
+enum ReportData
+{
+	ReportID,
+	ReportText[128],
+	ReportedBy,
+	ReportedPlayer,
+	HandledBy
+}
+new ReportInfo[MAX_REPORTS][ReportData];
+new ReportTimer[MAX_PLAYERS];
+
+ClearPlayerReport(playerid)
+{
+	new success = false;
+	for(new i = 0 ; i < MAX_REPORTS ; i++)
+	{
+		if(ReportInfo[i][ReportedBy] == playerid)
+		{
+			ReportInfo[i][ReportID] = -1;
+			format(ReportInfo[i][ReportText], 128, "NULL");
+			ReportInfo[i][ReportedBy] = -1;
+			ReportInfo[i][HandledBy] = -1;	
+			ReportInfo[i][ReportedPlayer] = -1;
+			success = true;
+			break;		
+		}
+	}
+	if(success)
+	{
+		new debug_oldid;
+		NumberOfReports--;
+		SendClientMessageToAllEx(-1, "Current # of reports: %d", NumberOfReports);
+		for(new i = 0 ; i < MAX_REPORTS ; i++)
+		{
+			debug_oldid = ReportInfo[i][ReportID];
+			ReportInfo[i][ReportID]--;
+			SendClientMessageToAllEx(-1, "Report ID : %d (used to be %d)", ReportInfo[i][ReportID], debug_oldid);
+		}		
+		KillTimer(ReportTimer[playerid]);
+	}
+	return 1;
+}
+
+ClearReports()
+{
+	for(new i = 0; i < MAX_REPORTS ; i++)
+	{
+		ReportInfo[i][ReportID] = -1;
+		format(ReportInfo[i][ReportText], 128, "NULL");
+		ReportInfo[i][ReportedBy] = -1;
+		ReportInfo[i][HandledBy] = -1;
+		ReportInfo[i][ReportedPlayer] = -1;
+	}
+	foreach(new i : Player)
+	{
+		KillTimer(ReportTimer[i]);
+	}
+	NumberOfReports = 0;
+	return 1;
+}
 
 new PlayerText:Indicator[MAX_PLAYERS];
 new PlayerText:IndicatorBox[MAX_PLAYERS];
@@ -7349,10 +7413,11 @@ public OnGameModeInit()
 	CreateDynamicObject(983, 382.119537, 2528.107178, 16.193573, 0.0000, 0.0000, 268.8997, -1, -1, -1, 200.0);
 
 	ResetSFGates();
+	ClearReports();
 
 	FugitivePercentage = 40.0;
 	EventFugitivePercentage = 50.0;
-	
+
 	/*
 	dakarvrata = CreateDynamicObject(2634, 412.052856, 2533.540527, 19.192669, 0.0000, 0.0000, 91.1003, -1, -1, -1, 200.0);
 	dakarograda1 = CreateDynamicObject(982, 378.345764, 2489.771484, 16.167931, 0.0000, 0.0000, 359.1406, -1, -1, -1, 200.0);
@@ -10938,12 +11003,25 @@ public OnPlayerDisconnect(playerid, reason)
 	PlayerCurrentPos[playerid][1] = 0;
 	PlayerCurrentPos[playerid][2] = 0;
 
+	ClearPlayerReport(playerid);
+
 	KillTimer(PlayerInfo[playerid][UpdateTimer]);
 
 	if(ActionTime[playerid] != -1)
 	{
 		KillTimer(ActionTimer[playerid]);
 		ActionTime[playerid] = -1;
+	}
+
+	if(NumberOfReports != 0)
+	{
+		for(new i = 0 ; i < NumberOfReports ; i++)
+		{
+			if(ReportInfo[i][ReportedPlayer] == playerid)
+			{
+				ClearPlayerReport(ReportInfo[i][ReportedBy]);
+			}
+		}
 	}
 	
 	if(PlayerInfo[playerid][LoggedIn])
@@ -22672,6 +22750,18 @@ CMD:handleassistance(playerid, const params[])
 	SendClientMessageEx(target, COLOR_WHITE, msgFrmt);
 
 	ReportHandledBy[target] = playerid;
+
+	new isTargetReporting = false;
+
+	for(new i = 0 ; i < MAX_REPORTS ; i++)
+	{
+		if(ReportInfo[i][ReportedBy] == target) {isTargetReporting = true; break;}
+	}
+	if(isTargetReporting)
+	{
+		ClearPlayerReport(target);
+	}
+
 	return 1;
 }
 
@@ -22682,7 +22772,83 @@ public ClearAssistanceRequest(playerid)
 	return 1;
 }
 
+forward deleteInactiveReport(playerid);
+public deleteInactiveReport(playerid)
+{
+	ClearPlayerReport(playerid);
+	return 1;
+}
+
 CMD:report(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
+	new target, reason[128];
+	if(sscanf(params, "us[128]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] report [target] [reason]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(playerid == target) return SendClientMessageEx(playerid, COLOR_ME2, "lonely, i kri everi tiem ;'( {FFFF00}Alexa play despacito!");
+	if(NumberOfReports >= MAX_REPORTS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The report queue is full! Please wait a minute or two.");	
+	new bool:cangoon = true;
+	new RID;
+	for(new i = 1 ; i <= NumberOfReports ; i++)
+	{
+		if(ReportInfo[i][ReportedBy] == playerid)
+		{
+			RID = ReportInfo[i][ReportID];
+			cangoon = false;
+			break;
+		}
+	}
+	if(!cangoon) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have a pending report (#%d in queue)! Use /cancelreport to cancel it first.", RID);
+	
+	ReportHandledBy[playerid] = -1;
+	NumberOfReports++;
+	ReportInfo[NumberOfReports][ReportID] = NumberOfReports;
+	ReportInfo[NumberOfReports][ReportedBy] = playerid;
+	ReportInfo[NumberOfReports][HandledBy] = -1;
+	ReportInfo[NumberOfReports][ReportedPlayer] = target;
+	format(ReportInfo[NumberOfReports][ReportText], 128, "%s", reason);
+	ReportTimer[playerid] = SetTimerEx("deleteInactiveReport", REPORT_DELETE_TIME, false, "d", playerid);
+
+	new msgFrmt[512];
+	format(msgFrmt, 512, "{FFD70F}%s(%d)'s report on %s(%d): %s {9c9c9c}(/reports, RID:%d)", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason, NumberOfReports);
+	SendAdminMessage(msgFrmt, 1, false);
+	SendClientMessageEx(playerid, 0x7EA8DEFF, "Thank you for your report. It is currently #%d in the queue.", NumberOfReports);
+	#if defined dcconnector_included
+	SendDCByName(CHAN_STAFF, ":bangbang: **%s (%d) reported %s (%d): %s**", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason);
+	#endif
+	return 1;
+}
+
+CMD:reports(playerid)
+{
+	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if(NumberOfReports == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}There are currently no pending reports!");
+
+	new ReportsDialog[2064];
+	new ReportLine[138];
+	for(new i = 0 ; i <= NumberOfReports ; i++)
+	{
+		if(ReportInfo[i][ReportID] > 0)
+		{
+			format(ReportLine, 138, "{c6f5da}[RID:%d] %s(%d) on %s(%d): %s\n", ReportInfo[i][ReportID], PlayerName(ReportInfo[i][ReportedBy]), ReportInfo[i][ReportedBy],\
+			PlayerName(ReportInfo[i][ReportedPlayer]), ReportInfo[i][ReportedPlayer], ReportInfo[i][ReportText]);
+			strcat(ReportsDialog, ReportLine, sizeof(ReportsDialog));
+		}
+	}
+	Dialog_Show(playerid, REPORT_LIST, DIALOG_STYLE_MSGBOX, "Reports List", ReportsDialog, "Close", "");
+	return 1;
+}
+CMD:clearallreports(playerid)
+{
+	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if(NumberOfReports == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}There are currently no pending reports!");
+
+	SendAdminMessage(sprintf("Admin %s has cleared all pending reports.", PlayerName(playerid)));
+	ClearReports();
+	return 1;
+}
+
+/*CMD:report(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	new target, reason[256];
@@ -22706,7 +22872,7 @@ CMD:report(playerid, const params[])
 	SendDCByName(CHAN_STAFF, ":bangbang: **%s (%d) reported %s (%d): %s**", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason);
 	#endif
 	return 1;
-}
+}*/
 
 CMD:checkmyweapons(playerid, const params[])
 {
