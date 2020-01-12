@@ -955,6 +955,7 @@ new CopsEnterTimer;
 new Iterator:GameVehicles<MAX_VEHICLES>;
 new Iterator:AdminVehicles<MAX_VEHICLES>;
 new Iterator:FreeroamVehicles<MAX_VEHICLES>;
+new DefaultFugiSkins = mS_INVALID_LISTID;
 new LEASkinList = mS_INVALID_LISTID;
 new FugitiveSkinList = mS_INVALID_LISTID;
 new AdminSkinList = mS_INVALID_LISTID;
@@ -1001,6 +1002,21 @@ stock GetPTPDestName(dest_id)
 		case 4: format(string, 64, "President's house in Tierra Robada");
 	}
 	return string;
+}
+
+new SanFierroGate[2];
+
+OpenSFGates()
+{
+	MoveDynamicObject(SanFierroGate[0], -2672.173, 380.275, -3, 1);
+	MoveDynamicObject(SanFierroGate[1], -2672.173, 370.855, -3, 1);
+}
+ResetSFGates()
+{
+	DestroyDynamicObject(SanFierroGate[0]);
+	DestroyDynamicObject(SanFierroGate[1]);
+	SanFierroGate[0] = CreateDynamicObject(971,-2672.173,380.275,3.807,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);
+	SanFierroGate[1] = CreateDynamicObject(971,-2672.173,370.855,3.807,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);	
 }
 
 new FugitiveVehicles_PTP[] = {400, 420, 445, 458, 492, 560, 579}; // Random vehicles that will spawn for fugitives in PTP
@@ -5200,7 +5216,7 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
  		    	//TogglePlayerControllable(playerid, false);
 				ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 				ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-				SetTimerEx("ApplyWoundedAnim", 100, false, "d", playerid);
+				SetTimerEx("ApplyWoundedAnim", 500, false, "d", playerid);
  		    }
  		    if((playerTazed[playerid] == true || playerCuffed[playerid] == true) && playerWounded[playerid] == 0)
  		    {
@@ -6597,9 +6613,14 @@ CMD:carbomb(playerid, const params[])
 		new Float: vX, Float: vY, Float: vZ;
 		GetVehiclePos(PlayerInfo[playerid][CarBombOn], vX, vY, vZ);
 
+		new Float:HP;
 		foreach(new pl : Player)
 		{
+			GetPlayerHealth(pl, HP);
 			if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn])) SetPlayerHealth(pl, 0.0);
+			else if(IsPlayerInRangeOfPoint(pl, 3.5, vX, vY, vZ)) SetPlayerHealth(pl, 0.0);
+			else if(IsPlayerInRangeOfPoint(pl, 7.5, vX, vY, vZ)) SetPlayerHealth(pl, HP - 50.0);
+			else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 25.0);
 		}
 
 		CreateExplosion(vX, vY, vZ, 6, 15.0);
@@ -7327,6 +7348,8 @@ public OnGameModeInit()
 
 	CreateDynamicObject(983, 382.119537, 2528.107178, 16.193573, 0.0000, 0.0000, 268.8997, -1, -1, -1, 200.0);
 
+	ResetSFGates();
+
 	FugitivePercentage = 40.0;
 	EventFugitivePercentage = 50.0;
 	
@@ -7520,6 +7543,7 @@ public OnGameModeInit()
 	BlockGarages(.text="NO ENTRY");
 
 	ManualVehicleEngineAndLights();
+	DefaultFugiSkins = LoadModelSelectionMenu("Skins/DfugitiveSkins.txt");
 	LEASkinList = LoadModelSelectionMenu("Skins/LEASkins.txt");
 	FugitiveSkinList = LoadModelSelectionMenu("Skins/FugitiveSkins.txt");
 	AdminSkinList = LoadModelSelectionMenu("Skins/AdminSkins.txt");
@@ -7951,15 +7975,13 @@ CMD:fix(playerid, const params[])
 			if(vHp <= 260.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Wait a bit.");
 
 			//if(!Iter_Contains(Cops, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Only cops can use this command!");
-
+			if(GetVehicleModel(vehicleid) == 409 && gameMap == 7) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command for this vehicle!");
 			
 			realRepairVehicle(vehicleid);
 			PlayerInfo[playerid][fixesUsed]++;
 			PlayerInfo[playerid][FixFlipCooldown] = gettime() + 40;
 			SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD70F}DONATOR{FFFFFF}] You have used a /fix, you have %d left now & you cannot /fix or /flip for 40s now.", fixFlips-PlayerInfo[playerid][fixesUsed]);
-			foreach(new p : Player) SendClientMessageEx(p, COLOR_WHITE, "%s {FFFFFF}%s has fixed their vehicle.", DonatorLevelName(playerid, true), PlayerName(playerid, true));
-
-			if(GetVehicleModel(vehicleid) == 409 && gameMap == 7) SetVehicleHealth(vehicleid, 5000);
+			foreach(new p : Player) SendClientMessageEx(p, COLOR_WHITE, "%s {FFFFFF}%s has fixed their vehicle.", DonatorLevelName(playerid, true), PlayerName(playerid, true));		
 		}
 		else 
 		{
@@ -8009,9 +8031,9 @@ CMD:flip(playerid, const params[])
 			new Float: zAng;
 			GetVehicleZAngle(GetPlayerVehicleID(playerid), zAng);
 			SetVehicleZAngle(GetPlayerVehicleID(playerid), zAng);
-			PlayerInfo[playerid][FixFlipCooldown] = gettime() + 80;
+			PlayerInfo[playerid][FixFlipCooldown] = gettime() + 40;
 			PlayerInfo[playerid][fixesUsed]++;
-			SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD70F}DONATOR{FFFFFF}] You have used a /flip, you have %d left now & you cannot /fix or /flip for 80s now.", fixFlips-PlayerInfo[playerid][fixesUsed]);
+			SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD70F}DONATOR{FFFFFF}] You have used a /flip, you have %d left now & you cannot /fix or /flip for 40s now.", fixFlips-PlayerInfo[playerid][fixesUsed]);
 			foreach(new p : Player) SendClientMessageEx(p, COLOR_WHITE, "%s {FFFFFF}%s has flipped their vehicle.", DonatorLevelName(playerid, true), PlayerName(playerid, true));
 		}
 		else 
@@ -9075,6 +9097,21 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 
 public OnPlayerModelSelection(playerid, response, listid, modelid)
 {
+	if(listid == DefaultFugiSkins)
+	{
+	    if(response)
+	    {
+			PlayerInfo[playerid][FugitiveSkin] = modelid;
+			SendClientMessageEx(playerid, -1, "Your default fugitive skin has been set to {FFFF00}%d{ffffff}.", modelid);
+			SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} You can always change this with the {ffff00}/skin{ffffff} command.");
+	    }
+	    else 
+		{
+			ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
+			SendClientMessage(playerid, COLOR_ACMD, "[!] {ffffff}You must select a skin!");
+		}
+    	return 1;		
+	}
 	if(listid == LEASkinList)
 	{
 		if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot change skins midgame!");
@@ -12557,11 +12594,11 @@ public PlayerUpdateTimer(playerid)
 				{
 					SetPVarInt(playerid, "SpeedHackWarns", GetPVarInt(playerid, "SpeedHackWarns") + 1);
 
-					Log("Anticheat", PlayerName(playerid), "%s Using a speed hack! (%s: %d/%d km/h)", TimeDate(), 
+					Log("Anticheat", PlayerName(playerid), "%s possible speed hack! (%s: %d/%d km/h)", TimeDate(), 
 						GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), 
 						GetVehicleMaxSpeed(GetVehicleModel(vehicleid)));
 
-					SendAdminMessage(sprintf("[AC] %s is using a speed hack! (%s: %d/%d km/h)", PlayerName(playerid, true), \
+					SendAdminMessage(sprintf("[AC] %s has possible speed hacks! (%s: %d/%d km/h)", PlayerName(playerid, true), \
 					GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), GetVehicleMaxSpeed(GetVehicleModel(vehicleid))), 1, false);
 			
 					if(GetAdminCount(true, 2) == 0) 
@@ -12842,6 +12879,8 @@ public OnPlayerRegister(playerid, corrupt_check)
 	new req[192];
 	format(req, sizeof(req),"api.ipstack.com/%s?access_key=%s&output=xml", PlayerInfo[playerid][IP], IPSTACK_ACCESSKEY);
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
+
+	ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
 	return 1;
 }
 
@@ -13405,7 +13444,7 @@ CMD:bancheck(playerid, const params[])
 CMD:fbe(playerid, const params[])return cmd_forcebanevaders(playerid, params);
 CMD:forcebanevaders(playerid, const params[])
 {
-    if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+    if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Checking all players for ban evasion and force banning...");
 	foreach(new p : Player)
@@ -16501,6 +16540,7 @@ StopGame(reason)
 	dini_Remove("CrashedPlayers.ini");
 
 	SetWeatherEx(0);
+	ResetSFGates();
 
 //	DestroyBridgeRoadblocks();
 
@@ -16699,7 +16739,7 @@ StopGame(reason)
 					PlayerInfo[i][Tokens] += 500;
 				}				
 			}
-			if(gameMap != 5)
+			if(gameMap != 5 && gameMap != 7)
 			{
 				SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. All fugitives are dead.");
 				foreach(new i : Cops)
@@ -17073,27 +17113,7 @@ public SpawnPTP()
 				{
 
 					if(PlayerInfo[playa][Donator] > 0) SetPlayerSkin(playa, 20062); // Donators get TRUMP skin.
-					else SetPlayerSkin(playa, 295); // Currently set to TORENO skin.	
-					ResetPlayerWeapons(playa);
-					GivePlayerWeapon(playa, 3, 1);					
-					SetPlayerSkillLevel(playa, WEAPONSKILL_PISTOL, 0);
-					GivePlayerWeapon(playa, 32, 100);
-
-					ShowPlayerOnMap(playa);
-					SetPlayerColor(playa, COLOR_PRESIDENT);
-					SetPlayerHealth(playa, 150.0);
-					SetPlayerArmour(playa, 100.0);
-
-					if(PlayerInfo[playa][Donator] > 0 && PlayerInfo[playa][Donator] < 3)
-					{
-						GivePlayerWeapon(playa, 29, 100); // Donator 1 and 2 will receive an MP5
-						SendClientMessage(playa, COLOR_DARKGOLDENROD, "[Donator] You were given an MP5 with 100 bullets for extra protection.");
-					}
-					if(PlayerInfo[playa][Donator] >= 3)
-					{
-						GivePlayerWeapon(playa, 31, 100); // Donator 3 will receive an M4
-						SendClientMessage(playa, COLOR_DARKGOLDENROD, "[Donator] You were given an M4 with 100 bullets for extra protection.");
-					}					
+					else SetPlayerSkin(playa, 295); // Currently set to TORENO skin.				
 				}
 
 				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
@@ -17106,7 +17126,8 @@ public SpawnPTP()
 		}		
 	}
 	GameTextForPlayer(President, "YOU ARE THE PRESIDENT!", 2000, 4);
-	PTP_currentDest = random(5);
+
+	PTP_currentDest = random(4);
 
 	SetTimer("SendTipPTP", 4000, false);
 	return 1;
@@ -17115,6 +17136,23 @@ public SpawnPTP()
 forward SendTipPTP();
 public SendTipPTP()
 {
+	ResetPlayerWeapons(President);
+	GivePlayerWeapon(President, 3, 1);				
+	GivePlayerWeapon(President, 32, 100);
+	ShowPlayerOnMap(President);
+	SetPlayerColor(President, COLOR_PRESIDENT);
+	SetPlayerHealth(President, 150.0);
+	SetPlayerArmour(President, 100.0);
+	if(PlayerInfo[President][Donator] > 0 && PlayerInfo[President][Donator] < 3)
+	{
+		GivePlayerWeapon(President, 29, 100); // Donator 1 and 2 will receive an MP5
+		SendClientMessage(President, COLOR_DARKGOLDENROD, "[Donator] You were given an MP5 with 100 bullets for extra protection.");
+	}
+	if(PlayerInfo[President][Donator] >= 3)
+	{
+		GivePlayerWeapon(President, 31, 100); // Donator 3 will receive an M4
+		SendClientMessage(President, COLOR_DARKGOLDENROD, "[Donator] You were given an M4 with 100 bullets for extra protection.");
+	}		
 	foreach(new playa : Player)
 	{
 		if(PlayerInfo[playa][currentTeam] == 1)
@@ -17995,7 +18033,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			SetTimerEx("ApplyWoundedAnim", 100, false, "d", damagedid);
+			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
 
@@ -18027,7 +18065,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			SetTimerEx("ApplyWoundedAnim", 100, false, "d", damagedid);
+			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);	
 
 			SendDeathMessage(playerid, damagedid, weaponid);
@@ -18069,7 +18107,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			TogglePlayerControllable(damagedid, false);
 			canPlayaGetFinished[damagedid] = false;
 			
-			SetTimerEx("canBeFinished", 3000, false, "d", damagedid);
+			SetTimerEx("canBeFinished", 2250, false, "d", damagedid);
 			
 			hp = 70.0;
 
@@ -18080,7 +18118,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			SetTimerEx("ApplyWoundedAnim", 100, false, "d", damagedid);
+			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 
 			GameTextForPlayer(damagedid, "~b~BRUTALLY WOUNDED", 5000, 3);
@@ -18351,8 +18389,8 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		{
 			new Float:dXX, Float:dYY, Float:dZZ;
 			GetPlayerPos(playerid, dXX, dYY, dZZ);
-			SetPlayerPos(playerid, dXX, dYY, dZZ + 0.1);
-			ApplyAnimation(playerid,"PED","CAR_GETIN_RHS",4.1,0,0,0,0,1,1);
+			SetPlayerPos(playerid, dXX, dYY, dZZ - 2.0);
+			/*ApplyAnimation(playerid,"PED","CAR_GETIN_RHS",4.1,0,0,0,0,1,1);*/
 
 			SetTimerEx("revertDriveby", 500, false, "dddd", playerid, GetPlayerWeapon(playerid), GetPlayerVehicleID(playerid), GetPlayerVehicleSeat(playerid));
 		}
@@ -18703,7 +18741,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		SetTimerEx("KillWoundedPlayer", 20000, false, "d", hitid);
 		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-		SetTimerEx("ApplyWoundedAnim", 100, false, "d", hitid);
+		SetTimerEx("ApplyWoundedAnim", 500, false, "d", hitid);
 		SetTimerEx("UpdatePlayerVariable", 500, false, "d", hitid);
 		return 0;
 	}
@@ -19011,6 +19049,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
     KillTimer(robberyTimer);
     ResetSpikes();
     ResetRoadblocks();
+	ResetSFGates();
 
 	PTP_currentDest = -1;
 	ProtectPresidentStage = 0;
@@ -19511,6 +19550,9 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	{
 		if (gameMap == 5)
 		{
+			copsCanEnter = true;
+			copsEnterTimer = true;
+
 			RobberySquadLeader = -1;
 			robberyProgress = 0;
 			KillTimer(allowCopsShootTimer);
@@ -19594,6 +19636,9 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		}
 		if(gameMap == 6)
 		{
+			copsCanEnter = true;
+			copsEnterTimer = true;
+
 			hasFugitivesShot = true;
 
 			ResetSwatGate();
@@ -19632,6 +19677,9 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		}
 		if(gameMap == 7)
 		{
+			copsCanEnter = true;
+			copsEnterTimer = true;
+
 			hasFugitivesShot = false;
 
 			KillTimer(allowCopsShootTimer);
@@ -20496,6 +20544,8 @@ public OnPlayerEnterCheckpoint(playerid)
     {
         if(playerid == President)
         {
+			OpenSFGates();
+
 			new Float:psHP, Float:psAR;
 			GetPlayerHealth(President, psHP);
 			GetPlayerArmour(President, psAR);
@@ -20508,8 +20558,8 @@ public OnPlayerEnterCheckpoint(playerid)
 			timeFrozen = true;
 			
 			if(PTP_currentDest == 0) timeInZonePTP = 140;
-			if(PTP_currentDest == 1 || PTP_currentDest == 2 || PTP_currentDest == 3) timeInZonePTP = 85;
-			if(PTP_currentDest == 5) timeInZonePTP = 100;
+			else if(PTP_currentDest == 1 || PTP_currentDest == 2 || PTP_currentDest == 3) timeInZonePTP = 85;
+			else if(PTP_currentDest == 5) timeInZonePTP = 100;
 			else timeInZonePTP = 120;
 
 			for(new i = 0 ; i < 5 ; i++) {GangZoneShowForAll(ProtectPresidentGangZone[i], 0xFFFF00CC);}
@@ -22223,14 +22273,14 @@ public TimeUpdate()
 					}
 				}
 			}
-			if(escapeValue >= 40.0 && gameMap == 7)
+			if(escapeValue >= 60.0 && gameMap == 7)
 			{
 				foreach(new p : Fugitives)
 				{
 					if(PlayerInfo[p][hasShot] == false)
 					{
 						SetPlayerShot(p, "Attempted Assault on a Government Employee");
-						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}40 percent of the time has elapsed, you have the shot tag now.");
+						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}60 percent of the time has elapsed, you have the shot tag now.");
 					}
 				}
 			}			
@@ -24900,7 +24950,7 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changemypin /handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /interiors /fixtires /silentslap", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /oviewnotes /anotes /shotlisten /logs", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
@@ -24908,7 +24958,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /giveguntoall /givegun /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ojail /ounjail /jetpack /ocheckplayer /setskin /removeguns", AdminLevelNameEx(2, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam", AdminLevelNameEx(2, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 3)
     {
