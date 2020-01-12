@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -351,24 +351,20 @@ AntiDeAMX()
 
 #if defined TEST_ENV
 
-/*#define MYSQL_HOSTNAME						"localhost"
+#define MYSQL_HOSTNAME						"localhost"
 #define MYSQL_USERNAME						"root"
 #define MYSQL_PASSWORD						""
-#define MYSQL_DATABASE						"REMOVED"*/
-#define MYSQL_HOSTNAME						"REMOVED"
-#define MYSQL_USERNAME						"root"
-#define MYSQL_PASSWORD						"REMOVED"
 #define MYSQL_DATABASE						"REMOVED"
 
 #else
 
 #define MYSQL_HOSTNAME						"REMOVED"
-#define MYSQL_USERNAME						"root"
+#define MYSQL_USERNAME						"REMOVED"
 #define MYSQL_PASSWORD						"REMOVED"
 #define MYSQL_DATABASE						"REMOVED"
 
 
-/*#define MYSQL_HOSTNAME						"localhost"
+/*#define MYSQL_HOSTNAME					"localhost"
 #define MYSQL_USERNAME						"REMOVED"
 #define MYSQL_PASSWORD						"REMOVED"
 #define MYSQL_DATABASE						"REMOVED"*/
