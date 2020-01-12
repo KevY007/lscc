@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -22813,12 +22813,12 @@ public Countdown(max_count)
 ClearLogs()
 {
 	dini_IntSet("Server.ini", "LastLogClear", gettime());
-	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'PM'");
-	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Taze'");
-	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Vehicle'");
-	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Commands'");
+	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'PM'");
+	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Taze'");
+	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Vehicle'");
+	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Commands'");
 	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Anticheat'");
-	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Damage'");
+	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Damage'");
 
 	SendAdminMessage("The server logs have been cleared as part of weekly routine.");	
 	return 1;
