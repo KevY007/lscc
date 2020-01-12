@@ -18366,11 +18366,12 @@ public revertDriveby(playerid, weaponid, veh, seat)
 	return 1;
 }
 
+/*
 public OnPlayerStartDriveby(playerid)
 {
 	SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can use ~k~~VEHICLE_HORN~ to stop drivebying.");
 	return 1;
-}
+}*/
 
 public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 {
