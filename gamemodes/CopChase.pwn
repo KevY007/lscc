@@ -21028,71 +21028,74 @@ GiveFugitiveWeapons(f)
 
 GiveCopWeapons(c)
 {
-	new extraDglShotAmmo = PlayerInfo[c][DeagleShotgunAmmoBought] / 2;
-	new extraRifleAmmo = PlayerInfo[c][RifleAmmoBought];
-	switch(PlayerInfo[c][Donator])
+	if(c != President)
 	{
-		case 1: 
+		new extraDglShotAmmo = PlayerInfo[c][DeagleShotgunAmmoBought] / 2;
+		new extraRifleAmmo = PlayerInfo[c][RifleAmmoBought];
+		switch(PlayerInfo[c][Donator])
 		{
-			extraDglShotAmmo += 30;
-			extraRifleAmmo += 60;
+			case 1: 
+			{
+				extraDglShotAmmo += 30;
+				extraRifleAmmo += 60;
+			}
+			case 2: 
+			{
+				extraDglShotAmmo += 60;
+				extraRifleAmmo += 120;
+			}
+			case 3: 
+			{
+				extraDglShotAmmo += 80;
+				extraRifleAmmo += 150;
+			}
 		}
-		case 2: 
-		{
-			extraDglShotAmmo += 60;
-			extraRifleAmmo += 120;
-		}
-		case 3: 
-		{
-			extraDglShotAmmo += 80;
-			extraRifleAmmo += 150;
-		}
-	}
 
-	if(!HasUnlockedLoadout(c, PlayerInfo[c][LoadoutCop])) PlayerInfo[c][LoadoutCop] = 0;
+		if(!HasUnlockedLoadout(c, PlayerInfo[c][LoadoutCop])) PlayerInfo[c][LoadoutCop] = 0;
 
-	GivePlayerWeapon(c, 3, 1);
-	GivePlayerWeapon(c, 17, 2);
-	switch(PlayerInfo[c][LoadoutCop])
-	{
-		case 4:
+		GivePlayerWeapon(c, 3, 1);
+		GivePlayerWeapon(c, 17, 2);
+		switch(PlayerInfo[c][LoadoutCop])
 		{
-			GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
-			GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
-			GivePlayerWeapon(c, 33, 10);
+			case 4:
+			{
+				GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+				GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
+				GivePlayerWeapon(c, 33, 10);
 
-			if(gameDriveby) SetPlayerArmedWeapon(c, 25);
-		}
-		case 5:
-		{
-			GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
-			GivePlayerWeapon(c, 27, 100 + (extraDglShotAmmo / 2));
+				if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+			}
+			case 5:
+			{
+				GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
+				GivePlayerWeapon(c, 27, 100 + (extraDglShotAmmo / 2));
 
-			if(gameDriveby) SetPlayerArmedWeapon(c, 27);
-		}
-		case 6:
-		{
-			GivePlayerWeapon(c, 25, 30 + extraDglShotAmmo);
-			GivePlayerWeapon(c, 23, 99 + extraDglShotAmmo);
-			GivePlayerWeapon(c, 34, 8);
+				if(gameDriveby) SetPlayerArmedWeapon(c, 27);
+			}
+			case 6:
+			{
+				GivePlayerWeapon(c, 25, 30 + extraDglShotAmmo);
+				GivePlayerWeapon(c, 23, 99 + extraDglShotAmmo);
+				GivePlayerWeapon(c, 34, 8);
 
-			if(gameDriveby) SetPlayerArmedWeapon(c, 25);
-		}
-		case 7:
-		{
-			GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
-			GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
-			GivePlayerWeapon(c, 29, 120 + extraRifleAmmo);
+				if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+			}
+			case 7:
+			{
+				GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
+				GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
+				GivePlayerWeapon(c, 29, 120 + extraRifleAmmo);
 
-			if(gameDriveby) SetPlayerArmedWeapon(c, 25);
-		}
-		default:
-		{
-			GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
-			GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
-			GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
-	
-			if(gameDriveby == true) SetPlayerArmedWeapon(c, 31);
+				if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+			}
+			default:
+			{
+				GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
+				GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+				GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
+		
+				if(gameDriveby == true) SetPlayerArmedWeapon(c, 31);
+			}
 		}
 	}
 
