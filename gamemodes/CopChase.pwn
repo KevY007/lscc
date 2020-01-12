@@ -6726,7 +6726,7 @@ public AllowCopsEnter()
 	{
 		foreach(new c : Cops)
 		{
-			SendClientMessageEx(c, COLOR_ACMD, "[#]{FFFFFF} Cops are now allowed to (/enter) buildings.");
+			SendClientMessageEx(c, COLOR_ACMD, "[#]{FFFFFF} You can now (/enter) buildings.");
 		}
 	}	
 	KillTimer(CopsEnterTimer);
@@ -9104,6 +9104,7 @@ public OnPlayerModelSelection(playerid, response, listid, modelid)
 			PlayerInfo[playerid][FugitiveSkin] = modelid;
 			SendClientMessageEx(playerid, -1, "Your default fugitive skin has been set to {FFFF00}%d{ffffff}.", modelid);
 			SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} You can always change this with the {ffff00}/skin{ffffff} command.");
+			cmd_tutorial(playerid);
 	    }
 	    else 
 		{
@@ -12873,8 +12874,6 @@ public OnPlayerRegister(playerid, corrupt_check)
 		PlayerToyInfo[playerid][p][Color2] = -1;
 		mysql_tquery(Database, Query);
 	}
-	
-	cmd_tutorial(playerid);
 	
 	new req[192];
 	format(req, sizeof(req),"api.ipstack.com/%s?access_key=%s&output=xml", PlayerInfo[playerid][IP], IPSTACK_ACCESSKEY);
