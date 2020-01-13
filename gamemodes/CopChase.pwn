@@ -103,6 +103,7 @@
 #define RPC_ServerQuit (138)
 
 new bool:PlayerInvisibleFor[MAX_PLAYERS][MAX_PLAYERS];
+new bool:PlayerHiddenFor[MAX_PLAYERS][MAX_PLAYERS];
 
 new bool:h_drivebying[MAX_PLAYERS];
 forward OnPlayerStartDriveby(playerid);
@@ -600,6 +601,8 @@ ClearPlayerReport(playerid)
 		SendClientMessageToAllEx(-1, "Current # of reports: %d", NumberOfReports);
 		for(new i = 0 ; i < MAX_REPORTS ; i++)
 		{
+			if(ReportInfo[i][ReportID] < 1) continue;
+			 
 			debug_oldid = ReportInfo[i][ReportID];
 			ReportInfo[i][ReportID]--;
 			SendClientMessageToAllEx(-1, "Report ID : %d (used to be %d)", ReportInfo[i][ReportID], debug_oldid);
@@ -10370,15 +10373,25 @@ public OnPlayerConnect(playerid)
 		if(p == playerid) continue;
 
 		PlayerInvisibleFor[playerid][p] = false;
+		PlayerHiddenFor[playerid][p] = false;
 		if (PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PInvisible") == 1)
 		{
 			ShowPlayerNameTagForPlayer(playerid, p, 0);
-			ShowPlayerOnScoreBoard(p, playerid, false);
 			PlayerInvisibleFor[p][playerid] = true;
 		}
 		else
 		{
 			PlayerInvisibleFor[p][playerid] = false;
+		}
+
+		if (PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PHidden") == 1)
+		{
+			ShowPlayerOnScoreBoard(p, playerid, false);
+			PlayerHiddenFor[p][playerid] = true;
+		}
+		else
+		{
+			PlayerHiddenFor[p][playerid] = false;
 		}
 	}
 
@@ -10414,6 +10427,7 @@ public OnPlayerConnect(playerid)
 		PlayAudioStreamForPlayer(playerid, CurrentDJStream);
 
 	SetPVarInt(playerid, "PInvisible", 0);
+	SetPVarInt(playerid, "PHidden", 0);
 
 	SetPVarInt(playerid, "EditingObject", 0);
 
@@ -12410,7 +12424,9 @@ public OnPlayerSpawn(playerid)
 	{
 		if(GetPVarInt(playerid, "PInvisible") == 1)
 		{
-			SendClientMessageEx(playerid, COLOR_GREEN, "You are invisible.");
+			SendClientMessageEx(playerid, COLOR_GREEN, "You are invisible %s", 
+				GetPVarInt(playerid, "PHidden") == 1 ? "and invisible from scoreboard." : ".");
+				
 			SetPlayerSkin(playerid, 20066);
 			foreach(new p : Player)
 			{
@@ -13097,8 +13113,13 @@ public OnPlayerLogin(playerid)
 		if(PlayerInvisibleFor[p][playerid] == true && PlayerInfo[playerid][Admin] >= 4)
 		{
 			ShowPlayerNameTagForPlayer(playerid, p, 1);
-			ShowPlayerOnScoreBoard(p, playerid, true);
 			PlayerInvisibleFor[p][playerid] = false;
+		}
+
+		if(PlayerHiddenFor[p][playerid] == true && PlayerInfo[playerid][Admin] >= 4)
+		{
+			ShowPlayerOnScoreBoard(p, playerid, true);
+			PlayerHiddenFor[p][playerid] = false;
 		}
 	}
 
@@ -22755,6 +22776,8 @@ CMD:handleassistance(playerid, const params[])
 
 	for(new i = 0 ; i < MAX_REPORTS ; i++)
 	{
+		if(ReportInfo[i][ReportID] < 1) continue;
+		
 		if(ReportInfo[i][ReportedBy] == target) {isTargetReporting = true; break;}
 	}
 	if(isTargetReporting)
@@ -22789,8 +22812,10 @@ CMD:report(playerid, const params[])
 	if(NumberOfReports >= MAX_REPORTS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The report queue is full! Please wait a minute or two.");	
 	new bool:cangoon = true;
 	new RID;
-	for(new i = 1 ; i <= NumberOfReports ; i++)
+	for(new i = 0 ; i < MAX_REPORTS ; i++)
 	{
+		if(ReportInfo[i][ReportID] < 1) continue;
+
 		if(ReportInfo[i][ReportedBy] == playerid)
 		{
 			RID = ReportInfo[i][ReportID];
@@ -22826,14 +22851,13 @@ CMD:reports(playerid)
 
 	new ReportsDialog[2064];
 	new ReportLine[138];
-	for(new i = 0 ; i <= NumberOfReports ; i++)
+	for(new i = 0 ; i < MAX_REPORTS ; i++)
 	{
-		if(ReportInfo[i][ReportID] > 0)
-		{
-			format(ReportLine, 138, "{c6f5da}[RID:%d] %s(%d) on %s(%d): %s\n", ReportInfo[i][ReportID], PlayerName(ReportInfo[i][ReportedBy]), ReportInfo[i][ReportedBy],\
-			PlayerName(ReportInfo[i][ReportedPlayer]), ReportInfo[i][ReportedPlayer], ReportInfo[i][ReportText]);
-			strcat(ReportsDialog, ReportLine, sizeof(ReportsDialog));
-		}
+		if(ReportInfo[i][ReportID] < 1) continue;
+
+		format(ReportLine, 138, "{c6f5da}[RID:%d] %s(%d) on %s(%d): %s\n", ReportInfo[i][ReportID], PlayerName(ReportInfo[i][ReportedBy]), ReportInfo[i][ReportedBy],\
+		PlayerName(ReportInfo[i][ReportedPlayer]), ReportInfo[i][ReportedPlayer], ReportInfo[i][ReportText]);
+		strcat(ReportsDialog, ReportLine, sizeof(ReportsDialog));
 	}
 	Dialog_Show(playerid, REPORT_LIST, DIALOG_STYLE_MSGBOX, "Reports List", ReportsDialog, "Close", "");
 	return 1;
@@ -24906,6 +24930,55 @@ CMD:djmode(playerid, const params[])
 	return 1;
 }
 
+forward public TimedSetVw(playerid, worldid);
+public TimedSetVw(playerid, worldid) { 
+	return SetPlayerVirtualWorld(playerid, worldid);
+}
+
+CMD:hidesb(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4) return 0;
+	if(GetPVarInt(playerid, "PHidden") != 1)
+	{
+	    SetPVarInt(playerid, "PHidden", 1);
+	    SendClientMessageEx(playerid, COLOR_GREEN, "Hidden from SB");
+		foreach(new p : Player)
+		{
+			if(p == playerid) continue;
+
+			if(!PlayerHiddenFor[playerid][p])
+			{
+				ShowPlayerOnScoreBoard(playerid, p, false);
+				PlayerHiddenFor[playerid][p] = true;
+			}
+		}
+		for(new pos = 0; pos < 10; pos++) RemovePlayerAttachedObject(playerid, pos);
+	}
+	else
+	{
+		UpdatePlayerToys(playerid);
+	    SetPVarInt(playerid, "PHidden", 0);
+	    SendClientMessageEx(playerid, COLOR_RED, "Shown on SB");
+
+		foreach(new p : Player)
+		{
+			if(p == playerid) continue;
+
+			if(PlayerHiddenFor[playerid][p])
+			{
+				ShowPlayerOnScoreBoard(playerid, p, true);
+				PlayerHiddenFor[playerid][p] = false;
+			}
+		}
+
+		new pVw = GetPlayerVirtualWorld(playerid);
+		SetPlayerVirtualWorld(playerid, 69);
+
+		SetTimerEx("TimedSetVw", 500, false, "dd", playerid, pVw);
+	}
+	return 1;
+}
+
 CMD:goinvisible(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
@@ -24921,7 +24994,6 @@ CMD:goinvisible(playerid, const params[])
 			if(!PlayerInvisibleFor[playerid][p])
 			{
 				ShowPlayerNameTagForPlayer(p, playerid, 0);
-				ShowPlayerOnScoreBoard(playerid, p, false);
 				PlayerInvisibleFor[playerid][p] = true;
 			}
 		}
@@ -24940,7 +25012,6 @@ CMD:goinvisible(playerid, const params[])
 			if(PlayerInvisibleFor[playerid][p])
 			{
 				ShowPlayerNameTagForPlayer(p, playerid, 1);
-				ShowPlayerOnScoreBoard(playerid, p, true);
 				PlayerInvisibleFor[playerid][p] = false;
 			}
 		}
