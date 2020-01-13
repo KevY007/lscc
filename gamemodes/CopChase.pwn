@@ -569,7 +569,6 @@ new NumberOfReports = 0;
 
 enum ReportData
 {
-	ReportID,
 	ReportText[128],
 	ReportedBy,
 	ReportedPlayer,
@@ -585,7 +584,6 @@ ClearPlayerReport(playerid)
 	{
 		if(ReportInfo[i][ReportedBy] == playerid)
 		{
-			ReportInfo[i][ReportID] = -1;
 			format(ReportInfo[i][ReportText], 128, "NULL");
 			ReportInfo[i][ReportedBy] = -1;
 			ReportInfo[i][HandledBy] = -1;	
@@ -596,17 +594,10 @@ ClearPlayerReport(playerid)
 	}
 	if(success)
 	{
-		new debug_oldid;
 		NumberOfReports--;
-		SendClientMessageToAllEx(-1, "Current # of reports: %d", NumberOfReports);
-		for(new i = 0 ; i < MAX_REPORTS ; i++)
-		{
-			if(ReportInfo[i][ReportID] < 1) continue;
-			 
-			debug_oldid = ReportInfo[i][ReportID];
-			ReportInfo[i][ReportID]--;
-			SendClientMessageToAllEx(-1, "Report ID : %d (used to be %d)", ReportInfo[i][ReportID], debug_oldid);
-		}		
+		if(NumberOfReports < 0) NumberOfReports = 0;
+
+		SendClientMessageToAllEx(-1, "Current # of reports: %d", NumberOfReports);	
 		KillTimer(ReportTimer[playerid]);
 	}
 	return 1;
@@ -616,7 +607,6 @@ ClearReports()
 {
 	for(new i = 0; i < MAX_REPORTS ; i++)
 	{
-		ReportInfo[i][ReportID] = -1;
 		format(ReportInfo[i][ReportText], 128, "NULL");
 		ReportInfo[i][ReportedBy] = -1;
 		ReportInfo[i][HandledBy] = -1;
@@ -10324,7 +10314,41 @@ public OnPlayerIpCheck(playerid, corrupt_check)
 	return 1;
 }
 
-
+public OnRconLoginAttempt(ip[], password[], success)
+{
+	if(!success)
+	{
+		new pIP[16];
+		foreach(new i : Player)
+		{
+			GetPlayerIp(i, pIP, sizeof(pIP));
+			if(!strcmp(pIP, ip, true))
+			{
+				SendAdminMessage(sprintf("%s(%d) attempted RCON login with password {FFFFFF}%s{FF6347}.", PlayerName(i), i, password), 5); // will send message to admins above level 5
+				break;
+			}
+		}
+	}
+	else
+	{
+		new pIP[16];
+		foreach(new i : Player)
+		{
+			GetPlayerIp(i, pIP, sizeof(pIP));
+			if(!strcmp(pIP, ip, true))
+			{
+				if(PlayerInfo[i][Admin] < 5)
+				{
+					SendAdminMessage(sprintf("{FF0000}POSSIBLE RCON BREACH:{FF6347} %s (admin level %d) successfully logged into RCON! IP:{ffffff} %s", PlayerName(i), PlayerInfo[i][Admin], ip), 5); // will send message to admins above level 5
+					SetTimerEx("KickPlayerEx", 1000, false, "i", i);
+					SendClientMessage(i, COLOR_ACMD, "[!]{FFFFFF} Nice try mate!");
+					break;					
+				}
+			}
+		}		
+	}
+	return 1;
+}
 
 public OnPlayerConnect(playerid)
 {
@@ -22775,9 +22799,7 @@ CMD:handleassistance(playerid, const params[])
 	new isTargetReporting = false;
 
 	for(new i = 0 ; i < MAX_REPORTS ; i++)
-	{
-		if(ReportInfo[i][ReportID] < 1) continue;
-		
+	{		
 		if(ReportInfo[i][ReportedBy] == target) {isTargetReporting = true; break;}
 	}
 	if(isTargetReporting)
@@ -22799,6 +22821,8 @@ forward deleteInactiveReport(playerid);
 public deleteInactiveReport(playerid)
 {
 	ClearPlayerReport(playerid);
+	SendClientMessage(playerid, 0x9C9C9CFF, "Your report was automatically cleared for inactivity and to clear the queue.");
+	SendClientMessage(playerid, -1, "If you still need urgent assistance don't hesitate to use the {ff0000}/dcpm{ffffff} command to contact admins via Discord.");
 	return 1;
 }
 
@@ -22814,25 +22838,22 @@ CMD:report(playerid, const params[])
 	new RID;
 	for(new i = 0 ; i < MAX_REPORTS ; i++)
 	{
-		if(ReportInfo[i][ReportID] < 1) continue;
-
 		if(ReportInfo[i][ReportedBy] == playerid)
 		{
-			RID = ReportInfo[i][ReportID];
+			RID = ReportInfo[i][ReportedBy];
 			cangoon = false;
 			break;
 		}
 	}
-	if(!cangoon) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have a pending report (#%d in queue)! Use /cancelreport to cancel it first.", RID);
+	if(!cangoon) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have a pending report (RID:%d)! Use /cancelreport to cancel it first.", RID);
 	
 	ReportHandledBy[playerid] = -1;
 	NumberOfReports++;
-	ReportInfo[NumberOfReports][ReportID] = NumberOfReports;
 	ReportInfo[NumberOfReports][ReportedBy] = playerid;
 	ReportInfo[NumberOfReports][HandledBy] = -1;
 	ReportInfo[NumberOfReports][ReportedPlayer] = target;
 	format(ReportInfo[NumberOfReports][ReportText], 128, "%s", reason);
-	ReportTimer[playerid] = SetTimerEx("deleteInactiveReport", REPORT_DELETE_TIME, false, "d", playerid);
+	ReportTimer[playerid] = SetTimerEx("deleteInactiveReport", 10000, false, "d", playerid);
 
 	new msgFrmt[512];
 	format(msgFrmt, 512, "{FFD70F}%s(%d)'s report on %s(%d): %s {9c9c9c}(/reports, RID:%d)", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason, NumberOfReports);
@@ -22841,6 +22862,52 @@ CMD:report(playerid, const params[])
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, ":bangbang: **%s (%d) reported %s (%d): %s**", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason);
 	#endif
+	return 1;
+}
+
+CMD:cancelreport(playerid)
+{
+	new cantgoon = true;
+	new RID;
+	for(new i = 0 ; i < MAX_REPORTS ; i++)
+	{
+		if(ReportInfo[i][ReportedBy] == playerid)
+		{
+			RID = ReportInfo[i][ReportedBy];
+			cantgoon = false;
+			break;
+		}
+	}
+	if(cantgoon) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any pending reports!");
+	
+	ClearPlayerReport(playerid);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have cancelled your report, it is no longer in the queue!");
+	SendAdminMessage(sprintf("[REPORT]{FFFF00} %s has cancelled their report (RID:%d)! {9c9c9c}(/reports)", PlayerName(RID, true), RID));
+	return 1;
+}
+CMD:trashreport(playerid, const params[])
+{
+	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if(NumberOfReports == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}There are currently no pending reports!");
+	
+	new RID, Reason[64];
+	if(sscanf(params, "is[64]", RID, Reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] trashreport <RID><Reason> {FFFFFF}(/reports)");
+	new foundRID = false;
+	new reported = -1;
+	for(new i = 0 ; i < MAX_REPORTS ; i++)
+	{
+		if(ReportInfo[i][ReportedBy] == RID)
+		{
+			foundRID = true;
+			reported = ReportInfo[i][ReportedPlayer];
+			break;
+		}
+	}
+	if(!foundRID) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Invalid report ID! Please check /reports for a list of reports.");
+
+	ClearPlayerReport(RID);
+	SendClientMessageEx(RID, COLOR_ACMD, "Your report has been trashed by %s , reason: %s", PlayerName(playerid, true), Reason);
+	SendAdminMessage(sprintf("%s has cleared %s's report on %s , reason: %s", PlayerName(playerid, true), PlayerName(RID, true), PlayerName(reported, true), Reason));
 	return 1;
 }
 
@@ -22853,11 +22920,15 @@ CMD:reports(playerid)
 	new ReportLine[138];
 	for(new i = 0 ; i < MAX_REPORTS ; i++)
 	{
-		if(ReportInfo[i][ReportID] < 1) continue;
-
-		format(ReportLine, 138, "{c6f5da}[RID:%d] %s(%d) on %s(%d): %s\n", ReportInfo[i][ReportID], PlayerName(ReportInfo[i][ReportedBy]), ReportInfo[i][ReportedBy],\
-		PlayerName(ReportInfo[i][ReportedPlayer]), ReportInfo[i][ReportedPlayer], ReportInfo[i][ReportText]);
-		strcat(ReportsDialog, ReportLine, sizeof(ReportsDialog));
+		if(strcmp(ReportInfo[i][ReportText], "NULL"))
+		{
+			if(ReportInfo[i][ReportedBy] >= 0 && ReportInfo[i][ReportedPlayer] >= 0)
+			{
+				format(ReportLine, 138, "{c6f5da}[RID:%d] %s(%d) on %s(%d): %s\n", ReportInfo[i][ReportedBy], PlayerName(ReportInfo[i][ReportedBy]), ReportInfo[i][ReportedBy],\
+				PlayerName(ReportInfo[i][ReportedPlayer]), ReportInfo[i][ReportedPlayer], ReportInfo[i][ReportText]);
+				strcat(ReportsDialog, ReportLine, sizeof(ReportsDialog));
+			}
+		}
 	}
 	Dialog_Show(playerid, REPORT_LIST, DIALOG_STYLE_MSGBOX, "Reports List", ReportsDialog, "Close", "");
 	return 1;
