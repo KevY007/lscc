@@ -22526,6 +22526,10 @@ public OnPlayerStreamIn(playerid, forplayerid)
 	{
 		ShowPlayerNameTagForPlayer(forplayerid, playerid, 0);
 	}
+	if(PlayerInfo[playerid][Nametags] == true)
+	{
+		ShowPlayerNameTagForPlayer(forplayerid, playerid, 1);	
+	}
 	if(HiddenFromMap[playerid] == true && GetPlayerVirtualWorld(playerid) >= 256 && GetPlayerVirtualWorld(playerid) <= 512)
 	{
 		HidePlayerFromMap(playerid);
