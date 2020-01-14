@@ -98,6 +98,7 @@
 #include "mapping\5.0-mappings.pwn"
 #include "mapping\5.3-mappings.pwn"
 #include "mapping\5.4-mappings.pwn"
+#include "mapping\5.4.7-mappings.pwn"
 
 #define RPC_ServerJoin (137)
 #define RPC_ServerQuit (138)
@@ -237,9 +238,11 @@ InitMappings(playerid)
 	InitV50Mapping(playerid);
 	InitV53Mapping(playerid);
 	InitV54Mapping(playerid);
-
+	InitV547Mapping(playerid);
 	return 1;
 }
+
+new AreRoadblocksOn;
 
 /*
 new BridgeRoadblocks[32];
@@ -7403,6 +7406,8 @@ public OnGameModeInit()
 	#endif
 
 	EnableStuntBonusForAll(0);
+	AreRoadblocksOn = true; // used to enable/disable borders
+	CreateBorderObjects();
 
 	CreateDynamicObject(983, 382.119537, 2528.107178, 16.193573, 0.0000, 0.0000, 268.8997, -1, -1, -1, 200.0);
 
@@ -19305,8 +19310,12 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			}
 		}
 	}
+
+	AreRoadblocksOn = true;
+
 	if(gameMap == 5)
 	{
+		AreRoadblocksOn = false;
 		if(nextGameMap != 5 && Iter_Count(gamePlayers) < MinSpecialMapPlayers)
 		{
 			while(gameMap == 5)
@@ -19317,6 +19326,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	}
 	if(gameMap == 6)
 	{
+		AreRoadblocksOn = false;
 		if(nextGameMap != 6 && Iter_Count(gamePlayers) < MinSpecialMapPlayers)
 		{
 			while(gameMap == 6)
@@ -19327,6 +19337,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	}
 	if(gameMap == 7)
 	{
+		AreRoadblocksOn = false;
 		if(nextGameMap != 7 && Iter_Count(gamePlayers) < MinSpecialMapPlayers)
 		{
 			while(gameMap == 7)
@@ -20161,6 +20172,16 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			DestroyDynamicObject(limo_flags[vehs][2]);
 			DestroyDynamicObject(limo_flags[vehs][3]);
 		}
+	}
+
+	if(AreRoadblocksOn)
+	{
+		DisableBorderObjects();
+		CreateBorderObjects();
+	}
+	else
+	{
+		DisableBorderObjects();
 	}
 
 	CallElevator(-1, 0);
