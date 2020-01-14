@@ -19311,8 +19311,6 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		}
 	}
 
-	AreRoadblocksOn = true;
-
 	if(gameMap == 5)
 	{
 		AreRoadblocksOn = false;
@@ -20178,6 +20176,11 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	{
 		DisableBorderObjects();
 		CreateBorderObjects();
+
+		foreach(new i : gamePlayers)
+		{
+			SendClientMessageEx(i, 0x69C76EFF, "[NEWS]{ffffff} All bridges connecting the three islands have been closed off by the police!");
+		}
 	}
 	else
 	{
@@ -25268,6 +25271,23 @@ CMD:website(playerid, params)
 	return 1;
 }
 
+CMD:roadblocks(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+
+	if(AreRoadblocksOn)
+	{
+		AreRoadblocksOn = false;
+ 		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase roadblocks have been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
+	}
+	else
+	{
+		AreRoadblocksOn = true;
+ 		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase roadblocks have been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
+	}
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -25300,7 +25320,7 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 3)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ipban /getip /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /getgpci /ogetgpci /serverlogs /resetderby /ocheckstats", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /getgpci /ogetgpci /serverlogs /resetderby /ocheckstats /roadblocks", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /removeallvehs /setteamar /setteamhp /setteamgun /setteamskin /setteambalance", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
