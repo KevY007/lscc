@@ -19399,8 +19399,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				}
 				case 3:
 				{
-					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}Chance %d/9 (Need <= to 3 to spawn as fugitive)", chance);
-					if(chance <= 3) guy = donor;
+					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}Chance %d/9 (Need <= to 4 to spawn as fugitive)", chance);
+					if(chance <= 4) guy = donor;
 				}
 			}
 		}
