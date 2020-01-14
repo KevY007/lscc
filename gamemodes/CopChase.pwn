@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -243,6 +243,7 @@ InitMappings(playerid)
 }
 
 new AreRoadblocksOn;
+new admin_picked_RB;
 
 /*
 new BridgeRoadblocks[32];
@@ -600,7 +601,6 @@ ClearPlayerReport(playerid)
 		NumberOfReports--;
 		if(NumberOfReports < 0) NumberOfReports = 0;
 
-		SendClientMessageToAllEx(-1, "Current # of reports: %d", NumberOfReports);	
 		KillTimer(ReportTimer[playerid]);
 	}
 	return 1;
@@ -16656,6 +16656,8 @@ public StopGameEx(reason)
 
 StopGame(reason)
 {
+	AreRoadblocksOn = admin_picked_RB;
+
 	if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 604800)
 	{
 		ClearLogs();
@@ -22882,7 +22884,7 @@ CMD:report(playerid, const params[])
 	ReportInfo[NumberOfReports][HandledBy] = -1;
 	ReportInfo[NumberOfReports][ReportedPlayer] = target;
 	format(ReportInfo[NumberOfReports][ReportText], 128, "%s", reason);
-	ReportTimer[playerid] = SetTimerEx("deleteInactiveReport", 10000, false, "d", playerid);
+	ReportTimer[playerid] = SetTimerEx("deleteInactiveReport", REPORT_DELETE_TIME, false, "d", playerid);
 
 	new msgFrmt[512];
 	format(msgFrmt, 512, "{FFD70F}%s(%d)'s report on %s(%d): %s {9c9c9c}(/reports, RID:%d)", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason, NumberOfReports);
@@ -25277,11 +25279,13 @@ CMD:roadblocks(playerid)
 
 	if(AreRoadblocksOn)
 	{
+		admin_picked_RB = false;
 		AreRoadblocksOn = false;
  		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase roadblocks have been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
 	}
 	else
 	{
+		admin_picked_RB = true;
 		AreRoadblocksOn = true;
  		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase roadblocks have been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
 	}
