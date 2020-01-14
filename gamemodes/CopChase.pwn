@@ -6676,8 +6676,9 @@ CMD:carbomb(playerid, const params[])
 			GetPlayerHealth(pl, HP);
 			if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn])) SetPlayerHealth(pl, 0.0);
 			else if(IsPlayerInRangeOfPoint(pl, 3.5, vX, vY, vZ)) SetPlayerHealth(pl, 0.0);
-			else if(IsPlayerInRangeOfPoint(pl, 7.5, vX, vY, vZ)) SetPlayerHealth(pl, HP - 50.0);
-			else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 25.0);
+			else if(IsPlayerInRangeOfPoint(pl, 5.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 65.0);
+			else if(IsPlayerInRangeOfPoint(pl, 7.5, vX, vY, vZ)) SetPlayerHealth(pl, HP - 40.0);
+			else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 30.0);
 		}
 
 		CreateExplosion(vX, vY, vZ, 6, 15.0);
@@ -25258,13 +25259,13 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/acmds /a(dmin) /kick /forcerules /slap /mute /unmute /jail /unjail", AdminLevelNameEx(1, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/warn /showadminrecord /oshowadminrecord /goto /bring /putinveh /fix ", AdminLevelNameEx(1, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(un)freeze /(un)freezeteam /sethp /setar /setvw /setinterior /gotopos /aveh", AdminLevelNameEx(1, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bancheck /unfreezeall /freezeall /aremovespike(s) /forcetutorial", AdminLevelNameEx(1, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bancheck /unfreezeall /trashreport /freezeall /aremovespike(s) /forcetutorial", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteam /aremoveroadblock(s) /flip /forceautojoin /removeavehs", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkweapons /getplayervehicle /game <ooc/freee> /countdown /forcerule", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/removeveh /fixallvehs /set(time/weather) /avehcolor /ann(ounce)", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changemypin /handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /interiors /fixtires /silentslap", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /oviewnotes /anotes /shotlisten /logs", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /oviewnotes /anotes /shotlisten /logs /reports", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
