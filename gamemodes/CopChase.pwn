@@ -623,6 +623,17 @@ ClearReports()
 	return 1;
 }
 
+// All music is taken from "https://www.internet-radio.com/" - in case a link doesn't work, it's their fault.
+
+new RandomSongURL[][] =
+{
+	{"https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://us4.internet-radio.com:8258/listen.pls&t=.pls"}, // Florida Rock
+	{"https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk2.internet-radio.com:8024/listen.pls&t=.pls"}, // UK Music some shit
+	{"https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://www.partyviberadio.com:8016/listen.pls?sid=2&t=.pls"}, // PARTY VIBE RADIO - Hip Hop
+	{"https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://us2.internet-radio.com:8072/listen.pls&t=.pls"}, // Beethoven music because it's cool
+	{"https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk4.internet-radio.com:8049/listen.pls&t=.pls"} // EDM - some crazy dance music
+};
+
 new PlayerText:Indicator[MAX_PLAYERS];
 new PlayerText:IndicatorBox[MAX_PLAYERS];
 new PlayerText:Indicator1[MAX_PLAYERS];
@@ -1166,6 +1177,7 @@ new beingCuffed[MAX_PLAYERS];
 new beingDragged[MAX_PLAYERS];
 new beingRevived[MAX_PLAYERS];
 new bool:isReviving[MAX_PLAYERS];
+new bool:isHotwiring[MAX_PLAYERS];
 
 new tazeTimer[MAX_PLAYERS];
 new weaponAmmo[MAX_PLAYERS][13];
@@ -9663,7 +9675,7 @@ CMD:r(playerid, const params[])
 		if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap == 7)
 		{
 			if(p != President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
-			else SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] President %s: %s", PlayerName(playerid, true), iText); 
+			else if(p == President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] President %s: %s", PlayerName(playerid, true), iText); 
 		}
   	}
   	return 1;
@@ -10358,6 +10370,8 @@ public OnRconLoginAttempt(ip[], password[], success)
 
 public OnPlayerConnect(playerid)
 {
+	PlayAudioStreamForPlayer(playerid, RandomSongURL[random(sizeof(RandomSongURL))]); // Play random music on connect
+
 	DakarPlayer[playerid] = 0;
 	DakarPlayerCP[playerid] = 0;
 
@@ -10514,6 +10528,7 @@ public OnPlayerConnect(playerid)
 	beingDragged[playerid] = -1;
 	beingRevived[playerid] = -1;
 	isReviving[playerid] = false;
+	isHotwiring[playerid] = false;
 	InitMappings(playerid);
 	pDrunkLevelLast[playerid] = 0;
 
@@ -11338,7 +11353,8 @@ public PlayerActionTimer(playerid, action_type, target)
 	{
 		ActionTime[playerid]--;
 		PlayerTextDrawShow(playerid, ActionText[playerid]);
-		PlayerTextDrawSetString(playerid, ActionText[playerid], sprintf("~r~%d ~w~seconds left to complete action.", ActionTime[playerid]+1));
+		if(ActionTime[playerid] > 5) PlayerTextDrawSetString(playerid, ActionText[playerid], sprintf("~r~%d ~w~seconds left to complete action.", ActionTime[playerid]+1));
+		else PlayerTextDrawSetString(playerid, ActionText[playerid], sprintf("~g~%d ~w~seconds left to complete action.", ActionTime[playerid]+1));
 	}
 	else if(ActionTime[playerid] == 0)
 	{
@@ -11400,6 +11416,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							playerWounded[target] = 0;
 							beingRevived[target] = -1;
 							isReviving[playerid] = false;
+							isHotwiring[playerid] = false;
 							playerCuffed[target] = false;
 							playerTazed[target] = false;
 							PlayerInfo[playerid][ReviveCount] += 1;
@@ -11447,6 +11464,54 @@ public PlayerActionTimer(playerid, action_type, target)
 					SendClientMessageEx(target, COLOR_ACMD, "[!]{FFFFFF} %s was too far from you and failed to revive you!", PlayerName(playerid));
 					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You moved away too far from %s and failed to revive them!", PlayerName(target));
 				}				
+			}
+			case 5: // target = vehicle ID
+			{
+				if(!IsPlayerInVehicle(playerid, target)) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are no longer in the vehicle you were hotwiring, attempt failed!");
+				else if(PlayerInfo[playerid][currentTeam] != 2) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are no longer a fugitive, attempt failed!");
+				else if(playerWounded[playerid] > 0) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have been killed, hotwire attempt failed!");
+				else
+				{
+					isHotwiring[playerid] = false;
+					new chance;
+					chance = random(99);
+
+					if(PlayerInfo[playerid][Donator] == 0)
+					{
+						if(chance >= 49)
+						{
+							new engine, lights, alarm, doors, bonnet, boot, objective;
+							GetVehicleParamsEx(target,engine,lights,alarm,doors,bonnet,boot,objective);
+							SetVehicleParamsEx(target, true, true, true, doors, bonnet, boot, true);
+							SendClientMessageEx(target, COLOR_GREEN, "HOTWIRE:{ffffff} You have successfully hotwired the vehicle!");
+						}
+						else
+						{
+							SendClientMessageEx(target, COLOR_GREEN, "HOTWIRE:{ffffff} You have failed to hotwire this vehicle!");
+						}
+					}
+					else if(PlayerInfo[playerid][Donator] == 1)
+					{
+						if(chance >= 29)
+						{
+							new engine, lights, alarm, doors, bonnet, boot, objective;
+							GetVehicleParamsEx(target,engine,lights,alarm,doors,bonnet,boot,objective);
+							SetVehicleParamsEx(target, true, true, true, doors, bonnet, boot, true);
+							SendClientMessageEx(target, COLOR_GREEN, "HOTWIRE:{ffffff} You have successfully hotwired the vehicle!");
+						}
+						else
+						{
+							SendClientMessageEx(target, COLOR_GREEN, "HOTWIRE:{ffffff} You have failed to hotwire this vehicle!");
+						}						
+					}
+					else if(PlayerInfo[playerid][Donator] > 1)
+					{
+						new engine, lights, alarm, doors, bonnet, boot, objective;
+						GetVehicleParamsEx(target,engine,lights,alarm,doors,bonnet,boot,objective);
+						SetVehicleParamsEx(target, true, true, true, doors, bonnet, boot, true);
+						SendClientMessageEx(target, COLOR_GREEN, "HOTWIRE:{ffffff} You have successfully hotwired the vehicle!");						
+					}
+				}
 			}
 		}
 	}
@@ -11554,6 +11619,29 @@ CMD:lockpick(playerid, const params[])
 		cmd_me(playerid, sprintf("reaches for the lock of the %s. Lockpicking it carefully.", GetVehicleNameFromModel(GetVehicleModel(vehicleid))));
 		Cooldown[playerid] = gettime() + 15; // 15 sec cooldown
 	}
+	return 1;
+}
+
+CMD:hotwire(playerid)
+{
+	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+	
+	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not in the copchase!");
+	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only fugitives can use this command!");
+	if(!IsPlayerInAnyVehicle(playerid))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in a vehicle to use this command!");
+	new vid = GetPlayerVehicleID(playerid);
+	if(vehicleTeam[vid] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You already have the keys for this vehicle, no need to hotwire it!");
+	if(isHotwiring[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already hotwiring this vehicle!");
+
+	if(vehicleTeam[vid] == 1)ActionTime[playerid] = 20;
+	else ActionTime[playerid] = 15;
+	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 5, vid);
+	isHotwiring[playerid] = true;
+	cmd_me(playerid, sprintf("bends down and attempts to hotwire the %s .", GetVehicleNameFromModel(GetVehicleModel(vid))));
+	SendClientMessageEx(playerid, COLOR_GREEN, "HOTWIRE: {ffffff}You are now attempting to hotwire a vehicle.");
+	if(PlayerInfo[playerid][Donator] == 0) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{c9c9c9} There is a 50 percent chance that your hotwire attempt will fail!");
+	else if(PlayerInfo[playerid][Donator] == 1) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{c9c9c9} There is a 30 percent chance that your hotwire attempt will fail!");
+	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{c9c9c9} You are a silver donator or higher - your hotwire attempt will not fail!");
 	return 1;
 }
 
@@ -13134,6 +13222,8 @@ public OnLoadToyData(playerid, corrupt_check)
 forward public OnPlayerLogin(playerid);
 public OnPlayerLogin(playerid)
 {
+	StopAudioStreamForPlayer(playerid); // stop the login music
+
 	TextDrawHideForPlayer(playerid, LogoText);
 
 	foreach(new p : Player)
@@ -15537,8 +15627,8 @@ CMD:languages(playerid)
 
 ShowBronzeDonatorPerks(playerid)
 {
-	static tutStr[6300];
-    format(tutStr, 6300, "{FFD70F}Rank displayed above the head (3DTextLabel)\n");
+	static tutStr[6364];
+    format(tutStr, 6364, "{FFD70F}Rank displayed above the head (3DTextLabel)\n");
     strcat(tutStr, "{FFD70F}Donator rank in our discord group\n");
     strcat(tutStr, "{FFD70F}One time usage of /fix or /flip every round (Both count)\n");
     strcat(tutStr, "{FFD70F}+60 ammo on AK/M4 and +30 in deagle/shotgun in Copchase\n");
@@ -15550,6 +15640,7 @@ ShowBronzeDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}/donatorwheels\n");
 	strcat(tutStr, "{FFD70F}/copcarcolor [color id 1] [color id 2]\n");
     strcat(tutStr, "{FFD70F}Rank in /o(oc) chat\n");
+	strcat(tutStr, "{FFD70F}Higher chance to successfully hotwire a vehicle.\n");
     strcat(tutStr, "{FFD70F}Sultan spawn chance in derby\n");
     strcat(tutStr, "{FFD70F}Ability to buy donator vehicles and restricted skins\n");
     strcat(tutStr, "{FFD70F}Free (1) namechange (/namechange)\n");
@@ -15562,8 +15653,8 @@ ShowBronzeDonatorPerks(playerid)
 
 ShowSilverDonatorPerks(playerid)
 {
-	static tutStr[6144];
-	format(tutStr, 6144, "{FFD70F}All bronze donator features\n");
+	static tutStr[6200];
+	format(tutStr, 6200, "{FFD70F}All bronze donator features\n");
     strcat(tutStr, "{FFD70F}Two times usage of /fix or /flip every round (Both count)\n");
     strcat(tutStr, "{FFD70F}Sandking & Hotring spawn chance in derby\n");
     strcat(tutStr, "{FFD70F}+6m taser/beanbag range\n");
@@ -15571,6 +15662,7 @@ ShowSilverDonatorPerks(playerid)
 	strcat(tutStr, "{FFD70F}/donorvehcolor [color 1] [color 2]\n");
     strcat(tutStr, "{FFD70F}+120 ammo on AK/M4 and +60 in deagle/shotgun in Copchase\n");
     strcat(tutStr, "{FFD70F}Free (3) namechanges (/namechange)\n");
+	strcat(tutStr, "{FFD70F}Hotwire attempt always successful.\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Hydra in Freeroam\n");
     strcat(tutStr, "{FFD70F}Slightly higher chance of spawning as a fugitive\n");
 	strcat(tutStr, "{FFD70F}+30 HP in Copchase. Total: 130 HP\n");
@@ -16914,6 +17006,7 @@ StopGame(reason)
 		beingDragged[i] = -1;
 		beingRevived[i] = -1;
 		isReviving[i] = false;
+		isHotwiring[i] = false;
 		Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_GOLD, " ");
 		PlayerInfo[i][InsideTp] = -1;
 		DisablePlayerCheckpoint(i);
@@ -17255,7 +17348,7 @@ public SpawnPTP()
 			}
 		}		
 	}
-	GameTextForPlayer(President, "YOU ARE THE PRESIDENT!", 2000, 4);
+	GameTextForPlayer(President, "~b~~h~~h~YOU ARE THE PRESIDENT!", 2000, 4);
 
 	PTP_currentDest = random(4);
 
@@ -17293,7 +17386,7 @@ public SendTipPTP()
 			if(playa == President) SendClientMessage(President, COLOR_GREEN, "TIP: {FFFFFF}Don't leave the bulletproof limo unless you have no other choice. You were given a Colt .45 for protection.");
 			else if(playa != President) 
 			{
-				SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch:{ffffff} We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
+				SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
 				SetPlayerHealth(playa, 100.0);
 				SetPlayerArmour(playa, 100.0);
 			}
@@ -18518,10 +18611,11 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 
 		if((IsPlayerInAnyVehicle(playerid) && GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsPlayerDrivebying(playerid)) && newkeys & KEY_CROUCH)
 		{
-			new Float:dXX, Float:dYY, Float:dZZ;
+			/*new Float:dXX, Float:dYY, Float:dZZ;
 			GetPlayerPos(playerid, dXX, dYY, dZZ);
-			SetPlayerPos(playerid, dXX, dYY, dZZ - 2.0);
-			/*ApplyAnimation(playerid,"PED","CAR_GETIN_RHS",4.1,0,0,0,0,1,1);*/
+			SetPlayerPos(playerid, dXX, dYY, dZZ - 2.0);*/
+			RemovePlayerFromVehicle(playerid);
+			ApplyAnimation(playerid,"PED","CAR_GETIN_RHS",4.1,0,0,0,0,1,1);
 
 			SetTimerEx("revertDriveby", 500, false, "dddd", playerid, GetPlayerWeapon(playerid), GetPlayerVehicleID(playerid), GetPlayerVehicleSeat(playerid));
 		}
@@ -20150,7 +20244,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	    new tVeh = CreateVehicle(RandomCarLocs[idx][t_vSModel], RandomCarLocs[idx][t_vSX], RandomCarLocs[idx][t_vSY], RandomCarLocs[idx][t_vSZ], RandomCarLocs[idx][t_vSA], random(254), random(254), -1, 0);
 		SetVehicleVirtualWorld(tVeh, 0);
 		Iter_Add(GameVehicles, tVeh);
-		vehicleTeam[tVeh] = 2;
+		vehicleTeam[tVeh] = 3;
 	}
 
 	for(new idx = 0; idx < sizeof(RentalLocs); idx++)
@@ -22887,7 +22981,7 @@ CMD:report(playerid, const params[])
 	ReportTimer[playerid] = SetTimerEx("deleteInactiveReport", REPORT_DELETE_TIME, false, "d", playerid);
 
 	new msgFrmt[512];
-	format(msgFrmt, 512, "{FFD70F}%s(%d)'s report on %s(%d): %s {9c9c9c}(/reports, RID:%d)", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason, NumberOfReports);
+	format(msgFrmt, 512, "{FFD70F}%s(%d)'s report on %s(%d): %s {9c9c9c}(/reports, RID:%d)", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason, playerid);
 	SendAdminMessage(msgFrmt, 1, false);
 	SendClientMessageEx(playerid, 0x7EA8DEFF, "Thank you for your report. It is currently #%d in the queue.", NumberOfReports);
 	#if defined dcconnector_included
@@ -25503,11 +25597,11 @@ CMD:engine(playerid)
    				SendClientMessageEx(playerid, COLOR_RED, "The vehicle is totalled!");
 			    return 1;
 			}
-			if(IsCopVehicle(vid) && gameMap != 7)
+			if((IsCopVehicle(vid) && gameMap != 7) || vehicleTeam[vid] == 3)
 			{
 			    if(PlayerInfo[playerid][currentTeam] == 2)
 			    {
-			        return SendClientMessageEx(playerid, COLOR_RED, "You cannot use cop's vehicles!");
+			        return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You do not have the keys for this vehicle. You can attempt to hotwire it! {c9c9c9}(/hotwire)");
 			    }
 			}
 			playerBypassMute[playerid] = true;
