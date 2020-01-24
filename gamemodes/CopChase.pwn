@@ -5688,6 +5688,8 @@ public OnBanEvadeCheck(playerid, corrupt_check, bool: forceban)
 				SendAdminMessage(sprintf("%s is evading as %s. (temp banned) /bancheck, /checkplayer, /forcebanevaders to ban for evade.", PlayerName(playerid, true), name));
 				if(GetAdminCount(true, 2) == 0 || forceban == true)
 				{
+					SetPlayerPos(playerid, 1000000, 11, 1000000);
+					GameTextForPlayer(playerid,"~r~~h~Nice try!", 120000, 4);
 					BanPlayer("SERVER", playerid, sprintf("Ban Evading as %s", name), false, bantime, true);
 					break;
 				}
@@ -5702,6 +5704,8 @@ public OnBanEvadeCheck(playerid, corrupt_check, bool: forceban)
 				SendAdminMessage(sprintf("%s is evading as %s. (perma banned) /bancheck, /checkplayer, /forcebanevaders to ban for evade.", PlayerName(playerid, true), name));
 				if(GetAdminCount(true, 2) == 0 || forceban == true)
 				{
+					SetPlayerPos(playerid, 1000000, 11, 1000000);
+					GameTextForPlayer(playerid,"~r~~h~Nice try!", 120000, 4);
 					BanPlayer("SERVER", playerid, sprintf("Ban Evading as %s", name), true, 8760);
 					break;
 				}
@@ -6668,6 +6672,12 @@ CMD:carbomb(playerid, const params[])
 		PlayerInfo[playerid][CarBombOn] = vehicleid;
 		PlayerInfo[playerid][CarBomb]--;
 
+		static string[40]; 
+	    format(string, sizeof(string), "** Ticking sounds can be heard **", params);
+	    veicolo_callsign_testo[vehicleid] = Create3DTextLabel(string, 0x9370DBFF, 0.0, 0.0, 900.0, 20.0, 0, 1);
+	    Attach3DTextLabelToVehicle( veicolo_callsign_testo[vehicleid], vehicleid, -0.7, -1.9, -0.3);
+	    veicolo_callsign_status[vehicleid] = 1;		
+
 		SendClientMessageEx(playerid, COLOR_ACMD, "[#] {FFFFFF}You have attached a carbomb on the vehicle, /carbomb again to explode it.");
 	}
 	else
@@ -6690,10 +6700,10 @@ CMD:carbomb(playerid, const params[])
 		{
 			GetPlayerHealth(pl, HP);
 			if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn])) SetPlayerHealth(pl, 0.0);
-			else if(IsPlayerInRangeOfPoint(pl, 3.5, vX, vY, vZ)) SetPlayerHealth(pl, 0.0);
-			else if(IsPlayerInRangeOfPoint(pl, 5.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 65.0);
-			else if(IsPlayerInRangeOfPoint(pl, 7.5, vX, vY, vZ)) SetPlayerHealth(pl, HP - 40.0);
-			else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 30.0);
+			else if(IsPlayerInRangeOfPoint(pl, 2.0, vX, vY, vZ)) SetPlayerHealth(pl, 0.0);
+			else if(IsPlayerInRangeOfPoint(pl, 5.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 50.0);
+			else if(IsPlayerInRangeOfPoint(pl, 7.5, vX, vY, vZ)) SetPlayerHealth(pl, HP - 30.0);
+			else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 25.0);
 		}
 
 		CreateExplosion(vX, vY, vZ, 6, 15.0);
@@ -6810,7 +6820,7 @@ public AllowCopsEnter()
 
 CMD:enter(playerid)
 {
-	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid]) return 1;
+	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return 1;
 
 	if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][lastEnterExitTick]) < 2000)
 	{
@@ -9652,7 +9662,7 @@ CMD:wt(playerid, const params[])
   	{
   	    if(PlayerInfo[p][currentTeam] == 2 && PlayerInfo[p][inGame]) 
   	    {
-  	    	SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[WALKIE TALKIE] %s: %s", PlayerName(playerid, true), iText);
+  	    	SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}****[CH:69420, S:1] %s: %s", PlayerName(playerid, true), iText);
   	    }
   	}
   	return 1;
@@ -16000,7 +16010,7 @@ Dialog:MANAGELANGUAGES(playerid, response, listitem, inputtext[])
 CMD:credits(playerid)
 {
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{00CCFF}LS:CC {FFFFFF}Credits", "\
-	{FF0000}Script Developer: {FFFFFF}KevY (minor contributions: unbelievable)\n\
+	{FF0000}Script Developer: {FFFFFF}KevY (minor contributions: ivek & )\n\
 	{FFFF00}Ideas & Wishes from everyone in the server.\n\
 	{4FF898}Mapper Team: {FFFFFF}Keanu Petrosayan & Spredde\n\
 	{FFFFFF}I also thank the staff team, if anyone was missed. Contact KevY\
@@ -17344,7 +17354,7 @@ public SpawnPTP()
 			}	
 			if(PlayerInfo[playa][currentTeam] == 2)
 			{
-				SendClientMessage(playa, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: They will set off! Hurry, get in a car and catch up to them!");
+				SendClientMessage(playa, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: They will set off! Hurry, get in a car and catch up to them!");
 			}
 		}		
 	}
@@ -19839,7 +19849,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 				SetPlayerPos(playerGiveGun, 1549.4265,-1041.6547,47.4149);
 				SetPlayerFacingAngle(playerGiveGun, 120.7);
-				foreach(new z : Fugitives) SendClientMessageEx(z, COLOR_GOLD, "{FFEC8B}**[WALKIE TALKIE] Stranger: %s, you are the sniper. Your objective is to shoot cops with your rifle.", PlayerName(playerGiveGun, true));
+				foreach(new z : Fugitives) SendClientMessageEx(z, COLOR_GOLD, "{FFEC8B}****[CH:69420, S:1] Stranger: %s, you are the sniper. Your objective is to shoot cops with your rifle.", PlayerName(playerGiveGun, true));
 			}
 
 			foreach(new z : Fugitives)
@@ -20000,8 +20010,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				if(PlayerInfo[z][currentTeam] == 2)
 				{
 					SendClientMessageEx(z, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You must assassinate {ff0000}the president {ffffff}before he gets to his destination. Work as a {FF0000}TEAM{ffffff}.");
-					SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Our insider says the president is leaving the courtroom in Unity.");
-					SendClientMessageEx(z, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: He will be transported to the city hall in San Fierro or Las Venturas, it's on you to find out. He is protected well, so watch out!");		
+					SendClientMessageEx(z, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: Our insider says the president is leaving the courtroom in Unity.");
+					SendClientMessageEx(z, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: He will be transported to the city hall in San Fierro or Las Venturas, it's on you to find out. He is protected well, so watch out!");		
 				}
 				if(PlayerInfo[z][currentTeam] == 1)
 				{
@@ -20045,8 +20055,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			{
 				if(playa != RobberySquadLeader) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Enter the bank and protect the heist leader (%s) while he robs it.", PlayerName(RobberySquadLeader, true));
 				else SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You are the heist leader, enter the bank, locate the bank vault and rob it (/robbank)");
-				SendClientMessageEx(playa, COLOR_GOLD, "{FFEC8B}**[WALKIE TALKIE] Stranger: Stay inside the bank meanwhile the heist leader robs the money.");
-				SendClientMessageEx(playa, COLOR_GOLD, "{FFEC8B}**[WALKIE TALKIE] Stranger: When he gets the cash then you can all get out at once and stick, do not disperse.");
+				SendClientMessageEx(playa, COLOR_GOLD, "{FFEC8B}****[CH:69420, S:1] Stranger: Stay inside the bank meanwhile the heist leader robs the money.");
+				SendClientMessageEx(playa, COLOR_GOLD, "{FFEC8B}****[CH:69420, S:1] Stranger: When he gets the cash then you can all get out at once and stick, do not disperse.");
 				SendClientMessageEx(playa, COLOR_GOLD, "ROBBER: {FFFFFF}Use /wt to co-ordinate with the heist members and determine your approach.");
 			}
 		}
@@ -20584,7 +20594,7 @@ public SendStrangerMessage()
 	if(gameMap != 5) return 1;
 	foreach(new p : Fugitives) 
 	{
-		SendClientMessageEx(p, COLOR_GOLD, "{FFEC8B}**[WALKIE TALKIE] Stranger: Hurry up, don't worry about the police officers, just get to the Burritos, man!");
+		SendClientMessageEx(p, COLOR_GOLD, "{FFEC8B}****[CH:69420, S:1] Stranger: Hurry up, don't worry about the police officers, just get to the Burritos, man!");
 	}
 	return 1;
 }
@@ -20775,7 +20785,7 @@ public winPTP()
 				}    
 				if(PlayerInfo[playboys][currentTeam] == 2)
 				{
-					SendClientMessageEx(playboys, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Damn, the president's backup has arrived, no way we're getting to him now!");
+					SendClientMessageEx(playboys, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: Damn, the president's backup has arrived, no way we're getting to him now!");
 				}
 			}
 			StopGame(7);
@@ -20830,7 +20840,7 @@ public OnPlayerEnterCheckpoint(playerid)
 
                 if(PlayerInfo[playboys][currentTeam] == 2)
                 {
-                    SendClientMessageEx(playboys, 0xFFEC8BFF, "[WALKIE TALKIE] Stranger: Damn, the president has reached the destination, but there's still a chance to get him!");
+                    SendClientMessageEx(playboys, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: Damn, the president has reached the destination, but there's still a chance to get him!");
 					SendClientMessageEx(playboys, COLOR_GREEN, "OBJECTIVE:{FFFFFF} The president has arrived at the destination, but his backup hasn't, so there's still a chance...");
 					SendClientMessageEx(playboys, -1, newobj2);
                 }
@@ -21565,7 +21575,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 			{
 				if(PlayerInfo[playa][currentTeam] == 2)
 				{
-					SendClientMessageEx(playa, 0xFFEC8BFF, "[WALKIE TALKIE] %s: Yes, I got him! The president is dead!", PlayerName(killerid, true));
+					SendClientMessageEx(playa, 0xFFEC8BFF, "**[CH:69420, S:1] %s: Yes, I got him! The president is dead!", PlayerName(killerid, true));
 				}
 			} 
 		}
@@ -24316,6 +24326,19 @@ CMD:givenamechange(playerid, const params[])
 	return 1;
 }
 
+CMD:fakeagivetokenstoall(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 6) return 0;
+    new cash;
+	if(sscanf(params, "d", cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakeagivetokenstoall [tokens]");
+	foreach(new target : Player)
+	{
+		if(PlayerInfo[target][LoggedIn] == false) continue;
+		SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s {FFFFFF}%s has given everyone %d tokens. You have total of %d tokens now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
+	}
+	return 1;
+}
+
 CMD:agivetokenstoall(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -25437,7 +25460,7 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 6)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /kickall /omakedonator /agivetokenstoall /setflags", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /kickall /omakedonator /(fake)agivetokenstoall /setflags", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
