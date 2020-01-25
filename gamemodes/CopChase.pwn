@@ -24334,7 +24334,7 @@ CMD:fakeagivetokenstoall(playerid, const params[])
 	foreach(new target : Player)
 	{
 		if(PlayerInfo[target][LoggedIn] == false) continue;
-		SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s {FFFFFF}%s has given everyone %d tokens. You have total of %d tokens now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
+		SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s {FFFFFF}%s has given everyone %d tokens. You have total of %d tokens now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]+cash);
 	}
 	return 1;
 }
