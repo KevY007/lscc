@@ -10465,7 +10465,7 @@ public OnPlayerConnect(playerid)
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are not allowed to use this name! Please join with a different name.");
 		SetTimerEx("KickPlayerEx", 1000, false, "i", playerid);		
 	}
-	
+
 	PlayAudioStreamForPlayer(playerid, RandomSongURL[random(sizeof(RandomSongURL))]); // Play random music on connect
 
 	new temp[24];
@@ -10527,46 +10527,57 @@ public OnPlayerConnect(playerid)
 
 	format(PlayerInfo[playerid][ISP], 64, "N/A");
 
-	PICK_NAME:PlayerInfo[playerid][RP_Name] = RP_FirstNames[random(sizeof(RP_FirstNames))];
-	PlayerInfo[playerid][RP_Surname] = RP_LastNames[random(sizeof(RP_LastNames))];
-
-	foreach(new p : Player)
+	if(strcmp(PlayerNameEx(playerid), "CroatiaGM"))
 	{
-		if(p == playerid) continue;
+		PICK_NAME:PlayerInfo[playerid][RP_Name] = RP_FirstNames[random(sizeof(RP_FirstNames))];
+		PlayerInfo[playerid][RP_Surname] = RP_LastNames[random(sizeof(RP_LastNames))];
 
-		if(PlayerInfo[p][RP_Name] == PlayerInfo[playerid][RP_Name] && PlayerInfo[p][RP_Surname] == PlayerInfo[playerid][RP_Surname])
+		foreach(new p : Player)
 		{
-			goto PICK_NAME;
-			break;
-		}
-		if(!strcmp(PlayerName(playerid), PlayerInfo[p][Name]))
-		{
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This name is already taken, join with a different name!");
-			SetTimerEx("KickPlayerEx", 1000, false, "i", playerid);
-			break;
-		}
+			if(p == playerid) continue;
 
-		PlayerInvisibleFor[playerid][p] = false;
-		PlayerHiddenFor[playerid][p] = false;
-		if (PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PInvisible") == 1)
-		{
-			ShowPlayerNameTagForPlayer(playerid, p, 0);
-			PlayerInvisibleFor[p][playerid] = true;
-		}
-		else
-		{
-			PlayerInvisibleFor[p][playerid] = false;
-		}
+			if(PlayerInfo[p][RP_Name] == PlayerInfo[playerid][RP_Name] && PlayerInfo[p][RP_Surname] == PlayerInfo[playerid][RP_Surname])
+			{
+				goto PICK_NAME;
+				break;
+			}
+			if(!strcmp(PlayerName(playerid), PlayerInfo[p][Name]))
+			{
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This name is already taken, join with a different name!");
+				SetTimerEx("KickPlayerEx", 1000, false, "i", playerid);
+				break;
+			}
 
-		if (PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PHidden") == 1)
-		{
-			ShowPlayerOnScoreBoard(p, playerid, false);
-			PlayerHiddenFor[p][playerid] = true;
+			PlayerInvisibleFor[playerid][p] = false;
+			PlayerHiddenFor[playerid][p] = false;
+			if (PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PInvisible") == 1)
+			{
+				ShowPlayerNameTagForPlayer(playerid, p, 0);
+				PlayerInvisibleFor[p][playerid] = true;
+			}
+			else
+			{
+				PlayerInvisibleFor[p][playerid] = false;
+			}
+
+			if (PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PHidden") == 1)
+			{
+				ShowPlayerOnScoreBoard(p, playerid, false);
+				PlayerHiddenFor[p][playerid] = true;
+			}
+			else
+			{
+				PlayerHiddenFor[p][playerid] = false;
+			}
 		}
-		else
-		{
-			PlayerHiddenFor[p][playerid] = false;
-		}
+	}
+	else
+	{
+		PlayerInfo[playerid][RP_Name] = -1;
+		PlayerInfo[playerid][RP_Surname] = -1;
+
+		strcat(PlayerInfo[playerid][RP_Name], "Vladimir");
+		strcat(PlayerInfo[playerid][RP_Surname], "Putin");
 	}
 
 	SetPVarInt(playerid, "InvitedToClan", -1);
@@ -13366,6 +13377,11 @@ public OnPlayerLogin(playerid)
 	foreach(new p : Player)
 	{
 		if(p == playerid) continue;
+
+		if(PlayerInfo[p][Admin])
+		{
+			SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s's RP name is %s.", PlayerName(playerid, true), PlayerNameRP(playerid));
+		}
 
 		if(PlayerInvisibleFor[p][playerid] == true && PlayerInfo[playerid][Admin] >= 4)
 		{
@@ -25746,7 +25762,7 @@ CMD:setrpname(playerid, const params[])
 	PlayerInfo[playerid][RP_Name] = name;
 	PlayerInfo[playerid][RP_Surname] = lastname;
 	SendClientMessageEx(playerid, COLOR_ACMD, ">>{ffffff} Your roleplay name has been set to %s %s .", name, lastname);
-
+	SendAdminMessage(sprintf("%s has set their RP name to %s .", PlayerName(playerid), PlayerNameRP(playerid)), 1);
 	return 1;
 }
 
