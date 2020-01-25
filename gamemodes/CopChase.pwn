@@ -10527,58 +10527,47 @@ public OnPlayerConnect(playerid)
 
 	format(PlayerInfo[playerid][ISP], 64, "N/A");
 
-	if(strcmp(PlayerNameEx(playerid), "CroatiaGM"))
+	PICK_NAME:PlayerInfo[playerid][RP_Name] = RP_FirstNames[random(sizeof(RP_FirstNames))];
+	PlayerInfo[playerid][RP_Surname] = RP_LastNames[random(sizeof(RP_LastNames))];
+
+	foreach(new p : Player)
 	{
-		PICK_NAME:PlayerInfo[playerid][RP_Name] = RP_FirstNames[random(sizeof(RP_FirstNames))];
-		PlayerInfo[playerid][RP_Surname] = RP_LastNames[random(sizeof(RP_LastNames))];
-
-		foreach(new p : Player)
+		if(p == playerid) continue;
+		if(PlayerInfo[p][RP_Name] == PlayerInfo[playerid][RP_Name] && PlayerInfo[p][RP_Surname] == PlayerInfo[playerid][RP_Surname])
 		{
-			if(p == playerid) continue;
+			goto PICK_NAME;
+			break;
+		}
+		if(!strcmp(PlayerName(playerid), PlayerInfo[p][Name]))
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This name is already taken, join with a different name!");
+			SetTimerEx("KickPlayerEx", 1000, false, "i", playerid);
+			break;
+		}
 
-			if(PlayerInfo[p][RP_Name] == PlayerInfo[playerid][RP_Name] && PlayerInfo[p][RP_Surname] == PlayerInfo[playerid][RP_Surname])
-			{
-				goto PICK_NAME;
-				break;
-			}
-			if(!strcmp(PlayerName(playerid), PlayerInfo[p][Name]))
-			{
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This name is already taken, join with a different name!");
-				SetTimerEx("KickPlayerEx", 1000, false, "i", playerid);
-				break;
-			}
+		PlayerInvisibleFor[playerid][p] = false;
+		PlayerHiddenFor[playerid][p] = false;
 
-			PlayerInvisibleFor[playerid][p] = false;
-			PlayerHiddenFor[playerid][p] = false;
-			if (PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PInvisible") == 1)
-			{
-				ShowPlayerNameTagForPlayer(playerid, p, 0);
-				PlayerInvisibleFor[p][playerid] = true;
-			}
-			else
-			{
-				PlayerInvisibleFor[p][playerid] = false;
-			}
-
-			if (PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PHidden") == 1)
-			{
-				ShowPlayerOnScoreBoard(p, playerid, false);
-				PlayerHiddenFor[p][playerid] = true;
-			}
-			else
-			{
-				PlayerHiddenFor[p][playerid] = false;
-			}
+		if (PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PInvisible") == 1)
+		{
+			ShowPlayerNameTagForPlayer(playerid, p, 0);
+			PlayerInvisibleFor[p][playerid] = true;
+		}
+		else
+		{
+			PlayerInvisibleFor[p][playerid] = false;
+		}
+		if(PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PHidden") == 1)
+		{
+			ShowPlayerOnScoreBoard(p, playerid, false);
+			PlayerHiddenFor[p][playerid] = true;
+		}
+		else
+		{
+			PlayerHiddenFor[p][playerid] = false;
 		}
 	}
-	else
-	{
-		PlayerInfo[playerid][RP_Name] = -1;
-		PlayerInfo[playerid][RP_Surname] = -1;
 
-		strcat(PlayerInfo[playerid][RP_Name], "Vladimir");
-		strcat(PlayerInfo[playerid][RP_Surname], "Putin");
-	}
 
 	SetPVarInt(playerid, "InvitedToClan", -1);
 	BunnyHopTimer[playerid] = -1;
@@ -25720,6 +25709,11 @@ CMD:cmds(playerid)
    	}
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{0099FF}Los Santos Copchase", cmdStr, "Okay", "");
 	return 1;
+}
+
+CMD:srp(playerid, const params[])
+{
+	return cmd_setrpname(playerid, params);
 }
 
 CMD:setrpname(playerid, const params[])
