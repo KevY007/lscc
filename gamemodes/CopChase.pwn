@@ -349,7 +349,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.8"
+#define SCRIPT_VERSION             			"5.4.7-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -571,6 +571,7 @@ new NumberOfReports = 0;
 #define MAX_REPORTS 15
 #define REPORT_DELETE_TIME 120000 // Time after which the report will be cleared (in ms).
 
+<<<<<<< HEAD
 new RP_FirstNames[28][9] =
 {
 	{"John"},
@@ -625,6 +626,8 @@ new RP_LastNames[18][13] =
 	"Kirk"
 };
 
+=======
+>>>>>>> parent of e48fb6c... dodata rp imena treba test
 enum ReportData
 {
 	ReportText[128],
@@ -961,8 +964,6 @@ enum ePlayerData
 	GPCI[64],
 	ISP[64],
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
-	RP_Name[9],
-	RP_Surname[13],
 	Score,
 	Kills,
 	Deaths,
@@ -5641,13 +5642,6 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
     return 1;
 }
 
-PlayerNameRP(playerid)
-{
-	new name[MAX_PLAYER_NAME];
-	format(name, sizeof(name), "%s %s", PlayerInfo[playerid][RP_Name], PlayerInfo[playerid][RP_Surname]);
-	return name;	
-}
-
 PlayerName(playerid, bool:removespaces=false)
 {
 	new name[MAX_PLAYER_NAME];
@@ -5693,7 +5687,7 @@ IsPlayerInArea(playerid, Float:MinX, Float:MinY, Float:MaxX, Float:MaxY)
 Action(playerid, what[])
 {
 	new iStr[256];
-	format(iStr,sizeof(iStr),"* %s %s", PlayerNameRP(playerid), what);
+	format(iStr,sizeof(iStr),"* %s %s", PlayerName(playerid, true), what);
 	NearMessage(playerid,iStr,COLOR_ME2);
 }
 
@@ -7100,7 +7094,9 @@ CMD:enter(playerid)
 					foreach(new c : Cops)
 					{
 						SetPlayerCheckpoint(c, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], 2.0);
-						SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive %s last seen entering %s. GPS Set.", PlayerNameRP(playerid), TeleportInfo[i][Name]);
+						new name[MAX_PLAYER_NAME];
+						GetPlayerName(playerid, name, sizeof(name));
+						SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive %s last seen entering %s. GPS Set.", name, TeleportInfo[i][Name]);
 					}
 				}
 			}
@@ -7880,7 +7876,6 @@ CMD:sendalltolobby(playerid, const params[])
 	TogglePlayerSpectating(id, false);
 	gSpectateID[id] = INVALID_PLAYER_ID;
 	gSpectateType[id] = SPEC_TYPE_NONE;
-	SetPlayerName(id, PlayerInfo[id][Name]);
 	SpawnPlayer(id);
 	}
 	SendAdminMessage(sprintf("%s sent all players to lobby.", PlayerName(playerid, true)));
@@ -8416,7 +8411,6 @@ CMD:sendtolobby(playerid, const params[])
 	TogglePlayerSpectating(id, false);
 	gSpectateID[id] = INVALID_PLAYER_ID;
 	gSpectateType[id] = SPEC_TYPE_NONE;
-	SetPlayerName(id, PlayerInfo[id][Name]);
 	SpawnPlayer(id);
     SendAdminMessage(sprintf("%s sent %s to lobby", PlayerName(playerid, true), PlayerName(id, true)));
     return 1;
@@ -8942,8 +8936,6 @@ CMD:lobby(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sending you to the Lobby! ");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Auto Join has been turned {00FF33}ON{FFFFFF}.");
 	inDM[playerid] = -1;
-
-	SetPlayerName(playerid, PlayerInfo[playerid][Name]);
 
 	PlayerInfo[playerid][inGame] = false;
 	PlayerInfo[playerid][currentTeam] = 0;
@@ -9742,7 +9734,7 @@ CMD:wt(playerid, const params[])
   	{
   	    if(PlayerInfo[p][currentTeam] == 2 && PlayerInfo[p][inGame]) 
   	    {
-  	    	SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}****[CH:69420, S:1] %s: %s", PlayerNameRP(playerid), iText);
+  	    	SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}****[CH:69420, S:1] %s: %s", PlayerName(playerid, true), iText);
   	    }
   	}
   	return 1;
@@ -9760,7 +9752,7 @@ CMD:r(playerid, const params[])
   	{
   	    if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap != 7) 
   	    {
-  	    	SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerNameRP(playerid), iText);
+  	    	SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
   	    }
 		if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap == 7)
 		{
@@ -10082,7 +10074,7 @@ public OnPlayerText(playerid, text[])
     	text[0] = toupper(text[0]);
 		SetPlayerChatBubble(playerid, text, COLOR_WHITE, 50.0, 5000);
 		toupper(text[0]);
-   		format(stringa,sizeof(stringa),"%s says: %s", PlayerNameRP(playerid), text);
+   		format(stringa,sizeof(stringa),"%s says: %s", PlayerName(playerid, true), text);
    	}
   	new
 	string2[128],
@@ -10102,7 +10094,7 @@ public OnPlayerText(playerid, text[])
 	  			splitpos = 100;
 			}
 		}
-		strcat(string2, sprintf("%s says:", PlayerNameRP(playerid)));
+		strcat(string2, sprintf("%s says:", PlayerName(playerid, true)));
 		
 		strcat(string2, stringa[splitpos]);
 		stringa[splitpos] = EOS;
@@ -10468,6 +10460,7 @@ public OnPlayerConnect(playerid)
 
 	PlayAudioStreamForPlayer(playerid, RandomSongURL[random(sizeof(RandomSongURL))]); // Play random music on connect
 
+<<<<<<< HEAD
 	new temp[24];
 	for(new i = 0 ; i < sizeof(RP_FirstNames) ; i++)
 	{
@@ -10487,6 +10480,8 @@ public OnPlayerConnect(playerid)
 		}
 	}
 
+=======
+>>>>>>> parent of e48fb6c... dodata rp imena treba test
 	DakarPlayer[playerid] = 0;
 	DakarPlayerCP[playerid] = 0;
 
@@ -10527,12 +10522,10 @@ public OnPlayerConnect(playerid)
 
 	format(PlayerInfo[playerid][ISP], 64, "N/A");
 
-	PICK_NAME:PlayerInfo[playerid][RP_Name] = RP_FirstNames[random(sizeof(RP_FirstNames))];
-	PlayerInfo[playerid][RP_Surname] = RP_LastNames[random(sizeof(RP_LastNames))];
-
 	foreach(new p : Player)
 	{
 		if(p == playerid) continue;
+<<<<<<< HEAD
 		if(PlayerInfo[p][RP_Name] == PlayerInfo[playerid][RP_Name] && PlayerInfo[p][RP_Surname] == PlayerInfo[playerid][RP_Surname])
 		{
 			goto PICK_NAME;
@@ -10544,6 +10537,8 @@ public OnPlayerConnect(playerid)
 			SetTimerEx("KickPlayerEx", 1000, false, "i", playerid);
 			break;
 		}
+=======
+>>>>>>> parent of e48fb6c... dodata rp imena treba test
 
 		PlayerInvisibleFor[playerid][p] = false;
 		PlayerHiddenFor[playerid][p] = false;
@@ -10596,7 +10591,6 @@ public OnPlayerConnect(playerid)
 	for(new num = 0; num < 100; num++) SendClientMessageEx(playerid, -1, " ");
 
 	SendClientMessageEx(playerid, COLOR_LIGHTBLUE, "{A2D68F}[SERVER] {FFFFFF}Welcome to Los Santos Copchase.");
-	SendClientMessageEx(playerid, 0xC9C9C9FF, "Your assigned roleplay name is {FFFFFF}%s %s .", PlayerInfo[playerid][RP_Name], PlayerInfo[playerid][RP_Surname]);
 
 	if(DJMode == true && CurrentDJ != -1 && strlen(CurrentDJStream) > 3)
 		PlayAudioStreamForPlayer(playerid, CurrentDJStream);
@@ -11192,9 +11186,6 @@ public OnPlayerDisconnect(playerid, reason)
     PlayerCurrentPos[playerid][0] = 0;
 	PlayerCurrentPos[playerid][1] = 0;
 	PlayerCurrentPos[playerid][2] = 0;
-
-	PlayerInfo[playerid][RP_Name] = -1;
-	PlayerInfo[playerid][RP_Surname] = -1;
 
 	ClearPlayerReport(playerid);
 
@@ -12259,9 +12250,6 @@ CMD:setteam(playerid, const params[])
 	PlayerInfo[target][TireKits] = 0;
 	PlayerInfo[target][TireKitsBought] = 0;
 	PlayerInfo[target][PlacedBlockades] = 0;
-	new hisName[24];
-	format(hisName, 24, "%s_%s", PlayerInfo[target][RP_Name], PlayerInfo[target][RP_Surname]);
-	SetPlayerName(target, hisName);
 
 	playerWounded[target] = 0;
 	Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, " ");
@@ -14351,10 +14339,9 @@ ChangePlayerName(playerid, newname[])
 
 CMD:namechange(playerid, const params[])
 {
-	if(PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in copchase!");
 	if(PlayerInfo[playerid][Namechanges] < 1) return SendClientMessageEx(playerid, COLOR_RED, "You don't have any name changes!");
-	new newname[24];
-	if(!sscanf(params, "s[24]", newname))
+	new newname[23];
+	if(!sscanf(params, "s[23]", newname))
 	{
 	    if(!IsValidName(newname)) return SendClientMessageEx(playerid, COLOR_RED, "That name is not valid!");
 	   	new string[512];
@@ -14369,15 +14356,6 @@ CMD:namechange(playerid, const params[])
 		}
 		cache_delete(cache);
 
-		foreach(new p : Player)
-		{
-			if(!strcmp(PlayerName(playerid), PlayerInfo[p][Name]))
-			{
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This name is already taken, please choose a different name!");
-				return 1;
-			}
-		}
-
    		mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` \
 			SET `Name` = '%e' WHERE ID = %d", newname, PlayerInfo[playerid][ID]);
 			
@@ -14387,7 +14365,6 @@ CMD:namechange(playerid, const params[])
 		{
 			SetPlayerName(playerid, newname);
 			PlayerInfo[playerid][Namechanges]--;
-			PlayerInfo[playerid][Name] = newname;
 
 			SavePlayer(playerid);
 
@@ -15827,8 +15804,8 @@ ShowSilverDonatorPerks(playerid)
 
 ShowGoldDonatorPerks(playerid)
 {
-	static tutStr[6240];
-	format(tutStr, 6240, "{FFD70F}All silver donator features\n");
+	static tutStr[6200];
+	format(tutStr, 6200, "{FFD70F}All silver donator features\n");
     strcat(tutStr, "{FFD70F}Three times usage of /fix or /flip every round (Both count)\n");
     strcat(tutStr, "{FFD70F}Dune spawn chance in derby\n");
     strcat(tutStr, "{FFD70F}+9m taser/beanbag range\n");
@@ -15838,7 +15815,6 @@ ShowGoldDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Receive an M4 as president in Protect the President\n");
 	strcat(tutStr, "{FFD70F}Ability to buy nitrous as a cop in copchase.\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Rhino & Hunter in Freeroam\n");
-	strcat(tutStr, "{FFD70F}Choosing your own roleplay name for copchase.\n");
     strcat(tutStr, "{FFD70F}Ability to change vehicle's color at any time\n");
     strcat(tutStr, "{FFD70F}Ability to select fugitives skin as cop\n");
     strcat(tutStr, "{FFD70F}Moderately higher chance of spawning as a fugitive\n");
@@ -17168,8 +17144,6 @@ StopGame(reason)
 	    Rappel[i] = 0;
 	    BeanbagBullets[i] = 0;
 
-		SetPlayerName(i, PlayerInfo[i][Name]);
-
 		KillTimer(reviveTextTimer[i]);
 		ReviveStageCount[i] = -1;
 
@@ -17495,7 +17469,7 @@ public SpawnPTP()
 					else SetPlayerSkin(playa, 295); // Currently set to TORENO skin.				
 				}
 
-				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerNameRP(President));
+				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
 				if(playa == President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You are the president! You should take cover or protect yourself from the fugitives! (( you must enter the checkpoint to win ))");
 			}	
 			if(PlayerInfo[playa][currentTeam] == 2)
@@ -17570,7 +17544,7 @@ public RemoveFromVeh(target, playerid)
 		RemovePlayerFromVehicle(target);
 		SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}You've been dragged out from the vehicle!");
 		new prntStr[512];
-		format(prntStr, 512, COLOR_ADMINCOMMAND"[!] {FFFFFF}Fugitive %s has been dragged out from the vehicle by Cop %s", PlayerNameRP(target), PlayerNameRP(playerid));
+		format(prntStr, 512, COLOR_ADMINCOMMAND"[!] {FFFFFF}Fugitive %s has been dragged out from the vehicle by Cop %s", PlayerName(target, true), PlayerName(playerid, true));
 		foreach(new i : Player){if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2) SendClientMessageEx(i, COLOR_WHITE, prntStr);} 
 	}
 	else
@@ -18465,7 +18439,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 2)
 				{
-					SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed Cop %s", PlayerNameRP(playerid), PlayerNameRP(damagedid)));
+					SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed Cop %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
 					PlayerInfo[playerid][Score]++;
 					PlayerInfo[playerid][Tokens] += 5;
 				}
@@ -18475,7 +18449,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 1)
 				{
-					SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has killed Fugitive %s", PlayerNameRP(playerid), PlayerNameRP(damagedid)));
+					SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has killed Fugitive %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
 					PlayerInfo[playerid][Score]++;
 					PlayerInfo[playerid][Tokens] += 5;
 				}
@@ -18541,7 +18515,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 2)
 				{
-					SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed Cop %s", PlayerNameRP(playerid), PlayerNameRP(damagedid)));
+					SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed Cop %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
 					PlayerInfo[playerid][Score]++;
 					PlayerInfo[playerid][Tokens] += 5;
 				}
@@ -18551,7 +18525,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 1)
 				{
-					SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has killed Fugitive %s", PlayerNameRP(playerid), PlayerNameRP(damagedid)));
+					SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has killed Fugitive %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
 					PlayerInfo[playerid][Score]++;
 					PlayerInfo[playerid][Tokens] += 5;
 				}
@@ -19611,10 +19585,6 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		ResetPlayerWeapons(p);
 		if(weatherActive[p] == true) SetPlayerWeatherEx(p, weather);
 		SetPlayerTimeEx(p, time, 1);
-
-		new hisName[24];
-		format(hisName, sizeof(hisName), "%s_%s", PlayerInfo[p][RP_Name], PlayerInfo[p][RP_Surname]);
-		SetPlayerName(p, hisName);
 	}
 
 	/*while(Iter_Count(gamePlayers) > sizeof(mapLocations[]))
@@ -20812,8 +20782,8 @@ CMD:revive(playerid, params[])
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the game.");
 	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_ACMD, "USAGE:{FFFFFF} /revive [playerid/PartofName]");
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't revive yourself.");
-	if(gameStatus == 0) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You couldn't revive your teammate. (%s)", PlayerNameRP(target));
-	if(gameStatus == 0) return SendClientMessageEx(target, COLOR_GREEN, ">> {FFFFFF}Your teammate couldn't revive you. (%s)", PlayerNameRP(playerid));
+	if(gameStatus == 0) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You couldn't revive your teammate. (%s)", PlayerName(target));
+	if(gameStatus == 0) return SendClientMessageEx(target, COLOR_GREEN, ">> {FFFFFF}Your teammate couldn't revive you. (%s)", PlayerName(playerid));
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot.");
 	if(PlayerInfo[playerid][ReviveCount] == 1) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You have already revived someone this round!");
 	if(IsPlayerConnected(beingRevived[target])) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}Target is already being revived.");
@@ -20829,8 +20799,8 @@ CMD:revive(playerid, params[])
 	GetPlayerPos(target, pX, pY, pZ);
 	if(IsPlayerInRangeOfPoint(playerid, 3.0, pX, pY, pZ))
 	{
-		SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You're currently attempting to revive your teammate %s", PlayerNameRP(target));
-		SendClientMessageEx(target, COLOR_GREEN, ">> {FFFFFF}Your teammate %s is currently attempting to revive you.", PlayerNameRP(playerid));
+		SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You're currently attempting to revive your teammate %s", PlayerName(target, true));
+		SendClientMessageEx(target, COLOR_GREEN, ">> {FFFFFF}Your teammate %s is currently attempting to revive you.", PlayerName(playerid, true));
 		ApplyAnimation(playerid, "MEDIC", "CPR", 4.1, 0, 0, 0, 1, 0, 1);
 		beingRevived[target] = playerid;
 		isReviving[playerid] = true;
@@ -20894,7 +20864,7 @@ CMD:robbank(playerid)
 	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop",4.1, 1, 1, 1, 1, 25000, 1);
 	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop",4.1, 1, 1, 1, 1, 25000, 1);
 
-	foreach(new p : Fugitives) SendClientMessageEx(p, COLOR_GOLD, "HEIST: {FFFFFF}%s has started robbing the bank. Protect them.", PlayerNameRP(playerid));
+	foreach(new p : Fugitives) SendClientMessageEx(p, COLOR_GOLD, "HEIST: {FFFFFF}%s has started robbing the bank. Protect them.", PlayerName(playerid, true));
 	foreach(new c : Cops) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: The Bank is being robbed by a group of criminals. All units report at Bank.");
 	return 1;
 }
@@ -21015,7 +20985,7 @@ public OnPlayerEnterCheckpoint(playerid)
 						}
 						else SendClientMessageEx(playerid, COLOR_RED, "You must be in a burrito!");
 					}
-					else SendClientMessageEx(playerid, COLOR_RED, "Please wait for your Heist Leader (%s) to get in the checkpoint now!", PlayerNameRP(RobberySquadLeader));
+					else SendClientMessageEx(playerid, COLOR_RED, "Please wait for your Heist Leader (%s) to get in the checkpoint now!", PlayerName(RobberySquadLeader, true));
 				}
 				else SendClientMessageEx(playerid, COLOR_RED, "You must be in a burrito!");
 			}
@@ -21055,7 +21025,7 @@ public OnPlayerEnterCheckpoint(playerid)
 					{
 						foreach(new f : Fugitives)
 						{
-							SendClientMessageEx(f, COLOR_GREEN, "NEW OBJECTIVE: {FFFFFF}Help %s take the burrito to the garage at Bayside and stash it there.", PlayerNameRP(RobberySquadLeader));
+							SendClientMessageEx(f, COLOR_GREEN, "NEW OBJECTIVE: {FFFFFF}Help %s take the burrito to the garage at Bayside and stash it there.", PlayerName(RobberySquadLeader, true));
 							SetPlayerCheckpoint(f, -2429.0237,2313.5720,4.9844, 15.0);
 						}
 					}
@@ -21589,7 +21559,7 @@ CMD:shout(playerid, const params[])
 	new Float:px,Float:py,Float:pz;
 	GetPlayerPos(playerid,px,py,pz);
 	new iStr[288];
-  	format(iStr, sizeof(iStr), "%s shouts: %s", PlayerNameRP(playerid), iText);
+  	format(iStr, sizeof(iStr), "%s shouts: %s", PlayerName(playerid, true), iText);
   
     NearMessage(playerid,iStr,COLOR_WHITE,100.0,COLOR_WHITE,COLOR_PLAYER_GREY);
   	SetPlayerChatBubble(playerid, iText, 0xFFFFFFFF, 100.0, 4000);
@@ -21725,7 +21695,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 			{
 				if(PlayerInfo[playa][currentTeam] == 2)
 				{
-					SendClientMessageEx(playa, 0xFFEC8BFF, "**[CH:69420, S:1] %s: Yes, I got him! The president is dead!", PlayerNameRP(killerid));
+					SendClientMessageEx(playa, 0xFFEC8BFF, "**[CH:69420, S:1] %s: Yes, I got him! The president is dead!", PlayerName(killerid, true));
 				}
 			} 
 		}
@@ -23141,7 +23111,7 @@ CMD:report(playerid, const params[])
 	ReportTimer[playerid] = SetTimerEx("deleteInactiveReport", REPORT_DELETE_TIME, false, "d", playerid);
 
 	new msgFrmt[512];
-	format(msgFrmt, 512, "{FFD70F}%s(%d)'s report on %s(%d): %s {9c9c9c}(/reports, QUEUE:%d)", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason, NumberOfReports);
+	format(msgFrmt, 512, "{FFD70F}%s(%d)'s report on %s(%d): %s {9c9c9c}(/reports, RID:%d)", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason, playerid);
 	SendAdminMessage(msgFrmt, 1, false);
 	SendClientMessageEx(playerid, 0x7EA8DEFF, "Thank you for your report. It is currently #%d in the queue.", NumberOfReports);
 	#if defined dcconnector_included
@@ -24864,7 +24834,7 @@ CMD:cw(playerid, const params[])
 	    {
 	        if(GetPlayerVehicleID(p) == GetPlayerVehicleID(playerid))
 	        {
-	            SendClientMessageEx(p, COLOR_YELLOW, "[CAR] %s: %s", PlayerNameRP(playerid), option);
+	            SendClientMessageEx(p, COLOR_YELLOW, "[CAR] %s: %s", PlayerName(playerid, true), option);
 	        }
 	    }
 	}
@@ -25711,6 +25681,7 @@ CMD:cmds(playerid)
 	return 1;
 }
 
+<<<<<<< HEAD
 CMD:srp(playerid, const params[])
 {
 	return cmd_setrpname(playerid, params);
@@ -25760,6 +25731,8 @@ CMD:setrpname(playerid, const params[])
 	return 1;
 }
 
+=======
+>>>>>>> parent of e48fb6c... dodata rp imena treba test
 CMD:rentvehicle(playerid)
 {
 	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any vehicle!");
@@ -26098,7 +26071,7 @@ CMD:do(playerid, const params[])
 	new LOLWAT[256];
 	if(sscanf(params, "s[256]", LOLWAT)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] do (action)");
 	new iStr[288];
-  	format(iStr, sizeof(iStr), "* %s * (( %s ))", LOLWAT, PlayerNameRP(playerid));
+  	format(iStr, sizeof(iStr), "* %s * (( %s ))", LOLWAT, PlayerName(playerid, true));
   
   	NearMessage(playerid,iStr,COLOR_ME2);
   	SetPlayerChatBubble(playerid, iStr, COLOR_ME2, 40.0, 7000);
