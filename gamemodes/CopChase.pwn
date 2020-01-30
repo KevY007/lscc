@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -17759,79 +17759,89 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 	}
 	if(playerid != INVALID_PLAYER_ID)
 	{
+		new tazeChance;
+		tazeChance = random(99);
 		if(IsPlayerConnected(playerid) && PlayerInfo[playerid][currentTeam] == 1 && tazerEquipped[playerid] == true)
 		{
-			if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 2 && !PlayerInfo[damagedid][hasShot])
+			if(tazeChance > 20)
 			{
-				if(IsPlayerInAnyVehicle(damagedid) && !IsVehicleBike(GetPlayerVehicleID(damagedid)))
+				if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 2 && !PlayerInfo[damagedid][hasShot])
 				{
-					new Float: hp;
-					GetPlayerHealth(damagedid, hp);
-					SetPlayerHealth(damagedid, hp);
-					return 0;
-				}
-
-				new Float:dist = 10.5;
-				switch(weaponid)
-				{
-					case 23: dist = 10.5;
-					case 25: dist = 16.5;
-				}
-
-				if(PlayerInfo[playerid][Donator] > 0) dist += (3.0 * PlayerInfo[playerid][Donator]);
-				if(IsPlayerInAnyVehicle(damagedid) && weaponid == 23) dist = 0.0;
-				if(GetDistanceBetweenPlayers(playerid, damagedid) <= dist && playerTazed[damagedid] == false && playerWounded[damagedid] <= 1)
-				{
-					new bool: wasInVeh = false;
-					if(IsPlayerInAnyVehicle(damagedid))
+					if(IsPlayerInAnyVehicle(damagedid) && !IsVehicleBike(GetPlayerVehicleID(damagedid)))
 					{
-						wasInVeh = true;
-						new Float:X, Float:Y, Float:Z;
-						GetVehicleModelInfo(GetVehicleModel(GetPlayerVehicleID(damagedid)), VEHICLE_MODEL_INFO_SIZE, X, Y, Z);
-						Z += 0.25;
-						new Float:pX, Float:pY, Float:pZ;
-						GetPlayerPos(damagedid, pX, pY, pZ);
-						pZ += Z;
-						SetPlayerPos(damagedid, pX, pY, pZ);
+						new Float: hp;
+						GetPlayerHealth(damagedid, hp);
+						SetPlayerHealth(damagedid, hp);
+						return 0;
 					}
 
-					new animlib[32], animname[32];
-					GetAnimationName(GetPlayerAnimationIndex(damagedid),animlib,32,animname,32);
-					if(strcmp(animname, "KO_skid_front") && strcmp(animname, "Sweet_injuredloop") || wasInVeh == true)
+					new Float:dist = 10.5;
+					switch(weaponid)
 					{
-						SetPlayerDrunkLevel(playerid, 1000);
-						
-						TogglePlayerControllable(damagedid, false);
-
-						if(weaponid == 23)
-						{
-							ApplyAnimation(damagedid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
-							ApplyAnimation(damagedid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
-						}
-						else
-						{
-							ApplyAnimation(damagedid, "SWEET", "Sweet_injuredloop", 4.1, 0, 1, 1, 1, 0);
-							ApplyAnimation(damagedid, "SWEET", "Sweet_injuredloop", 4.1, 0, 1, 1, 1, 0);
-						}
-
-						SetTimerEx("ApplyTzAnim", 500, false, "dd", damagedid, weaponid);
-
-						new time = 15000;
-						switch(weaponid)
-						{
-							case 25: time = 30000, cmd_me(damagedid, sprintf("gets hit by a beanbag round from %s's shotgun and falls down%s", \
-								PlayerName(playerid), (wasInVeh == true) ? "." : "."));
-							case 23: time = 15000, cmd_me(damagedid, sprintf("gets tased by %s's taser%s", \
-								PlayerName(playerid), (wasInVeh == true) ? "." : "."));
-						}
-						tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", time, false, "i", damagedid);
-						playerTazed[damagedid] = true;
+						case 23: dist = 10.5;
+						case 25: dist = 16.5;
 					}
+
+					if(PlayerInfo[playerid][Donator] > 0) dist += (3.0 * PlayerInfo[playerid][Donator]);
+					if(IsPlayerInAnyVehicle(damagedid) && weaponid == 23) dist = 0.0;
+					if(GetDistanceBetweenPlayers(playerid, damagedid) <= dist && playerTazed[damagedid] == false && playerWounded[damagedid] <= 1)
+					{
+						new bool: wasInVeh = false;
+						if(IsPlayerInAnyVehicle(damagedid))
+						{
+							wasInVeh = true;
+							new Float:X, Float:Y, Float:Z;
+							GetVehicleModelInfo(GetVehicleModel(GetPlayerVehicleID(damagedid)), VEHICLE_MODEL_INFO_SIZE, X, Y, Z);
+							Z += 0.25;
+							new Float:pX, Float:pY, Float:pZ;
+							GetPlayerPos(damagedid, pX, pY, pZ);
+							pZ += Z;
+							SetPlayerPos(damagedid, pX, pY, pZ);
+						}
+
+						new animlib[32], animname[32];
+						GetAnimationName(GetPlayerAnimationIndex(damagedid),animlib,32,animname,32);
+						if(strcmp(animname, "KO_skid_front") && strcmp(animname, "Sweet_injuredloop") || wasInVeh == true)
+						{
+							SetPlayerDrunkLevel(playerid, 1000);
+							
+							TogglePlayerControllable(damagedid, false);
+
+							if(weaponid == 23)
+							{
+								ApplyAnimation(damagedid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
+								ApplyAnimation(damagedid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
+							}
+							else
+							{
+								ApplyAnimation(damagedid, "SWEET", "Sweet_injuredloop", 4.1, 0, 1, 1, 1, 0);
+								ApplyAnimation(damagedid, "SWEET", "Sweet_injuredloop", 4.1, 0, 1, 1, 1, 0);
+							}
+
+							SetTimerEx("ApplyTzAnim", 500, false, "dd", damagedid, weaponid);
+
+							new time = 15000;
+							switch(weaponid)
+							{
+								case 25: time = 30000, cmd_me(damagedid, sprintf("gets hit by a beanbag round from %s's shotgun and falls down%s", \
+									PlayerName(playerid), (wasInVeh == true) ? "." : "."));
+								case 23: time = 15000, cmd_me(damagedid, sprintf("gets tased by %s's taser%s", \
+									PlayerName(playerid), (wasInVeh == true) ? "." : "."));
+							}
+							tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", time, false, "i", damagedid);
+							playerTazed[damagedid] = true;
+						}
+					}
+				}
+				if(PlayerInfo[damagedid][hasShot])
+				{
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target has shot. They cannot be tased now.");
 				}
 			}
-			if(PlayerInfo[damagedid][hasShot])
+			else
 			{
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target has shot. They cannot be tased now.");
+				SetTimerEx("ApplyTzAnim", 500, false, "dd", damagedid, weaponid);
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Failed to taze the player! Try again.");
 			}
 			new Float: hp;
 			GetPlayerHealth(damagedid, hp);
@@ -20313,7 +20323,13 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			DestroyDynamicObject(limo_flags[vehs][2]);
 			DestroyDynamicObject(limo_flags[vehs][3]);
 
-			SetVehicleNumberPlate(vehs, sprintf("%s-%d", callsignUnits[random(sizeof(callsignUnits))], randomEx(20, 30)));
+			if(vehicleTeam[vehs] == 1)
+			{
+				if(IsVehicleLandVehicle(vehs))
+				{
+					SetVehicleNumberPlate(vehs, sprintf("%s-%d", callsignUnits[random(sizeof(callsignUnits))], randomEx(20, 30)));
+				}
+			}
 		}
 	}
 
