@@ -72,7 +72,7 @@
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -349,7 +349,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.7-R1"
+#define SCRIPT_VERSION             			"5.4.8"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -363,16 +363,17 @@ AntiDeAMX()
 
 #else
 
+/*
 #define MYSQL_HOSTNAME						"REMOVED"
 #define MYSQL_USERNAME						"REMOVED"
 #define MYSQL_PASSWORD						"REMOVED"
 #define MYSQL_DATABASE						"REMOVED"
+*/
 
-
-/*#define MYSQL_HOSTNAME					"localhost"
+#define MYSQL_HOSTNAME						"localhost"
 #define MYSQL_USERNAME						"REMOVED"
 #define MYSQL_PASSWORD						"REMOVED"
-#define MYSQL_DATABASE						"REMOVED"*/
+#define MYSQL_DATABASE						"REMOVED"
 
 //#define IP_PROTECTION_IP					"127.0.0.1"
 //#define IP_PROTECTION
@@ -571,63 +572,6 @@ new NumberOfReports = 0;
 #define MAX_REPORTS 15
 #define REPORT_DELETE_TIME 120000 // Time after which the report will be cleared (in ms).
 
-<<<<<<< HEAD
-new RP_FirstNames[28][9] =
-{
-	{"John"},
-	{"Will"},
-	{"David"},
-	{"Marko"},
-	{"Thomas"},
-	{"Noel"},
-	{"Marcus"},
-	{"Jayson"},
-	{"Jack"},
-	{"Michael"},
-	{"Nathan"},
-	{"Sullivan"},
-	{"Franklin"},
-	{"Gary"},
-	{"Luke"},
-	{"Lucas"},
-	{"Robert"},
-	{"Leon"},
-	{"Boris"},
-	{"Vladimir"},
-	{"Peter"},
-	{"Chris"},
-	{"Anthony"},
-	{"Jeffrey"},
-	{"Bob"},
-	{"Ross"},
-	{"Kenneth"},
-	{"Winston"}
-};
-
-new RP_LastNames[18][13] =
-{
-	"Smith",
-	"Black",
-	"Rich",
-	"Jefferson",
-	"Davis",
-	"Wilson",
-	"Obama",
-	"Todd",
-	"Milanovic",
-	"Jackson",
-	"Mendoza",
-	"Wick",
-	"Reeves",
-	"Sines",
-	"Foreman",
-	"Decker",
-	"Adrovic",
-	"White"
-};
-
-=======
->>>>>>> parent of e48fb6c... dodata rp imena treba test
 enum ReportData
 {
 	ReportText[128],
@@ -6742,13 +6686,7 @@ CMD:carbomb(playerid, const params[])
 
 		cmd_me(playerid, "bends down and attaches something on the vehicle.");
 		PlayerInfo[playerid][CarBombOn] = vehicleid;
-		PlayerInfo[playerid][CarBomb]--;
-
-		static string[40]; 
-	    format(string, sizeof(string), "** Ticking sounds can be heard **", params);
-	    veicolo_callsign_testo[vehicleid] = Create3DTextLabel(string, 0x9370DBFF, 0.0, 0.0, 900.0, 20.0, 0, 1);
-	    Attach3DTextLabelToVehicle( veicolo_callsign_testo[vehicleid], vehicleid, -0.7, -1.9, -0.3);
-	    veicolo_callsign_status[vehicleid] = 1;		
+		PlayerInfo[playerid][CarBomb]--;	
 
 		SendClientMessageEx(playerid, COLOR_ACMD, "[#] {FFFFFF}You have attached a carbomb on the vehicle, /carbomb again to explode it.");
 	}
@@ -10452,36 +10390,8 @@ public OnRconLoginAttempt(ip[], password[], success)
 
 public OnPlayerConnect(playerid)
 {
-	if(!strcmp(PlayerNameEx(playerid), "Vladimir_Putin"))
-	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are not allowed to use this name! Please join with a different name.");
-		SetTimerEx("KickPlayerEx", 1000, false, "i", playerid);		
-	}
-
 	PlayAudioStreamForPlayer(playerid, RandomSongURL[random(sizeof(RandomSongURL))]); // Play random music on connect
 
-<<<<<<< HEAD
-	new temp[24];
-	for(new i = 0 ; i < sizeof(RP_FirstNames) ; i++)
-	{
-		format(temp, sizeof(temp), "%s", RP_FirstNames[i]);
-		if(strfind(temp, PlayerNameEx(playerid)) != -1)
-		{
-			for(new j = 0 ; j < sizeof(RP_LastNames) ; j++)
-			{
-				format(temp, sizeof(temp), "%s_%s", RP_FirstNames[i], RP_LastNames[j]);
-				if(!strcmp(temp, PlayerNameEx(playerid)))
-				{
-					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are not allowed to use this name! Please join with a different name.");
-					SetTimerEx("KickPlayerEx", 1000, false, "i", playerid);
-					break;
-				}
-			}
-		}
-	}
-
-=======
->>>>>>> parent of e48fb6c... dodata rp imena treba test
 	DakarPlayer[playerid] = 0;
 	DakarPlayerCP[playerid] = 0;
 
@@ -10525,7 +10435,7 @@ public OnPlayerConnect(playerid)
 	foreach(new p : Player)
 	{
 		if(p == playerid) continue;
-<<<<<<< HEAD
+		/*
 		if(PlayerInfo[p][RP_Name] == PlayerInfo[playerid][RP_Name] && PlayerInfo[p][RP_Surname] == PlayerInfo[playerid][RP_Surname])
 		{
 			goto PICK_NAME;
@@ -10536,9 +10446,7 @@ public OnPlayerConnect(playerid)
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This name is already taken, join with a different name!");
 			SetTimerEx("KickPlayerEx", 1000, false, "i", playerid);
 			break;
-		}
-=======
->>>>>>> parent of e48fb6c... dodata rp imena treba test
+		}*/
 
 		PlayerInvisibleFor[playerid][p] = false;
 		PlayerHiddenFor[playerid][p] = false;
@@ -11758,8 +11666,8 @@ CMD:hotwire(playerid)
 	if(vehicleTeam[vid] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You already have the keys for this vehicle, no need to hotwire it!");
 	if(isHotwiring[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already hotwiring this vehicle!");
 
-	if(vehicleTeam[vid] == 1)ActionTime[playerid] = 20;
-	else ActionTime[playerid] = 15;
+	if(vehicleTeam[vid] == 1)ActionTime[playerid] = 18;
+	else ActionTime[playerid] = 12;
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 5, vid);
 	isHotwiring[playerid] = true;
 	cmd_me(playerid, sprintf("bends down and attempts to hotwire the %s .", GetVehicleNameFromModel(GetVehicleModel(vid))));
@@ -13357,7 +13265,7 @@ public OnPlayerLogin(playerid)
 
 		if(PlayerInfo[p][Admin])
 		{
-			SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s's RP name is %s.", PlayerName(playerid, true), PlayerNameRP(playerid));
+			SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s's RP name is %s.", PlayerName(playerid, true), PlayerName(playerid));
 		}
 
 		if(PlayerInvisibleFor[p][playerid] == true && PlayerInfo[playerid][Admin] >= 4)
@@ -17842,7 +17750,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 					SetTimerEx("ApplyTackledAnim", 500, false, "dd", playerid, damagedid);
 				
-					cmd_me(playerid, sprintf("runs at %s and tries to tackle them to the ground.", PlayerNameRP(damagedid)));
+					cmd_me(playerid, sprintf("runs at %s and tries to tackle them to the ground.", PlayerName(damagedid)));
 					tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", 7000, false, "i", damagedid);
 					playerTazed[damagedid] = true;
 				}
@@ -17912,9 +17820,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 						switch(weaponid)
 						{
 							case 25: time = 30000, cmd_me(damagedid, sprintf("gets hit by a beanbag round from %s's shotgun and falls down%s", \
-								PlayerNameRP(playerid), (wasInVeh == true) ? "." : "."));
+								PlayerName(playerid), (wasInVeh == true) ? "." : "."));
 							case 23: time = 15000, cmd_me(damagedid, sprintf("gets tased by %s's taser%s", \
-								PlayerNameRP(playerid), (wasInVeh == true) ? "." : "."));
+								PlayerName(playerid), (wasInVeh == true) ? "." : "."));
 						}
 						tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", time, false, "i", damagedid);
 						playerTazed[damagedid] = true;
@@ -19393,6 +19301,15 @@ public OnPlayerPickUpPickup(playerid, pickupid)
 
 new normalRounds = 0;
 
+new callsignUnits[5][2] =
+{
+	"A",
+	"K",
+	"T",
+	"E",
+	"X"
+};
+
 StartGame() // New version 4/1/20 by Dimitri protect the president.
 {
     if(gameStatus != 0 && gameStatus != 2) return 0;
@@ -20173,7 +20090,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			SendClientMessageEx(playa, COLOR_GOLD, "The heist is now starting...");
 			if(PlayerInfo[playa][currentTeam] == 2)
 			{
-				if(playa != RobberySquadLeader) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Enter the bank and protect the heist leader (%s) while he robs it.", PlayerNameRP(RobberySquadLeader));
+				if(playa != RobberySquadLeader) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Enter the bank and protect the heist leader (%s) while he robs it.", PlayerName(RobberySquadLeader));
 				else SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You are the heist leader, enter the bank, locate the bank vault and rob it (/robbank)");
 				SendClientMessageEx(playa, COLOR_GOLD, "{FFEC8B}****[CH:69420, S:1] Stranger: Stay inside the bank meanwhile the heist leader robs the money.");
 				SendClientMessageEx(playa, COLOR_GOLD, "{FFEC8B}****[CH:69420, S:1] Stranger: When he gets the cash then you can all get out at once and stick, do not disperse.");
@@ -20395,6 +20312,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			DestroyDynamicObject(limo_flags[vehs][1]);
 			DestroyDynamicObject(limo_flags[vehs][2]);
 			DestroyDynamicObject(limo_flags[vehs][3]);
+
+			SetVehicleNumberPlate(vehs, sprintf("%s-%d", callsignUnits[random(sizeof(callsignUnits))], randomEx(20, 30)));
 		}
 	}
 
@@ -21597,7 +21516,7 @@ CMD:m(playerid, const params[])
 	}
 	if(!near) return SendClientMessageEx(playerid, COLOR_RED, "You must be near a Police Vehicle to use this command!");
 	new iStr[288];
-  	format(iStr, sizeof(iStr), "[MEGAPHONE] %s: %s", PlayerNameRP(playerid), iText);
+  	format(iStr, sizeof(iStr), "[MEGAPHONE] %s: %s", PlayerName(playerid), iText);
   	
     NearMessage(playerid,iStr,COLOR_YELLOW,200.0,COLOR_YELLOW,COLOR_YELLOW);
   	SetPlayerChatBubble(playerid, iText, 0xFFFF00FF, 200.0, 4000);
@@ -21682,7 +21601,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		{
 			foreach(new c : Fugitives)
 			{
-				SendClientMessageEx(c, COLOR_GOLD, "HEIST: {FFFFFF}Old heist leader has died, your new heist leader is now %s", PlayerNameRP(RobberySquadLeader));
+				SendClientMessageEx(c, COLOR_GOLD, "HEIST: {FFFFFF}Old heist leader has died, your new heist leader is now %s", PlayerName(RobberySquadLeader));
 			}
 		}
 	}
@@ -21878,7 +21797,7 @@ CMD:placeroadblock(playerid)
 	}
 
 	new msgFrmt[128];
-	format(msgFrmt, 128, "{32CD32}%s (%d) has placed a roadblock.", PlayerNameRP(playerid), playerid);
+	format(msgFrmt, 128, "{32CD32}%s (%d) has placed a roadblock.", PlayerName(playerid), playerid);
 	SendAdminMessage(msgFrmt);
 	return 1;
 }
@@ -24838,7 +24757,7 @@ CMD:cw(playerid, const params[])
 	        }
 	    }
 	}
-	format(option, sizeof(option), "* %s mutters something inside the vehicle.", PlayerNameRP(playerid));
+	format(option, sizeof(option), "* %s mutters something inside the vehicle.", PlayerName(playerid));
 	SetPlayerChatBubble(playerid, option, COLOR_ME2, 25.0, 5000);
 	return 1;
 }
@@ -25681,7 +25600,7 @@ CMD:cmds(playerid)
 	return 1;
 }
 
-<<<<<<< HEAD
+/*
 CMD:srp(playerid, const params[])
 {
 	return cmd_setrpname(playerid, params);
@@ -25727,12 +25646,10 @@ CMD:setrpname(playerid, const params[])
 	PlayerInfo[playerid][RP_Name] = name;
 	PlayerInfo[playerid][RP_Surname] = lastname;
 	SendClientMessageEx(playerid, COLOR_ACMD, ">>{ffffff} Your roleplay name has been set to %s %s .", name, lastname);
-	SendAdminMessage(sprintf("%s has set their RP name to %s .", PlayerName(playerid), PlayerNameRP(playerid)), 1);
+	SendAdminMessage(sprintf("%s has set their RP name to %s .", PlayerName(playerid), PlayerName(playerid)), 1);
 	return 1;
-}
+}*/
 
-=======
->>>>>>> parent of e48fb6c... dodata rp imena treba test
 CMD:rentvehicle(playerid)
 {
 	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any vehicle!");
