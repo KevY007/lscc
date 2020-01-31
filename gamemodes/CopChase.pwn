@@ -5591,9 +5591,9 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	if(IsPlayerTurk[playerid])
 	{
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} The server has detected your IP to be in Turkey, you are allowed to speak turkish in /o.");
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} In case you know english, you can use {ffff00}/ooclanguage{ffffff} to switch to english language.");
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Ülkeniz Türkiye olarak tespit edildi.");
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Diğer Türklerle Türkçe konuşabilirsiniz. {FFFF00}(/o [text])");
-		if(PlayerInfo[playerid][Admin]) SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} You can use {ffff00}/turkmode{ffffff} to switch to english chat.");
 	}
 
     return 1;
@@ -6721,12 +6721,20 @@ CMD:carbomb(playerid, const params[])
 		new Float:HP;
 		foreach(new pl : Player)
 		{
-			GetPlayerHealth(pl, HP);
-			if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn])) SetPlayerHealth(pl, 0.0);
-			else if(IsPlayerInRangeOfPoint(pl, 2.0, vX, vY, vZ)) SetPlayerHealth(pl, 0.0);
-			else if(IsPlayerInRangeOfPoint(pl, 5.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 50.0);
-			else if(IsPlayerInRangeOfPoint(pl, 7.5, vX, vY, vZ)) SetPlayerHealth(pl, HP - 30.0);
-			else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 25.0);
+			if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn]) && PlayerInfo[pl][currentTeam] == 2)
+			{
+				SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Your teammate is in the vehicle, you can't detonate the car bomb now!");
+				return 1;
+			}
+			else
+			{
+				GetPlayerHealth(pl, HP);
+				if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn])) SetPlayerHealth(pl, 0.0);
+				else if(IsPlayerInRangeOfPoint(pl, 2.0, vX, vY, vZ)) SetPlayerHealth(pl, 0.0);
+				else if(IsPlayerInRangeOfPoint(pl, 5.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 50.0);
+				else if(IsPlayerInRangeOfPoint(pl, 7.5, vX, vY, vZ)) SetPlayerHealth(pl, HP - 30.0);
+				else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 25.0);
+			}
 		}
 
 		CreateExplosion(vX, vY, vZ, 6, 15.0);
@@ -8229,12 +8237,12 @@ CMD:abc(playerid, const params[])
     return cmd_aimbotchecking(playerid, params);
 }
 
-CMD:turkmode(playerid)
+CMD:ooclanguage(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 
 	IsPlayerTurk[playerid] = !IsPlayerTurk[playerid];
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You will %s see turkish /o(oc) chat. {FF0000}You can't see english /o unless you turn this off.",
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are %s speaking in Turkish /ooc chat.",
 		IsPlayerTurk[playerid] == true ? "now" : "no longer");
 	
 	return 1;
@@ -20359,10 +20367,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 			if(vehicleTeam[vehs] == 1)
 			{
-				if(IsVehicleLandVehicle(vehs))
-				{
-					SetVehicleNumberPlate(vehs, sprintf("%s-%d", callsignUnits[random(sizeof(callsignUnits))], randomEx(20, 30)));
-				}
+				SetVehicleNumberPlate(vehs, sprintf("%s-%d", callsignUnits[random(sizeof(callsignUnits))], randomEx(20, 30)));
 			}
 		}
 	}
@@ -21601,7 +21606,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		}
 	}
 
-	if(inDM[playerid] && inDM[killerid])
+	if(inDM[playerid] > -1 && inDM[killerid] > -1)
 	{
 		new deathText[64];
 		format(deathText, sizeof(deathText), "~w~You have been killed by ~r~%s (%d) ~w~!", PlayerName(killerid), killerid);
@@ -22465,9 +22470,12 @@ public TimeUpdate()
 			{
 				if(GetTickDiff(GetTickCount(), PlayerInfo[i][LoginTick]) > 2500 && PlayerInfo[i][LoginTick] != 0)
 				{
-					SendClientMessageEx(i, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for too long!"); 
-					Kick(i);
-					continue;
+					if(PlayerInfo[i][Admin] == 0)
+					{
+						SendClientMessageEx(i, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for too long!"); 
+						Kick(i);
+						continue;
+					}
 				}
 			}
 		    countPlayersEx++;
@@ -25536,7 +25544,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/warn /showadminrecord /oshowadminrecord /goto /bring /putinveh /fix ", AdminLevelNameEx(1, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(un)freeze /(un)freezeteam /sethp /setar /setvw /setinterior /gotopos /aveh", AdminLevelNameEx(1, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bancheck /unfreezeall /trashreport /freezeall /aremovespike(s) /forcetutorial", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteam /turkmode /tptopos /aremoveroadblock(s) /flip /forceautojoin /removeavehs", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteam /tptopos /aremoveroadblock(s) /flip /forceautojoin /removeavehs", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkweapons /getplayervehicle /game <ooc/freee> /countdown /forcerule", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/removeveh /fixallvehs /set(time/weather) /avehcolor /ann(ounce)", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changemypin /handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
@@ -25640,7 +25648,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /pay /givetokenstoall /transfernamechanges /buyammo");
 
-	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /discord /id /pay /help /donorperks /languages /l /lobby /derby");
+	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /ooclanguage /discord /id /pay /help /donorperks /languages /l /lobby /derby");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /togweather /credits");
