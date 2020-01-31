@@ -351,7 +351,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.8-R1"
+#define SCRIPT_VERSION             			"5.4.8-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -6719,28 +6719,36 @@ CMD:carbomb(playerid, const params[])
 		GetVehiclePos(PlayerInfo[playerid][CarBombOn], vX, vY, vZ);
 
 		new Float:HP;
+		new bool:success = true;
 		foreach(new pl : Player)
 		{
 			if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn]) && PlayerInfo[pl][currentTeam] == 2)
 			{
-				SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Your teammate is in the vehicle, you can't detonate the car bomb now!");
-				return 1;
+				SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Your teammate(s) are in the vehicle, you can't detonate the car bomb now!");
+				success = false;
+				break;
 			}
 			else
 			{
-				GetPlayerHealth(pl, HP);
-				if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn])) SetPlayerHealth(pl, 0.0);
-				else if(IsPlayerInRangeOfPoint(pl, 2.0, vX, vY, vZ)) SetPlayerHealth(pl, 0.0);
-				else if(IsPlayerInRangeOfPoint(pl, 5.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 50.0);
-				else if(IsPlayerInRangeOfPoint(pl, 7.5, vX, vY, vZ)) SetPlayerHealth(pl, HP - 30.0);
-				else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 25.0);
+				if(success)
+				{
+					GetPlayerHealth(pl, HP);
+					if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn])) SetPlayerHealth(pl, 0.0);
+					else if(IsPlayerInRangeOfPoint(pl, 2.0, vX, vY, vZ)) SetPlayerHealth(pl, 0.0);
+					else if(IsPlayerInRangeOfPoint(pl, 5.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 50.0);
+					else if(IsPlayerInRangeOfPoint(pl, 7.5, vX, vY, vZ)) SetPlayerHealth(pl, HP - 30.0);
+					else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) SetPlayerHealth(pl, HP - 25.0);
+				}
 			}
 		}
+		if(success)
+		{
+			CreateExplosion(vX, vY, vZ, 6, 15.0);
+			SetVehicleHealth(PlayerInfo[playerid][CarBombOn], 69.42);
 
-		CreateExplosion(vX, vY, vZ, 6, 15.0);
-		SetVehicleHealth(PlayerInfo[playerid][CarBombOn], 69.42);
-
-		PlayerInfo[playerid][CarBombOn] = -1;
+			PlayerInfo[playerid][CarBombOn] = -1;
+		}
+		else return 1;
 	}
 	return 1;
 }
@@ -8239,8 +8247,6 @@ CMD:abc(playerid, const params[])
 
 CMD:ooclanguage(playerid)
 {
-	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
-
 	IsPlayerTurk[playerid] = !IsPlayerTurk[playerid];
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are %s speaking in Turkish /ooc chat.",
 		IsPlayerTurk[playerid] == true ? "now" : "no longer");
@@ -17984,40 +17990,40 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 25:
 			{
-				damage = 20.0;
+				damage = 50.0;
 				penetration = 0.0;
 				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
 				{
-					damage = 48.5;
+					damage = 69.9;
 					penetration = 80.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 				{
-					damage = 40.0;
+					damage = 59.9;
 					penetration = 80.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
 				{
-					damage = 30.0;
+					damage = 45.9;
 					penetration = 70.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 25.0)
 				{
-					damage = 20.0;
+					damage = 35.9;
 					penetration = 50.0;
 				}
 				if(bodypart == 9)
 				{
 					if(GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 					{
-						damage += 15.0;
+						damage += 20.0;
 						penetration += 5.0;
 					}
 					else if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 20.0)
 					{
-						damage += 15.0;
+						damage += 17.5;
 					}
-					else damage += 10.0;
+					else damage += 15.0;
 				}
 				if(tazerEquipped[playerid] && Iter_Contains(Cops, playerid)) { damage = 0; penetration = 0; }
 			}
@@ -18029,12 +18035,12 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					if(GetVehicleModel(GetPlayerVehicleID(damagedid) != 409))
 					{
-						damage = 90.0; penetration = 99.9;
+						damage = 75.0; penetration = 90.0;
 					}
 					else
 					{
-						damage = 70.0;
-						penetration = 100.0;
+						damage = 50.0;
+						penetration = 75.0;
 					}
 				}
 			}
@@ -18450,7 +18456,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(BodypartHits[damagedid][6] < 2)
 			{
 				Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-				(( Has been injured %d times.\n Use /revive %d to help them up.\n\
+				(( Has been hit %d times and knocked\n out, /revive %d to help them up. ))\n\
 							))\n", count, damagedid));
 			}
 			else
@@ -25630,6 +25636,42 @@ CMD:derby(playerid)
 	return 1;
 }
 
+CMD:passgun(playerid, const params[])
+{
+	if(PlayerInfo[playerid][currentTeam] != 1 && PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in copchase to use this!");
+	if(playerWounded[playerid] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are injured, you can't use this!");
+	new id;
+	if(sscanf(params, "u", id)) return SendClientMessage(playerid, COLOR_GREY, "[USAGE] passgun <ID/PartOfName>");
+	if(GetPlayerWeapon(playerid) == 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be holding the weapon you wish to pass!");
+	if(playerWounded[id] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't pass weapons onto injured players!");
+	if(PlayerInfo[id][currentTeam] != PlayerInfo[playerid][currentTeam]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can only pass guns to your teammates!");
+	if(id == President) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't pass a gun to the president!");
+	new targetSlot[12], targetGun[12], targetAmmo[12];
+
+	//GetPlayerWeaponData(playerid, slot, weapons, ammo)
+	new bool:canPass = true;
+	for(new i = 0 ; i < 12 ; i++)
+	{
+		GetPlayerWeaponData(playerid, targetSlot[i], targetGun[i], targetAmmo[i]);
+		if(GetPlayerWeapon(playerid) == targetGun[i] && GetPlayerAmmo(playerid) < targetAmmo[i])
+		{			
+			canPass = false;
+			break;
+		}
+	}
+	if(!canPass) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Player already has this weapon!");
+	else
+	{
+		new name[32];
+		GetWeaponName(GetPlayerWeapon(playerid), name, sizeof(name));
+		GivePlayerWeapon(id, GetPlayerWeapon(playerid), GetPlayerAmmo(playerid));
+		GivePlayerWeapon(playerid, GetPlayerWeapon(playerid), -(GetPlayerAmmo(playerid) * 2));
+		Action(playerid, sprintf("has passed their %s to %s.", name, PlayerName(id, true)));
+		SendClientMessageEx(id, COLOR_DARKGREENLSRP, "%s has passed their %s onto you.", PlayerName(playerid), name);
+	}
+	return 1;
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8192];
@@ -25638,7 +25680,7 @@ CMD:cmds(playerid)
 
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /admins /spec /medkit /toolkit /nitrous");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /firstshooter /sellcar /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
-	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle");
+	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun");
 
 	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb");
 
