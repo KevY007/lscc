@@ -574,7 +574,42 @@ DISCORD:help(DCC_Channel: channel, DCC_User: author, const params[])
 
 	DCC_SendChannelMessage(channel, "```html\n\
 	players - status - kick - o(oc) - help - pm - (ip)ban - a(dmin) - tickrate - bancheck\n\
-	mute - unmute - jail - unjail - warn - oipban - unban - shotstats - resetshotstats```");
+	mute - unmute - jail - admins - unjail - warn - oipban - unban - shotstats - resetshotstats```");
+
+	return 1;
+}
+
+DISCORD:admins(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+	new count = 0;
+	new szString[1024] = "```";
+	foreach(new i : Player)
+	{
+	    count++;
+	    if(count == 1)
+		{
+			SendDCByName(CHAN_STAFF, "`Name    -    Score    -    Ping`\n");
+		}
+		if(PlayerInfo[i][Admin] > 0)
+		{
+			if(PlayerInfo[i][LoggedIn] == true)
+			{
+				if(isPlayerAFK(i, 2))
+					format(szString, sizeof szString, "%s\n[AFK] %s (%d) - %d - %d", szString, PlayerName(i, true), i, PlayerInfo[i][Score], GetPlayerPing(i));
+				else
+					format(szString, sizeof szString, "%s\n%s (%d) - %d - %d", szString, PlayerName(i, true), i, PlayerInfo[i][Score], GetPlayerPing(i));
+			}
+		}
+	}
+	strcat(szString, "```");
+
+	if(count == 0)
+		DCC_SendChannelMessage(channel, "`No admins are currently online!`");
+	else 
+		DCC_SendChannelMessage(channel, szString);
 
 	return 1;
 }

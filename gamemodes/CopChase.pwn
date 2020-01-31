@@ -114,6 +114,8 @@ stock IsPlayerDrivebying(playerid)
 	return h_drivebying[playerid] == true ? 1 : 0;
 }
 
+new bool:IsPlayerTurk[MAX_PLAYERS];
+
 new PlayerAFK[MAX_PLAYERS],
 	Float:PlayerCurrentPos[MAX_PLAYERS][3];
 
@@ -349,7 +351,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.8"
+#define SCRIPT_VERSION             			"5.4.8-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -5570,6 +5572,8 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 
 				mysql_tquery(Database, szQuery);
 
+				if(!strcmp("Turkey", countryName)) { IsPlayerTurk[playerid] = true; }
+
 				foreach(new p : Player)
 				{
 					if(PlayerInfo[p][Admin])
@@ -5583,6 +5587,15 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 
 		fremove(string);
 	}
+
+	if(IsPlayerTurk[playerid])
+	{
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} The server has detected your IP to be in Turkey, you are allowed to speak turkish in /o.");
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Ülkeniz Türkiye olarak tespit edildi.");
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Diğer Türklerle Türkçe konuşabilirsiniz. {FFFF00}(/o [text])");
+		if(PlayerInfo[playerid][Admin]) SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} You can use {ffff00}/turkmode{ffffff} to switch to english chat.");
+	}
+
     return 1;
 }
 
@@ -8216,6 +8229,17 @@ CMD:abc(playerid, const params[])
     return cmd_aimbotchecking(playerid, params);
 }
 
+CMD:turkmode(playerid)
+{
+	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+
+	IsPlayerTurk[playerid] = !IsPlayerTurk[playerid];
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You will %s see turkish /o(oc) chat. {FF0000}You can't see english /o unless you turn this off.",
+		IsPlayerTurk[playerid] == true ? "now" : "no longer");
+	
+	return 1;
+}
+
 CMD:shotlisten(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
@@ -10391,6 +10415,7 @@ public OnRconLoginAttempt(ip[], password[], success)
 public OnPlayerConnect(playerid)
 {
 	PlayAudioStreamForPlayer(playerid, RandomSongURL[random(sizeof(RandomSongURL))]); // Play random music on connect
+	IsPlayerTurk[playerid] = false;
 
 	DakarPlayer[playerid] = 0;
 	DakarPlayerCP[playerid] = 0;
@@ -13263,11 +13288,6 @@ public OnPlayerLogin(playerid)
 	{
 		if(p == playerid) continue;
 
-		if(PlayerInfo[p][Admin])
-		{
-			SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s's RP name is %s.", PlayerName(playerid, true), PlayerName(playerid));
-		}
-
 		if(PlayerInvisibleFor[p][playerid] == true && PlayerInfo[playerid][Admin] >= 4)
 		{
 			ShowPlayerNameTagForPlayer(playerid, p, 1);
@@ -15320,6 +15340,20 @@ CMD:interiors(playerid, const params[])
 		strcat(primary, sub);
 	}
 	Dialog_Show(playerid, INTERIORS, DIALOG_STYLE_LIST, "Interiors:", primary, "Teleport", "<<");
+	return 1;
+}
+
+CMD:tptopos(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 1 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MANAGETELEPORTS) && 
+	!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER)) 
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+		
+	new Float:x, Float:y, Float:z, interior, world, id;
+	if(sscanf(params, "ufffdd", id, x, y, z, interior, world)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] tptopos [PlayerID] [x] [y] [z] [interior] [world]");
+	SetPlayerPos(id, x, y, z);
+	SetPlayerInterior(id, interior);
+	SetPlayerVirtualWorld(id, world);
 	return 1;
 }
 
@@ -21567,6 +21601,13 @@ public OnPlayerDeath(playerid, killerid, reason)
 		}
 	}
 
+	if(inDM[playerid] && inDM[killerid])
+	{
+		new deathText[64];
+		format(deathText, sizeof(deathText), "~w~You have been killed by ~r~%s (%d) ~w~!", PlayerName(killerid), killerid);
+		GameTextForPlayer(playerid, deathText, 3500, 4);
+	}
+
 	new Float:x, Float:y, Float:z;
 	GetPlayerPos(playerid, x, y, z);
 
@@ -24872,7 +24913,6 @@ CMD:o(playerid, const params[])
 		if(PlayerInfo[playerid][Admin] < 1 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER)) return SendClientMessageEx(playerid, COLOR_RED, "OOC is off!");
 	}
 
-
 	if(GetCurrentPlayers() >= 25 || SlowOOC == 1)
 	{
 		if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][lastOOCTick]) < 5000 && PlayerInfo[playerid][lastOOCTick] != 0)
@@ -24886,7 +24926,6 @@ CMD:o(playerid, const params[])
 		}
 	}
 
-
   	new iText[ 256 ];
   	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] o(oc) (text)");
 
@@ -24895,7 +24934,6 @@ CMD:o(playerid, const params[])
 
 	name = DonatorLevelName(playerid, true);
 	if(PlayerInfo[playerid][Admin]) name = AdminLevelName(playerid, true);
-
 
 	format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s: %s {8bbc8b}))", name, PlayerName(playerid, true), iText);
 
@@ -24919,21 +24957,42 @@ CMD:o(playerid, const params[])
 		text[splitpos] = EOS;
 	}
 
- 	foreach(new f : Player)
- 	{
-		if(PlayerInfo[f][OOCStatus] == false) continue;
+	if(IsPlayerTurk[playerid])
+	{
+		foreach(new f : Player)
+		{
+			if(IsPlayerTurk[f]){
+				if(PlayerInfo[f][OOCStatus] == false) continue;
 
- 	    if(len > 128)
- 	    {
- 			SendClientMessageEx(f, -1, text);
- 			SendClientMessageEx(f, -1, string2);
+				if(len > 128)
+				{
+					SendClientMessageEx(f, -1, text);
+					SendClientMessageEx(f, -1, string2);
+				}
+				else SendClientMessageEx(f, -1, text);
+			}
 		}
-		else SendClientMessageEx(f, -1, text);
- 	}
+	}
+	else if (!IsPlayerTurk[playerid])
+	{
+		foreach(new f : Player)
+		{
+			if(!IsPlayerTurk[f]){
+				if(PlayerInfo[f][OOCStatus] == false) continue;
+
+				if(len > 128)
+				{
+					SendClientMessageEx(f, -1, text);
+					SendClientMessageEx(f, -1, string2);
+				}
+				else SendClientMessageEx(f, -1, text);
+			}
+		}		
+	}
  	PlayerInfo[playerid][lastOOCTick] = GetTickCount();
 
 	#if defined dcconnector_included
-	SendDCByName(CHAN_STAFF, "`[OOC] %s %s: %s`", AdminLevelName(playerid, false), PlayerName(playerid, true), iText);
+	if(!IsPlayerTurk[playerid]) SendDCByName(CHAN_STAFF, "`[OOC] %s %s: %s`", AdminLevelName(playerid, false), PlayerName(playerid, true), iText);
 	#endif
 	return 1;
 }
@@ -25468,8 +25527,8 @@ CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 
-    static cmdStr[8192];
-    format(cmdStr, 8192, "");
+    static cmdStr[8200];
+    format(cmdStr, 8200, "");
 
    	if(PlayerInfo[playerid][Admin] >= 1)
     {
@@ -25477,7 +25536,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/warn /showadminrecord /oshowadminrecord /goto /bring /putinveh /fix ", AdminLevelNameEx(1, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(un)freeze /(un)freezeteam /sethp /setar /setvw /setinterior /gotopos /aveh", AdminLevelNameEx(1, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bancheck /unfreezeall /trashreport /freezeall /aremovespike(s) /forcetutorial", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteam /aremoveroadblock(s) /flip /forceautojoin /removeavehs", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteam /turkmode /tptopos /aremoveroadblock(s) /flip /forceautojoin /removeavehs", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkweapons /getplayervehicle /game <ooc/freee> /countdown /forcerule", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/removeveh /fixallvehs /set(time/weather) /avehcolor /ann(ounce)", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changemypin /handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
@@ -25497,7 +25556,7 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ipban /getip /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /getgpci /ogetgpci /serverlogs /resetderby /ocheckstats /roadblocks", AdminLevelNameEx(3, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /removeallvehs /setteamar /setteamhp /setteamgun /setteamskin /setteambalance", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /removeallvehs /cough /setteamar /setteamhp /setteamgun /setteamskin /setteambalance", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
@@ -25520,6 +25579,26 @@ CMD:acmds(playerid)
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:cough(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	new Float:meters;
+	if(sscanf(params, "f", meters)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE: {FFFFFF}/cough <meters>");
+	new Float:pos[3];
+	GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
+	foreach(new i : Player)
+	{
+		if(IsPlayerInRangeOfPoint(i, meters, pos[0], pos[1], pos[2]))
+		{
+			PlayerPlaySound(i, 1169, pos[0], pos[1], pos[2]);
+			SetPlayerHealth(i, 0.0);
+			GameTextForPlayer(i, "~w~INFECTED WITH ~r~CORONA VIRUS ~w~!!", 3000, 4);
+		}
+	}
+	Action(playerid, "coughs some Chinese blood on the people near him/her.");
 	return 1;
 }
 
