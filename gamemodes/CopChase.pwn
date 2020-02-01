@@ -351,7 +351,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.8-R2"
+#define SCRIPT_VERSION             			"5.4.8-R3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -625,6 +625,10 @@ ClearReports()
 	NumberOfReports = 0;
 	return 1;
 }
+
+new PlayerText:Hitmarker[MAX_PLAYERS];
+new HitmarkerTimer[MAX_PLAYERS];
+new bool:HitmarkerOn[MAX_PLAYERS];
 
 // All music is taken from "https://www.internet-radio.com/" - in case a link doesn't work, it's their fault.
 
@@ -7460,6 +7464,8 @@ main()
 	      \n\n");
 }
 
+new bool:isPlayerSwimming[MAX_PLAYERS];
+
 public OnGameModeInit()
 {
 	#if defined PROFILER_PROFILER_INC
@@ -10426,8 +10432,25 @@ public OnRconLoginAttempt(ip[], password[], success)
 	return 1;
 }
 
+new bool:AutoBuyNOS[MAX_PLAYERS];
+
 public OnPlayerConnect(playerid)
 {
+	AutoBuyNOS[playerid] = false;
+	isPlayerSwimming[playerid] = false;
+
+	Hitmarker[playerid] = CreatePlayerTextDraw(playerid, 339.333343, 171.185241, "X");
+	PlayerTextDrawLetterSize(playerid, Hitmarker[playerid], 0.400000, 1.600000);
+	PlayerTextDrawAlignment(playerid, Hitmarker[playerid], 2);
+	PlayerTextDrawColor(playerid, Hitmarker[playerid], -1);
+	PlayerTextDrawSetShadow(playerid, Hitmarker[playerid], 0);
+	PlayerTextDrawSetOutline(playerid, Hitmarker[playerid], 1);
+	PlayerTextDrawBackgroundColor(playerid, Hitmarker[playerid], 255);
+	PlayerTextDrawFont(playerid, Hitmarker[playerid], 2);
+	PlayerTextDrawSetProportional(playerid, Hitmarker[playerid], 1);
+
+	HitmarkerOn[playerid] = false;
+
 	PlayAudioStreamForPlayer(playerid, RandomSongURL[random(sizeof(RandomSongURL))]); // Play random music on connect
 	IsPlayerTurk[playerid] = false;
 
@@ -12933,10 +12956,70 @@ public PlayerUpdateTimer(playerid)
 	return 1;
 }
 
+new SwimTimer[MAX_PLAYERS];
+
+forward OnPlayerStartSwimming(playerid);
+forward OnPlayerStopSwimming(playerid);
+
+public OnPlayerStartSwimming(playerid)
+{
+	if(PlayerInfo[playerid][currentTeam] == 2)
+	{
+		SwimTimer[playerid] = SetTimerEx("shotTagForSwimming", 12000, false, "i", playerid);
+		SendClientMessageEx(playerid, COLOR_ACMD, "[NO-OLYMPIC-SWIM]{ffffff} You have 12 seconds to get back on land or you will get the shot tag!");
+	}
+	return 1;
+}
+public OnPlayerStopSwimming(playerid)
+{
+	if(PlayerInfo[playerid][currentTeam] == 2)
+	{
+		KillTimer(SwimTimer[playerid]);
+		isPlayerSwimming[playerid] = false;
+	}
+}
+forward shotTagForSwimming(playerid);
+public shotTagForSwimming(playerid)
+{
+	if(PlayerInfo[playerid][currentTeam] != 2)
+	{
+		KillTimer(SwimTimer[playerid]);
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have been in the water for too long, you have the shot tag now.");
+		SetPlayerShot(playerid, "Aiding armed suspects");
+		KillTimer(SwimTimer[playerid]);
+		isPlayerSwimming[playerid] = false;
+	}
+	return 1;
+}
+
+
 public OnPlayerUpdate(playerid)
 {
 	new drunknew;
     drunknew = GetPlayerDrunkLevel(playerid);
+
+	if(PlayerInfo[playerid][currentTeam] == 2)
+	{
+		if(GetPlayerAnimationIndex(playerid))
+		{
+			new animlib[32];
+			new animname[32];
+			GetAnimationName(GetPlayerAnimationIndex(playerid),animlib,32,animname,32);
+			if(strcmp(animlib, "SWIM", true) == 0 && !isPlayerSwimming[playerid])
+			{
+				isPlayerSwimming[playerid] = true;
+				OnPlayerStartSwimming(playerid);
+			}
+			else if(strcmp(animlib, "SWIM", true) != 0 && isPlayerSwimming[playerid] && strfind(animname, "jump", true) == -1)
+			{
+				isPlayerSwimming[playerid] = false;
+				OnPlayerStopSwimming(playerid);
+			}
+		}
+	}
     
     if (drunknew < 100) 
     { 
@@ -15195,6 +15278,13 @@ CMD:unbanip(playerid, const params[])
 	return 1;
 }
 
+CMD:hitmarker(playerid)
+{
+	HitmarkerOn[playerid] = !HitmarkerOn[playerid];
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have %s hitmarkers.", HitmarkerOn[playerid] == true ? "enabled" : "disabled");
+	return 1;
+}
+
 CMD:hitsound(playerid)
 {
 	if(DMHitsound[playerid] == true) 
@@ -17084,6 +17174,7 @@ StopGame(reason)
 
     foreach(new i : Player)
 	{
+		isPlayerSwimming[i] = false;
 		SetPlayerSkillLevel(i, WEAPONSKILL_SHOTGUN, 9999);
 		beingCuffed[i] = -1;
 		playerWounded[i] = 0;
@@ -17888,7 +17979,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			else
 			{
-				SetTimerEx("ApplyTzAnim", 500, false, "dd", damagedid, weaponid);
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Failed to taze the player! Try again.");
 			}
 			new Float: hp;
@@ -18086,15 +18176,15 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 30:
 			{
-				damage = 15.0;
-				penetration = 45.0;
+				damage = 20.0;
+				penetration = 55.0;
 				if(bodypart == 9) 
 				{
 					if(!IsPlayerInAnyVehicle(playerid))
 					{
-						damage += 11.0;
+						damage += 13.0;
 					}
-					else damage += 7.0;
+					else damage += 9.0;
 				}
 			}
 			case 24:
@@ -18145,7 +18235,11 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					BodypartHits[damagedid][5]++;
 					if(BodypartHits[damagedid][5] == 2) leg = true;
 				}
-				case 9: BodypartHits[damagedid][6]++;
+				case 9:
+				{
+					if(!IsPlayerInAnyVehicle(damagedid)) BodypartHits[damagedid][6]++;
+					else BodypartHits[damagedid][3]++;
+				}
 			}
 			if(leg) SendClientMessage(damagedid, COLOR_ACMD, "-> You've been hit in the leg, you're gonna struggle with running and jumping.");
 		}
@@ -18951,6 +19045,13 @@ public fixLimousineTiresPTP(limo_id)
 	UpdateVehicleDamageStatus(limo_id, panels, doors, lights, encode_tires(0, 0, 0, 0)); // THE 0 IS FOR TIRES, WILL AUTOMATICALLY REPAIR THEM
 }
 
+forward removeHitmarker(playerid);
+public removeHitmarker(playerid){
+	PlayerTextDrawHide(playerid, Hitmarker[playerid]);
+	KillTimer(HitmarkerTimer[playerid]);
+	return 1;
+}
+
 public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ)
 {
 	if(PlayerInfo[playerid][LoggedIn] == false || weaponid == 0) return Kick(playerid);
@@ -19241,6 +19342,11 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			{
 				if(PlayerInfo[playerid][Donator] > 0 && (PlayerInfo[playerid][currentTeam] == 2 || PlayerInfo[playerid][currentTeam] == 1)){ PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0); }
 				else if(inDM[playerid] > -1) { PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0); }
+			}
+			if(HitmarkerOn[playerid] == true)
+			{
+				PlayerTextDrawShow(playerid, Hitmarker[playerid]);
+				HitmarkerTimer[playerid] = SetTimerEx("removeHitmarker", 150, false, "i", playerid);
 			}
 		}
 	}
@@ -21048,6 +21154,10 @@ forward public PutPlayerInVehicleDelayed(playerid, vehicleid, seat);
 public PutPlayerInVehicleDelayed(playerid, vehicleid, seat)
 {
 	PutPlayerInVehicle(playerid, vehicleid, seat);
+	if(AutoBuyNOS[playerid] == true && seat == 0) {
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Attempting to install NOS...");
+		cmd_nitrous(playerid, "buy"); // attempt to automatically buy nitrous
+	} 
   	return 1;
 }
 
@@ -21614,7 +21724,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 	if(inDM[playerid] > -1 && inDM[killerid] > -1)
 	{
-		new deathText[64];
+		new deathText[70];
 		format(deathText, sizeof(deathText), "~w~You have been killed by ~r~%s (%d) ~w~!", PlayerName(killerid), killerid);
 		GameTextForPlayer(playerid, deathText, 3500, 4);
 	}
@@ -25588,7 +25698,7 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 6)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /kickall /omakedonator /(fake)agivetokenstoall /setflags", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
@@ -25646,29 +25756,42 @@ CMD:passgun(playerid, const params[])
 	if(playerWounded[id] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't pass weapons onto injured players!");
 	if(PlayerInfo[id][currentTeam] != PlayerInfo[playerid][currentTeam]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can only pass guns to your teammates!");
 	if(id == President) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't pass a gun to the president!");
-	new targetSlot[12], targetGun[12], targetAmmo[12];
-
+	if(GetPlayerWeapon(playerid) == GetPlayerWeapon(id)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Player already has this weapon!");
 	//GetPlayerWeaponData(playerid, slot, weapons, ammo)
-	new bool:canPass = true;
-	for(new i = 0 ; i < 12 ; i++)
-	{
-		GetPlayerWeaponData(playerid, targetSlot[i], targetGun[i], targetAmmo[i]);
-		if(GetPlayerWeapon(playerid) == targetGun[i] && GetPlayerAmmo(playerid) < targetAmmo[i])
-		{			
-			canPass = false;
-			break;
-		}
-	}
-	if(!canPass) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Player already has this weapon!");
-	else
-	{
-		new name[32];
-		GetWeaponName(GetPlayerWeapon(playerid), name, sizeof(name));
-		GivePlayerWeapon(id, GetPlayerWeapon(playerid), GetPlayerAmmo(playerid));
-		GivePlayerWeapon(playerid, GetPlayerWeapon(playerid), -(GetPlayerAmmo(playerid) * 2));
-		Action(playerid, sprintf("has passed their %s to %s.", name, PlayerName(id, true)));
-		SendClientMessageEx(id, COLOR_DARKGREENLSRP, "%s has passed their %s onto you.", PlayerName(playerid), name);
-	}
+	new name[32];
+	new gunID;
+	gunID = GetPlayerWeapon(playerid);
+	GetWeaponName(gunID, name, sizeof(name));
+	GivePlayerWeapon(id, gunID, GetPlayerAmmo(playerid));
+	SetPlayerAmmo(playerid, gunID, 0);
+	Action(playerid, sprintf("has passed their %s to %s.", name, PlayerName(id, true)));
+	SendClientMessageEx(id, COLOR_DARKGREENLSRP, "%s has passed their %s onto you.", PlayerName(playerid), name);
+	return 1;
+}
+
+CMD:autobuynos(playerid)
+{
+	AutoBuyNOS[playerid] = !AutoBuyNOS[playerid];
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You will %s automatically buy nitrous every round.", AutoBuyNOS[playerid] == true ? "now" : "no longer");
+	return 1;
+}
+
+CMD:update(playerid)
+{
+	SendClientMessage(playerid, -1, " ");
+	SendClientMessage(playerid, -1, " ");
+	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, ">>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<", SCRIPT_VERSION);
+	SendClientMessageEx(playerid, COLOR_GREEN, "[+]{FFFFFF} No more olympic swimming! Fugitives who are in the water for more than 12 seconds get the shot tag now.");
+	SendClientMessageEx(playerid, COLOR_GREEN, "[+]{FFFFFF} Hitmarkers have been added. {ffff00}(/hitmarker){ffffff} - Please note it may look bugged on different resolutions.");
+	SendClientMessageEx(playerid, COLOR_GREEN, "[+]{FFFFFF} You can now use {ffff00}/autobuynos{ffffff} to automatically buy nitrous each round.");
+	SendClientMessageEx(playerid, COLOR_GREEN, "[+]{FFFFFF} You can now use {ffff00}/passgun{ffffff} to pass your weapons on other players.");
+	SendClientMessageEx(playerid, COLOR_GREEN, "[+]{FFFFFF} You can now use {ffff00}/update{ffffff} to check what's been changed after restart.");
+	SendClientMessageEx(playerid, COLOR_YELLOW, "[/]{FFFFFF} AK-47 damage has been buffed a bit.");
+	SendClientMessageEx(playerid, COLOR_YELLOW, "[/]{FFFFFF} If a player is shot inside a vehicle, it'll no longer be detected as a headshot.");
+	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "To be notified of new updates, please join our Discord {ffff00}(/discord).");
+	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.");
+	SendClientMessage(playerid, -1, " ");
+	SendClientMessage(playerid, -1, " ");
 	return 1;
 }
 
@@ -25679,7 +25802,7 @@ CMD:cmds(playerid)
 					{F4DCDC}[GAME] /car /skin /anims /scrollwep /report /rules /autojoin /cw /toys /buytoys");
 
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /admins /spec /medkit /toolkit /nitrous");
-	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /firstshooter /sellcar /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
+	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /sellcar /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun");
 
 	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb");
@@ -25690,10 +25813,10 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /pay /givetokenstoall /transfernamechanges /buyammo");
 
-	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /ooclanguage /discord /id /pay /help /donorperks /languages /l /lobby /derby");
+	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l /lobby /derby");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill");
-	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /togweather /credits");
+	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /togweather /credits /update");
 
 	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan");
 
