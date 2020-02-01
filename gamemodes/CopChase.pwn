@@ -6715,10 +6715,6 @@ CMD:carbomb(playerid, const params[])
 			return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The vehicle you attached the bomb to has been destroyed.");
 		}
 
-		cmd_me(playerid, "takes out their remote and presses a button.");
-
-		SetPlayerShot(playerid, "Car Bombing");
-
 		new Float: vX, Float: vY, Float: vZ;
 		GetVehiclePos(PlayerInfo[playerid][CarBombOn], vX, vY, vZ);
 
@@ -6751,6 +6747,10 @@ CMD:carbomb(playerid, const params[])
 			SetVehicleHealth(PlayerInfo[playerid][CarBombOn], 69.42);
 
 			PlayerInfo[playerid][CarBombOn] = -1;
+
+			cmd_me(playerid, "takes out their remote and presses a button.");
+
+			SetPlayerShot(playerid, "Car Bombing");
 		}
 		else return 1;
 	}
@@ -10433,9 +10433,11 @@ public OnRconLoginAttempt(ip[], password[], success)
 }
 
 new bool:AutoBuyNOS[MAX_PLAYERS];
+new bool:useDonorM4[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
+	useDonorM4[playerid] = true;
 	AutoBuyNOS[playerid] = false;
 	isPlayerSwimming[playerid] = false;
 
@@ -12963,7 +12965,7 @@ forward OnPlayerStopSwimming(playerid);
 
 public OnPlayerStartSwimming(playerid)
 {
-	if(PlayerInfo[playerid][currentTeam] == 2)
+	if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false)
 	{
 		SwimTimer[playerid] = SetTimerEx("shotTagForSwimming", 12000, false, "i", playerid);
 		SendClientMessageEx(playerid, COLOR_ACMD, "[NO-OLYMPIC-SWIM]{ffffff} You have 12 seconds to get back on land or you will get the shot tag!");
@@ -12987,10 +12989,13 @@ public shotTagForSwimming(playerid)
 	}
 	else
 	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have been in the water for too long, you have the shot tag now.");
-		SetPlayerShot(playerid, "Aiding armed suspects");
-		KillTimer(SwimTimer[playerid]);
-		isPlayerSwimming[playerid] = false;
+		if(PlayerInfo[playerid][hasShot] == false)
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have been in the water for too long, you have the shot tag now.");
+			SetPlayerShot(playerid, "Aiding armed suspects");
+			KillTimer(SwimTimer[playerid]);
+			isPlayerSwimming[playerid] = false;
+		}
 	}
 	return 1;
 }
@@ -13001,7 +13006,7 @@ public OnPlayerUpdate(playerid)
 	new drunknew;
     drunknew = GetPlayerDrunkLevel(playerid);
 
-	if(PlayerInfo[playerid][currentTeam] == 2)
+	if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false)
 	{
 		if(GetPlayerAnimationIndex(playerid))
 		{
@@ -13013,7 +13018,7 @@ public OnPlayerUpdate(playerid)
 				isPlayerSwimming[playerid] = true;
 				OnPlayerStartSwimming(playerid);
 			}
-			else if(strcmp(animlib, "SWIM", true) != 0 && isPlayerSwimming[playerid] && strfind(animname, "jump", true) == -1)
+			else if(strcmp(animlib, "SWIM", true) != 0 && isPlayerSwimming[playerid])
 			{
 				isPlayerSwimming[playerid] = false;
 				OnPlayerStopSwimming(playerid);
@@ -15906,7 +15911,7 @@ CMD:crash(playerid, const params[])
     new target;
     if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] crash <target>");
     if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_USAGE, "Player is not connected!");
-    if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_USAGE, "Nah. not today..");
+    if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_USAGE, "Nah. not today..");
     new Interior = GetPlayerInterior(target);
     SetPlayerInterior(target, Interior); 
     SetPlayerInterior(target, 5);
@@ -21154,9 +21159,12 @@ forward public PutPlayerInVehicleDelayed(playerid, vehicleid, seat);
 public PutPlayerInVehicleDelayed(playerid, vehicleid, seat)
 {
 	PutPlayerInVehicle(playerid, vehicleid, seat);
-	if(AutoBuyNOS[playerid] == true && seat == 0) {
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Attempting to install NOS...");
-		cmd_nitrous(playerid, "buy"); // attempt to automatically buy nitrous
+	if(AutoBuyNOS[playerid] == true) {
+		if(GetVehicleComponentInSlot(vehicleid, 5) == 0) // check if nitro is installed
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Attempting to install NOS...");
+			cmd_nitrous(playerid, "buy"); // attempt to automatically buy nitrous
+		}
 	} 
   	return 1;
 }
@@ -21437,13 +21445,13 @@ GiveFugitiveWeapons(f)
 		}
 		case 2:
 		{
-			GivePlayerWeapon(f, PlayerInfo[f][Donator] ? 31 : 30, 90 + extraRifleAmmo);
+			GivePlayerWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30, 90 + extraRifleAmmo);
 			GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
 			GivePlayerWeapon(f, 33, 5);
 			GivePlayerWeapon(f, 4, 1);
 			GivePlayerWeapon(f, 18, 1);
 
-			if(gameDriveby) SetPlayerArmedWeapon(f, PlayerInfo[f][Donator] ? 31 : 30);
+			if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
 		}
 		case 3:
 		{
@@ -21480,9 +21488,9 @@ GiveFugitiveWeapons(f)
 			GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
 			GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
 
-			GivePlayerWeapon(f, PlayerInfo[f][Donator] ? 31 : 30, 90 + extraRifleAmmo);
+			GivePlayerWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30, 90 + extraRifleAmmo);
 
-			if(gameDriveby) SetPlayerArmedWeapon(f, PlayerInfo[f][Donator] ? 31 : 30);
+			if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
 		}
 	}
 
@@ -25778,20 +25786,26 @@ CMD:autobuynos(playerid)
 
 CMD:update(playerid)
 {
-	SendClientMessage(playerid, -1, " ");
-	SendClientMessage(playerid, -1, " ");
-	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, ">>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<", SCRIPT_VERSION);
-	SendClientMessageEx(playerid, COLOR_GREEN, "[+]{FFFFFF} No more olympic swimming! Fugitives who are in the water for more than 12 seconds get the shot tag now.");
-	SendClientMessageEx(playerid, COLOR_GREEN, "[+]{FFFFFF} Hitmarkers have been added. {ffff00}(/hitmarker){ffffff} - Please note it may look bugged on different resolutions.");
-	SendClientMessageEx(playerid, COLOR_GREEN, "[+]{FFFFFF} You can now use {ffff00}/autobuynos{ffffff} to automatically buy nitrous each round.");
-	SendClientMessageEx(playerid, COLOR_GREEN, "[+]{FFFFFF} You can now use {ffff00}/passgun{ffffff} to pass your weapons on other players.");
-	SendClientMessageEx(playerid, COLOR_GREEN, "[+]{FFFFFF} You can now use {ffff00}/update{ffffff} to check what's been changed after restart.");
-	SendClientMessageEx(playerid, COLOR_YELLOW, "[/]{FFFFFF} AK-47 damage has been buffed a bit.");
-	SendClientMessageEx(playerid, COLOR_YELLOW, "[/]{FFFFFF} If a player is shot inside a vehicle, it'll no longer be detected as a headshot.");
-	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "To be notified of new updates, please join our Discord {ffff00}(/discord).");
-	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.");
-	SendClientMessage(playerid, -1, " ");
-	SendClientMessage(playerid, -1, " ");
+	new update[1500];
+
+	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} No more olympic swimming! Fugitives who are in the water for more than 12 seconds get the shot tag now.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Hitmarkers have been added. {ffff00}(/hitmarker){ffffff} - Please note it may look bugged on different resolutions.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} You can now use {ffff00}/autobuynos{ffffff} to automatically buy nitrous each round.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} You can now use {ffff00}/passgun{ffffff} to pass your weapons on other players.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} You can now use {ffff00}/update{ffffff} to check what's been changed after restart.\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} AK-47 damage has been buffed a bit.\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} If a player is shot inside a vehicle, it'll no longer be detected as a headshot.\n");
+	strcat(update, "To be notified of new updates, please join our Discord {ffff00}(/discord).\n");
+	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
+	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Okay", "");
+	return 1;
+}
+
+CMD:donorweapons(playerid)
+{
+	useDonorM4[playerid] = !useDonorM4[playerid];
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You will %s spawn with donator weapons.", useDonorM4[playerid] == true ? "now" : "no longer");
 	return 1;
 }
 
@@ -25838,7 +25852,7 @@ CMD:cmds(playerid)
    	}
    	if(PlayerInfo[playerid][Donator] >= 1)
    	{
-   		strcat(cmdStr, "\n\n{CD7F32}[Bronze Donator]{FFFFFF} /fix /flip /donatorspawning /donatorwheels /copcarcolor [col 1] [col 2]");
+   		strcat(cmdStr, "\n\n{CD7F32}[Bronze Donator]{FFFFFF} /fix /flip /donorweapons /donatorspawning /donatorwheels /copcarcolor [col 1] [col 2]");
 		strcat(cmdStr, "\n{CD7F32}[Bronze Donator]{FFFFFF} /donatorstatus /donatorchat (/dc)");
    	}
    	if(PlayerInfo[playerid][Donator] >= 2)
