@@ -7090,6 +7090,14 @@ CMD:enter(playerid)
 	return 1;
 }
 
+new bool:fuckPimpek = false;
+CMD:pimpekjebote(playerid)
+{
+	fuckPimpek = !fuckPimpek;
+	SendClientMessageEx(playerid, COLOR_ACMD, "Pimpek zvuk je stavljen na %s", fuckPimpek == true ? "on" : "off");
+	return 1;
+}
+
 CMD:ram(playerid)
 {
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a Cop to use this!");
@@ -7119,11 +7127,12 @@ CMD:ram(playerid)
 				if(PlayerInfo[z][InsideTp] == i)
 				{
 					SendClientMessageEx(z, COLOR_ME2, "** BANG! BANG! - Sounds coming from the door **");
-					PlayAudioStreamForPlayer(z, "https://iradeo.com/stream/159249.pls"); // some shitty door bang sound i edited in audacity
+					if(fuckPimpek == true) PlayAudioStreamForPlayer(z, "https://iradeo.com/stream/159249.pls"); // some shitty door bang sound i edited in audacity
 				}
 			}
 			Action(playerid, "is now attempting to kick the door down...");
 			ApplyAnimation(playerid,"POLICE","Door_Kick",4.1, 0, 1, 1, 1, 5000, 1);
+			DoorBeingRammed[i] = true;
 		}
 	}
 	return 1;		
@@ -7132,18 +7141,36 @@ CMD:ram(playerid)
 forward breakIntoBuilding(playerid, tpid);
 public breakIntoBuilding(playerid, tpid)
 {
+	new bool:canPass;
+	canPass = true;
 	if(!IsPlayerInRangeOfPoint(playerid, 3.0, TeleportInfo[tpid][eX], TeleportInfo[tpid][eY], TeleportInfo[tpid][eZ]))
 	{
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You moved too far away from the door!");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You moved too far away from the door!");
+		DoorBeingRammed[tpid] = false;
+		canPass = false;
+		Action(playerid, "fails to break open the door.");
 	}
-	if(playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are dead, ramming attempt failed!");
-	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a Cop! Ramming attempt failed!"); 
-
-	ClearAnimations(playerid, 1);
-	BarricadedDoor[tpid] = false;
-	DoorBeingRammed[tpid] = false;
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You've successfully broken into this house, you may now /enter it.");
-	Action(playerid, "kicks the door until it breaks open.");
+	if(playerWounded[playerid] > 0)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are dead, ramming attempt failed!");
+		canPass = false;
+		DoorBeingRammed[tpid] = false;
+		Action(playerid, "fails to break open the door.");
+	}
+	if(PlayerInfo[playerid][currentTeam] != 1)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a Cop! Ramming attempt failed!"); 
+		canPass = false;		
+		DoorBeingRammed[tpid] = false;
+		Action(playerid, "fails to break open the door.");
+	}
+	if(canPass == true){
+		ClearAnimations(playerid, 1);
+		BarricadedDoor[tpid] = false;
+		DoorBeingRammed[tpid] = false;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You've successfully broken into this house, you may now /enter it.");
+		Action(playerid, "kicks the door until it breaks open.");
+	}
 	return 1;
 }
 
@@ -13538,6 +13565,8 @@ public OnPlayerLogin(playerid)
 	SetPlayerName(playerid, nameGet);
 
 	cache_delete(cache);
+
+	if(PlayerInfo[playerid][Admin] == 6) PlayerInfo[playerid][Anonymous] = true;
 	
     if(PlayerInfo[playerid][Banned] == 1)
     {
@@ -14482,7 +14511,7 @@ ChangePlayerName(playerid, newname[])
 CMD:namechange(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Namechanges] < 1) return SendClientMessageEx(playerid, COLOR_RED, "You don't have any name changes!");
-	new newname[23];
+	new newname[24];
 	if(!sscanf(params, "s[23]", newname))
 	{
 	    if(!IsValidName(newname)) return SendClientMessageEx(playerid, COLOR_RED, "That name is not valid!");
@@ -14507,6 +14536,7 @@ CMD:namechange(playerid, const params[])
 		{
 			SetPlayerName(playerid, newname);
 			PlayerInfo[playerid][Namechanges]--;
+			PlayerInfo[playerid][Name] = newname;
 
 			SavePlayer(playerid);
 
@@ -18299,21 +18329,21 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 30:
 			{
-				damage = 20.0;
-				penetration = 55.0;
+				damage = 25.0;
+				penetration = 70.0;
 				if(bodypart == 9) 
 				{
 					if(!IsPlayerInAnyVehicle(playerid))
 					{
-						damage += 13.0;
+						damage += 15.0;
 					}
-					else damage += 9.0;
+					else damage += 12.0;
 				}
 			}
 			case 24:
 			{
-				damage = 45.5;
-				penetration = 10.0;
+				damage = 50.5;
+				penetration = 25.0;
 				switch(bodypart)
 				{
 					case 7, 8: 
