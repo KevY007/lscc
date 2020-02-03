@@ -25957,10 +25957,10 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /sellcar /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun");
 
-	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb");
+	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade");
 
 	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /placespike /placeroadblock /removeroadblock /r /m(egaphone)");
-	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor");
+	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram");
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /pay /givetokenstoall /transfernamechanges /buyammo");
