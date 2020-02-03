@@ -573,8 +573,22 @@ DISCORD:help(DCC_Channel: channel, DCC_User: author, const params[])
         return 1;
 
 	DCC_SendChannelMessage(channel, "```html\n\
-	players - status - kick - o(oc) - help - pm - (ip)ban - a(dmin) - tickrate - bancheck\n\
+	players - forcebanevaders -status - kick - o(oc) - help - pm - (ip)ban - a(dmin) - tickrate - bancheck\n\
 	mute - unmute - jail - admins - unjail - warn - oipban - unban - shotstats - resetshotstats```");
+
+	return 1;
+}
+
+DISCORD:forcebanevaders(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+	foreach(new p : Player)
+	{
+		EvadeCheck(p, true);
+	}
+	DCC_SendChannelMessage(channel, "`Checking all players for ban evading...`");
 
 	return 1;
 }
