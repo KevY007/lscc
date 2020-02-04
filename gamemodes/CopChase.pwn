@@ -7131,7 +7131,7 @@ CMD:ram(playerid)
 				}
 			}
 			Action(playerid, "is now attempting to kick the door down...");
-			ApplyAnimation(playerid,"POLICE","Door_Kick",4.1, 0, 1, 1, 1, 5000, 1);
+			ApplyAnimation(playerid,"POLICE","Door_Kick",4.1, 1, 1, 1, 1, 0, 1);
 			DoorBeingRammed[i] = true;
 		}
 	}
@@ -7166,6 +7166,7 @@ public breakIntoBuilding(playerid, tpid)
 	}
 	if(canPass == true){
 		ClearAnimations(playerid, 1);
+		TogglePlayerControllable(playerid, true);
 		BarricadedDoor[tpid] = false;
 		DoorBeingRammed[tpid] = false;
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You've successfully broken into this house, you may now /enter it.");
@@ -7190,12 +7191,12 @@ CMD:barricade(playerid)
 			{
 				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This door is already barricaded!");
 			}
-			if(PlayerInfo[playerid][Tokens] < 200)
+			if(PlayerInfo[playerid][Tokens] < 250)
 			{
-				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You need at least 200 tokens to do this!");
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You need at least 250 tokens to do this!");
 			}
-			PlayerInfo[playerid][Tokens]-=200;
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Door barricaded, this operation cost you 200 tokens.");
+			PlayerInfo[playerid][Tokens]-=250;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Door barricaded, this operation cost you 250 tokens.");
 			BarricadedDoor[i] = true;
 			DoorBeingRammed[i] = false;
 			Action(playerid, "nails some wooden planks on the door, barricading it.");
@@ -10100,6 +10101,17 @@ CMD:dcpm(playerid, const params[])
 	new cooldown = GetPVarInt(playerid, "DC_PM_CD");
 
 	if (PlayerInfo[playerid][Score] <= 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need atleast 500 score to use this.");
+
+	if(PlayerInfo[playerid][Admin] == 0)
+	{
+		foreach(new i : Player)
+		{
+			if(PlayerInfo[i][Admin] > 0 && !isPlayerAFK(i))
+			{
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is an administrator online, no need to use /dcpm right now!");
+			}
+		}
+	}
 
 	if(cooldown == 0) SendClientMessageEx(playerid, COLOR_DARKRED, "Abuse this and you will end up being banned. DO NOT use this if you have no idea what this is.");
 	if(gettime() < cooldown && cooldown != 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are sending messages too fast! Wait a bit.");
@@ -13566,7 +13578,7 @@ public OnPlayerLogin(playerid)
 
 	cache_delete(cache);
 
-	if(PlayerInfo[playerid][Admin] == 6) PlayerInfo[playerid][Anonymous] = true;
+	if(PlayerInfo[playerid][Admin] == 6){ PlayerInfo[playerid][Anonymous] = true; acBypass[playerid] = true; }
 	
     if(PlayerInfo[playerid][Banned] == 1)
     {
@@ -16331,6 +16343,9 @@ CMD:credits(playerid)
 	return 1;
 }
 
+CMD:makeclan(playerid, const params[]){ return cmd_createclan(playerid, params); }
+CMD:buyclan(playerid, const params[]){ return cmd_createclan(playerid, params); }
+
 CMD:createclan(playerid, const params[])
 {
     if(PlayerInfo[playerid][ClanID] != -1)  
@@ -16343,7 +16358,7 @@ CMD:createclan(playerid, const params[])
 	if(sscanf(params, "s[64]", clanName)) 
 	{
 		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] createclan (name)");
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}It will cost 15,000 tokens to create a clan, be ware of the price.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}It will cost 30,000 tokens to create a clan, be ware of the price.");
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This action is undo-able and not refundable! Select a name carefully.");
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clan name's cannot be changed by you. Clan name changes cost 2$.");
 		return 1;
