@@ -354,7 +354,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.9"
+#define SCRIPT_VERSION             			"5.4.9-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -10583,9 +10583,11 @@ public OnRconLoginAttempt(ip[], password[], success)
 
 new bool:AutoBuyNOS[MAX_PLAYERS];
 new bool:useDonorM4[MAX_PLAYERS];
+new bool:antiSpamPing[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
+	antiSpamPing[playerid] = false;
 	useDonorM4[playerid] = true;
 	AutoBuyNOS[playerid] = false;
 	isPlayerSwimming[playerid] = false;
@@ -21835,11 +21837,24 @@ CMD:shout(playerid, const params[])
   	SetPlayerChatBubble(playerid, iText, 0xFFFFFFFF, 100.0, 4000);
   	return 1;
 }
+CMD:low(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
+	new iText[256];
+ 	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] low (text)");
+	new iStr[288];
+  	format(iStr, sizeof(iStr), "%s [low]: %s", PlayerName(playerid, true), iText);
+    NearMessage(playerid,iStr,COLOR_WHITE,10.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+  	return 1;
+}
+CMD:quiet(playerid, const params[]) return cmd_low(playerid, params);
 
 CMD:clearchat(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-	foreach(new n : Player) for(new num = 0; num < 100; num++) SendClientMessageEx(n, -1, " ");
+	for(new i = 0 ; i < 50 ; i++){
+		SendClientMessageToAll(-1, " ");
+	}
 	return 1;
 }
 
@@ -23182,15 +23197,19 @@ public UpdatePlayerVariables()
 	       			{
 	       				if(PlayerInfo[i][Admin] < 1)
 	       				{
-							GameTextForPlayer(i, "Your ping is high and/or you might be desynced. Please fix your internet.", 30000, 6);
+							if(antiSpamPing[i] == false)
+							{
+								GameTextForPlayer(i, "Your ping is high and/or you might be desynced. Please fix your internet or relog.", 30000, 6);
 
-							SendClientMessage(i, -1, " ");
-							SendClientMessage(i, -1, " ");
-							SendClientMessageEx(i, COLOR_ACMD, "<!>{ffffff} Please relog, your ping was too high and/or you might be desynced.");
-							SendClientMessage(i, -1, " ");
-							SendClientMessage(i, -1, " ");
+								SendClientMessage(i, -1, " ");
+								SendClientMessage(i, -1, " ");
+								SendClientMessageEx(i, COLOR_ACMD, "<!>{ffffff} Please relog, your ping was too high and/or you might be desynced.");
+								SendClientMessage(i, -1, " ");
+								SendClientMessage(i, -1, " ");
 
-							SendAdminMessage(sprintf("Player %s might be desynced, their ping is %d .", PlayerName(i, false), GetPlayerPing(i)));
+								SendAdminMessage(sprintf("Player %s might be desynced", PlayerName(i, false), GetPlayerPing(i)));
+								antiSpamPing[i] = true;
+							}
 	       				}
 	       			}
 					#endif
@@ -25970,18 +25989,26 @@ CMD:update(playerid)
 {
 	new update[1500];
 
-	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.4.9 <<<<<<<<<<<<<<<<<<<<\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can now barricade doors to make the cops' entry harder. (/barricade)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} To counter barricades, cops can now break into barricaded buildings. (/ram)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Donator status (hidden/shown), hitmarkers and hitsound settings will now save.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Donators can now choose whether they spawn with M4 or AK47. (/donorweapons)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Some mapping has been added, it's on you to find it. :)\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Players will no longer be kicked for high ping, instead they will receive a warning about it.\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Players can no longer use /report if no admins are online.\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Staff members will no longer be kicked for being AFK too long.\n");
+	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.4.9-R1 <<<<<<<<<<<<<<<<<<<<\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Some new interiors have been added (house interior, courtroom interior).\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Synonyms for the /createclan command - /buyclan, /makeclan\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added /low (/quiet) to speak quietly in IC chat.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} /clearmychat command for players to clear chat on their own screen.\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} ''Ping too high'' message should no longer be spammed to players and admins. \n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} Players can no longer use /dcpm if there are admins online.\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} Some minor bug fixes (e.g. where it said you needed 15k to buy a clan when it was actually 30k).\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} /clearchat command will no longer lag players.\n");
 	strcat(update, "To be notified of new updates, please join our Discord {ffff00}(/discord).\n");
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Okay", "");
+	return 1;
+}
+
+CMD:clearmychat(playerid)
+{
+	for(new i = 0 ; i < 25 ; i++){
+		SendClientMessage(playerid, -1, " ");
+	}
 	return 1;
 }
 
@@ -25998,7 +26025,7 @@ CMD:cmds(playerid)
     format(cmdStr, 8192, "\
 					{F4DCDC}[GAME] /car /skin /anims /scrollwep /report /rules /autojoin /cw /toys /buytoys");
 
-	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /admins /spec /medkit /toolkit /nitrous");
+	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /low /admins /spec /medkit /toolkit /nitrous");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /sellcar /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun");
 
@@ -26013,7 +26040,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l /lobby /derby");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill");
-	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /togweather /credits /update");
+	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /togweather /clearmychat /credits /update");
 
 	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan");
 
