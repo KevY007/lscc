@@ -900,6 +900,7 @@ new Interiors[][E_INTERIOR_DATA] =
 
 new bool:BarricadedDoor[] = false; 
 new bool:DoorBeingRammed[] = false;
+new Text3D:BarricadedText[MAX_TELEPORTS];
 
 #define HasFlag(%0,%1) ((%0 & (%1)) == (%1))
 enum (<<= 1)
@@ -1630,6 +1631,12 @@ enum ePlayerToyData
 new PlayerToyInfo[MAX_PLAYERS][MAX_PLAYER_TOY_SLOTS][ePlayerToyData];
 
 new reviveTextTimer[MAX_PLAYERS];
+
+new bool:AutoBuyNOS[MAX_PLAYERS];
+new bool:useDonorM4[MAX_PLAYERS];
+new bool:antiSpamPing[MAX_PLAYERS];
+
+new bool:Masked[MAX_PLAYERS];
 
 ResetSpikes()
 {
@@ -4440,7 +4447,18 @@ AdminLevelName(playerid, bool:color = false)
 	}
 	if(PlayerInfo[playerid][Admin] >= 2 && PlayerInfo[playerid][Anonymous] == true)
 	{
-	    format(name, 32, "Player");
+		if((PlayerInfo[playerid][Donator] > 0 && PlayerInfo[playerid][DonatorStatus] == true) || PlayerInfo[playerid][Donator] == 0)
+		{
+			if(PlayerInfo[playerid][Score] < 10000){ format(name, 32, "Player"); }
+			else if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000) { format(name, 32, "{ff0000}Legend"); }
+			else if(PlayerInfo[playerid][Score] >= 20000) { format(name, 32, "{ff0000}O.G."); }
+		}
+		else
+		{
+			if(PlayerInfo[playerid][Donator] == 1) format(name, 32, "{CD7F32}[Bronze Donator]");
+			else if(PlayerInfo[playerid][Donator] == 2) format(name, 32, "{C0C0C0}[Silver Donator]");
+			else if(PlayerInfo[playerid][Donator] == 3) format(name, 32, "{FFD700}[Gold Donator]");			
+		}
 	}
 	return name;
 }
@@ -6619,9 +6637,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
-	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0);
+	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0);
 
 	if(disconnect == true)
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
@@ -7090,14 +7108,6 @@ CMD:enter(playerid)
 	return 1;
 }
 
-new bool:fuckPimpek = false;
-CMD:pimpekjebote(playerid)
-{
-	fuckPimpek = !fuckPimpek;
-	SendClientMessageEx(playerid, COLOR_ACMD, "Pimpek zvuk je stavljen na %s", fuckPimpek == true ? "on" : "off");
-	return 1;
-}
-
 CMD:ram(playerid)
 {
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a Cop to use this!");
@@ -7127,7 +7137,7 @@ CMD:ram(playerid)
 				if(PlayerInfo[z][InsideTp] == i)
 				{
 					SendClientMessageEx(z, COLOR_ME2, "** BANG! BANG! - Sounds coming from the door **");
-					if(fuckPimpek == true) PlayAudioStreamForPlayer(z, "https://iradeo.com/stream/159249.pls"); // some shitty door bang sound i edited in audacity
+					PlayAudioStreamForPlayer(z, "https://iradeo.com/stream/159249.pls"); // some shitty door bang sound i edited in audacity
 				}
 			}
 			Action(playerid, "is now attempting to kick the door down...");
@@ -7169,6 +7179,7 @@ public breakIntoBuilding(playerid, tpid)
 		TogglePlayerControllable(playerid, true);
 		BarricadedDoor[tpid] = false;
 		DoorBeingRammed[tpid] = false;
+		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You've successfully broken into this house, you may now /enter it.");
 		Action(playerid, "kicks the door until it breaks open.");
 	}
@@ -7200,6 +7211,7 @@ CMD:barricade(playerid)
 			BarricadedDoor[i] = true;
 			DoorBeingRammed[i] = false;
 			Action(playerid, "nails some wooden planks on the door, barricading it.");
+			BarricadedText[i] = CreateDynamic3DTextLabel("** DOOR IS BARRICADED **", COLOR_ME2, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, TeleportInfo[i][iVw]);
 		}
 	}	
 	return 1;
@@ -10581,16 +10593,12 @@ public OnRconLoginAttempt(ip[], password[], success)
 	return 1;
 }
 
-new bool:AutoBuyNOS[MAX_PLAYERS];
-new bool:useDonorM4[MAX_PLAYERS];
-new bool:antiSpamPing[MAX_PLAYERS];
-
 public OnPlayerConnect(playerid)
 {
 	antiSpamPing[playerid] = false;
-	useDonorM4[playerid] = true;
 	AutoBuyNOS[playerid] = false;
 	isPlayerSwimming[playerid] = false;
+	Masked[playerid] = false;
 
 	Hitmarker[playerid] = CreatePlayerTextDraw(playerid, 339.333343, 171.185241, "X");
 	PlayerTextDrawLetterSize(playerid, Hitmarker[playerid], 0.400000, 1.600000);
@@ -10666,7 +10674,7 @@ public OnPlayerConnect(playerid)
 		PlayerInvisibleFor[playerid][p] = false;
 		PlayerHiddenFor[playerid][p] = false;
 
-		if (PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PInvisible") == 1)
+		if ((PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PInvisible") == 1) || Masked[p] == true)
 		{
 			ShowPlayerNameTagForPlayer(playerid, p, 0);
 			PlayerInvisibleFor[p][playerid] = true;
@@ -12444,7 +12452,7 @@ CMD:setteam(playerid, const params[])
 		SetPlayerInterior(target, 0);
 
 		SetPlayerHealth(target, GetPlayerMaxHealth(target));
-		SetPlayerArmour(target, 25.0);
+		SetPlayerArmour(target, 50.0);
 		
 		new vehicle = random(10);
 		new model = 549;
@@ -13543,7 +13551,7 @@ public OnPlayerLogin(playerid)
 	{
 		if(p == playerid) continue;
 
-		if(PlayerInvisibleFor[p][playerid] == true && PlayerInfo[playerid][Admin] >= 4)
+		if((PlayerInvisibleFor[p][playerid] == true && PlayerInfo[playerid][Admin] >= 4))
 		{
 			ShowPlayerNameTagForPlayer(playerid, p, 1);
 			PlayerInvisibleFor[p][playerid] = false;
@@ -17094,6 +17102,7 @@ StopGame(reason)
 	{
 		BarricadedDoor[tpid] = false;
 		DoorBeingRammed[tpid] = false;
+		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 	}
 
 	if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 604800)
@@ -18780,7 +18789,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(playerWounded[damagedid] == 0)
 			{
 				SetPlayerHealth(damagedid, hp);
-				if(hp <= 30.0 && PlayerInfo[damagedid][inGame])
+				if(hp <= 30.0 && PlayerInfo[damagedid][inGame] && PlayerInfo[playerid][Donator] < 3)
 				{
 					for(new i = 0; i < 10; i++)
 					{
@@ -19667,6 +19676,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	{
 		BarricadedDoor[tpid] = false;
 		DoorBeingRammed[tpid] = false;
+		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 	}
 
     foreach(new vehicleid : GameVehicles)
@@ -21355,6 +21365,8 @@ Dialog:BUYLOADOUT(playerid, response, listitem, inputtext[])
 		case 7: price = 11000;
 		case 8: price = 8000;
 		case 9: price = 7500;
+		case 10: price = 9000;
+		case 11: price = 9500;
 	}
 
 	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_RED, "This loadout costs atleast %d Tokens!", price);
@@ -21443,6 +21455,22 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 			{
 				PlayerInfo[playerid][LoadoutCop] = 7;
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed cop loadout to Shotgun, MP5, Deagle.");
+			}
+		}
+		case 5:
+		{
+			if(!HasUnlockedLoadout(playerid, 10))
+			{
+				if(PlayerInfo[playerid][Score] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 1000 score to buy this loadout!");
+
+				selectionID[playerid] = 10;
+				Dialog_Show(playerid, BUYLOADOUT, DIALOG_STYLE_MSGBOX, sprintf("Loadout %d", 10), \
+				"{FF0000}This loadout contains: {FFFFFF}SWAT Armour (300 AR), Shotgun\n{FFFFFF}This loadout costs 9,000 Tokens. Buy?", "Buy", "Exit");
+			}
+			else
+			{
+				PlayerInfo[playerid][LoadoutCop] = 10;
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed cop loadout to SWAT Armour, Shotgun.");				
 			}
 		}
 	}
@@ -21542,6 +21570,22 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed fugitive loadout to UZI, Shotgun, M4, 1x Carbomb.");
 			}
 		}
+		case 6:
+		{
+			if(!HasUnlockedLoadout(playerid, 11))
+			{
+				if(PlayerInfo[playerid][Score] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 1500 score to buy this loadout!");
+
+				selectionID[playerid] = 11;
+				Dialog_Show(playerid, BUYLOADOUT, DIALOG_STYLE_MSGBOX, sprintf("Loadout %d", 11), \
+				"{FF0000}This loadout contains: {FFFFFF}Extra Armour (350 AR), Shotgun\n{FFFFFF}This loadout costs 9,500 Tokens. Buy?", "Buy", "Exit");
+			}
+			else
+			{
+				PlayerInfo[playerid][LoadoutFugitive] = 11;
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed fugitive loadout to Extra Armour, Shotgun.");				
+			}
+		}
 	}
 	return 1;
 }
@@ -21558,7 +21602,8 @@ CMD:loadout(playerid, const params[])
 			4\tShotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
 			5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
 			6\tSilenced 9MM, Sniper, Shotgun\t12,500 Tokens & 2500 Score\n\
-			7\tDeagle, Shotgun, MP5\t11,000 Tokens & 2500 Score", "Select", "Exit");
+			7\tDeagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
+			10\tSWAT Armour (300 AR), Shotgun\t9,000 Tokens & 1000 Score", "Select", "Exit");
 	}
 	else if(!strcmp(option, "fugitive"))
 	{
@@ -21569,7 +21614,8 @@ CMD:loadout(playerid, const params[])
 			2\tAK, Deagle, Rifle, Knife, 1 Molotov\t5,000 Tokens & 1000 Score\n\
 			3\tTec9, Silenced 9MM, Sniper, Knife, 1 Grenade\t7,500 Tokens & 1500 Score\n\
 			8\tAK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
-			{C0C0C0}9\tUZI, Shotgun, M4, 1x Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator", "Select", "Exit");
+			{C0C0C0}9\tUZI, Shotgun, M4, 1x Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
+			11\tExtra Armour (350 AR), Shotgun\t9,500 Tokens & 1000 Score", "Select", "Exit");
 	}
 	else
 	{
@@ -21656,6 +21702,13 @@ GiveFugitiveWeapons(f)
 
 			if(gameDriveby) SetPlayerArmedWeapon(f, 31);
 		}
+		case 11:
+		{
+			SetPlayerArmour(f, 350.0);
+			GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
+
+			if(gameDriveby) SetPlayerArmedWeapon(f, 25);
+		}
 		default:
 		{
 			GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
@@ -21731,6 +21784,13 @@ GiveCopWeapons(c)
 				GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
 				GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
 				GivePlayerWeapon(c, 29, 120 + extraRifleAmmo);
+
+				if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+			}
+			case 10:
+			{
+				SetPlayerArmour(c, 300.0);
+				GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
 
 				if(gameDriveby) SetPlayerArmedWeapon(c, 25);
 			}
@@ -21844,7 +21904,7 @@ CMD:low(playerid, const params[])
  	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] low (text)");
 	new iStr[288];
   	format(iStr, sizeof(iStr), "%s [low]: %s", PlayerName(playerid, true), iText);
-    NearMessage(playerid,iStr,COLOR_WHITE,10.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+    NearMessage(playerid,iStr,COLOR_PLAYER_GREY,10.0,COLOR_PLAYER_DARKGREY,COLOR_PLAYER_DARKGREY);
   	return 1;
 }
 CMD:quiet(playerid, const params[]) return cmd_low(playerid, params);
@@ -23063,11 +23123,15 @@ public TimeUpdate()
 
 public OnPlayerStreamIn(playerid, forplayerid)
 {
-	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 3)
+	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 3 || Masked[playerid])
 	{
 		ShowPlayerNameTagForPlayer(forplayerid, playerid, 0);
 		for(new pos = 0; pos < 10; pos++) RemovePlayerAttachedObject(playerid, pos);
 	}
+	if(Masked[playerid] == true)
+	{
+		ShowPlayerNameTagForPlayer(forplayerid, playerid, 0);
+	}	
 	if(PlayerInfo[playerid][Nametags] == false)
 	{
 		ShowPlayerNameTagForPlayer(forplayerid, playerid, 0);
@@ -25896,7 +25960,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /setscore /setname /setwarns /serveroptions /createtp", AdminLevelNameEx(4, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /removelastrecord", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setkills /setdeaths /settp /deletetp /bannedgpcis", AdminLevelNameEx(4, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots", AdminLevelNameEx(4, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask", AdminLevelNameEx(4, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 5)
     {
@@ -25906,12 +25970,49 @@ CMD:acmds(playerid)
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /reloadclans /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:reloadclans(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");	
+
+	SendClientMessageToAllEx(COLOR_ACMD, "<!> All clans have been reloaded by %s .", PlayerInfo[playerid][Anonymous] == true ? "SERVER" : PlayerName(playerid));
+	LoadClans();
+	return 1;
+}
+
+CMD:mask(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+
+	if(!Masked[playerid])
+	{
+		Masked[playerid] = true;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are now masked, players will not see your nametag.");
+	}
+	else if(Masked[playerid] == true)
+	{
+		Masked[playerid] = false;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are no longer masked, players can now see your nametag.");
+	}
+	foreach(new i : Player)
+	{
+		if(Masked[playerid] == true)
+		{
+			ShowPlayerNameTagForPlayer(i, playerid, 0);
+		}
+		else
+		{
+			ShowPlayerNameTagForPlayer(i, playerid, 1);
+		}
+	}
 	return 1;
 }
 
@@ -25989,15 +26090,14 @@ CMD:update(playerid)
 {
 	new update[1500];
 
-	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.4.9-R1 <<<<<<<<<<<<<<<<<<<<\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Some new interiors have been added (house interior, courtroom interior).\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Synonyms for the /createclan command - /buyclan, /makeclan\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added /low (/quiet) to speak quietly in IC chat.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} /clearmychat command for players to clear chat on their own screen.\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} ''Ping too high'' message should no longer be spammed to players and admins. \n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Players can no longer use /dcpm if there are admins online.\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Some minor bug fixes (e.g. where it said you needed 15k to buy a clan when it was actually 30k).\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} /clearchat command will no longer lag players.\n");
+	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.4.9-R2 <<<<<<<<<<<<<<<<<<<<\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Text will appear on barricaded doors to indicate if it's barricaded or not.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Donator weapons (on/off) & auto buy nitrous (on/off) will now save on logout.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Two new loadouts (one for fugitives, one for cops).\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} /mask command for admins (3+) to hide their nametags.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} /reloadclans for management to reload clans in-game.\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} Changes to an admin command (admins will be notified about the change).\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} Gold donators will no longer get the 'shooting skills low' effect.\n");
 	strcat(update, "To be notified of new updates, please join our Discord {ffff00}(/discord).\n");
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Okay", "");
@@ -27360,14 +27460,18 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "ClanID", PlayerInfo[playerid][ClanID]);
 		cache_get_value_name_int(0, "ClanTier", PlayerInfo[playerid][ClanTier]);
 
-		new tempDonorStatus, tempHitsounds, tempHitmarkers;
+		new tempDonorStatus, tempHitsounds, tempHitmarkers, tempDonorWeapons, tempNOS;
 		cache_get_value_name_int(0, "Hitsounds", tempHitsounds);
 		cache_get_value_name_int(0, "DonorStatus", tempDonorStatus);
 		cache_get_value_name_int(0, "Hitmarker", tempHitmarkers);
+		cache_get_value_name_int(0, "DonorWeapons", tempDonorWeapons);
+		cache_get_value_name_int(0, "AutoBuyNOS", tempNOS);
 
 		if(tempHitsounds > 0) DMHitsound[playerid] = true;
 		if(tempDonorStatus > 0) PlayerInfo[playerid][DonatorStatus] = true;
 		if(tempHitmarkers > 0) HitmarkerOn[playerid] = true;
+		if(tempDonorWeapons > 0) useDonorM4[playerid] = true;
+		if(tempNOS > 0) AutoBuyNOS[playerid] = true;
 
 
 		cache_get_value_name(0, "Banner", PlayerInfo[playerid][Banner], MAX_PLAYER_NAME);
