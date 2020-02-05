@@ -354,7 +354,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.9-R1"
+#define SCRIPT_VERSION             			"5.4.9-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -7211,7 +7211,7 @@ CMD:barricade(playerid)
 			BarricadedDoor[i] = true;
 			DoorBeingRammed[i] = false;
 			Action(playerid, "nails some wooden planks on the door, barricading it.");
-			BarricadedText[i] = CreateDynamic3DTextLabel("** DOOR IS BARRICADED **", COLOR_ME2, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, TeleportInfo[i][iVw]);
+			BarricadedText[i] = CreateDynamic3DTextLabel("** DOOR IS BARRICADED **", 0xFFFF00FF, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, TeleportInfo[i][iVw]);
 		}
 	}	
 	return 1;
@@ -10597,6 +10597,7 @@ public OnPlayerConnect(playerid)
 {
 	antiSpamPing[playerid] = false;
 	AutoBuyNOS[playerid] = false;
+	useDonorM4[playerid] = false;
 	isPlayerSwimming[playerid] = false;
 	Masked[playerid] = false;
 
@@ -12867,6 +12868,14 @@ public PlayerUpdateTimer(playerid)
 		{
 			PlayerInfo[playerid][ConnectionMinutes] = 0;
 			PlayerInfo[playerid][ConnectionHours]++;
+		}
+	}
+
+	if(Masked[playerid] == true)
+	{
+		foreach(new p : Player)
+		{
+			ShowPlayerNameTagForPlayer(p, playerid, 0);
 		}
 	}
 
@@ -21465,7 +21474,7 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 
 				selectionID[playerid] = 10;
 				Dialog_Show(playerid, BUYLOADOUT, DIALOG_STYLE_MSGBOX, sprintf("Loadout %d", 10), \
-				"{FF0000}This loadout contains: {FFFFFF}SWAT Armour (300 AR), Shotgun\n{FFFFFF}This loadout costs 9,000 Tokens. Buy?", "Buy", "Exit");
+				"{FF0000}This loadout contains: {FFFFFF}SWAT Armour (450 AR), Shotgun\n{FFFFFF}This loadout costs 9,000 Tokens. Buy?", "Buy", "Exit");
 			}
 			else
 			{
@@ -21578,7 +21587,7 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 
 				selectionID[playerid] = 11;
 				Dialog_Show(playerid, BUYLOADOUT, DIALOG_STYLE_MSGBOX, sprintf("Loadout %d", 11), \
-				"{FF0000}This loadout contains: {FFFFFF}Extra Armour (350 AR), Shotgun\n{FFFFFF}This loadout costs 9,500 Tokens. Buy?", "Buy", "Exit");
+				"{FF0000}This loadout contains: {FFFFFF}Extra Armour (500 AR), Shotgun\n{FFFFFF}This loadout costs 9,500 Tokens. Buy?", "Buy", "Exit");
 			}
 			else
 			{
@@ -21704,7 +21713,7 @@ GiveFugitiveWeapons(f)
 		}
 		case 11:
 		{
-			SetPlayerArmour(f, 350.0);
+			SetPlayerArmour(f, 500.0);
 			GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
 
 			if(gameDriveby) SetPlayerArmedWeapon(f, 25);
@@ -21789,7 +21798,7 @@ GiveCopWeapons(c)
 			}
 			case 10:
 			{
-				SetPlayerArmour(c, 300.0);
+				SetPlayerArmour(c, 450.0);
 				GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
 
 				if(gameDriveby) SetPlayerArmedWeapon(c, 25);
@@ -25996,22 +26005,17 @@ CMD:mask(playerid)
 	{
 		Masked[playerid] = true;
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are now masked, players will not see your nametag.");
+		GameTextForPlayer(playerid, "~p~~h~~h~YOU HAVE PUT MASK ON", 1500, 4);
 	}
 	else if(Masked[playerid] == true)
 	{
 		Masked[playerid] = false;
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are no longer masked, players can now see your nametag.");
-	}
-	foreach(new i : Player)
-	{
-		if(Masked[playerid] == true)
+		GameTextForPlayer(playerid, "~p~~h~~h~YOU HAVE TAKEN MASK OFF", 1500, 4);
+		foreach(new p : Player)
 		{
-			ShowPlayerNameTagForPlayer(i, playerid, 0);
-		}
-		else
-		{
-			ShowPlayerNameTagForPlayer(i, playerid, 1);
-		}
+			ShowPlayerNameTagForPlayer(p, playerid, 1);
+		}		
 	}
 	return 1;
 }
@@ -27470,8 +27474,9 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		if(tempHitsounds > 0) DMHitsound[playerid] = true;
 		if(tempDonorStatus > 0) PlayerInfo[playerid][DonatorStatus] = true;
 		if(tempHitmarkers > 0) HitmarkerOn[playerid] = true;
-		if(tempDonorWeapons > 0) useDonorM4[playerid] = true;
 		if(tempNOS > 0) AutoBuyNOS[playerid] = true;
+		if(tempDonorWeapons == 0) useDonorM4[playerid] = false;
+		else useDonorM4[playerid] = true;
 
 
 		cache_get_value_name(0, "Banner", PlayerInfo[playerid][Banner], MAX_PLAYER_NAME);
