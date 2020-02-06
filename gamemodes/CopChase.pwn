@@ -354,7 +354,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.9-R2"
+#define SCRIPT_VERSION             			"5.4.9-R3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -4450,14 +4450,14 @@ AdminLevelName(playerid, bool:color = false)
 		if((PlayerInfo[playerid][Donator] > 0 && PlayerInfo[playerid][DonatorStatus] == true) || PlayerInfo[playerid][Donator] == 0)
 		{
 			if(PlayerInfo[playerid][Score] < 10000){ format(name, 32, "Player"); }
-			else if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000) { format(name, 32, "{ff0000}Legend"); }
-			else if(PlayerInfo[playerid][Score] >= 20000) { format(name, 32, "{ff0000}O.G."); }
+			else if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000) { format(name, 32, "{ff0000}Legend{ffffff}"); }
+			else if(PlayerInfo[playerid][Score] >= 20000) { format(name, 32, "{ff0000}O.G.{ffffff}"); }
 		}
 		else
 		{
-			if(PlayerInfo[playerid][Donator] == 1) format(name, 32, "{CD7F32}[Bronze Donator]");
-			else if(PlayerInfo[playerid][Donator] == 2) format(name, 32, "{C0C0C0}[Silver Donator]");
-			else if(PlayerInfo[playerid][Donator] == 3) format(name, 32, "{FFD700}[Gold Donator]");			
+			if(PlayerInfo[playerid][Donator] == 1) format(name, 32, "{CD7F32}Bronze Donator{ffffff}");
+			else if(PlayerInfo[playerid][Donator] == 2) format(name, 32, "{C0C0C0}Silver Donator{ffffff}");
+			else if(PlayerInfo[playerid][Donator] == 3) format(name, 32, "{FFD700}Gold Donator{ffffff}");			
 		}
 	}
 	return name;
@@ -7616,6 +7616,53 @@ main()
 
 new bool:isPlayerSwimming[MAX_PLAYERS];
 
+new bool:VoteInProgress;
+new VoteStartedBy;
+new YesVotes;
+new NoVotes;
+new voteTimer;
+new bool:hasVoted[MAX_PLAYERS];
+
+ClearVotes(reason)
+{
+	switch(reason)
+	{
+		case 0: // time expired
+		{
+			SendClientMessageToAll(-1, "");
+			SendClientMessageToAllEx(0xB3FF00FF, "Voting time expired, you are no longer able to vote.");
+			SendClientMessageToAllEx(0x00FF00FF, "YES{ffffff} votes: %d", YesVotes);
+			SendClientMessageToAllEx(0xFF0000FF, "NO{ffffff} votes: %d", NoVotes);
+			SendClientMessageToAll(-1, "");
+
+			VoteInProgress = false;
+			VoteStartedBy = INVALID_PLAYER_ID;
+			YesVotes = 0;
+			NoVotes = 0;
+			KillTimer(voteTimer);			
+		}
+		case 1: // cleared by admin
+		{
+			SendClientMessageToAll(-1, "");
+			SendClientMessageToAllEx(0xB3FF00FF, "Voting has been cancelled by an admin.");
+			SendClientMessageToAllEx(0x00FF00FF, "YES{ffffff} votes: %d", YesVotes);
+			SendClientMessageToAllEx(0xFF0000FF, "NO{ffffff} votes: %d", NoVotes);
+			SendClientMessageToAll(-1, "");
+
+			VoteInProgress = false;
+			VoteStartedBy = INVALID_PLAYER_ID;
+			YesVotes = 0;
+			NoVotes = 0;	
+			KillTimer(voteTimer);		
+		}
+	}
+	foreach(new i : Player)
+	{
+		hasVoted[i] = false;
+	}
+	return 1;
+}
+
 public OnGameModeInit()
 {
 	#if defined PROFILER_PROFILER_INC
@@ -7630,6 +7677,11 @@ public OnGameModeInit()
 
 	ResetSFGates();
 	ClearReports();
+
+	VoteInProgress = false;
+	VoteStartedBy = INVALID_PLAYER_ID;
+	YesVotes = 0;
+	NoVotes = 0;
 
 	FugitivePercentage = 40.0;
 	EventFugitivePercentage = 50.0;
@@ -8066,7 +8118,7 @@ CMD:sethpall(playerid, const params[])
 }
 CMD:giveguntoall(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	new ammo, wep[32];
 	if(sscanf(params, "ds[32]", ammo, wep)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] giveguntoall [ammo] [weapon name/id]");
 	new weaponid = -1;
@@ -8141,7 +8193,7 @@ CMD:pulsate(playerid, const params[])
 }
 CMD:givegun(playerid, const params[])
 {
-    if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+    if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	new player, ammo, wep[32];
 	if(sscanf(params, "uds[32]", player, ammo, wep)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] givegun [player] [ammo] [weapon name/id]");
 	if(!IsPlayerConnected(player)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target player does not exist.");
@@ -8364,6 +8416,8 @@ CMD:sethp(playerid, const params[])
     if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
     if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
     if(!IsPlayerSpawned(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
+	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "We can take care of ourselves, thank you.");
+	if(hp > GetPlayerMaxHealth(id) && PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] The maximum health you can set for this user is %d !!", GetPlayerMaxHealth(id));
 	SetPlayerHealth(id, hp);
     return 1;
 }
@@ -8727,12 +8781,12 @@ CMD:cuff(playerid, const params[])
 		if(cuffAbleEx == true)
 		{
   			cmd_me(playerid, sprintf("takes out a pair of cuffs and tries to cuff %s.", PlayerName(target, true)));
-  			SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}You are now being cuffed by %s. Stay close for 3 seconds to be completely cuffed.", PlayerName(playerid, true));
+  			SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}You are now being cuffed by %s. Stay close for 3.5 seconds to be completely cuffed.", PlayerName(playerid, true));
 
-  			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are now cuffing %s. Stay close to them for 3 seconds to complete the process.", PlayerName(target, true));
+  			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are now cuffing %s. Stay close to them for 3.5 seconds to complete the process.", PlayerName(target, true));
 
   			beingCuffed[target] = playerid;
-  			SetTimerEx("CompletePlayerCuff", 2000, false, "dd", target, playerid);
+  			SetTimerEx("CompletePlayerCuff", 3500, false, "dd", target, playerid);
 		}
 		else
  		{
@@ -9854,6 +9908,7 @@ CMD:oshowadminrecord(playerid, const params[])
   	return 1;
 }
 
+/*
 CMD:wt(playerid, const params[])
 {
     if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
@@ -9870,28 +9925,43 @@ CMD:wt(playerid, const params[])
   	    }
   	}
   	return 1;
-}
+}*/
+
+CMD:wt(playerid, const params[]) return cmd_r(playerid, params);
 
 CMD:r(playerid, const params[])
 {
     if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
-	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a cop!");
+	// if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a cop!");
 	new iText[256];
 	if( sscanf ( params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] r(adio) [message]");
 
-  	foreach(new p : Player)
-  	{
-  	    if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap != 7) 
-  	    {
-  	    	SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
-  	    }
-		if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap == 7)
+	if(PlayerInfo[playerid][currentTeam] == 1)
+	{
+		foreach(new p : Player)
 		{
-			if(p != President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
-			else if(p == President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] President %s: %s", PlayerName(playerid, true), iText); 
+			if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap != 7) 
+			{
+				SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
+			}
+			if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap == 7)
+			{
+				if(p != President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
+				else if(p == President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] President %s: %s", PlayerName(playerid, true), iText); 
+			}
 		}
-  	}
+	}
+	else if(PlayerInfo[playerid][currentTeam] == 2)
+	{
+		foreach(new p : Player)
+		{
+			if(PlayerInfo[p][currentTeam] == 2 && PlayerInfo[p][inGame]) 
+			{
+				SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}****[CH:69420, S:1] %s: %s", PlayerName(playerid, true), iText);
+			}
+		}
+	}
   	return 1;
 }
 
@@ -10600,6 +10670,7 @@ public OnPlayerConnect(playerid)
 	useDonorM4[playerid] = false;
 	isPlayerSwimming[playerid] = false;
 	Masked[playerid] = false;
+	hasVoted[playerid] = false;
 
 	Hitmarker[playerid] = CreatePlayerTextDraw(playerid, 339.333343, 171.185241, "X");
 	PlayerTextDrawLetterSize(playerid, Hitmarker[playerid], 0.400000, 1.600000);
@@ -16012,6 +16083,7 @@ ShowSilverDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Two times usage of /fix or /flip every round (Both count)\n");
     strcat(tutStr, "{FFD70F}Sandking & Hotring spawn chance in derby\n");
     strcat(tutStr, "{FFD70F}+6m taser/beanbag range\n");
+    strcat(tutStr, "{FFD70F}Ability to /startvote.\n");
     strcat(tutStr, "{FFD70F}5X Nitros instead of 2X in /nitrous\n");
 	strcat(tutStr, "{FFD70F}/donorvehcolor [color 1] [color 2]\n");
     strcat(tutStr, "{FFD70F}+120 ammo on AK/M4 and +60 in deagle/shotgun in Copchase\n");
@@ -21474,12 +21546,12 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 
 				selectionID[playerid] = 10;
 				Dialog_Show(playerid, BUYLOADOUT, DIALOG_STYLE_MSGBOX, sprintf("Loadout %d", 10), \
-				"{FF0000}This loadout contains: {FFFFFF}SWAT Armour (450 AR), Shotgun\n{FFFFFF}This loadout costs 9,000 Tokens. Buy?", "Buy", "Exit");
+				"{FF0000}This loadout contains: {FFFFFF}SWAT Armour (450 AR), Shotgun, Deagle\n{FFFFFF}This loadout costs 9,000 Tokens. Buy?", "Buy", "Exit");
 			}
 			else
 			{
 				PlayerInfo[playerid][LoadoutCop] = 10;
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed cop loadout to SWAT Armour, Shotgun.");				
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed cop loadout to SWAT Armour, Shotgun, Deagle.");				
 			}
 		}
 	}
@@ -21587,12 +21659,12 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 
 				selectionID[playerid] = 11;
 				Dialog_Show(playerid, BUYLOADOUT, DIALOG_STYLE_MSGBOX, sprintf("Loadout %d", 11), \
-				"{FF0000}This loadout contains: {FFFFFF}Extra Armour (500 AR), Shotgun\n{FFFFFF}This loadout costs 9,500 Tokens. Buy?", "Buy", "Exit");
+				"{FF0000}This loadout contains: {FFFFFF}Extra Armour (500 AR), Shotgun, Deagle\n{FFFFFF}This loadout costs 9,500 Tokens. Buy?", "Buy", "Exit");
 			}
 			else
 			{
 				PlayerInfo[playerid][LoadoutFugitive] = 11;
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed fugitive loadout to Extra Armour, Shotgun.");				
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed fugitive loadout to Extra Armour, Shotgun, Deagle.");				
 			}
 		}
 	}
@@ -21612,7 +21684,7 @@ CMD:loadout(playerid, const params[])
 			5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
 			6\tSilenced 9MM, Sniper, Shotgun\t12,500 Tokens & 2500 Score\n\
 			7\tDeagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
-			10\tSWAT Armour (300 AR), Shotgun\t9,000 Tokens & 1000 Score", "Select", "Exit");
+			10\tSWAT Armour (300 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score", "Select", "Exit");
 	}
 	else if(!strcmp(option, "fugitive"))
 	{
@@ -21624,7 +21696,7 @@ CMD:loadout(playerid, const params[])
 			3\tTec9, Silenced 9MM, Sniper, Knife, 1 Grenade\t7,500 Tokens & 1500 Score\n\
 			8\tAK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
 			{C0C0C0}9\tUZI, Shotgun, M4, 1x Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
-			11\tExtra Armour (350 AR), Shotgun\t9,500 Tokens & 1000 Score", "Select", "Exit");
+			11\tExtra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");
 	}
 	else
 	{
@@ -21715,6 +21787,7 @@ GiveFugitiveWeapons(f)
 		{
 			SetPlayerArmour(f, 500.0);
 			GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
+			GivePlayerWeapon(f, 24, 20 + (extraDglShotAmmo / 2));
 
 			if(gameDriveby) SetPlayerArmedWeapon(f, 25);
 		}
@@ -21800,6 +21873,7 @@ GiveCopWeapons(c)
 			{
 				SetPlayerArmour(c, 450.0);
 				GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
+				GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
 
 				if(gameDriveby) SetPlayerArmedWeapon(c, 25);
 			}
@@ -25929,12 +26003,76 @@ CMD:roadblocks(playerid)
 	return 1;
 }
 
+CMD:startvote(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Donator] < 2 || PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	if(VoteInProgress == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} There is a vote in progress already!");
+	new question[128];
+	if(sscanf(params, "s[128]", question)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /startvote <question>");
+	if(strlen(question) > 128 || strlen(question) < 10) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Question must be more than 10 and less than 128 characters long!");
+
+	SendClientMessageToAll(-1, "");
+	SendClientMessageToAllEx(0xB3FF00FF, ">>> %s has started a vote! <<<", PlayerName(playerid, true));
+	SendClientMessageToAllEx(0xB3FF00FF, "QUESTION: {ffffff}%s", question);
+	SendClientMessageToAllEx(0xB3FF00FF, "You can use {ffff00}/vote <yes/no>{b3ff00} to vote!");
+	SendClientMessageToAll(-1, "");
+	voteTimer = SetTimer("cancelVote", 60000, false);
+
+	VoteInProgress = true;
+	VoteStartedBy = playerid;
+	YesVotes = 0;
+	NoVotes = 0;	
+
+	return 1;
+}
+
+forward cancelVote();
+public cancelVote()
+{
+	ClearVotes(0);
+	return 1;
+}
+
+CMD:vote(playerid, const params[])
+{
+	if(hasVoted[playerid] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have aleardy voted!");
+	if(playerid == VoteStartedBy) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You started this vote process and therefore cannot vote!");
+	if(VoteInProgress == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No votes are currently in progress!");
+	new option[5];
+	if(sscanf(params, "s[5]", option)) return SendClientMessage(playerid, COLOR_ACMD, "USAGE:{ffffff} /vote <yes|no>");
+	
+	if(!strcmp(option, "yes"))
+	{
+		SendClientMessageEx(playerid, -1, "Thank you for voting, %d other people voted same as you.", YesVotes);
+		YesVotes++;
+		hasVoted[playerid] = true;
+	}
+	else if(!strcmp(option, "no"))
+	{
+		SendClientMessageEx(playerid, -1, "Thank you for voting, %d other people voted same as you.", NoVotes);
+		NoVotes++;	
+		hasVoted[playerid] = true;	
+	}
+	else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Invalid option! Valid options are {ffff00}yes, no{ffffff}.");
+	return 1;
+}
+
+CMD:cancelvote(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	if(VoteInProgress == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No vote is currently in progress!");
+
+	ClearVotes(1);
+	SendAdminMessage(sprintf("Vote in progress has been cancelled by %s .", PlayerName(playerid)));
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 
-    static cmdStr[8200];
-    format(cmdStr, 8200, "");
+    static cmdStr[8250];
+    format(cmdStr, 8250, "");
 
    	if(PlayerInfo[playerid][Admin] >= 1)
     {
@@ -25948,12 +26086,12 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changemypin /handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /interiors /fixtires /silentslap", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /oviewnotes /anotes /shotlisten /logs /reports", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /unban /game /oban /selectnextmap /checkstats", AdminLevelNameEx(2, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /giveguntoall /givegun /resetshotstats", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ojail /ounjail /jetpack /ocheckplayer /setskin /removeguns", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam", AdminLevelNameEx(2, true)));
@@ -25961,7 +26099,7 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 3)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ipban /getip /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /getgpci /ogetgpci /serverlogs /resetderby /ocheckstats /roadblocks", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby /ocheckstats /roadblocks", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /removeallvehs /cough /setteamar /setteamhp /setteamgun /setteamskin /setteambalance", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
@@ -26094,14 +26232,15 @@ CMD:update(playerid)
 {
 	new update[1500];
 
-	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.4.9-R2 <<<<<<<<<<<<<<<<<<<<\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Text will appear on barricaded doors to indicate if it's barricaded or not.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Donator weapons (on/off) & auto buy nitrous (on/off) will now save on logout.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Two new loadouts (one for fugitives, one for cops).\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} /mask command for admins (3+) to hide their nametags.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} /reloadclans for management to reload clans in-game.\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Changes to an admin command (admins will be notified about the change).\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Gold donators will no longer get the 'shooting skills low' effect.\n");
+	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.4.9-R3 <<<<<<<<<<<<<<<<<<<<\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Admins can no longer set players HP above their limits (e.g. is max HP is 100 admins can't set more).\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a Deagle to the new extra armour loadout.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A beta voting system has been added - silver donators and admins are now able to\n");	
+	strcat(update, "... start a vote with a certain question. Players are then able to answer with /vote (yes, no).\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} Fugitives can now use /r(adio) to talk.\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} /givegun(toall) command now requires General Admin instead of Trial Admin (due to abuse, yes, we see it all).\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} Fixed donator tags for admins in public chats (will show correct tag now).\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} Cuffing time increased from two to 3.5 seconds.\n");
 	strcat(update, "To be notified of new updates, please join our Discord {ffff00}(/discord).\n");
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Okay", "");
