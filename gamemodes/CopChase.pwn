@@ -354,7 +354,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.4.9-R3"
+#define SCRIPT_VERSION             			"5.5"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -626,6 +626,16 @@ ClearReports()
 		KillTimer(ReportTimer[i]);
 	}
 	NumberOfReports = 0;
+	return 1;
+}
+
+new WantedLevel[MAX_PLAYERS];
+
+SetWantedLevel(playerid, wanted)
+{
+	SetPlayerWantedLevel(playerid, wanted);
+	WantedLevel[playerid] = wanted;
+	if(wanted != 0 && wanted != WantedLevel[playerid]) SendClientMessageEx(playerid, COLOR_YELLOW, "[!] {ffffff}Your wanted level is now {ffff00}%d{ffffff}!", WantedLevel[playerid]);
 	return 1;
 }
 
@@ -2967,6 +2977,56 @@ new Float:mapLocations[][][4] =
 		{1807.9762,-1773.2252,13.5487,276.4763},
 		{1807.7062,-1769.4265,13.5487,271.7037},
 		{1808.7792,-1773.4065,13.5487,269.8237}
+	},
+	{ // Immigrant Escape
+		{2918.7185,-702.9832,9.2354,271.0297},
+		{2918.1633,-705.6719,9.2926,264.0188},
+		{2917.5032,-708.0524,9.3771,271.4214},
+		{2917.2134,-709.7941,9.4596,271.4214},
+		{2917.1892,-711.9973,9.5457,271.4214},
+		{2918.7185,-702.9832,9.2354,271.0297},
+		{2918.1633,-705.6719,9.2926,264.0188},
+		{2917.5032,-708.0524,9.3771,271.4214},
+		{2917.2134,-709.7941,9.4596,271.4214},
+		{2917.1892,-711.9973,9.5457,271.4214},
+		{2918.7185,-702.9832,9.2354,271.0297},
+		{2918.1633,-705.6719,9.2926,264.0188},
+		{2917.5032,-708.0524,9.3771,271.4214},
+		{2917.2134,-709.7941,9.4596,271.4214},
+		{2917.1892,-711.9973,9.5457,271.4214},
+		{2918.7185,-702.9832,9.2354,271.0297},
+		{2918.1633,-705.6719,9.2926,264.0188},
+		{2917.5032,-708.0524,9.3771,271.4214},
+		{2917.2134,-709.7941,9.4596,271.4214},
+		{2917.1892,-711.9973,9.5457,271.4214},
+		{2918.7185,-702.9832,9.2354,271.0297},
+		{2918.1633,-705.6719,9.2926,264.0188},
+		{2917.5032,-708.0524,9.3771,271.4214},
+		{2917.2134,-709.7941,9.4596,271.4214},
+		{2917.1892,-711.9973,9.5457,271.4214},
+		{2918.7185,-702.9832,9.2354,271.0297},
+		{2918.1633,-705.6719,9.2926,264.0188},
+		{2917.5032,-708.0524,9.3771,271.4214},
+		{2917.2134,-709.7941,9.4596,271.4214},
+		{2917.1892,-711.9973,9.5457,271.4214},
+		{2918.7185,-702.9832,9.2354,271.0297},
+		{2918.1633,-705.6719,9.2926,264.0188},
+		{2917.5032,-708.0524,9.3771,271.4214},
+		{2917.2134,-709.7941,9.4596,271.4214},
+		{2917.1892,-711.9973,9.5457,271.4214},
+		{2918.7185,-702.9832,9.2354,271.0297},
+		{2918.1633,-705.6719,9.2926,264.0188},
+		{2917.5032,-708.0524,9.3771,271.4214},
+		{2917.2134,-709.7941,9.4596,271.4214},
+		{2917.1892,-711.9973,9.5457,271.4214},
+		{2918.7185,-702.9832,9.2354,271.0297},
+		{2918.1633,-705.6719,9.2926,264.0188},
+		{2917.5032,-708.0524,9.3771,271.4214},
+		{2917.2134,-709.7941,9.4596,271.4214},
+		{2917.1892,-711.9973,9.5457,271.4214},
+		{2918.7185,-702.9832,9.2354,271.0297},
+		{2918.1633,-705.6719,9.2926,264.0188},
+		{2917.5032,-708.0524,9.3771,271.4214}
 	},	
     { // Palomino Creek
     	{2237.7542,-59.0965,26.0635,298.6164},
@@ -3505,6 +3565,10 @@ new Float:mapFugitiveLocations[][2][4] =
 		{1940.3939,-1565.3044,13.6153,165.9698},
 		{1934.3691,-1560.6669,13.6024,155.9430}
 	},
+	{ // Immigrant Escape
+		{3056.6868,-2987.6821,9.7132,90.7067},
+		{3016.9187,-2987.2368,8.0122,90.0409}
+	},
 	{ // Palomino Creek
 		{2206.6062,-65.9002,26.7944,269.9634},
 		{2263.2375,-129.7517,27.2112,0.3543}
@@ -3630,6 +3694,7 @@ new mapNames[][] =
 	"Bank Robbery",
 	"Prison Break",
 	"Protect the President",
+	"Immigrant Escape",
 	"Palomino Creek",
 	"Santa Maria Beach",
 	"Rodeo",
@@ -3996,6 +4061,29 @@ Log(const logType[], const logHead[], const logBody[], {Float, _}:...)
 	return 1;
 }
 
+new Ship;
+new Float:shipDest[3];
+
+ImmigrantModeState(id)
+{
+	switch(id)
+	{
+		case 0:{
+			StopDynamicObject(Ship);
+			MoveDynamicObject(Ship, 3023.48315, -2986.7439, 17.52000, 9999);
+		}
+		case 1:{
+			StopDynamicObject(Ship);
+			MoveDynamicObject(Ship, shipDest[0], shipDest[1], shipDest[2], 6.5);
+		}
+		case 2:{
+			StopDynamicObject(Ship);
+			MoveDynamicObject(Ship, 3023.48315, -2986.7439, 17.52000, 9999);
+		}
+	}
+	return 1;
+}
+
 LogInstant(const logType[], const logHead[], const logBody[], {Float, _}:...)
 {
 	if(Database == MYSQL_INVALID_HANDLE) return 0;
@@ -4343,61 +4431,77 @@ GetCurrentPlayers(bool: AFKCheck = false)
 	return am;
 }
 
+new CustomDonorTag[MAX_PLAYERS][30];
+
 DonatorLevelName(playerid, bool:color = false)
 {
 	new name[32];
 	format(name, 32, "");
-	if(!color)
+	if(!strcmp(CustomDonorTag[playerid], "null"))
 	{
-		switch(PlayerInfo[playerid][Donator])
+		if(!color)
 		{
-		    case 1: format(name, 32, "Bronze Donator");
-		    case 2: format(name, 32, "Silver Donator");
-		    case 3: format(name, 32, "Gold Donator");
-		    default:
-		    {
-		    	format(name, 32, "Player");
-		    	if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000)
-		    	{
-		    		format(name, 32, "Legend");
-		    	}
-		    	else if(PlayerInfo[playerid][Score] >= 20000)
-		    	{
-		    		format(name, 32, "O.G.");
-		    	}
-		    }
-		}
-
-		if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
-		{
-			format(name, 32, "Mapper");
-		}
-	}
-	else if(color)
-	{
-		switch(PlayerInfo[playerid][Donator])
-		{
-			case 1: format(name, 32, "{CD7F32}Bronze Donator");
-			case 2: format(name, 32, "{C0C0C0}Silver Donator");
-			case 3: format(name, 32, "{FFD70F}Gold Donator");
-			default:
+			switch(PlayerInfo[playerid][Donator])
 			{
-				format(name, 32, "Player");
-		    	if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000)
-		    	{
-		    		format(name, 32, "{FF0000}Legend");
-		    	}
-		    	else if(PlayerInfo[playerid][Score] >= 20000)
-		    	{
-		    		format(name, 32, "{FF0000}O.G.");
-		    	}				
+				case 1: format(name, 32, "Bronze Donator");
+				case 2: format(name, 32, "Silver Donator");
+				case 3: format(name, 32, "Gold Donator");
+				default:
+				{
+					format(name, 32, "Player");
+					if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000)
+					{
+						format(name, 32, "Legend");
+					}
+					else if(PlayerInfo[playerid][Score] >= 20000)
+					{
+						format(name, 32, "O.G.");
+					}
+				}
+			}
+
+			if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
+			{
+				format(name, 32, "Mapper");
 			}
 		}
-
-		if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
+		else if(color)
 		{
-			format(name, 32, "{4FF898}Mapper");
+			switch(PlayerInfo[playerid][Donator])
+			{
+				case 1: format(name, 32, "{CD7F32}Bronze Donator");
+				case 2: format(name, 32, "{C0C0C0}Silver Donator");
+				case 3: format(name, 32, "{FFD70F}Gold Donator");
+				default:
+				{
+					format(name, 32, "Player");
+					if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000)
+					{
+						format(name, 32, "{FF0000}Legend");
+					}
+					else if(PlayerInfo[playerid][Score] >= 20000)
+					{
+						format(name, 32, "{FF0000}O.G.");
+					}				
+				}
+			}
+
+			if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
+			{
+				format(name, 32, "{4FF898}Mapper");
+			}
 		}
+	}
+	else
+	{
+		if(!color)
+		{
+			format(name, 32, CustomDonorTag[playerid]);
+		}
+		else if(color)
+		{
+			format(name, 32, "{d9fffd}%s", CustomDonorTag[playerid]);
+		}		
 	}
 	if(PlayerInfo[playerid][DonatorStatus]) format(name, 32, "Player");
 	return name;
@@ -7669,6 +7773,11 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 
+	shipDest[0] = -6587.95020;
+	shipDest[1] = -2986.74390;
+	shipDest[2] = 17.26264;
+	Ship = CreateDynamicObject(8493, 3023.48315, -2986.7439, 17.52000,   0.00000, 0.00000, 90.00000);
+
 	EnableStuntBonusForAll(0);
 	AreRoadblocksOn = true; // used to enable/disable borders
 	CreateBorderObjects();
@@ -9958,7 +10067,7 @@ CMD:r(playerid, const params[])
 		{
 			if(PlayerInfo[p][currentTeam] == 2 && PlayerInfo[p][inGame]) 
 			{
-				SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}****[CH:69420, S:1] %s: %s", PlayerName(playerid, true), iText);
+				SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:69420, S:1] %s: %s", PlayerName(playerid, true), iText);
 			}
 		}
 	}
@@ -10671,6 +10780,10 @@ public OnPlayerConnect(playerid)
 	isPlayerSwimming[playerid] = false;
 	Masked[playerid] = false;
 	hasVoted[playerid] = false;
+
+	CustomDonorTag[playerid] = "null";
+
+	SetWantedLevel(playerid, 0);
 
 	Hitmarker[playerid] = CreatePlayerTextDraw(playerid, 339.333343, 171.185241, "X");
 	PlayerTextDrawLetterSize(playerid, Hitmarker[playerid], 0.400000, 1.600000);
@@ -12948,6 +13061,10 @@ public PlayerUpdateTimer(playerid)
 		{
 			ShowPlayerNameTagForPlayer(p, playerid, 0);
 		}
+	}
+	if(WantedLevel[playerid] >= 5)
+	{
+		ShowPlayerOnMap(playerid);
 	}
 
 	#if defined ANTICHEAT
@@ -16105,6 +16222,7 @@ ShowGoldDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Three times usage of /fix or /flip every round (Both count)\n");
     strcat(tutStr, "{FFD70F}Dune spawn chance in derby\n");
     strcat(tutStr, "{FFD70F}+9m taser/beanbag range\n");
+    strcat(tutStr, "{FFD70F}Ability to set custom chat tag.\n");
 	strcat(tutStr, "{FFD70F}10X Nitros instead of 2X in /nitrous\n");
     strcat(tutStr, "{FFD70F}+150 ammo on AK/M4 and +80 in deagle/shotgun in Copchase\n");    
     strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");    
@@ -17179,6 +17297,8 @@ StopGame(reason)
 {
 	AreRoadblocksOn = admin_picked_RB;
 
+	if(gameMap == 8) ImmigrantModeState(2);
+
 	foreach(new tpid : Teleports)
 	{
 		BarricadedDoor[tpid] = false;
@@ -17248,6 +17368,10 @@ StopGame(reason)
 				if(President == -1) SendClientMessageToAllEx(COLOR_GOLD, "The president has been assasinated by the fugitives.");
 				else SendClientMessageToAllEx(COLOR_GOLD, "The president and his security has been killed.");
 			}
+			else if(gameMap == 8)
+			{
+				SendClientMessageToAllEx(COLOR_GOLD, "All soldiers were killed and the immigrants got away.");
+			}
 			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. All cops are dead.");
 
 			foreach(new i : Fugitives)
@@ -17256,6 +17380,7 @@ StopGame(reason)
 				PlayerInfo[i][Tokens] += 100;
 				if(gameMap == 5) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 235;
 				if(gameMap == 7) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 400;
+				if(gameMap == 8) PlayerInfo[i][Score] += 7, PlayerInfo[i][Tokens] += 400;
 			}
 		}
 		case 2:
@@ -17309,6 +17434,15 @@ StopGame(reason)
 					PlayerInfo[i][Tokens] += 50;
 				}
 			}
+			else if (gameMap == 8)
+			{
+				SendClientMessageToAllEx(COLOR_GOLD, "The military didn't manage to stop the immigrants in time, fugitives win.");
+				foreach(new i : Fugitives)
+				{
+					PlayerInfo[i][Score] += 10;
+					PlayerInfo[i][Tokens] += 500;
+				}
+			}
 			else
 			{
 				SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. Fugitives escaped.");
@@ -17333,7 +17467,7 @@ StopGame(reason)
 		case 5:
 		{
 			if(gameMap != 5)  SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. The only alive fugitive went AFK");
-			if(gameMap != 7)  SendClientMessageToAllEx(COLOR_GOLD, "The PtP has ended. The only alive cop went AFK");
+			if(gameMap != 7)  SendClientMessageToAllEx(COLOR_GOLD, "The PtP has ended. The only alive fugitive went AFK");
 			else SendClientMessageToAllEx(COLOR_GOLD, "The heist has ended. The last alive fugitive went AFK");
 		}
 		case 6:
@@ -17341,12 +17475,13 @@ StopGame(reason)
 			if(gameMap == 5) SendClientMessageToAllEx(COLOR_GOLD, "The heist has failed. Robbers were detained");
 			else if(gameMap == 6) SendClientMessageToAllEx(COLOR_DARKGREEN, "The Prison has been retaken by the police and all the inmates have been detained again.");
 			else if(gameMap == 7) SendClientMessageToAllEx(COLOR_DARKGREEN, "Secret service has detained all the fugitives.");
+			else if(gameMap == 8) SendClientMessageToAllEx(0xE6BD9EFF, "The military has detained all immigrants.");
 			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. Fugitives were detained successfully");
 			foreach(new i : Cops)
 			{
 			    PlayerInfo[i][Score] += 5;
 			    PlayerInfo[i][Tokens] += 100;
-			    if(gameMap == 5 || gameMap == 7) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 235;
+			    if(gameMap == 5 || gameMap == 7 || gameMap == 8) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 235;
 			}
 		}
 		case 7:
@@ -17397,7 +17532,7 @@ StopGame(reason)
 					PlayerInfo[i][Tokens] += 500;
 				}				
 			}
-			if(gameMap != 5 && gameMap != 7)
+			if(gameMap != 5 && gameMap != 7 && gameMap != 8)
 			{
 				SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. All fugitives are dead.");
 				foreach(new i : Cops)
@@ -17422,6 +17557,15 @@ StopGame(reason)
 					}
 				}
 			}
+			else if(gameMap == 8)
+			{
+				SendClientMessageToAllEx(0xE6BD9EFF, "The military has eliminated all immigrants.");
+				foreach(new i : Cops)
+				{
+					PlayerInfo[i][Score] += 10;
+					PlayerInfo[i][Tokens] += 350;
+				}
+			}
 		}
 	}
 
@@ -17434,6 +17578,7 @@ StopGame(reason)
 
     foreach(new i : Player)
 	{
+		SetWantedLevel(i, 0);
 		isPlayerSwimming[i] = false;
 		SetPlayerSkillLevel(i, WEAPONSKILL_SHOTGUN, 9999);
 		beingCuffed[i] = -1;
@@ -17602,6 +17747,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 				fugitiveShownCount = 0;
 		     	fugitiveShown = true;
 		      	fugitiveShownTick = GetTickCount();
+				if(WantedLevel[playerid] < 4) SetWantedLevel(playerid, 4);
 				foreach(new c : Cops)
 				{
 	   				SendClientMessageEx(c, COLOR_YELLOW, sprintf("{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitives have stolen a Police Cruiser. Last reported at %s.", zone));
@@ -17681,6 +17827,67 @@ public FreezeForPTP()
 		}
 	}
 	return 1;
+}
+
+forward SpawnIE();
+public SpawnIE()
+{
+	if(gameMap != 8) return 0;
+
+	foreach(new i : Player)
+	{
+		new sniperORrifle;
+		sniperORrifle = random(50);
+		SetCameraBehindPlayer(i);
+		TogglePlayerControllable(i, true);
+
+		if(PlayerInfo[i][currentTeam] == 1)
+		{
+			SetPlayerPos(i, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2]);
+			SetPlayerFacingAngle(i, mapLocations[gameMap][0][3]);
+
+			SetPlayerHealth(i, 150);
+			SetPlayerArmour(i, 400);
+
+			GivePlayerWeapon(i, 24, 50);
+			GivePlayerWeapon(i, 27, 100);
+			GivePlayerWeapon(i, 31, 1000);
+			GivePlayerWeapon(i, sniperORrifle < 25 ? 33 : 34, 100);
+
+			SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Grab a boat, get a partner, and head towards the immigrants.");
+			SetPlayerSkin(i, 287);
+		}
+		else if(PlayerInfo[i][currentTeam] == 2)
+		{
+			SetPlayerPos(i, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2]);
+			SetPlayerFacingAngle(i, mapFugitiveLocations[gameMap][0][3]);	
+
+			SetPlayerHealth(i, 150);
+			SetPlayerArmour(i, 200);
+
+			GivePlayerWeapon(i, 24, 25);
+			GivePlayerWeapon(i, 25, 50);
+			GivePlayerWeapon(i, 30, 500);
+			GivePlayerWeapon(i, sniperORrifle < 25 ? 33 : 34, 50);	
+
+			SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Stay on the ship, take cover and try to eliminate the SWAT team.");		
+
+			ShowPlayerOnMap(i);					
+		}
+	}
+
+	SetTimer("advanceImmigrantMode", 4000, false);
+	return 1;
+}
+
+forward advanceImmigrantMode();
+public advanceImmigrantMode()
+{
+	ImmigrantModeState(1);
+	foreach(new f : Fugitives)
+	{
+		SendClientMessage(f, COLOR_ACMD, "[!]{ffffff} The ship is now moving. Don't fall off!");
+	}
 }
 
 forward SpawnPTP();
@@ -18340,27 +18547,27 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 25:
 			{
-				damage = 50.0;
+				damage = 40.0;
 				penetration = 0.0;
 				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
 				{
-					damage = 69.9;
+					damage = 60.0;
 					penetration = 80.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 				{
-					damage = 59.9;
-					penetration = 80.0;
-				}
-				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
-				{
 					damage = 45.9;
 					penetration = 70.0;
 				}
+				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
+				{
+					damage = 30.9;
+					penetration = 60.0;
+				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 25.0)
 				{
-					damage = 35.9;
-					penetration = 50.0;
+					damage = 20.9;
+					penetration = 40.0;
 				}
 				if(bodypart == 9)
 				{
@@ -18449,24 +18656,24 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 24:
 			{
-				damage = 50.5;
+				damage = 40.0;
 				penetration = 25.0;
 				switch(bodypart)
 				{
 					case 7, 8: 
 					{ 
 						damage -= 10.5; 
-						penetration = 100.0; 
+						penetration = 90.0; 
 					}
 					case 9: 
 					{ 
-						damage += 30.6; 
-						penetration = 100.0; 
+						damage += 25.6; 
+						penetration = 90.0; 
 					}
 					case 5, 6: 
 					{ 
 						damage -= 10.5; 
-						penetration = 100.0; 
+						penetration = 90.0; 
 					}
 				}
 			}
@@ -18501,7 +18708,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					else if(IsPlayerInAnyVehicle(damagedid)) BodypartHits[damagedid][3]++;
 				}
 			}
-			if(leg) SendClientMessage(damagedid, COLOR_ACMD, "-> You've been hit in the leg, you're gonna struggle with running and jumping.");
+			if(leg && PlayerInfo[damagedid][Donator] < 3) SendClientMessage(damagedid, COLOR_ACMD, "-> You've been hit in the leg, you're gonna struggle with running and jumping.");
 		}
 
 		if(playerWounded[damagedid] == 2) { damage = 0; penetration = 0; }
@@ -18762,6 +18969,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed Cop %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
 					PlayerInfo[playerid][Score]++;
 					PlayerInfo[playerid][Tokens] += 5;
+					SetWantedLevel(playerid, 6);
 				}
 			}
 
@@ -18838,6 +19046,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed Cop %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
 					PlayerInfo[playerid][Score]++;
 					PlayerInfo[playerid][Tokens] += 5;
+					SetWantedLevel(playerid, 6);
 				}
 			}
 
@@ -18870,13 +19079,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(playerWounded[damagedid] == 0)
 			{
 				SetPlayerHealth(damagedid, hp);
-				if(hp <= 30.0 && PlayerInfo[damagedid][inGame] && PlayerInfo[playerid][Donator] < 3)
+				if(PlayerInfo[damagedid][Donator] < 3)
 				{
-					for(new i = 0; i < 10; i++)
+					if(hp <= 30.0 && PlayerInfo[damagedid][inGame])
 					{
-						SetPlayerSkillLevel(damagedid, i, 1);
+						for(new i = 0; i < 10; i++)
+						{
+							SetPlayerSkillLevel(damagedid, i, 1);
+						}
+						SendClientMessageEx(damagedid, COLOR_ACMD, "-> Player is heavily wounded, shooting skills low.");
 					}
-					SendClientMessageEx(damagedid, COLOR_ACMD, "-> Player is heavily wounded, shooting skills low.");
 				}
 			}
 		}
@@ -18978,6 +19190,7 @@ SetPlayerShot(playerid, typeOrWeapon[])
 			}
 		}
 	}
+	if(WantedLevel[playerid] < 2) SetWantedLevel(playerid, 2);
 	PlayerInfo[playerid][hasShot] = true;
 	new Float:pPX, Float:pPY, Float:pPZ;
 	GetPlayerPos(playerid, pPX, pPY, pPZ);
@@ -19270,21 +19483,6 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			}
 		}
     }
-    if(PRESSED(KEY_LOOK_BEHIND) && (Rappel[playerid] == 0) && GetVehicleModel(playerid) == 497)
-	{
-		if(IsPlayerInAnyVehicle(playerid))
-		{
-			if((GetVehicleModel(GetPlayerVehicleID(playerid)) == 487 || GetVehicleModel(GetPlayerVehicleID(playerid)) == 497) /*&& (GetPlayerVehicleSeat(playerid) != 0)*/)//If its a Marverick and player is a passenger.
-			{
-                //RemovePlayerFromVehicle(playerid);
-                new Float:px, Float:py, Float:pz;
-                GetPlayerPos(playerid, px, py, pz);
-                SetPlayerPos(playerid, px, py, pz-2.5);
-                Rappel[playerid] = 1;
-				SetTimerEx("DeActivateRappel", 5000, 0, "i", playerid);
-			}
-		}
-	}
     return 1;
 }
 
@@ -19734,7 +19932,7 @@ new callsignUnits[5][2] =
 	"X"
 };
 
-StartGame() // New version 4/1/20 by Dimitri protect the president.
+StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 {
     if(gameStatus != 0 && gameStatus != 2) return 0;
     format(FirstShooter, MAX_PLAYER_NAME, "NaN");
@@ -19828,6 +20026,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		gameVehicle[i] = -1;
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true)
 		{
+			SetWantedLevel(i, 0);
 			Iter_Remove(DerbyPlayers, i);
 			SetPlayerInterior(i, 0);
 			SetPlayerVirtualWorld(i, 0);
@@ -19918,6 +20117,17 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			}
 		}
 	}
+	if(gameMap == 8)
+	{
+		AreRoadblocksOn = false;
+		if(nextGameMap != 8 && Iter_Count(gamePlayers) < MinSpecialMapPlayers)
+		{
+			while(gameMap == 8)
+			{
+				gameMap = random(sizeof(mapLocations));
+			}
+		}
+	}
 	if(Iter_Count(gamePlayers) < 2)
 	{
 	    gameStatus = 0;
@@ -19943,6 +20153,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 	new Float:percentPeopleTTL = FugitivePercentage;
 
 	if(gameMap == 5 || gameMap == 6 || gameMap == 7) percentPeopleTTL = EventFugitivePercentage;
+	if(gameMap == 8) percentPeopleTTL = 30.0;
 
 	new fugitives = floatround(Iter_Count(gamePlayers) * (percentPeopleTTL / 100), floatround_round);
 
@@ -20074,7 +20285,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			vehicleA = mapHeliLocations[gameMap][heliloc][3];
 		}
 
-		if(gameMap != 6 && gameMap != 7)
+		if(gameMap != 6 && gameMap != 7 && gameMap != 8)
 		{
 			gameVehicle[player] = CreateVehicle(model, vehicleX, vehicleY, vehicleZ, vehicleA, PlayerInfo[player][CopCarCol][0], PlayerInfo[player][CopCarCol][1], \
 			-1, 1, false);
@@ -20141,13 +20352,18 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		}
 	}
 
-	if(gameMap != 5 && gameMap != 6 && gameMap != 7)
+	if(gameMap != 5 && gameMap != 6 && gameMap != 7 && gameMap != 8)
 	{
 		new takenF[MAX_PLAYERS], pos = 0;
 		new FugitivesCount = Iter_Count(Fugitives);
 
 		copsCanEnter = false;
 		copsEnterTimer = false;
+
+		foreach(new f : Fugitives)
+		{
+			SetWantedLevel(f, 1);
+		}
 
 		while(FugitivesCount > 0)
 		{
@@ -20339,6 +20555,8 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				GiveFugitiveWeapons(z);
 
 				SetPlayerCheckpoint(z, 1462.4130, -1010.6805, 26.8438, 3.5);
+
+				SetWantedLevel(z, 3);
 			}
 		}
 		if(gameMap == 6)
@@ -20381,6 +20599,11 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			SetTimer("OpenSwatGates", 45000, false);
 			PrisonBreakStage = 0;
 			SetTimer("NotifyPrisonBreak", 10000, false);
+
+			foreach(new j : Fugitives)
+			{
+				SetWantedLevel(j, 3);
+			}
 		}
 		if(gameMap == 7)
 		{
@@ -20477,6 +20700,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 				if(PlayerInfo[z][currentTeam] == 2)
 				{
+					SetWantedLevel(z, 0);
 					SendClientMessageEx(z, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You must assassinate {ff0000}the president {ffffff}before he gets to his destination. Work as a {FF0000}TEAM{ffffff}.");
 					SendClientMessageEx(z, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: Our insider says the president is leaving the courtroom in Unity.");
 					SendClientMessageEx(z, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: He will be transported to the city hall in San Fierro or Las Venturas, it's on you to find out. He is protected well, so watch out!");		
@@ -20487,6 +20711,72 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 					SendClientMessageEx(z, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Pick a vehicle, and transport the president safely to the city hall, standby for more info.");
 				}		
 			}										
+		}
+		if(gameMap == 8)
+		{
+			copsCanEnter = true;
+			copsEnterTimer = true;
+
+			hasFugitivesShot = true;
+
+			KillTimer(allowCopsShootTimer);	
+
+			ImmigrantModeState(0);
+
+			// SPAWNING POLICE BOATS
+			// Dinghy
+			Iter_Add(GameVehicles, CreateVehicle(473, 2950.0942, -723.1445, 0.2803, -91.0800, -1, -1, 100));
+			Iter_Add(GameVehicles, CreateVehicle(473, 2950.0989, -719.8352, 0.2803, -91.0800, -1, -1, 100));
+			Iter_Add(GameVehicles, CreateVehicle(473, 2950.0833, -716.4551, 0.2803, -91.0800, -1, -1, 100));
+			// Predator
+			Iter_Add(GameVehicles, CreateVehicle(430, 2952.0984, -710.9981, 0.3660, -90.4799, -1, -1, 100));
+			Iter_Add(GameVehicles, CreateVehicle(430, 2952.3279, -705.4022, 0.3660, -90.4799, -1, -1, 100));
+			Iter_Add(GameVehicles, CreateVehicle(430, 2952.8633, -700.5677, 0.3660, -90.4799, -1, -1, 100));
+			Iter_Add(GameVehicles, CreateVehicle(430, 2953.1973, -695.3777, 0.3660, -90.4799, -1, -1, 100));
+			Iter_Add(GameVehicles, CreateVehicle(430, 2953.9463, -690.5295, 0.3660, -90.4799, -1, -1, 100));
+			// Squalo
+			Iter_Add(GameVehicles, CreateVehicle(446, 2955.3674, -683.9388, -0.0268, -95.6400, -1, -1, 100));
+			Iter_Add(GameVehicles, CreateVehicle(446, 2956.1536, -677.5736, -0.0268, -95.6400, -1, -1, 100));
+			Iter_Add(GameVehicles, CreateVehicle(446, 2956.8457, -671.2540, -0.0268, -95.6400, -1, -1, 100));
+			Iter_Add(GameVehicles, CreateVehicle(446, 2957.4060, -664.4758, -0.0268, -95.6400, -1, -1, 100));
+
+			foreach(new v : GameVehicles)
+			{
+				SetVehicleHealth(v, 7500);
+				vehicleTeam[v] = 1;
+			}
+
+			SetTimer("SpawnIE", 10000, false);
+
+			foreach(new i : Player)
+			{
+				if(PlayerInfo[i][currentTeam] == 1)
+				{
+					for(new num = 0; num < 50; num++) SendClientMessageEx(i, -1, " ");
+
+					SetPlayerPos(i, 3062.2451, -3040.3743, 0.3125);
+					TogglePlayerControllable(i, false);
+					SetPlayerCameraPos(i, 3083.3059, -689.3691, 58.2403);
+					SetPlayerCameraLookAt(i, 3082.3040, -689.3792, 57.7203);
+
+					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: We've received reports that a group of armed immigrants have entered the U.S. territory!");
+					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: You will have to catch up to them with your boats and eliminate them. They are armed and dangerous!");
+				}
+				if(PlayerInfo[i][currentTeam] == 2)
+				{
+					for(new num = 0; num < 50; num++) SendClientMessageEx(i, -1, " ");
+					SetWantedLevel(i, 4);
+
+					SetPlayerPos(i, 3062.2451, -3040.3743, 0.3125);
+					TogglePlayerControllable(i, false);
+					SetPlayerCameraPos(i, 3062.2451, -3040.3743, 13.3125);
+					SetPlayerCameraLookAt(i, 3061.7844, -3039.4915, 13.1825);	
+
+					SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: You have entered the U.S. territory, however, the worst is yet to come!");
+					SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: A SWAT team will be heading your way and they don't mean good.");
+					SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: Don't let that stop you, you will have to defend yourselves and survive! Good luck.");
+				}
+			}			
 		}
 	}
 
@@ -20581,6 +20871,10 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 		{
 
 		}
+		else if(gameMap == 8)
+		{
+
+		}
 		else
 		{
 			SendClientMessageEx(playa, COLOR_GOLD, "The copchase is starting in 10 seconds.");
@@ -20614,6 +20908,10 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 			{
 				
 			}
+			else if(gameMap == 8)
+			{
+
+			}
 			else
 			{
 				if(IsValidVehicle(vehicleToBeIn[playa]))
@@ -20633,6 +20931,10 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 				
 			}			
 			else if(gameMap == 7)
+			{
+
+			}
+			else if(gameMap == 8)
 			{
 
 			}
@@ -20663,7 +20965,7 @@ StartGame() // New version 4/1/20 by Dimitri protect the president.
 
 		SetPlayerArmour(playa, armour);
 
-		SetTimerEx("SetPlayerHADelayed", 10000, false, "dff", playa, GetPlayerMaxHealth(playa), armour);
+		if(gameMap != 8) SetTimerEx("SetPlayerHADelayed", 10000, false, "dff", playa, GetPlayerMaxHealth(playa), armour);
 	}
 	
 	fugitiveShownCount = 0;
@@ -20988,7 +21290,7 @@ public reEnableCols()
 	if(CollisionCount >= 31)
 	{
 		KillTimer(CollisionTimer);
-		if(gameMap != 7)
+		if(gameMap != 7 && gameMap != 8)
 		{
 			foreach(new gv : GameVehicles)
 			{
@@ -21903,8 +22205,8 @@ public allowCopsToShoot()
 			{
 				if(IsPlayerSpawned(c))
 				{
-				    if(gameMap != 5) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Weapons have been given. (( NO SHOOTING WITHOUT VALID REASON ))");
-					GiveCopWeapons(c);
+				    if(gameMap != 5 && gameMap != 8) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Weapons have been given. (( NO SHOOTING WITHOUT VALID REASON ))");
+					if(gameMap != 8) GiveCopWeapons(c);
 				}
 			}
 			if(gameMap != 5)
@@ -23086,6 +23388,7 @@ public TimeUpdate()
 						SetPlayerShot(p, "Aiding Armed Suspects");
 						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}More than 70 percent of the time has elapsed, you have the shot tag now.");
 					}
+					if(WantedLevel[p] < 5) SetWantedLevel(p, 5);
 				}
 			}
 			if(escapeValue >= 60.0 && gameMap == 7)
@@ -23160,7 +23463,7 @@ public TimeUpdate()
 						foreach(new c : Cops)
 						{
 							if(TpID != -1) SetPlayerCheckpoint(c, TeleportInfo[TpID][eX], TeleportInfo[TpID][eY], TeleportInfo[TpID][eZ], 2.0);
-						    if(gameMap != 7) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive last seen at %s", zone);
+						    if(gameMap != 7 && gameMap != 8) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive last seen at %s", zone);
 						}
 				    }
 				}
@@ -23480,6 +23783,8 @@ CMD:assist(playerid, const params[])
 {
 	return cmd_handleassistance(playerid, params);
 }
+
+CMD:ar(playerid, const params[]) return cmd_handleassistance(playerid, params);
 
 CMD:handleassistance(playerid, const params[])
 {
@@ -23908,7 +24213,7 @@ CMD:a(playerid, const params[])
 
 
 	new prntStr[256];
-	format(prntStr, 256,  COLOR_ADMINCOMMAND"[A] %s: %s", PlayerName(playerid, true), iStr);
+	format(prntStr, 256, "[A] %s: %s", PlayerName(playerid, true), iStr);
 
 	
 	new len = strlen(prntStr);
@@ -23938,8 +24243,8 @@ CMD:a(playerid, const params[])
 	{
 	    if(PlayerInfo[i][LoggedIn] && PlayerInfo[i][Admin] > 0 && PlayerInfo[i][StreamerMode] == false)
 	    {
-	        SendClientMessageEx(i, COLOR_WHITE, prntStr);
-	        if(len > 128) SendClientMessageEx(i, COLOR_WHITE, string2);
+	        SendClientMessageEx(i, 0xFFA880FF, prntStr);
+	        if(len > 128) SendClientMessageEx(i, 0xFFA880FF, string2);
 		}
 	}
 
@@ -24776,7 +25081,7 @@ CMD:makedj(playerid, const params[])
 CMD:snm(playerid)return cmd_selectnextmap(playerid);
 CMD:selectnextmap(playerid)
 {
-	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
 	static strDlg[6144];
 	format(strDlg, 6144, "{FFFFFF}Map ID\t{FFFFFF}Map Name\n");
 	new count = 0;
@@ -26067,6 +26372,34 @@ CMD:cancelvote(playerid)
 	return 1;
 }
 
+CMD:arevive(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	new target;
+	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE: {FFFFFF} /arevive <PlayerID>");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid PlayerID!");
+	if(playerWounded[target] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player is not dead!");
+	if(beingRevived[target] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player is already being revived!");
+
+	playerWounded[target] = 0;
+	beingRevived[target] = -1;
+	playerCuffed[target] = false;
+	playerTazed[target] = false;
+	ResetPlayerDamages(target);
+	for(new i = 0; i < 10; i++)
+	{
+		SetPlayerSkillLevel(target, i, 999);
+	}
+	reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
+	SetPlayerHealth(target, 50);
+	SetPlayerArmour(target, 0);
+	TogglePlayerControllable(target, true);
+	GameTextForPlayer(target, "~b~REVIVED BY ADMIN", 3000, 4);
+	SetPlayerChatBubble(target, "(( PLAYER REVIVED BY ADMIN ))", COLOR_YELLOW, 20.0, 3000);	
+	SendAdminMessage(sprintf("%s %s has revived %s .", AdminLevelName(playerid), PlayerName(playerid), PlayerName(target)));
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -26085,12 +26418,12 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/removeveh /fixallvehs /set(time/weather) /avehcolor /ann(ounce)", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changemypin /handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /interiors /fixtires /silentslap", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /oviewnotes /anotes /shotlisten /logs /reports", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /oviewnotes /selectnextmap /anotes /shotlisten /logs /reports", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /unban /game /oban /selectnextmap /checkstats", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ojail /ounjail /jetpack /ocheckplayer /setskin /removeguns", AdminLevelNameEx(2, true)));
@@ -26098,7 +26431,7 @@ CMD:acmds(playerid)
     }
     if(PlayerInfo[playerid][Admin] >= 3)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ipban /getip /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ipban /getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby /ocheckstats /roadblocks", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /removeallvehs /cough /setteamar /setteamhp /setteamgun /setteamskin /setteambalance", AdminLevelNameEx(3, true)));
 	}
@@ -26167,11 +26500,14 @@ CMD:cough(playerid, const params[])
 	GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
 	foreach(new i : Player)
 	{
-		if(IsPlayerInRangeOfPoint(i, meters, pos[0], pos[1], pos[2]))
+		if(PlayerInfo[i][Admin] < 6)
 		{
-			PlayerPlaySound(i, 1169, pos[0], pos[1], pos[2]);
-			SetPlayerHealth(i, 0.0);
-			GameTextForPlayer(i, "~w~INFECTED WITH ~r~CORONA VIRUS ~w~!!", 3000, 4);
+			if(IsPlayerInRangeOfPoint(i, meters, pos[0], pos[1], pos[2]))
+			{
+				PlayerPlaySound(i, 1169, pos[0], pos[1], pos[2]);
+				SetPlayerHealth(i, 0.0);
+				GameTextForPlayer(i, "~w~INFECTED WITH ~r~CORONA VIRUS ~w~!!", 3000, 4);
+			}
 		}
 	}
 	Action(playerid, "coughs some Chinese blood on the people near him/her.");
@@ -26230,17 +26566,21 @@ CMD:autobuynos(playerid)
 
 CMD:update(playerid)
 {
-	new update[1500];
+	new update[1750];
 
-	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.4.9-R3 <<<<<<<<<<<<<<<<<<<<\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Admins can no longer set players HP above their limits (e.g. is max HP is 100 admins can't set more).\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a Deagle to the new extra armour loadout.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} A beta voting system has been added - silver donators and admins are now able to\n");	
-	strcat(update, "... start a vote with a certain question. Players are then able to answer with /vote (yes, no).\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Fugitives can now use /r(adio) to talk.\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} /givegun(toall) command now requires General Admin instead of Trial Admin (due to abuse, yes, we see it all).\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Fixed donator tags for admins in public chats (will show correct tag now).\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Cuffing time increased from two to 3.5 seconds.\n");
+	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.5 <<<<<<<<<<<<<<<<<<<<\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a new event - {ffff00}Immigrant Escape.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Command for general admin+ - {ffff00}/arevive {ffffff}(to revive players)\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Wanted Level system - if your wanted level is higher than 5, you'll always be visible now.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added alias (/ar) which will serve as /assist.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Gold donators are now immunte to leg hits and low shooting skills on low HP.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Cops can now (/rappel) with the command out of helicopters.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Gold donators can now set custom chat tags with (/tag).\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} Admin chat color changed.\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} Moderators can now /selectnextmap (/snm).\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} Shotgun damage slightly nerfed.\n");
+	strcat(update, "{FFFF00}[/]{FFFFFF} Deagle damage nerfed.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Cops can no longer rappel by pressing a key.\n");
 	strcat(update, "To be notified of new updates, please join our Discord {ffff00}(/discord).\n");
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Okay", "");
@@ -26262,6 +26602,44 @@ CMD:donorweapons(playerid)
 	return 1;
 }
 
+CMD:rappel(playerid)
+{
+	if(Rappel[playerid] == 0)
+	{
+		if(GetVehicleModel(playerid) == 497)
+		{
+			if(IsPlayerInAnyVehicle(playerid))
+			{
+				if((GetVehicleModel(GetPlayerVehicleID(playerid)) == 487 || GetVehicleModel(GetPlayerVehicleID(playerid)) == 497) /*&& (GetPlayerVehicleSeat(playerid) != 0)*/)//If its a Marverick and player is a passenger.
+				{
+					//RemovePlayerFromVehicle(playerid);
+					new Float:px, Float:py, Float:pz;
+					GetPlayerPos(playerid, px, py, pz);
+					SetPlayerPos(playerid, px, py, pz-2.5);
+					Rappel[playerid] = 1;
+					SetTimerEx("DeActivateRappel", 5000, 0, "i", playerid);
+				}
+			}
+		}
+		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a Police Maverick to use this!");
+	}
+	else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are already rapelling!");
+	return 1;
+}
+
+CMD:tag(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Donator] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, gold donators only!");
+	new tag[30];
+	if(sscanf(params, "s[30]", tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /tag <tag name | 'null' to disable>");
+	if(strlen(tag) > 30) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Maximum 30 characters allowed!");
+	
+	CustomDonorTag[playerid] = tag;
+	if(!strcmp(tag, "null")) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have disabled your custom donator tag!");
+	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Donator tag set to %s !", tag);
+	return 1;
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8192];
@@ -26274,7 +26652,7 @@ CMD:cmds(playerid)
 
 	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade");
 
-	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /placespike /placeroadblock /removeroadblock /r /m(egaphone)");
+	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /placespike /placeroadblock /removeroadblock /r /m(egaphone)");
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram");
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
