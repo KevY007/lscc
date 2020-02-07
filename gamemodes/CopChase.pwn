@@ -4496,7 +4496,7 @@ DonatorLevelName(playerid, bool:color = false)
 	{
 		if(!color)
 		{
-			format(name, 32, CustomDonorTag[playerid]);
+			format(name, 32, "%s", CustomDonorTag[playerid]);
 		}
 		else if(color)
 		{
@@ -18656,8 +18656,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 24:
 			{
-				damage = 40.0;
-				penetration = 25.0;
+				damage = 45.0;
+				penetration = 35.0;
 				switch(bodypart)
 				{
 					case 7, 8: 
@@ -18667,7 +18667,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					}
 					case 9: 
 					{ 
-						damage += 25.6; 
+						damage += 32.5; 
 						penetration = 90.0; 
 					}
 					case 5, 6: 
@@ -20152,8 +20152,7 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 
 	new Float:percentPeopleTTL = FugitivePercentage;
 
-	if(gameMap == 5 || gameMap == 6 || gameMap == 7) percentPeopleTTL = EventFugitivePercentage;
-	if(gameMap == 8) percentPeopleTTL = 30.0;
+	if(gameMap == 5 || gameMap == 6 || gameMap == 7 || gameMap == 8) percentPeopleTTL = EventFugitivePercentage;
 
 	new fugitives = floatround(Iter_Count(gamePlayers) * (percentPeopleTTL / 100), floatround_round);
 
@@ -25718,7 +25717,7 @@ CMD:o(playerid, const params[])
 	new name[32] = "Player";
 
 	name = DonatorLevelName(playerid, true);
-	if(PlayerInfo[playerid][Admin]) name = AdminLevelName(playerid, true);
+	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null")) name = AdminLevelName(playerid, true);
 
 	format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s: %s {8bbc8b}))", name, PlayerName(playerid, true), iText);
 
@@ -25792,7 +25791,7 @@ CMD:ann(playerid, const params[])
 	new name[32] = "Player";
 
 	if(PlayerInfo[playerid][Donator]) name = DonatorLevelName(playerid, true);
-	if(PlayerInfo[playerid][Admin]) name = AdminLevelName(playerid, true);
+	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null")) name = AdminLevelName(playerid, true);
 
 	format(text, 256, "{8bbc8b}[ ANNOUNCEMENT ]  {FFFFFF}%s {FFFFFF}%s: %s", name, PlayerName(playerid, true), iText);
   	new
@@ -26634,7 +26633,7 @@ CMD:tag(playerid, const params[])
 	if(sscanf(params, "s[30]", tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /tag <tag name | 'null' to disable>");
 	if(strlen(tag) > 30) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Maximum 30 characters allowed!");
 	
-	CustomDonorTag[playerid] = tag;
+	format(CustomDonorTag[playerid], 30, "%s", tag);
 	if(!strcmp(tag, "null")) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have disabled your custom donator tag!");
 	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Donator tag set to %s !", tag);
 	return 1;
