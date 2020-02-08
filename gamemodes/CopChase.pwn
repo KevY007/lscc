@@ -354,7 +354,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5-R1"
+#define SCRIPT_VERSION             			"5.5-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -1654,6 +1654,11 @@ new bool:Masked[MAX_PLAYERS];
 new bool:Tracker[MAX_PLAYERS];
 new TrackerBullets[MAX_PLAYERS];
 new bool:TrackedCar[MAX_VEHICLES];
+
+new bool:Lagged[MAX_PLAYERS];
+new Float:lagger_OldPos[MAX_PLAYERS][4];
+new Float:lagger_NewPos[MAX_PLAYERS][4];
+#pragma unused lagger_NewPos
 
 ResetSpikes()
 {
@@ -4088,8 +4093,8 @@ ImmigrantModeState(id)
 		case 1:{
 			StopDynamicObject(Ship[0]);
 			StopDynamicObject(Ship[1]);
-			MoveDynamicObject(Ship[0], -6587.95020, -2986.74390, 17.26264, 4);			
-			MoveDynamicObject(Ship[1], -6600.2139, -2993.1382, 2.9769, 4);
+			MoveDynamicObject(Ship[0], -6587.95020, -2986.74390, 17.26264, 2);			
+			MoveDynamicObject(Ship[1], -6600.2139, -2993.1382, 2.9769, 2);
 		}
 		case 2:{
 			StopDynamicObject(Ship[0]);
@@ -7018,8 +7023,6 @@ CMD:enter(playerid)
 
 	if(gameMap == 7) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");
 
-	if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
-
 	if(IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0)
 	{
 		for(new id = 0; id < sizeof(PayNSprays); id++)
@@ -7063,6 +7066,7 @@ CMD:enter(playerid)
 
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1462.4130, -1010.6805, 26.8438)) // Bank Front Entrance
 	{
+		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
@@ -7084,6 +7088,7 @@ CMD:enter(playerid)
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1433.8127, -968.4239, 37.3910)) // Bank Back Entrance
 	{
+		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
@@ -7105,6 +7110,7 @@ CMD:enter(playerid)
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1797.4961, -1578.8918, 14.0853)) // County Jail Entrance
 	{
+		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
@@ -7130,6 +7136,7 @@ CMD:enter(playerid)
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1772.3499, -1548.4374, 9.9063)) // Yard -> Cell block
 	{
+		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
@@ -7145,6 +7152,7 @@ CMD:enter(playerid)
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 277.9326, 1975.7740, 1401.1299)) // RR -> Cell block
 	{
+		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
@@ -7180,6 +7188,8 @@ CMD:enter(playerid)
 					return SendClientMessageEx(playerid, COLOR_ME2, "** The door seems to be jammed ** {ff6347}(( BARRICADED, use /ram ))");
 				}
 			}
+
+			if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
 
 			PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 			TogglePlayerControllable(playerid, false);
@@ -7738,6 +7748,7 @@ main()
 new bool:isPlayerSwimming[MAX_PLAYERS];
 
 new bool:VoteInProgress;
+new VoteText[128];
 new VoteStartedBy;
 new YesVotes;
 new NoVotes;
@@ -7752,6 +7763,7 @@ ClearVotes(reason)
 		{
 			SendClientMessageToAll(-1, "");
 			SendClientMessageToAllEx(0xB3FF00FF, "Voting time expired, you are no longer able to vote.");
+			SendClientMessageToAllEx(0xB3FF00FF, "Q: {ffffff}%s", VoteText);
 			SendClientMessageToAllEx(0x00FF00FF, "YES{ffffff} votes: %d", YesVotes);
 			SendClientMessageToAllEx(0xFF0000FF, "NO{ffffff} votes: %d", NoVotes);
 			SendClientMessageToAll(-1, "");
@@ -7766,6 +7778,7 @@ ClearVotes(reason)
 		{
 			SendClientMessageToAll(-1, "");
 			SendClientMessageToAllEx(0xB3FF00FF, "Voting has been cancelled by an admin.");
+			SendClientMessageToAllEx(0xB3FF00FF, "Q: {ffffff}%s", VoteText);
 			SendClientMessageToAllEx(0x00FF00FF, "YES{ffffff} votes: %d", YesVotes);
 			SendClientMessageToAllEx(0xFF0000FF, "NO{ffffff} votes: %d", NoVotes);
 			SendClientMessageToAll(-1, "");
@@ -9141,6 +9154,7 @@ CMD:taser(playerid)
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	if(CanUseTaser[playerid] == false) return SendClientMessageEx(playerid, COLOR_RED, "You cannot do this right now!");
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
+	if(Tracker[playerid] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a taser while having a tracker deployed!");
 	if(tazerEquipped[playerid] == false)
 	{
 		if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in a vehicle!");
@@ -9178,6 +9192,7 @@ CMD:beanbag(playerid)
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	if(CanUseTaser[playerid] == false) return SendClientMessageEx(playerid, COLOR_RED, "You cannot do this right now!");
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
+	if(Tracker[playerid] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a taser while having a tracker deployed!");
 	if(tazerEquipped[playerid] == false)
 	{
 		if(BeanbagBullets[playerid] + GetPlayerMaxBeanbag(playerid) == 0) return SendClientMessageEx(playerid, COLOR_RED, "You ran out of beanbag shells!");
@@ -10797,6 +10812,8 @@ public OnRconLoginAttempt(ip[], password[], success)
 	return 1;
 }
 
+new laggyTimer[MAX_PLAYERS];
+
 public OnPlayerConnect(playerid)
 {
 	antiSpamPing[playerid] = false;
@@ -10808,6 +10825,8 @@ public OnPlayerConnect(playerid)
 
 	Tracker[playerid] = false;
 	TrackerBullets[playerid] = 0;
+
+	Lagged[playerid] = false;
 
 	SetWantedLevel(playerid, 0);
 
@@ -11528,6 +11547,8 @@ public OnPlayerEditAttachedObject( playerid, response, index, modelid, boneid,
 
 public OnPlayerDisconnect(playerid, reason)
 {
+	if(Lagged[playerid] == true) KillTimer(laggyTimer[playerid]);
+
 	PlayerAFK[playerid] = 0;
     PlayerCurrentPos[playerid][0] = 0;
 	PlayerCurrentPos[playerid][1] = 0;
@@ -12621,6 +12642,8 @@ CMD:setteam(playerid, const params[])
 		
 		SetPlayerHealth(target, GetPlayerMaxHealth(target));
 		SetPlayerArmour(target, 65.0);
+
+		TrackerBullets[target] = 1;
 		
 		GiveCopWeapons(target);
 		new model = -1;
@@ -15945,6 +15968,7 @@ CMD:tracker(playerid)
 	if(PlayerInfo[playerid][currentTeam] != 1 ) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be a cop to use this!");
 	if(TrackerBullets[playerid] <= 0 && Tracker[playerid] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any tracker bullets left!");
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
+	if(tazerEquipped[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must holster your taser/beanbag first!");
 
 	if(Tracker[playerid] == false)
 	{
@@ -18691,7 +18715,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 34:
 			{
-				damage = 50.0;
+				damage = 40.0;
 				penetration = 100.0;
 				if(bodypart == 9)
 				{
@@ -19758,7 +19782,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 					if(TrackerBullets[playerid] > 0)
 					{
 						if(weaponid == 33) TrackerBullets[playerid]--;
-						cmd_tracker(playerid);
+						if(TrackerBullets[playerid] <= 0) cmd_tracker(playerid);
 
 						new engine, lights, alarm, doors, bonnet, boot, objective;
 						GetVehicleParamsEx(hitid,engine,lights,alarm,doors,bonnet,boot,objective);
@@ -20106,7 +20130,7 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
     hasFugitivesShot = false;
     gameStatus = 1;
 
-	if(normalRounds < 10)
+	if(normalRounds < 7)
 	{
 		gameMap = random(sizeof(mapLocations));
 		if(nextGameMap != -1)
@@ -20119,9 +20143,9 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 	{	
 		new counter = 0;
 		foreach(new i : Player) {counter++;}
-		if(counter < 5) {normalRounds = 0;}
-		else if(counter >= 5) {
-			gameMap = randomEx(5, 7);
+		if(counter < 3) {normalRounds = 0;}
+		else if(counter >= 3) {
+			gameMap = randomEx(5, 8);
 			normalRounds = 0;
 		}
 	}
@@ -20348,7 +20372,7 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 		Iter_Add(nCops, c);
 		vehicleToBeIn[c] = -1;
 		vehicleSeat[c] = 0;
-		TrackerBullets[c] = 1;
+		TrackerBullets[c] = 1 + PlayerInfo[c][Donator];
 		Tracker[c] = false;
 	}
 
@@ -26448,6 +26472,7 @@ CMD:startvote(playerid, const params[])
 	VoteStartedBy = playerid;
 	YesVotes = 0;
 	NoVotes = 0;	
+	VoteText = question;
 
 	return 1;
 }
@@ -26567,7 +26592,7 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only)", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /givenamechange /clearloginhistory /ochangepin", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /crash /fakemakeadmin /clearadminrecord", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /crash /lag /fakemakeadmin /clearadminrecord", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
@@ -26578,6 +26603,60 @@ CMD:acmds(playerid)
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
 	return 1;
+}
+
+CMD:lag(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new id;
+	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] crash <PlayerID> {ff0000}| {ffffff}Don't use on too many players at once, it may lag the server!");
+	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
+
+	if(Lagged[id] == false)
+	{
+		Lagged[id] = true;
+		SendClientMessageEx(playerid, COLOR_GREEN, "Fake lag turned on for %s .", PlayerName(id));
+		GetPlayerPos(id, lagger_OldPos[id][0], lagger_OldPos[id][1], lagger_OldPos[id][2]);
+		GetPlayerFacingAngle(id, lagger_OldPos[id][3]);
+		laggyTimer[id] = SetTimerEx("lagPlayer", 750, false, "i", id);
+		GameTextForPlayer(id, "Your ping is high and/or you might be desynced. Please fix your internet or relog.", 700, 6);
+		return 1;
+	}
+	else if(Lagged[id] == true)
+	{
+		KillTimer(laggyTimer[id]);
+		SendClientMessageEx(playerid, COLOR_RED, "Fake lag turned off for %s .", PlayerName(id));
+		Lagged[id] = false;
+		return 1;
+	}
+	return 1;
+}
+
+forward lagPlayer(playerid);
+public lagPlayer(playerid)
+{
+	if(Lagged[playerid] == true)
+	{
+		GetPlayerPos(playerid, lagger_NewPos[playerid][0], lagger_NewPos[playerid][1], lagger_NewPos[playerid][2]);
+		GetPlayerFacingAngle(playerid, lagger_NewPos[playerid][3]);
+
+		SetPlayerPos(playerid, lagger_OldPos[playerid][0],  lagger_OldPos[playerid][1], lagger_OldPos[playerid][2]);
+		SetPlayerFacingAngle(playerid, lagger_OldPos[playerid][3]);
+		GameTextForPlayer(playerid, "Your ping is high and/or you might be desynced. Please fix your internet or relog.", 700, 6);
+
+		lagger_OldPos[playerid][0] = lagger_NewPos[playerid][0];
+		lagger_OldPos[playerid][1] = lagger_NewPos[playerid][1];
+		lagger_OldPos[playerid][2] = lagger_NewPos[playerid][2];
+		lagger_OldPos[playerid][3] = lagger_NewPos[playerid][3];
+
+		laggyTimer[playerid] = SetTimerEx("lagPlayer", 750, false, "i", playerid);
+		return 1;
+	}
+	else
+	{
+		KillTimer(laggyTimer[playerid]);
+		return 1;
+	}
 }
 
 CMD:reloadclans(playerid)
@@ -26689,17 +26768,14 @@ CMD:update(playerid)
 {
 	new update[1750];
 
-	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.5-R1 <<<<<<<<<<<<<<<<<<<<\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added stairs for cops in the new Immigrant Escape event.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}trackers{ffffff} for cops. They can now shoot a {ffff00}(/tracker)\n");
-	strcat(update, "{FFFFFF}... bullet at a fugitive vehicle in order to track it.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added /fixr to stop the car radio.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Hotwire time for gold donator will now always be six seconds.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed an issue with the wanted levels, now they will clear on death.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed an issue with the /rappel command, it should now work.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the leg shot immunity for gold donators, they are now immune to it.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} False c-bug warnings when aiming with sniper should now be fixed.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed the Idlewood pit mapping because it was just useless and laggy.\n");
+	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.5-R2 <<<<<<<<<<<<<<<<<<<<\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added some new mapping in Fort Carson (some of my old work).\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Immigrant Escape event will now also start randomly every 7 rounds.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} A random event will now be started every 7 rounds instead of every 10 rounds.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Decreased the ship speed in Immigrant Escape event.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed an issue where cops couldn't /enter Pay N Sprays.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Taser/beanbag can't be deployed when tracker is deployed & vice versa.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed an issue where moderators couldn't select next map.\n");
 	strcat(update, "To be notified of new updates, please join our Discord {ffff00}(/discord).\n");
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Okay", "");
@@ -26809,11 +26885,11 @@ CMD:cmds(playerid)
    	}
    	if(PlayerInfo[playerid][Donator] >= 2)
    	{
-   		strcat(cmdStr, "\n\n{C0C0C0}[Silver Donator]{FFFFFF} /donorvehcolor");
+   		strcat(cmdStr, "\n\n{C0C0C0}[Silver Donator]{FFFFFF} /donorvehcolor /startvote");
    	}
    	if(PlayerInfo[playerid][Donator] >= 3)
    	{
-   		//strcat(cmdStr, "\n\n{FFD70F}[Gold Donator]{FFFFFF} TBA");
+   		strcat(cmdStr, "\n\n{FFD70F}[Gold Donator]{FFFFFF} /tag");
    	}
 
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MANAGETELEPORTS))
@@ -27947,7 +28023,7 @@ Dialog:DONORPERKS(playerid, response, listitem, inputtext[])
 Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
-	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
     if(listitem > sizeof(mapLocations) || listitem < 0) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
 	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s.", mapNames[listitem], PlayerName(playerid, true));
 	nextGameMap = listitem;
