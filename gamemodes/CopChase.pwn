@@ -199,7 +199,7 @@ CreateMappings()
 	CreateLSStationMapping();
 	CreateBusStationMapping();
 	CreateRELClinicMapping();
-	CreateIdlewoodPitMapping();
+	//CreateIdlewoodPitMapping();
 	CreateASGHParkMapping();
 	CreateMontGarageMapping();
 	CreatePrisonBreakMapping();
@@ -231,7 +231,7 @@ InitMappings(playerid)
 	InitLSStationMapping(playerid);
 	InitMarketStreetMapping(playerid);
 	InitRELClinicMapping(playerid);
-	InitIdlewoodPitMapping(playerid);
+	//InitIdlewoodPitMapping(playerid);
 	InitASGHParkMapping(playerid);
 	InitMontGarageMapping(playerid);
 	InitPrisonBreakMapping(playerid);
