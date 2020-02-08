@@ -354,7 +354,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5"
+#define SCRIPT_VERSION             			"5.5-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -633,9 +633,12 @@ new WantedLevel[MAX_PLAYERS];
 
 SetWantedLevel(playerid, wanted)
 {
-	SetPlayerWantedLevel(playerid, wanted);
-	WantedLevel[playerid] = wanted;
-	if(wanted != 0 && wanted != WantedLevel[playerid]) SendClientMessageEx(playerid, COLOR_YELLOW, "[!] {ffffff}Your wanted level is now {ffff00}%d{ffffff}!", WantedLevel[playerid]);
+	if(WantedLevel[playerid] + wanted > 6) SetPlayerWantedLevel(playerid, 6);
+	else if(WantedLevel[playerid] + wanted <= 6) SetPlayerWantedLevel(playerid, WantedLevel[playerid] + wanted);
+	else SetPlayerWantedLevel(playerid, 0);
+	if(wanted != 0) WantedLevel[playerid] += wanted;
+	else WantedLevel[playerid] = 0;
+	if(wanted != 0) SendClientMessageEx(playerid, COLOR_YELLOW, "[!] {ffffff}Your wanted level is now {ffff00}%d{ffffff}!", WantedLevel[playerid]);
 	return 1;
 }
 
@@ -1647,6 +1650,10 @@ new bool:useDonorM4[MAX_PLAYERS];
 new bool:antiSpamPing[MAX_PLAYERS];
 
 new bool:Masked[MAX_PLAYERS];
+
+new bool:Tracker[MAX_PLAYERS];
+new TrackerBullets[MAX_PLAYERS];
+new bool:TrackedCar[MAX_VEHICLES];
 
 ResetSpikes()
 {
@@ -4061,24 +4068,34 @@ Log(const logType[], const logHead[], const logBody[], {Float, _}:...)
 	return 1;
 }
 
-new Ship;
-new Float:shipDest[3];
+new Ship[2];
+/*new Float:shipDest[2][3] =
+{
+	{6587.95020, -2986.74390, 17.26264}, // Ship model
+	{6600.2139, -2993.1382, 2.9769} // Side stairs
+};*/
 
 ImmigrantModeState(id)
 {
 	switch(id)
 	{
 		case 0:{
-			StopDynamicObject(Ship);
-			MoveDynamicObject(Ship, 3023.48315, -2986.7439, 17.52000, 9999);
+			StopDynamicObject(Ship[0]);
+			MoveDynamicObject(Ship[0], 3023.48315, -2986.7439, 17.52000, 9999);
+			StopDynamicObject(Ship[1]);
+			MoveDynamicObject(Ship[1], 3035.70068, -2993.10596, 2.98251, 9999);
 		}
 		case 1:{
-			StopDynamicObject(Ship);
-			MoveDynamicObject(Ship, shipDest[0], shipDest[1], shipDest[2], 6.5);
+			StopDynamicObject(Ship[0]);
+			StopDynamicObject(Ship[1]);
+			MoveDynamicObject(Ship[0], -6587.95020, -2986.74390, 17.26264, 4);			
+			MoveDynamicObject(Ship[1], -6600.2139, -2993.1382, 2.9769, 4);
 		}
 		case 2:{
-			StopDynamicObject(Ship);
-			MoveDynamicObject(Ship, 3023.48315, -2986.7439, 17.52000, 9999);
+			StopDynamicObject(Ship[0]);
+			MoveDynamicObject(Ship[0], 3023.48315, -2986.7439, 17.52000, 9999);
+			StopDynamicObject(Ship[1]);
+			MoveDynamicObject(Ship[1], 3035.70068, -2993.10596, 2.98251, 9999);
 		}
 	}
 	return 1;
@@ -4500,7 +4517,7 @@ DonatorLevelName(playerid, bool:color = false)
 		}
 		else if(color)
 		{
-			format(name, 32, "{d9fffd}%s", CustomDonorTag[playerid]);
+			format(name, 32, "{FF0000}%s", CustomDonorTag[playerid]);
 		}		
 	}
 	if(PlayerInfo[playerid][DonatorStatus]) format(name, 32, "Player");
@@ -7773,10 +7790,9 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 
-	shipDest[0] = -6587.95020;
-	shipDest[1] = -2986.74390;
-	shipDest[2] = 17.26264;
-	Ship = CreateDynamicObject(8493, 3023.48315, -2986.7439, 17.52000,   0.00000, 0.00000, 90.00000);
+	Ship[0] = CreateDynamicObjectEx(8493, 3023.48315, -2986.7439, 17.52000,   0.00000, 0.00000, 90.00000, 2500.0, 2500.0);
+	Ship[1] = CreateDynamicObjectEx(3399, 3035.70068, -2993.10596, 2.98251,   0.00000, 0.00000, 180.00000, 2500.0, 2500.0);
+
 
 	EnableStuntBonusForAll(0);
 	AreRoadblocksOn = true; // used to enable/disable borders
@@ -8525,7 +8541,7 @@ CMD:sethp(playerid, const params[])
     if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
     if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
     if(!IsPlayerSpawned(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
-	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "We can take care of ourselves, thank you.");
+	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "We can take care of ourselves, thank you.");
 	if(hp > GetPlayerMaxHealth(id) && PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] The maximum health you can set for this user is %d !!", GetPlayerMaxHealth(id));
 	SetPlayerHealth(id, hp);
     return 1;
@@ -9232,6 +9248,8 @@ CMD:lobby(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Auto Join has been turned {00FF33}ON{FFFFFF}.");
 	inDM[playerid] = -1;
 
+	
+	SetWantedLevel(playerid, 0);
 	PlayerInfo[playerid][inGame] = false;
 	PlayerInfo[playerid][currentTeam] = 0;
 	Iter_Remove(Fugitives, playerid);
@@ -10479,10 +10497,17 @@ CMD:stream(playerid, const params[])
 	return 1;
 }
 
-CMD:stopstream(playerid, const params[])
+CMD:stopstream(playerid)
 {
 	StopAudioStreamForPlayer(playerid);
 	SendClientMessageEx(playerid, COLOR_GREY, "Stopped audio stream.");
+	return 1;
+}
+CMD:fixr(playerid)
+{
+	SendClientMessageEx(playerid, COLOR_GREY, "You have disabled the in-game car radio.");
+	PlayAudioStreamForPlayer(playerid, "pornhub.com");
+	StopAudioStreamForPlayer(playerid);
 	return 1;
 }
 
@@ -10780,6 +10805,11 @@ public OnPlayerConnect(playerid)
 	isPlayerSwimming[playerid] = false;
 	Masked[playerid] = false;
 	hasVoted[playerid] = false;
+
+	Tracker[playerid] = false;
+	TrackerBullets[playerid] = 0;
+
+	SetWantedLevel(playerid, 0);
 
 	CustomDonorTag[playerid] = "null";
 
@@ -11505,6 +11535,7 @@ public OnPlayerDisconnect(playerid, reason)
 
 	ClearPlayerReport(playerid);
 
+	SetWantedLevel(playerid, 0);
 	KillTimer(PlayerInfo[playerid][UpdateTimer]);
 
 	if(ActionTime[playerid] != -1)
@@ -12074,8 +12105,13 @@ CMD:hotwire(playerid)
 	if(vehicleTeam[vid] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You already have the keys for this vehicle, no need to hotwire it!");
 	if(isHotwiring[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already hotwiring this vehicle!");
 
-	if(vehicleTeam[vid] == 1)ActionTime[playerid] = 18;
-	else ActionTime[playerid] = 12;
+	if(PlayerInfo[playerid][Donator] < 3)
+	{
+		if(vehicleTeam[vid] == 1)ActionTime[playerid] = 18;
+		else ActionTime[playerid] = 12;
+	}
+	else ActionTime[playerid] = 6;
+
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 5, vid);
 	isHotwiring[playerid] = true;
 	cmd_me(playerid, sprintf("bends down and attempts to hotwire the %s .", GetVehicleNameFromModel(GetVehicleModel(vid))));
@@ -12805,6 +12841,8 @@ public OnPlayerSpawn(playerid)
 	ResetPlayerDamages(playerid);
 	EvadeCheck(playerid);
 	TextdrawStatusHandler(playerid);
+
+	SetWantedLevel(playerid, 0);
 
 	for(new i = 0; i < 10; i++)
 	{
@@ -15902,6 +15940,53 @@ Dialog:COPCARCOLOR(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+CMD:tracker(playerid)
+{
+	if(PlayerInfo[playerid][currentTeam] != 1 ) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be a cop to use this!");
+	if(TrackerBullets[playerid] <= 0 && Tracker[playerid] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any tracker bullets left!");
+	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
+
+	if(Tracker[playerid] == false)
+	{
+		new ammo = 0, weaponid = 0;
+		for (new c = 0; c < 13; c++)
+		{
+			weaponAmmo[playerid][c] = 0;
+			weaponInSlot[playerid][c] = 0;
+			GetPlayerWeaponData(playerid, c, weaponid, ammo);
+			if (weaponid != 0 && ammo != 0)
+			{
+				weaponAmmo[playerid][c] = ammo;
+				weaponInSlot[playerid][c] = weaponid;
+			}
+		}
+		ResetPlayerWeapons(playerid);
+		Tracker[playerid] = true;
+		GivePlayerWeapon(playerid, 33, 1);
+		SendClientMessage(playerid, COLOR_POWDERBLUE, ">>{ffffff} You have loaded a tracker bullet. Shoot at the vehicle you wish to track!");
+		Action(playerid, "loads a tracker bullet into their rifle.");
+		return 1;
+	}
+	else if(Tracker[playerid] == true)
+	{
+	    ResetPlayerWeapons(playerid);
+		for (new c = 0; c < 13; c++)
+  		{
+    		if (weaponInSlot[playerid][c] != 0 && weaponAmmo[playerid][c] >= 1)
+    		{
+    		    GivePlayerWeapon(playerid, weaponInSlot[playerid][c], weaponAmmo[playerid][c]);
+				SetPlayerArmedWeapon(playerid, weaponInSlot[playerid][c]);
+    		}
+		}
+		Tracker[playerid] = false;
+		SendClientMessage(playerid, COLOR_POWDERBLUE, ">>{ffffff} You have unloaded tracker bullets.");
+		Action(playerid, "unloads their tracker bullets.");
+
+		return 1;
+	}
+	return 1;
+}
+
 CMD:copcarcolor(playerid, const params[])
 {
 	new color1, color2;
@@ -17335,6 +17420,7 @@ StopGame(reason)
 	{
  		if(IsValidVehicle(vehicleid))
   		{
+			TrackedCar[vehicleid] = false;
 			DestroyDynamicObject(limo_flags[vehicleid][0]);
 			DestroyDynamicObject(limo_flags[vehicleid][1]);
 			DestroyDynamicObject(limo_flags[vehicleid][2]);
@@ -17578,6 +17664,8 @@ StopGame(reason)
 
     foreach(new i : Player)
 	{
+		TrackerBullets[i] = 0;
+		Tracker[i] = false;
 		SetWantedLevel(i, 0);
 		isPlayerSwimming[i] = false;
 		SetPlayerSkillLevel(i, WEAPONSKILL_SHOTGUN, 9999);
@@ -18708,7 +18796,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					else if(IsPlayerInAnyVehicle(damagedid)) BodypartHits[damagedid][3]++;
 				}
 			}
-			if(leg && PlayerInfo[damagedid][Donator] < 3) SendClientMessage(damagedid, COLOR_ACMD, "-> You've been hit in the leg, you're gonna struggle with running and jumping.");
+			if(leg){ if(PlayerInfo[playerid][Donator] < 3){ SendClientMessage(damagedid, COLOR_ACMD, "-> You've been hit in the leg, you're gonna struggle with running and jumping."); }}
 		}
 
 		if(playerWounded[damagedid] == 2) { damage = 0; penetration = 0; }
@@ -18980,6 +19068,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has killed Fugitive %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
 					PlayerInfo[playerid][Score]++;
 					PlayerInfo[playerid][Tokens] += 5;
+					SetWantedLevel(damagedid, 0);
 				}
 			}					
 		}
@@ -19057,6 +19146,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has killed Fugitive %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
 					PlayerInfo[playerid][Score]++;
 					PlayerInfo[playerid][Tokens] += 5;
+					SetWantedLevel(damagedid, 0);
 				}
 			}
 
@@ -19300,11 +19390,13 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		{
 			if(!IsPlayerInAnyVehicle(playerid))
 			{
-				BunnyHopCount[playerid]++;
-				
-				if(BunnyHopTimer[playerid] == -1)
-					BunnyHopTimer[playerid] = SetTimerEx("BunnyHopWork", 2500, false, "d", playerid);
-				
+				if(GetPlayerWeapon(playerid) != 34)
+				{
+					BunnyHopCount[playerid]++;
+					
+					if(BunnyHopTimer[playerid] == -1)
+						BunnyHopTimer[playerid] = SetTimerEx("BunnyHopWork", 2500, false, "d", playerid);
+				}
 			}
 		}
 		if(!IsPlayerInAnyVehicle(playerid) && PRESSED(newkeys, KEY_YES))
@@ -19438,7 +19530,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					}
 				}
 			}
-		    if(PRESSED(KEY_SPRINT) && playerTazed[playerid] == false && playerCuffed[playerid] == false)
+		    if(PRESSED(KEY_SPRINT) && playerTazed[playerid] == false && playerCuffed[playerid] == false && PlayerInfo[playerid][Donator] < 3)
 		    {
 		    	if(BodypartHits[playerid][4] >= 1 || BodypartHits[playerid][5] >= 1 && playerWounded[playerid] == 0)
 				{
@@ -19468,7 +19560,8 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
           		    }
             		if(strcmp(animname,"BIKE_fall_off") || strcmp(animname,"FALL_LAND"))
 					{
-	    				if(BodypartHits[playerid][4] >= 1 || BodypartHits[playerid][5] >= 1 && playerWounded[playerid] == 0 && GetPlayerWeapon(playerid) != 34)
+	    				if(BodypartHits[playerid][4] >= 1 || BodypartHits[playerid][5] >= 1 && playerWounded[playerid] == 0 && GetPlayerWeapon(playerid) != 34\
+						&& PlayerInfo[playerid][Donator] < 3)
 						{
 						    if(PlayerPressedJump[playerid] == 0 && playerWounded[playerid] == 0 && !IsPlayerInAnyVehicle(playerid))
 						    {
@@ -19654,6 +19747,33 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 			GameTextForPlayer(playerid, "~r~It had no effect.", 1500, 6);
 			return 0;
+		}
+
+		if(Tracker[playerid] == true)
+		{
+			if(vehicleTeam[hitid] == 2)
+			{
+				if(TrackedCar[hitid] == false)
+				{
+					if(TrackerBullets[playerid] > 0)
+					{
+						if(weaponid == 33) TrackerBullets[playerid]--;
+						cmd_tracker(playerid);
+
+						new engine, lights, alarm, doors, bonnet, boot, objective;
+						GetVehicleParamsEx(hitid,engine,lights,alarm,doors,bonnet,boot,objective);
+						SetVehicleParamsEx(hitid, engine, lights, alarm, doors, bonnet, boot, true);
+
+						foreach(new f : Fugitives)
+						{
+							if(IsPlayerInVehicle(f, hitid)) { ShowPlayerOnMap(f); GameTextForPlayer(f, "~y~~h~Your car is being tracked!", 4000, 4); }
+						}
+
+						TrackedCar[hitid] = true;
+						GameTextForPlayer(playerid, "~b~~h~Tracker successfully deployed!", 4000, 4);
+					}
+				}
+			}
 		}
     }
 
@@ -20228,6 +20348,8 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 		Iter_Add(nCops, c);
 		vehicleToBeIn[c] = -1;
 		vehicleSeat[c] = 0;
+		TrackerBullets[c] = 1;
+		Tracker[c] = false;
 	}
 
 	for(new locs = 0; locs < Iter_Count(Cops); locs++)
@@ -21036,20 +21158,20 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 		Iter_Add(Rentals, tVeh);
 	}
 
-	if(gameMap != 7)
+	foreach(new vehs : GameVehicles)
 	{
-		foreach(new vehs : GameVehicles)
+		if(gameMap != 7)
 		{
 			DestroyDynamicObject(limo_flags[vehs][0]);
 			DestroyDynamicObject(limo_flags[vehs][1]);
 			DestroyDynamicObject(limo_flags[vehs][2]);
 			DestroyDynamicObject(limo_flags[vehs][3]);
-
-			if(vehicleTeam[vehs] == 1)
-			{
-				SetVehicleNumberPlate(vehs, sprintf("%s-%d", callsignUnits[random(sizeof(callsignUnits))], randomEx(20, 30)));
-			}
 		}
+		TrackedCar[vehs] = false;
+		if(vehicleTeam[vehs] == 1)
+		{
+			SetVehicleNumberPlate(vehs, sprintf("%s-%d", callsignUnits[random(sizeof(callsignUnits))], randomEx(20, 30)));
+		}		
 	}
 
 	if(AreRoadblocksOn)
@@ -26567,19 +26689,17 @@ CMD:update(playerid)
 {
 	new update[1750];
 
-	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.5 <<<<<<<<<<<<<<<<<<<<\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a new event - {ffff00}Immigrant Escape.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Command for general admin+ - {ffff00}/arevive {ffffff}(to revive players)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Wanted Level system - if your wanted level is higher than 5, you'll always be visible now.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added alias (/ar) which will serve as /assist.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Gold donators are now immunte to leg hits and low shooting skills on low HP.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Cops can now (/rappel) with the command out of helicopters.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Gold donators can now set custom chat tags with (/tag).\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Admin chat color changed.\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Moderators can now /selectnextmap (/snm).\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Shotgun damage slightly nerfed.\n");
-	strcat(update, "{FFFF00}[/]{FFFFFF} Deagle damage nerfed.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Cops can no longer rappel by pressing a key.\n");
+	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.5-R1 <<<<<<<<<<<<<<<<<<<<\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added stairs for cops in the new Immigrant Escape event.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}trackers{ffffff} for cops. They can now shoot a {ffff00}(/tracker)\n");
+	strcat(update, "{FFFFFF}... bullet at a fugitive vehicle in order to track it.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added /fixr to stop the car radio.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Hotwire time for gold donator will now always be six seconds.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed an issue with the wanted levels, now they will clear on death.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed an issue with the /rappel command, it should now work.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the leg shot immunity for gold donators, they are now immune to it.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} False c-bug warnings when aiming with sniper should now be fixed.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed the Idlewood pit mapping because it was just useless and laggy.\n");
 	strcat(update, "To be notified of new updates, please join our Discord {ffff00}(/discord).\n");
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Okay", "");
@@ -26603,9 +26723,9 @@ CMD:donorweapons(playerid)
 
 CMD:rappel(playerid)
 {
-	if(Rappel[playerid] == 0)
+	if(PlayerInfo[playerid][currentTeam] == 1)
 	{
-		if(GetVehicleModel(playerid) == 497)
+		if(Rappel[playerid] == 0)
 		{
 			if(IsPlayerInAnyVehicle(playerid))
 			{
@@ -26618,11 +26738,13 @@ CMD:rappel(playerid)
 					Rappel[playerid] = 1;
 					SetTimerEx("DeActivateRappel", 5000, 0, "i", playerid);
 				}
+				else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a (Police) Maverick to use this!");
 			}
+			else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You're not even in a vehicle!");
 		}
-		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a Police Maverick to use this!");
+		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are already rapelling!");
 	}
-	else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are already rapelling!");
+	else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be a Cop to use this!");
 	return 1;
 }
 
@@ -26651,7 +26773,7 @@ CMD:cmds(playerid)
 
 	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade");
 
-	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /placespike /placeroadblock /removeroadblock /r /m(egaphone)");
+	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /placespike /placeroadblock /removeroadblock /r /m(egaphone) /tracker");
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram");
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");

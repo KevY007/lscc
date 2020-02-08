@@ -359,6 +359,7 @@ InitRELClinicMapping(playerid)
     return playerid;
 }
 
+/*
 CreateIdlewoodPitMapping()
 {
     new tmpobjid;
@@ -553,7 +554,7 @@ InitIdlewoodPitMapping(playerid)
     RemoveBuildingForPlayer(playerid, 1226, 2048.976, -1748.132, 16.398, 0.250);
     RemoveBuildingForPlayer(playerid, 1283, 2069.257, -1752.914, 15.695, 0.250);
     return playerid;
-}
+}*/
 
 CreateSFMintMapping()
 {
