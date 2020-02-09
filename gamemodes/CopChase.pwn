@@ -15986,7 +15986,7 @@ CMD:tracker(playerid)
 		}
 		ResetPlayerWeapons(playerid);
 		Tracker[playerid] = true;
-		GivePlayerWeapon(playerid, 33, 1);
+		GivePlayerWeapon(playerid, 33, 1 + PlayerInfo[playerid][Donator]);
 		SendClientMessage(playerid, COLOR_POWDERBLUE, ">>{ffffff} You have loaded a tracker bullet. Shoot at the vehicle you wish to track!");
 		Action(playerid, "loads a tracker bullet into their rifle.");
 		return 1;
@@ -26610,7 +26610,7 @@ CMD:lag(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	new id;
 	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] crash <PlayerID> {ff0000}| {ffffff}Don't use on too many players at once, it may lag the server!");
-	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
+	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
 
 	if(Lagged[id] == false)
 	{
