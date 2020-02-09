@@ -13140,7 +13140,22 @@ public PlayerUpdateTimer(playerid)
 
 	if(GodMode[playerid] == true)
 	{
-		SetPlayerHealth(playerid, Float:0x7F800000);
+		if(PlayerInfo[playerid][InFreeroam] == true)
+		{
+			SetPlayerHealth(playerid, Float:0x7F800000);
+		}
+		else if(PlayerInfo[playerid][InFreeroam] == false)
+		{
+			if(PlayerInfo[playerid][Admin] >= 6)
+			{
+				SetPlayerHealth(playerid, Float:0x7F800000);
+			}
+			else
+			{
+				SetPlayerHealth(playerid, 100.0);
+				GodMode[playerid] = false;
+			}
+		}
 	}
 	if(Masked[playerid] == true)
 	{
