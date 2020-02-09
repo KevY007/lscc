@@ -27031,32 +27031,11 @@ Dialog:SETINTSTATION(playerid, response, listitem, inputtext[])
 
 CMD:setstation(playerid)
 {
-	if(!IsPlayerInAnyVehicle(playerid) || PlayerInfo[playerid][InsideTp] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
+	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle to use this!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
-	if(IsPlayerInAnyVehicle(playerid))
+	if(GetPlayerVehicleSeat(playerid) == 0 || GetPlayerVehicleSeat(playerid) == 1)
 	{
-		if(GetPlayerVehicleSeat(playerid) == 0 || GetPlayerVehicleSeat(playerid) == 1)
-		{
-			Dialog_Show(playerid, SETCARSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Car Radio",\
-			"Name\tGenre\n\
-			Faymus Radio\tRap, Hip Hop\n\
-			GD UP Radio\tRap\n\
-			MoveDaHouse\tHouse, Techno\n\
-			DLTR Radio\tHip Hop\n\
-			Diverse Radio\tBollywood\n\
-			Austin Blues\tCountry\n\
-			Smooth Jazz Global\tSmooth Jazz\n\
-			242 Radio Stream\tOldies, Rock\n\
-			Underground FM\tDrum & Bass\n\
-			Trap FM\tTrap\n\
-			Narodni FM\tCroatian radio\n\
-			{FF6347}TURN OFF\t{FFFFFF}Silence", "Play", "Close");
-		}
-		else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Only the driver and front passenger can use this command!");
-	}
-	else if(PlayerInfo[playerid][InsideTp] != -1)
-	{
-		Dialog_Show(playerid, SETINTSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Boombox Stations",\
+		Dialog_Show(playerid, SETCARSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Car Radio",\
 		"Name\tGenre\n\
 		Faymus Radio\tRap, Hip Hop\n\
 		GD UP Radio\tRap\n\
@@ -27069,8 +27048,32 @@ CMD:setstation(playerid)
 		Underground FM\tDrum & Bass\n\
 		Trap FM\tTrap\n\
 		Narodni FM\tCroatian radio\n\
-		{FF6347}TURN OFF\t{FFFFFF}Silence", "Play", "Close");		
+		{FF6347}TURN OFF\t{FFFFFF}Silence", "Play", "Close");
 	}
+	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Only the driver and front passenger can use this command!");	
+	return 1;
+}
+
+CMD:boombox(playerid)
+{
+	if(PlayerInfo[playerid][InsideTp] < 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in an interior to use this!");
+	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
+
+	Dialog_Show(playerid, SETINTSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Boombox Stations",\
+	"Name\tGenre\n\
+	Faymus Radio\tRap, Hip Hop\n\
+	GD UP Radio\tRap\n\
+	MoveDaHouse\tHouse, Techno\n\
+	DLTR Radio\tHip Hop\n\
+	Diverse Radio\tBollywood\n\
+	Austin Blues\tCountry\n\
+	Smooth Jazz Global\tSmooth Jazz\n\
+	242 Radio Stream\tOldies, Rock\n\
+	Underground FM\tDrum & Bass\n\
+	Trap FM\tTrap\n\
+	Narodni FM\tCroatian radio\n\
+	{FF6347}TURN OFF\t{FFFFFF}Silence", "Play", "Close");		
+	
 	return 1;
 }
 
