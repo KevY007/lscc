@@ -10428,7 +10428,9 @@ public OnPlayerText(playerid, text[])
 
 	if(AutoOOC[playerid] == true)
 	{
-		cmd_o(playerid, text);
+    	new mid[256];
+    	strmid(mid,text,1,256,sizeof(mid));		
+		cmd_o(playerid, mid);
 	}
     else if(text[0] == '(' && AutoOOC[playerid] == false)
 	{
@@ -10812,7 +10814,7 @@ public OnRconLoginAttempt(ip[], password[], success)
 			GetPlayerIp(i, pIP, sizeof(pIP));
 			if(!strcmp(pIP, ip, true))
 			{
-				if(PlayerInfo[i][Admin] < 5)
+				if(PlayerInfo[i][Admin] < 5 || strcmp(PlayerName(i), "CodeName420"))
 				{
 					SendAdminMessage(sprintf("{FF0000}POSSIBLE RCON BREACH:{FF6347} %s (admin level %d) successfully logged into RCON! IP:{ffffff} %s", PlayerName(i), PlayerInfo[i][Admin], ip), 5); // will send message to admins above level 5
 					SetTimerEx("KickPlayerEx", 1000, false, "i", i);
@@ -10826,9 +10828,11 @@ public OnRconLoginAttempt(ip[], password[], success)
 }
 
 new laggyTimer[MAX_PLAYERS];
+new bool:GodMode[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
+	GodMode[playerid] = false;
 	AutoOOC[playerid] = false;
 	antiSpamPing[playerid] = false;
 	AutoBuyNOS[playerid] = false;
@@ -12335,24 +12339,28 @@ CMD:armour(playerid, const params[])
     SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have set your armour to %d.", hp);
 	return 1;
 }
+
+
 CMD:god(playerid, const params[])
 {
-    if(PlayerInfo[playerid][InFreeroam] == false) return SendClientMessageEx(playerid, COLOR_RED, "You can only use this in freeroam!");
-    if(GetPlayerVirtualWorld(playerid) < 256 || GetPlayerVirtualWorld(playerid) > 512) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in freeroam world!");
+    if(PlayerInfo[playerid][InFreeroam] == false && PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_RED, "You can only use this in freeroam!");
+    if((GetPlayerVirtualWorld(playerid) < 256 || GetPlayerVirtualWorld(playerid) > 512) && PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in freeroam world!");
     if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	new Float:hp;
 	GetPlayerHealth(playerid, hp);
-	if(hp > 100.0)
+	if(GodMode[playerid] == true)
 	{
 		SetPlayerHealth(playerid, 100.0);
 		SetPlayerArmour(playerid, 100.0);
     	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Godmode has been turned {FF0000}OFF");
+		GodMode[playerid] = false;
 	}
 	else
 	{
-		SetPlayerHealth(playerid, 65535.0);
+		SetPlayerHealth(playerid, Float:0x7F800000);
 		SetPlayerArmour(playerid, 65535.0);
     	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Godmode has been turned {00FF33}ON");
+		GodMode[playerid] = true;
 	}
 	return 1;
 }
@@ -13130,6 +13138,10 @@ public PlayerUpdateTimer(playerid)
 		}
 	}
 
+	if(GodMode[playerid] == true)
+	{
+		SetPlayerHealth(playerid, Float:0x7F800000);
+	}
 	if(Masked[playerid] == true)
 	{
 		foreach(new p : Player)
@@ -25954,6 +25966,21 @@ CMD:o(playerid, const params[])
 	return 1;
 }
 
+CMD:ann2(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+  	new iText[64], time, style;
+	
+  	if(sscanf(params, "iis[64]", time, iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ann2 (time)(style)(text)");
+	if(time < 1 || time > 30) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Time must be between 1 and 30 seconds!");
+	if(style < 1 || style > 6) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Style must be between 1 and 6!");
+	
+	if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s:{ffffff} %s.", PlayerName(playerid), iText);
+	GameTextForAll(iText, (time * 1000), style);
+
+	return 1;	
+}
+
 CMD:ann(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
@@ -26603,7 +26630,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ojail /ounjail /jetpack /ocheckplayer /setskin /removeguns", AdminLevelNameEx(2, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam /ipban", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam /ipban /ann2", AdminLevelNameEx(2, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 3)
     {
@@ -26861,7 +26888,6 @@ CMD:tag(playerid, const params[])
 	new tag[30];
 	if(sscanf(params, "s[30]", tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /tag <tag name | 'null' to disable>");
 	if(strlen(tag) > 30) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Maximum 30 characters allowed!");
-	if(strfind(tag, "nigger", true) != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "Ha-ha, N word very funny, big lmao lol");
 	format(CustomDonorTag[playerid], 30, "%s", tag);
 	if(!strcmp(tag, "null")) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have disabled your custom donator tag!");
 	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Donator tag set to %s !", tag);
@@ -26875,7 +26901,7 @@ CMD:autoooc(playerid)
 	return 1;
 }
 
-PlayRadio(vehicleid, const url[512], const radioName[])
+PlayRadio(playerid, vehicleid, const url[512], const radioName[])
 {
 	CarRadioOn[vehicleid] = true;
 	CarRadioURL[vehicleid] = url;
@@ -26887,6 +26913,7 @@ PlayRadio(vehicleid, const url[512], const radioName[])
 			SendClientMessageEx(i, 0xFFFF00FF, "[RADIO] <> {ffffff}%s {FFFF00}<> [RADIO]", radioName);
 		}
 	}
+	Action(playerid, sprintf("turns the radio station to %s.", radioName));
 	return 1;
 }
 
@@ -26898,16 +26925,18 @@ Dialog:SETSTATION(playerid, response, listitem, inputtext[])
 
 	switch(listitem)
 	{
-		case 0:	PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8078/listen.pls&t=.pls", "Faymus Radio");
-		case 1: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8577/listen.pls&t=.pls", "GD UP Radio");
-		case 2: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
-		case 3: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
-		case 4: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8011/listen.pls?sid=1&t=.pls", "Diverse Radio");
-		case 5: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://ca10.rcast.net:8036/listen.pls?sid=1&t=.pls", "Austin Blues");
-		case 6: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls", "Smooth Jazz Global");
-		case 7: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls", "242 Radio Stream");
-		case 8: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
-		case 9:
+		case 0:	PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8078/listen.pls&t=.pls", "Faymus Radio");
+		case 1: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8577/listen.pls&t=.pls", "GD UP Radio");
+		case 2: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
+		case 3: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
+		case 4: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8011/listen.pls?sid=1&t=.pls", "Diverse Radio");
+		case 5: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://ca10.rcast.net:8036/listen.pls?sid=1&t=.pls", "Austin Blues");
+		case 6: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls", "Smooth Jazz Global");
+		case 7: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls", "242 Radio Stream");
+		case 8: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
+		case 9: PlayRadio(playerid, GetPlayerVehicleID(playerid), "http://radio.trap.fm/listen192.pls", "Trap FM");
+		case 10: PlayRadio(playerid, GetPlayerVehicleID(playerid), "http://live.narodni.hr:8063/stream", "Narodni FM");
+		case 11:
 		{
 			foreach(new i : Player)
 			{
@@ -26937,6 +26966,8 @@ CMD:setstation(playerid)
 		Smooth Jazz Global\tSmooth Jazz\n\
 		242 Radio Stream\tOldies, Rock\n\
 		Underground FM\tDrum & Bass\n\
+		Trap FM\tTrap\n\
+		Narodni FM\tCroatian radio\n\
 		{FF6347}TURN OFF\t{FFFFFF}Silence", "Play", "Close");
 	}
 	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Only the driver and front passenger can use this command!");
