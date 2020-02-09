@@ -25986,7 +25986,7 @@ CMD:ann2(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
   	new iText[64], time, style;
 	
-  	if(sscanf(params, "iis[64]", time, iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ann2 (time)(style)(text)");
+  	if(sscanf(params, "iis[64]", style, time, iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ann2 (style)(time)(text)");
 	if(time < 1 || time > 30) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Time must be between 1 and 30 seconds!");
 	if(style < 1 || style > 6) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Style must be between 1 and 6!");
 	
