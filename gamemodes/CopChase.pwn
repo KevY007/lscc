@@ -354,7 +354,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5-R2"
+#define SCRIPT_VERSION             			"5.5-R3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -1283,6 +1283,9 @@ enum AttachmentEnum
     attachname[24]
 }
 
+new bool:CarRadioOn[MAX_VEHICLES];
+new CarRadioURL[MAX_VEHICLES][512];
+
 new AttachmentBones[][24] = {
 {"Spine"},
 {"Head"},
@@ -1649,6 +1652,8 @@ new bool:AutoBuyNOS[MAX_PLAYERS];
 new bool:useDonorM4[MAX_PLAYERS];
 new bool:antiSpamPing[MAX_PLAYERS];
 
+new bool:AutoOOC[MAX_PLAYERS];
+
 new bool:Masked[MAX_PLAYERS];
 
 new bool:Tracker[MAX_PLAYERS];
@@ -1683,6 +1688,7 @@ ResetRoadblocks()
 PopPlayerTires(playerid)
 {
 	if(!IsPlayerInAnyVehicle(playerid)) return 0;
+	if(PlayerInfo[playerid][currentTeam] != 2) return 0;
 	new vehicleid = GetPlayerVehicleID(playerid);
 	new panels, doors, lights, tires;
 	GetVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
@@ -1854,6 +1860,8 @@ stock CreateDakarVehicles()
 
 public OnPlayerExitVehicle(playerid, vehicleid)
 {
+	if(CarRadioOn[vehicleid] == true) StopAudioStreamForPlayer(playerid);	
+
 	if(GetVehicleModel(vehicleid) == 495 && DakarPlayer[playerid])
 	{
 		RepairVehicle(vehicleid);
@@ -10417,14 +10425,19 @@ public OnPlayerText(playerid, text[])
     new stringa[256];
 	PlayerInfo[playerid][lastChatTick] = GetTickCount();
 
-    if(text[0] == '(')
+
+	if(AutoOOC[playerid] == true)
+	{
+		cmd_o(playerid, text);
+	}
+    else if(text[0] == '(' && AutoOOC[playerid] == false)
 	{
     	new mid[256];
     	strmid(mid,text,1,256,sizeof(mid));
     	cmd_b(playerid, mid);
  		return 0;
    	}
-    else
+    else if(text[0] != '(' && AutoOOC[playerid] == false)
     {
     	text[0] = toupper(text[0]);
 		SetPlayerChatBubble(playerid, text, COLOR_WHITE, 50.0, 5000);
@@ -10816,6 +10829,7 @@ new laggyTimer[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
+	AutoOOC[playerid] = false;
 	antiSpamPing[playerid] = false;
 	AutoBuyNOS[playerid] = false;
 	useDonorM4[playerid] = false;
@@ -15669,7 +15683,7 @@ CMD:setclanslots(playerid, const params[])
 
 CMD:ipban(playerid, const params[])
 {
-    if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+    if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new target, reason[256];
 	if(sscanf(params, "us[256]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ipban [target] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
@@ -15962,6 +15976,8 @@ Dialog:COPCARCOLOR(playerid, response, listitem, inputtext[])
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Cop vehicle color changed.");
 	return 1;
 }
+
+CMD:tr(playerid) return cmd_tracker(playerid);
 
 CMD:tracker(playerid)
 {
@@ -17445,6 +17461,7 @@ StopGame(reason)
  		if(IsValidVehicle(vehicleid))
   		{
 			TrackedCar[vehicleid] = false;
+			CarRadioOn[vehicleid] = false;
 			DestroyDynamicObject(limo_flags[vehicleid][0]);
 			DestroyDynamicObject(limo_flags[vehicleid][1]);
 			DestroyDynamicObject(limo_flags[vehicleid][2]);
@@ -17778,6 +17795,11 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 
 		lastInCar[vid] = PlayerInfo[playerid][ID];
 
+		if(CarRadioOn[vid] == true)
+		{
+			PlayAudioStreamForPlayer(playerid, CarRadioURL[vid]);
+		}
+
 		LastVeh[playerid] = vid;
 		if(playerTazed[playerid] == true)
 		{
@@ -17874,6 +17896,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 	}
 	if(newstate == PLAYER_STATE_ONFOOT && (oldstate == PLAYER_STATE_DRIVER || oldstate == PLAYER_STATE_PASSENGER))
 	{
+
 	    foreach(new x : Player)
 		{
 		    if( GetPlayerState(x) == PLAYER_STATE_SPECTATING && gSpectateID[x] == playerid && gSpectateType[x] == SPEC_TYPE_VEHICLE )
@@ -18712,6 +18735,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 						penetration = 75.0;
 					}
 				}
+				if(Tracker[playerid] == true && Iter_Contains(Cops, playerid)) { damage = 5; penetration = 0; }
 			}
 			case 34:
 			{
@@ -19584,15 +19608,17 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
           		    }
             		if(strcmp(animname,"BIKE_fall_off") || strcmp(animname,"FALL_LAND"))
 					{
-	    				if(BodypartHits[playerid][4] >= 1 || BodypartHits[playerid][5] >= 1 && playerWounded[playerid] == 0 && GetPlayerWeapon(playerid) != 34\
-						&& PlayerInfo[playerid][Donator] < 3)
+	    				if(BodypartHits[playerid][4] >= 1 || BodypartHits[playerid][5] >= 1 && playerWounded[playerid] == 0 && GetPlayerWeapon(playerid) != 34)
 						{
 						    if(PlayerPressedJump[playerid] == 0 && playerWounded[playerid] == 0 && !IsPlayerInAnyVehicle(playerid))
 						    {
-							    PlayerPressedJump[playerid] = 1;
-								ApplyAnimation(playerid, "GYMNASIUM", "gym_jog_falloff", 4.1, 0, 1, 1, 0, 0, 1);
-	      						cmd_me(playerid, "trips and falls down.");
-			         			SetTimerEx("PressJump", 4000, false, "i", playerid);
+								if(PlayerInfo[playerid][Donator] < 3)
+								{
+									PlayerPressedJump[playerid] = 1;
+									ApplyAnimation(playerid, "GYMNASIUM", "gym_jog_falloff", 4.1, 0, 1, 1, 0, 0, 1);
+									cmd_me(playerid, "trips and falls down.");
+									SetTimerEx("PressJump", 4000, false, "i", playerid);
+								}
 							}
 						}
 					}
@@ -21192,6 +21218,7 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 			DestroyDynamicObject(limo_flags[vehs][3]);
 		}
 		TrackedCar[vehs] = false;
+		CarRadioOn[vehs] = false;
 		if(vehicleTeam[vehs] == 1)
 		{
 			SetVehicleNumberPlate(vehs, sprintf("%s-%d", callsignUnits[random(sizeof(callsignUnits))], randomEx(20, 30)));
@@ -26455,24 +26482,27 @@ CMD:roadblocks(playerid)
 
 CMD:startvote(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Donator] < 2 || PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
-	if(VoteInProgress == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} There is a vote in progress already!");
-	new question[128];
-	if(sscanf(params, "s[128]", question)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /startvote <question>");
-	if(strlen(question) > 128 || strlen(question) < 10) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Question must be more than 10 and less than 128 characters long!");
+	if(PlayerInfo[playerid][Donator] >= 2 || PlayerInfo[playerid][Admin] >= 1)
+	{
+		if(VoteInProgress == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} There is a vote in progress already!");
+		new question[128];
+		if(sscanf(params, "s[128]", question)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /startvote <question>");
+		if(strlen(question) > 128 || strlen(question) < 10) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Question must be more than 10 and less than 128 characters long!");
 
-	SendClientMessageToAll(-1, "");
-	SendClientMessageToAllEx(0xB3FF00FF, ">>> %s has started a vote! <<<", PlayerName(playerid, true));
-	SendClientMessageToAllEx(0xB3FF00FF, "QUESTION: {ffffff}%s", question);
-	SendClientMessageToAllEx(0xB3FF00FF, "You can use {ffff00}/vote <yes/no>{b3ff00} to vote!");
-	SendClientMessageToAll(-1, "");
-	voteTimer = SetTimer("cancelVote", 60000, false);
+		SendClientMessageToAll(-1, "");
+		SendClientMessageToAllEx(0xB3FF00FF, ">>> %s has started a vote! <<<", PlayerName(playerid, true));
+		SendClientMessageToAllEx(0xB3FF00FF, "QUESTION: {ffffff}%s", question);
+		SendClientMessageToAllEx(0xB3FF00FF, "You can use {ffff00}/vote <yes/no>{b3ff00} to vote!");
+		SendClientMessageToAll(-1, "");
+		voteTimer = SetTimer("cancelVote", 60000, false);
 
-	VoteInProgress = true;
-	VoteStartedBy = playerid;
-	YesVotes = 0;
-	NoVotes = 0;	
-	VoteText = question;
+		VoteInProgress = true;
+		VoteStartedBy = playerid;
+		YesVotes = 0;
+		NoVotes = 0;	
+		VoteText = question;
+	}
+	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 
 	return 1;
 }
@@ -26573,11 +26603,11 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ojail /ounjail /jetpack /ocheckplayer /setskin /removeguns", AdminLevelNameEx(2, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam /ipban", AdminLevelNameEx(2, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 3)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ipban /getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby /ocheckstats /roadblocks", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /removeallvehs /cough /setteamar /setteamhp /setteamgun /setteamskin /setteambalance", AdminLevelNameEx(3, true)));
 	}
@@ -26618,8 +26648,8 @@ CMD:lag(playerid, const params[])
 		SendClientMessageEx(playerid, COLOR_GREEN, "Fake lag turned on for %s .", PlayerName(id));
 		GetPlayerPos(id, lagger_OldPos[id][0], lagger_OldPos[id][1], lagger_OldPos[id][2]);
 		GetPlayerFacingAngle(id, lagger_OldPos[id][3]);
-		laggyTimer[id] = SetTimerEx("lagPlayer", 750, false, "i", id);
-		GameTextForPlayer(id, "Your ping is high and/or you might be desynced. Please fix your internet or relog.", 700, 6);
+		laggyTimer[id] = SetTimerEx("lagPlayer", 400, false, "i", id);
+		GameTextForPlayer(id, "Your ping is high and/or you might be desynced. Please fix your internet or relog.", 350, 6);
 		return 1;
 	}
 	else if(Lagged[id] == true)
@@ -26745,6 +26775,8 @@ CMD:passgun(playerid, const params[])
 	if(PlayerInfo[id][currentTeam] != PlayerInfo[playerid][currentTeam]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can only pass guns to your teammates!");
 	if(id == President) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't pass a gun to the president!");
 	if(GetPlayerWeapon(playerid) == GetPlayerWeapon(id)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Player already has this weapon!");
+	if(tazerEquipped[playerid] == true || Tracker[playerid] == true || tazerEquipped[id] == true || Tracker[id] == true) return SendClientMessage(playerid, COLOR_ACMD, \
+	"[!]{ffffff} You can't pass guns when either you or the target have a tracker or tazer equipped!");
 	//GetPlayerWeaponData(playerid, slot, weapons, ammo)
 	new name[32];
 	new gunID;
@@ -26768,14 +26800,13 @@ CMD:update(playerid)
 {
 	new update[1750];
 
-	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.5-R2 <<<<<<<<<<<<<<<<<<<<\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added some new mapping in Fort Carson (some of my old work).\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Immigrant Escape event will now also start randomly every 7 rounds.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} A random event will now be started every 7 rounds instead of every 10 rounds.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Decreased the ship speed in Immigrant Escape event.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed an issue where cops couldn't /enter Pay N Sprays.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Taser/beanbag can't be deployed when tracker is deployed & vice versa.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed an issue where moderators couldn't select next map.\n");
+	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.5-R3 <<<<<<<<<<<<<<<<<<<<\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Alias for /tracker - /tr\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/autoooc{ffffff} to automatically send messages in OOC chat.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/setstation{ffffff} - every player that's in the car will hear music.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Police vehicles will no longer be affected by spikes.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Tracker bullets will now do only 5 DMG per hit.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed permissions issue with /startvote, now Moderators and Silve Donator+ can use it.\n");
 	strcat(update, "To be notified of new updates, please join our Discord {ffff00}(/discord).\n");
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Okay", "");
@@ -26830,10 +26861,86 @@ CMD:tag(playerid, const params[])
 	new tag[30];
 	if(sscanf(params, "s[30]", tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /tag <tag name | 'null' to disable>");
 	if(strlen(tag) > 30) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Maximum 30 characters allowed!");
-	
+	if(strfind(tag, "nigger", true) != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "Ha-ha, N word very funny, big lmao lol");
 	format(CustomDonorTag[playerid], 30, "%s", tag);
 	if(!strcmp(tag, "null")) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have disabled your custom donator tag!");
 	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Donator tag set to %s !", tag);
+	return 1;
+}
+
+CMD:autoooc(playerid)
+{
+	AutoOOC[playerid] = !AutoOOC[playerid];
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your messages will %s automaticaly be sent to OOC chat.", AutoOOC[playerid] == true ? "now" : "no longer");
+	return 1;
+}
+
+PlayRadio(vehicleid, const url[512], const radioName[])
+{
+	CarRadioOn[vehicleid] = true;
+	CarRadioURL[vehicleid] = url;
+	foreach(new i : Player)
+	{
+		if(IsPlayerInVehicle(i, vehicleid))
+		{
+			PlayAudioStreamForPlayer(i, url);
+			SendClientMessageEx(i, 0xFFFF00FF, "[RADIO] <> {ffffff}%s {FFFF00}<> [RADIO]", radioName);
+		}
+	}
+	return 1;
+}
+
+Dialog:SETSTATION(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 0;
+	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle to use this!");
+	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");	
+
+	switch(listitem)
+	{
+		case 0:	PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8078/listen.pls&t=.pls", "Faymus Radio");
+		case 1: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8577/listen.pls&t=.pls", "GD UP Radio");
+		case 2: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
+		case 3: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
+		case 4: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8011/listen.pls?sid=1&t=.pls", "Diverse Radio");
+		case 5: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://ca10.rcast.net:8036/listen.pls?sid=1&t=.pls", "Austin Blues");
+		case 6: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls", "Smooth Jazz Global");
+		case 7: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls", "242 Radio Stream");
+		case 8: PlayRadio(GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
+		case 9:
+		{
+			foreach(new i : Player)
+			{
+				if(IsPlayerInVehicle(i, GetPlayerVehicleID(playerid)))
+				{
+					cmd_stopstream(i);
+				}
+			}
+		}
+	}
+	return 1;
+}
+
+CMD:setstation(playerid)
+{
+	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle to use this!");
+	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
+	if(GetPlayerVehicleSeat(playerid) == 0 || GetPlayerVehicleSeat(playerid) == 1){
+		Dialog_Show(playerid, SETSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Car Radio",\
+		"Name\tGenre\n\
+		Faymus Radio\tRap, Hip Hop\n\
+		GD UP Radio\tRap\n\
+		MoveDaHouse\tHouse, Techno\n\
+		DLTR Radio\tHip Hop\n\
+		Diverse Radio\tBollywood\n\
+		Austin Blues\tCountry\n\
+		Smooth Jazz Global\tSmooth Jazz\n\
+		242 Radio Stream\tOldies, Rock\n\
+		Underground FM\tDrum & Bass\n\
+		{FF6347}TURN OFF\t{FFFFFF}Silence", "Play", "Close");
+	}
+	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Only the driver and front passenger can use this command!");
+
 	return 1;
 }
 
@@ -26849,7 +26956,7 @@ CMD:cmds(playerid)
 
 	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade");
 
-	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /placespike /placeroadblock /removeroadblock /r /m(egaphone) /tracker");
+	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /placespike /placeroadblock /removeroadblock /r /m(egaphone) /tr(acker)");
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram");
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
@@ -26858,11 +26965,11 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l /lobby /derby");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill");
-	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /togweather /clearmychat /credits /update");
+	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /togweather /clearmychat /credits /update /autoooc");
 
 	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan");
 
-	strcat(cmdStr, "\n\n{F8EAAB}[CAR] /engine /lock /siren /elm /lights");
+	strcat(cmdStr, "\n\n{F8EAAB}[CAR] /engine /lock /siren /elm /lights /setstation /cw");
 
 	strcat(cmdStr, "\n\n{00CCFF}[MUSIC] /stream /stopstream /currentdj /listenalong /songlist");
 
