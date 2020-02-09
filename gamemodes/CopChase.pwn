@@ -1286,6 +1286,9 @@ enum AttachmentEnum
 new bool:CarRadioOn[MAX_VEHICLES];
 new CarRadioURL[MAX_VEHICLES][512];
 
+new bool:IntRadioOn[MAX_TELEPORTS];
+new IntRadioURL[MAX_TELEPORTS][512];
+
 new AttachmentBones[][24] = {
 {"Spine"},
 {"Head"},
@@ -7214,6 +7217,11 @@ CMD:enter(playerid)
 
 			PlayerInfo[playerid][InsideTp] = i;
 
+			if(IntRadioOn[i] == true)
+			{
+				PlayAudioStreamForPlayer(playerid, IntRadioURL[i]);
+			}
+
 			if(TeleportInfo[i][Fee] != 0 && PlayerInfo[playerid][currentTeam] != 1)
 			{
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This teleport has a fee of %d tokens. It has been deducted from your tokens.", TeleportInfo[i][Fee]);
@@ -7463,6 +7471,11 @@ CMD:exit(playerid)
 			SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, TeleportInfo[i][eVw]);
 
 			SetPlayerInterior(playerid, TeleportInfo[i][eInt]);
+
+			if(IntRadioOn[PlayerInfo[playerid][InsideTp]] == true)
+			{
+				StopAudioStreamForPlayer(playerid);
+			}
 
 			PlayerInfo[playerid][InsideTp] = -1;
 		}
@@ -8805,6 +8818,8 @@ CMD:checkstats(playerid, const params[])
 	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not allowed to do this");
 	return 1;
 }
+
+CMD:chw(playerid, const params[]) return cmd_checkweapons(playerid, params);
 
 CMD:checkweapons(playerid, const params[])
 {
@@ -12357,7 +12372,7 @@ CMD:god(playerid, const params[])
 	}
 	else
 	{
-		SetPlayerHealth(playerid, Float:0x7F800000);
+		SetPlayerHealth(playerid, 65535.0);
 		SetPlayerArmour(playerid, 65535.0);
     	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Godmode has been turned {00FF33}ON");
 		GodMode[playerid] = true;
@@ -13142,13 +13157,13 @@ public PlayerUpdateTimer(playerid)
 	{
 		if(PlayerInfo[playerid][InFreeroam] == true)
 		{
-			SetPlayerHealth(playerid, Float:0x7F800000);
+			SetPlayerHealth(playerid, 65535.0);
 		}
 		else if(PlayerInfo[playerid][InFreeroam] == false)
 		{
 			if(PlayerInfo[playerid][Admin] >= 6)
 			{
-				SetPlayerHealth(playerid, Float:0x7F800000);
+				SetPlayerHealth(playerid, 65535.0);
 			}
 			else
 			{
@@ -26916,7 +26931,7 @@ CMD:autoooc(playerid)
 	return 1;
 }
 
-PlayRadio(playerid, vehicleid, const url[512], const radioName[])
+PlayCarRadio(playerid, vehicleid, const url[512], const radioName[])
 {
 	CarRadioOn[vehicleid] = true;
 	CarRadioURL[vehicleid] = url;
@@ -26932,7 +26947,7 @@ PlayRadio(playerid, vehicleid, const url[512], const radioName[])
 	return 1;
 }
 
-Dialog:SETSTATION(playerid, response, listitem, inputtext[])
+Dialog:SETCARSTATION(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;
 	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle to use this!");
@@ -26940,17 +26955,17 @@ Dialog:SETSTATION(playerid, response, listitem, inputtext[])
 
 	switch(listitem)
 	{
-		case 0:	PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8078/listen.pls&t=.pls", "Faymus Radio");
-		case 1: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8577/listen.pls&t=.pls", "GD UP Radio");
-		case 2: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
-		case 3: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
-		case 4: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8011/listen.pls?sid=1&t=.pls", "Diverse Radio");
-		case 5: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://ca10.rcast.net:8036/listen.pls?sid=1&t=.pls", "Austin Blues");
-		case 6: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls", "Smooth Jazz Global");
-		case 7: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls", "242 Radio Stream");
-		case 8: PlayRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
-		case 9: PlayRadio(playerid, GetPlayerVehicleID(playerid), "http://radio.trap.fm/listen192.pls", "Trap FM");
-		case 10: PlayRadio(playerid, GetPlayerVehicleID(playerid), "http://live.narodni.hr:8063/stream", "Narodni FM");
+		case 0:	PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8078/listen.pls&t=.pls", "Faymus Radio");
+		case 1: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8577/listen.pls&t=.pls", "GD UP Radio");
+		case 2: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
+		case 3: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
+		case 4: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8011/listen.pls?sid=1&t=.pls", "Diverse Radio");
+		case 5: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://ca10.rcast.net:8036/listen.pls?sid=1&t=.pls", "Austin Blues");
+		case 6: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls", "Smooth Jazz Global");
+		case 7: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls", "242 Radio Stream");
+		case 8: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
+		case 9: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "http://radio.trap.fm/listen192.pls", "Trap FM");
+		case 10: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "http://live.narodni.hr:8063/stream", "Narodni FM");
 		case 11:
 		{
 			foreach(new i : Player)
@@ -26965,12 +26980,83 @@ Dialog:SETSTATION(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+PlayIntRadio(playerid, interior, const url[512], const radioName[])
+{
+	IntRadioOn[interior] = true;
+	IntRadioURL[interior] = url;
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][InsideTp] == interior)
+		{
+			PlayAudioStreamForPlayer(i, url);
+			SendClientMessageEx(i, 0xFFFF00FF, "[BOOMBOX] <> {ffffff}%s {FFFF00}<> [BOOMBOX]", radioName);
+		}
+	}
+	Action(playerid, sprintf("turns the boombox radio station to %s.", radioName));
+	return 1;
+}
+
+Dialog:SETINTSTATION(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 0;
+	if(PlayerInfo[playerid][InsideTp] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in an interior to use this!");
+	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");	
+
+	switch(listitem)
+	{
+		case 0:	PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8078/listen.pls&t=.pls", "Faymus Radio");
+		case 1: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8577/listen.pls&t=.pls", "GD UP Radio");
+		case 2: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
+		case 3: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
+		case 4: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8011/listen.pls?sid=1&t=.pls", "Diverse Radio");
+		case 5: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://ca10.rcast.net:8036/listen.pls?sid=1&t=.pls", "Austin Blues");
+		case 6: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls", "Smooth Jazz Global");
+		case 7: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls", "242 Radio Stream");
+		case 8: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
+		case 9: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "http://radio.trap.fm/listen192.pls", "Trap FM");
+		case 10: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "http://live.narodni.hr:8063/stream", "Narodni FM");
+		case 11:
+		{
+			foreach(new i : Player)
+			{
+				if(PlayerInfo[i][InsideTp] == PlayerInfo[playerid][InsideTp])
+				{
+					cmd_stopstream(i);
+				}
+			}
+		}
+	}
+	return 1;
+}
+
 CMD:setstation(playerid)
 {
-	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle to use this!");
+	if(!IsPlayerInAnyVehicle(playerid) || PlayerInfo[playerid][InsideTp] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
-	if(GetPlayerVehicleSeat(playerid) == 0 || GetPlayerVehicleSeat(playerid) == 1){
-		Dialog_Show(playerid, SETSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Car Radio",\
+	if(IsPlayerInAnyVehicle(playerid))
+	{
+		if(GetPlayerVehicleSeat(playerid) == 0 || GetPlayerVehicleSeat(playerid) == 1)
+		{
+			Dialog_Show(playerid, SETCARSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Car Radio",\
+			"Name\tGenre\n\
+			Faymus Radio\tRap, Hip Hop\n\
+			GD UP Radio\tRap\n\
+			MoveDaHouse\tHouse, Techno\n\
+			DLTR Radio\tHip Hop\n\
+			Diverse Radio\tBollywood\n\
+			Austin Blues\tCountry\n\
+			Smooth Jazz Global\tSmooth Jazz\n\
+			242 Radio Stream\tOldies, Rock\n\
+			Underground FM\tDrum & Bass\n\
+			Trap FM\tTrap\n\
+			Narodni FM\tCroatian radio\n\
+			{FF6347}TURN OFF\t{FFFFFF}Silence", "Play", "Close");
+		}
+		else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Only the driver and front passenger can use this command!");
+	}
+	else if(PlayerInfo[playerid][InsideTp] != -1)
+	{
+		Dialog_Show(playerid, SETINTSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Boombox Stations",\
 		"Name\tGenre\n\
 		Faymus Radio\tRap, Hip Hop\n\
 		GD UP Radio\tRap\n\
@@ -26983,10 +27069,8 @@ CMD:setstation(playerid)
 		Underground FM\tDrum & Bass\n\
 		Trap FM\tTrap\n\
 		Narodni FM\tCroatian radio\n\
-		{FF6347}TURN OFF\t{FFFFFF}Silence", "Play", "Close");
+		{FF6347}TURN OFF\t{FFFFFF}Silence", "Play", "Close");		
 	}
-	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Only the driver and front passenger can use this command!");
-
 	return 1;
 }
 
