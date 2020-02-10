@@ -26945,6 +26945,17 @@ CMD:autobuynos(playerid)
 	return 1;
 }
 
+CMD:bountyhelp(playerid)
+{
+	static tutStr[2048];
+    format(tutStr, 2048, "{FFD70F}You can set a price on someone's head with the /bounty command.\n");
+    strcat(tutStr, "{FFD70F}Bounties can be set on ANYONE's head at any point.\n");
+    strcat(tutStr, "{FFD70F}You can also claim a bounty regardless of the gamemode - DM or copchase. Kill = bounty claimed.\n");
+    strcat(tutStr, "{FFD70F}For every 3 kills you will receive a bounty (your killstreak multiplied by 10).\n");
+    strcat(tutStr, "{FFD70F}Bounties save on logout, so it's not worth trying to avoid them.\n");
+    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Bounty Help", tutStr, "Okay", "");	
+}
+
 CMD:update(playerid)
 {
 	new update[1750];
