@@ -19172,7 +19172,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(Killstreak[playerid] % 3 == 0)
 			{
 				PlayerInfo[playerid][Bounty] += (Killstreak[playerid] * 10);
-				SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", Killstreak[playerid], PlayerInfo[playerid][Bounty]);		
+				SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", PlayerName(playerid), Killstreak[playerid], PlayerInfo[playerid][Bounty]);		
 			}			
 
 			if(PlayerInfo[damagedid][currentTeam] == 1)
@@ -19263,7 +19263,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(Killstreak[playerid] % 3 == 0)
 			{
 				PlayerInfo[playerid][Bounty] += (Killstreak[playerid] * 10);
-				SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", Killstreak[playerid], PlayerInfo[playerid][Bounty]);		
+				SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", PlayerName(playerid), Killstreak[playerid], PlayerInfo[playerid][Bounty]);		
 			}		
 
 			if(PlayerInfo[damagedid][Bounty] > 0)
@@ -22749,7 +22749,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		if(Killstreak[killerid] % 3 == 0)
 		{
 			PlayerInfo[killerid][Bounty] += (Killstreak[killerid] * 10);
-			SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", Killstreak[killerid], PlayerInfo[killerid][Bounty]);		
+			SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", PlayerName(killerid), Killstreak[killerid], PlayerInfo[killerid][Bounty]);		
 		}
 		
 		PlayerInfo[killerid][Kills]++;
@@ -27200,6 +27200,8 @@ CMD:bounty(playerid, const params[])
 
 		return 1;
 	}
+	if(target == playerid) return SendClientMessage(playerid, -1, "c'mon nigga don't be so harsh on yourself");
+	if(amount < 1000) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Bounty must be minimum 1,000 tokens!");
 	if(amount > 15000 && PlayerInfo[playerid][Donator] < 3) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Maximum bounty you can set is 15,000 tokens! Gold donors can set upto 50,000 tokens.");
 	if(amount > 50000 && PlayerInfo[playerid][Donator] <= 3) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Maximum bounty you can set is 50,000 tokens!");
 	if(amount > PlayerInfo[playerid][Tokens]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have that much tokens!");
@@ -27213,7 +27215,7 @@ CMD:bounty(playerid, const params[])
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "BY:{ffffff} %s", PlayerName(playerid, true));
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "ON:{ffffff} %s", PlayerName(target, true));
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "AMOUNT:{ffffff} %d tokens", amount);
-		SendClientMessageToAllEx(COLOR_LIMEGREEN, "%s's TOTAL BOUNTY:{ffff00} %d tokens", PlayerInfo[target][Bounty]);
+		SendClientMessageToAllEx(COLOR_LIMEGREEN, "%s's TOTAL BOUNTY:{ffff00} %d tokens", PlayerName(target, true), PlayerInfo[target][Bounty]);
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "|______________________________[BOUNTY]______________________________|");
 	}
 	else if(!strcmp("anonymous", option))
@@ -27225,7 +27227,7 @@ CMD:bounty(playerid, const params[])
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "BY:{ffffff} Stranger.");
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "ON:{ffffff} %s", PlayerName(target, true));
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "AMOUNT:{ffffff} %d tokens", amount);
-		SendClientMessageToAllEx(COLOR_LIMEGREEN, "%s's TOTAL BOUNTY:{ffff00} %d tokens", PlayerInfo[target][Bounty]);
+		SendClientMessageToAllEx(COLOR_LIMEGREEN, "%s's TOTAL BOUNTY:{ffff00} %d tokens", PlayerName(target, true), PlayerInfo[target][Bounty]);
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "|______________________________[BOUNTY]______________________________|");			
 	}
 	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Option {ff6437}%s{ffffff} is invalid. Valid options are {ffff00}normal, anonymous.", option);
