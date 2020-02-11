@@ -368,17 +368,19 @@ AntiDeAMX()
 
 #else
 
-/*
+
 #define MYSQL_HOSTNAME						"REMOVED"
 #define MYSQL_USERNAME						"REMOVED"
 #define MYSQL_PASSWORD						"REMOVED"
 #define MYSQL_DATABASE						"REMOVED"
-*/
 
+
+/*
 #define MYSQL_HOSTNAME						"localhost"
 #define MYSQL_USERNAME						"REMOVED"
 #define MYSQL_PASSWORD						"REMOVED"
 #define MYSQL_DATABASE						"REMOVED"
+*/
 
 //#define IP_PROTECTION_IP					"127.0.0.1"
 //#define IP_PROTECTION
@@ -10846,9 +10848,11 @@ public OnRconLoginAttempt(ip[], password[], success)
 
 new laggyTimer[MAX_PLAYERS];
 new bool:GodMode[MAX_PLAYERS];
+new bool:canBoombox[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
+	canBoombox[playerid] = true;
 	PlayerInfo[playerid][Bounty] = 0;
 	Killstreak[playerid] = 0;
 
@@ -26725,6 +26729,26 @@ CMD:clearbounty(playerid, const params[])
 	return 1;
 }
 
+CMD:mutelist(playerid)
+{
+	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+
+	new muteList[1500];
+	strcat(muteList, "Name\tTime Left\tReason\n");
+	new cnt = 0;
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][MuteTimeLeft] >= 1 && PlayerInfo[i][Muted] >= 1)
+		{
+			strcat(muteList, sprintf("%s\t%d\t%s\n", PlayerName(i), PlayerInfo[i][MuteTimeLeft], PlayerInfo[i][MuteReason]));
+			cnt++;
+		}
+	}
+	if(cnt > 1)	Dialog_Show(playerid, MUTELIST, DIALOG_STYLE_TABLIST_HEADERS, "Muted Players", muteList, "OK", "");
+	else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Couldn't find any muted players!");
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -26743,7 +26767,7 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/removeveh /fixallvehs /set(time/weather) /avehcolor /ann(ounce)", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changemypin /handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /interiors /fixtires /silentslap", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /oviewnotes /selectnextmap /anotes /shotlisten /logs /reports", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /mutelist /oviewnotes /selectnextmap /anotes /shotlisten /logs /reports", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
@@ -26960,14 +26984,10 @@ CMD:update(playerid)
 {
 	new update[1750];
 
-	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.5.1 <<<<<<<<<<<<<<<<<<<<\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a brand new bounty system! {ffff00}(/bountyhelp)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} One new radio station in /setstation.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Godmode will no longer deal any damage to players.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} 'Player hasn't shot first' when using tracker will no longer appear.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a typo in PtP which said you received a Colt 45 when it was actually a Tec-9.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Trial admins can now use /removelastrecord in case of a false admin punishment.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Admins can no longer use /ann2 with style 2 (which would show the text that'd get stuck on your screen).\n");
+	strcat(update, "{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC 5.5.1-R1 <<<<<<<<<<<<<<<<<<<<\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added cooldown on /boombox and /setstation to prevent players abusing it to lag others.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added /mutelist for moderators+ to check who's muted.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Server database transfered to another VPS, so the kicking issue should be fixed.\n");
 	strcat(update, "To be notified of new updates, please join our Discord {ffff00}(/discord).\n");
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Okay", "");
@@ -27048,6 +27068,8 @@ PlayCarRadio(playerid, vehicleid, const url[512], const radioName[])
 		}
 	}
 	Action(playerid, sprintf("turns the radio station to %s.", radioName));
+	SetTimerEx("boomboxCooldown", 15000, false, "i", playerid);
+	canBoombox[playerid] = false;
 	return 1;
 }
 
@@ -27070,7 +27092,7 @@ Dialog:SETCARSTATION(playerid, response, listitem, inputtext[])
 		case 8: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
 		case 9: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "http://radio.trap.fm/listen192.pls", "Trap FM");
 		case 10: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "http://live.narodni.hr:8063/stream", "Narodni FM");
-		case 11: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk6.internet-radio.com:8213/listen.pls&t=.pls", "Pigpen Radio");
+		case 11: PlayCarRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk6.internet-radio.com:8213/listen.pls&t=.pls", "Pigpen Radio");
 		case 12:
 		{
 			foreach(new i : Player)
@@ -27098,6 +27120,8 @@ PlayIntRadio(playerid, interior, const url[512], const radioName[])
 		}
 	}
 	Action(playerid, sprintf("turns the boombox radio station to %s.", radioName));
+	SetTimerEx("boomboxCooldown", 15000, false, "i", playerid);
+	canBoombox[playerid] = false;
 	return 1;
 }
 
@@ -27135,10 +27159,18 @@ Dialog:SETINTSTATION(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+forward boomboxCooldown(playerid);
+public boomboxCooldown(playerid)
+{
+	canBoombox[playerid] = true;
+	return 1;
+}
+
 CMD:setstation(playerid)
 {
 	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle to use this!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
+	if(!canBoombox[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please wait 15 seconds before using this again!");
 	if(GetPlayerVehicleSeat(playerid) == 0 || GetPlayerVehicleSeat(playerid) == 1)
 	{
 		Dialog_Show(playerid, SETCARSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Car Radio",\
@@ -27165,6 +27197,7 @@ CMD:boombox(playerid)
 {
 	if(PlayerInfo[playerid][InsideTp] < 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in an interior to use this!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
+	if(!canBoombox[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please wait 15 seconds before using this again!");
 
 	Dialog_Show(playerid, SETINTSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Boombox Stations",\
 	"Name\tGenre\n\
