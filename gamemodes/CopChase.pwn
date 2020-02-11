@@ -354,7 +354,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.1"
+#define SCRIPT_VERSION             			"5.5.1-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nxx7Xyu"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -26734,7 +26734,7 @@ CMD:mutelist(playerid)
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 
 	new muteList[1500];
-	strcat(muteList, "Name\tTime Left\tReason\n");
+	strcat(muteList, "Name\tTime Left (seconds)\tReason\n");
 	new cnt = 0;
 	foreach(new i : Player)
 	{
@@ -26744,7 +26744,7 @@ CMD:mutelist(playerid)
 			cnt++;
 		}
 	}
-	if(cnt > 1)	Dialog_Show(playerid, MUTELIST, DIALOG_STYLE_TABLIST_HEADERS, "Muted Players", muteList, "OK", "");
+	if(cnt >= 1) Dialog_Show(playerid, MUTELIST, DIALOG_STYLE_TABLIST_HEADERS, "Muted Players", muteList, "OK", "");
 	else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Couldn't find any muted players!");
 	return 1;
 }
