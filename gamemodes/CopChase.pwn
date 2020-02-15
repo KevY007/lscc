@@ -465,7 +465,6 @@ forward public IsFloorInQueue(floorid);
 forward public ResetElevatorQueue();
 
 forward SendMSG();
-forward StatsMSG();
 
 forward public FallingChecker(playerid);
 forward public DeActivateRappel(playerid);
@@ -6793,7 +6792,7 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Muted], \
 	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `MOTD` = 'N/A'", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `Bounty` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
@@ -6809,7 +6808,7 @@ SavePlayer(playerid, bool:disconnect = false)
 	
 	mysql_tquery(Database, DB_Query);
 	
-	for(new p = 0; p < MAX_PLAYER_TOY_SLOTS; p++)
+	/*for(new p = 0; p < MAX_PLAYER_TOY_SLOTS; p++)
 	{
 	    mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `PlayerToys` \
 		SET `ModelID` = %d, `BoneID` = %d, `Team` = %d, `X` = %f, `Y` = %f, `Z` = %f", \
@@ -6821,7 +6820,7 @@ SavePlayer(playerid, bool:disconnect = false)
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Color1` = %d, `Color2` = %d WHERE `OwnerID` = %d AND `Slot` = %d", DB_Query, PlayerToyInfo[playerid][p][Color1], PlayerToyInfo[playerid][p][Color2], PlayerInfo[playerid][ID], p);
 
 		mysql_tquery(Database, DB_Query);
-	}
+	}*/
 	return 1;
 }
 
@@ -7514,6 +7513,8 @@ public SetPlayerWorld(playerid, world)
 
 CMD:buytoys(playerid, const params[])
 {
+	SendClientMessage(playerid, COLOR_ACMD, "SERVER: Toys are currently disabled, we're sorry for the inconvenience.");
+	/*
 	ToyModelSelection[playerid] = 0;
 	selectionID[playerid] = 0;
 	new List[512], count = 0;
@@ -7522,7 +7523,7 @@ CMD:buytoys(playerid, const params[])
         List[x] = AttachmentObjects[x][attachmodel];
     	count++;
     }
-    ShowModelSelectionMenuEx(playerid, List, count, "Buy Toys", SELECTION_TOYS_BUY, 0.0, 0.0, 0.0, 0.85);
+    ShowModelSelectionMenuEx(playerid, List, count, "Buy Toys", SELECTION_TOYS_BUY, 0.0, 0.0, 0.0, 0.85);*/
 	return 1;
 }
 
@@ -7576,6 +7577,8 @@ CMD:buyammo(playerid, const params[])
 
 CMD:toys(playerid, const params[])
 {
+	SendClientMessage(playerid, COLOR_ACMD, "ERROR 0xAC245D : Toys are currently disabled, sorry for the inconvenience!");
+	/*
 	ToyModelSelection[playerid] = 0;
 	selectionID[playerid] = 0;
 	new string[512];
@@ -7587,7 +7590,7 @@ CMD:toys(playerid, const params[])
     }
     Dialog_Show(playerid, TOYMAINMENU, DIALOG_STYLE_TABLIST_HEADERS, \
     	"{00CCFF}Toys {FFFFFF}Selector", string, "Select", "Cancel");
-
+	*/
     return 1;
 }
 
@@ -7979,7 +7982,7 @@ public OnGameModeInit()
 				`Admin` char(36) NOT NULL, \
 				`Time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP)", false);
 
-        mysql_query(Database, "CREATE TABLE IF NOT EXISTS `PlayerToys` ( \
+        /*mysql_query(Database, "CREATE TABLE IF NOT EXISTS `PlayerToys` ( \
         		`OwnerID` INTEGER, \
         		`Slot` INTEGER, \
         		`ModelID` INTEGER, \
@@ -7995,7 +7998,7 @@ public OnGameModeInit()
      			`SY` FLOAT, \
      			`SZ` FLOAT, \
      			`Color1` INTEGER, \
-     			`Color2` INTEGER)", false);
+     			`Color2` INTEGER)", false);*/
 
         mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Teleports` ( \
         		`ID` int(11) AUTO_INCREMENT, \
@@ -8067,7 +8070,6 @@ public OnGameModeInit()
  	SetTimer("UpdatePlayerVariables", 10000, true);
  	SetTimer("TimeUpdate", 15000, true);
  	SetTimer("SendMSG", 240000, true);
- 	SetTimer("StatsMSG", 300000, true);
 
  	txtAnimTester = TextDrawCreate(630.0, 420.0, "~r~~k~~PED_SPRINT~ ~w~to stop the animation");
 	TextDrawUseBox(txtAnimTester, 0);
@@ -13307,7 +13309,7 @@ public PlayerUpdateTimer(playerid)
 	}
 	Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], playerid, 0.0, 0.0, 0.55);
 
-	UpdatePlayerToys(playerid);
+	// UpdatePlayerToys(playerid); >> COMMENTED THIS IN AN ATTEMPT TO REDUCE THE MYSQL USAGE.
 
 	GetPlayerPos(playerid, PlayerInfo[playerid][LastX], PlayerInfo[playerid][LastY], PlayerInfo[playerid][LastZ]);
 
@@ -13690,8 +13692,9 @@ public SendMSG()
 {
     new randMSG = random(sizeof(RandomMSG));
     SendClientMessageToAllEx(COLOR_LIGHTYELLOW, RandomMSG[randMSG]);
+	RandomStatsMSG();
 }
-public StatsMSG()
+RandomStatsMSG()
 {	
 	switch(random(5))
 	{
@@ -13852,7 +13855,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
 	GameTextForPlayer(playerid, "/help + /rules to get started", 3000, 6);
 
-	mysql_format(Database, Query, sizeof(Query), "DELETE FROM `PlayerToys` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]);
+	/*mysql_format(Database, Query, sizeof(Query), "DELETE FROM `PlayerToys` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]);
 	for(new p = 0; p < MAX_PLAYER_TOY_SLOTS; p++)
 	{
 		mysql_format(Database, Query, sizeof(Query), "INSERT INTO `PlayerToys` (`OwnerID`, `Slot`, `ModelID`, `BoneID`, `Team`, `X`, `Y`, `Z`, `RX`, `RY`, `RZ`, `SX`, `SY`, `SZ`, `Color1`, `Color2`) \
@@ -13874,7 +13877,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 		PlayerToyInfo[playerid][p][Color1] = -1;
 		PlayerToyInfo[playerid][p][Color2] = -1;
 		mysql_tquery(Database, Query);
-	}
+	}*/
 	
 	new req[192];
 	format(req, sizeof(req),"api.ipstack.com/%s?access_key=%s&output=xml", PlayerInfo[playerid][IP], IPSTACK_ACCESSKEY);
@@ -13939,7 +13942,7 @@ public SetPlayerSpectatingDelayed(playerid, bool:tog)
 	TogglePlayerSpectating(playerid, tog);
 	return 1;
 }
-
+/*
 forward public OnLoadToyData(playerid, corrupt_check);
 public OnLoadToyData(playerid, corrupt_check)
 {
@@ -14006,7 +14009,7 @@ public OnLoadToyData(playerid, corrupt_check)
 		mysql_query(Database, Query);
 	}
 	return 1;
-}
+}*/
 
 forward public OnPlayerLogin(playerid);
 public OnPlayerLogin(playerid)
@@ -14140,8 +14143,8 @@ public OnPlayerLogin(playerid)
 	SpawnPlayer(playerid);
 	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
     
-	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM `PlayerToys` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]); 
-	mysql_tquery(Database, Query, "OnLoadToyData", "dd", playerid, Corrupt_Check[playerid]);
+	/*mysql_format(Database, Query, sizeof(Query), "SELECT * FROM `PlayerToys` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]); 
+	mysql_tquery(Database, Query, "OnLoadToyData", "dd", playerid, Corrupt_Check[playerid]);*/
 	
 	SendClientMessageEx(playerid, COLOR_WHITE, "Welcome back, %s!", PlayerName(playerid, true));
 
@@ -27009,7 +27012,7 @@ CMD:statmsg(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 
-	StatsMSG();
+	RandomStatsMSG();
 	return 1;
 }
 
