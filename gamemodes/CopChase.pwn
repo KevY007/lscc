@@ -101,6 +101,7 @@
 #include "mapping\5.4.9-mappings.pwn"
 #include "mapping\5.4.7-mappings.pwn"
 #include "mapping\5.5.4-mappings.pwn"
+#include "mapping\5.5.7-mappings.pwn"
 
 #define RPC_ServerJoin (137)
 #define RPC_ServerQuit (138)
@@ -213,6 +214,7 @@ CreateMappings()
 	CreateV54Mapping();
 	CreateV549Mapping();
 	CreateV554Mapping();
+	CreateV557Mapping();
 
 	printf("\n       > Created %d objects in mappings.\n", GetObjectCount());
     return 1;
@@ -247,6 +249,7 @@ InitMappings(playerid)
 	InitV547Mapping(playerid);
 	InitV549Mapping(playerid);
 	InitV554Mapping(playerid);
+	InitV557Mapping(playerid);
 	return 1;
 }
 
@@ -359,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.6-R1"
+#define SCRIPT_VERSION             			"5.5.7"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -743,7 +746,7 @@ enum eTeleportInfo
 new TeleportInfo[MAX_TELEPORTS][eTeleportInfo];
 new Iterator:Teleports<MAX_TELEPORTS>;
 
-new LotteryNumber = 0;
+new LotteryNumber = -1;
 new LotteryTime = 1800;
 new LotteryPrize;
 new pickedNumber[MAX_PLAYERS] = -1;
@@ -3728,7 +3731,57 @@ new Float:mapLocations[][][4] =
 		{2884.4902,-1651.4524,10.7261,344.4438}, 
 		{2753.8203,-1651.9377,12.5762,90.8557}, 
 		{2676.9768,-1585.8503,15.6272,195.3380}
-    }
+    },
+	{	// Saint Jamal Island
+		{3242.6897,-1036.5507,11.0904,270.1628}, 
+		{3242.7146,-1042.2277,11.0376,270.2182}, 
+		{3242.1638,-1048.7288,10.9830,271.3667},
+		{3242.9407,-1078.2268,10.9485,270.9838}, 
+		{3259.7764,-1081.4639,10.9369,85.8689}, 
+		{3260.2080,-1075.4261,10.9506,86.6043}, 
+		{3260.3030,-1069.5935,10.9787,89.8330}, 
+		{3260.3770,-1063.4730,11.0001,90.8761}, 
+		{3259.5430,-1057.4037,11.0212,90.2166}, 
+		{3260.4451,-1051.6761,11.0412,90.0833}, 
+		{3260.0989,-1045.5156,11.0627,91.2069},
+		{3242.6897,-1036.5507,11.0904,270.1628}, 
+		{3242.7146,-1042.2277,11.0376,270.2182}, 
+		{3242.1638,-1048.7288,10.9830,271.3667},
+		{3242.9407,-1078.2268,10.9485,270.9838}, 
+		{3259.7764,-1081.4639,10.9369,85.8689}, 
+		{3260.2080,-1075.4261,10.9506,86.6043}, 
+		{3260.3030,-1069.5935,10.9787,89.8330}, 
+		{3260.3770,-1063.4730,11.0001,90.8761}, 
+		{3259.5430,-1057.4037,11.0212,90.2166}, 
+		{3260.4451,-1051.6761,11.0412,90.0833}, 
+		{3260.0989,-1045.5156,11.0627,91.2069},
+		{3242.6897,-1036.5507,11.0904,270.1628}, 
+		{3242.7146,-1042.2277,11.0376,270.2182}, 
+		{3242.1638,-1048.7288,10.9830,271.3667},
+		{3242.9407,-1078.2268,10.9485,270.9838}, 
+		{3259.7764,-1081.4639,10.9369,85.8689}, 
+		{3260.2080,-1075.4261,10.9506,86.6043}, 
+		{3260.3030,-1069.5935,10.9787,89.8330}, 
+		{3260.3770,-1063.4730,11.0001,90.8761}, 
+		{3259.5430,-1057.4037,11.0212,90.2166}, 
+		{3260.4451,-1051.6761,11.0412,90.0833}, 
+		{3260.0989,-1045.5156,11.0627,91.2069},
+		{3242.6897,-1036.5507,11.0904,270.1628}, 
+		{3242.7146,-1042.2277,11.0376,270.2182}, 
+		{3242.1638,-1048.7288,10.9830,271.3667},
+		{3242.9407,-1078.2268,10.9485,270.9838}, 
+		{3259.7764,-1081.4639,10.9369,85.8689}, 
+		{3260.2080,-1075.4261,10.9506,86.6043}, 
+		{3260.3030,-1069.5935,10.9787,89.8330}, 
+		{3260.3770,-1063.4730,11.0001,90.8761}, 
+		{3259.5430,-1057.4037,11.0212,90.2166}, 
+		{3260.4451,-1051.6761,11.0412,90.0833}, 
+		{3260.0989,-1045.5156,11.0627,91.2069},
+		{3242.6897,-1036.5507,11.0904,270.1628}, 
+		{3242.7146,-1042.2277,11.0376,270.2182}, 
+		{3242.1638,-1048.7288,10.9830,271.3667},
+		{3242.9407,-1078.2268,10.9485,270.9838}
+	}
 
 };
 
@@ -3813,8 +3866,11 @@ new Float:mapFugitiveLocations[][2][4] =
 	{ // Los Flores
 		{2928.5598,-1425.8934,10.6473,2.7466},
 		{2927.6421,-1406.7548,10.6473,2.7466} 
+	},
+	{ // Saint Jamal Island
+		{3204.5410,-1079.8068,11.4810,358.0843},
+		{3210.3506,-1078.4318,11.4333,19.7298}
 	}
-
 };
 
 new Float:mapHeliLocations[][2][4] =
@@ -3898,6 +3954,10 @@ new Float:mapHeliLocations[][2][4] =
 	{ // Los Flores
 		{2949.2183, -1440.2399, 10.7995, 2.0591},
 		{2937.3838, -1378.8083, 10.9113, 102.0354}
+	},
+	{ // Saint Jamal Island
+		{3289.1135,-1078.7125,14.0938,358.8133},
+		{3271.5698,-1006.9959,11.0582,88.8191}
 	}
 };
 
@@ -3922,7 +3982,8 @@ new mapNames[][] =
 	"Las Payasadas",
 	"Bayside",
 	"LV Casino",
-	"Los Flores"
+	"Los Flores",
+	"Saint Jamal Island"
 };
 
 new Float:derbyLocs[][] =
@@ -7200,7 +7261,7 @@ CMD:carbomb(playerid, const params[])
 		new bool:success = true;
 		foreach(new pl : Player)
 		{
-			if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn]) && PlayerInfo[pl][currentTeam] == 2)
+			if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn]) && PlayerInfo[pl][currentTeam] == 2 && playerWounded[pl] < 1)
 			{
 				SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Your teammate(s) are in the vehicle, you can't detonate the car bomb now!");
 				success = false;
@@ -7226,7 +7287,7 @@ CMD:carbomb(playerid, const params[])
 		}
 		if(success)
 		{
-			CreateExplosion(vX, vY, vZ, 0, 10.0);
+			CreateExplosion(vX, vY, vZ, 0, 0.5);
 			SetVehicleHealth(PlayerInfo[playerid][CarBombOn], 425.420);
 
 			PlayerInfo[playerid][CarBombOn] = -1;
@@ -8169,7 +8230,10 @@ public LotteryTimer()
 	}
 	else if(LotteryTime <= 0)
 	{
-		LotteryNumber = random(50);
+		if(LotteryNumber == -1)
+		{
+			LotteryNumber = random(50);
+		}
 		SendClientMessageToAllEx(COLOR_GROVE, "[LOTTERY]{ffffff} The lottery number is... {ffff00}%d !!", LotteryNumber);
 		SendClientMessageToAllEx(COLOR_GROVE, "[LOTTERY]{ffffff} The winners are:");
 		new winners = 0;
@@ -8197,6 +8261,7 @@ public LotteryTimer()
 			SendClientMessageToAllEx(COLOR_GROVE, "[LOTTERY]{ffffff} New number will be picked in 30 minutes! The current prize is %d tokens!", LotteryPrize);
 		}
 		LotteryTime = 1800;
+		LotteryNumber = -1;
 	}
 	return 1;
 }
@@ -8211,7 +8276,7 @@ public OnGameModeInit()
 //	ClanWarOn = false;
 
 	SetTimer("LotteryTimer", 300000, true);
-	LotteryNumber = 0;
+	LotteryNumber = -1;
 	LotteryTime = 1800;
 	LotteryPrize = 1500;
 
@@ -8637,6 +8702,15 @@ CMD:setarall(playerid, const params[])
     if (sscanf(params, "d", hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setarall [armour]");
     foreach(new id : Player) if(IsPlayerSpawned(id) && PlayerInfo[id][LoggedIn] == true) SetPlayerArmour(id, hp);
     AdminMsgToAll(sprintf("%s has set everyone's armour to %d.", PlayerName(playerid, true), hp));
+	return 1;
+}
+CMD:setskinall(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+    new hp; // hp = skin ID
+    if (sscanf(params, "i", hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setskinall [ID]");
+    foreach(new id : Player) if(IsPlayerSpawned(id) && PlayerInfo[id][LoggedIn] == true) SetPlayerSkin(id, hp);
+    AdminMsgToAll(sprintf("%s has set everyone's skin to %d .", PlayerName(playerid, true), hp));
 	return 1;
 }
 CMD:settime(playerid, const params[])
@@ -11110,7 +11184,10 @@ CMD:streamforall(playerid, const params[])
     if(!strcmp(url, "uktop40")) format(url, 128, "http://relay2.181.fm:8070");
   	if(!strcmp(url, "uktop40ex")) format(url, 128, "http://relay.181.fm:8070");
 
-	foreach(new p : Player) PlayAudioStreamForPlayer(p, url), SendClientMessageEx(p, COLOR_WHITE, "{FFFFFF}[{1C8EEC}DJ{FFFFFF}] {1C8EEC}DJ %s is now streaming music for the server.", PlayerName(playerid, true));
+	if(PlayerInfo[playerid][Anonymous] == false)
+	{
+		foreach(new p : Player) PlayAudioStreamForPlayer(p, url), SendClientMessageEx(p, COLOR_WHITE, "{FFFFFF}[{1C8EEC}DJ{FFFFFF}] {1C8EEC}DJ %s is now streaming music for the server.", PlayerName(playerid, true));
+	}
 
 	format(CurrentDJStream, 128, url);
 	return 1;
@@ -11279,7 +11356,7 @@ public OnRconLoginAttempt(ip[], password[], success)
 			GetPlayerIp(i, pIP, sizeof(pIP));
 			if(!strcmp(pIP, ip, true))
 			{
-				if(PlayerInfo[i][Admin] < 5 || strcmp(PlayerName(i), "CodeName420"))
+				if(PlayerInfo[i][Admin] < 5)
 				{
 					SendAdminMessage(sprintf("{FF0000}POSSIBLE RCON BREACH:{FF6347} %s (admin level %d) successfully logged into RCON! IP:{ffffff} %s", PlayerName(i), PlayerInfo[i][Admin], ip), 5); // will send message to admins above level 5
 					SetTimerEx("KickPlayerEx", 1000, false, "i", i);
@@ -11446,7 +11523,6 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][SpecialFlags] = 0;
 
 	PlayerInfo[playerid][UpdateTimer] = SetTimerEx("PlayerUpdateTimer", 1000, true, "d", playerid);
-	SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
 
 	for(new num = 0; num < 100; num++) SendClientMessageEx(playerid, -1, " ");
 
@@ -14585,6 +14661,11 @@ public OnPlayerLogin(playerid)
 	cache_delete(cache);
 
 	if(PlayerInfo[playerid][Admin] == 6){ PlayerInfo[playerid][Anonymous] = true; acBypass[playerid] = true; }
+
+	if(PlayerInfo[playerid][Anonymous] == false)
+	{
+		SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
+	}
 	
     if(PlayerInfo[playerid][Banned] == 1)
     {
@@ -18893,8 +18974,6 @@ public SpawnIE()
 
 	foreach(new i : Player)
 	{
-		new sniperORrifle;
-		sniperORrifle = random(50);
 		SetCameraBehindPlayer(i);
 		TogglePlayerControllable(i, true);
 
@@ -18909,7 +18988,7 @@ public SpawnIE()
 			GivePlayerWeapon(i, 24, 50);
 			GivePlayerWeapon(i, 27, 100);
 			GivePlayerWeapon(i, 31, 1000);
-			GivePlayerWeapon(i, sniperORrifle < 25 ? 33 : 34, 100);
+			GivePlayerWeapon(i, 34, 100);
 
 			SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Grab a boat, get a partner, and head towards the immigrants.");
 			SetPlayerSkin(i, 287);
@@ -18925,7 +19004,7 @@ public SpawnIE()
 			GivePlayerWeapon(i, 24, 25);
 			GivePlayerWeapon(i, 25, 50);
 			GivePlayerWeapon(i, 30, 500);
-			GivePlayerWeapon(i, sniperORrifle < 25 ? 33 : 34, 50);	
+			GivePlayerWeapon(i, 34, 50);	
 
 			SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Stay on the ship, take cover and try to eliminate the SWAT team.");		
 
@@ -19989,9 +20068,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			playerTazed[damagedid] = false;
 			SetPlayerTimeEx(damagedid, 12);
 			SetPlayerWeatherEx(damagedid, 0);
-			SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You are now completely dead. You will be respawned in 20 seconds or sooner.");
+			SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You are now completely dead. You will be respawned in 5 seconds or sooner.");
 			ResetPlayerWeapons(damagedid);
-			SetTimerEx("KillWoundedPlayer", 20000, false, "d", damagedid);
+			SetTimerEx("KillWoundedPlayer", 5000, false, "d", damagedid);
 
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
@@ -20023,7 +20102,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetPlayerWeatherEx(damagedid, 0);
 			SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You have been shot in the head and died instantly on the spot.");
 			ResetPlayerWeapons(damagedid);
-			SetTimerEx("KillWoundedPlayer", 20000, false, "d", damagedid);
+			SetTimerEx("KillWoundedPlayer", 5000, false, "d", damagedid);
 
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
@@ -20377,6 +20456,7 @@ forward public ApplyTackledAnim(tackler, hitid);
 public ApplyTackledAnim(tackler, hitid)
 {
 	ApplyAnimation(tackler, "PED", "KO_SPIN_L", 4.1, false, true, true, true, 0, false);
+	SendClientMessageEx(tackler, COLOR_YELLOW, ">> {ffffff}If you can't get up, try to jump or use {ffff00}/sa{ffffff}.");
 
 	TogglePlayerControllable(hitid, false);
 
@@ -20775,9 +20855,9 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		playerTazed[hitid] = false;
 		SetPlayerTimeEx(hitid, 12);
 		SetPlayerWeatherEx(hitid, 0);
-		SendClientMessageEx(hitid, COLOR_ACMD, "[!] {FFFFFF}You are now completely dead. You will be respawned in 20 seconds or sooner.");
+		SendClientMessageEx(hitid, COLOR_ACMD, "[!] {FFFFFF}You are now completely dead. You will be respawned in 5 seconds or sooner.");
 		ResetPlayerWeapons(hitid);
-		SetTimerEx("KillWoundedPlayer", 20000, false, "d", hitid);
+		SetTimerEx("KillWoundedPlayer", 5000, false, "d", hitid);
 		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 		SetTimerEx("ApplyWoundedAnim", 500, false, "d", hitid);
@@ -21784,7 +21864,9 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 			{
 				new ammo = 0;
 				if(PlayerInfo[playerGiveGun][Donator] > 0) ammo += 100;
-				SetTimerEx("GivePlayerWeaponDelayed", 3000, false, "ddd", playerGiveGun, 33, ammo+40);
+				new snipID = 33;
+				if(PlayerInfo[playerGiveGun][Donator] >= 3) snipID = 34;
+				SetTimerEx("GivePlayerWeaponDelayed", 3000, false, "ddd", playerGiveGun, snipID, ammo+40);
 				SetTimerEx("GivePlayerWeaponDelayed", 3000, false, "ddd", playerGiveGun, 31, ammo+120);
 
 				SetPlayerPos(playerGiveGun, 1549.4265,-1041.6547,47.4149);
@@ -22403,6 +22485,9 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 		foreach(new i : gamePlayers)
 		{
 			SendClientMessageEx(i, 0x69C76EFF, "[NEWS]{ffffff} All bridges connecting the three islands have been closed off by the police!");
+			new fmt[100];
+			format(fmt, sizeof(fmt), "~b~~h~%s", mapNames[gameMap]);
+			GameTextForPlayer(i, fmt, 3000, 1);
 		}
 	}
 	else
@@ -28400,6 +28485,18 @@ CMD:happyhours(playerid)
 	return 1;
 }
 
+CMD:setlottonumber(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	new numba;
+	if(sscanf(params, "i", numba)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must enter a winning number!");
+	if(numba < 1 || numba > 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} The number must be higher than 0 and lower than 51!");
+
+	LotteryNumber = numba;
+	SendClientMessageEx(playerid, COLOR_ACMD, ">> You have set the winning lottery number to %d , cheating scum!", numba);
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -28433,7 +28530,7 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby /ocheckstats /roadblocks", AdminLevelNameEx(3, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /removeallvehs /cough /setteamar /setteamhp /setteamgun /setteamskin /setteambalance", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /setskinall /removeallvehs /cough /setteamar /setteamhp /setteamgun /setteamskin /setteambalance", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
@@ -28445,17 +28542,34 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 5)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only)", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /givenamechange /clearloginhistory /ochangepin", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /jumpcar /givenamechange /clearloginhistory /ochangepin", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin /clearadminrecord", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /reloadclans /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:jumpcar(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new id;
+	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] jumpcar <PlayerID> {ff0000}| {ffffff}Make sure player is in car!");
+	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
+
+	if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Player isn't in a vehicle!");
+
+	new Float:vel[3];
+	GetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2]);
+	SetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2] + 0.3);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player's vehicle jumped, pretty cool!");
+
 	return 1;
 }
 
@@ -28710,10 +28824,13 @@ CMD:update(playerid)
 	new update[2000];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added new loadout for cops which includes a {ffff00}bomb vest{ffffff} that protects you from car bombs!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Ruby Donators can buy Infernus as a cop vehicle - extremely fast car, but comes with only 1250 HP.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added carbomb defusal kit - purchase it with {ffff00}/defusekit{ffffff}. {c9c9c9}(players with bomb vest loadout get it for free)\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed basic features for Ruby Donator (extra ammo, fugitive spawning, etc.).\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a new interior (mapping by {9999FF}zbubrm{ffffff}) - Killhouse.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added an island (mapping by {9999FF}CodeName420{ffffff} - Saint Jamal Island.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/setskinall {ffffff}for General Admins or higher to change everyone's skin.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Gold Donators+ who are chosen to be the sniper in Bank Robbery event will now receive Sniper Rifle instead of Rifle.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Carbomb can now be detonated if there are dead teammates in your vehicle.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Everyone will now get a Sniper Rifle in the Immigrant Escape event.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Time before respawning when dead reduced from 20 seconds to 5 seconds.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "minecraft", "fortnite");
