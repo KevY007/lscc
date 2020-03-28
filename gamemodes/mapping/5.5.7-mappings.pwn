@@ -106,11 +106,17 @@ CreateV557Mapping(){
     SetDynamicObjectMaterial(killhaus, 0, -1, "none", "none", 0xFFFFFFFF);
     killhaus = CreateDynamicObject(2567,1691.705,1596.917,1207.328,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);
     SetDynamicObjectMaterial(killhaus, 0, -1, "none", "none", 0xFFFFFFFF);
+    killhaus = CreateDynamicObject(2669,1697.395,1602.321,1207.055,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);
+    SetDynamicObjectMaterial(killhaus, 0, -1, "none", "none", 0xFFFFFFFF);
     killhaus = CreateDynamicObject(19378,1701.062,1594.535,1209.290,0.000,90.000,0.000,-1,-1,-1,300.000,300.000);
     SetDynamicObjectMaterial(killhaus, 0, 3621, "dockcargo1_las", "dt_ceiling1", 0x00000000);
     killhaus = CreateDynamicObject(19378,1701.062,1604.166,1209.290,0.000,90.000,0.000,-1,-1,-1,300.000,300.000);
     SetDynamicObjectMaterial(killhaus, 0, 3621, "dockcargo1_las", "dt_ceiling1", 0x00000000);
     killhaus = CreateDynamicObject(2567,1691.705,1607.513,1207.328,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);
+    SetDynamicObjectMaterial(killhaus, 0, -1, "none", "none", 0xFFFFFFFF);
+    killhaus = CreateDynamicObject(3761,1678.297,1602.384,1207.066,0.000,0.000,360.000,-1,-1,-1,300.000,300.000);
+    SetDynamicObjectMaterial(killhaus, 0, -1, "none", "none", 0xFFFFFFFF);
+    killhaus = CreateDynamicObject(2669,1683.692,1602.321,1207.055,0.000,0.000,270.000,-1,-1,-1,300.000,300.000);
     SetDynamicObjectMaterial(killhaus, 0, -1, "none", "none", 0xFFFFFFFF);
     killhaus = CreateDynamicObject(19378,1690.569,1580.414,1205.747,0.000,90.000,0.000,-1,-1,-1,300.000,300.000);
     SetDynamicObjectMaterial(killhaus, 0, 19595, "lsappartments1", "ceilingtiles3-128x128", 0x00000000);
@@ -128,13 +134,13 @@ CreateV557Mapping(){
     SetDynamicObjectMaterial(killhaus, 0, 10101, "2notherbuildsfe", "ferry_build14", 0x00000000);
     SetDynamicObjectMaterialText(killhaus, 0, "BUNKER >", 80, "Ariel", 30, 1, 0xFFFFFFFF, 0x00000000, 0);
     killhaus = CreateDynamicObject(3675,1689.692,1596.824,1209.143,90.000,0.000,720.000,-1,-1,-1,300.000,300.000);
-    SetDynamicObjectMaterial(killhaus, 0, 2772, "airp_prop", "cj_chromepipe", 0xFFFFFFFF);
+    SetDynamicObjectMaterial(killhaus, 0, 16640, "a51", "bluemetal", 0xFFFFFFFF);
     killhaus = CreateDynamicObject(3675,1689.692,1607.454,1209.143,90.000,0.000,900.000,-1,-1,-1,300.000,300.000);
-    SetDynamicObjectMaterial(killhaus, 0, 2772, "airp_prop", "cj_chromepipe", 0xFFFFFFFF);
-    killhaus = CreateDynamicObject(3675,1680.507,1604.682,1210.064,90.000,0.000,900.000,-1,-1,-1,300.000,300.000);
-    SetDynamicObjectMaterial(killhaus, 0, 2772, "airp_prop", "cj_chromepipe", 0xFFFFFFFF);
-    killhaus = CreateDynamicObject(3675,1700.607,1604.682,1210.064,90.000,0.000,900.000,-1,-1,-1,300.000,300.000);
-    SetDynamicObjectMaterial(killhaus, 0, 2772, "airp_prop", "cj_chromepipe", 0xFFFFFFFF);
+    SetDynamicObjectMaterial(killhaus, 0, 16640, "a51", "bluemetal", 0xFFFFFFFF);
+    killhaus = CreateDynamicObject(3675,1680.036,1604.682,1209.644,90.000,0.000,900.000,-1,-1,-1,300.000,300.000);
+    SetDynamicObjectMaterial(killhaus, 0, 16640, "a51", "bluemetal", 0xFFFFFFFF);
+    killhaus = CreateDynamicObject(3675,1701.097,1604.682,1209.634,90.000,0.000,900.000,-1,-1,-1,300.000,300.000);
+    SetDynamicObjectMaterial(killhaus, 0, 16640, "a51", "bluemetal", 0xFFFFFFFF);
     killhaus = CreateDynamicObject(19378,1680.070,1580.423,1205.747,0.000,90.000,0.000,-1,-1,-1,300.000,300.000);
     SetDynamicObjectMaterial(killhaus, 0, 19595, "lsappartments1", "ceilingtiles3-128x128", 0x00000000);
     killhaus = CreateDynamicObject(19378,1673.056,1595.107,1205.737,0.000,90.000,0.000,-1,-1,-1,300.000,300.000);
@@ -193,6 +199,10 @@ CreateV557Mapping(){
     SetDynamicObjectMaterial(killhaus, 0, -1, "none", "none", 0xFFFFFFFF);
     killhaus = CreateDynamicObject(3031,1682.965,1610.591,1207.355,0.000,0.000,136.099,-1,-1,-1,300.000,300.000);
     SetDynamicObjectMaterial(killhaus, 0, -1, "none", "none", 0xFFFFFFFF);
+    killhaus = CreateDynamicObject(19378,1706.287,1601.529,1205.737,0.000,90.000,0.000,-1,-1,-1,300.000,300.000);
+    SetDynamicObjectMaterial(killhaus, 0, 19595, "lsappartments1", "ceilingtiles3-128x128", 0x00000000);
+    killhaus = CreateDynamicObject(3761,1702.789,1602.384,1207.066,0.000,0.000,360.000,-1,-1,-1,300.000,300.000);
+    SetDynamicObjectMaterial(killhaus, 0, -1, "none", "none", 0xFFFFFFFF);
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -225,7 +235,7 @@ CreateV557Mapping(){
     killhaus = CreateDynamicObject(1343,1699.574,1600.470,1202.708,0.000,0.000,270.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(2838,1680.366,1604.163,1202.879,0.000,0.000,-108.500,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(2671,1680.826,1601.828,1201.991,0.000,0.000,75.199,-1,-1,-1,300.000,300.000);
-    killhaus = CreateDynamicObject(19303,1689.684,1605.730,1202.937,-51.199,0.000,0.000,-1,-1,-1,300.000,300.000);
+    killhaus = CreateDynamicObject(19303,1689.684,1605.776,1202.871,-55.399,0.000,0.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19437,1689.746,1604.798,1206.186,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19437,1689.596,1604.788,1206.186,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19437,1689.766,1599.836,1206.186,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);
@@ -287,9 +297,8 @@ CreateV557Mapping(){
     killhaus = CreateDynamicObject(19456,1688.682,1599.683,1207.451,0.000,0.000,179.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19456,1682.277,1594.960,1207.451,-0.000,0.000,-89.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19456,1700.632,1598.241,1207.451,-0.000,0.000,-89.999,-1,-1,-1,300.000,300.000);
-    killhaus = CreateDynamicObject(19456,1701.123,1603.063,1207.451,-0.000,0.000,0.000,-1,-1,-1,300.000,300.000);
+    killhaus = CreateDynamicObject(19456,1705.407,1603.063,1207.451,-0.000,0.000,0.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19456,1700.561,1606.428,1207.451,-0.000,0.000,-89.999,-1,-1,-1,300.000,300.000);
-    killhaus = CreateDynamicObject(2669,1697.395,1602.321,1207.055,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19437,1700.074,1604.087,1207.448,0.000,0.000,180.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19437,1700.074,1600.545,1207.448,0.000,0.000,180.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19456,1688.691,1604.741,1207.451,0.000,0.000,179.999,-1,-1,-1,300.000,300.000);
@@ -297,9 +306,7 @@ CreateV557Mapping(){
     killhaus = CreateDynamicObject(19456,1695.378,1613.574,1207.451,0.000,0.000,269.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19456,1690.664,1619.937,1207.451,0.000,0.000,179.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19456,1678.885,1606.427,1207.451,-0.000,0.000,-89.999,-1,-1,-1,300.000,300.000);
-    killhaus = CreateDynamicObject(19456,1679.976,1601.693,1207.451,0.000,-0.000,179.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19456,1678.864,1598.243,1207.451,-0.000,0.000,-89.999,-1,-1,-1,300.000,300.000);
-    killhaus = CreateDynamicObject(2669,1683.692,1602.321,1207.055,0.000,0.000,270.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19437,1681.027,1600.545,1207.448,0.000,0.000,180.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19437,1681.027,1604.088,1207.448,0.000,0.000,180.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19437,1681.017,1602.497,1210.039,0.000,0.000,180.000,-1,-1,-1,300.000,300.000);
@@ -330,7 +337,7 @@ CreateV557Mapping(){
     killhaus = CreateDynamicObject(19456,1690.082,1618.516,1209.412,0.000,0.000,269.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19456,1696.295,1622.280,1205.651,0.000,0.000,269.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19456,1696.295,1622.280,1209.363,0.000,0.000,269.999,-1,-1,-1,300.000,300.000);
-    killhaus = CreateDynamicObject(19456,1676.495,1602.343,1207.451,0.000,-0.000,179.999,-1,-1,-1,300.000,300.000);
+    killhaus = CreateDynamicObject(19456,1675.664,1602.343,1207.451,0.000,-0.000,179.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19437,1694.117,1589.928,1205.589,0.000,-0.000,179.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19437,1694.117,1589.928,1209.251,0.000,-0.000,179.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19437,1694.117,1591.529,1205.589,0.000,-0.000,179.999,-1,-1,-1,300.000,300.000);
@@ -342,7 +349,7 @@ CreateV557Mapping(){
     killhaus = CreateDynamicObject(19456,1696.366,1582.832,1209.373,-0.000,0.000,-89.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19456,1685.320,1582.758,1207.451,0.000,-0.000,179.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19456,1676.494,1585.060,1207.451,0.000,-0.000,179.999,-1,-1,-1,300.000,300.000);
-    killhaus = CreateDynamicObject(19456,1676.494,1594.692,1207.451,0.000,-0.000,179.999,-1,-1,-1,300.000,300.000);
+    killhaus = CreateDynamicObject(19456,1676.474,1592.060,1207.451,0.000,-0.000,179.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19456,1678.864,1596.792,1207.451,-0.000,0.000,-89.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19437,1683.579,1597.525,1207.448,0.000,0.000,180.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(19304,1683.630,1595.024,1208.571,-0.000,0.000,-89.999,-1,-1,-1,300.000,300.000);
@@ -382,10 +389,10 @@ CreateV557Mapping(){
     killhaus = CreateDynamicObject(2356,1680.981,1618.360,1205.837,0.000,0.000,179.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(2356,1679.199,1621.171,1205.837,0.000,0.000,179.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(2356,1680.981,1621.301,1205.837,0.000,0.000,179.999,-1,-1,-1,300.000,300.000);
-    killhaus = CreateDynamicObject(2199,1683.492,1619.431,1205.835,-0.000,-0.000,-89.999,-1,-1,-1,300.000,300.000);
-    killhaus = CreateDynamicObject(2161,1683.544,1616.356,1207.186,-0.000,-0.000,-89.999,-1,-1,-1,300.000,300.000);
-    killhaus = CreateDynamicObject(2199,1683.492,1613.467,1205.835,-0.000,-0.000,-89.999,-1,-1,-1,300.000,300.000);
-    killhaus = CreateDynamicObject(2161,1683.544,1616.356,1205.835,-0.000,-0.000,-89.999,-1,-1,-1,300.000,300.000);
+    killhaus = CreateDynamicObject(2199,1683.492,1619.431,1205.835,-0.000,0.000,-89.999,-1,-1,-1,300.000,300.000);
+    killhaus = CreateDynamicObject(2161,1683.544,1616.356,1207.186,-0.000,0.000,-89.999,-1,-1,-1,300.000,300.000);
+    killhaus = CreateDynamicObject(2199,1683.492,1613.467,1205.835,-0.000,0.000,-89.999,-1,-1,-1,300.000,300.000);
+    killhaus = CreateDynamicObject(2161,1683.544,1616.356,1205.835,-0.000,0.000,-89.999,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(2202,1678.928,1610.036,1205.827,0.000,0.000,180.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(11706,1676.996,1580.778,1205.819,0.000,0.000,0.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(1808,1679.584,1609.745,1205.775,0.000,0.000,180.000,-1,-1,-1,300.000,300.000);
@@ -424,6 +431,8 @@ CreateV557Mapping(){
     killhaus = CreateDynamicObject(2060,1688.577,1618.851,1205.982,0.000,0.000,0.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(2060,1689.819,1618.851,1205.982,0.000,0.000,0.000,-1,-1,-1,300.000,300.000);
     killhaus = CreateDynamicObject(964,1689.914,1624.077,1205.823,0.000,0.000,0.000,-1,-1,-1,300.000,300.000);
+    killhaus = CreateDynamicObject(19303,1689.674,1595.565,1204.792,145.999,0.000,540.000,-1,-1,-1,300.000,300.000);
+    killhaus = CreateDynamicObject(19303,1689.664,1608.918,1204.713,152.099,0.000,720.000,-1,-1,-1,300.000,300.000);
 
     // Saint Jamal Island
     new saintjamal;
