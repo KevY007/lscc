@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.7"
+#define SCRIPT_VERSION             			"5.5.7-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -3733,54 +3733,54 @@ new Float:mapLocations[][][4] =
 		{2676.9768,-1585.8503,15.6272,195.3380}
     },
 	{	// Saint Jamal Island
-		{3242.6897,-1036.5507,11.0904,270.1628}, 
-		{3242.7146,-1042.2277,11.0376,270.2182}, 
-		{3242.1638,-1048.7288,10.9830,271.3667},
-		{3242.9407,-1078.2268,10.9485,270.9838}, 
-		{3259.7764,-1081.4639,10.9369,85.8689}, 
-		{3260.2080,-1075.4261,10.9506,86.6043}, 
-		{3260.3030,-1069.5935,10.9787,89.8330}, 
-		{3260.3770,-1063.4730,11.0001,90.8761}, 
-		{3259.5430,-1057.4037,11.0212,90.2166}, 
-		{3260.4451,-1051.6761,11.0412,90.0833}, 
-		{3260.0989,-1045.5156,11.0627,91.2069},
-		{3242.6897,-1036.5507,11.0904,270.1628}, 
-		{3242.7146,-1042.2277,11.0376,270.2182}, 
-		{3242.1638,-1048.7288,10.9830,271.3667},
-		{3242.9407,-1078.2268,10.9485,270.9838}, 
-		{3259.7764,-1081.4639,10.9369,85.8689}, 
-		{3260.2080,-1075.4261,10.9506,86.6043}, 
-		{3260.3030,-1069.5935,10.9787,89.8330}, 
-		{3260.3770,-1063.4730,11.0001,90.8761}, 
-		{3259.5430,-1057.4037,11.0212,90.2166}, 
-		{3260.4451,-1051.6761,11.0412,90.0833}, 
-		{3260.0989,-1045.5156,11.0627,91.2069},
-		{3242.6897,-1036.5507,11.0904,270.1628}, 
-		{3242.7146,-1042.2277,11.0376,270.2182}, 
-		{3242.1638,-1048.7288,10.9830,271.3667},
-		{3242.9407,-1078.2268,10.9485,270.9838}, 
-		{3259.7764,-1081.4639,10.9369,85.8689}, 
-		{3260.2080,-1075.4261,10.9506,86.6043}, 
-		{3260.3030,-1069.5935,10.9787,89.8330}, 
-		{3260.3770,-1063.4730,11.0001,90.8761}, 
-		{3259.5430,-1057.4037,11.0212,90.2166}, 
-		{3260.4451,-1051.6761,11.0412,90.0833}, 
-		{3260.0989,-1045.5156,11.0627,91.2069},
-		{3242.6897,-1036.5507,11.0904,270.1628}, 
-		{3242.7146,-1042.2277,11.0376,270.2182}, 
-		{3242.1638,-1048.7288,10.9830,271.3667},
-		{3242.9407,-1078.2268,10.9485,270.9838}, 
-		{3259.7764,-1081.4639,10.9369,85.8689}, 
-		{3260.2080,-1075.4261,10.9506,86.6043}, 
-		{3260.3030,-1069.5935,10.9787,89.8330}, 
-		{3260.3770,-1063.4730,11.0001,90.8761}, 
-		{3259.5430,-1057.4037,11.0212,90.2166}, 
-		{3260.4451,-1051.6761,11.0412,90.0833}, 
-		{3260.0989,-1045.5156,11.0627,91.2069},
-		{3242.6897,-1036.5507,11.0904,270.1628}, 
-		{3242.7146,-1042.2277,11.0376,270.2182}, 
-		{3242.1638,-1048.7288,10.9830,271.3667},
-		{3242.9407,-1078.2268,10.9485,270.9838}
+		{3242.6897,-1036.5507,11.1904,270.1628}, 
+		{3242.7146,-1042.2277,11.1376,270.2182}, 
+		{3242.1638,-1048.7288,11.0830,271.3667},
+		{3242.9407,-1078.2268,11.0485,270.9838}, 
+		{3259.7764,-1081.4639,11.0369,85.8689}, 
+		{3260.2080,-1075.4261,11.0506,86.6043}, 
+		{3260.3030,-1069.5935,11.0787,89.8330}, 
+		{3260.3770,-1063.4730,11.1001,90.8761}, 
+		{3259.5430,-1057.4037,11.1212,90.2166}, 
+		{3260.4451,-1051.6761,11.1412,90.0833}, 
+		{3242.6897,-1036.5507,11.1904,270.1628}, 
+		{3242.7146,-1042.2277,11.1376,270.2182}, 
+		{3242.1638,-1048.7288,11.0830,271.3667},
+		{3242.9407,-1078.2268,11.0485,270.9838}, 
+		{3259.7764,-1081.4639,11.0369,85.8689}, 
+		{3260.2080,-1075.4261,11.0506,86.6043}, 
+		{3260.3030,-1069.5935,11.0787,89.8330}, 
+		{3260.3770,-1063.4730,11.1001,90.8761}, 
+		{3259.5430,-1057.4037,11.1212,90.2166}, 
+		{3260.4451,-1051.6761,11.1412,90.0833}, 
+		{3242.6897,-1036.5507,11.1904,270.1628}, 
+		{3242.7146,-1042.2277,11.1376,270.2182}, 
+		{3242.1638,-1048.7288,11.0830,271.3667},
+		{3242.9407,-1078.2268,11.0485,270.9838}, 
+		{3259.7764,-1081.4639,11.0369,85.8689}, 
+		{3260.2080,-1075.4261,11.0506,86.6043}, 
+		{3260.3030,-1069.5935,11.0787,89.8330}, 
+		{3260.3770,-1063.4730,11.1001,90.8761}, 
+		{3259.5430,-1057.4037,11.1212,90.2166}, 
+		{3260.4451,-1051.6761,11.1412,90.0833}, 
+		{3242.6897,-1036.5507,11.1904,270.1628}, 
+		{3242.7146,-1042.2277,11.1376,270.2182}, 
+		{3242.1638,-1048.7288,11.0830,271.3667},
+		{3242.9407,-1078.2268,11.0485,270.9838}, 
+		{3259.7764,-1081.4639,11.0369,85.8689}, 
+		{3260.2080,-1075.4261,11.0506,86.6043}, 
+		{3260.3030,-1069.5935,11.0787,89.8330}, 
+		{3260.3770,-1063.4730,11.1001,90.8761}, 
+		{3259.5430,-1057.4037,11.1212,90.2166}, 
+		{3260.4451,-1051.6761,11.1412,90.0833}, 
+		{3242.6897,-1036.5507,11.1904,270.1628}, 
+		{3242.7146,-1042.2277,11.1376,270.2182}, 
+		{3242.1638,-1048.7288,11.0830,271.3667},
+		{3242.9407,-1078.2268,11.0485,270.9838}, 
+		{3259.7764,-1081.4639,11.0369,85.8689}, 
+		{3260.2080,-1075.4261,11.0506,86.6043}, 
+		{3260.3030,-1069.5935,11.0787,89.8330}, 
+		{3260.3770,-1063.4730,11.1001,90.8761}	
 	}
 
 };
@@ -21285,7 +21285,7 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 		foreach(new i : Player) {counter++;}
 		if(counter < 3) {normalRounds = 0;}
 		else if(counter >= 3) {
-			gameMap = randomEx(5, 8);
+			gameMap = randomEx(5, 9);
 			normalRounds = 0;
 		}
 	}
@@ -21604,7 +21604,7 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 
 		if(gameMap != 6 && gameMap != 7 && gameMap != 8 && gameMap != 9)
 		{
-			gameVehicle[player] = CreateVehicle(model, vehicleX, vehicleY, vehicleZ, vehicleA, PlayerInfo[player][CopCarCol][0], PlayerInfo[player][CopCarCol][1], \
+			gameVehicle[player] = CreateVehicle(model, vehicleX, vehicleY, vehicleZ + 1.0, vehicleA, PlayerInfo[player][CopCarCol][0], PlayerInfo[player][CopCarCol][1], \
 			-1, 1, false);
 
 			if(PlayerInfo[player][ClanID] != -1)
@@ -22990,8 +22990,8 @@ public RobberyComplete()
 
 	foreach(new p : Fugitives) 
 	{
-		SendClientMessageEx(p, COLOR_GREEN, "The Bank has been successfully robbed, but cops are now swarming the area.");
-		SendClientMessageEx(p, COLOR_GOLD, "The streets have been closed, but there's still another chance to get out, go through the alleyway!");
+		SendClientMessageEx(p, COLOR_GREEN, "[BANK ROBBERY]{ffffff} The bank was successfully robbed, but the cops could be here any second now!");
+		SendClientMessageEx(p, COLOR_GOLD, "The roads have been closed, but you can still make your way through the alleyways!");
 		SetPlayerCheckpoint(p, 1423.7881,-1136.7454,23.9727, 5.0);
 	}
 	SetTimer("SendStrangerMessage", 7000, false);
@@ -23035,7 +23035,7 @@ public SendStrangerMessage()
 	if(gameMap != 5) return 1;
 	foreach(new p : Fugitives) 
 	{
-		SendClientMessageEx(p, COLOR_GOLD, "{FFEC8B}****[CH:69420, S:1] Stranger: Hurry up, don't worry about the police officers, just get to the Burritos, man!");
+		SendClientMessageEx(p, COLOR_GOLD, "{FFEC8B}****[CH:69420, S:1] Stranger: Get to the Burritos, the sooner you do, the easier it'll be to escape! Kill the cops if you need to!");
 	}
 	return 1;
 }
@@ -23471,6 +23471,10 @@ public PutPlayerInVehicleDelayed(playerid, vehicleid, seat)
 			cmd_nitrous(playerid, "buy"); // attempt to automatically buy nitrous
 		}
 	} 
+	new Float: zAng;
+	GetVehicleZAngle(GetPlayerVehicleID(playerid), zAng);
+	SetVehicleZAngle(GetPlayerVehicleID(playerid), zAng);
+	realRepairVehicle(GetPlayerVehicleID(playerid));
   	return 1;
 }
 
@@ -28542,7 +28546,7 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 5)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only)", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /jumpcar /givenamechange /clearloginhistory /ochangepin", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /jumpcar /turncar /givenamechange /clearloginhistory /ochangepin", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin /clearadminrecord", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
@@ -28553,6 +28557,21 @@ CMD:acmds(playerid)
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:turncar(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new id;
+	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] turncar <PlayerID> {ff0000}| {ffffff}Make sure player is in car!");
+	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
+
+	if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Player isn't in a vehicle!");
+
+	new Float:zAng;
+	GetVehicleZAngle(GetPlayerVehicleID(id), zAng);
+	SetVehicleZAngle(GetPlayerVehicleID(id), (zAng + 180.0));
 	return 1;
 }
 
@@ -28568,8 +28587,6 @@ CMD:jumpcar(playerid, const params[])
 	new Float:vel[3];
 	GetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2]);
 	SetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2] + 0.3);
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player's vehicle jumped, pretty cool!");
-
 	return 1;
 }
 
@@ -28824,13 +28841,10 @@ CMD:update(playerid)
 	new update[2000];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a new interior (mapping by {9999FF}zbubrm{ffffff}) - Killhouse.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added an island (mapping by {9999FF}CodeName420{ffffff} - Saint Jamal Island.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/setskinall {ffffff}for General Admins or higher to change everyone's skin.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Gold Donators+ who are chosen to be the sniper in Bank Robbery event will now receive Sniper Rifle instead of Rifle.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Carbomb can now be detonated if there are dead teammates in your vehicle.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Everyone will now get a Sniper Rifle in the Immigrant Escape event.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Time before respawning when dead reduced from 20 seconds to 5 seconds.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} If a player's vehicle flips at the beginning, it will be reset to its normal rotation to prevent exploding cars at beginning of rounds.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Police cars will now spawn a bit above the ground in every map to prevent falling through the ground.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} The police spawns on the island map have been lifted in the air a bit, to reduce the amount of falling through the ground.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Killhouse interior has been fixed a bit so you no longer get stuck on the stairs due to the low ceiling.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "minecraft", "fortnite");
