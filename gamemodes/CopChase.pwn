@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.7-R1"
+#define SCRIPT_VERSION             			"5.5.7-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -8266,6 +8266,9 @@ public LotteryTimer()
 	return 1;
 }
 
+new bool:HasRequestedCar[MAX_PLAYERS];
+new bool:islandFixEnabled;
+
 public OnGameModeInit()
 {
 	#if defined PROFILER_PROFILER_INC
@@ -8274,6 +8277,7 @@ public OnGameModeInit()
 
 //	SetTimer("HourUpdateTimer", 360000, true);
 //	ClanWarOn = false;
+	islandFixEnabled = true;
 
 	SetTimer("LotteryTimer", 300000, true);
 	LotteryNumber = -1;
@@ -10892,7 +10896,7 @@ CMD:dcpm(playerid, const params[])
    	new iText[256];
  	if( sscanf ( params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dcpm (message)");
 	
-	SendDCByName(CHAN_STAFF, "@here\n%s (%d) sends from the server: %s", PlayerName(playerid), playerid, iText);
+	SendDCByName(CHAN_STAFF, "@notify_here\n%s (%d) sends from the server: %s", PlayerName(playerid), playerid, iText);
 
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have sent the message to all the staff available in discord bot.");
 	if(cooldown == 0) 
@@ -11186,8 +11190,9 @@ CMD:streamforall(playerid, const params[])
 
 	if(PlayerInfo[playerid][Anonymous] == false)
 	{
-		foreach(new p : Player) PlayAudioStreamForPlayer(p, url), SendClientMessageEx(p, COLOR_WHITE, "{FFFFFF}[{1C8EEC}DJ{FFFFFF}] {1C8EEC}DJ %s is now streaming music for the server.", PlayerName(playerid, true));
+		SendClientMessageToAllEx(COLOR_WHITE, "{FFFFFF}[{1C8EEC}DJ{FFFFFF}] {1C8EEC}DJ %s is now streaming music for the server.", PlayerName(playerid, true));		
 	}
+	foreach(new p : Player) { PlayAudioStreamForPlayer(p, url); }
 
 	format(CurrentDJStream, 128, url);
 	return 1;
@@ -11377,6 +11382,7 @@ new bool:isFucked[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
+	HasRequestedCar[playerid] = false;
 	isFucked[playerid] = false;
 	pickedNumber[playerid] = -1;
 	canSelfRevive[playerid] = false;
@@ -12361,6 +12367,51 @@ CMD:fixallvehs(playerid, const params[])
 	}
 	if(PlayerInfo[playerid][Anonymous]) AdminMsgToAll("{FFFFFF}All vehicles have been fixed.");
 	else AdminMsgToAll(sprintf("%s {FFFFFF}%s has fixed all vehicles.", AdminLevelName(playerid, true), PlayerName(playerid, true)));
+	return 1;
+}
+
+CMD:requestcar(playerid)
+{
+	if(HasRequestedCar[playerid]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have already requested a car!");
+	if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are not in copchase!");
+	if(PlayerInfo[playerid][Perk] != 4) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You don't have the car request perk (ID 4)!");
+	if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request cars inside interiors!");
+	if(gameMap == 5 || gameMap == 6 || gameMap == 7 || gameMap == 8 || gameMap == 9) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command during events!");
+
+	new carToSpawn;
+	if(PlayerInfo[playerid][currentTeam] == 1)
+	{
+		carToSpawn = PlayerInfo[playerid][CopCar];
+	}
+	else if(PlayerInfo[playerid][currentTeam] == 2)
+	{
+		carToSpawn = PlayerInfo[playerid][FugitiveCar];
+	}
+	new Float:playX, Float:playY, Float:playZ;
+	GetPlayerPos(playerid, playX, playY, playZ);	
+	new Float:pFace;
+ 	GetPlayerFacingAngle(playerid, pFace);
+	new vVar = CreateVehicle(carToSpawn, playX, playY, playZ, pFace, random(254), random(254), -1, 0, false);
+	vehicleTeam[vVar] = PlayerInfo[playerid][currentTeam];
+	Iter_Add(GameVehicles, vVar);
+
+	SetPlayerPos(playerid, playX, playY, playZ + 1.0);
+
+	if(PlayerInfo[playerid][currentTeam] == 2) SendClientMessage(playerid, COLOR_YELLOW, "Anonymous (phone): For sure my nigga, your ride will be there in a second.");
+	else SendClientMessage(playerid, COLOR_YELLOW, "Mechanic (phone): Your vehicle will be delivered to you in less than a second!");
+	
+	HasRequestedCar[playerid] = true;	
+
+	if(PlayerInfo[playerid][currentTeam] == 2)
+	{
+		foreach(new p : Player)
+		{
+			if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame]) 
+			{
+				SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] Dispatch: Someone has delivered a vehicle to %s, don't let them get away!", PlayerName(playerid, true));
+			}
+		}
+	}
 	return 1;
 }
 
@@ -18703,6 +18754,7 @@ StopGame(reason)
 
     foreach(new i : Player)
 	{
+		HasRequestedCar[i] = false;
 		VagosEnteredGrove[i] = false;
 		IsOutOfTerritory[i] = false;
 		PlayerInfo[i][DefuseKits] = 0;
@@ -21281,11 +21333,19 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 	}
 	else
 	{	
-		new counter = 0;
-		foreach(new i : Player) {counter++;}
-		if(counter < 3) {normalRounds = 0;}
-		else if(counter >= 3) {
-			gameMap = randomEx(5, 9);
+		if(nextGameMap == -1)
+		{
+			new counter = 0;
+			foreach(new i : Player) {counter++;}
+			if(counter < 3) {normalRounds = 0;}
+			else if(counter >= 3) {
+				gameMap = randomEx(5, 9);
+				normalRounds = 0;
+			}
+		}
+		else
+		{
+			gameMap = nextGameMap;
 			normalRounds = 0;
 		}
 	}
@@ -21310,6 +21370,7 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 		gameVehicle[i] = -1;
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true)
 		{
+			cmd_mapinfo(i);
 			SetWantedLevel(i, 0);
 			Iter_Remove(DerbyPlayers, i);
 			SetPlayerInterior(i, 0);
@@ -22495,11 +22556,55 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 		DisableBorderObjects();
 	}
 
+	if(gameMap == 20 && islandFixEnabled) // if it's the island map
+	{
+		SetTimer("FixGamers", 5000, false);
+		SendClientMessageToAll(COLOR_ACMD, "SERVER: Possible spawn error detected. {ffff00}Resetting all player spawns...");
+	}
+
 	CallElevator(-1, 0);
 
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "> Copchase has started in %s. %d Fugitives & %d Cops.", mapNames[gameMap], Iter_Count(Fugitives), Iter_Count(Cops));
 	#endif
+	return 1;
+}
+
+forward FixGamers();
+public FixGamers()
+{
+	if(gameMap != 20) return 0;
+
+	foreach(new f : Fugitives)
+	{
+		new pos = random(1);
+		SetPlayerPos(f, mapFugitiveLocations[20][pos][0], mapFugitiveLocations[20][pos][1], mapFugitiveLocations[20][pos][2]);
+		SetPlayerFacingAngle(f, mapFugitiveLocations[20][pos][3]);		
+
+		if(GetPlayerVehicleSeat(f) == 0)
+		{
+			new Float: zAng;
+			GetVehicleZAngle(GetPlayerVehicleID(f), zAng);
+			SetVehicleZAngle(GetPlayerVehicleID(f), zAng);
+			realRepairVehicle(GetPlayerVehicleID(f));		
+		}
+	}
+	foreach(new c : Cops)
+	{
+		new pos = random(10);
+		SetPlayerPos(c, mapLocations[20][pos][0], mapLocations[20][pos][1], mapLocations[20][pos][2]);
+		SetPlayerFacingAngle(c, mapLocations[20][pos][3]);		
+
+		if(GetPlayerVehicleSeat(c) == 0)
+		{
+			new Float: zAng;
+			GetVehicleZAngle(GetPlayerVehicleID(c), zAng);
+			SetVehicleZAngle(GetPlayerVehicleID(c), zAng);
+			realRepairVehicle(GetPlayerVehicleID(c));		
+		}
+	}
+
+	SendClientMessageToAll(COLOR_ACMD, "SERVER: All player spawns reset. In case of error contact an administrator.");
 	return 1;
 }
 
@@ -23471,10 +23576,14 @@ public PutPlayerInVehicleDelayed(playerid, vehicleid, seat)
 			cmd_nitrous(playerid, "buy"); // attempt to automatically buy nitrous
 		}
 	} 
-	new Float: zAng;
-	GetVehicleZAngle(GetPlayerVehicleID(playerid), zAng);
-	SetVehicleZAngle(GetPlayerVehicleID(playerid), zAng);
-	realRepairVehicle(GetPlayerVehicleID(playerid));
+
+	if(seat == 0)
+	{
+		new Float: zAng;
+		GetVehicleZAngle(GetPlayerVehicleID(playerid), zAng);
+		SetVehicleZAngle(GetPlayerVehicleID(playerid), zAng);
+		realRepairVehicle(GetPlayerVehicleID(playerid));
+	}
   	return 1;
 }
 
@@ -23795,6 +23904,22 @@ Dialog:PERKMENU(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed your perk to self revive ability!");
 			}			
 		}
+		case 4:
+		{
+			if(!HasUnlockedPerk(playerid, 4))
+			{	
+				if(PlayerInfo[playerid][Tokens] < 500000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 500 000 tokens to buy this perk!");
+				
+				selectionID[playerid] = 4;
+				Dialog_Show(playerid, BUYPERK, DIALOG_STYLE_MSGBOX, sprintf("Perk %d", 4), \
+				"{FF0000}Perk Info:{ffffff} You can spawn your selected cop/fugitive vehicle in fugitive. | {ffff00}500,000 tokens", "Buy", "Exit");				
+			}
+			else
+			{
+				PlayerInfo[playerid][Perk] = 4;
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed your perk to the car request perk!");
+			}			
+		}
 		default:
 		{
 			SendClientMessage(playerid, COLOR_ACMD, "ERROR 0xABF07 | {ffffff}Invalid selection ID, contact the developer.");
@@ -23812,6 +23937,7 @@ Dialog:BUYPERK(playerid, response, listitem, inputtext[])
 		case 1: price = 600000;
 		case 2: price = 450000;
 		case 3: price = 550000;
+		case 4: price = 500000;
 	}
 
 	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This perk costs atleast %d Tokens!", price);
@@ -23837,7 +23963,8 @@ CMD:perk(playerid, const params[])
 	0\tNone\tFree, I guess?\n\
 	1\tDouble Weapon Damage\t600,000 tokens\n\
 	2\tDouble Health\t450,000 tokens\n\
-	3\tSelf-revive ability\t550,000 tokens", "Select", "Exit");
+	3\tSelf-revive ability\t550,000 tokens\n\
+	4\tRequest a car\t500,000 tokens", "Select", "Exit");
 	return 1;
 }
 
@@ -28551,12 +28678,21 @@ CMD:acmds(playerid)
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /reloadclans /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /islandfix /reloadclans /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:islandfix(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+
+	islandFixEnabled = !islandFixEnabled;
+	SendClientMessageEx(playerid, COLOR_GREEN, "ISLAND FIX %s", islandFixEnabled == true ? "ON" : "OFF");
 	return 1;
 }
 
@@ -28841,13 +28977,13 @@ CMD:update(playerid)
 	new update[2000];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} If a player's vehicle flips at the beginning, it will be reset to its normal rotation to prevent exploding cars at beginning of rounds.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Police cars will now spawn a bit above the ground in every map to prevent falling through the ground.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} The police spawns on the island map have been lifted in the air a bit, to reduce the amount of falling through the ground.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Killhouse interior has been fixed a bit so you no longer get stuck on the stairs due to the low ceiling.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a new perk which allows players to request one new vehicle per round.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added /mapinfo which shows information about the current map/mode.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added /nextmap which shows information about the next map/mode in queue.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Adjusted vehicle spawns a bit, should be less buggy now.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "minecraft", "fortnite");
+	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "kurac", "picka");
 	return 1;
 }
 
@@ -30867,12 +31003,129 @@ Dialog:DONORPERKS(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+CMD:mapinfo(playerid)
+{
+	new dick[3000];
+	if(gameMap == 5)
+	{
+		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You will spawn at the bank. One player will be the heist leader who must go to the safe and rob the bank (/robbank).\n");
+		strcat(dick, "{FFFFFF}One player will be selected to be the sniper. The rest are here to help the heist leader rob the bank and bring it to Bayside Marina using\n");
+		strcat(dick, "{ffffff}the Burritos which will be waiting for them near the bank. Watch out, though! Cops are allowed to shoot you even if you don't shoot at them first!\n\n");
+		strcat(dick, "{9999FF}COPS:{ffffff} You will spawn at the Los Santos Docks. Your mission is to stop the bank robbery by neutralizing the heist leader.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Bank Robbery", dick, "OK", "");
+	}
+	else if(gameMap == 6)
+	{
+		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You will spawn in the Los Santos Prison where you managed to get your hands on some guns and took over the prison.\n");
+		strcat(dick, "{FFFFFF}You will have to wait for the helicopter to come and pick you up. In the meantime you have to defend yourself from the heavily armed SWAT units which\n");
+		strcat(dick, "{FFFFFF}will be on their way to neutralize you.\n\n");
+		strcat(dick, "{9999FF}COPS:{ffffff} You will spawn at the HQ where you have to grab your weapons at the locker (/locker). After that you have to make your way to\n");
+		strcat(dick, "{FFFFFF}the prison where you have to neutralize the fugitives!");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Prison Break", dick, "OK", "");		
+	}
+	else if(gameMap == 7)
+	{
+		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You will spawn near the courtroom where the president is. Your mission is to track him down and eliminate him.\n");
+		strcat(dick, "{FFFFFF}Watch out though, as the president is protected by his heavily armed secret service. The president himself is also armed!\n\n");
+		strcat(dick, "{9999FF}SECRET SERVICE:{ffffff} You'll spawn at the courtroom. Get into the vehicles and transport the president to the marked destination\n");
+		strcat(dick, "{ffffff}whilst making sure that the president is safe. Once you're at the destination, you'll have to wait a certain time there to win the game.\n\n");
+		strcat(dick, "{FFFF00}PRESIDENT:{ffffff} You'll spawn in your limousine. You will be armed with a small weapon to use in case of an emergency.\n");
+		strcat(dick, "{ffffff}It is recommended that you stay inside your armoured limousine and let your secret service do the job for you.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Protect the President", dick, "OK", "");		
+	}
+	else if(gameMap == 8)
+	{
+		strcat(dick, "{FF0000}IMMIGRANTS:{FFFFFF} You have entered the US territory! You were spotted by someone and the US army is coming to neutralize you!\n");
+		strcat(dick, "{FFFFFF}You are heavily armed, so make sure to defend yourselves from the incoming soldiers.\n\n");
+		strcat(dick, "{9999FF}MILITARY{ffffff} A group of heavily armed immigrants have entered the US territory on a ship. Your mission is to catch up to them\n");
+		strcat(dick, "{ffffff}and eliminate every single one of them.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Immigrant Escape", dick, "OK", "");		
+	}
+	else if(gameMap == 9)
+	{
+		strcat(dick, "{13BF00}GROVE STREET:{FFFFFF} Vagos are on their way to Grove Street to do a hit on you in an attempt to take over your hood!\n");
+		strcat(dick, "{FFFFFF}However, you will not let that happen - get to a good vantage point and ambush them when they arrive!\n");
+		strcat(dick, "{FFFFFF}Once they arrive, a timer of 130 seconds will start. You must eliminate all Vagos before the timer ends to protect your hood and win the game!\n\n");
+		strcat(dick, "{E3D807}VAGOS:{ffffff} Make your way to Grove Street which you're supposed to take over. Once you're near Grove Street, a timer will start.\n");
+		strcat(dick, "{FFFFFF}Once the timer reaches zero, you will take over the territory and win the game.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Hood Defense", dick, "OK", "");		
+	}
+	else
+	{
+		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} Your main goal is to escape the police. You can attempt to simply evade them, or you can\n");
+		strcat(dick, "{FFFFFF}attempt to eliminate them. You can enter various interiors throughout San Andreas to barricade yourself.\n\n");
+		strcat(dick, "{9999FF}COPS:{ffffff} You must chase the fugitives and either arrest them, or neutralize them in case they attempt to shoot you.\n");		
+		strcat(dick, "{ffffff}You can pit their vehicle to get them off the road. You can also use tools such as (/tracker) which will allow you to track their vehicle.\n");
+		strcat(dick, "{ffffff}You can use the beanbag or taser (deploy by pressing Y or /taser) to help you apprehend suspects who haven't shot yet.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("%s", mapNames[gameMap]), dick, "OK", "");				
+	}
+}
+
+CMD:nextmap(playerid)
+{	
+	new dick[3000];
+	if(nextGameMap == 5)
+	{
+		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You will spawn at the bank. One player will be the heist leader who must go to the safe and rob the bank (/robbank).\n");
+		strcat(dick, "{FFFFFF}One player will be selected to be the sniper. The rest are here to help the heist leader rob the bank and bring it to Bayside Marina using\n");
+		strcat(dick, "{ffffff}the Burritos which will be waiting for them near the bank. Watch out, though! Cops are allowed to shoot you even if you don't shoot at them first!\n\n");
+		strcat(dick, "{9999FF}COPS:{ffffff} You will spawn at the Los Santos Docks. Your mission is to stop the bank robbery by neutralizing the heist leader.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Bank Robbery", dick, "OK", "");
+	}
+	else if(nextGameMap == 6)
+	{
+		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You will spawn in the Los Santos Prison where you managed to get your hands on some guns and took over the prison.\n");
+		strcat(dick, "{FFFFFF}You will have to wait for the helicopter to come and pick you up. In the meantime you have to defend yourself from the heavily armed SWAT units which\n");
+		strcat(dick, "{FFFFFF}will be on their way to neutralize you.\n\n");
+		strcat(dick, "{9999FF}COPS:{ffffff} You will spawn at the HQ where you have to grab your weapons at the locker (/locker). After that you have to make your way to\n");
+		strcat(dick, "{FFFFFF}the prison where you have to neutralize the fugitives!");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Prison Break", dick, "OK", "");		
+	}
+	else if(nextGameMap == 7)
+	{
+		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You will spawn near the courtroom where the president is. Your mission is to track him down and eliminate him.\n");
+		strcat(dick, "{FFFFFF}Watch out though, as the president is protected by his heavily armed secret service. The president himself is also armed!\n\n");
+		strcat(dick, "{9999FF}SECRET SERVICE:{ffffff} You'll spawn at the courtroom. Get into the vehicles and transport the president to the marked destination\n");
+		strcat(dick, "{ffffff}whilst making sure that the president is safe. Once you're at the destination, you'll have to wait a certain time there to win the game.\n\n");
+		strcat(dick, "{FFFF00}PRESIDENT:{ffffff} You'll spawn in your limousine. You will be armed with a small weapon to use in case of an emergency.\n");
+		strcat(dick, "{ffffff}It is recommended that you stay inside your armoured limousine and let your secret service do the job for you.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Protect the President", dick, "OK", "");		
+	}
+	else if(nextGameMap == 8)
+	{
+		strcat(dick, "{FF0000}IMMIGRANTS:{FFFFFF} You have entered the US territory! You were spotted by someone and the US army is coming to neutralize you!\n");
+		strcat(dick, "{FFFFFF}You are heavily armed, so make sure to defend yourselves from the incoming soldiers.\n\n");
+		strcat(dick, "{9999FF}MILITARY{ffffff} A group of heavily armed immigrants have entered the US territory on a ship. Your mission is to catch up to them\n");
+		strcat(dick, "{ffffff}and eliminate every single one of them.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Immigrant Escape", dick, "OK", "");		
+	}
+	else if(nextGameMap == 9)
+	{
+		strcat(dick, "{13BF00}GROVE STREET:{FFFFFF} Vagos are on their way to Grove Street to do a hit on you in an attempt to take over your hood!\n");
+		strcat(dick, "{FFFFFF}However, you will not let that happen - get to a good vantage point and ambush them when they arrive!\n");
+		strcat(dick, "{FFFFFF}Once they arrive, a timer of 130 seconds will start. You must eliminate all Vagos before the timer ends to protect your hood and win the game!\n\n");
+		strcat(dick, "{E3D807}VAGOS:{ffffff} Make your way to Grove Street which you're supposed to take over. Once you're near Grove Street, a timer will start.\n");
+		strcat(dick, "{FFFFFF}Once the timer reaches zero, you will take over the territory and win the game.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Hood Defense", dick, "OK", "");		
+	}
+	else
+	{
+		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} Your main goal is to escape the police. You can attempt to simply evade them, or you can\n");
+		strcat(dick, "{FFFFFF}attempt to eliminate them. You can enter various interiors throughout San Andreas to barricade yourself.\n\n");
+		strcat(dick, "{9999FF}COPS:{ffffff} You must chase the fugitives and either arrest them, or neutralize them in case they attempt to shoot you.\n");		
+		strcat(dick, "{ffffff}You can pit their vehicle to get them off the road. You can also use tools such as (/tracker) which will allow you to track their vehicle.\n");
+		strcat(dick, "{ffffff}You can use the beanbag or taser (deploy by pressing Y or /taser) to help you apprehend suspects who haven't shot yet.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Copchase", dick, "OK", "");				
+	}
+	return 1;
+}
+
 Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
     if(listitem > sizeof(mapLocations) || listitem < 0) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
-	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s.", mapNames[listitem], PlayerName(playerid, true));
+	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", mapNames[listitem], PlayerName(playerid, true));
 	nextGameMap = listitem;
 	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", TimeDate(), mapNames[listitem], PlayerName(playerid, true));
 	return 1;
