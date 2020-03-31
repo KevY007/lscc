@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.7-R2"
+#define SCRIPT_VERSION             			"5.5.7-R3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -8269,6 +8269,8 @@ public LotteryTimer()
 new bool:HasRequestedCar[MAX_PLAYERS];
 new bool:islandFixEnabled;
 
+new bool:MonsterMode;
+
 public OnGameModeInit()
 {
 	#if defined PROFILER_PROFILER_INC
@@ -8278,6 +8280,7 @@ public OnGameModeInit()
 //	SetTimer("HourUpdateTimer", 360000, true);
 //	ClanWarOn = false;
 	islandFixEnabled = true;
+	MonsterMode = false;
 
 	SetTimer("LotteryTimer", 300000, true);
 	LotteryNumber = -1;
@@ -20178,7 +20181,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(PlayerInfo[damagedid][Bounty] > 0)
 			{
 				if(PlayerInfo[damagedid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(playerid, true), PlayerInfo[damagedid][Bounty], PlayerName(damagedid, true));
-				GivePlayerTokens(playerid, PlayerInfo[damagedid][Bounty]);
+				GivePlayerTokens(playerid, floatround(PlayerInfo[damagedid][Bounty]/2));
 				SendClientMessageEx(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[damagedid][Bounty]);
 				PlayerInfo[damagedid][Bounty] = 0;
 				SendClientMessage(damagedid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");			
@@ -20291,7 +20294,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(PlayerInfo[damagedid][Bounty] > 0)
 			{
 				if(PlayerInfo[damagedid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(playerid, true), PlayerInfo[damagedid][Bounty], PlayerName(damagedid, true));
-				GivePlayerTokens(playerid, PlayerInfo[damagedid][Bounty]);
+				GivePlayerTokens(playerid, floatround(PlayerInfo[damagedid][Bounty]/2));
 				SendClientMessageEx(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[damagedid][Bounty]);
 				PlayerInfo[damagedid][Bounty] = 0;
 				SendClientMessage(damagedid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
@@ -21637,6 +21640,11 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 		if(model == 599 && PlayerInfo[player][Score] < 500) model = -1;
 		
 		if(model < 400 || model > 611) model = 596;
+
+		if(MonsterMode) // monster mode = all cops get monster trucks
+		{
+			model = 556;
+		}		
 
 		if(model == 415 || model == 402 || model == 560) hsiuVehs++;
 
@@ -24545,7 +24553,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		if(PlayerInfo[playerid][Bounty] > 0)
 		{
 			if(PlayerInfo[playerid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(killerid, true), PlayerInfo[playerid][Bounty], PlayerName(playerid));
-			GivePlayerTokens(killerid, PlayerInfo[playerid][Bounty]);
+			GivePlayerTokens(killerid, floatround(PlayerInfo[playerid][Bounty]/2));
 			SendClientMessageEx(killerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[playerid][Bounty]);
 			PlayerInfo[playerid][Bounty] = 0;
 			SendClientMessage(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
@@ -28555,6 +28563,29 @@ CMD:clearbounty(playerid, const params[])
 	return 1;
 }
 
+CMD:donators(playerid)
+{
+	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+
+	new muteList[1500];
+	strcat(muteList, "Name\tDonator Level\n");
+	new cnt = 0;
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][Donator] > 0)
+		{
+			if(PlayerInfo[i][Admin] < 6)
+			{
+				strcat(muteList, sprintf("%s\t%s\n", PlayerName(i), DonatorLevelName(i)));
+				cnt++;
+			}
+		}
+	}
+	if(cnt >= 1) Dialog_Show(playerid, MUTELIST, DIALOG_STYLE_TABLIST_HEADERS, "Donators", muteList, "OK", "");
+	else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Couldn't find any donators online!");
+	return 1;
+}
+
 CMD:jaillist(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -28603,14 +28634,14 @@ CMD:happyhours(playerid)
 	{
 		HappyHours = true;
 		SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {00c8ff}%s has activated Happy Hours! You will now receive double tokens in copchase.", PlayerName(playerid, true));
-		SendRconCommand("hostname [0.3DL] Los Santos Copchase - HAPPY HOURS ACTIVE!");
+		SendRconCommand("hostname [0.3.DL] Los Santos Copchase - HAPPY HOURS ACTIVE!");
 		return 1;
 	}
 	else if(HappyHours == true)
 	{
 		HappyHours = false;
 		SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {ff6347}%s has disabled Happy Hours! You will no longer receive double tokens in copchase.", PlayerName(playerid, true));
-		SendRconCommand("hostname [0.3DL] Los Santos Copchase");
+		SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
 		return 1;
 	}
 	return 1;
@@ -28645,7 +28676,7 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkweapons /getplayervehicle /game <ooc/freee> /countdown /forcerule", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/removeveh /fixallvehs /set(time/weather) /avehcolor /ann(ounce)", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changemypin /handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /interiors /fixtires /silentslap", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes /shotlisten /logs /reports", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
     }
@@ -28667,7 +28698,7 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /happyhours /setscore /setname /setwarns /serveroptions /createtp", AdminLevelNameEx(4, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp", AdminLevelNameEx(4, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setkills /setdeaths /settp /deletetp /bannedgpcis", AdminLevelNameEx(4, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setkills /monstermode /setdeaths /settp /deletetp /bannedgpcis", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask", AdminLevelNameEx(4, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 5)
@@ -28678,12 +28709,42 @@ CMD:acmds(playerid)
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /islandfix /reloadclans /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /turnallcars /islandfix /reloadclans /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:monstermode(playerid)
+{
+	MonsterMode = !MonsterMode;
+	SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} Monster mode has been turned %s by an administrator!", MonsterMode == true ? "ON" : "OFF");
+	return 1;
+}
+
+CMD:turnallcars(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+
+	foreach(new i : Player)
+	{
+		if(IsPlayerInAnyVehicle(i))
+		{
+			if(GetPlayerVehicleSeat(i) == 0)
+			{
+				new Float:zAng;
+				new Float:vel[3];
+				GetVehicleZAngle(GetPlayerVehicleID(i), zAng);
+				GetVehicleVelocity(GetPlayerVehicleID(i), vel[0], vel[1], vel[2]);
+
+				SetVehicleZAngle(GetPlayerVehicleID(i), (zAng + 180.0));
+				SetVehicleVelocity(GetPlayerVehicleID(i), (vel[0] * -1), (vel[1] * -1), (vel[2] * -1));				
+			}
+		}
+	}
 	return 1;
 }
 
@@ -28706,11 +28767,14 @@ CMD:turncar(playerid, const params[])
 	if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Player isn't in a vehicle!");
 
 	new Float:zAng;
+	new Float:vel[3];
 	GetVehicleZAngle(GetPlayerVehicleID(id), zAng);
+	GetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2]);
+
 	SetVehicleZAngle(GetPlayerVehicleID(id), (zAng + 180.0));
+	SetVehicleVelocity(GetPlayerVehicleID(id), (vel[0] * -1), (vel[1] * -1), (vel[2] * -1));
 	return 1;
 }
-
 CMD:jumpcar(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
@@ -28723,6 +28787,20 @@ CMD:jumpcar(playerid, const params[])
 	new Float:vel[3];
 	GetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2]);
 	SetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2] + 0.3);
+	return 1;
+}
+CMD:jumpcar2(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new id, Float:speed;
+	if(sscanf(params, "uf", id, speed)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] jumpcar <PlayerID> <velocity> {ff0000}| {ffffff}Make sure player is in car!");
+	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
+
+	if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Player isn't in a vehicle!");
+
+	new Float:vel[3];
+	GetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2]);
+	SetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2] + speed);
 	return 1;
 }
 
@@ -28977,10 +29055,10 @@ CMD:update(playerid)
 	new update[2000];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a new perk which allows players to request one new vehicle per round.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added /mapinfo which shows information about the current map/mode.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added /nextmap which shows information about the next map/mode in queue.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Adjusted vehicle spawns a bit, should be less buggy now.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added Monster Mode, you'll figure out what it is.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added /donators for Moderators+ to check which donators are online.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Happy Hours token duplication glitch fixed, players no longer receive 2x tokens for claiming bounties during happy hours.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug which would return 'unknown command' when typing in /mapinfo.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "kurac", "picka");
@@ -31059,6 +31137,7 @@ CMD:mapinfo(playerid)
 		strcat(dick, "{ffffff}You can use the beanbag or taser (deploy by pressing Y or /taser) to help you apprehend suspects who haven't shot yet.");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("%s", mapNames[gameMap]), dick, "OK", "");				
 	}
+	return 1;
 }
 
 CMD:nextmap(playerid)
