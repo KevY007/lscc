@@ -7096,8 +7096,8 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Muted], \
 	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][Lockpicks], PlayerInfo[playerid][FightStyle]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `MOTD` = 'N/A', `Email` = %e", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
-	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][Email]);
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `MOTD` = 'N/A'", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
+	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Perk` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `Bounty` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], PlayerInfo[playerid][Perk], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
@@ -29960,7 +29960,12 @@ Dialog:CONFIRM_MAIL(playerid, response, listitem, inputtext[])
 	if(!response) return Dialog_Show(playerid, ENTER_EMAIL, DIALOG_STYLE_INPUT, "{ffff00}Enter your e-mail:", "{ffffff}Please enter a valid e-mail address:", "Continue", "Close");
 	
 	format(PlayerInfo[playerid][Email], 321, "%s", TempMail[playerid]);
-	SavePlayer(playerid);
+
+	new DB_Query[512];
+
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` SET `Email` = %e WHERE `Name` = %e", PlayerInfo[playerid][Email], PlayerName(playerid));
+	mysql_query(Database, DB_Query);
+
 	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER:{ffffff} Thank you. You have set your e-mail address to {c9c9c9}%s{ffffff}.", PlayerInfo[playerid][Email]);
 	return 1;
 }
