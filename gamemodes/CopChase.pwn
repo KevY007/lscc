@@ -1010,6 +1010,7 @@ enum ePlayerData
 	IP[17],
 	GPCI[64],
 	ISP[64],
+	Email[321],
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
 	Score,
 	Kills,
@@ -7095,8 +7096,8 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Muted], \
 	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][Lockpicks], PlayerInfo[playerid][FightStyle]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `MOTD` = 'N/A'", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
-	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1]);
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `MOTD` = 'N/A', `Email` = %e", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
+	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][Email]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Perk` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `Bounty` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], PlayerInfo[playerid][Perk], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
@@ -9209,7 +9210,7 @@ CMD:freezeteam(playerid, const params[])
 CMD:freezeall(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-	foreach(new id : Player) if(id != playerid) TogglePlayerControllable(id, false);
+	foreach(new id : Player){ if(id != playerid || PlayerInfo[id][Admin] < 5){ TogglePlayerControllable(id, false); }}
     AdminMsgToAll(sprintf("%s has frozen everyone", PlayerName(playerid, true)));
     return 1;
 }
@@ -10899,7 +10900,7 @@ CMD:dcpm(playerid, const params[])
    	new iText[256];
  	if( sscanf ( params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dcpm (message)");
 	
-	SendDCByName(CHAN_STAFF, "@notify_here\n%s (%d) sends from the server: %s", PlayerName(playerid), playerid, iText);
+	SendDCByName(CHAN_STAFF, "@notify\n%s (%d) sends from the server: %s", PlayerName(playerid), playerid, iText);
 
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have sent the message to all the staff available in discord bot.");
 	if(cooldown == 0) 
@@ -11383,8 +11384,14 @@ new bool:canBoombox[MAX_PLAYERS];
 
 new bool:isFucked[MAX_PLAYERS];
 
+new TempMail[MAX_PLAYERS][321];
+
+new PredictedTeam[MAX_PLAYERS];
+
 public OnPlayerConnect(playerid)
 {
+	PredictedTeam[playerid] = -1;
+	format(TempMail[playerid], 321, "N/A");
 	HasRequestedCar[playerid] = false;
 	isFucked[playerid] = false;
 	pickedNumber[playerid] = -1;
@@ -14503,11 +14510,15 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][DJ] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
 	PlayerInfo[playerid][Perk] = 0;
+	format(PlayerInfo[playerid][Email], 321, "N/A");
 	SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
 
 	SpawnPlayer(playerid);
 	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
 	SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
+
+	SendClientMessage(playerid, COLOR_ACMD, "SERVER: For security measures, please enter your e-mail using {ffff00}/email{ff6347}.");
+
 	GameTextForPlayer(playerid, "/help + /rules to get started", 3000, 6);
 
 	/*mysql_format(Database, Query, sizeof(Query), "DELETE FROM `PlayerToys` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]);
@@ -14807,6 +14818,12 @@ public OnPlayerLogin(playerid)
 	mysql_tquery(Database, Query, "OnLoadToyData", "dd", playerid, Corrupt_Check[playerid]);*/
 	
 	SendClientMessageEx(playerid, COLOR_WHITE, "Welcome back, %s!", PlayerName(playerid, true));
+
+	if(!strcmp(PlayerInfo[playerid][Email], "N/A")) 
+	{
+		SendClientMessage(playerid, COLOR_ACMD, "[E-MAIL] There is no e-mail linked to this account! Please set an e-mail using {ffff00}/email{ff6347} for security reasons!");
+		SendClientMessage(playerid, COLOR_ACMD, "Without an e-mail address, the LS-CC staff team will not be able to recover your account in case you lose your password or your account gets breached!");
+	}
 
 	if(PlayerInfo[playerid][Bounty] >= 750) SendClientMessageToAllEx(COLOR_LIGHTBLUE, "[BOUNTY]{ffffff} %s currently has a %d token bounty on their head!", PlayerName(playerid, true), PlayerInfo[playerid][Bounty]);
 
@@ -18757,6 +18774,7 @@ StopGame(reason)
 
     foreach(new i : Player)
 	{
+		PredictedTeam[i] = -1;
 		HasRequestedCar[i] = false;
 		VagosEnteredGrove[i] = false;
 		IsOutOfTerritory[i] = false;
@@ -22570,6 +22588,23 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 		SendClientMessageToAll(COLOR_ACMD, "SERVER: Possible spawn error detected. {ffff00}Resetting all player spawns...");
 	}
 
+	foreach(new i : Player)
+	{
+		if(PredictedTeam[i] != -1)
+		{
+			if(PredictedTeam[i] == PlayerInfo[i][currentTeam])
+			{
+				SendClientMessageEx(i, COLOR_YELLOW, ">>{ffffff} Congratulations! You predicted the right team and won 200 tokens!");
+				PlayerInfo[i][Tokens] += 200;
+			}
+			else
+			{
+				SendClientMessageEx(i, COLOR_YELLOW, ">>{ffffff} Unfortunately, you didn't predict the right team and didn't win any tokens.");
+			}
+		}
+		PredictedTeam[i] = -1;
+	}
+
 	CallElevator(-1, 0);
 
 	#if defined dcconnector_included
@@ -25388,6 +25423,7 @@ public TimeUpdate()
 					}
 				}
 				SendClientMessageToAllEx(COLOR_ACMD, "{00FF33}-> {FFFFFF}Copchase is about to start in 10 seconds.");
+				SendClientMessageToAllEx(COLOR_YELLOW, "-->{ffffff} You can use {ffff00}/predictteam{ffffff} to make a quick bet on which team you'll be this round.");
 			    SetTimer("StartGameTimer", 10000, false);
 			    CountdownCount = 0;
 				KillTimer(CountdownTimer);
@@ -28576,7 +28612,7 @@ CMD:donators(playerid)
 		{
 			if(PlayerInfo[i][Admin] < 6)
 			{
-				strcat(muteList, sprintf("%s\t%s\n", PlayerName(i), DonatorLevelName(i)));
+				strcat(muteList, sprintf("%s\t%s\n", PlayerName(i), DonatorLevelName(i, true)));
 				cnt++;
 			}
 		}
@@ -29055,6 +29091,8 @@ CMD:update(playerid)
 	new update[2000];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} You can now bet which team you'll be next round! {ffff00}(/predictteam)\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Players can now enter their e-mails to recover lost accounts.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added Monster Mode, you'll figure out what it is.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added /donators for Moderators+ to check which donators are online.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Happy Hours token duplication glitch fixed, players no longer receive 2x tokens for claiming bounties during happy hours.\n");
@@ -29863,6 +29901,91 @@ CMD:lotto(playerid, const params[])
 	return 1;
 }
 
+CMD:email(playerid)
+{
+	if(strcmp(PlayerInfo[playerid][Email], "N/A")) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} An e-mail is already linked to this account! {c9c9c9}(%s)", PlayerInfo[playerid][Email]);
+
+	new info[1024];
+	strcat(info, "{ffffff}With an e-mail address, the Los Santos Copchase staff team can easily confirm that you are the owner of your account!\n");
+	strcat(info, "{ffffff}If you're about to enter an e-mail address, please enter a valid e-mail address because once you enter it, you can't change it.\n");
+	strcat(info, "{ffffff}Trolling with this command is {ff0000}BANNABLE{ffffff} so we advise you to follow the rules. Enter a valid e-mail address.");
+	Dialog_Show(playerid, EMAIL_INFO, DIALOG_STYLE_MSGBOX, "{ffff00}Entering your e-mail", info, "Understood", "Close");
+	
+	return 1;
+}
+stock IsCorrectMail(const mail[])
+{
+	new len = strlen(mail), bool:find[2], w;
+ 	if(!(6 < len < 129)) return false;
+  	for(new l; l < len; l++)
+  	{
+   		if(mail[l] == '.') find[0] = true;
+     	if(mail[l] == '@')
+      	{
+       		if(find[1]) return false;
+         	find[1] = true;
+          	w = l;
+           	if(w > 64) return false;
+       	}
+        if(!(mail[l] >= 'A' && mail[l] <= 'Z' || mail[l] >= 'a' && mail[l] <= 'z' || mail[l] >= '0' && mail[l] <= '9' || mail[l] == '.' || mail[l] == '-' || mail[l] == '_' || mail[l] == '@')) return false;
+   	}
+    if(len - w > 65) return false;
+    if(!find[0] || !find[1]) return false;
+    return true;
+}
+Dialog:EMAIL_INFO(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 0;
+	
+	Dialog_Show(playerid, ENTER_EMAIL, DIALOG_STYLE_INPUT, "{ffff00}Enter your e-mail:", "{ffffff}Please enter a valid e-mail address:", "Continue", "Close");
+	return 1;
+}
+Dialog:ENTER_EMAIL(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 0;
+	
+	if(!IsCorrectMail(inputtext))
+	{
+		Dialog_Show(playerid, ENTER_EMAIL, DIALOG_STYLE_INPUT, "{ffff00}Enter your e-mail:", "{ffffff}Please enter a {ffff00}valid {ffffff}e-mail address:", "Continue", "Close");
+	}
+	else
+	{
+		format(TempMail[playerid], 321, "%s", inputtext);
+		Dialog_Show(playerid, CONFIRM_MAIL, DIALOG_STYLE_MSGBOX, "{ffff00}Confirm e-mail", sprintf("{ffff00}%s \n{ffffff}Is this your e-mail address?", TempMail[playerid]), "Yes", "No");
+	}
+	return 1;
+}
+Dialog:CONFIRM_MAIL(playerid, response, listitem, inputtext[])
+{
+	if(!response) return Dialog_Show(playerid, ENTER_EMAIL, DIALOG_STYLE_INPUT, "{ffff00}Enter your e-mail:", "{ffffff}Please enter a valid e-mail address:", "Continue", "Close");
+	
+	format(PlayerInfo[playerid][Email], 321, "%s", TempMail[playerid]);
+	SavePlayer(playerid);
+	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER:{ffffff} Thank you. You have set your e-mail address to {c9c9c9}%s{ffffff}.", PlayerInfo[playerid][Email]);
+	return 1;
+}
+
+CMD:predictteam(playerid, const params[])
+{
+	if(escapeValue != 0.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this while copchase is in progress!");
+	if(PlayerInfo[playerid][Tokens] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must have 100 tokens to bet!");
+	new team[16];
+	if(sscanf(params, "s[16]", team)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] predictteam <cop/fugitive>");
+
+	if(!strcmp(team, "cop"))
+	{
+		SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You have predicted that you'll be cop next round and bet 100 tokens. If you win, you'll receive 200 tokens.");
+		PredictedTeam[playerid] = 1;
+	}
+	else if(!strcmp(team, "fugitive"))
+	{
+		SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You have predicted that you'll be a fugitive next round and bet 100 tokens. If you win, you'll receive 200 tokens.");
+		PredictedTeam[playerid] = 2;		
+	}
+	else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] predictteam <cop/fugitive>");
+	return 1;
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8192];
@@ -29879,12 +30002,12 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram");
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
-	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /pay /givetokenstoall /transfernamechanges /buyammo /mybounty");
+	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /pay /givetokenstoall /transfernamechanges /buyammo /mybounty /email");
 
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l /lobby /derby");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime");
-	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill");
-	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /togweather /clearmychat /credits /update /autoooc /bounty /myweather");
+	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam");
+	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /togweather /clearmychat /credits /update /autoooc /bounty /myweather /requestcar");
 
 	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan");
 
@@ -31359,6 +31482,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "ClanTier", PlayerInfo[playerid][ClanTier]);
 		cache_get_value_name_int(0, "Perk", PlayerInfo[playerid][Perk]);
 		cache_get_value_name(0, "MOTD", PlayerInfo[playerid][MOTD], 128);
+		cache_get_value_name(0, "Email", PlayerInfo[playerid][Email], 321);
 		cache_get_value_name_int(0, "FightingStyle", PlayerInfo[playerid][FightStyle]);
 
 		SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
