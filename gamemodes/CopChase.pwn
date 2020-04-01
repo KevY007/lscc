@@ -32,7 +32,7 @@
 #undef MAX_VEHICLES
 #define MAX_VEHICLES (700)
 
-#include <crashdetect>
+//#include <crashdetect>
 
 #define STREAMER_OBJECT_SD 280.0
 #define STREAMER_OBJECT_DD 280.0
@@ -69,7 +69,7 @@
 #include <easyDialog>
 #include <linegen>
 
-#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
 #include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
@@ -28748,18 +28748,84 @@ CMD:acmds(playerid)
     }
     if(PlayerInfo[playerid][Admin] >= 5)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only)", AdminLevelNameEx(5, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only) /anonmsg", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /jumpcar /turncar /givenamechange /clearloginhistory /ochangepin", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin /clearadminrecord", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /turnallcars /islandfix /reloadclans /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /makethemmove(sexy) /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:anonmsg(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new msg[256];
+	if(sscanf(params, "s[256]", msg)) return SendClientMessage(playerid,COLOR_ACMD, "USAGE:{ffffff} /anonmsg <Message> | {c9c9c9}Will send message to everyone as SERVER.");
+	SendClientMessageToAllEx(COLOR_ACMD, "SERVER: %s", msg);
+	return 1;
+}
+
+CMD:makethemmovesexy(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+
+	foreach(new i : Player)
+	{
+		StopAudioStreamForPlayer(i);
+		PlayAudioStreamForPlayer(i, "https://iradeo.com/stream/159104.pls");
+		if(IsPlayerSpawned(i))
+		{
+			new kj = random(0);
+			if(kj == 1 || kj == 0) { ApplyAnimation(i,"STRIP", "strip_A", 4.1, 1, 1, 1, 1, 1, 1 ); }
+			else if(kj == 2) { ApplyAnimation(i,"STRIP", "strip_B", 4.1, 1, 1, 1, 1, 1, 1 ); }
+			else if(kj == 3) { ApplyAnimation(i,"STRIP", "strip_C", 4.1, 1, 1, 1, 1, 1, 1 ); }
+			else if(kj == 4) { ApplyAnimation(i,"STRIP", "strip_D", 4.1, 1, 1, 1, 1, 1, 1 ); }
+			else if(kj == 5) { ApplyAnimation(i,"STRIP", "strip_E", 4.1, 1, 1, 1, 1, 1, 1 ); }
+			else if(kj == 6) { ApplyAnimation(i,"STRIP", "strip_F", 4.1, 1, 1, 1, 1, 1, 1 ); }
+			else if(kj == 7) { ApplyAnimation(i,"STRIP", "strip_G", 4.1, 1, 1, 1, 1, 1, 1 ); }
+			else { ApplyAnimation(i,"STRIP", "strip_G", 4.1, 1, 1, 1, 1, 1, 1 ); }
+		}
+	}
+	return 1;
+}
+
+CMD:makethemmove(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+
+	foreach(new i : Player)
+	{
+		StopAudioStreamForPlayer(i);
+		PlayAudioStreamForPlayer(i, "https://iradeo.com/stream/159756.pls");
+		if(IsPlayerSpawned(i))
+		{
+			new rand = random(3);
+			if(rand == 0)
+			{
+				SetPlayerSpecialAction(i, SPECIAL_ACTION_DANCE1);
+			}
+			else if(rand == 1)
+			{
+				SetPlayerSpecialAction(i, SPECIAL_ACTION_DANCE2);
+			}
+			else if(rand == 2)
+			{
+				SetPlayerSpecialAction(i, SPECIAL_ACTION_DANCE3);
+			}
+			else if(rand == 3)
+			{
+				SetPlayerSpecialAction(i, SPECIAL_ACTION_DANCE4);
+			}
+			else SetPlayerSpecialAction(i, SPECIAL_ACTION_DANCE4);
+		}
+	}
 	return 1;
 }
 
@@ -28818,6 +28884,21 @@ CMD:turncar(playerid, const params[])
 
 	SetVehicleZAngle(GetPlayerVehicleID(id), (zAng + 180.0));
 	SetVehicleVelocity(GetPlayerVehicleID(id), (vel[0] * -1), (vel[1] * -1), (vel[2] * -1));
+	return 1;
+}
+CMD:jumpallcars(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+
+	foreach(new i : Player)
+	{
+		if(IsPlayerInAnyVehicle(i))
+		{
+			new Float:vel[3];
+			GetVehicleVelocity(GetPlayerVehicleID(i), vel[0], vel[1], vel[2]);
+			SetVehicleVelocity(GetPlayerVehicleID(i), vel[0], vel[1], vel[2] + 0.3);
+		}
+	}
 	return 1;
 }
 CMD:jumpcar(playerid, const params[])
