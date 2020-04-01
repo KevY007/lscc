@@ -377,7 +377,7 @@ AntiDeAMX()
 #else
 
 
-#define MYSQL_HOSTNAME						"REMOVED"
+#define MYSQL_HOSTNAME						"localhost"
 #define MYSQL_USERNAME						"REMOVED"
 #define MYSQL_PASSWORD						"REMOVED"
 #define MYSQL_DATABASE						"REMOVED"
@@ -10386,6 +10386,7 @@ CMD:logs(playerid, const params[])
 		PM\n\
 		IP\n\
 		ISP\n\
+		Givetokens\n\
 		Session\n"); 
 	// WHEN ADDING NEW LOGS BE SURE TO ADD THE NEW LOG ENTRIES IN ONGAMEMODEINIT AND CHANGEPLAYERNAME FUNCTION SO LOGS CAN BE TRANSFERRED ON NC
 
@@ -15731,6 +15732,9 @@ ChangePlayerName(playerid, newname[])
 	mysql_tquery(Database, string);
 
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'ISP'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
+
+	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Givetokens'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
 
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Session'", newname, PlayerName(playerid));
@@ -27316,7 +27320,8 @@ CMD:paytokens(playerid, const params[]) return cmd_pay(playerid, params);
 
 CMD:givetokens(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Score] < 150) return SendClientMessageEx(playerid, COLOR_RED, "You cannot give tokens before having 150 score!");
+	if(PlayerInfo[playerid][Score] < 250) return SendClientMessageEx(playerid, COLOR_RED, "You cannot give tokens before having 250 score!");
+	if(PlayerInfo[target][Score] < 250) return SendClientMessageEx(playerid, COLOR_RED, "That player has less than 250 score!");
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] givetokens [target-id] [tokens]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
@@ -27327,6 +27332,8 @@ CMD:givetokens(playerid, const params[])
 	PlayerInfo[playerid][Tokens] -= cash;
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s has given you %d tokens. You have total of %d tokens now", PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] You have given %s %d tokens. You have %d tokens left now", PlayerName(target, true), cash, PlayerInfo[playerid][Tokens]);
+	Log("Givetokens", PlayerName(playerid), "%s %s gave %d tokens to %s. %s has total of %d tokens now.", TimeDate(), PlayerName(playerid), cash, PlayerName(target),PlayerName(target), PlayerInfo[target][Tokens]);
+	Log("Givetokens", PlayerName(target), "%s %s received %d tokens from %s. %s has total of %d tokens now.", TimeDate(), PlayerName(target), cash, PlayerName(playerid),PlayerName(target), PlayerInfo[target][Tokens]);	
 	SavePlayer(target);
 	SavePlayer(playerid);
 	return 1;
@@ -27342,6 +27349,8 @@ CMD:agivetokens(playerid, const params[])
 	PlayerInfo[target][Tokens] += cash;
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s {FFFFFF}%s has given you %d tokens. You have total of %d tokens now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] You have given %s %d tokens.", PlayerName(target, true), cash, PlayerInfo[playerid][Tokens]);
+	Log("Givetokens", PlayerName(playerid), "%s %s gave %d tokens to %s. %s has total of %d tokens now.", TimeDate(), PlayerName(playerid), cash, PlayerName(target),PlayerName(target), PlayerInfo[target][Tokens]);
+	Log("Givetokens", PlayerName(target), "%s %s received %d tokens from %s. %s has total of %d tokens now.", TimeDate(), PlayerName(target), cash, PlayerName(playerid),PlayerName(target), PlayerInfo[target][Tokens]);
 	SavePlayer(target);
 	return 1;
 }
