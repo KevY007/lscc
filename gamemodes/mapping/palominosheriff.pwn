@@ -1,23 +1,15 @@
 InitPalominoSheriffMapping(playerid)
 {
-	RemoveBuildingForPlayer(playerid, 13252, 2256.726, -52.000, 25.882, 0.250);
-    RemoveBuildingForPlayer(playerid, 700, 2235.781, -86.101, 25.695, 0.250);
-    RemoveBuildingForPlayer(playerid, 12961, 2240.093, -77.281, 26.093, 0.250);
-    RemoveBuildingForPlayer(playerid, 13438, 2240.148, -75.875, 27.929, 0.250);
-    RemoveBuildingForPlayer(playerid, 700, 2244.406, -86.101, 25.695, 0.250);
-    RemoveBuildingForPlayer(playerid, 673, 2244.132, -51.984, 25.062, 0.250);
-    RemoveBuildingForPlayer(playerid, 700, 2241.062, -40.273, 25.695, 0.250);
-    RemoveBuildingForPlayer(playerid, 700, 2235.523, -44.085, 25.695, 0.250);
-    RemoveBuildingForPlayer(playerid, 700, 2235.203, -53.609, 25.695, 0.250);
-    RemoveBuildingForPlayer(playerid, 700, 2234.890, -60.296, 25.695, 0.250);
-    RemoveBuildingForPlayer(playerid, 615, 2266.617, -59.843, 23.609, 0.250);
-    RemoveBuildingForPlayer(playerid, 669, 2248.625, -65.679, 25.812, 0.250);
-    RemoveBuildingForPlayer(playerid, 12960, 2256.726, -52.000, 25.882, 0.250);
-    RemoveBuildingForPlayer(playerid, 700, 2250.789, -40.273, 25.695, 0.250);
-    RemoveBuildingForPlayer(playerid, 700, 2261.625, -40.273, 25.695, 0.250);
-    RemoveBuildingForPlayer(playerid, 671, 2274.734, -60.328, 25.078, 0.250);
-    RemoveBuildingForPlayer(playerid, 700, 2274.312, -40.273, 25.695, 0.250);
-    RemoveBuildingForPlayer(playerid, 1294, 2277.515, -36.742, 29.812, 0.250);
+	RemoveBuildingForPlayer(playerid, 615, 2266.617, -59.843, 23.609, 0.25);
+	RemoveBuildingForPlayer(playerid, 669, 2248.625, -65.679, 25.812, 0.25);
+	RemoveBuildingForPlayer(playerid, 671, 2274.734, -60.328, 25.078, 0.25);
+	RemoveBuildingForPlayer(playerid, 673, 2244.132, -51.984, 25.062, 0.25);
+	RemoveBuildingForPlayer(playerid, 700, 2254.6009999999997, -63.187, 25.695, 30.475401850099537);
+	RemoveBuildingForPlayer(playerid, 1294, 2277.515, -36.742, 29.812, 0.25);
+	RemoveBuildingForPlayer(playerid, 12960, 2256.726, -52, 25.882, 0.25);
+	RemoveBuildingForPlayer(playerid, 12961, 2240.093, -77.281, 26.093, 0.25);
+	RemoveBuildingForPlayer(playerid, 13252, 2256.726, -52, 25.882, 0.25);
+	RemoveBuildingForPlayer(playerid, 13438, 2240.148, -75.875, 27.929, 0.25);
 	return playerid;
 }
 

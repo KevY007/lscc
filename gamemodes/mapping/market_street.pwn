@@ -377,24 +377,15 @@ CreateMarketStreetMapping()
 
 InitMarketStreetMapping(playerid)
 {
-        RemoveBuildingForPlayer(playerid, 1307, 816.406, -1416.210, 12.781, 0.250);
-		RemoveBuildingForPlayer(playerid, 1307, 787.671, -1384.382, 12.781, 0.250);
-		RemoveBuildingForPlayer(playerid, 1307, 847.273, -1385.601, 12.781, 0.250);
-		RemoveBuildingForPlayer(playerid, 5783, 908.539, -1384.328, 24.515, 0.250);
-		RemoveBuildingForPlayer(playerid, 6491, 717.484, -1357.304, 20.296, 0.250);
-		RemoveBuildingForPlayer(playerid, 1689, 650.835, -1377.664, 21.757, 0.250);
-		RemoveBuildingForPlayer(playerid, 1689, 650.835, -1356.585, 21.757, 0.250);
-		RemoveBuildingForPlayer(playerid, 1689, 650.835, -1338.242, 21.757, 0.250);
-		RemoveBuildingForPlayer(playerid, 1635, 677.195, -1328.875, 25.109, 0.250);
-		RemoveBuildingForPlayer(playerid, 1689, 745.585, -1381.109, 25.875, 0.250);
-		RemoveBuildingForPlayer(playerid, 1689, 751.335, -1368.031, 25.875, 0.250);
-		RemoveBuildingForPlayer(playerid, 6490, 717.484, -1357.304, 20.296, 0.250);
-		RemoveBuildingForPlayer(playerid, 6516, 717.687, -1357.281, 18.046, 0.250);
-		RemoveBuildingForPlayer(playerid, 1635, 696.195, -1328.875, 25.109, 0.250);
-		RemoveBuildingForPlayer(playerid, 1635, 702.234, -1328.875, 25.109, 0.250);
-		RemoveBuildingForPlayer(playerid, 1635, 721.210, -1328.875, 25.109, 0.250);
-		RemoveBuildingForPlayer(playerid, 1415, 732.851, -1332.898, 12.687, 0.250);
-		RemoveBuildingForPlayer(playerid, 1439, 732.726, -1341.773, 12.632, 0.250);
-		RemoveBuildingForPlayer(playerid, 1226, 753.031, -1323.656, 16.312, 0.250);
+		RemoveBuildingForPlayer(playerid, 1226, 753.031, -1323.656, 16.312, 0.25);
+		RemoveBuildingForPlayer(playerid, 1307, 817.472, -1400.296, 12.781, 34.03394584710316);
+		RemoveBuildingForPlayer(playerid, 1415, 732.851, -1332.898, 12.687, 0.25);
+		RemoveBuildingForPlayer(playerid, 1439, 732.726, -1341.773, 12.632, 0.25);
+		RemoveBuildingForPlayer(playerid, 1635, 699.2025000000001, -1328.875, 25.109, 22.257499999999993);
+		RemoveBuildingForPlayer(playerid, 1689, 701.085, -1359.6754999999998, 23.816000000000003, 54.91897569234309);
+		RemoveBuildingForPlayer(playerid, 5783, 908.539, -1384.328, 24.515, 0.25);
+		RemoveBuildingForPlayer(playerid, 6490, 717.484, -1357.304, 20.296, 0.25);
+		RemoveBuildingForPlayer(playerid, 6491, 717.484, -1357.304, 20.296, 0.25);
+		RemoveBuildingForPlayer(playerid, 6516, 717.687, -1357.281, 18.046, 0.25);
         return playerid;
 }

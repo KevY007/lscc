@@ -359,16 +359,14 @@ CreateBusStationMapping()
 
 InitBusStationMapping(playerid)
 {
+		RemoveBuildingForPlayer(playerid, 1283, 1072.7109, -948.5547, 44.8984, 0.25);
+		RemoveBuildingForPlayer(playerid, 1307, 1103.2383, -937.9805, 42.2539, 31.160533422928843);
+		RemoveBuildingForPlayer(playerid, 1309, 1109.2343500000002, -910.6836000000001, 58.1484, 18.445768810701598);
+		RemoveBuildingForPlayer(playerid, 5848, 1046.6797, -935.1953, 46.9922, 0.25);
 		RemoveBuildingForPlayer(playerid, 5849, 1046.6797, -935.1953, 46.9922, 0.25);
 		RemoveBuildingForPlayer(playerid, 5854, 992.5313, -962.7344, 60.7813, 0.25);
-		RemoveBuildingForPlayer(playerid, 5897, 1103.5234, -896.9297, 63.8984, 0.25);
-		RemoveBuildingForPlayer(playerid, 5848, 1046.6797, -935.1953, 46.9922, 0.25);
-		RemoveBuildingForPlayer(playerid, 1307, 1072.4141, -940.2891, 42.2422, 0.25);
-		RemoveBuildingForPlayer(playerid, 1283, 1072.7109, -948.5547, 44.8984, 0.25);
-		RemoveBuildingForPlayer(playerid, 1309, 1091.1484, -908.6875, 58.1484, 0.25);
-		RemoveBuildingForPlayer(playerid, 1307, 1134.0625, -935.6719, 42.2656, 0.25);
 		RemoveBuildingForPlayer(playerid, 5896, 1103.5234, -896.9297, 63.8984, 0.25);
-		RemoveBuildingForPlayer(playerid, 1309, 1127.3203, -912.6797, 58.1484, 0.25);
+		RemoveBuildingForPlayer(playerid, 5897, 1103.5234, -896.9297, 63.8984, 0.25);
 		
        	return playerid;
 }

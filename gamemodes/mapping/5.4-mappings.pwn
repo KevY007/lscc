@@ -2096,19 +2096,11 @@ InitV54Mapping(playerid)
 	RemoveBuildingForPlayer(playerid, 4072, 1777.439, -1782.300, 12.625, 0.250);
 
 	// SF Building by einmalig
-	RemoveBuildingForPlayer(playerid, 10547, -2706.296, 375.554, 3.382, 0.250);
-	RemoveBuildingForPlayer(playerid, 705, -2684.718, 399.320, 3.773, 0.250);
-	RemoveBuildingForPlayer(playerid, 705, -2727.867, 398.921, 3.773, 0.250);
-	RemoveBuildingForPlayer(playerid, 705, -2729.984, 353.945, 3.773, 0.250);
-	RemoveBuildingForPlayer(playerid, 705, -2684.148, 352.679, 3.773, 0.250);
-	RemoveBuildingForPlayer(playerid, 10378, -2706.296, 375.554, 3.382, 0.250);
-	RemoveBuildingForPlayer(playerid, 1231, -2738.773, 376.093, 5.937, 0.250);
-	RemoveBuildingForPlayer(playerid, 1231, -2730.648, 376.093, 5.937, 0.250);
-	RemoveBuildingForPlayer(playerid, 1231, -2722.523, 376.093, 5.937, 0.250);
-	RemoveBuildingForPlayer(playerid, 1231, -2690.031, 376.093, 5.937, 0.250);
-	RemoveBuildingForPlayer(playerid, 1231, -2681.906, 376.093, 5.937, 0.250);
-	RemoveBuildingForPlayer(playerid, 1340, -2691.679, 384.492, 4.484, 0.250);
-	RemoveBuildingForPlayer(playerid, 1231, -2673.781, 376.093, 5.937, 0.250);
+	RemoveBuildingForPlayer(playerid, 705, -2707.066, 375.9995, 3.773, 32.94679562663588);
+	RemoveBuildingForPlayer(playerid, 1231, -2706.277, 376.093, 5.937, 32.746000000000095);
+	RemoveBuildingForPlayer(playerid, 1340, -2691.679, 384.492, 4.484, 0.25);
+	RemoveBuildingForPlayer(playerid, 10378, -2706.296, 375.554, 3.382, 0.25);
+	RemoveBuildingForPlayer(playerid, 10547, -2706.296, 375.554, 3.382, 0.25);
 
 	return playerid;
 }

@@ -154,20 +154,18 @@ CreateASGHParkMapping()
 
 InitASGHParkMapping(playerid)
 {
-		RemoveBuildingForPlayer(playerid, 739, 1231.140, -1341.851, 12.734, 0.250);
-		RemoveBuildingForPlayer(playerid, 739, 1231.140, -1328.093, 12.734, 0.250);
-		RemoveBuildingForPlayer(playerid, 739, 1231.140, -1356.210, 12.734, 0.250);
-		RemoveBuildingForPlayer(playerid, 620, 1184.007, -1343.265, 12.578, 0.250);
-		RemoveBuildingForPlayer(playerid, 620, 1222.664, -1374.609, 12.296, 0.250);
-		RemoveBuildingForPlayer(playerid, 620, 1222.664, -1356.554, 12.296, 0.250);
-		RemoveBuildingForPlayer(playerid, 620, 1240.921, -1374.609, 12.296, 0.250);
-		RemoveBuildingForPlayer(playerid, 620, 1240.921, -1356.554, 12.296, 0.250);
-		RemoveBuildingForPlayer(playerid, 620, 1222.664, -1335.054, 12.296, 0.250);
-		RemoveBuildingForPlayer(playerid, 620, 1222.664, -1317.742, 12.296, 0.250);
-		RemoveBuildingForPlayer(playerid, 620, 1240.921, -1335.054, 12.296, 0.250);
-		RemoveBuildingForPlayer(playerid, 620, 1240.921, -1317.742, 12.296, 0.250);
-		RemoveBuildingForPlayer(playerid, 620, 1222.664, -1300.921, 12.296, 0.250);
-		RemoveBuildingForPlayer(playerid, 620, 1240.921, -1300.921, 12.296, 0.250);
-		RemoveBuildingForPlayer(playerid, 1294, 1230.507, -1285.304, 17.078, 0.250);
+		RemoveBuildingForPlayer(playerid, 620, 1184.007, -1343.265, 12.578, 0.25);
+		RemoveBuildingForPlayer(playerid, 620, 1222.664, -1374.609, 12.296, 0.25);
+		RemoveBuildingForPlayer(playerid, 620, 1222.664, -1356.554, 12.296, 0.25);
+		RemoveBuildingForPlayer(playerid, 620, 1240.921, -1374.609, 12.296, 0.25);
+		RemoveBuildingForPlayer(playerid, 620, 1240.921, -1356.554, 12.296, 0.25);
+		RemoveBuildingForPlayer(playerid, 620, 1222.664, -1335.054, 12.296, 0.25);
+		RemoveBuildingForPlayer(playerid, 620, 1222.664, -1317.742, 12.296, 0.25);
+		RemoveBuildingForPlayer(playerid, 620, 1240.921, -1335.054, 12.296, 0.25);
+		RemoveBuildingForPlayer(playerid, 620, 1240.921, -1317.742, 12.296, 0.25);
+		RemoveBuildingForPlayer(playerid, 620, 1222.664, -1300.921, 12.296, 0.25);
+		RemoveBuildingForPlayer(playerid, 620, 1240.921, -1300.921, 12.296, 0.25);
+		RemoveBuildingForPlayer(playerid, 739, 1231.14, -1342.1515, 12.734, 14.308499999999981);
+		RemoveBuildingForPlayer(playerid, 1294, 1230.507, -1285.304, 17.078, 0.25);
         return playerid;   
 }

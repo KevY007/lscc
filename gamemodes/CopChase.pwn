@@ -27321,8 +27321,8 @@ CMD:paytokens(playerid, const params[]) return cmd_pay(playerid, params);
 CMD:givetokens(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Score] < 250) return SendClientMessageEx(playerid, COLOR_RED, "You cannot give tokens before having 250 score!");
-	if(PlayerInfo[target][Score] < 250) return SendClientMessageEx(playerid, COLOR_RED, "That player has less than 250 score!");
     new target, cash;
+	if(PlayerInfo[target][Score] < 250) return SendClientMessageEx(playerid, COLOR_RED, "That player has less than 250 score!");
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] givetokens [target-id] [tokens]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");

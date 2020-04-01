@@ -305,12 +305,11 @@ InitV53Mapping(playerid)
 {
     // Unbelievable's first sent mapping from him, fortcarson shit
 
+	RemoveBuildingForPlayer(playerid, 1308, -125.56899999999999, 1077.4245, 19.269, 17.360684067272135);
+	RemoveBuildingForPlayer(playerid, 1345, -123.813, 1079.4, 19.5, 0.25);
+	RemoveBuildingForPlayer(playerid, 16386, -117.765, 1079.459, 22.218, 0.25);
+	RemoveBuildingForPlayer(playerid, 16618, -117.765, 1079.459, 22.218, 0.25);
 	RemoveBuildingForPlayer(playerid, 16740, -152.3203, 1144.0703, 30.3047, 0.25);
-	RemoveBuildingForPlayer(playerid, 16386, -117.765, 1079.459, 22.218, 0.250);
-	RemoveBuildingForPlayer(playerid, 16618, -117.765, 1079.459, 22.218, 0.250);
-	RemoveBuildingForPlayer(playerid, 1345, -123.813, 1079.400, 19.500, 0.250);
-	RemoveBuildingForPlayer(playerid, 1308, -139.397, 1067.349, 19.054, 0.250);
-	RemoveBuildingForPlayer(playerid, 1308, -111.741, 1087.500, 19.484, 0.250);
 
 	// 2nd mapping unb sent, ogradicefc.txt
 
@@ -319,38 +318,23 @@ InitV53Mapping(playerid)
 
 	// 3rd mapping from unb, alajcedapucajbu or something.txt
 
-	RemoveBuildingForPlayer(playerid, 13363, 1360.880, 199.960, 19.320, 0.250);
-	RemoveBuildingForPlayer(playerid, 13366, 1360.880, 199.960, 19.320, 0.250);
-	RemoveBuildingForPlayer(playerid, 1440, 1369.250, 200.914, 19.046, 0.250);
-	RemoveBuildingForPlayer(playerid, 1345, 1353.579, 204.227, 19.265, 0.250);
-	RemoveBuildingForPlayer(playerid, 1345, 1353.099, 201.757, 19.265, 0.250);
-	RemoveBuildingForPlayer(playerid, 1688, 1352.479, 187.828, 24.203, 0.250);
-	RemoveBuildingForPlayer(playerid, 1690, 1361.130, 184.718, 23.843, 0.250);
-	RemoveBuildingForPlayer(playerid, 1308, 1376.719, 199.320, 18.820, 0.250);
-	RemoveBuildingForPlayer(playerid, 1294, 1354.660, 211.085, 23.007, 0.250);
-	RemoveBuildingForPlayer(playerid, 13441, 1338.060, 198.733, 30.023, 0.250);
-	RemoveBuildingForPlayer(playerid, 1688, 1340.089, 208.679, 23.929, 0.250);
-	RemoveBuildingForPlayer(playerid, 1308, 1347.689, 212.397, 18.820, 0.250);
-	RemoveBuildingForPlayer(playerid, 1440, 1300.880, 215.141, 19.031, 0.250);
-	RemoveBuildingForPlayer(playerid, 1345, 1300.449, 221.507, 19.265, 0.250);
-	RemoveBuildingForPlayer(playerid, 13364, 1319.790, 212.703, 22.859, 0.250);
-	RemoveBuildingForPlayer(playerid, 13365, 1319.790, 212.703, 22.859, 0.250);
-	RemoveBuildingForPlayer(playerid, 1410, 1345.119, 201.367, 19.218, 0.250);
-	RemoveBuildingForPlayer(playerid, 1345, 1328.869, 207.343, 19.265, 0.250);
-	RemoveBuildingForPlayer(playerid, 1345, 1320.630, 211.468, 19.265, 0.250);
-	RemoveBuildingForPlayer(playerid, 1688, 1321.589, 215.789, 23.867, 0.250);
-	RemoveBuildingForPlayer(playerid, 1688, 1311.140, 217.858, 24.992, 0.250);
-	RemoveBuildingForPlayer(playerid, 1690, 1295.729, 230.063, 23.390, 0.250);
-	RemoveBuildingForPlayer(playerid, 16216, -108.319, 1120.550, 18.867, 0.250);
-	RemoveBuildingForPlayer(playerid, 16425, -108.319, 1120.550, 18.867, 0.250);
-	RemoveBuildingForPlayer(playerid, 1308, 1290.489, 226.570, 18.820, 0.250);
-	RemoveBuildingForPlayer(playerid, 1691, 1333.660, 206.022, 25.507, 0.250);
-	RemoveBuildingForPlayer(playerid, 1688, 1334.469, 207.453, 26.101, 0.250);
-	RemoveBuildingForPlayer(playerid, 1410, 1333.489, 196.867, 19.242, 0.250);
-	RemoveBuildingForPlayer(playerid, 1410, 1330.319, 195.835, 19.281, 0.250);
-	RemoveBuildingForPlayer(playerid, 1410, 1326.010, 197.813, 19.281, 0.250);
-	RemoveBuildingForPlayer(playerid, 1410, 1321.699, 199.789, 19.281, 0.250);
-	RemoveBuildingForPlayer(playerid, 1410, 1317.400, 201.766, 19.281, 0.250);
-	RemoveBuildingForPlayer(playerid, 1410, 1313.089, 203.742, 19.281, 0.250);
+	RemoveBuildingForPlayer(playerid, 1294, 1354.66, 211.085, 23.007, 0.25);
+	RemoveBuildingForPlayer(playerid, 1308, 1376.719, 199.32, 18.82, 0.25);
+	RemoveBuildingForPlayer(playerid, 1308, 1347.689, 212.397, 18.82, 0.25);
+	RemoveBuildingForPlayer(playerid, 1308, 1290.489, 226.57, 18.82, 0.25);
+	RemoveBuildingForPlayer(playerid, 1345, 1327.0140000000001, 211.632, 19.265, 28.591045322993942);
+	RemoveBuildingForPlayer(playerid, 1410, 1329.1039999999998, 199.7885, 19.249499999999998, 16.7457988439481);
+	RemoveBuildingForPlayer(playerid, 1440, 1369.25, 200.914, 19.046, 0.25);
+	RemoveBuildingForPlayer(playerid, 1440, 1300.88, 215.141, 19.031, 0.25);
+	RemoveBuildingForPlayer(playerid, 1688, 1331.8095, 202.84300000000002, 24.984, 25.821979670138933);
+	RemoveBuildingForPlayer(playerid, 1690, 1328.4295000000002, 207.39049999999997, 23.616500000000002, 40.04216328311395);
+	RemoveBuildingForPlayer(playerid, 1691, 1333.66, 206.022, 25.507, 0.25);
+	RemoveBuildingForPlayer(playerid, 13363, 1360.88, 199.96, 19.32, 0.25);
+	RemoveBuildingForPlayer(playerid, 13364, 1319.79, 212.703, 22.859, 0.25);
+	RemoveBuildingForPlayer(playerid, 13365, 1319.79, 212.703, 22.859, 0.25);
+	RemoveBuildingForPlayer(playerid, 13366, 1360.88, 199.96, 19.32, 0.25);
+	RemoveBuildingForPlayer(playerid, 13441, 1338.06, 198.733, 30.023, 0.25);
+	RemoveBuildingForPlayer(playerid, 16216, -108.319, 1120.55, 18.867, 0.25);
+	RemoveBuildingForPlayer(playerid, 16425, -108.319, 1120.55, 18.867, 0.25);
 	return playerid;
 }

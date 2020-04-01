@@ -221,37 +221,12 @@ CreateLSStationMapping()
 
 InitLSStationMapping(playerid)
 {
-		RemoveBuildingForPlayer(playerid, 713, 2275.390, -1438.664, 22.554, 0.250);
-		RemoveBuildingForPlayer(playerid, 1297, 2273.640, -1434.148, 26.390, 0.250);
-		RemoveBuildingForPlayer(playerid, 17733, 2307.921, -1434.039, 21.679, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2283.843, -1471.375, 23.015, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2291.140, -1473.992, 23.328, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2285.898, -1473.992, 23.078, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2285.062, -1466.281, 23.179, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2301.656, -1473.914, 23.687, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2296.382, -1473.992, 23.546, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2327.718, -1474.000, 24.179, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2322.476, -1474.000, 24.078, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2317.234, -1474.000, 23.984, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2331.328, -1471.507, 24.179, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2332.242, -1466.375, 24.179, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2291.445, -1423.195, 24.054, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2291.062, -1428.484, 24.000, 0.250);
-		RemoveBuildingForPlayer(playerid, 17563, 2307.921, -1434.039, 21.679, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2292.218, -1412.671, 24.195, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2291.820, -1417.914, 24.109, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2292.539, -1407.406, 24.195, 0.250);
-		RemoveBuildingForPlayer(playerid, 1308, 2333.164, -1428.929, 23.195, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2295.414, -1394.164, 24.195, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2292.875, -1396.898, 24.195, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2292.773, -1402.148, 24.195, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2300.679, -1394.164, 24.195, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2305.937, -1394.164, 24.195, 0.250);
-		RemoveBuildingForPlayer(playerid, 1308, 2309.953, -1393.820, 23.210, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2311.203, -1394.164, 24.195, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2316.468, -1394.164, 24.195, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2321.710, -1394.203, 24.195, 0.250);
-		RemoveBuildingForPlayer(playerid, 1412, 2326.265, -1396.054, 24.195, 0.250);
-		RemoveBuildingForPlayer(playerid, 17504, 2378.671, -1455.257, 26.742, 0.250);
+		RemoveBuildingForPlayer(playerid, 713, 2275.39, -1438.664, 22.554, 0.25);
+		RemoveBuildingForPlayer(playerid, 1297, 2273.64, -1434.148, 26.39, 0.25);
+		RemoveBuildingForPlayer(playerid, 1308, 2321.5585, -1411.3745, 23.2025, 21.293957725437615);
+		RemoveBuildingForPlayer(playerid, 1412, 2308.0425, -1434.0819999999999, 23.605, 46.93415817223236);
+		RemoveBuildingForPlayer(playerid, 17504, 2378.671, -1455.257, 26.742, 0.25);
+		RemoveBuildingForPlayer(playerid, 17563, 2307.921, -1434.039, 21.679, 0.25);
+		RemoveBuildingForPlayer(playerid, 17733, 2307.921, -1434.039, 21.679, 0.25);
         return playerid;
 }
