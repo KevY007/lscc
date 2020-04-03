@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.7-R3"
+#define SCRIPT_VERSION             			"5.5.7-R4"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -3732,58 +3732,7 @@ new Float:mapLocations[][][4] =
 		{2884.4902,-1651.4524,10.7261,344.4438}, 
 		{2753.8203,-1651.9377,12.5762,90.8557}, 
 		{2676.9768,-1585.8503,15.6272,195.3380}
-    },
-	{	// Saint Jamal Island
-		{3242.6897,-1036.5507,11.1904,270.1628}, 
-		{3242.7146,-1042.2277,11.1376,270.2182}, 
-		{3242.1638,-1048.7288,11.0830,271.3667},
-		{3242.9407,-1078.2268,11.0485,270.9838}, 
-		{3259.7764,-1081.4639,11.0369,85.8689}, 
-		{3260.2080,-1075.4261,11.0506,86.6043}, 
-		{3260.3030,-1069.5935,11.0787,89.8330}, 
-		{3260.3770,-1063.4730,11.1001,90.8761}, 
-		{3259.5430,-1057.4037,11.1212,90.2166}, 
-		{3260.4451,-1051.6761,11.1412,90.0833}, 
-		{3242.6897,-1036.5507,11.1904,270.1628}, 
-		{3242.7146,-1042.2277,11.1376,270.2182}, 
-		{3242.1638,-1048.7288,11.0830,271.3667},
-		{3242.9407,-1078.2268,11.0485,270.9838}, 
-		{3259.7764,-1081.4639,11.0369,85.8689}, 
-		{3260.2080,-1075.4261,11.0506,86.6043}, 
-		{3260.3030,-1069.5935,11.0787,89.8330}, 
-		{3260.3770,-1063.4730,11.1001,90.8761}, 
-		{3259.5430,-1057.4037,11.1212,90.2166}, 
-		{3260.4451,-1051.6761,11.1412,90.0833}, 
-		{3242.6897,-1036.5507,11.1904,270.1628}, 
-		{3242.7146,-1042.2277,11.1376,270.2182}, 
-		{3242.1638,-1048.7288,11.0830,271.3667},
-		{3242.9407,-1078.2268,11.0485,270.9838}, 
-		{3259.7764,-1081.4639,11.0369,85.8689}, 
-		{3260.2080,-1075.4261,11.0506,86.6043}, 
-		{3260.3030,-1069.5935,11.0787,89.8330}, 
-		{3260.3770,-1063.4730,11.1001,90.8761}, 
-		{3259.5430,-1057.4037,11.1212,90.2166}, 
-		{3260.4451,-1051.6761,11.1412,90.0833}, 
-		{3242.6897,-1036.5507,11.1904,270.1628}, 
-		{3242.7146,-1042.2277,11.1376,270.2182}, 
-		{3242.1638,-1048.7288,11.0830,271.3667},
-		{3242.9407,-1078.2268,11.0485,270.9838}, 
-		{3259.7764,-1081.4639,11.0369,85.8689}, 
-		{3260.2080,-1075.4261,11.0506,86.6043}, 
-		{3260.3030,-1069.5935,11.0787,89.8330}, 
-		{3260.3770,-1063.4730,11.1001,90.8761}, 
-		{3259.5430,-1057.4037,11.1212,90.2166}, 
-		{3260.4451,-1051.6761,11.1412,90.0833}, 
-		{3242.6897,-1036.5507,11.1904,270.1628}, 
-		{3242.7146,-1042.2277,11.1376,270.2182}, 
-		{3242.1638,-1048.7288,11.0830,271.3667},
-		{3242.9407,-1078.2268,11.0485,270.9838}, 
-		{3259.7764,-1081.4639,11.0369,85.8689}, 
-		{3260.2080,-1075.4261,11.0506,86.6043}, 
-		{3260.3030,-1069.5935,11.0787,89.8330}, 
-		{3260.3770,-1063.4730,11.1001,90.8761}	
-	}
-
+    }
 };
 
 new Float:mapFugitiveLocations[][2][4] =
@@ -3867,10 +3816,6 @@ new Float:mapFugitiveLocations[][2][4] =
 	{ // Los Flores
 		{2928.5598,-1425.8934,10.6473,2.7466},
 		{2927.6421,-1406.7548,10.6473,2.7466} 
-	},
-	{ // Saint Jamal Island
-		{3204.5410,-1079.8068,11.4810,358.0843},
-		{3210.3506,-1078.4318,11.4333,19.7298}
 	}
 };
 
@@ -3955,10 +3900,6 @@ new Float:mapHeliLocations[][2][4] =
 	{ // Los Flores
 		{2949.2183, -1440.2399, 10.7995, 2.0591},
 		{2937.3838, -1378.8083, 10.9113, 102.0354}
-	},
-	{ // Saint Jamal Island
-		{3289.1135,-1078.7125,14.0938,358.8133},
-		{3271.5698,-1006.9959,11.0582,88.8191}
 	}
 };
 
@@ -3983,8 +3924,7 @@ new mapNames[][] =
 	"Las Payasadas",
 	"Bayside",
 	"LV Casino",
-	"Los Flores",
-	"Saint Jamal Island"
+	"Los Flores"
 };
 
 new Float:derbyLocs[][] =
@@ -6031,11 +5971,14 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 
 				if(!strcmp("Turkey", countryName)) { IsPlayerTurk[playerid] = true; }
 
-				foreach(new p : Player)
+				if(PlayerInfo[playerid][Anonymous] == false)
 				{
-					if(PlayerInfo[p][Admin])
+					foreach(new p : Player)
 					{
-						SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s has joined from %s, %s.", PlayerName(playerid, true), cityName, countryName);
+						if(PlayerInfo[p][Admin])
+						{
+							SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s has joined from %s, %s.", PlayerName(playerid, true), cityName, countryName);
+						}
 					}
 				}
 			}
@@ -6138,6 +6081,7 @@ public OnBanEvadeCheck(playerid, corrupt_check, bool: forceban)
 	if(Corrupt_Check[playerid] != corrupt_check) return Kick(playerid);
 
 	new matches = 0;
+
 	for(new i = 0; i < cache_num_rows(); i++)
 	{
 		if(PlayerInfo[playerid][Admin] >= 5) break;
@@ -6171,7 +6115,7 @@ public OnBanEvadeCheck(playerid, corrupt_check, bool: forceban)
 					SendAdminMessage(sprintf("%s is possibly ban evading!", PlayerName(playerid, true)));
 				}
 				matches++;
-				SendAdminMessage(sprintf("%s is evading as %s. (temp banned) /bancheck, /checkplayer, /forcebanevaders to ban for evade.", PlayerName(playerid, true), name));
+				if(matches < 2) SendAdminMessage(sprintf("%s is evading as %s. (temp banned) /bancheck, /checkplayer, /forcebanevaders to ban for evade.", PlayerName(playerid, true), name));
 				if(GetAdminCount(true, 2) == 0 || forceban == true)
 				{
 					SetPlayerPos(playerid, 1000000, 11, 1000000);
@@ -6187,7 +6131,7 @@ public OnBanEvadeCheck(playerid, corrupt_check, bool: forceban)
 					SendAdminMessage(sprintf("%s is possibly ban evading!", PlayerName(playerid, true)));
 				}
 				matches++;
-				SendAdminMessage(sprintf("%s is evading as %s. (perma banned) /bancheck, /checkplayer, /forcebanevaders to ban for evade.", PlayerName(playerid, true), name));
+				if(matches < 2) SendAdminMessage(sprintf("%s is evading as %s. (perma banned) /bancheck, /checkplayer, /forcebanevaders to ban for evade.", PlayerName(playerid, true), name));
 				if(GetAdminCount(true, 2) == 0 || forceban == true)
 				{
 					SetPlayerPos(playerid, 1000000, 11, 1000000);
@@ -8226,10 +8170,13 @@ public LotteryTimer()
 	if(LotteryTime > 0)
 	{
 		LotteryTime -= 300;
-		SendClientMessageToAllEx(COLOR_GROVE, "[LOTTERY]{ffffff} The number will be picked in %d minutes!", (LotteryTime/60));
-		SendClientMessageToAllEx(COLOR_GROVE, "[LOTTERY]{ffffff} Do you want to try and win {ffff00}%d {ffffff}tokens? Pick a number by using {ffff00}/lotto{ffffff}.", LotteryPrize);
+		if(LotteryTime > 0)
+		{
+			SendClientMessageToAllEx(COLOR_GROVE, "[LOTTERY]{ffffff} The number will be picked in %d minutes!", (LotteryTime/60));
+			SendClientMessageToAllEx(COLOR_GROVE, "[LOTTERY]{ffffff} Do you want to try and win {ffff00}%d {ffffff}tokens? Pick a number by using {ffff00}/lotto{ffffff}.", LotteryPrize);
+		}
 	}
-	else if(LotteryTime <= 0)
+	if(LotteryTime <= 0)
 	{
 		if(LotteryNumber == -1)
 		{
@@ -8268,7 +8215,6 @@ public LotteryTimer()
 }
 
 new bool:HasRequestedCar[MAX_PLAYERS];
-new bool:islandFixEnabled;
 
 new bool:MonsterMode;
 
@@ -8280,7 +8226,6 @@ public OnGameModeInit()
 
 //	SetTimer("HourUpdateTimer", 360000, true);
 //	ClanWarOn = false;
-	islandFixEnabled = true;
 	MonsterMode = false;
 
 	SetTimer("LotteryTimer", 300000, true);
@@ -10901,7 +10846,7 @@ CMD:dcpm(playerid, const params[])
    	new iText[256];
  	if( sscanf ( params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dcpm (message)");
 	
-	SendDCByName(CHAN_STAFF, "@notify\n%s (%d) sends from the server: %s", PlayerName(playerid), playerid, iText);
+	SendDCByName(CHAN_STAFF, "@here\n%s (%d) sends from the server: %s", PlayerName(playerid), playerid, iText);
 
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have sent the message to all the staff available in discord bot.");
 	if(cooldown == 0) 
@@ -14840,7 +14785,7 @@ public OnPlayerLogin(playerid)
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "MESSAGE OF THE DAY", MOTD_Dialog, "Close", "");
 
 		new Query2[256];
-		mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'N/A' WHERE `Name` = %e", PlayerName(playerid));
+		mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'N/A' WHERE `Name` = '%e'", PlayerName(playerid));
 		mysql_query(Database, Query2, false);
 		format(PlayerInfo[playerid][MOTD], 128, "N/A");
 	}
@@ -22025,6 +21970,7 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 				}
 			}
 			
+			SetTimer("fixPrisonBreakSpawns", 4000, false);
 			SetTimer("OpenSwatGates", 45000, false);
 			PrisonBreakStage = 0;
 			SetTimer("NotifyPrisonBreak", 10000, false);
@@ -22586,12 +22532,6 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 		DisableBorderObjects();
 	}
 
-	if(gameMap == 20 && islandFixEnabled) // if it's the island map
-	{
-		SetTimer("FixGamers", 5000, false);
-		SendClientMessageToAll(COLOR_ACMD, "SERVER: Possible spawn error detected. {ffff00}Resetting all player spawns...");
-	}
-
 	foreach(new i : Player)
 	{
 		if(PredictedTeam[i] != -1)
@@ -22614,44 +22554,6 @@ StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "> Copchase has started in %s. %d Fugitives & %d Cops.", mapNames[gameMap], Iter_Count(Fugitives), Iter_Count(Cops));
 	#endif
-	return 1;
-}
-
-forward FixGamers();
-public FixGamers()
-{
-	if(gameMap != 20) return 0;
-
-	foreach(new f : Fugitives)
-	{
-		new pos = random(1);
-		SetPlayerPos(f, mapFugitiveLocations[20][pos][0], mapFugitiveLocations[20][pos][1], mapFugitiveLocations[20][pos][2]);
-		SetPlayerFacingAngle(f, mapFugitiveLocations[20][pos][3]);		
-
-		if(GetPlayerVehicleSeat(f) == 0)
-		{
-			new Float: zAng;
-			GetVehicleZAngle(GetPlayerVehicleID(f), zAng);
-			SetVehicleZAngle(GetPlayerVehicleID(f), zAng);
-			realRepairVehicle(GetPlayerVehicleID(f));		
-		}
-	}
-	foreach(new c : Cops)
-	{
-		new pos = random(10);
-		SetPlayerPos(c, mapLocations[20][pos][0], mapLocations[20][pos][1], mapLocations[20][pos][2]);
-		SetPlayerFacingAngle(c, mapLocations[20][pos][3]);		
-
-		if(GetPlayerVehicleSeat(c) == 0)
-		{
-			new Float: zAng;
-			GetVehicleZAngle(GetPlayerVehicleID(c), zAng);
-			SetVehicleZAngle(GetPlayerVehicleID(c), zAng);
-			realRepairVehicle(GetPlayerVehicleID(c));		
-		}
-	}
-
-	SendClientMessageToAll(COLOR_ACMD, "SERVER: All player spawns reset. In case of error contact an administrator.");
 	return 1;
 }
 
@@ -22997,6 +22899,24 @@ public NotifyPrisonBreak()
 		}
 	}
 	PrisonBreakStage++;
+	return 1;
+}
+
+forward fixPrisonBreakSpawns();
+public fixPrisonBreakSpawns()
+{
+	if(gameMap != 6) return 0;
+
+	foreach(new c : Cops)
+	{
+		new Float:xx, Float:yy, Float:zz;
+		GetPlayerPos(c, xx, yy, zz);
+		if(zz > 22.0)
+		{
+			SetPlayerPos(c, 287.3648,-1612.4304,17.8593);
+			SendClientMessage(c, COLOR_ACMD, "SERVER:{ffffff} Out of spawn bounds! Setting you back to the correct spawn...");
+		}
+	}
 	return 1;
 }
 
@@ -28754,7 +28674,7 @@ CMD:acmds(playerid)
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /turnallcars /islandfix /reloadclans /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /makethemmove(sexy) /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
@@ -28766,9 +28686,38 @@ CMD:acmds(playerid)
 CMD:anonmsg(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
-	new msg[256];
-	if(sscanf(params, "s[256]", msg)) return SendClientMessage(playerid,COLOR_ACMD, "USAGE:{ffffff} /anonmsg <Message> | {c9c9c9}Will send message to everyone as SERVER.");
-	SendClientMessageToAllEx(COLOR_ACMD, "SERVER: %s", msg);
+	new type, msg[256];
+	if(sscanf(params, "is[256]", type, msg))
+	{
+		SendClientMessage(playerid,COLOR_ACMD, "USAGE:{ffffff} /anonmsg <Type><Message>");
+		SendClientMessage(playerid,COLOR_ACMD, "TYPE 1:{ffffff} Sends message as 'SERVER: message'");
+		SendClientMessage(playerid,COLOR_ACMD, "TYPE 2:{ffffff} Sends message as 'AdmCmd: message'");
+		SendClientMessage(playerid,COLOR_ACMD, "TYPE 3:{ffffff} Sends message as '[!] message'");
+		return 1;
+	}
+	switch(type)
+	{
+		case 1:
+		{
+			SendClientMessageToAllEx(COLOR_ACMD, "SERVER: %s", msg);
+			return 1;
+		}
+		case 2:
+		{
+			SendClientMessageToAllEx(COLOR_ACMD, "AdmCmd: %s", msg);
+			return 1;
+		}
+		case 3:
+		{
+			SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} %s", msg);
+			return 1;
+		}
+		default:
+		{
+			SendClientMessage(playerid,COLOR_ACMD, "[!]{ffffff} Invalid type! Enter command without any parameters for list of types.");
+			return 1;
+		}
+	}
 	return 1;
 }
 
@@ -28856,15 +28805,6 @@ CMD:turnallcars(playerid)
 			}
 		}
 	}
-	return 1;
-}
-
-CMD:islandfix(playerid)
-{
-	if(PlayerInfo[playerid][Admin] < 6) return 0;
-
-	islandFixEnabled = !islandFixEnabled;
-	SendClientMessageEx(playerid, COLOR_GREEN, "ISLAND FIX %s", islandFixEnabled == true ? "ON" : "OFF");
 	return 1;
 }
 
@@ -29181,12 +29121,13 @@ CMD:update(playerid)
 	new update[2000];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} You can now bet which team you'll be next round! {ffff00}(/predictteam)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Players can now enter their e-mails to recover lost accounts.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added Monster Mode, you'll figure out what it is.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added /donators for Moderators+ to check which donators are online.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Happy Hours token duplication glitch fixed, players no longer receive 2x tokens for claiming bounties during happy hours.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug which would return 'unknown command' when typing in /mapinfo.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/tools{ffffff} which opens a menu with a list of tools you can buy/use.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Ban evader warnings will no longer spam admins if there's multiple accounts - it will only list one account now.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} E-mail system should now be working properly.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} 'Lottery number will be picked in 0 minutes' bug should now be fixed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} The police spawns in prison break should now be fixed (will set to correct spawn if you're spawned above garage).\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with /predictteam which would sometimes say you can't use it in copchase.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} 'Saint Jamal Island' removed from the playlist - the island itself is still there.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "kurac", "picka");
@@ -30052,17 +29993,15 @@ Dialog:CONFIRM_MAIL(playerid, response, listitem, inputtext[])
 	format(PlayerInfo[playerid][Email], 321, "%s", TempMail[playerid]);
 
 	new DB_Query[512];
-
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` SET `Email` = %e WHERE `Name` = %e", PlayerInfo[playerid][Email], PlayerName(playerid));
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` SET `Email` = '%e' WHERE `Name` = '%e'", TempMail[playerid], PlayerNameEx(playerid));
 	mysql_query(Database, DB_Query);
 
-	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER:{ffffff} Thank you. You have set your e-mail address to {c9c9c9}%s{ffffff}.", PlayerInfo[playerid][Email]);
+	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER:{ffffff} Thank you. You have set your e-mail address to {c9c9c9}%s{ffffff}.", TempMail[playerid]);
 	return 1;
 }
 
 CMD:predictteam(playerid, const params[])
 {
-	if(escapeValue != 0.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this while copchase is in progress!");
 	if(PlayerInfo[playerid][Tokens] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must have 100 tokens to bet!");
 	new team[16];
 	if(sscanf(params, "s[16]", team)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] predictteam <cop/fugitive>");
@@ -30079,6 +30018,49 @@ CMD:predictteam(playerid, const params[])
 	}
 	else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] predictteam <cop/fugitive>");
 	return 1;
+}
+
+CMD:tools(playerid)
+{
+	Dialog_Show(playerid, TOOLSHOP, DIALOG_STYLE_TABLIST_HEADERS, "{ffff00}Tools {ffffff}Menu",\
+	"Tool\tPrice\tDescription\n\
+	{e3fdff}Medkit\t50 tokens\tResplenishes 40HP, saves on logout\n\
+	{d1ffe3}Lockpick\t50 tokens\tAllows you to break into locked cars, saves on logout\n\
+	{c3ffb3}Tire kit\t25 tokens\tAllows you to repair vehicle tires.\n\
+	{f6ffb3}Toolkit\t50 tokens\tAdds 300HP to your vehicle.\n\
+	{fce5a9}Defuse kit\t500 tokens\tDisarms car bombs."\
+	,"Buy", "Use");
+	return 1;
+}
+
+Dialog:TOOLSHOP(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+	{
+		switch(listitem)
+		{
+			case 0: cmd_medkit(playerid, "use");
+			case 1: cmd_lockpick(playerid, "use");
+			case 2: cmd_tirekit(playerid, "use");
+			case 3: cmd_toolkit(playerid, "use");
+			case 4: cmd_defusekit(playerid, "use");
+			default: return 0;
+		}
+		return 1;
+	}
+	else
+	{
+		switch(listitem)
+		{
+			case 0: cmd_medkit(playerid, "buy");
+			case 1: cmd_lockpick(playerid, "buy");
+			case 2: cmd_tirekit(playerid, "buy");
+			case 3: cmd_toolkit(playerid, "buy");
+			case 4: cmd_defusekit(playerid, "buy");
+			default: return 0;			
+		}
+		return 1;
+	}
 }
 
 CMD:cmds(playerid)
