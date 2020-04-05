@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.7-R4"
+#define SCRIPT_VERSION             			"5.5.7-R5"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -3234,54 +3234,54 @@ new Float:mapLocations[][][4] =
 		{2504.7395,-1654.1798,13.5938,142.1236}
 	},
     { // Palomino Creek
-    	{2237.7542,-59.0965,26.0635,298.6164},
-		{2237.6194,-55.1047,26.0642,300.3507},
-		{2237.4263,-50.9488,26.0642,300.2924},
-		{2279.8403,-58.0560,26.0627,63.6343},
-		{2279.9309,-52.8256,26.0647,65.0791},
-		{2279.9561,-47.7179,26.0640,64.8052},
-		{2237.1584,-23.1352,26.1485,90.9157},
-		{2244.3525,-23.0025,26.1505,91.1337},
-		{2251.9424,-22.8327,26.1502,91.4079},
-		{2257.4631,-22.6854,26.1508,91.5803},
-		{2265.0925,-23.0597,26.1496,92.6986},
-		{2273.6497,-23.1717,26.1463,92.1455},
-		{2327.6521,-114.8827,26.7365,359.8351},
-		{2309.5632,-93.1571,26.1455,90.8932},
-		{2252.7903,-83.7869,26.2628,180.5438},
-		{2255.8574,-83.7578,26.2630,180.5438},
-		{2258.3992,-83.7337,26.2632,180.5438},
-		{2260.5791,-83.7130,26.2634,180.5438},
-		{2262.1428,-83.6981,26.2635,180.5438},
-		{2264.7842,-83.6731,26.2638,180.5438},
-		{2267.1160,-83.6509,26.2639,180.5438},
-		{2218.6433,-50.3445,26.1488,0.6286},
-		{2228.9336,75.2995,26.1492,359.7323},
-		{2277.8376,97.1148,26.1521,269.4766},
-		{2330.5515,124.1672,26.7713,271.6246},
-		{2330.6536,120.4586,26.7536,271.6245},
-		{2338.8540,73.1716,26.1459,180.0933},
-		{2338.9570,63.0118,26.1504,180.4017},
-		{2338.9988,54.6321,26.1519,180.1708},
-		{2339.0105,46.4710,26.1519,179.9511},
-		{2338.9949,39.2260,26.1521,179.8322},
-		{2338.9697,32.2746,26.1516,179.7093},
-		{2338.9270,25.0482,26.1519,179.5419},
-		{2338.8652,18.5418,26.1519,179.3339},
-		{2338.7637,10.6722,26.1518,179.1059},
-		{2338.6121,1.5970,26.1506,178.8873},
-		{2338.4260,-7.5173,26.1486,178.6729},
-		{2338.8691,-43.3230,26.1473,179.8210},
-		{2338.8750,-52.9122,26.1519,179.8436},
-		{2338.9431,-63.7128,26.1508,180.1353},
-		{2338.9578,-74.0254,26.1509,179.9196},
-		{2338.9319,-83.8109,26.1519,179.7348},
-		{2275.7834,36.6486,26.1496,271.2018},
-		{2299.2234,116.7054,26.1527,0.3517},
-		{2246.2908,146.8640,26.1516,89.9513},
-		{2218.6086,100.4392,26.1488,180.6179},
-		{2218.6946,88.4845,26.1489,179.8311},
-		{2218.6946,88.4845,26.1489,179.8311}
+		{2279.7639,23.4915,26.4844,271.3850},
+		{2280.0393,28.5014,26.4843,270.4450}, 
+		{2270.4502,27.5273,26.4317,270.6017}, 
+		{2271.1021,22.3637,26.4632,270.8366}, 
+		{2261.2539,22.6319,26.4615,270.5624}, 
+		{2261.8792,27.9620,26.4290,271.1499}, 
+		{2251.5310,27.0305,26.4347,272.7949}, 
+		{2252.4297,22.2852,26.4637,272.2465},
+		{2238.6157,21.6047,26.4678,271.5807},
+		{2238.8555,27.8495,26.4297,271.5807},
+		{2279.7639,23.4915,26.4844,271.3850},
+		{2280.0393,28.5014,26.4843,270.4450}, 
+		{2270.4502,27.5273,26.4317,270.6017}, 
+		{2271.1021,22.3637,26.4632,270.8366}, 
+		{2261.2539,22.6319,26.4615,270.5624}, 
+		{2261.8792,27.9620,26.4290,271.1499}, 
+		{2251.5310,27.0305,26.4347,272.7949}, 
+		{2252.4297,22.2852,26.4637,272.2465},
+		{2238.6157,21.6047,26.4678,271.5807},
+		{2238.8555,27.8495,26.4297,271.5807},
+		{2279.7639,23.4915,26.4844,271.3850},
+		{2280.0393,28.5014,26.4843,270.4450}, 
+		{2270.4502,27.5273,26.4317,270.6017}, 
+		{2271.1021,22.3637,26.4632,270.8366}, 
+		{2261.2539,22.6319,26.4615,270.5624}, 
+		{2261.8792,27.9620,26.4290,271.1499}, 
+		{2251.5310,27.0305,26.4347,272.7949}, 
+		{2252.4297,22.2852,26.4637,272.2465},
+		{2238.6157,21.6047,26.4678,271.5807},
+		{2238.8555,27.8495,26.4297,271.5807},
+		{2279.7639,23.4915,26.4844,271.3850},
+		{2280.0393,28.5014,26.4843,270.4450}, 
+		{2270.4502,27.5273,26.4317,270.6017}, 
+		{2271.1021,22.3637,26.4632,270.8366}, 
+		{2261.2539,22.6319,26.4615,270.5624}, 
+		{2261.8792,27.9620,26.4290,271.1499}, 
+		{2251.5310,27.0305,26.4347,272.7949}, 
+		{2252.4297,22.2852,26.4637,272.2465},
+		{2238.6157,21.6047,26.4678,271.5807},
+		{2238.8555,27.8495,26.4297,271.5807},
+		{2279.7639,23.4915,26.4844,271.3850},
+		{2280.0393,28.5014,26.4843,270.4450}, 
+		{2270.4502,27.5273,26.4317,270.6017}, 
+		{2271.1021,22.3637,26.4632,270.8366}, 
+		{2261.2539,22.6319,26.4615,270.5624}, 
+		{2261.8792,27.9620,26.4290,271.1499}, 
+		{2251.5310,27.0305,26.4347,272.7949}, 
+		{2252.4297,22.2852,26.4637,272.2465}
     },
     { // Santa Maria Beach
     	{367.4893,-2042.7467,7.4140,0.7966},
@@ -3778,8 +3778,8 @@ new Float:mapFugitiveLocations[][2][4] =
 		{2191.5950,-1000.7875,62.7022,162.9966}
 	},
 	{ // Palomino Creek
-		{2206.6062,-65.9002,26.7944,269.9634},
-		{2263.2375,-129.7517,27.2112,0.3543}
+		{2279.6523,63.8112,26.4844,270.5466},
+		{2298.8665,63.4765,26.3359,1.5707}
 	},
 	{ // Santa Maria Beach
 		{369.8681,-1863.7782,7.4142,0.1291},
@@ -3862,8 +3862,8 @@ new Float:mapHeliLocations[][2][4] =
 		{0.0, 0.0, 0.0, 0.0} // i guess heli spawns are not needed here either too
 	},
 	{ // Palomino Creek
-		{2196.7683, -46.9327, 32.1513, 270.7351},
-		{2192.1506, -62.3001, 32.0201, 269.2696}
+		{2326.7246,49.5679,32.9884,0.0230},
+		{2275.9854,71.5479,34.9834,2.6431}
 	},
 	{ // Santa Maria Beach
 		{396.4395, -1855.3051, 13.7365, 94.6867},
@@ -19846,7 +19846,14 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(PlayerInfo[playerid][Perk] == 1) // if double damage perk on
 		{
-			damage *= 2;
+			if(PlayerInfo[playerid][Admin] < 6)
+			{
+				damage *= 1.5;
+			}
+			else
+			{
+				damage *= 2;
+			}
 		}
 
 		if(GodMode[damagedid] == true)
@@ -23827,11 +23834,11 @@ Dialog:PERKMENU(playerid, response, listitem, inputtext[])
 		{
 			if(!HasUnlockedPerk(playerid, 1))
 			{	
-				if(PlayerInfo[playerid][Tokens] < 600000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 600 000 tokens to buy this perk!");
+				if(PlayerInfo[playerid][Tokens] < 650000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 650 000 tokens to buy this perk!");
 				
 				selectionID[playerid] = 1;
 				Dialog_Show(playerid, BUYPERK, DIALOG_STYLE_MSGBOX, sprintf("Perk %d", 1), \
-				"{FF0000}Perk Info:{ffffff} You will deal double damage with all weapons (also works in DM). | {ffff00}600,000 tokens", "Buy", "Exit");				
+				"{FF0000}Perk Info:{ffffff} You will deal double damage with all weapons (also works in DM). | {ffff00}650,000 tokens", "Buy", "Exit");				
 			}
 			else
 			{
@@ -23843,11 +23850,11 @@ Dialog:PERKMENU(playerid, response, listitem, inputtext[])
 		{
 			if(!HasUnlockedPerk(playerid, 2))
 			{	
-				if(PlayerInfo[playerid][Tokens] < 450000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 450 000 tokens to buy this perk!");
+				if(PlayerInfo[playerid][Tokens] < 500000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 500 000 tokens to buy this perk!");
 				
 				selectionID[playerid] = 2;
 				Dialog_Show(playerid, BUYPERK, DIALOG_STYLE_MSGBOX, sprintf("Perk %d", 2), \
-				"{FF0000}Perk Info:{ffffff} You receive double HP in copchase. | {ffff00}450,000 tokens", "Buy", "Exit");				
+				"{FF0000}Perk Info:{ffffff} You receive double HP in copchase. | {ffff00}500,000 tokens", "Buy", "Exit");				
 			}
 			else
 			{
@@ -23859,11 +23866,11 @@ Dialog:PERKMENU(playerid, response, listitem, inputtext[])
 		{
 			if(!HasUnlockedPerk(playerid, 3))
 			{	
-				if(PlayerInfo[playerid][Tokens] < 550000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 550 000 tokens to buy this perk!");
+				if(PlayerInfo[playerid][Tokens] < 600000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 600 000 tokens to buy this perk!");
 				
 				selectionID[playerid] = 3;
 				Dialog_Show(playerid, BUYPERK, DIALOG_STYLE_MSGBOX, sprintf("Perk %d", 3), \
-				"{FF0000}Perk Info:{ffffff} 100 percent chance to get {ffff00}/selfrevive{ffffff} ability when wounded in copchase. | {ffff00}550,000 tokens", "Buy", "Exit");				
+				"{FF0000}Perk Info:{ffffff} 100 percent chance to get {ffff00}/selfrevive{ffffff} ability when wounded in copchase. | {ffff00}600,000 tokens", "Buy", "Exit");				
 			}
 			else
 			{
@@ -23875,11 +23882,11 @@ Dialog:PERKMENU(playerid, response, listitem, inputtext[])
 		{
 			if(!HasUnlockedPerk(playerid, 4))
 			{	
-				if(PlayerInfo[playerid][Tokens] < 500000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 500 000 tokens to buy this perk!");
+				if(PlayerInfo[playerid][Tokens] < 550000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 550 000 tokens to buy this perk!");
 				
 				selectionID[playerid] = 4;
 				Dialog_Show(playerid, BUYPERK, DIALOG_STYLE_MSGBOX, sprintf("Perk %d", 4), \
-				"{FF0000}Perk Info:{ffffff} You can spawn your selected cop/fugitive vehicle in fugitive. | {ffff00}500,000 tokens", "Buy", "Exit");				
+				"{FF0000}Perk Info:{ffffff} You can spawn your selected cop/fugitive vehicle in fugitive. | {ffff00}550,000 tokens", "Buy", "Exit");				
 			}
 			else
 			{
@@ -23901,10 +23908,10 @@ Dialog:BUYPERK(playerid, response, listitem, inputtext[])
 	new price = 999999;
 	switch(selectionID[playerid])
 	{
-		case 1: price = 600000;
-		case 2: price = 450000;
-		case 3: price = 550000;
-		case 4: price = 500000;
+		case 1: price = 650000;
+		case 2: price = 500000;
+		case 3: price = 600000;
+		case 4: price = 550000;
 	}
 
 	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This perk costs atleast %d Tokens!", price);
@@ -23928,10 +23935,10 @@ CMD:perk(playerid, const params[])
 	Dialog_Show(playerid, PERKMENU, DIALOG_STYLE_TABLIST_HEADERS, "Perks",\
 	"ID\tInfo\tCost\n\
 	0\tNone\tFree, I guess?\n\
-	1\tDouble Weapon Damage\t600,000 tokens\n\
-	2\tDouble Health\t450,000 tokens\n\
-	3\tSelf-revive ability\t550,000 tokens\n\
-	4\tRequest a car\t500,000 tokens", "Select", "Exit");
+	1\tDouble Weapon Damage\t650,000 tokens\n\
+	2\tDouble Health\t500,000 tokens\n\
+	3\tSelf-revive ability\t600,000 tokens\n\
+	4\tRequest a car\t550,000 tokens", "Select", "Exit");
 	return 1;
 }
 
@@ -29122,15 +29129,12 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/tools{ffffff} which opens a menu with a list of tools you can buy/use.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Ban evader warnings will no longer spam admins if there's multiple accounts - it will only list one account now.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} E-mail system should now be working properly.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} 'Lottery number will be picked in 0 minutes' bug should now be fixed.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} The police spawns in prison break should now be fixed (will set to correct spawn if you're spawned above garage).\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with /predictteam which would sometimes say you can't use it in copchase.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} 'Saint Jamal Island' removed from the playlist - the island itself is still there.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Palomino Creek spawns relocated so the cops will no longer spawn below the map.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} All perk prices have been increased by 50,000 tokens due to some complaints.\n");
+	strcat(update, "{FFFFFF}Also, perks will NOT be removed, so you can stop suggesting to remove them. Thank you.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "kurac", "picka");
+	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "nigga", "cat");
 	return 1;
 }
 
