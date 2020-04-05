@@ -12,7 +12,7 @@
 		"maddinat0r/sscanf:v2.8.3",
 		"pawn-lang/YSI-Includes@5.x",
 		"Awsomedude/easyDialog",
-		"maddinat0r/samp-discord-connector:v0.3.2",
+		"maddinat0r/samp-discord-connector",
 		"AliLogic/discord-command",
 		"samp-incognito/samp-streamer-plugin",
 		"pBlueG/SA-MP-MySQL:R41-4",
