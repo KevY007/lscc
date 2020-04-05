@@ -650,9 +650,126 @@ CreateV557Mapping(){
     saintjamal = CreateDynamicObjectEx(11414, 3061.083740, -1109.208374, 11.671024, 0.000000, 0.000000, 0.000000, 1000.00, 1000.00); 
     saintjamal = CreateDynamicObjectEx(11414, 3167.114257, -1112.028320, 11.671024, 0.000000, 0.000000, 0.000000, 1000.00, 1000.00); 
     saintjamal = CreateDynamicObjectEx(11414, 3285.775146, -1102.118652, 10.751022, 0.000000, 0.000000, 0.000000, 1000.00, 1000.00); 
+
+    // Market Station
+    new marketstation;
+    marketstation = CreateDynamicObjectEx(970, 825.809570, -1337.390380, 13.076870, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, 7420, "vgnglfcrse1", "fence_iron_256", 0x00000000);
+    SetDynamicObjectMaterial(marketstation, 1, 14608, "triad_big", "silver_coins2", 0x00000000);
+    marketstation = CreateDynamicObjectEx(970, 810.919006, -1337.370361, 13.076870, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, 7420, "vgnglfcrse1", "fence_iron_256", 0x00000000);
+    SetDynamicObjectMaterial(marketstation, 1, 14608, "triad_big", "silver_coins2", 0x00000000);
+    marketstation = CreateDynamicObjectEx(970, 807.478820, -1340.772949, 13.076870, 0.000000, 0.000000, 90.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, 7420, "vgnglfcrse1", "fence_iron_256", 0x00000000);
+    SetDynamicObjectMaterial(marketstation, 1, 14608, "triad_big", "silver_coins2", 0x00000000);
+    marketstation = CreateDynamicObjectEx(970, 815.088684, -1337.370361, 13.076870, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, 7420, "vgnglfcrse1", "fence_iron_256", 0x00000000);
+    SetDynamicObjectMaterial(marketstation, 1, 14608, "triad_big", "silver_coins2", 0x00000000);
+    marketstation = CreateDynamicObjectEx(2773, 818.395446, -1337.367309, 13.046873, 0.000000, 0.000000, 90.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(970, 821.649230, -1337.370361, 13.076870, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, 7420, "vgnglfcrse1", "fence_iron_256", 0x00000000);
+    SetDynamicObjectMaterial(marketstation, 1, 14608, "triad_big", "silver_coins2", 0x00000000);
+    marketstation = CreateDynamicObjectEx(970, 807.478820, -1344.913330, 13.076870, 0.000000, 0.000000, 90.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, 7420, "vgnglfcrse1", "fence_iron_256", 0x00000000);
+    SetDynamicObjectMaterial(marketstation, 1, 14608, "triad_big", "silver_coins2", 0x00000000);
+    marketstation = CreateDynamicObjectEx(2773, 807.495117, -1348.168090, 13.046873, 0.000000, 0.000000, 180.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(970, 807.478820, -1351.453491, 13.076870, 0.000000, 0.000000, 90.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, 7420, "vgnglfcrse1", "fence_iron_256", 0x00000000);
+    SetDynamicObjectMaterial(marketstation, 1, 14608, "triad_big", "silver_coins2", 0x00000000);
+    marketstation = CreateDynamicObjectEx(970, 807.478820, -1355.624755, 13.076870, 0.000000, 0.000000, 90.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, 7420, "vgnglfcrse1", "fence_iron_256", 0x00000000);
+    SetDynamicObjectMaterial(marketstation, 1, 14608, "triad_big", "silver_coins2", 0x00000000);
+    marketstation = CreateDynamicObjectEx(1282, 808.058898, -1337.992919, 13.186873, 0.000000, 0.000000, -47.400012, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(5772, 814.687988, -1364.109985, 4.484375, 0.000000, 0.000000, 46.829494, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    SetDynamicObjectMaterial(marketstation, 5, 12978, "ce_payspray", "sw_shedwall03", 0x00000000);
+    SetDynamicObjectMaterial(marketstation, 6, 12978, "ce_payspray", "sw_shedwall03", 0x00000000);
+    marketstation = CreateDynamicObjectEx(5773, 837.414001, -1361.219970, 10.031295, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, 14387, "dr_gsnew", "mp_gs_kitchfloor", 0xFFFFFFFF);
+    SetDynamicObjectMaterial(marketstation, 1, 12978, "ce_payspray", "sw_shedwall03", 0x00000000);
+    SetDynamicObjectMaterial(marketstation, 3, 10101, "2notherbuildsfe", "sl_vicwall01", 0x00000000);
+    SetDynamicObjectMaterial(marketstation, 4, 10412, "hotel1", "gold128", 0x00000000);
+    SetDynamicObjectMaterial(marketstation, 8, 12978, "ce_payspray", "sw_shedwall03", 0x00000000);
+    marketstation = CreateDynamicObjectEx(18257, 817.746032, -1355.974365, 12.523016, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1465, 810.546813, -1345.396484, 13.668014, 0.000000, 0.000000, 270.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1465, 810.546813, -1345.396484, 15.978008, 0.000000, 0.000000, 270.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1465, 810.546813, -1342.485717, 13.668014, 0.000000, 0.000000, 270.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1464, 825.507263, -1336.424560, 13.694558, 0.000000, 0.000000, 180.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(3529, 824.767700, -1345.200561, 15.719237, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1426, 825.679016, -1346.908325, 12.693616, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1428, 827.109252, -1348.408691, 14.015841, 0.000000, 0.000000, 270.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1449, 827.317138, -1350.764282, 13.037098, 0.000000, 0.000000, -90.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(3172, 805.276184, -1355.770996, 12.490589, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(2934, 820.374450, -1335.631103, 13.991655, 0.000000, 0.000000, 90.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(12930, 819.045104, -1358.363281, 13.375073, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1282, 823.643981, -1339.100341, 13.130079, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1282, 823.643981, -1341.321044, 13.130079, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1282, 823.643981, -1344.152954, 13.130079, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1358, 814.320800, -1335.616821, 13.742608, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(16304, 859.147827, -1411.494995, 2.086250, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1422, 1679.995483, -1958.018066, 13.156879, 0.000000, 0.000000, 90.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1422, 1679.995483, -1953.806640, 13.156879, 0.000000, 0.000000, 90.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(16302, 768.467224, -1327.654418, -0.102683, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(16302, 788.328063, -1360.003662, 1.127318, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(1369, 822.203186, -1372.583984, -2.361129, -1.700000, -89.200050, -1.399999, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(18257, 804.521667, -1338.529174, -1.507811, 0.000000, 0.000000, 138.500000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(3576, 830.649291, -1371.490722, -0.041460, 0.000000, 0.000000, -134.800003, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(19834, 823.451782, -1340.448852, 13.230998, 26.500001, 0.000000, 90.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    marketstation = CreateDynamicObjectEx(19834, 823.451721, -1342.758300, 13.230998, 26.500001, 0.000000, 90.000000, 500.00, 500.00); 
+    SetDynamicObjectMaterial(marketstation, 0, -1, "none", "none", 0xFFFFFFFF);
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    marketstation = CreateDynamicObjectEx(19121, 807.467163, -1338.577270, 13.046879, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    marketstation = CreateDynamicObjectEx(19121, 808.677917, -1337.406860, 13.046879, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    marketstation = CreateDynamicObjectEx(3007, 807.112121, -1367.150146, -2.665433, 35.700023, -36.499980, 0.000000, 500.00, 500.00); 
+    marketstation = CreateDynamicObjectEx(3012, 805.202758, -1363.638061, -3.109660, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    marketstation = CreateDynamicObjectEx(3092, 811.012878, -1368.397949, -2.393314, 93.399963, -88.800010, 49.299999, 500.00, 500.00); 
+    marketstation = CreateDynamicObjectEx(3092, 809.752624, -1367.359252, -2.406471, 93.399963, -88.800010, 49.299999, 500.00, 500.00); 
+    marketstation = CreateDynamicObjectEx(3010, 808.074951, -1364.984985, -2.707435, 0.000000, 83.299987, 0.000000, 500.00, 500.00); 
+    marketstation = CreateDynamicObjectEx(3092, 825.215881, -1356.337036, 13.733215, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    marketstation = CreateDynamicObjectEx(2907, 824.160705, -1354.301879, 12.534677, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
+    marketstation = CreateDynamicObjectEx(2908, 824.147277, -1354.976562, 12.533678, 0.000000, 0.000000, 24.400001, 500.00, 500.00); 
+    marketstation = CreateDynamicObjectEx(2905, 823.563537, -1353.121948, 12.531776, 0.000000, 0.000000, 25.299999, 500.00, 500.00); 
+
+
 	return 1;
 }
 InitV557Mapping(playerid){
+
+    // Market Station
+    RemoveBuildingForPlayer(playerid, 5772, 814.687, -1364.109, 4.484, 0.250);
+    RemoveBuildingForPlayer(playerid, 5985, 814.687, -1364.109, 4.484, 0.250);
+    RemoveBuildingForPlayer(playerid, 5773, 837.414, -1361.219, 10.031, 0.250);
+    RemoveBuildingForPlayer(playerid, 5950, 837.414, -1361.219, 10.031, 0.250);
 
 	return playerid;
 }

@@ -21241,7 +21241,7 @@ new callsignUnits[5][2] =
 	"X"
 };
 
-StartGame() // New version 7/2/2020 by CodeName420 - added Immigrant Escape
+StartGame() // Originally by KevY, last updated by CodeName420 (hood defense added)
 {
     if(gameStatus != 0 && gameStatus != 2) return 0;
     format(FirstShooter, MAX_PLAYER_NAME, "NaN");
@@ -29128,7 +29128,7 @@ CMD:update(playerid)
 	new update[2000];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/tools{ffffff} which opens a menu with a list of tools you can buy/use.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a new Market station mapping by CodeName420.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Palomino Creek spawns relocated so the cops will no longer spawn below the map.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} All perk prices have been increased by 50,000 tokens due to some complaints.\n");
 	strcat(update, "{FFFFFF}Also, perks will NOT be removed, so you can stop suggesting to remove them. Thank you.\n");
