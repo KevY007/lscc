@@ -13900,7 +13900,7 @@ public PlayerUpdateTimer(playerid)
 		}
 	}
 
-	if(Jammer[playerid] == true || (gameMap == 9 && PlayerInfo[playerid][inGame] == true))
+	if(Jammer[playerid] == true)
 	{
 		HidePlayerFromMap(playerid);
 	}
