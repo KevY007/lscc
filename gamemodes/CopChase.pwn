@@ -10273,7 +10273,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 	GetPVarString(playerid, "LogPlayer", target, 64);
 
 	Log("Admin", PlayerName(playerid), "%s Attempted to check logs on %s for %s.", TimeDate(), inputtext, target);
-	
+
 	if(PlayerInfo[playerid][Admin] < 3 && (!strcmp(inputtext, "IP") || !strcmp(inputtext, "ISP"))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to see IP/ISP logs!");
 
 	if(PlayerInfo[playerid][Admin] < 2 && !strcmp(inputtext, "PM")) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to see PM logs!");
@@ -27287,8 +27287,8 @@ CMD:givetokens(playerid, const params[])
 	PlayerInfo[playerid][Tokens] -= cash;
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s has given you %d tokens. You have total of %d tokens now", PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] You have given %s %d tokens. You have %d tokens left now", PlayerName(target, true), cash, PlayerInfo[playerid][Tokens]);
-	Log("Givetokens", PlayerName(playerid), "%s %s gave %d tokens to %s. %s has total of %d tokens now.", TimeDate(), PlayerName(playerid), cash, PlayerName(target),PlayerName(target), PlayerInfo[target][Tokens]);
-	Log("Givetokens", PlayerName(target), "%s %s received %d tokens from %s. %s has total of %d tokens now.", TimeDate(), PlayerName(target), cash, PlayerName(playerid),PlayerName(target), PlayerInfo[target][Tokens]);	
+	Log("Givetokens", PlayerName(playerid), "%s Gave %d tokens to %s. Sender has total of %d tokens now.", TimeDate(), cash, PlayerName(target), PlayerInfo[playerid][Tokens]);
+	Log("Givetokens", PlayerName(target), "%s Received %d tokens from %s. Receiver has total of %d tokens now.", TimeDate(), cash, PlayerName(playerid), PlayerInfo[target][Tokens]);	
 	SavePlayer(target);
 	SavePlayer(playerid);
 	return 1;
@@ -27304,8 +27304,8 @@ CMD:agivetokens(playerid, const params[])
 	PlayerInfo[target][Tokens] += cash;
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s {FFFFFF}%s has given you %d tokens. You have total of %d tokens now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] You have given %s %d tokens.", PlayerName(target, true), cash, PlayerInfo[playerid][Tokens]);
-	Log("Givetokens", PlayerName(playerid), "%s %s gave %d tokens to %s. %s has total of %d tokens now.", TimeDate(), PlayerName(playerid), cash, PlayerName(target),PlayerName(target), PlayerInfo[target][Tokens]);
-	Log("Givetokens", PlayerName(target), "%s %s received %d tokens from %s. %s has total of %d tokens now.", TimeDate(), PlayerName(target), cash, PlayerName(playerid),PlayerName(target), PlayerInfo[target][Tokens]);
+	Log("Givetokens", PlayerName(playerid), "%s [ADM] Gave %d tokens to %s. Sender has total of %d tokens now.", TimeDate(), cash, PlayerName(target), PlayerInfo[playerid][Tokens]);
+	Log("Givetokens", PlayerName(target), "%s [ADM] Received %d tokens from %s. Receiver has total of %d tokens now.", TimeDate(), cash, PlayerName(playerid), PlayerInfo[target][Tokens]);	
 	SavePlayer(target);
 	return 1;
 }
