@@ -4231,7 +4231,7 @@ enum eLogQueue
 	eBody[384]
 };
 
-new LogQueue[10][eLogQueue];
+new LogQueue[30][eLogQueue];
 
 Log(const logType[], const logHead[], const logBody[], {Float, _}:...)
 {
@@ -10351,6 +10351,8 @@ CMD:logs(playerid, const params[])
 		Anticheat\n\
 		Admin\n\
 		Namechange\n\
+		Damage\n\
+		Commands\n\
 		Misc\n\
 		PM\n\
 		IP\n\
@@ -14530,6 +14532,7 @@ public OnPlayerCommandPerformed(playerid,cmdtext[], success)
 	PlayerAFK[playerid] = 0;
 	if(strcmp(cmdtext, "/changepass", true, 10) && strcmp(cmdtext, "o"))
 	{
+		Log("Commands", PlayerName(playerid), "%s %s", TimeDate(), cmdtext);
 		foreach(new z : Player)
 		{
 		    if(PlayerInfo[z][LoggedIn] == true)
@@ -15709,6 +15712,12 @@ ChangePlayerName(playerid, newname[])
 	mysql_tquery(Database, string);
 
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Session'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
+
+	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Commands'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
+
+	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Damage'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
 
 	Log("Namechange", newname, "Name changed from %s to %s.", PlayerName(playerid), newname);
@@ -20377,6 +20386,15 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		GetPlayerHealth(damagedid, hp);
 		GetPlayerArmour(damagedid, armor);
+
+		if(weaponid != 0)
+		{
+			Log("Damage", PlayerName(playerid), "%s Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d)", TimeDate(), PlayerName(damagedid), \
+			GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
+
+			Log("Damage", PlayerName(damagedid), "%s Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", TimeDate(), PlayerName(playerid), \
+			GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
+		}
 	}
     return 1;
 }
