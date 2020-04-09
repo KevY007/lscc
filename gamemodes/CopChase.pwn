@@ -8514,7 +8514,7 @@ public OnGameModeInit()
 	ProtectPresidentGangZone[3] = GangZoneCreate(932, 1700.5, 991, 1767.5);
 	ProtectPresidentGangZone[4] = GangZoneCreate(-713, 928.5, -662, 976.5);
 
-    foreach(new id : Player)
+    for(new id = 0; id < MAX_PLAYERS; id++)
     {
     	PlayerInfo[id][hasShotTag] = Create3DTextLabel(" ", COLOR_GOLD, 0.0, 0.0, 999999.0, 150.0, 0, 1);
 		RevivingText[id] = Create3DTextLabel(" ", COLOR_DARKGREENLSRP, 0.0, 0.0, 999999.0, 25.0, 0, 1);
