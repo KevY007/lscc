@@ -9051,10 +9051,6 @@ CMD:aimbotchecking(playerid, const params[])
 		}
 		case 2:
 		{
-			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {00FF33}SIDEWAYS.", PlayerName(playerid, true), PlayerName(id, true)));
-		}
-		case 3:
-		{
 			PlayerInfo[id][AimbotChecking] = 0;
 			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {FF0000}OFF.", PlayerName(playerid, true), PlayerName(id, true)));
 		}   		
@@ -20011,18 +20007,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				new Float: x, Float: y, Float: z;
 				GetPlayerPos(damagedid, x, y, z);
 				SetPlayerPos(damagedid, x, y, z+3.5);
-				damage = damage / 2;
-			}
-			case 2:
-			{
-				new Float: x, Float: y, Float: z;
-				GetPlayerPos(playerid, x, y, z);
-				GetXYInFrontOfPlayer(playerid, x, y, 3.8);
-				switch(random(2))
-				{
-					case 0: SetPlayerPos(damagedid, x, y-2.25, z);
-					case 1: SetPlayerPos(damagedid, x-2.25, y, z);
-				}
 				damage = damage / 2;
 			}
 		}
