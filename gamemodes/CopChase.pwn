@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.7-R5"
+#define SCRIPT_VERSION             			"5.5.8"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -434,6 +434,7 @@ AntiDeAMX()
 #define SELECTION_DONATOR_SKINS				8
 #define SELECTION_CAR_SELL				    9
 #define SELECTION_CAR_FUGITIVE              10
+#define SELECTION_CAR_SELLPLAYER			11
 
 #define MAX_LOGIN_HISTORY 					500
 
@@ -1120,7 +1121,12 @@ enum ePlayerData
 	FPS,
 	ConnectionSeconds,
 	ConnectionMinutes,
-	ConnectionHours
+	ConnectionHours,
+
+	VehicleOfferedTo,
+	VehicleOfferedPrice,
+	VehicleOfferedModel,
+	VehicleOfferedWhen
 };
 
 new bool:HiddenFromMap[MAX_PLAYERS];
@@ -9260,7 +9266,7 @@ CMD:checkstats(playerid, const params[])
 		if(!sscanf(params, "u", id))
 		{
 			if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-            if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+            if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
             ShowStats(playerid, id);
 		}
         else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkstats [ID]");
@@ -9988,6 +9994,37 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 
 		Dialog_Show(playerid, SELLCAR, DIALOG_STYLE_MSGBOX, sprintf("Sell Car - %s", GetVehicleNameFromModelEx(modelid, 1)), szMsg, "Sell", "Exit");
 	}
+	if(extraid == SELECTION_CAR_SELLPLAYER)
+	{
+		if(!response) 
+		{
+			PlayerInfo[playerid][VehicleOfferedModel] = -1;
+			PlayerInfo[playerid][VehicleOfferedTo] = INVALID_PLAYER_ID;
+			return SendClientMessageEx(playerid, 0xFF0000FF, "Canceled Car Sell menu");
+		}
+		if(HasUnlockedCar(playerid, modelid) == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not unlocked this car!");
+
+		if(modelid < 400 || modelid > 611) return SendClientMessageEx(playerid, COLOR_RED, "Invalid vehicle model?!");
+
+		if(!IsPlayerConnected(PlayerInfo[playerid][VehicleOfferedTo])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+		if(PlayerInfo[PlayerInfo[playerid][VehicleOfferedTo]][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+		
+		if(PlayerInfo[playerid][VehicleOfferedPrice] > PlayerInfo[PlayerInfo[playerid][VehicleOfferedTo]][Tokens]) 
+			return SendClientMessageEx(playerid, COLOR_RED, "The person you are trying to sell a car to is broke.");
+		
+		PlayerInfo[playerid][VehicleOfferedModel] = modelid;
+
+		PlayerInfo[playerid][VehicleOfferedWhen] = gettime();
+
+		SendClientMessageEx(PlayerInfo[playerid][VehicleOfferedTo], 0x00CCFFFF, "* {FFFFFF}%s (%d) has offered to sell you their {00CCFF}%s {FFFFFF}for {FFFF00}%d {FFFFFF}tokens.", 
+			PlayerName(playerid, true), playerid, GetVehicleNameFromModelEx(modelid, 0), PlayerInfo[playerid][VehicleOfferedPrice]);
+
+		SendClientMessageEx(PlayerInfo[playerid][VehicleOfferedTo], 0x00CCFFFF, "* {FFFFFF}In order to purchase the vehicle, use {00CCFF}/buyvehicle %d{FFFFFF} within 120 seconds.", 
+			playerid);
+
+		SendClientMessageEx(playerid, 0x00CCFFFF, "* {FFFFFF}%s's offer sent to {00CCFF}%s {FFFFFF}for {FFFF00}%d {FFFFFF}tokens.", 
+			GetVehicleNameFromModelEx(modelid, 0), PlayerName(PlayerInfo[playerid][VehicleOfferedTo], true), PlayerInfo[playerid][VehicleOfferedPrice]);
+	}
 	if(extraid == SELECTION_CAR_FUGITIVE)
 	{
 		if(response)
@@ -10494,7 +10531,7 @@ CMD:clearadminrecord(playerid, const params[])
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] clearadminrecord [target]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 
 	new szQuery[128];
 	mysql_format(Database, szQuery, sizeof szQuery, "DELETE FROM `AdminRecords` WHERE `ID` = %d", PlayerInfo[target][ID]);
@@ -10510,7 +10547,7 @@ CMD:clearloginhistory(playerid, const params[])
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] clearloginhistory [target]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 
 	new szQuery[128];
 	mysql_format(Database, szQuery, sizeof szQuery, "DELETE FROM `LoginHistory` WHERE `ID` = %d", PlayerInfo[target][ID]);
@@ -11025,7 +11062,7 @@ CMD:fpscheck(playerid,params[])
     if(target == INVALID_PLAYER_ID) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid player ID!");
 
     if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 
     SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s's FPS: %d", PlayerName(target, true), PlayerInfo[target][FPS]);
     return 1;
@@ -11381,6 +11418,11 @@ public OnPlayerConnect(playerid)
 
 	Tracker[playerid] = false;
 	TrackerBullets[playerid] = 0;
+
+	PlayerInfo[playerid][VehicleOfferedTo] = INVALID_PLAYER_ID;
+	PlayerInfo[playerid][VehicleOfferedPrice] = -1;
+	PlayerInfo[playerid][VehicleOfferedModel] = -1;
+	PlayerInfo[playerid][VehicleOfferedWhen] = gettime() - 120;
 
 	Lagged[playerid] = false;
 
@@ -12177,6 +12219,20 @@ public OnPlayerDisconnect(playerid, reason)
     IsRappelling[playerid] = 0;
     KillTimer(LandingChecker[playerid]);
     KillTimer(VerifyTimer[playerid]);
+
+	
+
+	foreach(new p : Player)
+	{
+		if(PlayerInfo[p][VehicleOfferedTo] != INVALID_PLAYER_ID)
+		{
+			if(PlayerInfo[p][VehicleOfferedTo] == playerid)
+			{
+				PlayerInfo[playerid][VehicleOfferedModel] = -1;
+				PlayerInfo[playerid][VehicleOfferedTo] = INVALID_PLAYER_ID;
+			}
+		}
+	}
 
 	if(IsValidVehicle(gameVehicle[playerid]))
     {
@@ -13370,7 +13426,7 @@ CMD:setteam(playerid, const params[])
 	new target;
 	if(sscanf(params, "us[32]", target, team)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setteam [target] [cop/fugitive]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_RED, "Target is not spawned!");
 	if(gameStatus != 1) return SendClientMessageEx(playerid, COLOR_RED, "There is no current ongoing game!");
 	if(Iter_Contains(Cops, target)) Iter_Remove(Cops, target);
@@ -15136,7 +15192,7 @@ CMD:removelastrecord(playerid, const params[])
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] removelastrecord [user]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     
 	new szquery[256];
 	mysql_format(Database, szquery, sizeof szquery, "DELETE FROM `AdminRecords` WHERE `ID` = %d ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
@@ -15345,7 +15401,7 @@ CMD:mutel(playerid, const params[])
 	new target, time;
 	if(sscanf(params, "ud", target, time)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] mutel [target] [minutes]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot mute higher or equal admin than you!");
 	PlayerInfo[target][Muted] = 1;
 	PlayerInfo[target][MuteTimeLeft] += 60 * time;
@@ -15394,7 +15450,7 @@ CMD:mute(playerid, const params[])
 	new target, time, reason[256];
 	if(sscanf(params, "uds[256]", target, time, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] mute [target] [minutes] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot jail higher or equal admin than you!");
 	PlayerInfo[target][Muted] = 1;
 	PlayerInfo[target][MuteTimeLeft] += 60 * time;
@@ -15441,7 +15497,7 @@ CMD:unmute(playerid, const params[])
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] unmute [target]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Muted] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot unmute someone who is not muted!");
 	PlayerInfo[target][Muted] = 0;
 	PlayerInfo[target][MuteTimeLeft] = 0;
@@ -15456,7 +15512,7 @@ CMD:jail(playerid, const params[])
 	new target, time, reason[256];
 	if(sscanf(params, "uds[256]", target, time, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] jail [target] [minutes] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot jail higher or equal admin than you!");
 	JailPlayer(target, time, reason);
 	new prntStr[512];
@@ -15503,7 +15559,7 @@ CMD:warn(playerid, const params[])
 	new target, reason[256];
 	if(sscanf(params, "us[256]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] warn [target] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot warn higher or equal admin than you!");
 	PlayerInfo[target][Warns]++;
 	format(PlayerInfo[target][LastWarnReason], 127, reason);
@@ -15551,7 +15607,7 @@ CMD:unjail(playerid, const params[])
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] unjail [target]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Jailed] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot unjail someone who is not jailed!");
 	PlayerInfo[target][Jailed] = 0;
 	PlayerInfo[target][JailTimeLeft] = 0;
@@ -15567,7 +15623,7 @@ CMD:forcetutorial(playerid, const params[])
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] forcetutorial [target]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	cmd_tutorial(target);
 	SendClientMessageEx(target, COLOR_ACMD, "[!] You have been forced to read the tutorial again.");
@@ -15581,7 +15637,7 @@ CMD:forcerules(playerid, const params[])
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] forcerules [target]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	cmd_rules(target);
 	SendClientMessageEx(target, COLOR_ACMD, "[!] You have been forced to read the rules again.");
@@ -15669,7 +15725,7 @@ CMD:forcerule(playerid, const params[])
 	new target, rule;
 	if(sscanf(params, "ud", target, rule)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] forcerule [target] [rule]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
     
 	mysql_tquery(Database, "SELECT * FROM `Rules`", "OnPlayerForceRule", "ddd", playerid, target, rule);
@@ -15772,7 +15828,7 @@ CMD:setname(playerid, const params[])
 	{
 	    if(!IsValidName(newname)) return SendClientMessageEx(playerid, COLOR_RED, "That name is not valid!");
 	    if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-		if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+		if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot change names of higher or equal admin than you!");
         new string[512];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", newname);
@@ -15824,7 +15880,7 @@ CMD:ban(playerid, const params[])
 	if(sscanf(params, "uds[256]", target, hours, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ban [target] [hours] [reason]");
 	if(hours < 1 || hours > 8760) return SendClientMessageEx(playerid, COLOR_RED, "Hours must be between 1-8760 (aka 1 year)");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	//if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	//if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
     
 	Log("Admin", PlayerName(playerid), "%s Banned %s for %s (%d hours).", TimeDate(), PlayerName(target, true), reason, hours);
@@ -16608,7 +16664,7 @@ CMD:ipban(playerid, const params[])
 	new target, reason[256];
 	if(sscanf(params, "us[256]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ipban [target] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 
 	BanPlayer(PlayerName(playerid), target, reason, true);
@@ -16670,7 +16726,7 @@ CMD:dragout(playerid, const params[])
 	if(!Iter_Contains(Cops, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only cops can use this command!");
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dragout [playerid]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(IsPlayerConnected(beingDragged[target])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already dragged/being dragged!");
 
 	new Float:pX, Float:pY, Float:pZ;
@@ -16699,7 +16755,7 @@ CMD:slap(playerid, const params[])
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] slap [target-id]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "I won't allow you to slap big nibbers anymore!");
 	new Float:pX, Float:pY, Float:pZ;
 	GetPlayerPos(target, pX, pY, pZ);
@@ -16719,7 +16775,7 @@ CMD:silentslap(playerid, const params[])
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] silentslap [target-id]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "I won't allow you to slap big nibbers anymore!");
 	new Float: hp;
 	GetPlayerHealth(target, hp);
@@ -16759,7 +16815,7 @@ CMD:setvw(playerid, const params[])
 	new target, vwid;
 	if(sscanf(params, "ud", target, vwid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setvw [playerid] [vw]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	SetPlayerVirtualWorld(target, vwid);
 	new inStr[128];
 	format(inStr, 128, "%s has set your virtual world to %d.", PlayerName(playerid, true), vwid);
@@ -16774,7 +16830,7 @@ CMD:setinterior(playerid, const params[])
 	new target, vwid;
 	if(sscanf(params, "ud", target, vwid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setinterior [playerid] [interior]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	SetPlayerInterior(target, vwid);
 	new inStr[128];
 	format(inStr, 128, "%s has set your interior to %d.", PlayerName(playerid, true), vwid);
@@ -18320,6 +18376,102 @@ CMD:buycar(playerid, const params[])
 	{
 	    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] buycar <cop/fugitive>");
 	}
+	return 1;
+}
+
+CMD:buyvehicle(playerid, const params[])
+{
+	new target;
+
+	if(sscanf(params, "u", target))
+		return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] buyvehicle [target]");
+
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+
+	if(PlayerInfo[target][VehicleOfferedTo] != playerid || (PlayerInfo[target][VehicleOfferedModel] < 400 || PlayerInfo[target][VehicleOfferedModel] > 611)) 
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}They haven't offered you anything.");
+
+	if(PlayerInfo[target][VehicleOfferedPrice] > PlayerInfo[playerid][Tokens]) 
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot afford the vehicle offer.");
+
+	if(gettime() - PlayerInfo[target][VehicleOfferedWhen] > 120) 
+	{
+		PlayerInfo[target][VehicleOfferedPrice] = -1;
+		PlayerInfo[target][VehicleOfferedTo] = INVALID_PLAYER_ID;
+		PlayerInfo[target][VehicleOfferedModel] = -1;
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The offer has expired!.");
+	}
+
+	if(HasUnlockedCar(playerid, PlayerInfo[target][VehicleOfferedModel]) == true) 
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have already unlocked this car!");
+
+	RemoveCarFromPlayer(target, PlayerInfo[target][VehicleOfferedModel]);
+	
+	PlayerInfo[playerid][Tokens] -= PlayerInfo[target][VehicleOfferedPrice];
+	PlayerInfo[target][Tokens] += PlayerInfo[target][VehicleOfferedPrice];
+
+	UnlockCarForPlayer(playerid, PlayerInfo[target][VehicleOfferedModel]);
+	SavePlayer(playerid);
+	SavePlayer(target);
+
+	SendClientMessageEx(playerid, COLOR_GREEN, "You have successfully bought a %s for %d tokens from %s!", GetVehicleNameFromModelEx(PlayerInfo[target][VehicleOfferedModel], 0), 
+	PlayerInfo[target][VehicleOfferedPrice], PlayerName(target, true));
+
+	SendClientMessageEx(target, COLOR_GREEN, "%s has purchased your %s for %d tokens.", PlayerName(playerid, true), 
+	GetVehicleNameFromModelEx(PlayerInfo[target][VehicleOfferedModel], 0), PlayerInfo[target][VehicleOfferedPrice]);
+
+	Log("Givetokens", PlayerName(playerid), "%s Bought a %s for %d tokens from %s.", TimeDate(), GetVehicleNameFromModelEx(PlayerInfo[target][VehicleOfferedModel], 0), 
+	PlayerInfo[target][VehicleOfferedPrice], PlayerName(target));
+	Log("Givetokens", PlayerName(target), "%s Sold a %s for %d tokens to %s.", TimeDate(), GetVehicleNameFromModelEx(PlayerInfo[target][VehicleOfferedModel], 0), 
+	PlayerInfo[target][VehicleOfferedPrice], PlayerName(playerid));	
+
+	PlayerInfo[target][VehicleOfferedPrice] = -1;
+	PlayerInfo[target][VehicleOfferedTo] = INVALID_PLAYER_ID;
+	PlayerInfo[target][VehicleOfferedModel] = -1;
+	return 1;
+}
+
+CMD:sellcartoplayer(playerid, const params[])
+{
+	new target, price;
+
+	if(sscanf(params, "ud", target, price)) {
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] sellcartoplayer [target] [price]");
+		SendClientMessageEx(playerid, COLOR_USAGE, "You will be shown the vehicle selection list to sell the car once you confirm the target and price.");
+		return 1;
+	}
+
+	PlayerInfo[playerid][VehicleOfferedModel] = -1;
+	PlayerInfo[playerid][VehicleOfferedPrice] = -1;
+
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+	if(price < 1 || price > 1000000) return SendClientMessageEx(playerid, COLOR_RED, "You cannot go below 1 or above 1,000,000.");
+	if(price > PlayerInfo[target][Tokens]) return SendClientMessageEx(playerid, COLOR_RED, "The person you are trying to sell a car to is broke.");
+
+	PlayerInfo[playerid][VehicleOfferedTo] = target;
+	PlayerInfo[playerid][VehicleOfferedPrice] = price;
+
+	new cnt = 0;
+	new vList[211];
+	    
+	new sploded[64][32];
+	strexplode(sploded, PlayerInfo[playerid][CarsUnlocked], "|");
+
+	for(new n = 0; n < sizeof(sploded); n++)
+	{
+   		if(IsNumeric(sploded[n]))
+   		{
+   		    if(strval(sploded[n]) >= 400 && strval(sploded[n]) <= 611)
+   		    {
+				vList[cnt] = strval(sploded[n]);
+				cnt++;
+			}
+   		}
+	}
+
+	ShowModelSelectionMenuEx(playerid, vList, cnt, "Select Vehicle To Sell", SELECTION_CAR_SELLPLAYER);
 	return 1;
 }
 
@@ -27084,7 +27236,7 @@ CMD:fakemakeadmin(playerid, const params[])
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakemakeadmin [target-id] [level]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	new inStr[128];
 	format(inStr, 128, "%s has set %s's admin level to %s", PlayerName(playerid, true), PlayerName(target, true), AdminLevelNameEx(cash, true));
 	AdminMsgToAll(inStr);
@@ -27098,7 +27250,7 @@ CMD:setflags(playerid, const params[])
 	if(sscanf(params, "us[128]", target, flag)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setflags [target-id] [flag]");
 	
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	
 	if(!strcmp(flag, "teleportperms"))
 	{
@@ -27142,7 +27294,7 @@ CMD:makeadmin(playerid, const params[])
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] makeadmin [target-id] [level]");
 	else if(cash < 0 || cash > 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Admin levels are between 1 and 6!");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is higher admin than you!");
     if(PlayerInfo[playerid][Admin] == 5 && cash > 3) return SendClientMessageEx(playerid, COLOR_RED, "You can only make Moderator(1) - General admins (3)!");
 	PlayerInfo[target][Admin] = cash;
@@ -27162,7 +27314,7 @@ CMD:makedonator(playerid, const params[])
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] makedonator [target-id] [level]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	PlayerInfo[target][Donator] = cash;
 	new inStr[128];
 	format(inStr, 128, "%s has set your donator level to %d", PlayerName(playerid, true), cash);
@@ -27179,7 +27331,7 @@ CMD:makedj(playerid, const params[])
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] makedj [target-id] [level 0 = no 1 = yes]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	PlayerInfo[target][DJ] = cash;
 	new inStr[128];
 	format(inStr, 128, "%s has set your DJ Status to %d", PlayerName(playerid, true), cash);
@@ -27215,7 +27367,7 @@ CMD:setscore(playerid, const params[])
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setscore [target-id] [score]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	PlayerInfo[target][Score] = cash;
 	new inStr[128];
 	format(inStr, 128, "%s "COLOR_ADMINCOMMAND"%s has set %s's score to %d.", AdminLevelName(playerid, true), PlayerName(playerid, true), PlayerName(target, true), cash);
@@ -27230,7 +27382,7 @@ CMD:setkills(playerid, const params[])
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setkills [target-id] [kills]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	PlayerInfo[target][Kills] = cash;
 	new inStr[128];
 	format(inStr, 128, "%s "COLOR_ADMINCOMMAND"%s has set %s's kills to %d.", AdminLevelName(playerid, true), PlayerName(playerid, true), PlayerName(target, true), cash);
@@ -27245,7 +27397,7 @@ CMD:setdeaths(playerid, const params[])
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setdeaths [target-id] [deaths]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	PlayerInfo[target][Deaths] = cash;
 	new inStr[128];
 	format(inStr, 128, "%s "COLOR_ADMINCOMMAND"%s has set %s's deaths to %d.", AdminLevelName(playerid, true), PlayerName(playerid, true), PlayerName(target, true), cash);
@@ -27260,7 +27412,7 @@ CMD:setwarns(playerid, const params[])
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setwarns [target-id] [warns]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	PlayerInfo[target][Warns] = cash;
 	new inStr[128];
 	format(inStr, 128, "%s "COLOR_ADMINCOMMAND"%s has set %s's warns to %d.", AdminLevelName(playerid, true), PlayerName(playerid, true), PlayerName(target, true), cash);
@@ -27280,7 +27432,7 @@ CMD:givetokens(playerid, const params[])
 	if(PlayerInfo[target][Score] < 250) return SendClientMessageEx(playerid, COLOR_RED, "That player has less than 250 score!");
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] givetokens [target-id] [tokens]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(cash < 1 || cash > 100000) return SendClientMessageEx(playerid, COLOR_RED, "You cannot go below 1 or 100,000.");
 	if(cash > PlayerInfo[playerid][Tokens]) return SendClientMessageEx(playerid, COLOR_RED, "You don't have that much tokens!");
 	PlayerInfo[target][Tokens] += cash;
@@ -27300,7 +27452,7 @@ CMD:agivetokens(playerid, const params[])
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] agivetokens [target-id] [tokens]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	PlayerInfo[target][Tokens] += cash;
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s {FFFFFF}%s has given you %d tokens. You have total of %d tokens now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] You have given %s %d tokens.", PlayerName(target, true), cash, PlayerInfo[playerid][Tokens]);
@@ -27316,7 +27468,7 @@ CMD:givenamechange(playerid, const params[])
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] givenamechange [target-id] [amount]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	PlayerInfo[target][Namechanges] += cash;
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] %s {FFFFFF}%s has given you %d name changes. You have total of %d name changes now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Namechanges]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] You have given %s %d name changes.", PlayerName(target, true), cash, PlayerInfo[playerid][Namechanges]);
@@ -27357,7 +27509,7 @@ CMD:transfernamechanges(playerid, const params[])
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] transfernamechanges [target-id] [amount]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not logged in!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(cash < 1 || cash > 100000) return SendClientMessageEx(playerid, COLOR_RED, "You cannot go below 1 or 100,000.");
 	if(cash > PlayerInfo[playerid][Namechanges]) return SendClientMessageEx(playerid, COLOR_RED, "You don't have that much name changes!");
 	PlayerInfo[target][Namechanges] += cash;
@@ -29156,10 +29308,14 @@ CMD:update(playerid)
 	new update[2000];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a new Market station mapping by CodeName420.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Palomino Creek spawns relocated so the cops will no longer spawn below the map.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} All perk prices have been increased by 50,000 tokens due to some complaints.\n");
-	strcat(update, "{FFFFFF}Also, perks will NOT be removed, so you can stop suggesting to remove them. Thank you.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Toys system has been re-added with a few optimisation changes.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Changes in logging system.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Vehicle selling system! /sellcartoplayer & /buyvehicle.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the 'THIS PLAYER HAS SHOT' tag bug.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players are no longer hidden in hood defense.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Toys have been re-added .\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
+
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "nigga", "cat");
@@ -30102,7 +30258,7 @@ CMD:cmds(playerid)
 					{F4DCDC}[GAME] /car /skin /anims /scrollwep /report /rules /autojoin /cw /toys /buytoys");
 
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /low /admins /spec /medkit /toolkit /nitrous");
-	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /sellcar /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
+	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun");
 
 	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject");
@@ -30111,7 +30267,8 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram");
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
-	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /pay /givetokenstoall /transfernamechanges /buyammo /mybounty /email");
+	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
+	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle");
 
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l /lobby /derby");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime");
