@@ -29313,7 +29313,6 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Vehicle selling system! /sellcartoplayer & /buyvehicle.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the 'THIS PLAYER HAS SHOT' tag bug.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players are no longer hidden in hood defense.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Toys have been re-added .\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
