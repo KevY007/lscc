@@ -10022,8 +10022,10 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 		SendClientMessageEx(PlayerInfo[playerid][VehicleOfferedTo], 0x00CCFFFF, "* {FFFFFF}In order to purchase the vehicle, use {00CCFF}/buyvehicle %d{FFFFFF} within 120 seconds.", 
 			playerid);
 
-		SendClientMessageEx(playerid, 0x00CCFFFF, "* {FFFFFF}%s's offer sent to {00CCFF}%s {FFFFFF}for {FFFF00}%d {FFFFFF}tokens.", 
+		SendClientMessageEx(playerid, 0x00CCFFFF, "* {FFFFFF}You have sent %s's offer to {00CCFF}%s {FFFFFF}for {FFFF00}%d {FFFFFF}tokens.", 
 			GetVehicleNameFromModelEx(modelid, 0), PlayerName(PlayerInfo[playerid][VehicleOfferedTo], true), PlayerInfo[playerid][VehicleOfferedPrice]);
+
+		SendClientMessageEx(playerid, COLOR_USAGE, "You can /canceloffer any time to cancel selling the vehicle.");
 	}
 	if(extraid == SELECTION_CAR_FUGITIVE)
 	{
@@ -18430,6 +18432,16 @@ CMD:buyvehicle(playerid, const params[])
 	PlayerInfo[target][VehicleOfferedTo] = INVALID_PLAYER_ID;
 	PlayerInfo[target][VehicleOfferedModel] = -1;
 	return 1;
+}
+
+CMD:canceloffer(playerid)
+{
+	PlayerInfo[playerid][VehicleOfferedModel] = -1;
+	PlayerInfo[playerid][VehicleOfferedTo] = INVALID_PLAYER_ID;
+	PlayerInfo[playerid][VehicleOfferedPrice] = -1;
+
+	SendClientMessageEx(playerid, COLOR_ACMD, "[#] {FFFFFF}You have cancelled all sent car offer(s).");
+	return 1; 
 }
 
 CMD:sellcartoplayer(playerid, const params[])
@@ -27456,8 +27468,8 @@ CMD:agivetokens(playerid, const params[])
 	PlayerInfo[target][Tokens] += cash;
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s {FFFFFF}%s has given you %d tokens. You have total of %d tokens now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] You have given %s %d tokens.", PlayerName(target, true), cash, PlayerInfo[playerid][Tokens]);
-	Log("Givetokens", PlayerName(playerid), "%s [ADM] Gave %d tokens to %s. Sender has total of %d tokens now.", TimeDate(), cash, PlayerName(target), PlayerInfo[playerid][Tokens]);
-	Log("Givetokens", PlayerName(target), "%s [ADM] Received %d tokens from %s. Receiver has total of %d tokens now.", TimeDate(), cash, PlayerName(playerid), PlayerInfo[target][Tokens]);	
+	Log("Givetokens", PlayerName(playerid), "%s Admin Gave %d tokens to %s. Sender has total of %d tokens now.", TimeDate(), cash, PlayerName(target), PlayerInfo[playerid][Tokens]);
+	Log("Givetokens", PlayerName(target), "%s Admin Received %d tokens from %s. Receiver has total of %d tokens now.", TimeDate(), cash, PlayerName(playerid), PlayerInfo[target][Tokens]);	
 	SavePlayer(target);
 	return 1;
 }
