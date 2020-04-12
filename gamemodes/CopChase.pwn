@@ -1115,6 +1115,7 @@ enum ePlayerData
 	PlacedBlockades,
 	bool: OOCStatus,
 	AimbotChecking,
+	Float:SlapDistance,
 	UpdateTimer,
 	bool: DonatorStatus,
 	DrunkLevelLast,
@@ -9054,6 +9055,7 @@ CMD:aimbotchecking(playerid, const params[])
 		case 1:
 		{
 			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {00FF33}UPWARD.", PlayerName(playerid, true), PlayerName(id, true)));
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /slapdist to change the slap power for this mode.");
 		}
 		case 2:
 		{
@@ -9061,6 +9063,20 @@ CMD:aimbotchecking(playerid, const params[])
 			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {FF0000}OFF.", PlayerName(playerid, true), PlayerName(id, true)));
 		}   		
    	}
+    return 1;
+}
+
+CMD:slapdist(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+    new id, Float: dist;
+    if (sscanf(params, "uf", id, dist)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] slapdist [player] [dist: default=3.5]");
+    if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
+    if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
+
+   	PlayerInfo[id][SlapDistance] = dist;
+
+	SendAdminMessage(sprintf("%s has set %s's slap distance to {00FF33}%0.2fm.", PlayerName(playerid, true), PlayerName(id, true), PlayerInfo[id][SlapDistance]));
     return 1;
 }
 
@@ -11403,6 +11419,7 @@ public OnPlayerConnect(playerid)
 	isFucked[playerid] = false;
 	pickedNumber[playerid] = -1;
 	canSelfRevive[playerid] = false;
+	PlayerInfo[playerid][SlapDistance] = 3.5;
 //	WarTeam[playerid] = -1;
 	Jammer[playerid] = false;
 	pWeather[playerid] = -1;
@@ -16761,7 +16778,7 @@ CMD:slap(playerid, const params[])
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "I won't allow you to slap big nibbers anymore!");
 	new Float:pX, Float:pY, Float:pZ;
 	GetPlayerPos(target, pX, pY, pZ);
-	pZ += 5.0;
+	pZ += PlayerInfo[target][SlapDistance];
 	SetPlayerPos(target, pX, pY, pZ);
 	new inStr[128];
 	format(inStr, 128, "%s has been slapped by %s.", PlayerName(target, true), PlayerName(playerid, true));
@@ -19973,6 +19990,38 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				damage = 25.0;
 				penetration = 30.0;
+				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
+				{
+					damage = 30.0;
+					penetration = 75.0;
+				}
+				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
+				{
+					damage = 25.0;
+					penetration = 30.0;
+				}
+				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
+				{
+					damage = 20.0;
+					penetration = 20.0;
+				}
+				if(GetDistanceBetweenPlayers(playerid, damagedid) > 25.0)
+				{
+					damage = 20.0;
+					penetration = 0.0;
+				}
+				if(bodypart == 9)
+				{
+					if(GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
+					{
+						damage += 10.0;
+						penetration += 5.0;
+					}
+					else if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0)
+					{
+						damage += 7.5;
+					}
+				}
 			}
 			case 29:
 			{
@@ -20170,7 +20219,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				new Float: x, Float: y, Float: z;
 				GetPlayerPos(damagedid, x, y, z);
-				SetPlayerPos(damagedid, x, y, z+3.5);
+				SetPlayerPos(damagedid, x, y, z+PlayerInfo[damagedid][SlapDistance]);
 				damage = damage / 2;
 			}
 		}
@@ -24164,7 +24213,7 @@ CMD:loadout(playerid, const params[])
 	}
 	else
 	{
-	    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] car <cop/fugitive>");
+	    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout <cop/fugitive>");
 	}
 	
 	return 1;
@@ -28841,8 +28890,9 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/removeveh /fixallvehs /set(time/weather) /avehcolor /ann(ounce)", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changemypin /handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes /shotlisten /logs /reports", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes /shotlisten", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
