@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.8"
+#define SCRIPT_VERSION             			"5.5.8-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -10024,6 +10024,8 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 
 		if(!IsPlayerConnected(PlayerInfo[playerid][VehicleOfferedTo])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 		if(PlayerInfo[PlayerInfo[playerid][VehicleOfferedTo]][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+
+		if(modelid == 411 && PlayerInfo[PlayerInfo[playerid][VehicleOfferedTo]][Donator] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't sell this vehicle to normal players!");
 		
 		if(PlayerInfo[playerid][VehicleOfferedPrice] > PlayerInfo[PlayerInfo[playerid][VehicleOfferedTo]][Tokens]) 
 			return SendClientMessageEx(playerid, COLOR_RED, "The person you are trying to sell a car to is broke.");
@@ -20090,14 +20092,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(PlayerInfo[playerid][Perk] == 1) // if double damage perk on
 		{
-			if(PlayerInfo[playerid][Admin] < 6)
-			{
-				damage *= 1.5;
-			}
-			else
-			{
-				damage *= 2;
-			}
+			damage *= 1.5;
 		}
 
 		if(GodMode[damagedid] == true)
@@ -28906,7 +28901,7 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby /ocheckstats /roadblocks", AdminLevelNameEx(3, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /setskinall /removeallvehs /cough /setteamar /setteamhp /setteamgun /setteamskin /setteambalance", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /setskinall /removeallvehs /setteamar /setteamhp /setteamgun /setteamskin /setteambalance", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
@@ -28918,7 +28913,7 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 5)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only) /anonmsg", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /jumpcar /turncar /givenamechange /clearloginhistory /ochangepin", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /cough /jumpcar /turncar /givenamechange /clearloginhistory /ochangepin", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin /clearadminrecord", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
@@ -28965,63 +28960,6 @@ CMD:anonmsg(playerid, const params[])
 		{
 			SendClientMessage(playerid,COLOR_ACMD, "[!]{ffffff} Invalid type! Enter command without any parameters for list of types.");
 			return 1;
-		}
-	}
-	return 1;
-}
-
-CMD:makethemmovesexy(playerid)
-{
-	if(PlayerInfo[playerid][Admin] < 6) return 0;
-
-	foreach(new i : Player)
-	{
-		StopAudioStreamForPlayer(i);
-		PlayAudioStreamForPlayer(i, "https://iradeo.com/stream/159104.pls");
-		if(IsPlayerSpawned(i))
-		{
-			new kj = random(0);
-			if(kj == 1 || kj == 0) { ApplyAnimation(i,"STRIP", "strip_A", 4.1, 1, 1, 1, 1, 1, 1 ); }
-			else if(kj == 2) { ApplyAnimation(i,"STRIP", "strip_B", 4.1, 1, 1, 1, 1, 1, 1 ); }
-			else if(kj == 3) { ApplyAnimation(i,"STRIP", "strip_C", 4.1, 1, 1, 1, 1, 1, 1 ); }
-			else if(kj == 4) { ApplyAnimation(i,"STRIP", "strip_D", 4.1, 1, 1, 1, 1, 1, 1 ); }
-			else if(kj == 5) { ApplyAnimation(i,"STRIP", "strip_E", 4.1, 1, 1, 1, 1, 1, 1 ); }
-			else if(kj == 6) { ApplyAnimation(i,"STRIP", "strip_F", 4.1, 1, 1, 1, 1, 1, 1 ); }
-			else if(kj == 7) { ApplyAnimation(i,"STRIP", "strip_G", 4.1, 1, 1, 1, 1, 1, 1 ); }
-			else { ApplyAnimation(i,"STRIP", "strip_G", 4.1, 1, 1, 1, 1, 1, 1 ); }
-		}
-	}
-	return 1;
-}
-
-CMD:makethemmove(playerid)
-{
-	if(PlayerInfo[playerid][Admin] < 6) return 0;
-
-	foreach(new i : Player)
-	{
-		StopAudioStreamForPlayer(i);
-		PlayAudioStreamForPlayer(i, "https://iradeo.com/stream/159756.pls");
-		if(IsPlayerSpawned(i))
-		{
-			new rand = random(3);
-			if(rand == 0)
-			{
-				SetPlayerSpecialAction(i, SPECIAL_ACTION_DANCE1);
-			}
-			else if(rand == 1)
-			{
-				SetPlayerSpecialAction(i, SPECIAL_ACTION_DANCE2);
-			}
-			else if(rand == 2)
-			{
-				SetPlayerSpecialAction(i, SPECIAL_ACTION_DANCE3);
-			}
-			else if(rand == 3)
-			{
-				SetPlayerSpecialAction(i, SPECIAL_ACTION_DANCE4);
-			}
-			else SetPlayerSpecialAction(i, SPECIAL_ACTION_DANCE4);
 		}
 	}
 	return 1;
@@ -29257,7 +29195,7 @@ CMD:mask(playerid)
 
 CMD:cough(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	new Float:meters;
 	if(sscanf(params, "f", meters)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE: {FFFFFF}/cough <meters>");
 	new Float:pos[3];
@@ -29371,12 +29309,8 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Toys system has been re-added with a few optimisation changes.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Changes in logging system.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Vehicle selling system! /sellcartoplayer & /buyvehicle.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the 'THIS PLAYER HAS SHOT' tag bug.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players are no longer hidden in hood defense.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Ruby donators can no longer sell Infernus to other players.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
-
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "nigga", "cat");
