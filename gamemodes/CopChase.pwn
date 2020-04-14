@@ -28918,12 +28918,38 @@ CMD:acmds(playerid)
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /motd /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /makethemmove(sexy) /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:motd(playerid, params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are not authorized to use this command!");
+	new msg[127];
+	if(sscanf(params, "s[127]", msg)) SendClientMessage(playerid,COLOR_USAGE, "[USAGE] motd (Message - type 'clear' to delete all MOTDs)");
+
+	if(!strcmp(msg, "clear"))
+	{
+		mysql_query(Database, "UPDATE `Accounts` SET `MOTD` = 'N/A'", false);
+		SendClientMessage(playerid, COLOR_ACMD, "[MOTD]{ffffff} You have cleared all messages of the day.");
+	}
+	else
+	{
+		foreach(new i : Player)
+		{
+			Dialog_Show(i, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ffff00}New MOTD", sprintf("{ffff00}Message of the day:\n{ffffff}%s", msg), "OK", "");
+		}
+		new sqlformat[256];
+		mysql_format(Database, sqlformat, sizeof(sqlformat), "UPDATE `Accounts` SET `MOTD` = '%e'", msg);
+		mysql_query(Database, sqlformat, false);
+
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} MOTD set:{ffffff} %s", msg);
+	}
 	return 1;
 }
 
@@ -29308,7 +29334,7 @@ CMD:update(playerid)
 	new update[2000];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Toys system has been re-added with a few optimisation changes.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/motd{ffffff} for management to set message of the day.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ruby donators can no longer sell Infernus to other players.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
