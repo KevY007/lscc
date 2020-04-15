@@ -5565,12 +5565,6 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 	return 1;
 }
 
-new Float:bugMapLocations[2][4] =
-{
-	{3975.4023,3596.5801,-0.5633,305.3979},
-	{-4103.8809,-4097.7134,-0.8955,135.7796}
-};
-
 new buyCopCarArray[] =
 {
 	597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411
@@ -8230,7 +8224,7 @@ public LotteryTimer()
 		if(winners == 0) 
 		{
 			SendClientMessageToAllEx(COLOR_ACMD, "No one!{ffffff} Better luck next time!");
-			LotteryPrize += 500;
+			LotteryPrize += 250;
 			SendClientMessageToAllEx(COLOR_GROVE, "[LOTTERY]{ffffff} New number will be picked in 30 minutes! The current prize is %d tokens!", LotteryPrize);
 		}
 		else
@@ -11213,6 +11207,7 @@ CMD:streamforall(playerid, const params[])
 
 	if(sscanf(params, "s[128]", url)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] streamforall [url]");
     if(!strcmp(url, "dayumboy")) format(url, 128, "https://k003.kiwi6.com/hotlink/ph8juljwkm/extremefeaturedzombie-nightmare.mp3");
+	if(!strcmp(url, "lasagna")) format(url, 128, "https://iradeo.com/stream/159756.pls");
     if(!strcmp(url, "english")) format(url, 128, "http://k007.kiwi6.com/hotlink/sua1wdb0jw/English_motherfucker_Do_you_speak_it_.mp3");
     if(!strcmp(url, "uktop40")) format(url, 128, "http://relay2.181.fm:8070");
   	if(!strcmp(url, "uktop40ex")) format(url, 128, "http://relay.181.fm:8070");
@@ -11407,8 +11402,6 @@ new laggyTimer[MAX_PLAYERS];
 new bool:GodMode[MAX_PLAYERS];
 new bool:canBoombox[MAX_PLAYERS];
 
-new bool:isFucked[MAX_PLAYERS];
-
 new TempMail[MAX_PLAYERS][321];
 
 new PredictedTeam[MAX_PLAYERS];
@@ -11418,7 +11411,6 @@ public OnPlayerConnect(playerid)
 	PredictedTeam[playerid] = -1;
 	format(TempMail[playerid], 321, "N/A");
 	HasRequestedCar[playerid] = false;
-	isFucked[playerid] = false;
 	pickedNumber[playerid] = -1;
 	canSelfRevive[playerid] = false;
 	PlayerInfo[playerid][SlapDistance] = 3.5;
@@ -12169,7 +12161,6 @@ public OnPlayerDisconnect(playerid, reason)
 
 	//if(Iter_Contains(ClanWarMembers, playerid)) Iter_Remove(ClanWarMembers, playerid);
 
-	isFucked[playerid] = false;
 	PlayerAFK[playerid] = 0;
     PlayerCurrentPos[playerid][0] = 0;
 	PlayerCurrentPos[playerid][1] = 0;
@@ -29091,46 +29082,14 @@ CMD:fuckup(playerid, const params[])
 	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] fuckup <PlayerID> {ff0000}| {ffffff}Don't use on too many players at once, it may lag the server!");
 	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
 
-	if(!isFucked[id])
+	GameTextForPlayer(id, "~w~... -LOADING- ...", 999999, 6);
+	PlayAudioStreamForPlayer(id, "https://k003.kiwi6.com/hotlink/ph8juljwkm/extremefeaturedzombie-nightmare.mp3");
+	SetPlayerPos(id, 6969696969.6969, 6969696969.6969, 5.0);
+	for(new i = 0 ; i < 20 ; i++)
 	{
-		SendClientMessageEx(playerid, COLOR_GREEN, "You are now fucking up %s .", PlayerName(id, true));
-		isFucked[id] = true;
-		PlayAudioStreamForPlayer(id, "https://k003.kiwi6.com/hotlink/ph8juljwkm/extremefeaturedzombie-nightmare.mp3");
-		new boat = CreateVehicle(446, bugMapLocations[0][0], bugMapLocations[0][1], bugMapLocations[0][2], bugMapLocations[0][3], 69, 69, 999999, 0);
-		SetPlayerPos(id, bugMapLocations[0][0], bugMapLocations[0][1], bugMapLocations[0][2]);
-		PutPlayerInVehicle(id, boat, 0);
-		GameTextForPlayer(id, "~r~HACKED BY ~Y~SOBFOX", 999999, 6);
-		SetVehicleVelocity(boat, 1.0, 1.0, 1.0);
-		SetTimerEx("secondFuckPhase", 2000, false, "ii", id, boat);
+		SendClientMessage(id, 0xA9C4E4AA, "Server closed the connection.");
 	}
-	else
-	{
-		SendClientMessageEx(playerid, COLOR_RED, "%s is no longer being fucked.", PlayerName(id, true));
-		isFucked[id] = false;
-		GameTextForPlayer(id, "~w~... -LOADING- ...", 999999, 6);
-		SetPlayerPos(id, 6969696969.0, 6969696969.0, 0.0);
-		for(new i = 0 ; i < 20 ; i++)
-		{
-			SendClientMessage(id, 0xA9C4E4AA, "Server closed the connection.");
-		}
-	}
-	return 1;
-}
 
-forward secondFuckPhase(id, carid);
-public secondFuckPhase(id, carid)
-{
-	SetVehiclePos(carid, bugMapLocations[1][0], bugMapLocations[1][1], bugMapLocations[1][2]);
-	SetVehicleZAngle(carid, bugMapLocations[0][3]);
-	SetPlayerPos(id, bugMapLocations[1][0], bugMapLocations[1][1], bugMapLocations[1][2]);
-	PutPlayerInVehicle(id, carid, 0);
-	SetVehicleVelocity(carid, -100.0, -100.0, 0.0);
-
-	for(new i = 0 ; i < 100 ; i++)
-	{
-		SendClientMessageEx(id, -1, " ");
-	}
-	SendClientMessageEx(id, COLOR_YELLOW, "In the name of Jesus Christ, I order you to relog right now!");
 	return 1;
 }
 
@@ -29336,11 +29295,13 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/motd{ffffff} for management to set message of the day.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/slapdist{ffffff} for staff to set the aimbot checking force.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ruby donators can no longer sell Infernus to other players.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Lottery prize will now be incremented by 250 instead of 500 tokens if no winners are picked.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "nigga", "cat");
+	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "ligma", "sugma");
 	return 1;
 }
 
