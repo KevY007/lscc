@@ -1,8 +1,14 @@
-#define JAIL_X -2672.802734
-#define JAIL_Y 1766.752685
-#define JAIL_Z 1620.333496
+//#define JAIL_X -2672.802734
+//#define JAIL_Y 1766.752685
+//#define JAIL_Z 1620.333496
 
-#define JAIL_A 0.0
+//#define JAIL_A 0.0           >> old prison coords
+
+#define JAIL_X -2343.7031
+#define JAIL_Y 1735.7955
+#define JAIL_Z 23.6374
+
+#define JAIL_A 317.2865
 #define JAIL_INT 0
 
 InitAdminJailMapping(playerid)

@@ -7434,6 +7434,23 @@ CMD:enter(playerid)
 
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot to use this!");
 
+	if(IsPlayerInRangeOfPoint(playerid, 6.5, -2405.8904,1719.5369,23.6451)) // Prison Island Front Entrance
+	{
+		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
+		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
+		TogglePlayerControllable(playerid, false);
+
+		SetTimerEx("Unfreeze", 1000, false, "d", playerid);
+
+		SetPlayerPos(playerid, -2345.8755,1733.6770,24.7680);
+		SetPlayerFacingAngle(playerid,142.0505);
+
+		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+		{
+			SetPlayerShot(playerid, "Trespassing");
+		}
+	}	
+
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1462.4130, -1010.6805, 26.8438)) // Bank Front Entrance
 	{
 		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
@@ -7731,6 +7748,17 @@ CMD:exit(playerid)
 	if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][lastEnterExitTick]) < 2000)
 	{
 		return SendClientMessageEx(playerid, COLOR_RED, "Please wait, you cannot spam this command!");
+	}
+	if(IsPlayerInRangeOfPoint(playerid, 3.5, -2345.8755,1733.6770,24.7680)) //Prison Island Yard Exit
+	{
+		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
+		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
+		TogglePlayerControllable(playerid, false);
+
+		SetTimerEx("Unfreeze", 1000, false, "d", playerid);
+
+		SetPlayerPos(playerid, -2405.8904,1719.5369,23.6451);
+		SetPlayerFacingAngle(playerid,271.2878);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 3.5, 1450.0000, -1001.0000, 1001.5500)) //Bank Main/Front
 	{
@@ -8531,6 +8559,14 @@ public OnGameModeInit()
 	Create3DTextLabel("RR Department\n/exit", COLOR_ACMD, 2694.8682, 1103.8103, 1308.4700, 50.0, 24, 1); // From Cell Block.
 
 	// Prison end
+
+	// Prison Island by CodeName420
+
+	Create3DTextLabel("Alcatraz Yard\n/enter", COLOR_ACMD, -2405.8904,1719.5369,23.6451, 50.0, 0, 1); // entrance
+	Create3DTextLabel("Alcatraz Yard\n/exit", COLOR_ACMD, -2345.8755,1733.6770,24.7680, 50.0, 0, 1); // exit
+    CreatePickup(1247, 23, -2405.8904,1719.5369,23.6451, 0); // entrance pickup
+
+	// Prison Island end
 
 	// Protect The President GANG ZONE
 	ProtectPresidentGangZone[0] = GangZoneCreate(-2750.2142639160156, 328.85691833496094, -2661.2142639160156, 421.85691833496094); // San Fierro
@@ -29340,9 +29376,11 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/motd{ffffff} for management to set message of the day.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a new Alctraz-based prison island at the San Fierro Bay (by CodeName420)\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/slapdist{ffffff} for staff to set the aimbot checking slap force.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Car radio or interior radio music will now automatically stop when player is sent to lobby.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ruby donators can no longer sell Infernus to other players.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Admin jail coordinates relocated to the new prison map.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Lottery prize will now be incremented by 250 instead of 500 tokens if no winners are picked.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
