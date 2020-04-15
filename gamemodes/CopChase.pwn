@@ -11457,8 +11457,11 @@ new TempMail[MAX_PLAYERS][321];
 
 new PredictedTeam[MAX_PLAYERS];
 
+new locationTeamTP[MAX_PLAYERS];
+
 public OnPlayerConnect(playerid)
 {
+	locationTeamTP[playerid] = 1;
 	PredictedTeam[playerid] = -1;
 	format(TempMail[playerid], 321, "N/A");
 	HasRequestedCar[playerid] = false;
@@ -28939,6 +28942,74 @@ CMD:setlottonumber(playerid, const params[])
 	return 1;
 }
 
+CMD:gotoloc(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	new option[16];
+
+	if(sscanf(params, "s[16]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] gotoloc (cop / fugitive)");
+	new bool:validOption = false;
+	if(!strcmp(option, "cop"))
+	{
+		validOption = true;
+		locationTeamTP[playerid] = 1;
+	}
+	else if(!strcmp(option, "fugitive"))
+	{
+		validOption = true;
+		locationTeamTP[playerid] = 2;
+	}
+	else
+	{
+		SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Invalid option! Valid options are {ffff00}cop, fugitive.");
+		validOption = false;
+	}
+
+	if(validOption == true)
+	{
+		static strDlg[6144];
+		format(strDlg, 6144, "{FFFFFF}Map ID\t{FFFFFF}Map Name\n");
+		new count = 0;
+		new addStr[256];
+		for(new index = 0; index < sizeof(mapLocations); index++)
+		{
+			format(addStr, 256, "{FFFFFF}%d\t{FFFFFF}%s\n", index, mapNames[index]);
+			strcat(strDlg, addStr);
+			count++;
+		}
+		if(count == 0) format(strDlg, 1024, "{FF0000}No locations found!");
+		if(count > 0) Dialog_Show(playerid, TPTOLOC, DIALOG_STYLE_TABLIST_HEADERS, "{FF6347}Teleport to location", strDlg, "Go", "Exit");	
+	}
+
+	return 1;
+}
+
+Dialog:TPTOLOC(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 0;	
+	if(!PlayerInfo[playerid][Admin]) return 0;
+
+	if(locationTeamTP[playerid] == 1)
+	{
+		new tID = random(49);
+		SetPlayerPos(playerid, mapLocations[listitem][tID][0], mapLocations[listitem][tID][1], mapLocations[listitem][tID][2]);
+		SetPlayerFacingAngle(playerid, mapLocations[listitem][tID][3]);
+	}
+	else
+	{
+		SetPlayerPos(playerid, mapFugitiveLocations[listitem][0][0], mapFugitiveLocations[listitem][0][1], mapFugitiveLocations[listitem][0][2]);
+		SetPlayerFacingAngle(playerid, mapFugitiveLocations[listitem][0][3]);	
+	}
+
+	TogglePlayerControllable(playerid, false);
+	SetTimerEx("Unfreeze", 1000, false, "d", playerid);
+
+	if(gameMap > 4 && gameMap < 10) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have teleported to the {ff6347}%s{ffffff} event spawn!", mapNames[listitem]);
+	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have teleported to {ff6347}%s{ffffff}!", mapNames[listitem]);
+
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -28963,7 +29034,7 @@ CMD:acmds(playerid)
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /gotoloc /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ounjail /ocheckplayer /setskin /removeguns", AdminLevelNameEx(2, true)));
@@ -29376,6 +29447,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/motd{ffffff} for management to set message of the day.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/gotoloc{ffffff} for trial admins+ for teleporting to game map locations.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a new Alctraz-based prison island at the San Fierro Bay (by CodeName420)\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/slapdist{ffffff} for staff to set the aimbot checking slap force.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Car radio or interior radio music will now automatically stop when player is sent to lobby.\n");
