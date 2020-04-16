@@ -4178,7 +4178,13 @@ new Float:boatLocs[][] =
 	{-2802.7310,-2577.1584,-0.6102,122.1110},
 	{-2804.2859,-2562.5879,-0.6077,122.0754},
 	{-2824.2036,-2531.7021,-0.4366,122.1796},
-	{-2827.6426,-2518.3223,-0.7573,122.3260}
+	{-2827.6426,-2518.3223,-0.7573,122.3260},
+	{-2300.0300,1950.8146,-0.2216,356.6818},
+	{-2364.4658,1949.5073,-0.1849,7.2328},
+	{-2230.2937,2446.3130,-0.1635,221.6325},
+	{-2250.2761,2426.1484,-0.2396,213.8588},
+	{-2223.0369,2398.4404,-0.3225,39.0574},
+	{-2209.9810,2409.4951,-0.1749,46.2419}
 };
 
 enum et_VehicleSpawn
@@ -29019,7 +29025,7 @@ Dialog:TPTOLOC(playerid, response, listitem, inputtext[])
 
 	if(locationTeamTP[playerid] == 1)
 	{
-		new tID = random(49);
+		new tID = random(9);
 		SetPlayerPos(playerid, mapLocations[listitem][tID][0], mapLocations[listitem][tID][1], mapLocations[listitem][tID][2]);
 		SetPlayerFacingAngle(playerid, mapLocations[listitem][tID][3]);
 	}
@@ -29475,11 +29481,12 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} /clans will now also show each clan's kills.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added new boat spawns - two at Alcatraz, four in Bayside.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Upgraded the Alcatraz mapping, it is now more balanced for both teams.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "ligma", "sugma");
+	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "8===", "===D");
 	return 1;
 }
 
