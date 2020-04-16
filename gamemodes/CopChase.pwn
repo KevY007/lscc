@@ -13404,6 +13404,7 @@ CMD:joincopchase(playerid)
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in copchase!");
 	if(PlayerInfo[playerid][Donator] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sorry, only Gold Donators or higher (/donorperks).");
+	if(PlayerInfo[playerid][Jailed]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in prison!");
 	if(escapeValue > 12.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}More than 12 percent of the game elapsed, you can't use this now!");
 	if(gameStatus != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no current ongoing game!");
 
@@ -26136,7 +26137,7 @@ public UpdatePlayerVariables()
                 else
                 {
                     GameTextForPlayer(i, sprintf("~w~%d seconds", PlayerInfo[i][JailTimeLeft]), 11000, 4);
-					if(!IsPlayerInRangeOfPoint(i, 40.0, JAIL_X, JAIL_Y, JAIL_Z))
+					if(!IsPlayerInRangeOfPoint(i, 100.69, JAIL_X, JAIL_Y, JAIL_Z))
 					{
 					    SpawnPlayer(i);
 					}
@@ -29477,6 +29478,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Car radio or interior radio music will now automatically stop when player is sent to lobby.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ruby donators can no longer sell Infernus to other players.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} A bug with clan /setrank command has been fixed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug which allowed jailed players to /joincopchase.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} SPAS-12 damage has been reworked.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer reduced to 110 seconds to balance the mode a bit, since Vagos are visible on the radar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Admin jail coordinates relocated to the new prison map.\n");

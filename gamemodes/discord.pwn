@@ -611,13 +611,10 @@ DISCORD:admins(DCC_Channel: channel, DCC_User: author, const params[])
 		{
 			if(PlayerInfo[i][LoggedIn] == true)
 			{
-				if(PlayerInfo[i][Admin] == 6 && PlayerInfo[i][Anonymous] == false)
-				{
-					if(isPlayerAFK(i, 2))
-						format(szString, sizeof szString, "%s\n[AFK] %s (%d) - %d - %d", szString, PlayerName(i, true), i, PlayerInfo[i][Score], GetPlayerPing(i));
-					else
-						format(szString, sizeof szString, "%s\n%s (%d) - %d - %d", szString, PlayerName(i, true), i, PlayerInfo[i][Score], GetPlayerPing(i));
-				}
+				if(isPlayerAFK(i, 2))
+					format(szString, sizeof szString, "%s\n[AFK] %s (%d) - %d - %d", szString, PlayerName(i, true), i, PlayerInfo[i][Score], GetPlayerPing(i));
+				else
+					format(szString, sizeof szString, "%s\n%s (%d) - %d - %d", szString, PlayerName(i, true), i, PlayerInfo[i][Score], GetPlayerPing(i));
 			}
 		}
 	}
