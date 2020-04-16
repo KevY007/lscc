@@ -8278,6 +8278,8 @@ new bool:HasRequestedCar[MAX_PLAYERS];
 
 new bool:MonsterMode;
 
+new bool:longerCopChase;
+
 public OnGameModeInit()
 {
 	#if defined PROFILER_PROFILER_INC
@@ -8287,6 +8289,7 @@ public OnGameModeInit()
 //	SetTimer("HourUpdateTimer", 360000, true);
 //	ClanWarOn = false;
 	MonsterMode = false;
+	longerCopChase = false;
 
 	SetTimer("LotteryTimer", 300000, true);
 	LotteryNumber = -1;
@@ -10680,7 +10683,8 @@ CMD:wt(playerid, const params[])
 CMD:wt(playerid, const params[]) return cmd_r(playerid, params);
 
 CMD:r(playerid, const params[])
-{
+{	
+	if(playerWounded[playerid] >= 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are completely dead!");
     if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
 	// if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a cop!");
@@ -22930,6 +22934,12 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 		PredictedTeam[i] = -1;
 	}
 
+	if(Iter_Count(Fugitives) + Iter_Count(Cops) >= 20)
+	{
+		longerCopChase = true;
+	}
+	else longerCopChase = false;
+
 	CallElevator(-1, 0);
 
 	#if defined dcconnector_included
@@ -24670,7 +24680,8 @@ CMD:gps(playerid)
 }
 
 CMD:shout(playerid, const params[])
-{
+{	
+	if(playerWounded[playerid] >= 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are completely dead!");
     if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	new iText[256];
  	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] s(hout) (text)");
@@ -24684,7 +24695,8 @@ CMD:shout(playerid, const params[])
   	return 1;
 }
 CMD:low(playerid, const params[])
-{
+{	
+	if(playerWounded[playerid] >= 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are completely dead!");
     if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	new iText[256];
  	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] low (text)");
@@ -25873,8 +25885,8 @@ public TimeUpdate()
 			{
 				switch(gameMap)
 				{
-					case 5, 6: escapeValue += 2.50;
-					default: escapeValue += 3.5725;
+					case 5, 6, 7, 8, 9: escapeValue += 2.50;
+					default: escapeValue += (longerCopChase == true ? 2.70 : 3.5725);
 				}
 			}
 	        fugitiveShownCount++;
@@ -29518,10 +29530,12 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} Copchase will now last longer if there are more than 20 players in the game.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} /clans will now also show each clan's kills.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/dchat{ffffff} for replying to admins who send PMs from Discord.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added new boat spawns - two at Alcatraz, four in Bayside.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Upgraded the Alcatraz mapping, it is now more balanced for both teams.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Completely dead players will no longer be able to use IC chats (/s, /low, /radio...).\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");

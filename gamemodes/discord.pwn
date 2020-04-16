@@ -640,7 +640,7 @@ DISCORD:pm(DCC_Channel: channel, DCC_User: author, const params[])
  	if( sscanf ( params, "us[128]", iPlayer, iText)) return DCC_SendChannelMessage(channel, "USAGE: pm [playerid] [msg]");
   	if(!IsPlayerConnected(iPlayer)) return DCC_SendChannelMessage(channel, "Target not connected");
   	if(PlayerInfo[iPlayer][LoggedIn] == false) return DCC_SendChannelMessage(channel, "Target not logged in");
-   	SendClientMessageEx(iPlayer, COLOR_ACMD, "(( %s [DISCORD]: %s ))", user, iText);
+   	SendClientMessageEx(iPlayer, COLOR_ACMD, "(( %s [DISCORD]: {ffff00}%s {ff6347}))", user, iText);
     DCC_SendChannelMessage(channel, "**Message sent!**");
 
     if(GetPVarInt(iPlayer, "DC_PM_CD") == 0)
