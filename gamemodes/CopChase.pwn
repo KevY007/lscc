@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.8-R1"
+#define SCRIPT_VERSION             			"5.5.9"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -18764,10 +18764,10 @@ StopGame(reason)
 			{
 				PlayerInfo[i][Score] += 5;
 				GivePlayerTokens(i, 100);
-				if(gameMap == 5) PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 235);
+				if(gameMap == 5) PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 250);
 				if(gameMap == 7) PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 400);
-				if(gameMap == 8) PlayerInfo[i][Score] += 7, GivePlayerTokens(i, 400);
-				if(gameMap == 9) PlayerInfo[i][Score] += 9, GivePlayerTokens(i, 500);
+				if(gameMap == 8) PlayerInfo[i][Score] += 7, GivePlayerTokens(i, 300);
+				if(gameMap == 9) PlayerInfo[i][Score] += 9, GivePlayerTokens(i, 300);
 			}
 		}
 		case 2:
@@ -18827,7 +18827,7 @@ StopGame(reason)
 				foreach(new i : Fugitives)
 				{
 					PlayerInfo[i][Score] += 10;
-					GivePlayerTokens(i, 500);
+					GivePlayerTokens(i, 300);
 				}
 			}
 			else if(gameMap == 9)
@@ -18836,7 +18836,7 @@ StopGame(reason)
 				foreach(new i : Cops)
 				{
 					PlayerInfo[i][Score] += 10;
-					GivePlayerTokens(i, 500);
+					GivePlayerTokens(i, 300);
 				}				
 			}
 			else
@@ -18906,7 +18906,7 @@ StopGame(reason)
 				foreach(new i : Fugitives)
 				{
 				    PlayerInfo[i][Score] += 10;
-				    GivePlayerTokens(i, 500);
+				    GivePlayerTokens(i, 350);
 				}				
 			}
 		}
@@ -18934,7 +18934,7 @@ StopGame(reason)
 				foreach(new i : Cops)
 				{
 					PlayerInfo[i][Score] += 10;
-					GivePlayerTokens(i, 500);
+					GivePlayerTokens(i, 450);
 				}				
 			}
 			if(gameMap != 5 && gameMap != 7 && gameMap != 8 && gameMap != 9)
@@ -18968,7 +18968,7 @@ StopGame(reason)
 				foreach(new i : Cops)
 				{
 					PlayerInfo[i][Score] += 10;
-					GivePlayerTokens(i, 350);
+					GivePlayerTokens(i, 375);
 				}
 			}
 			else if(gameMap == 9)
@@ -29469,12 +29469,14 @@ CMD:update(playerid)
 	new update[2000];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}CLAN OF THE WEEK{ffffff} system - each week clan with most kills will be rewarded.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/motd{ffffff} for management to set message of the day.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/gotoloc{ffffff} for trial admins+ for teleporting to game map locations.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a new Alctraz-based prison island at the San Fierro Bay (by CodeName420)\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/slapdist{ffffff} for staff to set the aimbot checking slap force.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Car radio or interior radio music will now automatically stop when player is sent to lobby.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ruby donators can no longer sell Infernus to other players.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} A bug with clan /setrank command has been fixed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Admin jail coordinates relocated to the new prison map.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Lottery prize will now be incremented by 250 instead of 500 tokens if no winners are picked.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
