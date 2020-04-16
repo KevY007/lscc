@@ -27144,7 +27144,9 @@ Dialog:CLANSETRANK1(playerid, response, listitem, inputtext[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
 	if(PlayerInfo[target][ClanID] != PlayerInfo[playerid][ClanID]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your clan!");
-	if(PlayerInfo[target][ClanTier] <= PlayerInfo[playerid][ClanTier] && PlayerInfo[playerid][ClanTier] != 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot adjust someone equal or higher than you.");
+
+	if(target != playerid && (PlayerInfo[target][ClanTier] <= PlayerInfo[playerid][ClanTier] && PlayerInfo[playerid][ClanTier] != 0)) 
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot adjust someone equal or higher than you.");
 
 	SetPVarInt(playerid, "ClanAdjusting", target);
 
@@ -27170,7 +27172,10 @@ Dialog:CLANSETRANK2(playerid, response, listitem, inputtext[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
 	if(PlayerInfo[target][ClanID] != PlayerInfo[playerid][ClanID]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your clan!");
-	if(PlayerInfo[target][ClanTier] <= PlayerInfo[playerid][ClanTier]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot adjust someone equal or higher than you.");
+
+	if(target != playerid && (PlayerInfo[target][ClanTier] <= PlayerInfo[playerid][ClanTier] && PlayerInfo[playerid][ClanTier] != 0)) 
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot adjust someone equal or higher than you.");
+		
 	if(strlen(inputtext) <= 2 || strlen(inputtext) >= 23) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Rank length is too high/low!");
 
 	format(PlayerInfo[target][ClanRank], 24, inputtext);
