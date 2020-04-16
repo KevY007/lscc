@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9"
+#define SCRIPT_VERSION             			"5.5.9-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -26910,8 +26910,8 @@ public OnPlayerSeeClans(playerid, corrupt_check)
 	}
 
 	new count = 0;
-	new list[1024], addon[256];
-	format(list, 1024, "Clan ID\tClan Name\tMembers/Slots\n");
+	new list[1064], addon[256];
+	format(list, 1064, "Clan ID\tClan Name\tMembers/Slots\tKills\n");
 
 	SetPVarInt(playerid, "ClansViewPage", 1);
 
@@ -26920,7 +26920,7 @@ public OnPlayerSeeClans(playerid, corrupt_check)
 	    count++;
 		if(count >= 10) break;
 
-		format(addon, 256, "{999999}%d.\t"COLOR_ADMINCOMMAND"%s\t{9DA8C8}%d / %d\n", ClanData[h][SQLID], ClanData[h][Name], ClanMembers[ClanData[h][SQLID]], ClanData[h][MemberSlots]);
+		format(addon, 256, "{999999}%d.\t"COLOR_ADMINCOMMAND"%s\t{9DA8C8}%d / %d\t{ffff00}%d\n", ClanData[h][SQLID], ClanData[h][Name], ClanMembers[ClanData[h][SQLID]], ClanData[h][MemberSlots], ClanData[h][Kills]);
 
 		strcat(list, addon);
 	}
@@ -27188,7 +27188,7 @@ Dialog:CLANSETRANK2(playerid, response, listitem, inputtext[])
 		}
 	}
 
-	SavePlayer(p);
+	SavePlayer(target);
 	return 1;
 }
 	
@@ -27249,7 +27249,7 @@ Dialog:CLANSETTIER2(playerid, response, listitem, inputtext[])
 		}
 	}
 
-	SavePlayer(p);
+	SavePlayer(target);
 	return 1;
 }
 
@@ -29474,19 +29474,8 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}CLAN OF THE WEEK{ffffff} system - each week clan with most kills will be rewarded.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/motd{ffffff} for management to set message of the day.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/gotoloc{ffffff} for trial admins+ for teleporting to game map locations.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a new Alctraz-based prison island at the San Fierro Bay (by CodeName420)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/slapdist{ffffff} for staff to set the aimbot checking slap force.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Car radio or interior radio music will now automatically stop when player is sent to lobby.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Ruby donators can no longer sell Infernus to other players.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} A bug with clan /setrank command has been fixed.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug which allowed jailed players to /joincopchase.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} SPAS-12 damage has been reworked.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer reduced to 110 seconds to balance the mode a bit, since Vagos are visible on the radar.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Admin jail coordinates relocated to the new prison map.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Lottery prize will now be incremented by 250 instead of 500 tokens if no winners are picked.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} /clans will now also show each clan's kills.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Upgraded the Alcatraz mapping, it is now more balanced for both teams.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
