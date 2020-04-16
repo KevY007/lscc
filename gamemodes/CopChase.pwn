@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.8-R1"
+#define SCRIPT_VERSION             			"5.5.9"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -4295,7 +4295,7 @@ new HoodTakeoverTimer;
 new bool:VagosEnteredGrove[MAX_PLAYERS] = false;
 new VagosInGrove = 0;
 
-new HoodDefenseTimeLeft = 130;
+new HoodDefenseTimeLeft = 110;
 
 new SpawnHD_Timer;
 
@@ -13404,6 +13404,7 @@ CMD:joincopchase(playerid)
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in copchase!");
 	if(PlayerInfo[playerid][Donator] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sorry, only Gold Donators or higher (/donorperks).");
+	if(PlayerInfo[playerid][Jailed]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in prison!");
 	if(escapeValue > 12.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}More than 12 percent of the game elapsed, you can't use this now!");
 	if(gameStatus != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no current ongoing game!");
 
@@ -18764,10 +18765,10 @@ StopGame(reason)
 			{
 				PlayerInfo[i][Score] += 5;
 				GivePlayerTokens(i, 100);
-				if(gameMap == 5) PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 235);
+				if(gameMap == 5) PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 250);
 				if(gameMap == 7) PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 400);
-				if(gameMap == 8) PlayerInfo[i][Score] += 7, GivePlayerTokens(i, 400);
-				if(gameMap == 9) PlayerInfo[i][Score] += 9, GivePlayerTokens(i, 500);
+				if(gameMap == 8) PlayerInfo[i][Score] += 7, GivePlayerTokens(i, 300);
+				if(gameMap == 9) PlayerInfo[i][Score] += 9, GivePlayerTokens(i, 300);
 			}
 		}
 		case 2:
@@ -18827,7 +18828,7 @@ StopGame(reason)
 				foreach(new i : Fugitives)
 				{
 					PlayerInfo[i][Score] += 10;
-					GivePlayerTokens(i, 500);
+					GivePlayerTokens(i, 300);
 				}
 			}
 			else if(gameMap == 9)
@@ -18836,7 +18837,7 @@ StopGame(reason)
 				foreach(new i : Cops)
 				{
 					PlayerInfo[i][Score] += 10;
-					GivePlayerTokens(i, 500);
+					GivePlayerTokens(i, 300);
 				}				
 			}
 			else
@@ -18906,7 +18907,7 @@ StopGame(reason)
 				foreach(new i : Fugitives)
 				{
 				    PlayerInfo[i][Score] += 10;
-				    GivePlayerTokens(i, 500);
+				    GivePlayerTokens(i, 350);
 				}				
 			}
 		}
@@ -18934,7 +18935,7 @@ StopGame(reason)
 				foreach(new i : Cops)
 				{
 					PlayerInfo[i][Score] += 10;
-					GivePlayerTokens(i, 500);
+					GivePlayerTokens(i, 450);
 				}				
 			}
 			if(gameMap != 5 && gameMap != 7 && gameMap != 8 && gameMap != 9)
@@ -18968,7 +18969,7 @@ StopGame(reason)
 				foreach(new i : Cops)
 				{
 					PlayerInfo[i][Score] += 10;
-					GivePlayerTokens(i, 350);
+					GivePlayerTokens(i, 375);
 				}
 			}
 			else if(gameMap == 9)
@@ -18992,7 +18993,7 @@ StopGame(reason)
 	KillTimer(HoodDefenseTimer);
 	KillTimer(HoodTakeoverTimer);
 	HoodDefenseState = 0;
-	HoodDefenseTimeLeft = 130;
+	HoodDefenseTimeLeft = 110;
 	VagosInGrove = 0;
 
 	KillTimer(HoodDefenseTimer);
@@ -21588,7 +21589,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 	preventCopsEnterSpam = false;
 
 	HoodDefenseState = 0;
-	HoodDefenseTimeLeft = 130;
+	HoodDefenseTimeLeft = 110;
 	VagosInGrove = 0;
 
     dini_Remove("CrashedPlayers.ini");
@@ -23068,7 +23069,7 @@ public HoodDefenseHandler()
 	}
 	if(HoodDefenseState == 3)
 	{
-		HoodDefenseTimeLeft = 130;
+		HoodDefenseTimeLeft = 110;
 		new bool:isInGrove = false;
 		foreach(new i : Fugitives)
 		{
@@ -26136,7 +26137,7 @@ public UpdatePlayerVariables()
                 else
                 {
                     GameTextForPlayer(i, sprintf("~w~%d seconds", PlayerInfo[i][JailTimeLeft]), 11000, 4);
-					if(!IsPlayerInRangeOfPoint(i, 40.0, JAIL_X, JAIL_Y, JAIL_Z))
+					if(!IsPlayerInRangeOfPoint(i, 100.69, JAIL_X, JAIL_Y, JAIL_Z))
 					{
 					    SpawnPlayer(i);
 					}
@@ -29470,15 +29471,20 @@ CMD:bounties(playerid)
 
 CMD:update(playerid)
 {
-	new update[2000];
+	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}CLAN OF THE WEEK{ffffff} system - each week clan with most kills will be rewarded.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/motd{ffffff} for management to set message of the day.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/gotoloc{ffffff} for trial admins+ for teleporting to game map locations.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a new Alctraz-based prison island at the San Fierro Bay (by CodeName420)\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/slapdist{ffffff} for staff to set the aimbot checking slap force.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Car radio or interior radio music will now automatically stop when player is sent to lobby.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ruby donators can no longer sell Infernus to other players.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} A bug with clan /setrank command has been fixed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug which allowed jailed players to /joincopchase.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} SPAS-12 damage has been reworked.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer reduced to 110 seconds to balance the mode a bit, since Vagos are visible on the radar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Admin jail coordinates relocated to the new prison map.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Lottery prize will now be incremented by 250 instead of 500 tokens if no winners are picked.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
