@@ -5772,6 +5772,7 @@ ReloadServerOptions()
 		dini_IntSet("Server.ini", "AntiBH", 1);
 		dini_IntSet("Server.ini", "AntiCBug", 1);
 		dini_IntSet("Server.ini", "LastLogClear", gettime());
+		dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 		dini_Set("Server.ini", "IpStackAPIKey", "NaN");
 		dini_Set("Server.ini", "ProxyCheckAPIKey", "NaN");
     }
@@ -18609,14 +18610,16 @@ public StopGameEx(reason)
 	return 1;
 }
 
-/*
+
 RewardBestClan()
 {
+	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
+
 	new Query[256];
 	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM Clans WHERE TotalKills >= (SELECT MAX(TotalKills) FROM Clans)");
 	new Cache: cache = mysql_query(Database, Query);
 
-	if(cache_num_rows() <= 0) return SendAdminMessage("[MYSQL] Couldn't reward any clans! (none have been found)");
+	if(cache_num_rows() <= 0) return SendAdminMessage("[Clans] Couldn't reward any clans! (none have been found)");
 
 	new ClanName[65], ClanKills, cID;
 	if(cache_num_rows() > 0)
@@ -18636,7 +18639,12 @@ RewardBestClan()
 
 	mysql_query(Database, "UPDATE `Clans` SET TotalKills = 0", false);
 	mysql_query(Database, "UPDATE `Clans` SET TotalDeaths = 0", false);
-	LoadClans();
+	
+	foreach(new i : Clans)
+	{
+		ClanData[i][Kills] = 0;
+		ClanData[i][Deaths] = 0;
+	}
 
 	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET Tokens = Tokens + 15000 WHERE ClanID = %d", cID);
 	mysql_query(Database, Query);
@@ -18652,7 +18660,7 @@ RewardBestClan()
 		}
 	}
 	return 1;
-}*/
+}
 
 StopGame(reason)
 {
@@ -18670,8 +18678,18 @@ StopGame(reason)
 	/*if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 604800)
 	{
 		ClearLogs();
-		//RewardBestClan();
 	}*/
+
+	if(dini_Int("Server.ini", "LastClanRewarding") <= 0)
+	{
+		dini_IntSet("Server.ini", "LastClanRewarding", gettime());
+	}
+
+	if(gettime() - dini_Int("Server.ini", "LastClanRewarding") >= 604800)
+	{
+		RewardBestClan();
+	}
+
 	if(gameStatus == 0 || gameStatus == 2) return 0;
 
 	KillTimer(robberyTimer);    
