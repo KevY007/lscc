@@ -645,7 +645,7 @@ DISCORD:pm(DCC_Channel: channel, DCC_User: author, const params[])
 
     if(GetPVarInt(iPlayer, "DC_PM_CD") == 0)
     {
-        SendClientMessageEx(iPlayer, COLOR_POWDERBLUE, "TIP: You can reply using /dcpm.");
+   		SendClientMessageEx(iPlayer, COLOR_GREEN, "TIP: {ffffff}You can use {ffff00}/dchat{ffffff} to reply.");
         SetPVarInt(iPlayer, "DC_PM_CD", gettime() - 1);
     }
 	return 1;

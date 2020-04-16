@@ -10990,6 +10990,44 @@ CMD:dcpm(playerid, const params[])
 	SetPVarInt(playerid, "DC_PM_CD", gettime() + 10);
  	return 1;
 }
+
+CMD:dchat(playerid, const params[])
+{
+	new cooldown = GetPVarInt(playerid, "DC_PM_CD");
+
+	if (PlayerInfo[playerid][Score] <= 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need atleast 500 score to use this.");
+	if(PlayerInfo[playerid][Admin] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're an admin! No need for you to use this! (communicate through /a)");
+
+	if(PlayerInfo[playerid][Admin] == 0)
+	{
+		foreach(new i : Player)
+		{
+			if(PlayerInfo[i][Admin] > 0 && !isPlayerAFK(i))
+			{
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is an administrator online, no need to use /dchat right now!");
+			}
+		}
+	}
+
+	if(cooldown == 0) SendClientMessageEx(playerid, COLOR_GREY, "Use this command only when communicating with an admin who is handling your situation!");
+	if(gettime() < cooldown && cooldown != 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are sending messages too fast! Wait a bit.");	
+
+   	new iText[256];
+ 	if( sscanf ( params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dchat (message)");
+	
+	SendDCByName(CHAN_STAFF, "[DCHAT] %s (%d) sends from server: %s", PlayerName(playerid), playerid, iText);
+	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DCHAT] You: {ffff00}%s", iText);
+
+	if(cooldown == 0) 
+	{
+		SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Spamming this command or using it for no reason is punishable!");
+		SendClientMessageEx(playerid, COLOR_GREY, "Use this command only when communicating with an admin who is handling your situation!");
+	}
+
+	SetPVarInt(playerid, "DC_PM_CD", gettime() + 10);
+	return 1;
+}
+
 #endif
 
 CMD:pm(playerid, const params[])
@@ -29481,6 +29519,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} /clans will now also show each clan's kills.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/dchat{ffffff} for replying to admins who send PMs from Discord.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added new boat spawns - two at Alcatraz, four in Bayside.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Upgraded the Alcatraz mapping, it is now more balanced for both teams.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
@@ -30420,8 +30459,8 @@ Dialog:TOOLSHOP(playerid, response, listitem, inputtext[])
 
 CMD:cmds(playerid)
 {
-    static cmdStr[8192];
-    format(cmdStr, 8192, "\
+    static cmdStr[8220];
+    format(cmdStr, 8220, "\
 					{F4DCDC}[GAME] /car /skin /anims /scrollwep /report /rules /autojoin /cw /toys /buytoys");
 
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /low /admins /spec /medkit /toolkit /nitrous");
@@ -30452,7 +30491,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{A2D68F}[FREEROAM] /hidefrommap /colorcar /weather /goto");
 
 	#if defined dcconnector_included
-	strcat(cmdStr, "\n\n{FF0000}[DISCORD INTEGRATION] {FFFFFF} DO NOT ABUSE! {00FF33}/dcpm");
+	strcat(cmdStr, "\n\n{FF0000}[DISCORD INTEGRATION] {FFFFFF} DO NOT ABUSE! {00FF33}/dcpm | /dchat {c9c9c9}(use for replying to admins on Discord)");
 	#endif
 	
 
