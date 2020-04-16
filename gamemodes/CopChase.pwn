@@ -27186,6 +27186,8 @@ Dialog:CLANSETRANK2(playerid, response, listitem, inputtext[])
 			SendClientMessageEx(p, COLOR_POWDERBLUE, "[%s] {FFFFFF}%s has set %s's rank to %s.", ClanData[clanIter][Name], PlayerName(playerid, true), PlayerName(target, true), PlayerInfo[target][ClanRank]);
 		}
 	}
+
+	SavePlayer(p);
 	return 1;
 }
 	
@@ -27245,6 +27247,8 @@ Dialog:CLANSETTIER2(playerid, response, listitem, inputtext[])
 			SendClientMessageEx(p, COLOR_POWDERBLUE, "[%s] {FFFFFF}%s has set %s's tier to %d.", ClanData[clanIter][Name], PlayerName(playerid, true), PlayerName(target, true), PlayerInfo[target][ClanTier]);
 		}
 	}
+
+	SavePlayer(p);
 	return 1;
 }
 
