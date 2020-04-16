@@ -4295,7 +4295,7 @@ new HoodTakeoverTimer;
 new bool:VagosEnteredGrove[MAX_PLAYERS] = false;
 new VagosInGrove = 0;
 
-new HoodDefenseTimeLeft = 130;
+new HoodDefenseTimeLeft = 110;
 
 new SpawnHD_Timer;
 
@@ -18992,7 +18992,7 @@ StopGame(reason)
 	KillTimer(HoodDefenseTimer);
 	KillTimer(HoodTakeoverTimer);
 	HoodDefenseState = 0;
-	HoodDefenseTimeLeft = 130;
+	HoodDefenseTimeLeft = 110;
 	VagosInGrove = 0;
 
 	KillTimer(HoodDefenseTimer);
@@ -21588,7 +21588,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 	preventCopsEnterSpam = false;
 
 	HoodDefenseState = 0;
-	HoodDefenseTimeLeft = 130;
+	HoodDefenseTimeLeft = 110;
 	VagosInGrove = 0;
 
     dini_Remove("CrashedPlayers.ini");
@@ -23068,7 +23068,7 @@ public HoodDefenseHandler()
 	}
 	if(HoodDefenseState == 3)
 	{
-		HoodDefenseTimeLeft = 130;
+		HoodDefenseTimeLeft = 110;
 		new bool:isInGrove = false;
 		foreach(new i : Fugitives)
 		{
@@ -29466,7 +29466,7 @@ CMD:bounties(playerid)
 
 CMD:update(playerid)
 {
-	new update[2000];
+	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}CLAN OF THE WEEK{ffffff} system - each week clan with most kills will be rewarded.\n");
@@ -29477,6 +29477,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Car radio or interior radio music will now automatically stop when player is sent to lobby.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ruby donators can no longer sell Infernus to other players.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} A bug with clan /setrank command has been fixed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer reduced to 110 seconds to balance the mode a bit, since Vagos are visible on the radar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Admin jail coordinates relocated to the new prison map.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Lottery prize will now be incremented by 250 instead of 500 tokens if no winners are picked.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
