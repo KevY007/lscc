@@ -29477,6 +29477,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Car radio or interior radio music will now automatically stop when player is sent to lobby.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ruby donators can no longer sell Infernus to other players.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} A bug with clan /setrank command has been fixed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} SPAS-12 damage has been reworked.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer reduced to 110 seconds to balance the mode a bit, since Vagos are visible on the radar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Admin jail coordinates relocated to the new prison map.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Lottery prize will now be incremented by 250 instead of 500 tokens if no winners are picked.\n");
