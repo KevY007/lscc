@@ -1351,6 +1351,7 @@ new SongRequests[MAX_SONG_REQUESTS][EDJSongData];
 
 new Text:txtAnimTester;
 
+new Text:DateTimeTD[2];
 new Text:LogoText;
 new Text:LSCCGameTD[6];
 
@@ -6859,32 +6860,57 @@ ReturnGPCI(iPlayerID)
     return szSerial;
 }
 
-GetMonthName(month) 
+GetMonthName(month, bool:short = false) 
 { 
-    static const MonhtsYears[12][] = { 
-        "January",            // 0 
-        "February",          // 1 
-        "March",            // 2 
-        "April",            // 3 
-        "May",                // 4 
-        "June",               // 5 
-        "July",               // 6 
-        "August",           // 7 
-        "September",          // 8 
-        "October",          // 9 
-        "November",           // 10 
-        "December"            // 11 
-    }; 
-    new 
-        month_str[24] 
-    ; 
+	new month_str[24];
+	if(!short)
+	{
+		static const MonhtsYears[12][] = { 
+			"January",            // 0 
+			"February",          // 1 
+			"March",            // 2 
+			"April",            // 3 
+			"May",                // 4 
+			"June",               // 5 
+			"July",               // 6 
+			"August",           // 7 
+			"September",          // 8 
+			"October",          // 9 
+			"November",           // 10 
+			"December"            // 11 
+		};
 
-    if(month > 0 && month <= sizeof(MonhtsYears)) { 
-        format(month_str, sizeof(month_str), "%s", MonhtsYears[month-1]); 
-    } 
-    else{ 
-        format(month_str, sizeof(month_str), "Unknown"); 
-    } 
+		if(month > 0 && month <= sizeof(MonhtsYears)) { 
+			format(month_str, sizeof(month_str), "%s", MonhtsYears[month-1]); 
+		} 
+		else{ 
+			format(month_str, sizeof(month_str), "Unknown"); 
+		} 
+	}
+	else
+	{
+		static const MonhtsYears[12][] = { 
+			"JAN",            // 0 
+			"FEB",          // 1 
+			"MAR",            // 2 
+			"APR",            // 3 
+			"MAY",                // 4 
+			"JUN",               // 5 
+			"JUL",               // 6 
+			"AUG",           // 7 
+			"SEP",          // 8 
+			"OCT",          // 9 
+			"NOV",           // 10 
+			"DEC"            // 11 
+		};  
+
+		if(month > 0 && month <= sizeof(MonhtsYears)) { 
+			format(month_str, sizeof(month_str), "%s", MonhtsYears[month-1]); 
+		} 
+		else{ 
+			format(month_str, sizeof(month_str), "Unknown"); 
+		} 		
+	}
     return month_str; 
 } 
 
@@ -8291,6 +8317,8 @@ public OnGameModeInit()
 	MonsterMode = false;
 	longerCopChase = false;
 
+	SetTimer("UpdateTimeTD", 60250, true);
+
 	SetTimer("LotteryTimer", 300000, true);
 	LotteryNumber = -1;
 	LotteryTime = 1800;
@@ -8601,6 +8629,27 @@ public OnGameModeInit()
 		CreateDynamic3DTextLabel("Pay N Spray\n/enter\nCost: "COLOR_ADMINCOMMAND"100 Tokens", 0x2DCD0AFF, 
 			PayNSprays[id][eX], PayNSprays[id][eY], PayNSprays[id][eZ] - 1.0, 80.0);
 	}
+
+	DateTimeTD[0] = TextDrawCreate(636.999877, 1.903676, "17/APR/2020");
+	TextDrawLetterSize(DateTimeTD[0], 0.400000, 1.600000);
+	TextDrawTextSize(DateTimeTD[0], 641.999877, 0.000000);
+	TextDrawAlignment(DateTimeTD[0], 3);
+	TextDrawColor(DateTimeTD[0], -8881921);
+	TextDrawSetShadow(DateTimeTD[0], 0);
+	TextDrawSetOutline(DateTimeTD[0], 1);
+	TextDrawBackgroundColor(DateTimeTD[0], 255);
+	TextDrawFont(DateTimeTD[0], 3);
+	TextDrawSetProportional(DateTimeTD[0], 1);
+
+	DateTimeTD[1] = TextDrawCreate(622.769836, 19.151887, "69:69");
+	TextDrawLetterSize(DateTimeTD[1], 0.400000, 1.600000);
+	TextDrawAlignment(DateTimeTD[1], 3);
+	TextDrawColor(DateTimeTD[1], -1347420161);
+	TextDrawSetShadow(DateTimeTD[1], 0);
+	TextDrawSetOutline(DateTimeTD[1], 1);
+	TextDrawBackgroundColor(DateTimeTD[1], 255);
+	TextDrawFont(DateTimeTD[1], 3);
+	TextDrawSetProportional(DateTimeTD[1], 1);	
 
 	LogoText = TextDrawCreate(160.799972, 0.0, "mdl-1555:logo");
 	TextDrawLetterSize(LogoText, 0.000000, 0.000000);
@@ -14075,6 +14124,19 @@ AFKCheck(playerid)
 			}
 		}
 	}
+	return 1;
+}
+
+forward UpdateTimeTD();
+public UpdateTimeTD()
+{
+	new date[3], time[3];
+	gettime(time[0], time[1], time[2]);
+	getdate(date[0], date[1], date[2]);
+
+	TextDrawSetString(DateTimeTD[0], sprintf("%02d/%s/%d", date[2], GetMonthName(date[1], true), date[0]));
+	TextDrawSetString(DateTimeTD[1], sprintf("%02d:%02d", time[0], time[1]));
+
 	return 1;
 }
 
@@ -29531,6 +29593,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Copchase will now last longer if there are more than 20 players in the game.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a textdraw which shows the current date and time (top right corner).\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} /clans will now also show each clan's kills.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/dchat{ffffff} for replying to admins who send PMs from Discord.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added new boat spawns - two at Alcatraz, four in Bayside.\n");
