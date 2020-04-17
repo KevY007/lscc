@@ -26699,6 +26699,7 @@ CMD:donatorchat(playerid, const params[]) return cmd_dc(playerid, params);
 
 CMD:dc(playerid, const params[])
 {
+	if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted!");
     if(!PlayerInfo[playerid][Donator]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new iStr[256];
 	if(sscanf(params, "s[256]", iStr)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] donatorchat <text>");
@@ -29156,6 +29157,32 @@ Dialog:TPTOLOC(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+CMD:playertoplayer(playerid, const params[]) return cmd_p2p(playerid, params);
+
+CMD:p2p(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+
+	new who, to;
+
+	if(sscanf(params, "uu", who, to)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] p2p (who to teleport)(to who to teleport)");
+	if(!IsPlayerConnected(who) || !IsPlayerConnected(to)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid player ID!");
+	if(!IsPlayerSpawned(who) || !IsPlayerSpawned(to)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} One of the players you entered isn't spawned!");
+	if(PlayerInfo[who][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This admin is a higher level than you!");
+
+	SendPlayerToPlayer(who, to);
+	SetTimerEx("Unfreeze", 1000, false, "d", who);
+
+	if(!PlayerInfo[playerid][Anonymous])
+	{
+		SendClientMessageEx(to, COLOR_POWDERBLUE, "Admin %s has teleported %s to your position.", PlayerName(playerid, true), PlayerName(who, true));
+		SendClientMessageEx(to, COLOR_POWDERBLUE, "Admin %s has teleported you to %s's position.", PlayerName(playerid, true), PlayerName(to, true));
+	}
+	SendAdminMessage(sprintf("%s %s has teleported %s to %s's position.", AdminLevelName(playerid), PlayerName(playerid, true), PlayerName(who, true), PlayerName(to, true)));
+
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -29180,7 +29207,7 @@ CMD:acmds(playerid)
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /gotoloc /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /p2p /gotoloc /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ounjail /ocheckplayer /setskin /removeguns", AdminLevelNameEx(2, true)));
@@ -29594,6 +29621,7 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Copchase will now last longer if there are more than 20 players in the game.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a textdraw which shows the current date and time (top right corner).\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/playertoplayer (/p2p){ffffff} for trial admin+ for teleporting player to another player.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} /clans will now also show each clan's kills.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/dchat{ffffff} for replying to admins who send PMs from Discord.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added new boat spawns - two at Alcatraz, four in Bayside.\n");
