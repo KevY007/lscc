@@ -536,7 +536,54 @@ DISCORD:unjail(DCC_Channel: channel, DCC_User: author, const params[])
 	return 1;
 }
 
+DISCORD:game(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
 
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new option[16];
+	if(sscanf(params, "s[16]", option)) return DCC_SendChannelMessage(channel, "USAGE: game (start/stop/autostart)");
+
+	if(!strcmp(option, "start"))
+	{
+		if(gameStatus == 3) return DCC_SendChannelMessage(channel, "**[!] You can't do this right now!**");
+
+	    if(StartGame()) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been started by [DC] %s.", user));
+		else DCC_SendChannelMessage(channel, "**[!] Couldn't start the copchase! Is one already in progress?**");
+
+		LogInstant("Game", "Server", "%s Force game start attempt by [DC] %s.", TimeDate(), user);		
+	}
+	else if(!strcmp(option, "stop"))
+	{
+		if(gameStatus == 3) return DCC_SendChannelMessage(channel, "**[!] You can't do this right now!**");
+
+	    if(StopGame(3)) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been stopped by [DC] %s.", user));
+		else DCC_SendChannelMessage(channel, "**[!] Couldn't stop the copchase! Is one even in progress?**");
+		LogInstant("Game", "Server", "%s Force game stop attempt by [DC] %s.", TimeDate(), user);		
+	}
+	else if(!strcmp(option, "autostart"))
+	{
+		if(copChaseManual)
+		{
+		    copChaseManual = false;
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Auto copchase start has been enabled by [DC] %s.", user));
+			DCC_SendChannelMessage(channel, "Copchase autostart enabled!");
+			LogInstant("Game", "Server", "%s Auto start turned ON by [DC] %s.", TimeDate(), user);
+		}
+		else
+		{
+		    copChaseManual = true;
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Auto copchase start has been disabled by [DC] %s.", user));
+			DCC_SendChannelMessage(channel, "Copchase autostart disabled!");
+			LogInstant("Game", "Server", "%s Auto start turned OFF by [DC] %s.", TimeDate(), user);
+		}		
+	}
+
+	return 1;
+}
 
 DISCORD:ipban(DCC_Channel: channel, DCC_User: author, const params[])
 {
@@ -683,7 +730,7 @@ DISCORD:help(DCC_Channel: channel, DCC_User: author, const params[])
         return 1;
 
 	DCC_SendChannelMessage(channel, "```html\n\
-	players - forcebanevaders -status - kick - o(oc) - help - pm - (ip)ban - a(dmin) - tickrate - bancheck\n\
+	players - game - forcebanevaders -status - kick - o(oc) - help - pm - (ip)ban - a(dmin) - tickrate - bancheck\n\
 	mute - unmute - jail - admins - unjail - warn - oipban - unban - shotstats - resetshotstats - checkplayer```");
 
 	return 1;
