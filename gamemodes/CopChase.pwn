@@ -29597,6 +29597,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} /clans will now also show each clan's kills.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/dchat{ffffff} for replying to admins who send PMs from Discord.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added new boat spawns - two at Alcatraz, four in Bayside.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {c9c9c9}!checkplayer{ffffff} for the staff bot on Discord.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Upgraded the Alcatraz mapping, it is now more balanced for both teams.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Completely dead players will no longer be able to use IC chats (/s, /low, /radio...).\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");

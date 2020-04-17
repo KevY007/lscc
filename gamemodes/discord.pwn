@@ -162,6 +162,116 @@ DISCORD:bancheck(DCC_Channel: channel, DCC_User: author, const params[])
 	return 1;
 }
 
+DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+
+	new targetid[129];
+	if(!sscanf(params, "s[129]", targetid))
+	{
+	    new matches = 0;
+        new string[256];
+        new
+        	Query[256], Cache: cache;
+
+	    mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", targetid);
+	    cache = mysql_query(Database, Query);
+	     
+	    if (cache_num_rows())
+	    {
+			new id = -1, lIP[64], lGPCI[64], name[MAX_PLAYER_NAME];
+			cache_get_value_name_int(0, "ID", id);
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "IP", lIP, 64);
+			cache_get_value_name(0, "GPCI", lGPCI, 64);
+
+			strreplace(name, "_", " ");
+
+			if(GPCIBanCheck == 1)
+				mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `IP` = '%e' OR GPCI = '%e'", lIP, lGPCI);
+			else
+				mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `IP` = '%e'", lIP);
+
+			cache_unset_active();
+			cache_delete(cache);
+			cache = mysql_query(Database, string);
+			
+			cache_set_active(cache);
+
+			new playas[1024];
+			strcat(playas, sprintf("```\nAccounts on the IP: %s", lIP));
+			
+			for(new i = 0; i < cache_num_rows(); i++)
+			{
+				matches++;
+				new accid = 0, banned = 0, banner[MAX_PLAYER_NAME], reason[128];
+				cache_get_value_name(i, "Name", name, MAX_PLAYER_NAME);
+				cache_get_value_name(i, "Banner", banner, MAX_PLAYER_NAME);
+				cache_get_value_name(i, "BanReason", reason, 128);
+				cache_get_value_name_int(i, "Banned", banned);
+				cache_get_value_name_int(i, "ID", accid);
+
+				if(GPCIBanCheck == 1)
+				{
+					new ip[17];
+					cache_get_value_name(i, "IP", ip);
+
+					new sploded[3][4], splodedEx[3][4];
+					strexplode(sploded, ip, ".");
+					strexplode(splodedEx, lIP, ".");
+					if( ( (!strcmp(sploded[0], splodedEx[0]) && !strcmp(sploded[1], splodedEx[1])) || 
+						(strlen(sploded[0]) < 1 || 
+						strlen(splodedEx[0]) < 1) ) == false )
+					{	
+						continue;
+					}
+				}
+				strreplace(name, "_", " ");
+				strreplace(banner, "_", " ");
+				if(banned == 0)
+				{
+					strcat(playas, "\n\nName: %s (%d) (Not Banned)");
+				}
+				if(banned == 1)
+				{
+	   				strcat(playas, sprintf("\n\n%s (%d) (Banned)", name, accid));
+	   				strcat(playas, sprintf("\nReason: %s (%s)", reason, banner));
+				}
+				if(banned >= 2)
+				{
+	   				strcat(playas, sprintf("\n\n%s (%d) (Permanently Banned)", name, accid));
+	   				strcat(playas, sprintf("\nReason: %s (%s)", reason, banner));
+				}
+			}
+
+			if(matches > 0)
+			{
+				strcat(playas, "\n```");
+				DCC_SendChannelMessage(channel, playas);
+			}
+		    else if(matches == 0)
+			{
+				DCC_SendChannelMessage(channel, "**[!] There are no accounts on target's IP!**");
+			}
+			cache_delete(cache);
+		}
+		else
+		{
+			DCC_SendChannelMessage(channel, "**[!] Any account with that name was not found!**");
+		}
+		cache_delete(cache);
+		return 1;
+	}
+	DCC_SendChannelMessage(channel, "USAGE: checkplayer (full player name)");
+	return 1;
+}
+
+
 DISCORD:kick(DCC_Channel: channel, DCC_User: author, const params[])
 {
     if(DCC_FindChannelByName(CHAN_STAFF) != channel)
@@ -574,7 +684,7 @@ DISCORD:help(DCC_Channel: channel, DCC_User: author, const params[])
 
 	DCC_SendChannelMessage(channel, "```html\n\
 	players - forcebanevaders -status - kick - o(oc) - help - pm - (ip)ban - a(dmin) - tickrate - bancheck\n\
-	mute - unmute - jail - admins - unjail - warn - oipban - unban - shotstats - resetshotstats```");
+	mute - unmute - jail - admins - unjail - warn - oipban - unban - shotstats - resetshotstats - checkplayer```");
 
 	return 1;
 }
