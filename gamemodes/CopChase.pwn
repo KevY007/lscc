@@ -28261,6 +28261,8 @@ CMD:o(playerid, const params[])
   	new iText[ 256 ];
   	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] o(oc) (text)");
 
+	if(strfind(iText, "nigger") != -1) strreplace(iText, "nigger", "lover");
+
 	new text[256];
 	new name[35] = "Player";
 
