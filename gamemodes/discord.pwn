@@ -581,6 +581,23 @@ DISCORD:game(DCC_Channel: channel, DCC_User: author, const params[])
 			LogInstant("Game", "Server", "%s Auto start turned OFF by [DC] %s.", TimeDate(), user);
 		}		
 	}
+	else if(!strcmp(option, "ooc"))
+	{
+		if(OOC)
+		{
+		    OOC = false;
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat has been disabled by [DC] %s.", user));
+			DCC_SendChannelMessage(channel, "OOC chat disabled!");
+		}
+		else
+		{
+		    OOC = true;
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat has been enabled by [DC] %s.", user));
+			DCC_SendChannelMessage(channel, "OOC chat enabled!");
+		}
+		LogInstant("Game", "Server", "%s OOC toggle (%d) [DC] %s.", TimeDate(), OOC, user);
+	}
+	else DCC_SendChannelMessage(channel, "**Man, you so crazy, that's not even an option!**");
 
 	return 1;
 }
