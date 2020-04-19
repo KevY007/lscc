@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9-R1"
+#define SCRIPT_VERSION             			"5.5.9-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -11074,7 +11074,6 @@ CMD:dchat(playerid, const params[])
 	if(cooldown == 0) 
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Spamming this command or using it for no reason is punishable!");
-		SendClientMessageEx(playerid, COLOR_GREY, "Use this command only when communicating with an admin who is handling your situation!");
 	}
 
 	SetPVarInt(playerid, "DC_PM_CD", gettime() + 10);
@@ -29651,7 +29650,7 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	//strcat(update, "{00FF00}[+]{FFFFFF} Copchase will now last longer if there are more than 20 players in the game.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added Discord command {c9c9c9}!event{ffffff} for admins to set events in-game.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug which only showed clan kills on the first page.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));

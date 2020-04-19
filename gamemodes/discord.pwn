@@ -747,9 +747,65 @@ DISCORD:help(DCC_Channel: channel, DCC_User: author, const params[])
         return 1;
 
 	DCC_SendChannelMessage(channel, "```html\n\
-	players - game - forcebanevaders -status - kick - o(oc) - help - pm - (ip)ban - a(dmin) - tickrate - bancheck\n\
+	players - game - event - forcebanevaders -status - kick - o(oc) - help - pm - (ip)ban - a(dmin) - tickrate - bancheck\n\
 	mute - unmute - jail - admins - unjail - warn - oipban - unban - shotstats - resetshotstats - checkplayer```");
 
+	return 1;
+}
+
+DISCORD:event(DCC_Channel: channel, DCC_User: author, const params[])
+{
+	if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+    return 1;
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new name[32];
+	if(sscanf(params, "s[32]", name))
+	{
+		new msg[256];
+		strcat(msg, "USAGE: event (name)");
+		strcat(msg, "\n```bank -> Bank Robbery");
+		strcat(msg, "\nprison -> Prison Break");
+		strcat(msg, "\npresident -> Protect The President");
+		strcat(msg, "\nimmigrant -> Immigrant Escape");
+		strcat(msg, "\nhood -> Hood Defense```");
+		DCC_SendChannelMessage(channel, msg);
+	}
+	else
+	{
+		if(!strcmp(params, "bank"))
+		{
+			nextGameMap = 5;
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by [DC] %s. {99cc00}(/nextmap)", mapNames[nextGameMap], user);
+			DCC_SendChannelMessage(channel, sprintf("Next round's event set: ** %s **", mapNames[nextGameMap]));
+		}
+		else if(!strcmp(params, "prison"))
+		{
+			nextGameMap = 6;
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by [DC] %s. {99cc00}(/nextmap)", mapNames[nextGameMap], user);	
+			DCC_SendChannelMessage(channel, sprintf("Next round's event set: ** %s **", mapNames[nextGameMap]));	
+		}
+		else if(!strcmp(params, "president"))
+		{
+			nextGameMap = 7;
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by [DC] %s. {99cc00}(/nextmap)", mapNames[nextGameMap], user);	
+			DCC_SendChannelMessage(channel, sprintf("Next round's event set: ** %s **", mapNames[nextGameMap]));		
+		}
+		else if(!strcmp(params, "immigrant"))
+		{
+			nextGameMap = 8;
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by [DC] %s. {99cc00}(/nextmap)", mapNames[nextGameMap], user);	
+			DCC_SendChannelMessage(channel, sprintf("Next round's event set: ** %s **", mapNames[nextGameMap]));		
+		}
+		else if(!strcmp(params, "hood"))
+		{
+			nextGameMap = 9;
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by [DC] %s. {99cc00}(/nextmap)", mapNames[nextGameMap], user);	
+			DCC_SendChannelMessage(channel, sprintf("Next round's event set: ** %s **", mapNames[nextGameMap]));		
+		}
+		else DCC_SendChannelMessage(channel, "**That event does not exist yet, cry to the devs.**");
+	}
 	return 1;
 }
 
