@@ -26996,7 +26996,7 @@ Dialog:VIEWCLANS(playerid, response, listitem, inputtext[])
 {
 	new count = 0, display = 0;
 	new list[1024], addon[256];
-	format(list, 1024, "Clan ID\tClan Name\tMembers/Slots\n");
+	format(list, 1024, "Clan ID\tClan Name\tMembers/Slots\tKills\n");
 
 	if(response)
 		SetPVarInt(playerid, "ClansViewPage", GetPVarInt(playerid, "ClansViewPage") + 1);
@@ -27008,7 +27008,7 @@ Dialog:VIEWCLANS(playerid, response, listitem, inputtext[])
 	    count++;
 		if(count <= (GetPVarInt(playerid, "ClansViewPage") - 1) * 10 - 1 || count >= GetPVarInt(playerid, "ClansViewPage") * 10) continue;
 
-		format(addon, 256, "{999999}%d.\t"COLOR_ADMINCOMMAND"%s\t{9DA8C8}%d / %d\n", ClanData[h][SQLID], ClanData[h][Name], ClanMembers[ClanData[h][SQLID]], ClanData[h][MemberSlots]);
+		format(addon, 256, "{999999}%d.\t"COLOR_ADMINCOMMAND"%s\t{9DA8C8}%d / %d\t{ffff00}%d\n", ClanData[h][SQLID], ClanData[h][Name], ClanMembers[ClanData[h][SQLID]], ClanData[h][MemberSlots], ClanData[h][Kills]);
 
 		strcat(list, addon);
 		display++;
@@ -29651,17 +29651,8 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Copchase will now last longer if there are more than 20 players in the game.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} You can now toggle spawning with your squad/clan members with {ffff00}/togglepairing{ffffff} (on by default).\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a textdraw which shows the current date and time (top right corner).\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/playertoplayer (/p2p){ffffff} for trial admin+ for teleporting player to another player.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} /clans will now also show each clan's kills.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/dchat{ffffff} for replying to admins who send PMs from Discord.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added new boat spawns - two at Alcatraz, four in Bayside.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {c9c9c9}!checkplayer, !game{ffffff} for the staff bot on Discord.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Upgraded the Alcatraz mapping, it is now more balanced for both teams.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} MP5 received a slight buff.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Completely dead players will no longer be able to use IC chats (/s, /low, /radio...).\n");
+	//strcat(update, "{00FF00}[+]{FFFFFF} Copchase will now last longer if there are more than 20 players in the game.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug which only showed clan kills on the first page.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
