@@ -14040,7 +14040,7 @@ public OnPlayerSpawn(playerid)
 
 /*	if(Iter_Contains(ClanWarMembers, playerid) && HasDiedInWar[playerid])
 	{
-		SetPlayerPos(playerid, -2666.6362,1766.6500,1619.4194);
+		SetPlayerPos(playerid, JAIL_X,JAIL_Y,JAIL_Z);
 		SetPlayerInterior(playerid, JAIL_INT);
 		SetPlayerVirtualWorld(playerid, 10);
 		SendClientMessageEx(playerid, COLOR_ACMD, ">>{ffffff} You have been killed, please wait for the round to finish...");
@@ -22140,7 +22140,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 				vehicleSeat[player] = 0;
 
 				new vSeats = GetVehicleSeats(model);
-				if(pairingOn[player])
+				if(pairingOn[player] == true)
 				{
 					if((PlayerInfo[player][Squad] != -1 || PlayerInfo[player][ClanID] != -1) && vSeats >= 2)
 					{
@@ -28291,6 +28291,10 @@ CMD:o(playerid, const params[])
   	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] o(oc) (text)");
 
 	if(strfind(iText, "nigger") != -1) strreplace(iText, "nigger", "lover");
+	if(strfind(iText, "NIGGER") != -1) strreplace(iText, "NIGGER", "ANGEL");
+	if(strfind(iText, "retard") != -1) strreplace(iText, "retard", "beautiful");
+	if(strfind(iText, "pussy") != -1) strreplace(iText, "pussy", "cupcake");
+	if(strfind(iText, "pussies") != -1) strreplace(iText, "pussies", "cupcakes");
 
 	new text[256];
 	new name[35] = "Player";
