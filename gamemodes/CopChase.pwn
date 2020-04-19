@@ -16337,9 +16337,9 @@ CMD:omakeadmin(playerid, const params[])
 		    else
 		    {
 		        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
-				`Admin` = %d WHERE `ID` = %d", level, accid);
-
+				`Admin` = %d AND `AdminPin` = 1111 WHERE `ID` = %d", level, accid);
 				mysql_query(Database, string);
+
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been made a %s.", name, accid, AdminLevelNameEx(level, true));
 
 				Log("Admin", PlayerName(playerid), "%s o-makeadmin %s to %s.", TimeDate(), name, AdminLevelNameEx(level, false));
