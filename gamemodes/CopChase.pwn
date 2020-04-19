@@ -11557,8 +11557,11 @@ new PredictedTeam[MAX_PLAYERS];
 
 new locationTeamTP[MAX_PLAYERS];
 
+new bool:pairingOn[MAX_PLAYERS];
+
 public OnPlayerConnect(playerid)
 {
+	pairingOn[playerid] = true;
 	locationTeamTP[playerid] = 1;
 	PredictedTeam[playerid] = -1;
 	format(TempMail[playerid], 321, "N/A");
@@ -12195,6 +12198,8 @@ public KickPlayer(playerid)
 	return 1;
 }
 
+
+
 CMD:party(playerid, const params[]) return cmd_squad(playerid, params);
 
 CMD:squad(playerid, const params[])
@@ -12205,6 +12210,7 @@ CMD:squad(playerid, const params[])
 	{
 		SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] squad [join/leave/players]");
 		SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] OR to chat: squad [message]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] To toggle spawning with clan members use /togglepairing.");
 		return 1;
 	}
 	if(!strcmp(variable, "join"))
@@ -22123,28 +22129,31 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 				vehicleSeat[player] = 0;
 
 				new vSeats = GetVehicleSeats(model);
-				if((PlayerInfo[player][Squad] != -1 || PlayerInfo[player][ClanID] != -1) && vSeats >= 2)
+				if(pairingOn[player])
 				{
-					new Iterator: SquadMen<MAX_PLAYERS>;
+					if((PlayerInfo[player][Squad] != -1 || PlayerInfo[player][ClanID] != -1) && vSeats >= 2)
+					{
+						new Iterator: SquadMen<MAX_PLAYERS>;
 
-					foreach(new p : Cops)
-					{
-						if(
-							((PlayerInfo[p][Squad] == PlayerInfo[player][Squad] && PlayerInfo[p][Squad] != -1) || 
-						(PlayerInfo[p][ClanID] == PlayerInfo[player][ClanID] && PlayerInfo[p][ClanID] != -1)) && PlayerInfo[p][LoggedIn] && p != player)
+						foreach(new p : Cops)
 						{
-							Iter_Add(SquadMen, p);
+							if(
+								((PlayerInfo[p][Squad] == PlayerInfo[player][Squad] && PlayerInfo[p][Squad] != -1) || 
+							(PlayerInfo[p][ClanID] == PlayerInfo[player][ClanID] && PlayerInfo[p][ClanID] != -1)) && PlayerInfo[p][LoggedIn] && p != player && pairingOn[p] == true)
+							{
+								Iter_Add(SquadMen, p);
+							}
 						}
-					}
-					for(new seat = 1; seat < vSeats; seat++)
-					{
-						new squadboy = Iter_Random(SquadMen);
-						Iter_Remove(SquadMen, squadboy);
-						if(IsPlayerConnected(squadboy) && Iter_Contains(Cops, squadboy))
+						for(new seat = 1; seat < vSeats; seat++)
 						{
-							vehicleSeat[squadboy] = seat;
-							vehicleToBeIn[squadboy] = gameVehicle[player];
-							SendClientMessageEx(squadboy, COLOR_AQUA, "[TEAMING] You have been automatically paired with %s.", PlayerName(player, true));
+							new squadboy = Iter_Random(SquadMen);
+							Iter_Remove(SquadMen, squadboy);
+							if(IsPlayerConnected(squadboy) && Iter_Contains(Cops, squadboy))
+							{
+								vehicleSeat[squadboy] = seat;
+								vehicleToBeIn[squadboy] = gameVehicle[player];
+								SendClientMessageEx(squadboy, COLOR_AQUA, "[TEAMING] You have been automatically paired with %s.", PlayerName(player, true));
+							}
 						}
 					}
 				}
@@ -27050,6 +27059,15 @@ public OnPlayerSeeClans(playerid, corrupt_check)
 	return 1;
 }
 
+CMD:togglepairing(playerid)
+{
+	if(PlayerInfo[playerid][ClanID] == -1 && PlayerInfo[playerid][Squad] == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't part of any clan or squad!");
+
+	pairingOn[playerid] = !pairingOn[playerid];
+	SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have toggled pairing with your clan/squad members %s.", pairingOn[playerid] == true ? "ON" : "OFF");
+	return 1;	
+}
+
 CMD:clans(playerid, const params[])
 {
 	if(GetPVarInt(playerid, "LastCmdClans") > gettime()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Slow down.");
@@ -29622,6 +29640,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Copchase will now last longer if there are more than 20 players in the game.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} You can now toggle spawning with your squad/clan members with {ffff00}/togglepairing{ffffff} (on by default).\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a textdraw which shows the current date and time (top right corner).\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/playertoplayer (/p2p){ffffff} for trial admin+ for teleporting player to another player.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} /clans will now also show each clan's kills.\n");
@@ -30590,7 +30609,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /togweather /clearmychat /credits /update /autoooc /bounty /myweather /requestcar");
 
-	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan");
+	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /togglepairing");
 
 	strcat(cmdStr, "\n\n{F8EAAB}[CAR] /engine /lock /siren /elm /lights /setstation /cw");
 
