@@ -235,7 +235,7 @@ DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
 				strreplace(banner, "_", " ");
 				if(banned == 0)
 				{
-					strcat(playas, "\n\nName: %s (%d) (Not Banned)");
+					strcat(playas, sprintf("\n\nName: %s (%d) (Not Banned)", name, accid));
 				}
 				if(banned == 1)
 				{

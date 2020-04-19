@@ -14140,8 +14140,20 @@ public UpdateTimeTD()
 	gettime(time[0], time[1], time[2]);
 	getdate(date[0], date[1], date[2]);
 
+	foreach(new i : Player)
+	{
+		TextDrawHideForPlayer(i, DateTimeTD[0]);
+		TextDrawHideForPlayer(i, DateTimeTD[1]);
+	}
+
 	TextDrawSetString(DateTimeTD[0], sprintf("%02d/%s/%d", date[2], GetMonthName(date[1], true), date[0]));
 	TextDrawSetString(DateTimeTD[1], sprintf("%02d:%02d", time[0], time[1]));
+
+	foreach(new i : Player)
+	{
+		TextDrawShowForPlayer(i, DateTimeTD[0]);
+		TextDrawShowForPlayer(i, DateTimeTD[1]);
+	}
 
 	return 1;
 }
