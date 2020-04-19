@@ -20216,9 +20216,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 29:
 			{
-				damage = 16.0;
+				damage = 19.0;
 				penetration = 50.0;
-				if(bodypart == 9) { damage += 5.0; penetration = 60.0; }
+				if(bodypart == 9) { damage += 6.0; penetration = 75.0; }
 			}
 			case 32:
 			{
@@ -29629,6 +29629,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Added new boat spawns - two at Alcatraz, four in Bayside.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {c9c9c9}!checkplayer, !game{ffffff} for the staff bot on Discord.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Upgraded the Alcatraz mapping, it is now more balanced for both teams.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} MP5 received a slight buff.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Completely dead players will no longer be able to use IC chats (/s, /low, /radio...).\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
