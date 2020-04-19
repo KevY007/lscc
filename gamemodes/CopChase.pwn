@@ -8317,7 +8317,7 @@ public OnGameModeInit()
 	MonsterMode = false;
 	longerCopChase = false;
 
-	SetTimer("UpdateTimeTD", 60250, true);
+	SetTimer("UpdateTimeTD", 60000, true);
 
 	SetTimer("LotteryTimer", 300000, true);
 	LotteryNumber = -1;
