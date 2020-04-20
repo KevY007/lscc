@@ -9022,6 +9022,7 @@ CMD:fix(playerid, const params[])
 			PlayerInfo[playerid][fixesUsed]++;
 			PlayerInfo[playerid][FixFlipCooldown] = gettime() + 40;
 			SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD70F}DONATOR{FFFFFF}] You have used a /fix, you have %d left now & you cannot /fix or /flip for 40s now.", fixFlips-PlayerInfo[playerid][fixesUsed]);
+			SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} Your engine might be turned off, you can turn it on by using {ffff00}/e(ngine){ffffff}.");
 			foreach(new p : Player) SendClientMessageEx(p, COLOR_WHITE, "%s {FFFFFF}%s has fixed their vehicle.", DonatorLevelName(playerid, true), PlayerName(playerid, true));		
 		}
 		else 
@@ -17878,8 +17879,8 @@ CMD:credits(playerid)
 {
 	SendClientMessage(playerid, 0x00CCFFFF, "LS:CC {FFFFFF}Credits");
 	SendClientMessage(playerid, 0xFF0000FF, "Script by: {ffffff}KevY");
-	SendClientMessage(playerid, 0xFF0000FF, "Current developer: {ffffff}CodeName420");
-	SendClientMessage(playerid, 0xFF0000FF, "Management: {ffffff}CroatiaGM, Habbo, CodeName420");
+	SendClientMessage(playerid, 0xFF0000FF, "Current developers: {ffffff}KevY & CodeName420");
+	SendClientMessage(playerid, 0xFF0000FF, "Management: {ffffff}KevY, CroatiaGM, Habbo, CodeName420");
 	SendClientMessage(playerid, 0x4FF898FF, "Mapping: {ffffff}Keanu Petrosayan, Spredde, some contributions by unbelievable_10 & CodeName420");
 	SendClientMessage(playerid, 0xFFFF00FF, "Staff: {ffffff}All members of the staff team for keeping the server safe and clean.");
 	SendClientMessage(playerid, COLOR_GOLD, "Donators: {ffffff}All donators for helping to keep the server running.");
@@ -19101,7 +19102,7 @@ StopGame(reason)
 			}
 			else if(gameMap == 9)
 			{
-				SendClientMessageToAllEx(0xE6BD9EFF, "GSF has killed all the Vagos and has successfully defended their block.");
+				SendClientMessageToAllEx(COLOR_GOLD, "GSF has killed all the Vagos and has successfully defended their block.");
 				foreach(new i : Cops)
 				{
 					PlayerInfo[i][Score] += 10;
