@@ -22386,7 +22386,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 				{
 					SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffff", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5);
 				}
-				SetPlayerSkin(z, PlayerInfo[z][FugitiveSkin]);
+				SetPlayerSkin(z, randomEx(20083, 20088)); // will set a heist skin
 				new ammo = 0;
 				if(PlayerInfo[z][Donator] > 0) ammo += 100;
 
@@ -29655,6 +29655,8 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added Discord command {c9c9c9}!event{ffffff} for admins to set events in-game.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a few new skins for fugitives and a new skin for cops.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives will now have a robber skin in the bank robbery event.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug which only showed clan kills on the first page.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -31752,6 +31754,14 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 		{
 			SetPlayerSkin(playerid, 20079);
 			SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You've set your skin to the admin skin!");
+		}
+		case 20082..20088:
+		{
+			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
+			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
+			PlayerInfo[playerid][Tokens] -= 1000;
+			UnlockSkinForPlayer(playerid, selectionID[playerid]);
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {33AA33}You have sucessfully bought this skin!");			
 		}
 		default: SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid selection! Report this to Developer as well as the item you selected.");
 	}
