@@ -31177,7 +31177,9 @@ Dialog:TOYMANAGE(playerid, response, listitem, inputtext[])
 				new DB_Query[256];
 				
 				mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `PlayerToys` \
-				SET `ModelID` = -1, `Team` = 0 WHERE `OwnerID` = %d AND `Slot` = %d", DB_Query, PlayerInfo[playerid][ID], selectionID[playerid]);
+				SET `ModelID` = -1, `Team` = 0 WHERE `OwnerID` = %d AND `Slot` = %d", PlayerInfo[playerid][ID], selectionID[playerid]);
+
+				SendClientMessage(playerid, COLOR_GREEN, DB_Query);
 
 				mysql_tquery(Database, DB_Query);
 
