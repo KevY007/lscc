@@ -7113,9 +7113,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	else
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `GPCI` = '%e', `IP` = '%e', `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e', `PerksUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
 		PlayerInfo[playerid][Warns], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][PerksUnlocked], PlayerInfo[playerid][ID]);
-	
+
 	mysql_tquery(Database, DB_Query);
-	
+
 	for(new p = 0; p < MAX_PLAYER_TOY_SLOTS; p++)
 	{
 		if(PlayerToyInfo[playerid][p][ModelID] == -1) continue;
@@ -31177,8 +31177,7 @@ Dialog:TOYMANAGE(playerid, response, listitem, inputtext[])
 				new DB_Query[256];
 				
 				mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `PlayerToys` \
-				SET `ModelID` = %d, `Team` = %d WHERE `OwnerID` = %d AND `Slot` = %d", DB_Query, PlayerToyInfo[playerid][selectionID[playerid]][ModelID], 
-				PlayerToyInfo[playerid][selectionID[playerid]][Team], PlayerInfo[playerid][ID], selectionID[playerid]);
+				SET `ModelID` = -1, `Team` = 0 WHERE `OwnerID` = %d AND `Slot` = %d", DB_Query, PlayerInfo[playerid][ID], selectionID[playerid]);
 
 				mysql_tquery(Database, DB_Query);
 
