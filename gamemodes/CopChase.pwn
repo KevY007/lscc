@@ -29751,7 +29751,7 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added Discord command {c9c9c9}!event{ffffff} for admins to set events in-game.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can now rob police vehicles with {ffff00}/robcar{ffffff}.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where deleted toys would return after relog.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -30706,12 +30706,20 @@ CMD:robcar(playerid)
 	ApplyAnimation(playerid,"FAT","IDLE_tired",4.1, 1, 1, 1, 1, 1, 1);
     new engine, lights, alarm, doors, bonnet, boot, objective;
    	GetVehicleParamsEx(car,engine,lights,alarm,doors,bonnet,boot,objective);
-	SetVehicleParamsEx(car, engine, lights, alarm, doors, 1, boot, objective); // the trunk shall open	
+	SetVehicleParamsEx(car, engine, lights, 1, doors, 1, boot, 1); // the trunk shall open	
 	ActionTime[playerid] = 5;		
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 7, car);
 	Action(playerid, "searches for anything helpful inside the police cruiser.");
 	SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are now searching this vehicle's trunk for anything valuable.");
 
+	new Float:x, Float:y, Float:z;
+	GetPlayerPos(playerid, x, y, z);
+	new zone[156];
+	GetCoord2DZone(x, y, zone, 156);
+	foreach(new c : Cops)
+	{
+		SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: A police vehicle was broken into at %s, suspect description matches %s .", zone, PlayerName(playerid, true));
+	}
 	return 1;
 }
 
