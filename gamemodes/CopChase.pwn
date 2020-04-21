@@ -117,6 +117,28 @@ stock IsPlayerDrivebying(playerid)
 	return h_drivebying[playerid] == true ? 1 : 0;
 }
 
+// these two functions were made by MP2 from SAMP forums.
+// I think that's obvious because I don't know shit about mathematical stuff - CodeName420
+GetPosBehindVehicle(vehicleid, &Float:x, &Float:y, &Float:z, Float:offset=0.5)
+{
+    new Float:vehicleSize[3], Float:vehiclePos[3];
+    GetVehiclePos(vehicleid, vehiclePos[0], vehiclePos[1], vehiclePos[2]);
+    GetVehicleModelInfo(GetVehicleModel(vehicleid), VEHICLE_MODEL_INFO_SIZE, vehicleSize[0], vehicleSize[1], vehicleSize[2]);
+    GetXYBehindVehicle(vehicleid, vehiclePos[0], vehiclePos[1], (vehicleSize[1]/2)+offset);
+    x = vehiclePos[0];
+    y = vehiclePos[1];
+    z = vehiclePos[2];
+    return 1;
+}
+GetXYBehindVehicle(vehicleid, &Float:q, &Float:w, Float:distance)
+{
+    new Float:a;
+    GetVehiclePos(vehicleid, q, w, a);
+    GetVehicleZAngle(vehicleid, a);
+    q += (distance * -floatsin(-a, degrees));
+    w += (distance * -floatcos(-a, degrees));
+}
+
 new bool:IsPlayerTurk[MAX_PLAYERS];
 
 new PlayerAFK[MAX_PLAYERS],
@@ -362,7 +384,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9-R2"
+#define SCRIPT_VERSION             			"5.5.9-R3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -574,6 +596,8 @@ new Float:FugitivePercentage;
 new Float:EventFugitivePercentage;
 
 new limo_flags[MAX_VEHICLES][4];
+
+new bool:carWasRobbed[MAX_VEHICLES];
 
 new Float:rappelLastZ[MAX_PLAYERS];
 new Rope[MAX_PLAYERS];
@@ -11550,17 +11574,15 @@ public OnRconLoginAttempt(ip[], password[], success)
 new laggyTimer[MAX_PLAYERS];
 new bool:GodMode[MAX_PLAYERS];
 new bool:canBoombox[MAX_PLAYERS];
-
 new TempMail[MAX_PLAYERS][321];
-
 new PredictedTeam[MAX_PLAYERS];
-
 new locationTeamTP[MAX_PLAYERS];
-
 new bool:pairingOn[MAX_PLAYERS];
+new bool:isRobbingCar[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
+	isRobbingCar[playerid] = false;
 	pairingOn[playerid] = true;
 	locationTeamTP[playerid] = 1;
 	PredictedTeam[playerid] = -1;
@@ -12858,6 +12880,78 @@ public PlayerActionTimer(playerid, action_type, target)
 					}
 				}
 				SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} Cop %s has defused a carbomb planted by %s !", PlayerName(playerid, true), PlayerName(planter, true));
+				GivePlayerTokens(planter, 50);
+				SendClientMessage(planter, COLOR_GREEN, "You received 50 tokens for defusing this vehicle's bomb.");
+			}
+			case 7: // robbing car
+			{
+				if(!IsValidVehicle(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - that vehicle is history!");
+				new Float:vPos[3];
+				GetPosBehindVehicle(target, vPos[0], vPos[1], vPos[2]);
+				if(!IsPlayerInRangeOfPoint(playerid, 1.0, vPos[0], vPos[1], vPos[2])) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you aren't near the vehicle!");
+				if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you are not a fugitive!");
+				if(playerWounded[playerid] < 0 ) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you are brutally wounded or dead!");
+
+				carWasRobbed[target] = true;
+				isRobbingCar[playerid] = false;
+				ClearAnimations(playerid, 1);
+				new prize = random(3);
+				switch(prize)
+				{
+					case 0: // tokens
+					{
+						new tokens = randomEx(50, 300);
+						PlayerInfo[playerid][Tokens] += tokens;
+						Action(playerid, sprintf("has found %d tokens in the vehicle.", tokens));
+						SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You robbed %d tokens from the vehicle's trunk.");
+					}
+					case 1: // medkit/kevlar
+					{
+						new medkit = random(1);
+						if(medkit == 0)
+						{
+							new Float:AR;
+							GetPlayerArmour(playerid, AR);
+							SetPlayerArmour(playerid, AR+50);
+							GetPlayerArmour(playerid, AR);
+							Action(playerid, "has found a kevlar vest in the vehicle.");
+							SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You found a kevlar vest in the vehicle. You now have %.1f armour.", AR);
+						}
+						else
+						{
+							Action(playerid, "has found a medkit in the vehicle.");
+							if(PlayerInfo[playerid][MedKit] < 5)
+							{
+								PlayerInfo[playerid][MedKit]++;
+								SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You found a medkit in the vehicle. You now have %d medkits.", PlayerInfo[playerid][MedKit]);
+							}
+							else
+							{
+								PlayerInfo[playerid][Tokens]+=100;
+								SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You already have maximum medkits so you were given 100 tokens instead.");
+							}
+						}
+					}
+					case 2: // random gun :D
+					{
+						new gunID = randomEx(22, 34);
+						new gunName[32];
+						GetWeaponName(gunID, gunName, sizeof(gunName));
+						new ammo = 0;
+						if(gunID == 33 || 34) ammo = randomEx(5, 15);
+						else ammo = randomEx(25, 100);
+
+						GivePlayerWeapon(playerid, gunID, ammo);
+						Action(playerid, sprintf("has found a(n) %s with %d ammo in the trunk.", gunName, ammo));
+						SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You found a %s with %d bullets in the vehicle's trunk.", gunName, ammo);
+					}
+					case 3:
+					{
+						Action(playerid, "has found NOTHING in the vehicle.");
+						SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You didn't find anything in the vehicle's trunk.");
+					}
+				}
+
 			}
 		}
 	}
@@ -19144,6 +19238,7 @@ StopGame(reason)
 			}
 		}
 
+		isRobbingCar[i] = false;
 		PredictedTeam[i] = -1;
 		HasRequestedCar[i] = false;
 		VagosEnteredGrove[i] = false;
@@ -22976,6 +23071,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 		}
 		TrackedCar[vehs] = false;
 		CarRadioOn[vehs] = false;
+		carWasRobbed[vehs] = false;
 		if(vehicleTeam[vehs] == 1)
 		{
 			SetVehicleNumberPlate(vehs, sprintf("%s-%d", callsignUnits[random(sizeof(callsignUnits))], randomEx(20, 30)));
@@ -29619,7 +29715,7 @@ CMD:bountyhelp(playerid)
 {
 	static tutStr[2048];
     format(tutStr, 2048, "{FFD70F}You can set a price on someone's head with the /bounty command.\n");
-    strcat(tutStr, "{FFD70F}Bounties can be set on ANYONE's head at any point.\n");
+    strcat(tutStr, "{FFD70F}Bounties can be set on almost anyone's head at any point.\n");
     strcat(tutStr, "{FFD70F}You can also claim a bounty regardless of the gamemode - DM or copchase. Kill = bounty claimed.\n");
     strcat(tutStr, "{FFD70F}For every 5 kills you will receive a bounty (your killstreak multiplied by 5).\n");
     strcat(tutStr, "{FFD70F}Bounties save on logout, so it's not worth trying to avoid them.\n");
@@ -29656,9 +29752,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added Discord command {c9c9c9}!event{ffffff} for admins to set events in-game.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a few new skins for fugitives and a new skin for cops.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives will now have a robber skin in the bank robbery event.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug which only showed clan kills on the first page.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where deleted toys would return after relog.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -30594,6 +30688,33 @@ Dialog:TOOLSHOP(playerid, response, listitem, inputtext[])
 	}
 }
 
+CMD:robcar(playerid)
+{
+	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be a fugitive to use this!");
+	if(playerWounded[playerid] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this when brutally wounded or dead!");
+	if(isRobbingCar[playerid]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You're already robbing a police car, please wait.");	
+	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be on foot and at the trunk to use this!");	
+	new car = GetClosestVehicle(playerid, 3.0);
+	if(!IsValidVehicle(car)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You aren't near any vehicles!");	
+	if(vehicleTeam[car] == 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't rob fugitive vehicles!");	
+	if(carWasRobbed[car] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} This vehicle was already robbed!");
+	new Float:vPos[3];
+	GetPosBehindVehicle(car, vPos[0], vPos[1], vPos[2]);
+	if(!IsPlayerInRangeOfPoint(playerid, 1.0, vPos[0], vPos[1], vPos[2])) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be at the trunk to use this command!");
+
+	isRobbingCar[playerid] = true;
+	ApplyAnimation(playerid,"FAT","IDLE_tired",4.1, 1, 1, 1, 1, 1, 1);
+    new engine, lights, alarm, doors, bonnet, boot, objective;
+   	GetVehicleParamsEx(car,engine,lights,alarm,doors,bonnet,boot,objective);
+	SetVehicleParamsEx(car, engine, lights, alarm, doors, 1, boot, objective); // the trunk shall open	
+	ActionTime[playerid] = 5;		
+	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 7, car);
+	Action(playerid, "searches for anything helpful inside the police cruiser.");
+	SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are now searching this vehicle's trunk for anything valuable.");
+
+	return 1;
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8220];
@@ -30604,7 +30725,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun");
 
-	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject");
+	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject /robcar");
 
 	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /placespike /placeroadblock /removeroadblock /r /m(egaphone) /tr(acker)");
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram");
@@ -33193,6 +33314,7 @@ CMD:clear(playerid, const params[]) //92
 CMD:sa(playerid, const params[]) //92
 {
 	if (!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
+	if (isRobbingCar[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while robbing cars!");
 	if(isReviving[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while reviving!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
 	ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
