@@ -9280,6 +9280,7 @@ CMD:rangefreeze(playerid, const params[])
 		{
 			if(id != playerid)
 			{
+				if(PlayerInfo[playerid][Anonymous] == false){ SendClientMessageEx(id, COLOR_POWDERBLUE, "You were frozen by %s %s.", AdminLevelName(playerid), PlayerName(playerid, true)); }
 				TogglePlayerControllable(id, false);
 			}
 		}
@@ -21680,17 +21681,6 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			{
 				PlayerTextDrawShow(playerid, Hitmarker[playerid]);
 				HitmarkerTimer[playerid] = SetTimerEx("removeHitmarker", 150, false, "i", playerid);
-			}
-
-			foreach(new i : Player)
-			{
-				if(gSpectateID[i] != INVALID_PLAYER_ID)
-				{
-					if(gSpectateID[i] == playerid)
-					{
-						PlayerPlaySound(i, 17802, 0.0, 0.0, 0.0);
-					}
-				}
 			}			
 		}
 	}
@@ -23701,7 +23691,7 @@ public SendStrangerMessage()
 	if(gameMap != 5) return 1;
 	foreach(new p : Fugitives) 
 	{
-		SendClientMessageEx(p, COLOR_GOLD, "{FFEC8B}****[CH:69420, S:1] Stranger: Get to the Burritos, the sooner you do, the easier it'll be to escape! Kill the cops if you need to!");
+		SendClientMessageEx(p, COLOR_GOLD, "{FFEC8B}**[CH:69420, S:1] Stranger: Get to the Burritos, the sooner you do, the easier it'll be to escape! Kill the cops if you need to!");
 	}
 	return 1;
 }
@@ -29778,7 +29768,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can now rob police vehicles with {ffff00}/robcar{ffffff}.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/r(ange)freeze{ffffff} to freeze everyone in a specified range.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where deleted toys would return after relog.\n");
-	//strcat(update, "{FF0000}[-]{FFFFFF} Removed sideways aimbotchecking mode.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "8===", "===D");
