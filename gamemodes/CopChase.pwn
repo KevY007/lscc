@@ -839,7 +839,8 @@ enum eClanInfo
 	MemberSlots,
 	Kills,
 	Deaths,
-	PeaceHours
+	PeaceHours,
+	ClanMOTD[128]
 };
 new ClanData[MAX_CLANS][eClanInfo];
 new Iterator:Clans<MAX_CLANS>;
@@ -5072,8 +5073,8 @@ SaveClans()
 	    format(DB_Query, 8192, "");
 
 	    mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Clans` \
-		SET `Name` = '%e', `MemberSlots` = %d, `TotalKills` = %d, `TotalDeaths` = %d, `PeaceHours` = %d WHERE `ID` = %d", 
-		ClanData[i][Name], ClanData[i][MemberSlots], ClanData[i][Kills], ClanData[i][Deaths], ClanData[i][PeaceHours], ClanData[i][SQLID]);
+		SET `Name` = '%e', `MemberSlots` = %d, `TotalKills` = %d, `TotalDeaths` = %d, `PeaceHours` = %d, `ClanMOTD` = '%e' WHERE `ID` = %d", 
+		ClanData[i][Name], ClanData[i][MemberSlots], ClanData[i][Kills], ClanData[i][Deaths], ClanData[i][PeaceHours], ClanData[i][ClanMOTD], ClanData[i][SQLID]);
 		
 		mysql_tquery(Database, DB_Query);
 	}
@@ -5153,6 +5154,7 @@ public OnLoadClans()
 		cache_get_value_name_int(i, "TotalKills", ClanData[id][Kills]);
 		cache_get_value_name_int(i, "TotalDeaths", ClanData[id][Deaths]);
 		cache_get_value_name_int(i, "PeaceHours", ClanData[id][PeaceHours]);
+		cache_get_value_name(i, "ClanMOTD", ClanData[id][ClanMOTD], 128);
 
 		Iter_Add(Clans, id);
     }
@@ -15212,6 +15214,16 @@ public OnPlayerLogin(playerid)
 		mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'N/A' WHERE `Name` = '%e'", PlayerName(playerid));
 		mysql_query(Database, Query2, false);
 		format(PlayerInfo[playerid][MOTD], 128, "N/A");
+	}
+
+	if(PlayerInfo[playerid][ClanID] != -1)
+	{
+		if(strcmp(ClanData[PlayerInfo[playerid][ClanID]][ClanMOTD], "N/A"))
+		{
+			SendClientMessageEx(playerid, COLOR_YELLOW, "////////// CLAN MESSAGE OF THE DAY \\\\\\\\\\\\\\\\\\\\");
+			SendClientMessageEx(playerid, COLOR_POWDERBLUE, ClanData[PlayerInfo[playerid][ClanID]][ClanMOTD]);
+			SendClientMessageEx(playerid, COLOR_YELLOW, "\\\\\\\\\\\\\\\\\\\\ CLAN MESSAGE OF THE DAY //////////");			
+		}
 	}
 
 	return 1;
@@ -27657,6 +27669,51 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 
 		Dialog_Show(playerid, CLANSETTIER1, DIALOG_STYLE_INPUT, "Set Member Tier", "Type in the ID/Name of the player you want to adjust tier of:", "Select", "Cancel");
 	}
+	else if(!strcmp(inputtext, "> Set MOTD"))
+	{
+		if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this.");
+
+		Dialog_Show(playerid, CLANSETMOTD, DIALOG_STYLE_INPUT, "Clan MOTD", "Enter the clan MOTD here. To clear it, just type 'clear' :", "Set", "Cancel");
+	}
+	return 1;
+}
+
+Dialog:CLANSETMOTD(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+         return 1;
+
+	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any clan!");
+	if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this!");
+
+	new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+	if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
+
+	if(strcmp(inputtext, "clear"))
+	{
+		format(ClanData[PlayerInfo[playerid][ClanID]][ClanMOTD], 128, "%s", inputtext);
+		new query[256];
+		mysql_format(Database, query, sizeof(query), "UPDATE `Clans` SET `ClanMOTD` = '%e' WHERE `ID` = %d", inputtext, PlayerInfo[playerid][ClanID]);
+		mysql_query(Database, query, false);
+
+		foreach(new i : Player)
+		{
+			if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID])
+			{
+				SendClientMessage(i, COLOR_YELLOW, "////////// CLAN MESSAGE OF THE DAY \\\\\\\\\\\\\\\\\\\\");
+				SendClientMessage(i, COLOR_POWDERBLUE, inputtext);
+				SendClientMessage(i, COLOR_YELLOW, "\\\\\\\\\\\\\\\\\\\\ CLAN MESSAGE OF THE DAY //////////");
+			}
+		}
+	}
+	else
+	{
+		format(ClanData[PlayerInfo[playerid][ClanID]][ClanMOTD], 128, "N/A");
+		new query[256];
+		mysql_format(Database, query, sizeof(query), "UPDATE `Clans` SET `ClanMOTD` = 'N/A' WHERE `ID` = %d", PlayerInfo[playerid][ClanID]);
+		mysql_query(Database, query, false);
+	}
+
 	return 1;
 }
 
@@ -27674,7 +27731,7 @@ CMD:clan(playerid, const params[])
 		strcat(strDlg, "> Invite Player\n> Kick Member\n> Set Rank\n> Upgrade Slots\n");
 
 	if(PlayerInfo[playerid][ClanTier] == 0)
-		strcat(strDlg, "> Set Tier\n");
+		strcat(strDlg, "> Set Tier\n> Set MOTD");
 
 	Dialog_Show(playerid, CLANMENU, DIALOG_STYLE_LIST, "{FF6347}Clan Menu", strDlg, "Ok", "");
 	return 1;
@@ -29836,6 +29893,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can now rob police vehicles with {ffff00}/robcar{ffffff}.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now purchase a {ffff00}/mask{ffffff} for 250 tokens to hide their nametag!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/r(ange)freeze{ffffff} to freeze everyone in a specified range.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}clan MOTD{ffffff} - clan leaders can set a MOTD for their members.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where deleted toys would return after relog.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Bollywood radio station replaced with Turkish radio station - Istanbul FM.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where players would be thrown out of the vehicle they hotwired.\n");
