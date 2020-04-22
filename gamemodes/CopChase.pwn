@@ -4715,6 +4715,7 @@ GetCurrentPlayers(bool: AFKCheck = false)
 	return am;
 }
 
+new bool:adminSetTag[MAX_PLAYERS];
 new CustomDonorTag[MAX_PLAYERS][30];
 
 DonatorLevelName(playerid, bool:color = false)
@@ -11645,7 +11646,6 @@ new PredictedTeam[MAX_PLAYERS];
 new locationTeamTP[MAX_PLAYERS];
 new bool:pairingOn[MAX_PLAYERS];
 new bool:isRobbingCar[MAX_PLAYERS];
-new bool:adminSetTag[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
@@ -30093,7 +30093,7 @@ PlayCarRadio(playerid, vehicleid, const url[512], const radioName[])
 			SendClientMessageEx(i, 0xFFFF00FF, "[RADIO] <> {ffffff}%s {FFFF00}<> [RADIO]", radioName);
 		}
 	}
-	Action(playerid, sprintf("turns the radio station to %s.", radioName));
+	Action(playerid, sprintf("turns the radio station to %s. (( /setstation ))", radioName));
 	SetTimerEx("boomboxCooldown", 15000, false, "i", playerid);
 	canBoombox[playerid] = false;
 	return 1;
@@ -30145,7 +30145,7 @@ PlayIntRadio(playerid, interior, const url[512], const radioName[])
 			SendClientMessageEx(i, 0xFFFF00FF, "[BOOMBOX] <> {ffffff}%s {FFFF00}<> [BOOMBOX]", radioName);
 		}
 	}
-	Action(playerid, sprintf("turns the boombox radio station to %s.", radioName));
+	Action(playerid, sprintf("turns the boombox radio station to %s. (( /boombox ))", radioName));
 	SetTimerEx("boomboxCooldown", 15000, false, "i", playerid);
 	canBoombox[playerid] = false;
 	return 1;
@@ -30231,7 +30231,7 @@ CMD:boombox(playerid)
 	GD UP Radio\tRap\n\
 	MoveDaHouse\tHouse, Techno\n\
 	DLTR Radio\tHip Hop\n\
-	Diverse Radio\tBollywood\n\
+	Istanbul FM\tTurkish radio\n\
 	Austin Blues\tCountry\n\
 	Smooth Jazz Global\tSmooth Jazz\n\
 	242 Radio Stream\tOldies, Rock\n\
