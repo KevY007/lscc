@@ -6058,17 +6058,40 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
     return 1;
 }
 
-PlayerName(playerid, bool:removespaces=false)
+PlayerName(playerid, bool:removespaces=false, bool:masked=false)
 {
 	new name[MAX_PLAYER_NAME];
-	strcat(name, PlayerInfo[playerid][Name]);
-	new len = strlen(name);
-	if(removespaces == true)
+	if(!masked)
 	{
-		for(new ni = 0; ni < len; ni++ )
+		strcat(name, PlayerInfo[playerid][Name]);
+		new len = strlen(name);
+		if(removespaces == true)
 		{
-			if ( name[ ni ] == '_' )
-				name[ ni ] = ' ';
+			for(new ni = 0; ni < len; ni++ )
+			{
+				if ( name[ ni ] == '_' )
+					name[ ni ] = ' ';
+			}
+		}
+	}
+	else
+	{
+		if(Masked[playerid] == true)
+		{
+			strcat(name, sprintf("Mask_%d", (10000 + playerid)));
+		}
+		else
+		{
+			strcat(name, PlayerInfo[playerid][Name]);
+			new len = strlen(name);
+			if(removespaces == true)
+			{
+				for(new ni = 0; ni < len; ni++ )
+				{
+					if ( name[ ni ] == '_' )
+						name[ ni ] = ' ';
+				}
+			}			
 		}
 	}
 	return name;
@@ -6103,7 +6126,7 @@ IsPlayerInArea(playerid, Float:MinX, Float:MinY, Float:MaxX, Float:MaxY)
 Action(playerid, what[])
 {
 	new iStr[256];
-	format(iStr,sizeof(iStr),"* %s %s", PlayerName(playerid, true), what);
+	format(iStr,sizeof(iStr),"* %s %s", PlayerName(playerid, true, true), what);
 	NearMessage(playerid,iStr,COLOR_ME2);
 }
 
@@ -10798,12 +10821,12 @@ CMD:r(playerid, const params[])
 			{
 				if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap != 7) 
 				{
-					SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
+					SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true, true), iText);
 				}
 				if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap == 7)
 				{
-					if(p != President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
-					else if(p == President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] President %s: %s", PlayerName(playerid, true), iText); 
+					if(p != President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true, true), iText);
+					else if(p == President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] President %s: %s", PlayerName(playerid, true, true), iText); 
 				}
 			}
 		}
@@ -10813,7 +10836,7 @@ CMD:r(playerid, const params[])
 			{
 				if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame]) 
 				{
-					SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:1337, S:1] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), iText);
+					SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:1337, S:1] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true, true), iText);
 				}
 			}			
 		}
@@ -10824,7 +10847,7 @@ CMD:r(playerid, const params[])
 		{
 			if(PlayerInfo[p][currentTeam] == 2 && PlayerInfo[p][inGame]) 
 			{
-				SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:69420, S:1] %s: %s", PlayerName(playerid, true), iText);
+				SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:69420, S:1] %s: %s", PlayerName(playerid, true, true), iText);
 			}
 		}
 	}
@@ -11208,7 +11231,7 @@ public OnPlayerText(playerid, text[])
     	text[0] = toupper(text[0]);
 		SetPlayerChatBubble(playerid, text, COLOR_WHITE, 50.0, 5000);
 		toupper(text[0]);
-   		format(stringa,sizeof(stringa),"%s says: %s", PlayerName(playerid, true), text);
+   		format(stringa,sizeof(stringa),"%s says: %s", PlayerName(playerid, true, true), text);
    	}
   	new
 	string2[128],
@@ -19248,6 +19271,10 @@ StopGame(reason)
 
     foreach(new i : Player)
 	{
+		if(PlayerInfo[i][Admin] < 3)
+		{
+			Masked[i] = false;
+		}
 		if(PlayerInfo[i][InsideTp] != -1)
 		{
 			if(IntRadioOn[PlayerInfo[i][InsideTp]] == true)
@@ -24881,7 +24908,7 @@ CMD:shout(playerid, const params[])
 	new Float:px,Float:py,Float:pz;
 	GetPlayerPos(playerid,px,py,pz);
 	new iStr[288];
-  	format(iStr, sizeof(iStr), "%s shouts: %s", PlayerName(playerid, true), iText);
+  	format(iStr, sizeof(iStr), "%s shouts: %s", PlayerName(playerid, true, true), iText);
   
     NearMessage(playerid,iStr,COLOR_WHITE,100.0,COLOR_WHITE,COLOR_PLAYER_GREY);
   	SetPlayerChatBubble(playerid, iText, 0xFFFFFFFF, 100.0, 4000);
@@ -24894,7 +24921,7 @@ CMD:low(playerid, const params[])
 	new iText[256];
  	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] low (text)");
 	new iStr[288];
-  	format(iStr, sizeof(iStr), "%s [low]: %s", PlayerName(playerid, true), iText);
+  	format(iStr, sizeof(iStr), "%s [low]: %s", PlayerName(playerid, true, true), iText);
     NearMessage(playerid,iStr,COLOR_PLAYER_GREY,10.0,COLOR_PLAYER_DARKGREY,COLOR_PLAYER_DARKGREY);
   	return 1;
 }
@@ -28282,11 +28309,11 @@ CMD:cw(playerid, const params[])
 	    {
 	        if(GetPlayerVehicleID(p) == GetPlayerVehicleID(playerid))
 	        {
-	            SendClientMessageEx(p, COLOR_YELLOW, "[CAR] %s: %s", PlayerName(playerid, true), option);
+	            SendClientMessageEx(p, COLOR_YELLOW, "[CAR] %s: %s", PlayerName(playerid, true, true), option);
 	        }
 	    }
 	}
-	format(option, sizeof(option), "* %s mutters something inside the vehicle.", PlayerName(playerid));
+	format(option, sizeof(option), "* %s mutters something inside the vehicle.", PlayerName(playerid, true, true));
 	SetPlayerChatBubble(playerid, option, COLOR_ME2, 25.0, 5000);
 	return 1;
 }
@@ -29629,23 +29656,59 @@ CMD:reloadclans(playerid)
 
 CMD:mask(playerid)
 {
-	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if(PlayerInfo[playerid][Score] < 1000) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You need 1000 score to use this!");
 
-	if(!Masked[playerid])
+	if(PlayerInfo[playerid][Admin] >= 3)
 	{
-		Masked[playerid] = true;
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are now masked, players will not see your nametag.");
-		GameTextForPlayer(playerid, "~p~~h~YOU HAVE PUT MASK ON", 1500, 4);
-	}
-	else if(Masked[playerid] == true)
-	{
-		Masked[playerid] = false;
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are no longer masked, players can now see your nametag.");
-		GameTextForPlayer(playerid, "~p~~h~YOU HAVE TAKEN MASK OFF", 1500, 4);
-		foreach(new p : Player)
+		if(!Masked[playerid])
 		{
-			ShowPlayerNameTagForPlayer(p, playerid, 1);
-		}		
+			Masked[playerid] = true;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are now masked, players will not see your nametag.");
+			GameTextForPlayer(playerid, "~p~~h~YOU HAVE PUT MASK ON", 1500, 4);
+		}
+		else if(Masked[playerid] == true)
+		{
+			Masked[playerid] = false;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are no longer masked, players can now see your nametag.");
+			GameTextForPlayer(playerid, "~p~~h~YOU HAVE TAKEN MASK OFF", 1500, 4);
+			foreach(new p : Player)
+			{
+				ShowPlayerNameTagForPlayer(p, playerid, 1);
+			}		
+		}
+	}
+	else
+	{
+		if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase!");
+		if(!Masked[playerid])
+		{
+			if(PlayerInfo[playerid][Tokens] < 250) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You need 250 tokens to buy this!");
+
+			PlayerInfo[playerid][Tokens] -= 250;
+			Masked[playerid] = true;
+
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You purchased a mask for 250 tokens. Players will not see your nametag.");
+			GameTextForPlayer(playerid, "~p~~h~YOU HAVE PUT MASK ON", 1500, 4);
+
+			SendAdminMessage(sprintf("%s (%d) purchased a mask, their masked name is %s .", PlayerName(playerid, true), PlayerName(playerid, true, true)), 2);
+
+			foreach(new p : Player)
+			{
+				ShowPlayerNameTagForPlayer(p, playerid, 0);
+			}		
+		}
+		else
+		{
+			Masked[playerid] = false;
+
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are no longer masked, players can now see your nametag.");
+			GameTextForPlayer(playerid, "~p~~h~YOU HAVE TAKEN MASK OFF", 1500, 4);
+
+			foreach(new p : Player)
+			{
+				ShowPlayerNameTagForPlayer(p, playerid, 1);
+			}		
+		}
 	}
 	return 1;
 }
@@ -29766,6 +29829,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can now rob police vehicles with {ffff00}/robcar{ffffff}.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Players can now purchase a {ffff00}/mask{ffffff} for 250 tokens to hide their nametag!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/r(ange)freeze{ffffff} to freeze everyone in a specified range.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where deleted toys would return after relog.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
@@ -30668,7 +30732,8 @@ CMD:tools(playerid)
 	{d1ffe3}Lockpick\t50 tokens\tAllows you to break into locked cars, saves on logout\n\
 	{c3ffb3}Tire kit\t25 tokens\tAllows you to repair vehicle tires.\n\
 	{f6ffb3}Toolkit\t50 tokens\tAdds 300HP to your vehicle.\n\
-	{fce5a9}Defuse kit\t500 tokens\tDisarms car bombs."\
+	{fce5a9}Defuse kit\t500 tokens\tDisarms car bombs.\n\
+	{fccda9}Mask\t250 tokens\tHides your nametag"\
 	,"Buy", "Use");
 	return 1;
 }
@@ -30684,6 +30749,7 @@ Dialog:TOOLSHOP(playerid, response, listitem, inputtext[])
 			case 2: cmd_tirekit(playerid, "use");
 			case 3: cmd_toolkit(playerid, "use");
 			case 4: cmd_defusekit(playerid, "use");
+			case 5: cmd_mask(playerid);
 			default: return 0;
 		}
 		return 1;
@@ -30697,6 +30763,7 @@ Dialog:TOOLSHOP(playerid, response, listitem, inputtext[])
 			case 2: cmd_tirekit(playerid, "buy");
 			case 3: cmd_toolkit(playerid, "buy");
 			case 4: cmd_defusekit(playerid, "buy");
+			case 5: cmd_mask(playerid);
 			default: return 0;			
 		}
 		return 1;
@@ -31204,7 +31271,7 @@ CMD:do(playerid, const params[])
 	new LOLWAT[256];
 	if(sscanf(params, "s[256]", LOLWAT)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] do (action)");
 	new iStr[288];
-  	format(iStr, sizeof(iStr), "* %s * (( %s ))", LOLWAT, PlayerName(playerid, true));
+  	format(iStr, sizeof(iStr), "* %s * (( %s ))", LOLWAT, PlayerName(playerid, true, true));
   
   	NearMessage(playerid,iStr,COLOR_ME2);
   	SetPlayerChatBubble(playerid, iStr, COLOR_ME2, 40.0, 7000);
