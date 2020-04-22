@@ -11630,6 +11630,8 @@ new bool:isRobbingCar[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
+	if(strfind("ugbase", PlayerName(playerid), true) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
+
 	isRobbingCar[playerid] = false;
 	pairingOn[playerid] = true;
 	locationTeamTP[playerid] = 1;
@@ -12880,6 +12882,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							GetVehicleParamsEx(target,engine,lights,alarm,doors,bonnet,boot,objective);
 							SetVehicleParamsEx(target, true, true, true, doors, bonnet, boot, true);
 							SendClientMessageEx(target, COLOR_GREEN, "HOTWIRE:{ffffff} You have successfully hotwired the vehicle!");
+							PutPlayerInVehicle(playerid, target, 0);
 						}
 						else
 						{
@@ -12894,6 +12897,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							GetVehicleParamsEx(target,engine,lights,alarm,doors,bonnet,boot,objective);
 							SetVehicleParamsEx(target, true, true, true, doors, bonnet, boot, true);
 							SendClientMessageEx(target, COLOR_GREEN, "HOTWIRE:{ffffff} You have successfully hotwired the vehicle!");
+							PutPlayerInVehicle(playerid, target, 0);
 						}
 						else
 						{
@@ -12905,7 +12909,8 @@ public PlayerActionTimer(playerid, action_type, target)
 						new engine, lights, alarm, doors, bonnet, boot, objective;
 						GetVehicleParamsEx(target,engine,lights,alarm,doors,bonnet,boot,objective);
 						SetVehicleParamsEx(target, true, true, true, doors, bonnet, boot, true);
-						SendClientMessageEx(target, COLOR_GREEN, "HOTWIRE:{ffffff} You have successfully hotwired the vehicle!");						
+						SendClientMessageEx(target, COLOR_GREEN, "HOTWIRE:{ffffff} You have successfully hotwired the vehicle!");	
+						PutPlayerInVehicle(playerid, target, 0);					
 					}
 				}
 			}
@@ -28428,11 +28433,10 @@ CMD:o(playerid, const params[])
   	new iText[ 256 ];
   	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] o(oc) (text)");
 
-	if(strfind(iText, "nigger") != -1) strreplace(iText, "nigger", "lover");
-	if(strfind(iText, "NIGGER") != -1) strreplace(iText, "NIGGER", "ANGEL");
-	if(strfind(iText, "retard") != -1) strreplace(iText, "retard", "beautiful");
-	if(strfind(iText, "pussy") != -1) strreplace(iText, "pussy", "cupcake");
-	if(strfind(iText, "pussies") != -1) strreplace(iText, "pussies", "cupcakes");
+	if(strfind(iText, "nigger", true) != -1) strreplace(iText, "nigger", "lover");
+	if(strfind(iText, "retard", true) != -1) strreplace(iText, "retard", "beautiful");
+	if(strfind(iText, "pussy", true) != -1) strreplace(iText, "pussy", "cupcake");
+	if(strfind(iText, "pussies", true) != -1) strreplace(iText, "pussies", "cupcakes");
 
 	new text[256];
 	new name[35] = "Player";
@@ -29828,10 +29832,12 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}six{ffffff} new skins for the cops (detective skins).\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can now rob police vehicles with {ffff00}/robcar{ffffff}.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now purchase a {ffff00}/mask{ffffff} for 250 tokens to hide their nametag!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/r(ange)freeze{ffffff} to freeze everyone in a specified range.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where deleted toys would return after relog.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where players would be thrown out of the vehicle they hotwired.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -31968,7 +31974,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			SetPlayerSkin(playerid, 20079);
 			SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You've set your skin to the admin skin!");
 		}
-		case 20082..20088:
+		case 20082..20094:
 		{
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
