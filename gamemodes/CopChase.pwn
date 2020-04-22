@@ -1739,6 +1739,7 @@ realRepairVehicle(vehicleid)
 			}
 			case 426: SetVehicleHealth(vehicleid, 1500.0);
 			case 541: SetVehicleHealth(vehicleid, 1500.0);
+			case 470: SetVehicleHealth(vehicleid, 2200.0);
 		}
 		if(gameMap == 7)
 		{
@@ -5600,12 +5601,12 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 
 new buyCopCarArray[] =
 {
-	597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411
+	597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470
 };
 
 new copCarArray[] =
 {
-	596, 598, 599, 597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411
+	596, 598, 599, 597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470
 };
 
 new buyFugitiveCarArray[] =
@@ -5641,6 +5642,7 @@ VehiclePrice(modelid)
 		case 523: price = 3000;
 		case 461: price = 10000;
 		case 541: price = 50000;
+		case 470: price = 22500;
 
 		// Fugitive crap....
 
@@ -20568,6 +20570,14 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					damage = damage / 2;
 					penetration = penetration / 2;
 				}
+				case 470:
+				{
+					new Float: vHp;
+					GetVehicleHealth(vehicleid, vHp);
+					SetVehicleHealth(vehicleid, (vHp - (damage * 3.5)));
+					damage = damage / 2;
+					penetration = penetration / 2;
+				}
 				case 415:
 				{
 					new Float: vHp;
@@ -29894,6 +29904,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now purchase a {ffff00}/mask{ffffff} for 250 tokens to hide their nametag!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/r(ange)freeze{ffffff} to freeze everyone in a specified range.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}clan MOTD{ffffff} - clan leaders can set a MOTD for their members.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Patriot{ffffff} for the cops - costs 22500 tokens, but comes with 2200 HP.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where deleted toys would return after relog.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Bollywood radio station replaced with Turkish radio station - Istanbul FM.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where players would be thrown out of the vehicle they hotwired.\n");
