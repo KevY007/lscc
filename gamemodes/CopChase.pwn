@@ -9272,9 +9272,17 @@ CMD:rangefreeze(playerid, const params[])
     new Float:range;
     if (sscanf(params, "f", range)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] rangefreeze [range]");
 	if(range < 1.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Range must be minimum 1.0!");
+	new Float:pos[3];
+	GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
 	foreach(new id : Player)
 	{
-		TogglePlayerControllable(id, false);
+		if(IsPlayerInRangeOfPoint(id, range, pos[0], pos[1], pos[2]))
+		{
+			if(id != playerid)
+			{
+				TogglePlayerControllable(id, false);
+			}
+		}
 	}
 	SendAdminMessage(sprintf("%s has frozen everyone in a radius of %.1f meters.", PlayerName(playerid, true), range));
     return 1;
