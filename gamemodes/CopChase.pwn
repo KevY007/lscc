@@ -422,10 +422,10 @@ AntiDeAMX()
 #define FREEROAM_SPAWN_Z					25.0680
 #define FREEROAM_SPAWN_A					0.2429
 
-//#define COLOR_COP 						0x3366FFFF
+//#define COLOR_COP							0x8D8DFFFF  >> LSRP cop color
 
-#define COLOR_COP							0x8D8DFFFF
-#define COLOR_FUGITIVE						0xAA3333AA
+#define COLOR_COP							0x4F74F7FF
+#define COLOR_FUGITIVE						0xE63030AA
 
 #define COLOR_GROVE							0x13BF00FF
 #define COLOR_VAGOS							0xE3D807FF
@@ -4721,64 +4721,79 @@ DonatorLevelName(playerid, bool:color = false)
 {
 	new name[32];
 	format(name, 32, "");
-	if(!strcmp(CustomDonorTag[playerid], "null"))
+	if(adminSetTag[playerid] == false)
 	{
-		if(!color)
+		if(!strcmp(CustomDonorTag[playerid], "null"))
 		{
-			switch(PlayerInfo[playerid][Donator])
+			if(!color)
 			{
-				case 1: format(name, 32, "Bronze Donator");
-				case 2: format(name, 32, "Silver Donator");
-				case 3: format(name, 32, "Gold Donator");
-				case 4: format(name, 32, "Platinum Donator");
-				case 5: format(name, 32, "Ruby Donator");
-				default:
+				switch(PlayerInfo[playerid][Donator])
 				{
-					format(name, 32, "Player");
-					if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000)
+					case 1: format(name, 32, "Bronze Donator");
+					case 2: format(name, 32, "Silver Donator");
+					case 3: format(name, 32, "Gold Donator");
+					case 4: format(name, 32, "Platinum Donator");
+					case 5: format(name, 32, "Ruby Donator");
+					default:
 					{
-						format(name, 32, "Legend");
-					}
-					else if(PlayerInfo[playerid][Score] >= 20000)
-					{
-						format(name, 32, "O.G.");
+						format(name, 32, "Player");
+						if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000)
+						{
+							format(name, 32, "Legend");
+						}
+						else if(PlayerInfo[playerid][Score] >= 20000)
+						{
+							format(name, 32, "O.G.");
+						}
 					}
 				}
-			}
 
-			if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
-			{
-				format(name, 32, "Mapper");
-			}
-		}
-		else if(color)
-		{
-			switch(PlayerInfo[playerid][Donator])
-			{
-				case 1: format(name, 32, "{CD7F32}Bronze Donator");
-				case 2: format(name, 32, "{C0C0C0}Silver Donator");
-				case 3: format(name, 32, "{FFD70F}Gold Donator");
-				case 4: format(name, 32, "{9DB7C9}Platinum Donator");
-				case 5: format(name, 32, "{e0115f}Ruby Donator");
-				default:
+				if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
 				{
-					format(name, 32, "Player");
-					if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000)
-					{
-						format(name, 32, "{FF0000}Legend");
-					}
-					else if(PlayerInfo[playerid][Score] >= 20000)
-					{
-						format(name, 32, "{FF0000}O.G.");
-					}				
+					format(name, 32, "Mapper");
 				}
 			}
-
-			if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
+			else if(color)
 			{
-				format(name, 32, "{4FF898}Mapper");
+				switch(PlayerInfo[playerid][Donator])
+				{
+					case 1: format(name, 32, "{CD7F32}Bronze Donator");
+					case 2: format(name, 32, "{C0C0C0}Silver Donator");
+					case 3: format(name, 32, "{FFD70F}Gold Donator");
+					case 4: format(name, 32, "{9DB7C9}Platinum Donator");
+					case 5: format(name, 32, "{e0115f}Ruby Donator");
+					default:
+					{
+						format(name, 32, "Player");
+						if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000)
+						{
+							format(name, 32, "{FF0000}Legend");
+						}
+						else if(PlayerInfo[playerid][Score] >= 20000)
+						{
+							format(name, 32, "{FF0000}O.G.");
+						}				
+					}
+				}
+
+				if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
+				{
+					format(name, 32, "{4FF898}Mapper");
+				}
 			}
 		}
+		else
+		{
+			if(!color)
+			{
+				format(name, 32, "%s", CustomDonorTag[playerid]);
+			}
+			else if(color)
+			{
+				format(name, 32, "{FF0000}%s", CustomDonorTag[playerid]);
+			}		
+		}
+		if(PlayerInfo[playerid][DonatorStatus]) format(name, 32, "Player");
 	}
 	else
 	{
@@ -4789,9 +4804,8 @@ DonatorLevelName(playerid, bool:color = false)
 		else if(color)
 		{
 			format(name, 32, "{FF0000}%s", CustomDonorTag[playerid]);
-		}		
+		}			
 	}
-	if(PlayerInfo[playerid][DonatorStatus]) format(name, 32, "Player");
 	return name;
 }
 
@@ -11631,11 +11645,13 @@ new PredictedTeam[MAX_PLAYERS];
 new locationTeamTP[MAX_PLAYERS];
 new bool:pairingOn[MAX_PLAYERS];
 new bool:isRobbingCar[MAX_PLAYERS];
+new bool:adminSetTag[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), true) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
+	adminSetTag[playerid] = false;
 	isRobbingCar[playerid] = false;
 	pairingOn[playerid] = true;
 	locationTeamTP[playerid] = 1;
@@ -29468,7 +29484,7 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /happyhours /setscore /setname /setwarns /serveroptions /createtp", AdminLevelNameEx(4, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp", AdminLevelNameEx(4, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setkills /monstermode /setdeaths /settp /deletetp /bannedgpcis", AdminLevelNameEx(4, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setkills /settag /monstermode /setdeaths /settp /deletetp /bannedgpcis", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask", AdminLevelNameEx(4, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 5)
@@ -29907,6 +29923,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Patriot{ffffff} for the cops - costs 22500 tokens, but comes with 2200 HP.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where deleted toys would return after relog.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Bollywood radio station replaced with Turkish radio station - Istanbul FM.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Minor changes to the police and fugitive colors.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where players would be thrown out of the vehicle they hotwired.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -30022,6 +30039,26 @@ CMD:rappel(playerid)
 		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are already rapelling!");
 	}
 	else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be a Cop to use this!");
+	return 1;
+}
+
+CMD:settag(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4) return 0;
+	new tag[30], target;
+	if(sscanf(params, "us[30]", target, tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /tag <target> <tag name | 'null' to disable>");
+
+	format(CustomDonorTag[target], 30, "%s", tag);
+	if(!strcmp(tag, "null")) 
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have disabled %s's custom tag!", PlayerName(target, true));
+		adminSetTag[target] = false;
+	}
+	else 
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} %s's custom tag set to %s !", PlayerName(target, true), tag);
+		adminSetTag[target] = true;
+	}
 	return 1;
 }
 
