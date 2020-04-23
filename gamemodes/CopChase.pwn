@@ -1192,6 +1192,27 @@ GivePlayerTokens(playerid, tokens)
 	return 1;
 }
 
+stock GetPosBehindVehicle(vehicleid, &Float:x, &Float:y, &Float:z, Float:offset=0.5)
+{
+    new Float:vehicleSize[3], Float:vehiclePos[3];
+    GetVehiclePos(vehicleid, vehiclePos[0], vehiclePos[1], vehiclePos[2]);
+    GetVehicleModelInfo(GetVehicleModel(vehicleid), VEHICLE_MODEL_INFO_SIZE, vehicleSize[0], vehicleSize[1], vehicleSize[2]);
+    GetXYBehindVehicle(vehicleid, vehiclePos[0], vehiclePos[1], (vehicleSize[1]/2)+offset);
+    x = vehiclePos[0];
+    y = vehiclePos[1];
+    z = vehiclePos[2];
+    return 1;
+}
+
+GetXYBehindVehicle(vehicleid, &Float:q, &Float:w, Float:distance)
+{
+    new Float:a;
+    GetVehiclePos(vehicleid, q, w, a);
+    GetVehicleZAngle(vehicleid, a);
+    q += (distance * -floatsin(-a, degrees));
+    w += (distance * -floatcos(-a, degrees));
+}
+
 stock GetPTPDestName(dest_id)
 {
 	new string[64];
@@ -30873,6 +30894,11 @@ CMD:robcar(playerid)
 	if(!IsValidVehicle(car)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You aren't near any vehicles!");	
 	if(vehicleTeam[car] == 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't rob fugitive vehicles!");	
 	if(carWasRobbed[car] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} This vehicle was already robbed!");
+
+	new Float:vPos[3];
+	GetPosBehindVehicle(car, vPos[0], vPos[1], vPos[2]);
+	if(!IsPlayerInRangeOfPoint(playerid, 2.0, vPos[0], vPos[1], vPos[2])) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be at the trunk to use this command!");
+
 	isRobbingCar[playerid] = true;
 	ApplyAnimation(playerid,"FAT","IDLE_tired",4.1, 1, 1, 1, 1, 1, 1);
     new engine, lights, alarm, doors, bonnet, boot, objective;
