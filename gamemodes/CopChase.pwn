@@ -6,7 +6,7 @@
 */
 
 
-//#pragma dynamic 32767
+// #pragma dynamic 32767
 
 // MySQL DB Struct Pending Updates:
 /*
@@ -8511,6 +8511,19 @@ public OnGameModeInit()
         		`ToysUnlocked` varchar(1024) NOT NULL DEFAULT '0|', \
 				`LoadoutsUnlocked` varchar(1024) NOT NULL DEFAULT '0|', \
 				`PerksUnlocked` varchar(1024) NOT NULL DEFAULT '0|', \
+				`Hitsounds` smallint(2) NOT NULL DEFAULT '0',\
+				`DonorStatus` smallint(2) NOT NULL DEFAULT '0',\
+				`Hitmarker` smallint(2) NOT NULL DEFAULT '0',\
+				`DonorWeapons` smallint(2) NOT NULL DEFAULT '0',\
+				`AutoBuyNOS` smallint(2) NOT NULL DEFAULT '0',\
+				`Bounty` int(10) NOT NULL DEFAULT '0',\
+				`MOTD` varchar(128) NOT NULL DEFAULT 'NaN',\
+				`Medkits` int(11) NOT NULL DEFAULT '0',\
+				`Lockpicks` int(11) NOT NULL DEFAULT '0',\
+				`FightingStyle` int(3) NOT NULL DEFAULT '4',\
+				`DiscordID` varchar(18) NOT NULL DEFAULT 'NaN',\
+				`Perk` int(5) NOT NULL DEFAULT '0',\
+				`Email` varchar(321) NOT NULL DEFAULT 'NaN',\
 				PRIMARY KEY (`ID`),UNIQUE KEY `Name` (`Name`))", false);
 
 		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `LoginHistory` ( \
@@ -8569,6 +8582,8 @@ public OnGameModeInit()
 				`MemberSlots` int(11) NOT NULL DEFAULT '10', \
 				`TotalKills` int(11) NOT NULL DEFAULT '0', \
 				`TotalDeaths` int(11) NOT NULL DEFAULT '0', \
+				`ClanMOTD` char(127) NOT NULL DEFAULT 'N/A', \
+				`ClanSkin` int(11) NOT NULL DEFAULT '264', \
 				PRIMARY KEY (`ID`))", false);
 
         mysql_query(Database, "CREATE TABLE IF NOT EXISTS `IPWhitelist` ( \
@@ -18953,24 +18968,25 @@ public StopGameEx(reason)
 	return 1;
 }
 
-
 RewardBestClan()
 {
 	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 
-	new Query[256];
+	static Query[128];
+	format(Query, 128, "");
+
 	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM Clans WHERE TotalKills >= (SELECT MAX(TotalKills) FROM Clans)");
 	new Cache: cache = mysql_query(Database, Query);
 
 	if(cache_num_rows() <= 0) return SendAdminMessage("[Clans] Couldn't reward any clans! (none have been found)");
 
-	new ClanName[65], ClanKills, cID;
-	if(cache_num_rows() > 0)
-	{
-		cache_get_value_name(0, "Name", ClanName, sizeof(ClanName));
-		cache_get_value_name_int(0, "TotalKills", ClanKills);
-		cache_get_value_name_int(0, "ID", cID);
-	}
+	static ClanName[65];
+	static ClanKills, cID;
+	format(ClanName, 65, "");
+
+	cache_get_value_name(0, "Name", ClanName, sizeof(ClanName));
+	cache_get_value_name_int(0, "TotalKills", ClanKills);
+	cache_get_value_name_int(0, "ID", cID);
 
 	SendClientMessageToAllEx(COLOR_GREEN, "|>>>>>>>>>> CLAN OF THE WEEK <<<<<<<<<<|");
 	SendClientMessageToAllEx(COLOR_YELLOW, "NAME: {ffffff}%s", ClanName);
@@ -18980,8 +18996,9 @@ RewardBestClan()
 
 	cache_delete(cache);
 
-	mysql_query(Database, "UPDATE `Clans` SET TotalKills = 0", false);
-	mysql_query(Database, "UPDATE `Clans` SET TotalDeaths = 0", false);
+	mysql_tquery(Database, "UPDATE `Clans` SET TotalKills = 0");
+	mysql_tquery(Database, "UPDATE `Clans` SET TotalDeaths = 0");
+
 	
 	foreach(new i : Clans)
 	{
@@ -18990,9 +19007,9 @@ RewardBestClan()
 	}
 
 	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET Tokens = Tokens + 15000 WHERE ClanID = %d", cID);
-	mysql_query(Database, Query);
+	mysql_tquery(Database, Query);
 	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET MOTD = 'Congratulations! Your clan was clan of the week and you received 15,000 tokens!' WHERE ClanID = %d", cID);
-	mysql_query(Database, Query);
+	mysql_tquery(Database, Query);
 
 	foreach(new i : Player)
 	{
@@ -19002,6 +19019,7 @@ RewardBestClan()
 			SendClientMessage(i, COLOR_YELLOW, "You have received 15,000 tokens as a reward for being part of the best clan this week.");
 		}
 	}
+
 	return 1;
 }
 
