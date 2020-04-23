@@ -12954,7 +12954,7 @@ public PlayerActionTimer(playerid, action_type, target)
 						new tokens = randomEx(50, 300);
 						PlayerInfo[playerid][Tokens] += tokens;
 						Action(playerid, sprintf("has found %d tokens in the %s's trunk.", tokens, GetVehicleNameFromModelEx(target, 1)));
-						SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You robbed %d tokens from the vehicle's trunk.");
+						SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You robbed %d tokens from the vehicle's trunk.", tokens);
 					}
 					case 1: // medkit/kevlar
 					{
@@ -30878,7 +30878,7 @@ CMD:robcar(playerid)
     new engine, lights, alarm, doors, bonnet, boot, objective;
    	GetVehicleParamsEx(car,engine,lights,alarm,doors,bonnet,boot,objective);
 	SetVehicleParamsEx(car, engine, lights, 1, doors, 1, 1, 1); // the trunk shall open	
-	ActionTime[playerid] = 5;		
+	ActionTime[playerid] = 5;
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 7, car);
 	Action(playerid, sprintf("searches for anything helpful inside the %s's trunk.", GetVehicleNameFromModelEx(car, 1)));
 	SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are now searching this vehicle's trunk for anything valuable.");
