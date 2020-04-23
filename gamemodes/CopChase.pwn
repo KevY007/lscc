@@ -13000,6 +13000,8 @@ public PlayerActionTimer(playerid, action_type, target)
 				carWasRobbed[target] = true;
 				isRobbingCar[playerid] = false;
 				ClearAnimations(playerid, 1);
+				TogglePlayerControllable(playerid, true);
+				SetPlayerShot(playerid, "Police cruiser robbery");
 				new prize = random(3);
 				switch(prize)
 				{
@@ -13043,7 +13045,8 @@ public PlayerActionTimer(playerid, action_type, target)
 						new gunName[32];
 						GetWeaponName(gunID, gunName, sizeof(gunName));
 						new ammo = 0;
-						if(gunID == 33 || 34) ammo = randomEx(5, 15);
+						if(gunID > 32) ammo = randomEx(5, 15);
+						else if(gunID <= 32 && gunID >= 28) ammo = randomEx(50, 100);
 						else ammo = randomEx(25, 100);
 
 						GivePlayerWeapon(playerid, gunID, ammo);
@@ -20337,6 +20340,12 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				damage = amount + 60.0;
 				penetration = 100.0;
 			}
+			case 22:
+			{
+				damage = 19.5;
+				penetration = 35.0;
+				if(bodypart == 9) damage += 20.6;
+			}
 			case 23:
 			{
 				damage = 40.5;
@@ -20410,6 +20419,43 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					damage = 169.0;
 					penetration = 100.0;
 				}								
+			}
+			case 26:
+			{
+				damage = 17.5;
+				penetration = 35.0;
+				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
+				{
+					damage = 26.0;
+					penetration = 75.0;
+				}
+				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
+				{
+					damage = 23.0;
+					penetration = 30.0;
+				}
+				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
+				{
+					damage = 19.0;
+					penetration = 20.0;
+				}
+				if(GetDistanceBetweenPlayers(playerid, damagedid) > 25.0)
+				{
+					damage = 18.0;
+					penetration = 0.0;
+				}
+				if(bodypart == 9)
+				{
+					if(GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
+					{
+						damage += 15.0;
+						penetration += 10.0;
+					}
+					else if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0)
+					{
+						damage += 7.5;
+					}
+				}
 			}
 			case 27:
 			{
@@ -29956,7 +30002,9 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}clan skins{ffffff} - clan leaders can set a cop skin their members will spawn with.\n");
-	//strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where deleted toys would return after relog.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Custom damages for Sawn Off shotgun and Colt 45 added since they can now be robbed from the police cars.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now get the shot tag after they rob a police cruiser.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} If an automatic weapon (M4, UZI...) is robbed from police cruiser, players will get more ammo for it.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
