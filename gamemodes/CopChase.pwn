@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9-R3"
+#define SCRIPT_VERSION             			"5.5.9-R4"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -818,7 +818,8 @@ enum eClanInfo
 	Kills,
 	Deaths,
 	PeaceHours,
-	ClanMOTD[128]
+	ClanMOTD[128],
+	ClanSkin
 };
 new ClanData[MAX_CLANS][eClanInfo];
 new Iterator:Clans<MAX_CLANS>;
@@ -1147,6 +1148,7 @@ new Iterator:AdminVehicles<MAX_VEHICLES>;
 new Iterator:FreeroamVehicles<MAX_VEHICLES>;
 new DefaultFugiSkins = mS_INVALID_LISTID;
 new LEASkinList = mS_INVALID_LISTID;
+new CLANSkinList = mS_INVALID_LISTID;
 new FugitiveSkinList = mS_INVALID_LISTID;
 new AdminSkinList = mS_INVALID_LISTID;
 new PlayerText:InfoBox[MAX_PLAYERS], PlayerText:InfoBoxTitle[MAX_PLAYERS];
@@ -5088,8 +5090,8 @@ SaveClans()
 	    format(DB_Query, 8192, "");
 
 	    mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Clans` \
-		SET `Name` = '%e', `MemberSlots` = %d, `TotalKills` = %d, `TotalDeaths` = %d, `PeaceHours` = %d, `ClanMOTD` = '%e' WHERE `ID` = %d", 
-		ClanData[i][Name], ClanData[i][MemberSlots], ClanData[i][Kills], ClanData[i][Deaths], ClanData[i][PeaceHours], ClanData[i][ClanMOTD], ClanData[i][SQLID]);
+		SET `Name` = '%e', `MemberSlots` = %d, `TotalKills` = %d, `TotalDeaths` = %d, `PeaceHours` = %d, `ClanMOTD` = '%e', `ClanSkin` = %d WHERE `ID` = %d", 
+		ClanData[i][Name], ClanData[i][MemberSlots], ClanData[i][Kills], ClanData[i][Deaths], ClanData[i][PeaceHours], ClanData[i][ClanMOTD], ClanData[i][ClanSkin], ClanData[i][SQLID]);
 		
 		mysql_tquery(Database, DB_Query);
 	}
@@ -5170,6 +5172,7 @@ public OnLoadClans()
 		cache_get_value_name_int(i, "TotalDeaths", ClanData[id][Deaths]);
 		cache_get_value_name_int(i, "PeaceHours", ClanData[id][PeaceHours]);
 		cache_get_value_name(i, "ClanMOTD", ClanData[id][ClanMOTD], 128);
+		cache_get_value_name_int(i, "ClanSkin", ClanData[id][ClanSkin]);
 
 		Iter_Add(Clans, id);
     }
@@ -8602,6 +8605,7 @@ public OnGameModeInit()
 	ManualVehicleEngineAndLights();
 	DefaultFugiSkins = LoadModelSelectionMenu("Skins/DfugitiveSkins.txt");
 	LEASkinList = LoadModelSelectionMenu("Skins/LEASkins.txt");
+	CLANSkinList = LoadModelSelectionMenu("Skins/LEASkins.txt");
 	FugitiveSkinList = LoadModelSelectionMenu("Skins/FugitiveSkins.txt");
 	AdminSkinList = LoadModelSelectionMenu("Skins/AdminSkins.txt");
 	ShowPlayerMarkers(1);
@@ -10379,6 +10383,35 @@ public OnPlayerModelSelection(playerid, response, listid, modelid)
 	    }
 	    else SendClientMessage(playerid, COLOR_ACMD, "[!] You've canceled skin selection!");
     	return 1;
+	}
+	if(listid == CLANSkinList)
+	{
+		if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot change clan skins midgame!");
+		if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not in a clan!");
+		if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not clan leader!");
+
+		new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+		if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
+
+		ClanData[PlayerInfo[playerid][ClanID]][ClanSkin] = modelid;
+		foreach(new i : Player)
+		{
+			if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID])
+			{
+				PlayerInfo[i][CopSkin] = modelid;
+				SendClientMessageEx(i, COLOR_POWDERBLUE, "[CLAN]{ffffff} %s %s has set the clan skin to ID %d - you will spawn with this skin as a cop.",\
+				PlayerInfo[playerid][ClanRank], PlayerName(playerid, true), modelid);
+			}
+		}
+		new cQuery[512];
+
+		mysql_format(Database, cQuery, sizeof(cQuery), "UPDATE `Clans` SET `ClanSkin` = %d WHERE `ID` = %d", modelid, PlayerInfo[playerid][ClanID]);
+		mysql_query(Database, cQuery, false);
+
+		mysql_format(Database, cQuery, sizeof(cQuery), "UPDATE `Accounts` SET `SkinCop` = %d WHERE `ClanID` = %d", modelid, PlayerInfo[playerid][ClanID]);
+		mysql_query(Database, cQuery, false);
+
+		return 1;
 	}
 	if(listid == FugitiveSkinList)
 	{
@@ -27702,6 +27735,12 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 
 		Dialog_Show(playerid, CLANSETMOTD, DIALOG_STYLE_INPUT, "Clan MOTD", "Enter the clan MOTD here. To clear it, just type 'clear' :", "Set", "Cancel");
 	}
+	else if(!strcmp(inputtext, "> Clan Skin"))
+	{
+		if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this.");
+
+		ShowModelSelectionMenu(playerid, CLANSkinList, "Set Clan Skin");
+	}
 	return 1;
 }
 
@@ -27758,7 +27797,7 @@ CMD:clan(playerid, const params[])
 		strcat(strDlg, "> Invite Player\n> Kick Member\n> Set Rank\n> Upgrade Slots\n");
 
 	if(PlayerInfo[playerid][ClanTier] == 0)
-		strcat(strDlg, "> Set Tier\n> Set MOTD");
+		strcat(strDlg, "> Set Tier\n> Set MOTD\n> Clan Skin");
 
 	Dialog_Show(playerid, CLANMENU, DIALOG_STYLE_LIST, "{FF6347}Clan Menu", strDlg, "Ok", "");
 	return 1;
@@ -29916,20 +29955,12 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}six{ffffff} new skins for the cops (detective skins).\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can now rob police vehicles with {ffff00}/robcar{ffffff}.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Players can now purchase a {ffff00}/mask{ffffff} for 250 tokens to hide their nametag!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/r(ange)freeze{ffffff} to freeze everyone in a specified range.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}clan MOTD{ffffff} - clan leaders can set a MOTD for their members.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Patriot{ffffff} for the cops - costs 22500 tokens, but comes with 2200 HP.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where deleted toys would return after relog.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Bollywood radio station replaced with Turkish radio station - Istanbul FM.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Minor changes to the police and fugitive colors.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where players would be thrown out of the vehicle they hotwired.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}clan skins{ffffff} - clan leaders can set a cop skin their members will spawn with.\n");
+	//strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where deleted toys would return after relog.\n");
+	//strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "8===", "===D");
+	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "fuck", "school");
 	return 1;
 }
 
@@ -32083,7 +32114,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			SetPlayerSkin(playerid, 20079);
 			SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You've set your skin to the admin skin!");
 		}
-		case 20082..20094:
+		case 20082..20095:
 		{
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
