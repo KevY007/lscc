@@ -14367,6 +14367,8 @@ public PlayerUpdateTimer(playerid)
 	}
 	if(Masked[playerid] == true)
 	{
+		if(PlayerInfo[playerid][inGame] == false && PlayerInfo[playerid][Admin] < 3) Masked[playerid] = false;
+
 		foreach(new p : Player)
 		{
 			ShowPlayerNameTagForPlayer(p, playerid, 0);
@@ -29777,7 +29779,7 @@ CMD:mask(playerid)
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You purchased a mask for 250 tokens. Players will not see your nametag.");
 			GameTextForPlayer(playerid, "~p~~h~YOU HAVE PUT MASK ON", 1500, 4);
 
-			SendAdminMessage(sprintf("%s (%d) purchased a mask, their masked name is %s .", PlayerName(playerid, true), PlayerName(playerid, true, true)), 2);
+			SendAdminMessage(sprintf("%s (%d) purchased a mask, their masked name is %s .", PlayerName(playerid, true), playerid, PlayerName(playerid, true, true)), 2);
 
 			foreach(new p : Player)
 			{
@@ -30888,15 +30890,11 @@ CMD:robcar(playerid)
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be a fugitive to use this!");
 	if(playerWounded[playerid] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this when brutally wounded or dead!");
 	if(isRobbingCar[playerid]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You're already robbing a police car, please wait.");	
-	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be on foot and at the trunk to use this!");	
+	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be on foot to use this!");	
 	new car = GetClosestVehicle(playerid, 3.0);
 	if(!IsValidVehicle(car)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You aren't near any vehicles!");	
 	if(vehicleTeam[car] == 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't rob fugitive vehicles!");	
 	if(carWasRobbed[car] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} This vehicle was already robbed!");
-	new Float:vPos[3];
-	GetPosBehindVehicle(car, vPos[0], vPos[1], vPos[2]);
-	if(!IsPlayerInRangeOfPoint(playerid, 1.0, vPos[0], vPos[1], vPos[2])) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be at the trunk to use this command!");
-
 	isRobbingCar[playerid] = true;
 	ApplyAnimation(playerid,"FAT","IDLE_tired",4.1, 1, 1, 1, 1, 1, 1);
     new engine, lights, alarm, doors, bonnet, boot, objective;
