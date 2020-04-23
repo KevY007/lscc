@@ -6072,8 +6072,8 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	{
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} The server has detected your IP to be in Turkey, you are allowed to speak turkish in /o.");
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} In case you know english, you can use {ffff00}/ooclanguage{ffffff} to switch to english language.");
-		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Ülkeniz Türkiye olarak tespit edildi.");
-		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Diğer Türklerle Türkçe konuşabilirsiniz. {FFFF00}(/o [text])");
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Ulkeniz Turkiye olarak tespit edildi.");
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Diger Turklerle Turkce konusabilirsiniz. {FFFF00}(/o [text])");
 	}
 
     return 1;
