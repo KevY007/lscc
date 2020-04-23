@@ -117,28 +117,6 @@ stock IsPlayerDrivebying(playerid)
 	return h_drivebying[playerid] == true ? 1 : 0;
 }
 
-// these two functions were made by MP2 from SAMP forums.
-// I think that's obvious because I don't know shit about mathematical stuff - CodeName420
-GetPosBehindVehicle(vehicleid, &Float:x, &Float:y, &Float:z, Float:offset=0.5)
-{
-    new Float:vehicleSize[3], Float:vehiclePos[3];
-    GetVehiclePos(vehicleid, vehiclePos[0], vehiclePos[1], vehiclePos[2]);
-    GetVehicleModelInfo(GetVehicleModel(vehicleid), VEHICLE_MODEL_INFO_SIZE, vehicleSize[0], vehicleSize[1], vehicleSize[2]);
-    GetXYBehindVehicle(vehicleid, vehiclePos[0], vehiclePos[1], (vehicleSize[1]/2)+offset);
-    x = vehiclePos[0];
-    y = vehiclePos[1];
-    z = vehiclePos[2];
-    return 1;
-}
-GetXYBehindVehicle(vehicleid, &Float:q, &Float:w, Float:distance)
-{
-    new Float:a;
-    GetVehiclePos(vehicleid, q, w, a);
-    GetVehicleZAngle(vehicleid, a);
-    q += (distance * -floatsin(-a, degrees));
-    w += (distance * -floatcos(-a, degrees));
-}
-
 new bool:IsPlayerTurk[MAX_PLAYERS];
 
 new PlayerAFK[MAX_PLAYERS],
@@ -12960,8 +12938,8 @@ public PlayerActionTimer(playerid, action_type, target)
 			{
 				if(!IsValidVehicle(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - that vehicle is history!");
 				new Float:vPos[3];
-				GetPosBehindVehicle(target, vPos[0], vPos[1], vPos[2]);
-				if(!IsPlayerInRangeOfPoint(playerid, 1.0, vPos[0], vPos[1], vPos[2])) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you aren't near the vehicle!");
+				GetVehiclePos(target, vPos[0], vPos[1], vPos[2]);
+				if(!IsPlayerInRangeOfPoint(playerid, 6.5, vPos[0], vPos[1], vPos[2])) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you aren't near the vehicle!");
 				if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you are not a fugitive!");
 				if(playerWounded[playerid] < 0 ) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you are brutally wounded or dead!");
 
@@ -30891,7 +30869,7 @@ CMD:robcar(playerid)
 	if(playerWounded[playerid] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this when brutally wounded or dead!");
 	if(isRobbingCar[playerid]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You're already robbing a police car, please wait.");	
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be on foot to use this!");	
-	new car = GetClosestVehicle(playerid, 3.0);
+	new car = GetClosestVehicle(playerid, 6.5);
 	if(!IsValidVehicle(car)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You aren't near any vehicles!");	
 	if(vehicleTeam[car] == 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't rob fugitive vehicles!");	
 	if(carWasRobbed[car] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} This vehicle was already robbed!");
@@ -30899,7 +30877,7 @@ CMD:robcar(playerid)
 	ApplyAnimation(playerid,"FAT","IDLE_tired",4.1, 1, 1, 1, 1, 1, 1);
     new engine, lights, alarm, doors, bonnet, boot, objective;
    	GetVehicleParamsEx(car,engine,lights,alarm,doors,bonnet,boot,objective);
-	SetVehicleParamsEx(car, engine, lights, 1, doors, 1, boot, 1); // the trunk shall open	
+	SetVehicleParamsEx(car, engine, lights, 1, doors, 1, 1, 1); // the trunk shall open	
 	ActionTime[playerid] = 5;		
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 7, car);
 	Action(playerid, sprintf("searches for anything helpful inside the %s's trunk.", GetVehicleNameFromModelEx(car, 1)));
