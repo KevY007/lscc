@@ -5096,7 +5096,7 @@ SaveClan(i)
 	SET `Name` = '%e', `MemberSlots` = %d, `TotalKills` = %d, `TotalDeaths` = %d, `PeaceHours` = %d, `ClanMOTD` = '%e', `ClanSkin` = %d",
 	ClanData[i][Name], ClanData[i][MemberSlots], ClanData[i][Kills], ClanData[i][Deaths], ClanData[i][PeaceHours], ClanData[i][ClanMOTD], ClanData[i][ClanSkin]);
 	
-	mysql_format(Database, DB_Query, sizeof DB_Query, "%s, `CarsUnlocked` = '%e', WHERE `ID` = %d", DB_Query, ClanData[i][CarsUnlocked], ClanData[i][SQLID]);
+	mysql_format(Database, DB_Query, sizeof DB_Query, "%s, `CarsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, ClanData[i][CarsUnlocked], ClanData[i][SQLID]);
 	mysql_tquery(Database, DB_Query);
 
 	return 1;
@@ -27837,11 +27837,8 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 
 		if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
 
-		SendClientMessageEx(playerid, COLOR_WHITE, "{FFFF00}[#] {FFFFFF}You can use any clan vehicle by /car <cop/fugitive>");
-
 		static szStats[1024];
-
-		format(szStats, sizeof szStats, "{FFFFFF}Your clan has unlocked the following vehicles:\r\n");
+		format(szStats, sizeof szStats, "");
 
 		new sploded[64][32];
 		strexplode(sploded, ClanData[clanIter][CarsUnlocked], "|");
@@ -27853,14 +27850,16 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 				if(strval(sploded[n]) >= 400 && strval(sploded[n]) <= 611)
 				{
 					amount++;
-					if(amount > 1) format(szStats, sizeof szStats, "%s, %s", szStats, GetVehicleNameFromModel(strval(sploded[n])));
-					else format(szStats, sizeof szStats, "%s", GetVehicleNameFromModel(strval(sploded[n])));
+
+					format(szStats, sizeof szStats, "%s\n%s", szStats, GetVehicleNameFromModel(strval(sploded[n])));
 				}
 			}
 		}
-		if(amount == 0) format(szStats, sizeof szStats, "{E00000}Your clan has not unlocked any vehicles.");		
+		if(amount == 0) format(szStats, sizeof szStats, "{E00000}Your clan has not unlocked any vehicles.");
 
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Clan Vehicles", szStats, "Okay", "");
+		SendClientMessage(playerid, -1, "{FFFF00}# You can use any clan vehicle by {FFFFFF}'/car <cop/fugitive>'");
+
+		Dialog_Show(playerid, FREETOUSE, (amount == 0) ? DIALOG_STYLE_MSGBOX : DIALOG_STYLE_LIST, "Clan Vehicles", szStats, "Okay", "");
 	}
 	else if(!strcmp(inputtext, "> Statistics"))
 	{
