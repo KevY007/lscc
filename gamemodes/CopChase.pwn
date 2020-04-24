@@ -1345,6 +1345,11 @@ new VehicleELMPos[MAX_VEHICLES] = 0;
 new VehicleELMTimer[MAX_VEHICLES] = -1;
 new VehicleSirenObject[3][MAX_VEHICLES];
 new selectionID[MAX_PLAYERS] = 0;
+
+
+new SwappingWith[MAX_PLAYERS];
+new lastSwapTime[MAX_PLAYERS];
+
 new ToyModelSelection[MAX_PLAYERS] = 0;
 new PlayerWeather[MAX_PLAYERS];
 new PlayerTime[MAX_PLAYERS];
@@ -11802,6 +11807,9 @@ new bool:isRobbingCar[MAX_PLAYERS];
 public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), true) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
+
+	SwappingWith[playerid] = -1;
+	lastSwapTime[playerid] = gettime();
 
 	adminSetTag[playerid] = false;
 	isRobbingCar[playerid] = false;
@@ -29184,6 +29192,60 @@ CMD:songlist(playerid, const params[])
 	{
 		Dialog_Show(playerid, MANAGESONGS, DIALOG_STYLE_TABLIST_HEADERS, "{00FF33}Song Requests", list, sprintf("%s", \
 		PlayerInfo[playerid][DJ] > 0 || PlayerInfo[playerid][Admin] > 0 ? "Delete" : "Okay"), "Exit");
+	}
+	return 1;
+}
+
+CMD:swapseats(playerid, const params[])
+{
+	if(lastSwapTime[playerid] > gettime()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only swap your seats once in 5 seconds!");
+
+	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any vehicle!");
+
+	new targetid, vid = GetPlayerVehicleID(playerid);
+
+	if(sscanf(params, "u", targetid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] swapseats (target)");
+
+	if(vid != GetPlayerVehicleID(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the same vehicle as %s.", PlayerName(targetid));
+
+	new playerSeat = GetPlayerVehicleSeat(playerid), targetSeat = GetPlayerVehicleSeat(targetid);
+
+	if(playerSeat == 128 || targetSeat == 128) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}An error occured, failed to get SeatID's.");
+
+	SwappingWith[playerid] = targetid;
+
+	if(SwappingWith[targetid] != playerid) {
+
+		SendClientMessageEx(targetid, COLOR_LIGHTYELLOW, "%s (%d) has sent you a seat swapping request, /swapseats %d to accept it.", 
+			PlayerName(playerid, true), playerid, playerid);
+
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "You have sent a seat swapping request to %s (%d).", PlayerName(targetid, true), targetid);
+	}
+	else {
+
+		lastSwapTime[playerid] = gettime() + 5;
+
+		Action(playerid, sprintf("swaps their seats with %s.", PlayerName(targetid, true)));
+		Action(targetid, sprintf("swaps their seats with %s.", PlayerName(playerid, true)));
+
+		SetPlayerChatBubble(playerid, sprintf("* SWAPPING SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
+		SetPlayerChatBubble(playerid, sprintf("* SWAPPING SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
+
+		RemovePlayerFromVehicle(playerid);
+		RemovePlayerFromVehicle(targetid);
+
+		new Float: pX, Float: pY, Float: pZ;
+		GetPlayerPos(playerid, pX, pY, pZ);
+		pZ -= 20.0;
+
+		SetPlayerPos(playerid, pX, pY, pZ);
+		SetPlayerPos(targetid, pX, pY, pZ);
+
+		SetTimerEx("PutPlayerInVehicleDelayed", GetPlayerPing(playerid) + GetPlayerPing(targetid) + 500, false, "ddd", targetid, vid, playerSeat);
+		SetTimerEx("PutPlayerInVehicleDelayed", GetPlayerPing(playerid) + GetPlayerPing(targetid) + 500, false, "ddd", playerid, vid, targetSeat);
+
+		SendClientMessage(playerid, COLOR_WHITE, "You have swapped your seats, do not misuse this command. (It can be used once every 5 seconds)");
+		SendClientMessage(targetid, COLOR_WHITE, "You have swapped your seats, do not misuse this command. (It can be used once every 5 seconds)");
 	}
 	return 1;
 }
