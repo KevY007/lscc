@@ -23540,6 +23540,7 @@ public SpawnHD()
 			//SetPlayerPos(i, mapLocations[9][pos][0], mapLocations[9][pos][1], mapLocations[9][pos][2] + 0.3);
 			//SetPlayerFacingAngle(i, mapLocations[9][pos][3]);
 			TogglePlayerControllable(i, true);
+			GiveCopWeapons(i);
 		}
 		else if(PlayerInfo[i][currentTeam] == 2)
 		{
@@ -23547,7 +23548,8 @@ public SpawnHD()
 			//SetPlayerPos(i, mapFugitiveLocations[9][pos][0] + random(2), mapFugitiveLocations[9][pos][1], mapFugitiveLocations[9][pos][2] + 0.3);
 			//SetPlayerFacingAngle(i, mapFugitiveLocations[9][pos][3]);
 			TogglePlayerControllable(i, true);
-			SetPlayerShot(i, "SHOT TAG");				
+			SetPlayerShot(i, "SHOT TAG");	
+			GiveFugitiveWeapons(i);			
 		}
 	}
 
