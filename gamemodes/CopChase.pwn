@@ -5843,7 +5843,7 @@ ReloadServerOptions()
 		dini_IntSet("Server.ini", "AntiBH", 1);
 		dini_IntSet("Server.ini", "AntiCBug", 1);
 		dini_IntSet("Server.ini", "LastLogClear", gettime());
-		dini_IntSet("Server.ini", "LastClanRewarding", gettime());
+		//dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 		dini_Set("Server.ini", "IpStackAPIKey", "NaN");
 		dini_Set("Server.ini", "ProxyCheckAPIKey", "NaN");
     }
@@ -19191,7 +19191,7 @@ public StopGameEx(reason)
 
 RewardBestClan()
 {
-	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
+	//dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 
 	static Query[128];
 	format(Query, 128, "");
@@ -19262,6 +19262,7 @@ StopGame(reason)
 		ClearLogs();
 	}*/
 
+	/*
 	if(dini_Int("Server.ini", "LastClanRewarding") <= 0)
 	{
 		dini_IntSet("Server.ini", "LastClanRewarding", gettime());
@@ -19271,6 +19272,7 @@ StopGame(reason)
 	{
 		RewardBestClan();
 	}
+	*/
 
 	if(gameStatus == 0 || gameStatus == 2) return 0;
 
