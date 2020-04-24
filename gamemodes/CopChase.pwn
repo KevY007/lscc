@@ -29206,6 +29206,8 @@ CMD:swapseats(playerid, const params[])
 
 	if(sscanf(params, "u", targetid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] swapseats (target)");
 
+	if(targetid == playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Nice try mf. (from kevy personally)");
+
 	if(vid != GetPlayerVehicleID(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the same vehicle as %s.", PlayerName(targetid));
 
 	new playerSeat = GetPlayerVehicleSeat(playerid), targetSeat = GetPlayerVehicleSeat(targetid);
@@ -29223,13 +29225,13 @@ CMD:swapseats(playerid, const params[])
 	}
 	else {
 
+		SwappingWith[targetid] = -1;
+		SwappingWith[playerid] = -1;
+
 		lastSwapTime[playerid] = gettime() + 5;
 
-		Action(playerid, sprintf("swaps their seats with %s.", PlayerName(targetid, true)));
-		Action(targetid, sprintf("swaps their seats with %s.", PlayerName(playerid, true)));
-
-		SetPlayerChatBubble(playerid, sprintf("* SWAPPING SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
-		SetPlayerChatBubble(playerid, sprintf("* SWAPPING SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
+		SetPlayerChatBubble(playerid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
+		SetPlayerChatBubble(playerid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
 
 		RemovePlayerFromVehicle(playerid);
 		RemovePlayerFromVehicle(targetid);
@@ -29241,11 +29243,11 @@ CMD:swapseats(playerid, const params[])
 		SetPlayerPos(playerid, pX, pY, pZ);
 		SetPlayerPos(targetid, pX, pY, pZ);
 
-		SetTimerEx("PutPlayerInVehicleDelayed", GetPlayerPing(playerid) + GetPlayerPing(targetid) + 500, false, "ddd", targetid, vid, playerSeat);
-		SetTimerEx("PutPlayerInVehicleDelayed", GetPlayerPing(playerid) + GetPlayerPing(targetid) + 500, false, "ddd", playerid, vid, targetSeat);
+		SetTimerEx("PutPlayerInVehicleDelayed", GetPlayerPing(playerid) + GetPlayerPing(targetid) + 250, false, "ddd", targetid, vid, playerSeat);
+		SetTimerEx("PutPlayerInVehicleDelayed", GetPlayerPing(playerid) + GetPlayerPing(targetid) + 250, false, "ddd", playerid, vid, targetSeat);
 
-		SendClientMessage(playerid, COLOR_WHITE, "You have swapped your seats, do not misuse this command. (It can be used once every 5 seconds)");
-		SendClientMessage(targetid, COLOR_WHITE, "You have swapped your seats, do not misuse this command. (It can be used once every 5 seconds)");
+		SendClientMessage(playerid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
+		SendClientMessage(targetid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 	}
 	return 1;
 }
@@ -30366,6 +30368,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Clan vehicles{ffffff} - clan leaders can transfer cars to their clans for the members to use.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Custom damages for Sawn Off shotgun and Colt 45 added since they can now be robbed from the police cars.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/removelastrecord{ffffff} has been reworked and gives admins more options and works a bit better.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/swapseats{ffffff} has been added, it allows you to swap seats even in moving vehicles (do not misuse).\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now get the shot tag after they rob a police cruiser.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with receiving only half the bounty claimed from a player.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will get shot tag at {ffff00}60 percent{ffffff} of the game instead of 70.\n");
@@ -30376,6 +30379,7 @@ CMD:update(playerid)
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
+
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "fuck", "school");
 	return 1;
 }
@@ -31375,7 +31379,7 @@ CMD:cmds(playerid)
 
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /low /admins /spec /medkit /toolkit /nitrous");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
-	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun");
+	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun /swapseats");
 
 	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject /robcar");
 
