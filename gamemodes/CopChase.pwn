@@ -15716,20 +15716,108 @@ CMD:forcebanevaders(playerid, const params[])
 	return 1;
 }
 
+new removeRecord[MAX_PLAYERS] = -1;
+
 CMD:removelastrecord(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new target;
-	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] removelastrecord [user]");
+	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] removelastrecord [user]");	
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
-    
-	new szquery[256];
-	mysql_format(Database, szquery, sizeof szquery, "DELETE FROM `AdminRecords` WHERE `ID` = %d ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
-	mysql_tquery(Database, szquery);
 
-	SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}%s has removed your last admin record.", PlayerName(playerid, true));
-	SendAdminMessage(sprintf("%s removed %s's last admin record.", PlayerName(playerid, true), PlayerName(target, true)));
+	removeRecord[playerid] = -1;
+	SetPVarInt(playerid, "RemovingLastRecord", target);
+	Dialog_Show(playerid, REMOVELASTRECORD, DIALOG_STYLE_LIST, "{00bceb}Remove last record",\
+	"{f7ffc7}Remove last mute\n\
+	{fff2c7}Remove last warn\n\
+	{ffd0c7}Remove last jail", "Continue", "Close");
+	return 1;
+}
+
+Dialog:REMOVELASTRECORD(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new target = GetPVarInt(playerid, "RemovingLastRecord");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is no longer connected!"); 
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is not logged in!"); 
+
+	new pDialog[1024];
+	switch(listitem)
+	{
+		case 0:
+		{
+			strcat(pDialog, "{ffff00}Last mute reason:\n");
+			strcat(pDialog, sprintf("{ffffff}%s", PlayerInfo[target][MuteReason]));
+			removeRecord[playerid] = 0;
+		}
+		case 1:
+		{
+			strcat(pDialog, "{ffff00}Last warn reason:\n");
+			strcat(pDialog, sprintf("{ffffff}%s", PlayerInfo[target][LastWarnReason]));
+			removeRecord[playerid] = 1;
+		}
+		case 2:
+		{
+			strcat(pDialog, "{ffff00}Last jail reason:\n");
+			strcat(pDialog, sprintf("{ffffff}%s", PlayerInfo[target][JailReason]));	
+			removeRecord[playerid] = 2;		
+		}
+	}
+	strcat(pDialog, "\n\n{ffffff}Abuse of this command is {ffff00}FORBIDDEN{ffffff} and will get you\n");
+	strcat(pDialog, "{ff6347}kicked and banned{ffffff} from the admin team! Do NOT abuse this command.");
+
+	Dialog_Show(playerid, REMOVELASTRECORD_CONFIRM, DIALOG_STYLE_MSGBOX, sprintf("Remove Last Record - %s", PlayerName(target, true)), pDialog, "Confirm", "Close");
+	return 1;
+}
+
+Dialog:REMOVELASTRECORD_CONFIRM(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new target = GetPVarInt(playerid, "RemovingLastRecord");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is no longer connected!"); 
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is not logged in!"); 
+
+    new szquery[256];
+	switch(removeRecord[playerid])
+	{
+		case 0: // removing last warn
+		{
+			format(PlayerInfo[target][MuteReason], 127, "Removed by %s", PlayerName(playerid, true));
+			mysql_format(Database, szquery, sizeof szquery, "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Muted%' ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
+			mysql_tquery(Database, szquery);
+
+			SendAdminMessage(sprintf("%s has removed %s's last mute.", PlayerName(playerid, false), PlayerName(target, false)));			
+			AdminMsgToPlayer(target, sprintf("%s has removed your last mute.", PlayerName(playerid, false)));
+			
+		}
+		case 1:
+		{
+			format(PlayerInfo[target][LastWarnReason], 127, "Removed by %s", PlayerName(playerid, true));
+			PlayerInfo[target][Warns]--;
+			mysql_format(Database, szquery, sizeof szquery, "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Warned%' ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
+			mysql_tquery(Database, szquery);
+
+			SendAdminMessage(sprintf("%s has removed %s's last warn.", PlayerName(playerid, false), PlayerName(target, false)));			
+			AdminMsgToPlayer(target, sprintf("%s has removed your last warn.", PlayerName(playerid, false)));
+		}
+		case 2:
+		{
+			format(PlayerInfo[target][JailReason], 127, "Removed by %s", PlayerName(playerid, true));
+			mysql_format(Database, szquery, sizeof szquery, "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Jailed%' ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
+			mysql_tquery(Database, szquery);
+
+			SendAdminMessage(sprintf("%s has removed %s's last jail.", PlayerName(playerid, false), PlayerName(target, false)));			
+			AdminMsgToPlayer(target, sprintf("%s has removed your last jail.", PlayerName(playerid, false)));
+		}
+		default:
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[ERROR] An error has occurred, notify the developers about this!"); 
+		}
+	}
+	removeRecord[playerid] = -1;
 	return 1;
 }
 
@@ -16031,6 +16119,7 @@ CMD:unmute(playerid, const params[])
     if(PlayerInfo[target][Muted] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot unmute someone who is not muted!");
 	PlayerInfo[target][Muted] = 0;
 	PlayerInfo[target][MuteTimeLeft] = 0;
+	format(PlayerInfo[target][MuteReason], 127, sprintf("Unmuted by %s", PlayerName(playerid, true)));
 
 	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by {FF6347}%s %s", PlayerName(target, true), AdminLevelName(playerid, true), PlayerName(playerid, true)));
 	return 1;
@@ -16140,7 +16229,8 @@ CMD:unjail(playerid, const params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Jailed] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot unjail someone who is not jailed!");
 	PlayerInfo[target][Jailed] = 0;
-	PlayerInfo[target][JailTimeLeft] = 0;
+	PlayerInfo[target][JailTimeLeft] = 0;	
+	format(PlayerInfo[target][JailReason], 127, sprintf("Unjailed by %s", PlayerName(playerid, true)));
 	SpawnPlayer(target);
 	Log("Admin", PlayerName(playerid), "%s Unjailed %s.", TimeDate(), PlayerName(target, true));
 	if(PlayerInfo[playerid][Anonymous] == false) AdminMsgToAll(sprintf("{FF6347}%s was unjailed by %s %s", PlayerName(target, true), AdminLevelName(playerid, true), PlayerName(playerid, true)));
@@ -30199,8 +30289,11 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}clan skins{ffffff} - clan leaders can set a cop skin their members will spawn with.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Clan vehicles{ffffff} - clan leaders can transfer cars to their clans for the members to use.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Custom damages for Sawn Off shotgun and Colt 45 added since they can now be robbed from the police cars.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/removelastrecord{ffffff} has been reworked and gives admins more options and works a bit better.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now get the shot tag after they rob a police cruiser.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with receiving only half the bounty claimed from a player.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} If an automatic weapon (M4, UZI...) is robbed from police cruiser, players will get more ammo for it.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} /unmute and /unjail will now show which admin unmuted or unjailed you.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where players wouldn't spawn with guns in Hood Defense after crashing.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
