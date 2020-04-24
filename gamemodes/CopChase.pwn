@@ -20986,7 +20986,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(PlayerInfo[damagedid][Bounty] > 0)
 			{
 				if(PlayerInfo[damagedid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(playerid, true), PlayerInfo[damagedid][Bounty], PlayerName(damagedid, true));
-				GivePlayerTokens(playerid, floatround(PlayerInfo[damagedid][Bounty]/2));
+				GivePlayerTokens(playerid, HappyHours == true ? floatround(PlayerInfo[damagedid][Bounty]/2) : PlayerInfo[damagedid][Bounty]);
 				SendClientMessageEx(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[damagedid][Bounty]);
 				PlayerInfo[damagedid][Bounty] = 0;
 				SendClientMessage(damagedid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");			
@@ -21099,7 +21099,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(PlayerInfo[damagedid][Bounty] > 0)
 			{
 				if(PlayerInfo[damagedid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(playerid, true), PlayerInfo[damagedid][Bounty], PlayerName(damagedid, true));
-				GivePlayerTokens(playerid, floatround(PlayerInfo[damagedid][Bounty]/2));
+				GivePlayerTokens(playerid, HappyHours == true ? floatround(PlayerInfo[damagedid][Bounty]/2) : PlayerInfo[damagedid][Bounty]);
 				SendClientMessageEx(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[damagedid][Bounty]);
 				PlayerInfo[damagedid][Bounty] = 0;
 				SendClientMessage(damagedid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
@@ -25384,7 +25384,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		if(PlayerInfo[playerid][Bounty] > 0)
 		{
 			if(PlayerInfo[playerid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(killerid, true), PlayerInfo[playerid][Bounty], PlayerName(playerid));
-			GivePlayerTokens(killerid, floatround(PlayerInfo[playerid][Bounty]/2));
+			GivePlayerTokens(killerid, HappyHours == true ? floatround(PlayerInfo[playerid][Bounty]/2) : PlayerInfo[playerid][Bounty]);
 			SendClientMessageEx(killerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[playerid][Bounty]);
 			PlayerInfo[playerid][Bounty] = 0;
 			SendClientMessage(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
