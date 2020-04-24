@@ -15780,24 +15780,26 @@ Dialog:REMOVELASTRECORD_CONFIRM(playerid, response, listitem, inputtext[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is no longer connected!"); 
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is not logged in!"); 
 
-    new szquery[256];
+    new szquery[512];
+
 	switch(removeRecord[playerid])
 	{
 		case 0: // removing last warn
 		{
 			format(PlayerInfo[target][MuteReason], 127, "Removed by %s", PlayerName(playerid, true));
-			mysql_format(Database, szquery, sizeof szquery, "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Muted%' ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
+			mysql_format(Database, szquery, sizeof(szquery), "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Muted%%' ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
+			printf(szquery);
 			mysql_tquery(Database, szquery);
 
 			SendAdminMessage(sprintf("%s has removed %s's last mute.", PlayerName(playerid, false), PlayerName(target, false)));			
 			AdminMsgToPlayer(target, sprintf("%s has removed your last mute.", PlayerName(playerid, false)));
-			
 		}
 		case 1:
 		{
 			format(PlayerInfo[target][LastWarnReason], 127, "Removed by %s", PlayerName(playerid, true));
 			PlayerInfo[target][Warns]--;
-			mysql_format(Database, szquery, sizeof szquery, "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Warned%' ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
+			mysql_format(Database, szquery, sizeof(szquery), "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Warned%%' ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
+			printf(szquery);
 			mysql_tquery(Database, szquery);
 
 			SendAdminMessage(sprintf("%s has removed %s's last warn.", PlayerName(playerid, false), PlayerName(target, false)));			
@@ -15806,7 +15808,8 @@ Dialog:REMOVELASTRECORD_CONFIRM(playerid, response, listitem, inputtext[])
 		case 2:
 		{
 			format(PlayerInfo[target][JailReason], 127, "Removed by %s", PlayerName(playerid, true));
-			mysql_format(Database, szquery, sizeof szquery, "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Jailed%' ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
+			mysql_format(Database, szquery, sizeof(szquery), "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Jailed%%' ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
+			printf(szquery);
 			mysql_tquery(Database, szquery);
 
 			SendAdminMessage(sprintf("%s has removed %s's last jail.", PlayerName(playerid, false), PlayerName(target, false)));			
@@ -29894,7 +29897,7 @@ CMD:motd(playerid, params[])
 		}
 		new sqlformat[256];
 		mysql_format(Database, sqlformat, sizeof(sqlformat), "UPDATE `Accounts` SET `MOTD` = '%e'", msg);
-		mysql_query(Database, sqlformat, false);
+		mysql_tquery(Database, sqlformat);
 
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} MOTD set:{ffffff} %s", msg);
 	}
