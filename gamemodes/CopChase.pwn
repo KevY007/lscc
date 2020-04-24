@@ -19191,7 +19191,7 @@ public StopGameEx(reason)
 
 RewardBestClan()
 {
-	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
+	//dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 
 	static Query[128];
 	format(Query, 128, "");
@@ -19241,7 +19241,6 @@ RewardBestClan()
 		}
 	}
 
-	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 	return 1;
 }
 
@@ -19258,13 +19257,12 @@ StopGame(reason)
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 	}
 
-	/*
-	if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 604800)
+	/*if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 604800)
 	{
 		ClearLogs();
-	}
-	*/
-	
+	}*/
+
+	/*
 	if(dini_Int("Server.ini", "LastClanRewarding") <= 0)
 	{
 		dini_IntSet("Server.ini", "LastClanRewarding", gettime());
@@ -19273,9 +19271,8 @@ StopGame(reason)
 	if(gettime() - dini_Int("Server.ini", "LastClanRewarding") >= 604800)
 	{
 		RewardBestClan();
-		dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 	}
-	
+	*/
 
 	if(gameStatus == 0 || gameStatus == 2) return 0;
 
