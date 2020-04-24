@@ -13957,40 +13957,46 @@ CMD:setteam(playerid, const params[])
 		TrackerBullets[target] = 1;
 		
 		GiveCopWeapons(target);
-		new model = -1;
+		SetPlayerSkin(target, PlayerInfo[target][CopSkin]);
 
-		for(new index = 0; index < sizeof(copCarArray); index++)
-	    {
-	    	if(PlayerInfo[target][CopCar] == copCarArray[index]) model = copCarArray[index];
-	    }
+		if(gameMap < 6 || gameMap > 9)
+		{
+			new model = -1;
 
-	    for(new index = 0; index < sizeof(buyCopCarArray); index++)
-	    {
-	    	if(PlayerInfo[target][CopCar] == buyCopCarArray[index] && HasUnlockedCar(target, buyCopCarArray[index]) == false) model = -1;
-	    }
+			for(new index = 0; index < sizeof(copCarArray); index++)
+			{
+				if(PlayerInfo[target][CopCar] == copCarArray[index]) model = copCarArray[index];
+			}
 
-	    if(model == 402 && PlayerInfo[target][Donator] < 1) model = -1;
-	    if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
-	    if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
-   		
-   		if(model < 400 || model > 611) model = 596;
+			for(new index = 0; index < sizeof(buyCopCarArray); index++)
+			{
+				if(PlayerInfo[target][CopCar] == buyCopCarArray[index] && HasUnlockedCar(target, buyCopCarArray[index]) == false) model = -1;
+			}
 
-   		SetPlayerSkin(target, PlayerInfo[target][CopSkin]);
-    	gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2], \
-    		mapLocations[gameMap][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
+			if(model == 402 && PlayerInfo[target][Donator] < 1) model = -1;
+			if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
+			if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
+			
+			if(model < 400 || model > 611) model = 596;
 
-		Iter_Add(GameVehicles, gameVehicle[target]);
-		vehicleTeam[gameVehicle[target]] = 1;
-		PutPlayerInVehicle(target, gameVehicle[target], 0);
-  		new engine, lights, alarm, doors, bonnet, boot, objective;
-		GetVehicleParamsEx(gameVehicle[target],engine,lights,alarm,doors,bonnet,boot,objective);
-		SetVehicleParamsEx(gameVehicle[target],true,lights,alarm,true,bonnet,boot,objective);
+			
+			gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2], \
+				mapLocations[gameMap][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
 
-		DestroyVehicleAttachments(gameVehicle[target]);
-		AttachVehicleAttachments(gameVehicle[target], target, 1000);
+			Iter_Add(GameVehicles, gameVehicle[target]);
+			vehicleTeam[gameVehicle[target]] = 1;
+			PutPlayerInVehicle(target, gameVehicle[target], 0);
+			new engine, lights, alarm, doors, bonnet, boot, objective;
+			GetVehicleParamsEx(gameVehicle[target],engine,lights,alarm,doors,bonnet,boot,objective);
+			SetVehicleParamsEx(gameVehicle[target],true,lights,alarm,true,bonnet,boot,objective);
+
+			DestroyVehicleAttachments(gameVehicle[target]);
+			AttachVehicleAttachments(gameVehicle[target], target, 1000);
+
+			SetTimerEx("PutPlayerInVehicleDelayed", 2000, false, "ddd", target, gameVehicle[target], 0);
+		}
 
 		SetPlayerPos(target, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2] + 2.0);
-		SetTimerEx("PutPlayerInVehicleDelayed", 2000, false, "ddd", target, gameVehicle[target], 0);
 		SendClientMessageEx(playerid, COLOR_GREEN, "%s's team is set to cop and they have been spawned into the game.", PlayerName(target, true));
 
 		UpdatePlayerToys(target);
@@ -14009,35 +14015,40 @@ CMD:setteam(playerid, const params[])
 
 		SetPlayerHealth(target, GetPlayerMaxHealth(target));
 		SetPlayerArmour(target, 50.0);
-		
-		new vehicle = random(10);
-		new model = 549;
-		switch(vehicle)
-		{
-	    	case 0: model = 549;
-	    	case 1: model = 507;
-			case 2: model = 566;
-			case 3: model = 579;
-			case 4: model = 580;
-			case 5: model = 585;
-			case 6: model = 445;
-			case 7: model = 492;
-			case 8: model = 550;
-			case 9: model = 507;
-			default: model = 549;
-		}
+
 		SetPlayerSkin(target, PlayerInfo[target][FugitiveSkin]);
-		gameVehicle[target] = CreateVehicle(model, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2], \
-			mapFugitiveLocations[gameMap][0][3], random(253), random(253), 0, 0, false);
-    	vehicleTeam[gameVehicle[target]] = 2;
-    	Iter_Add(GameVehicles, gameVehicle[target]);
-		PutPlayerInVehicle(target, gameVehicle[target], 0);
-		new engine, lights, alarm, doors, bonnet, boot, objective;
-		GetVehicleParamsEx(gameVehicle[target],engine,lights,alarm,doors,bonnet,boot,objective);
-		SetVehicleParamsEx(gameVehicle[target],true,lights,alarm,true,bonnet,boot,objective);
+		
+		if(gameMap < 5 || gameMap > 9)
+		{
+			new vehicle = random(10);
+			new model = 549;
+			switch(vehicle)
+			{
+				case 0: model = 549;
+				case 1: model = 507;
+				case 2: model = 566;
+				case 3: model = 579;
+				case 4: model = 580;
+				case 5: model = 585;
+				case 6: model = 445;
+				case 7: model = 492;
+				case 8: model = 550;
+				case 9: model = 507;
+				default: model = 549;
+			}
+			gameVehicle[target] = CreateVehicle(model, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2], \
+				mapFugitiveLocations[gameMap][0][3], random(253), random(253), 0, 0, false);
+			vehicleTeam[gameVehicle[target]] = 2;
+			Iter_Add(GameVehicles, gameVehicle[target]);
+			PutPlayerInVehicle(target, gameVehicle[target], 0);
+			new engine, lights, alarm, doors, bonnet, boot, objective;
+			GetVehicleParamsEx(gameVehicle[target],engine,lights,alarm,doors,bonnet,boot,objective);
+			SetVehicleParamsEx(gameVehicle[target],true,lights,alarm,true,bonnet,boot,objective);
+
+			SetTimerEx("PutPlayerInVehicleDelayed", 2000, false, "ddd", target, gameVehicle[target], 0);
+		}
 
 		SetPlayerPos(target, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2] + 2.0);
-		SetTimerEx("PutPlayerInVehicleDelayed", 2000, false, "ddd", target, gameVehicle[target], 0);
 
 		UpdatePlayerToys(target);
 		SendClientMessageEx(playerid, COLOR_GREEN, "%s's team is set to fugitive and they have been spawned into the game.", PlayerName(target, true));
@@ -30298,6 +30309,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will get shot tag at {ffff00}60 percent{ffffff} of the game instead of 70.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} If an automatic weapon (M4, UZI...) is robbed from police cruiser, players will get more ammo for it.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /unmute and /unjail will now show which admin unmuted or unjailed you.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players will no longer spawn in cars if their team is set by admin during an event.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where players wouldn't spawn with guns in Hood Defense after crashing.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
