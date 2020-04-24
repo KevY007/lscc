@@ -23428,11 +23428,6 @@ public SpawnHD()
 			//SetPlayerPos(i, mapLocations[9][pos][0], mapLocations[9][pos][1], mapLocations[9][pos][2] + 0.3);
 			//SetPlayerFacingAngle(i, mapLocations[9][pos][3]);
 			TogglePlayerControllable(i, true);
-			GivePlayerWeapon(i, 24, 50);
-			GivePlayerWeapon(i, 25, 50);
-			GivePlayerWeapon(i, 29, 100);
-			GivePlayerWeapon(i, 30, 200);
-			GivePlayerWeapon(i, 16, 1);
 		}
 		else if(PlayerInfo[i][currentTeam] == 2)
 		{
@@ -23440,11 +23435,6 @@ public SpawnHD()
 			//SetPlayerPos(i, mapFugitiveLocations[9][pos][0] + random(2), mapFugitiveLocations[9][pos][1], mapFugitiveLocations[9][pos][2] + 0.3);
 			//SetPlayerFacingAngle(i, mapFugitiveLocations[9][pos][3]);
 			TogglePlayerControllable(i, true);
-			GivePlayerWeapon(i, 24, 50);
-			GivePlayerWeapon(i, 25, 50);
-			GivePlayerWeapon(i, 29, 100);
-			GivePlayerWeapon(i, 30, 200);
-			GivePlayerWeapon(i, 16, 1);	
 			SetPlayerShot(i, "SHOT TAG");				
 		}
 	}
@@ -24834,132 +24824,12 @@ CMD:loadout(playerid, const params[])
 
 GiveFugitiveWeapons(f)
 {
-	if(gameMap == 9) return 0;
-
-	new extraDglShotAmmo = PlayerInfo[f][DeagleShotgunAmmoBought] / 2;
-	new extraRifleAmmo = PlayerInfo[f][RifleAmmoBought];
-	new extraSniperAmmo = 0;
-	switch(PlayerInfo[f][Donator])
+	if(gameMap != 9)
 	{
-		case 1: 
-		{
-			extraDglShotAmmo += 30;
-			extraRifleAmmo += 60;
-			extraSniperAmmo += 5;
-		}
-		case 2: 
-		{
-			extraDglShotAmmo += 60;
-			extraRifleAmmo += 120;
-			extraSniperAmmo += 10;
-		}
-		case 3: 
-		{
-			extraDglShotAmmo += 80;
-			extraRifleAmmo += 150;
-			extraSniperAmmo += 15;
-		}
-		case 4:
-		{
-			extraDglShotAmmo += 150;
-			extraRifleAmmo += 500;
-			extraSniperAmmo += 20;
-		}
-		case 5:
-		{
-			extraDglShotAmmo += 175;
-			extraRifleAmmo += 550;
-			extraSniperAmmo += 25;				
-		}
-	}
-
-	if(!HasUnlockedLoadout(f, PlayerInfo[f][LoadoutFugitive])) PlayerInfo[f][LoadoutFugitive] = 0;
-	switch(PlayerInfo[f][LoadoutFugitive])
-	{
-		case 1:
-		{
-			GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
-			GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
-			GivePlayerWeapon(f, 5, 1);
-			GivePlayerWeapon(f, 18, 1);
-
-			if(gameDriveby) SetPlayerArmedWeapon(f, 25);
-		}
-		case 2:
-		{
-			if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
-			else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
-			GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
-			GivePlayerWeapon(f, 33, 5 + extraSniperAmmo);
-			GivePlayerWeapon(f, 5, 1);
-			GivePlayerWeapon(f, 18, 1);
-
-			if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
-		}
-		case 3:
-		{
-			GivePlayerWeapon(f, 32, 130 + (PlayerInfo[f][Donator] >= 2 ? 50 : 0));
-			GivePlayerWeapon(f, 23, 99 + extraDglShotAmmo);
-			GivePlayerWeapon(f, 34, 5 + extraSniperAmmo);
-			GivePlayerWeapon(f, 16, 1);
-			GivePlayerWeapon(f, 5, 1);
-
-			if(gameDriveby) SetPlayerArmedWeapon(f, 32);
-		}
-		case 8:
-		{
-			if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
-			else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
-			GivePlayerWeapon(f, 23, 99 + extraDglShotAmmo);
-			GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
-			PlayerInfo[f][CarBomb] = 1;
-			PlayerInfo[f][CarBombOn] = -1;
-
-			if(gameDriveby) SetPlayerArmedWeapon(f, 30);
-		}
-		case 9:
-		{
-			GivePlayerWeapon(f, 31, 90 + extraRifleAmmo);
-			GivePlayerWeapon(f, 28, 100 + (PlayerInfo[f][Donator] >= 2 ? 50 : 0));
-			GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
-			PlayerInfo[f][CarBomb] = 1;
-			PlayerInfo[f][CarBombOn] = -1;
-
-			if(gameDriveby) SetPlayerArmedWeapon(f, 31);
-		}
-		case 11:
-		{
-			SetPlayerArmour(f, 500.0);
-			GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
-			GivePlayerWeapon(f, 24, 20 + (extraDglShotAmmo / 2));
-
-			if(gameDriveby) SetPlayerArmedWeapon(f, 25);
-		}
-		default:
-		{
-			GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
-			GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
-
-			if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
-			else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
-
-			if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
-		}
-	}
-
-	if(GetPlayerState(f) == PLAYER_STATE_DRIVER) SetPlayerArmedWeapon(f, 0);
-	return 1;
-}
-
-GiveCopWeapons(c)
-{
-	if(gameMap == 9) return 0;
-	if(c != President)
-	{
-		new extraDglShotAmmo = PlayerInfo[c][DeagleShotgunAmmoBought] / 2;
-		new extraRifleAmmo = PlayerInfo[c][RifleAmmoBought];
+		new extraDglShotAmmo = PlayerInfo[f][DeagleShotgunAmmoBought] / 2;
+		new extraRifleAmmo = PlayerInfo[f][RifleAmmoBought];
 		new extraSniperAmmo = 0;
-		switch(PlayerInfo[c][Donator])
+		switch(PlayerInfo[f][Donator])
 		{
 			case 1: 
 			{
@@ -24993,80 +24863,219 @@ GiveCopWeapons(c)
 			}
 		}
 
-		if(!HasUnlockedLoadout(c, PlayerInfo[c][LoadoutCop])) PlayerInfo[c][LoadoutCop] = 0;
-
-		GivePlayerWeapon(c, 3, 1);
-		//GivePlayerWeapon(c, 42, 500);
-		switch(PlayerInfo[c][LoadoutCop])
+		if(!HasUnlockedLoadout(f, PlayerInfo[f][LoadoutFugitive])) PlayerInfo[f][LoadoutFugitive] = 0;
+		switch(PlayerInfo[f][LoadoutFugitive])
 		{
-			case 4:
+			case 1:
 			{
-				GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
-				GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
-				GivePlayerWeapon(c, 33, 10 + extraSniperAmmo);
+				GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
+				GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
+				GivePlayerWeapon(f, 5, 1);
+				GivePlayerWeapon(f, 18, 1);
 
-				if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+				if(gameDriveby) SetPlayerArmedWeapon(f, 25);
 			}
-			case 5:
+			case 2:
 			{
-				GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
-				GivePlayerWeapon(c, 27, 100 + (extraDglShotAmmo / 2));
+				if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
+				else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
+				GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
+				GivePlayerWeapon(f, 33, 5 + extraSniperAmmo);
+				GivePlayerWeapon(f, 5, 1);
+				GivePlayerWeapon(f, 18, 1);
 
-				if(gameDriveby) SetPlayerArmedWeapon(c, 27);
+				if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
 			}
-			case 6:
+			case 3:
 			{
-				GivePlayerWeapon(c, 25, 30 + extraDglShotAmmo);
-				GivePlayerWeapon(c, 23, 99 + extraDglShotAmmo);
-				GivePlayerWeapon(c, 34, 8 + extraSniperAmmo);
+				GivePlayerWeapon(f, 32, 130 + (PlayerInfo[f][Donator] >= 2 ? 50 : 0));
+				GivePlayerWeapon(f, 23, 99 + extraDglShotAmmo);
+				GivePlayerWeapon(f, 34, 5 + extraSniperAmmo);
+				GivePlayerWeapon(f, 16, 1);
+				GivePlayerWeapon(f, 5, 1);
 
-				if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+				if(gameDriveby) SetPlayerArmedWeapon(f, 32);
 			}
-			case 7:
+			case 8:
 			{
-				GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
-				GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
-				GivePlayerWeapon(c, 29, 120 + extraRifleAmmo);
+				if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
+				else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
+				GivePlayerWeapon(f, 23, 99 + extraDglShotAmmo);
+				GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
+				PlayerInfo[f][CarBomb] = 1;
+				PlayerInfo[f][CarBombOn] = -1;
 
-				if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+				if(gameDriveby) SetPlayerArmedWeapon(f, 30);
 			}
-			case 10:
+			case 9:
 			{
-				SetPlayerArmour(c, 450.0);
-				GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
-				GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
+				GivePlayerWeapon(f, 31, 90 + extraRifleAmmo);
+				GivePlayerWeapon(f, 28, 100 + (PlayerInfo[f][Donator] >= 2 ? 50 : 0));
+				GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
+				PlayerInfo[f][CarBomb] = 1;
+				PlayerInfo[f][CarBombOn] = -1;
 
-				if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+				if(gameDriveby) SetPlayerArmedWeapon(f, 31);
 			}
-			case 12:
+			case 11:
 			{
-				GivePlayerWeapon(c, 24, 20 + extraDglShotAmmo);
-				GivePlayerWeapon(c, 29, 150);
-				PlayerInfo[c][DefuseKits] = 1;
-				SendClientMessage(c, COLOR_POWDERBLUE, ">>{ffffff} You have a bomb vest and will take significantly less damage from carbombs!");
+				SetPlayerArmour(f, 500.0);
+				GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
+				GivePlayerWeapon(f, 24, 20 + (extraDglShotAmmo / 2));
+
+				if(gameDriveby) SetPlayerArmedWeapon(f, 25);
 			}
 			default:
 			{
-				GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
-				GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
-				
-				if(useDonorM4[c] == true && PlayerInfo[c][Donator] >= 1)
-				{
-					GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
-					if(gameDriveby == true) SetPlayerArmedWeapon(c, 31);
-				}
-				else if(useDonorM4[c] == false && PlayerInfo[c][Donator] >= 1)
-				{
-					GivePlayerWeapon(c, 30, 80 + extraRifleAmmo);
-					if(gameDriveby == true) SetPlayerArmedWeapon(c, 30);				
-				}	
-				else
-				{
-					GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
-					if(gameDriveby == true) SetPlayerArmedWeapon(c, 31);					
-				}			
+				GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
+				GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
+
+				if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
+				else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
+
+				if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
 			}
 		}
+	}
+	else
+	{
+		GivePlayerWeapon(f, 24, 50);
+		GivePlayerWeapon(f, 25, 50);
+		GivePlayerWeapon(f, 29, 100);
+		GivePlayerWeapon(f, 30, 200);
+		GivePlayerWeapon(f, 16, 1);	
+	}
+
+	if(GetPlayerState(f) == PLAYER_STATE_DRIVER) SetPlayerArmedWeapon(f, 0);
+	return 1;
+}
+
+GiveCopWeapons(c)
+{
+	if(gameMap != 9)
+	{
+		if(c != President)
+		{
+			new extraDglShotAmmo = PlayerInfo[c][DeagleShotgunAmmoBought] / 2;
+			new extraRifleAmmo = PlayerInfo[c][RifleAmmoBought];
+			new extraSniperAmmo = 0;
+			switch(PlayerInfo[c][Donator])
+			{
+				case 1: 
+				{
+					extraDglShotAmmo += 30;
+					extraRifleAmmo += 60;
+					extraSniperAmmo += 5;
+				}
+				case 2: 
+				{
+					extraDglShotAmmo += 60;
+					extraRifleAmmo += 120;
+					extraSniperAmmo += 10;
+				}
+				case 3: 
+				{
+					extraDglShotAmmo += 80;
+					extraRifleAmmo += 150;
+					extraSniperAmmo += 15;
+				}
+				case 4:
+				{
+					extraDglShotAmmo += 150;
+					extraRifleAmmo += 500;
+					extraSniperAmmo += 20;
+				}
+				case 5:
+				{
+					extraDglShotAmmo += 175;
+					extraRifleAmmo += 550;
+					extraSniperAmmo += 25;				
+				}
+			}
+
+			if(!HasUnlockedLoadout(c, PlayerInfo[c][LoadoutCop])) PlayerInfo[c][LoadoutCop] = 0;
+
+			GivePlayerWeapon(c, 3, 1);
+			//GivePlayerWeapon(c, 42, 500);
+			switch(PlayerInfo[c][LoadoutCop])
+			{
+				case 4:
+				{
+					GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+					GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
+					GivePlayerWeapon(c, 33, 10 + extraSniperAmmo);
+
+					if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+				}
+				case 5:
+				{
+					GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
+					GivePlayerWeapon(c, 27, 100 + (extraDglShotAmmo / 2));
+
+					if(gameDriveby) SetPlayerArmedWeapon(c, 27);
+				}
+				case 6:
+				{
+					GivePlayerWeapon(c, 25, 30 + extraDglShotAmmo);
+					GivePlayerWeapon(c, 23, 99 + extraDglShotAmmo);
+					GivePlayerWeapon(c, 34, 8 + extraSniperAmmo);
+
+					if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+				}
+				case 7:
+				{
+					GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
+					GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
+					GivePlayerWeapon(c, 29, 120 + extraRifleAmmo);
+
+					if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+				}
+				case 10:
+				{
+					SetPlayerArmour(c, 450.0);
+					GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
+					GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
+
+					if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+				}
+				case 12:
+				{
+					GivePlayerWeapon(c, 24, 20 + extraDglShotAmmo);
+					GivePlayerWeapon(c, 29, 150);
+					PlayerInfo[c][DefuseKits] = 1;
+					SendClientMessage(c, COLOR_POWDERBLUE, ">>{ffffff} You have a bomb vest and will take significantly less damage from carbombs!");
+				}
+				default:
+				{
+					GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
+					GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+					
+					if(useDonorM4[c] == true && PlayerInfo[c][Donator] >= 1)
+					{
+						GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
+						if(gameDriveby == true) SetPlayerArmedWeapon(c, 31);
+					}
+					else if(useDonorM4[c] == false && PlayerInfo[c][Donator] >= 1)
+					{
+						GivePlayerWeapon(c, 30, 80 + extraRifleAmmo);
+						if(gameDriveby == true) SetPlayerArmedWeapon(c, 30);				
+					}	
+					else
+					{
+						GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
+						if(gameDriveby == true) SetPlayerArmedWeapon(c, 31);					
+					}			
+				}
+			}
+		}
+	}
+	else
+	{
+		GivePlayerWeapon(c, 24, 50);
+		GivePlayerWeapon(c, 25, 50);
+		GivePlayerWeapon(c, 29, 100);
+		GivePlayerWeapon(c, 30, 200);
+		GivePlayerWeapon(c, 16, 1);
 	}
 
 	if(GetPlayerState(c) == PLAYER_STATE_DRIVER) SetPlayerArmedWeapon(c, 0);
@@ -30188,9 +30197,11 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}clan skins{ffffff} - clan leaders can set a cop skin their members will spawn with.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Clan vehicles{ffffff} - clan leaders can transfer cars to their clans for the members to use.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Custom damages for Sawn Off shotgun and Colt 45 added since they can now be robbed from the police cars.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now get the shot tag after they rob a police cruiser.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} If an automatic weapon (M4, UZI...) is robbed from police cruiser, players will get more ammo for it.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where players wouldn't spawn with guns in Hood Defense after crashing.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
