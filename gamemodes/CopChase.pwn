@@ -10408,23 +10408,27 @@ public OnPlayerModelSelection(playerid, response, listid, modelid)
 		new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
 		if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
 
-		ClanData[PlayerInfo[playerid][ClanID]][ClanSkin] = modelid;
-		foreach(new i : Player)
+		if(response)
 		{
-			if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID])
+			ClanData[PlayerInfo[playerid][ClanID]][ClanSkin] = modelid;
+			foreach(new i : Player)
 			{
-				PlayerInfo[i][CopSkin] = modelid;
-				SendClientMessageEx(i, COLOR_POWDERBLUE, "[CLAN]{ffffff} %s %s has set the clan skin to ID %d - you will spawn with this skin as a cop.",\
-				PlayerInfo[playerid][ClanRank], PlayerName(playerid, true), modelid);
+				if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID])
+				{
+					PlayerInfo[i][CopSkin] = modelid;
+					SendClientMessageEx(i, COLOR_POWDERBLUE, "[CLAN]{ffffff} %s %s has set the clan skin to ID %d - you will spawn with this skin as a cop.",\
+					PlayerInfo[playerid][ClanRank], PlayerName(playerid, true), modelid);
+				}
 			}
+			new cQuery[512];
+
+			mysql_format(Database, cQuery, sizeof(cQuery), "UPDATE `Clans` SET `ClanSkin` = %d WHERE `ID` = %d", modelid, PlayerInfo[playerid][ClanID]);
+			mysql_query(Database, cQuery, false);
+
+			mysql_format(Database, cQuery, sizeof(cQuery), "UPDATE `Accounts` SET `SkinCop` = %d WHERE `ClanID` = %d", modelid, PlayerInfo[playerid][ClanID]);
+			mysql_query(Database, cQuery, false);
 		}
-		new cQuery[512];
-
-		mysql_format(Database, cQuery, sizeof(cQuery), "UPDATE `Clans` SET `ClanSkin` = %d WHERE `ID` = %d", modelid, PlayerInfo[playerid][ClanID]);
-		mysql_query(Database, cQuery, false);
-
-		mysql_format(Database, cQuery, sizeof(cQuery), "UPDATE `Accounts` SET `SkinCop` = %d WHERE `ClanID` = %d", modelid, PlayerInfo[playerid][ClanID]);
-		mysql_query(Database, cQuery, false);
+		else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You've canceled skin selection!"); 
 
 		return 1;
 	}
