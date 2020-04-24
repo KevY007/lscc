@@ -26404,14 +26404,14 @@ public TimeUpdate()
 		        StopGame(2);
 		    }
 
-			if(escapeValue >= 70.0 && gameMap != 7)
+			if(escapeValue >= 60.0 && gameMap != 7)
 			{
 				foreach(new p : Fugitives)
 				{
 					if(PlayerInfo[p][hasShot] == false)
 					{
 						SetPlayerShot(p, "Aiding Armed Suspects");
-						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}More than 70 percent of the time has elapsed, you have the shot tag now.");
+						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}More than 60 percent of the time has elapsed, you have the shot tag now.");
 					}
 					if(WantedLevel[p] < 5) SetWantedLevel(p, 5);
 				}
@@ -30295,6 +30295,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/removelastrecord{ffffff} has been reworked and gives admins more options and works a bit better.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now get the shot tag after they rob a police cruiser.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with receiving only half the bounty claimed from a player.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will get shot tag at {ffff00}60 percent{ffffff} of the game instead of 70.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} If an automatic weapon (M4, UZI...) is robbed from police cruiser, players will get more ammo for it.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /unmute and /unjail will now show which admin unmuted or unjailed you.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where players wouldn't spawn with guns in Hood Defense after crashing.\n");
