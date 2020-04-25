@@ -19317,6 +19317,7 @@ RewardBestClan()
 
 StopGame(reason)
 {
+	SaveClans();
 	AreRoadblocksOn = admin_picked_RB;
 
 	if(gameMap == 8) ImmigrantModeState(2);
