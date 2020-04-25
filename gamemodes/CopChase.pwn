@@ -973,7 +973,6 @@ enum ePlayerData
 	CopSkin,
 	FugitiveSkin,
 	AdminSkin,
-	Perk, // 3 perks | 0 is none, 2 is double HP, 3 is ability to always selfrevive
 	Tokens,
 	FreeroamWorld,
 	LoginTries,
@@ -1006,7 +1005,6 @@ enum ePlayerData
 	LoadoutFugitive,
 	LoadoutCop,
 	LoadoutsUnlocked[1024],
-	PerksUnlocked[1024],
 	AdminNotes[1560],
 	Muted,
 	MuteTimeLeft,
@@ -2381,11 +2379,6 @@ Float: GetPlayerMaxHealth(target)
 	{
 		if(PlayerInfo[target][Donator] < 4) hp += (PlayerInfo[target][Donator] * 15.0);
 		else if(PlayerInfo[target][Donator] == 4 || 5) hp += 65.0;
-	}
-
-	if(PlayerInfo[target][Perk] == 2) // double health perk
-	{
-		hp *= 2;
 	}
 
 	return hp;
@@ -6784,26 +6777,6 @@ bool:HasUnlockedLoadout(playerid, loadout)
 	return toret;
 }
 
-bool:HasUnlockedPerk(playerid, perk)
-{
-	if(perk == 0) return true;
-	new sploded[64][32];
-	strexplode(sploded, PlayerInfo[playerid][PerksUnlocked], "|");
-	new bool:toret = false;
-	for(new n = 0; n < sizeof(sploded); n++)
-	{
-   		if(IsNumeric(sploded[n]))
-   		{
-   		    if(perk == strval(sploded[n]))
-   		    {
-				toret = true;
-				break;
-   		    }
-   		}
-	}
-	return toret;
-}
-
 bool:HasUnlockedSkin(playerid, model)
 {
 	new sploded[64][32];
@@ -6870,16 +6843,6 @@ UnlockCarForPlayer(playerid, model)
 	new fmt[128];
 	format(fmt, 128, "%d|", model);
 	strcat(PlayerInfo[playerid][CarsUnlocked], fmt);
-    SavePlayer(playerid);
-	return 1;
-}
-
-UnlockPerkForPlayer(playerid, perk)
-{
-	if(!IsPlayerConnected(playerid) || PlayerInfo[playerid][LoggedIn] == false) return 0;
-	new fmt[128];
-	format(fmt, 128, "%d|", perk);
-	strcat(PlayerInfo[playerid][PerksUnlocked], fmt);
     SavePlayer(playerid);
 	return 1;
 }
@@ -7044,7 +7007,6 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name(0, "SkinsUnlocked", PlayerInfo[playerid][SkinsUnlocked], 1024);
 		cache_get_value_name(0, "CarsUnlocked", PlayerInfo[playerid][CarsUnlocked], 1024);
 		cache_get_value_name(0, "LoadoutsUnlocked", PlayerInfo[playerid][LoadoutsUnlocked], 1024);
-		cache_get_value_name(0, "PerksUnlocked", PlayerInfo[playerid][LoadoutsUnlocked], 1024);
 		cache_get_value_name(0, "ToysUnlocked", PlayerInfo[playerid][ToysUnlocked], 1024);
 
 		cache_unset_active();
@@ -7176,16 +7138,16 @@ SavePlayer(playerid, bool:disconnect = false)
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `MOTD` = 'N/A'", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Perk` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `Bounty` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
-	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], PlayerInfo[playerid][Perk], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `Bounty` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
+	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
 	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, PlayerInfo[playerid][Bounty]);
 
 	if(disconnect == true)
-		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e', `PerksUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
-		PlayerInfo[playerid][Warns], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][PerksUnlocked], PlayerInfo[playerid][ID]);
+		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e', WHERE `ID` = %d", DB_Query, \
+		PlayerInfo[playerid][Warns], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][ID]);
 	else
-		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `GPCI` = '%e', `IP` = '%e', `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e', `PerksUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
-		PlayerInfo[playerid][Warns], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][PerksUnlocked], PlayerInfo[playerid][ID]);
+		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `GPCI` = '%e', `IP` = '%e', `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e', WHERE `ID` = %d", DB_Query, \
+		PlayerInfo[playerid][Warns], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][ID]);
 
 	mysql_tquery(Database, DB_Query);
 
@@ -8515,7 +8477,6 @@ public OnGameModeInit()
         		`CarsUnlocked` varchar(1024) NOT NULL DEFAULT '0|',\
         		`ToysUnlocked` varchar(1024) NOT NULL DEFAULT '0|', \
 				`LoadoutsUnlocked` varchar(1024) NOT NULL DEFAULT '0|', \
-				`PerksUnlocked` varchar(1024) NOT NULL DEFAULT '0|', \
 				`Hitsounds` smallint(2) NOT NULL DEFAULT '0',\
 				`DonorStatus` smallint(2) NOT NULL DEFAULT '0',\
 				`Hitmarker` smallint(2) NOT NULL DEFAULT '0',\
@@ -8527,7 +8488,6 @@ public OnGameModeInit()
 				`Lockpicks` int(11) NOT NULL DEFAULT '0',\
 				`FightingStyle` int(3) NOT NULL DEFAULT '4',\
 				`DiscordID` varchar(18) NOT NULL DEFAULT 'NaN',\
-				`Perk` int(5) NOT NULL DEFAULT '0',\
 				`Email` varchar(321) NOT NULL DEFAULT 'NaN',\
 				PRIMARY KEY (`ID`),UNIQUE KEY `Name` (`Name`))", false);
 
@@ -12067,7 +12027,6 @@ public OnPlayerConnect(playerid)
 	format(PlayerInfo[playerid][SkinsUnlocked], 1024, "0|");
 	format(PlayerInfo[playerid][ToysUnlocked], 1024, "0|");
 	format(PlayerInfo[playerid][LoadoutsUnlocked], 1024, "0|");
-	format(PlayerInfo[playerid][PerksUnlocked], 1024, "0|");
 	format(PlayerInfo[playerid][LastWarnReason], 128, "NaN");
 	format(PlayerInfo[playerid][JailReason], 128, "NaN");
 	format(PlayerInfo[playerid][MuteReason], 128, "NaN");
@@ -12789,7 +12748,7 @@ CMD:requestcar(playerid)
 {
 	if(HasRequestedCar[playerid]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have already requested a car!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are not in copchase!");
-	if(PlayerInfo[playerid][Perk] != 4) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You don't have the car request perk (ID 4)!");
+	if(PlayerInfo[playerid][Score] < 5000) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request a car below 5000 score!");
 	if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request cars inside interiors!");
 	if(gameMap == 5 || gameMap == 6 || gameMap == 7 || gameMap == 8 || gameMap == 9) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command during events!");
 
@@ -12800,7 +12759,11 @@ CMD:requestcar(playerid)
 	}
 	else if(PlayerInfo[playerid][currentTeam] == 2)
 	{
-		carToSpawn = PlayerInfo[playerid][FugitiveCar];
+		if(PlayerInfo[playerid][FugitiveCar] != 0)
+		{
+			carToSpawn = PlayerInfo[playerid][FugitiveCar];
+		}
+		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You haven't purchased/selected any personal fugitive vehicle!");
 	}
 	new Float:playX, Float:playY, Float:playZ;
 	GetPlayerPos(playerid, playX, playY, playZ);	
@@ -15142,7 +15105,6 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][LobbySkin] = 0;
 	PlayerInfo[playerid][DJ] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
-	PlayerInfo[playerid][Perk] = 0;
 	format(PlayerInfo[playerid][Email], 321, "N/A");
 	SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
 
@@ -20884,11 +20846,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			default: damage = amount;
 		}
 
-		if(PlayerInfo[playerid][Perk] == 1) // if double damage perk on
-		{
-			damage *= 1.5;
-		}
-
 		if(GodMode[damagedid] == true)
 		{
 			damage = 0.0;
@@ -21135,97 +21092,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
-
-		if(hp <= 30 && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && BodypartHits[damagedid][6] > 1)
-		{
-			new count = 0;
-			for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
-			{
-				if(DamageInfo[damagedid][dmgid][dmgDamage] != 0) count++;
-			}
-
-			TogglePlayerControllable(damagedid, false);
-
-			Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-				(( THIS PLAYER IS DEAD ))\n"));
-
-			Attach3DTextLabelToPlayer(PlayerInfo[damagedid][hasShotTag], damagedid, 0.0, 0.0, 0.55);
-
-			GameTextForPlayer(damagedid, "~b~INSTANT DEATH", 5000, 3);
-
-			hp = 40.0;
-			playerWounded[damagedid] = 2;
-			playerTazed[damagedid] = false;
-			SetPlayerTimeEx(damagedid, 12);
-			SetPlayerWeatherEx(damagedid, 0);
-			SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You have been shot in the head and died instantly on the spot.");
-			ResetPlayerWeapons(damagedid);
-			SetTimerEx("KillWoundedPlayer", 7000, false, "d", damagedid);
-
-			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
-			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);	
-
-			SendDeathMessage(playerid, damagedid, weaponid);
-
-			if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 2 && (RobberySquadLeader == damagedid && gameMap == 5))
-			{
-				SetPlayerHealth(damagedid, 0.0); // to trigger OnPlayerDeath() and the robbery leader will be swapped.
-			}
-			if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 1 && (President == damagedid && gameMap == 7))
-			{
-				SetPlayerHealth(damagedid, 0.0); // to trigger OnPlayerDeath() and the President will be considered dead.
-			}			
-
-			PlayerInfo[playerid][Score]++;
-			PlayerInfo[playerid][Tokens]+=5;
-
-			if(PlayerInfo[damagedid][Bounty] > 0)
-			{
-				if(PlayerInfo[damagedid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(playerid, true), PlayerInfo[damagedid][Bounty], PlayerName(damagedid, true));
-				GivePlayerTokens(playerid, HappyHours == true ? floatround(PlayerInfo[damagedid][Bounty]/2) : PlayerInfo[damagedid][Bounty]);
-				SendClientMessageEx(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[damagedid][Bounty]);
-				PlayerInfo[damagedid][Bounty] = 0;
-				SendClientMessage(damagedid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");			
-			}			
-
-			Killstreak[playerid]++;
-			if(Killstreak[damagedid] >= 5)
-			{
-				SendClientMessageEx(damagedid, -1, "You have lost your killstreak. {ffff00}(%d kills)", Killstreak[damagedid]);
-			}					
-			Killstreak[damagedid] = 0;
-
-			if(Killstreak[playerid] % 5 == 0)
-			{
-				PlayerInfo[playerid][Bounty] += (Killstreak[playerid] * 5);
-				SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", PlayerName(playerid), Killstreak[playerid], PlayerInfo[playerid][Bounty]);		
-			}			
-
-			if(PlayerInfo[damagedid][currentTeam] == 1)
-			{
-				if(PlayerInfo[playerid][currentTeam] == 2)
-				{
-					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed Cop %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
-					PlayerInfo[playerid][Score]++;
-					GivePlayerTokens(playerid, 5);
-					SetWantedLevel(playerid, 6);
-				}
-			}
-
-			if(PlayerInfo[damagedid][currentTeam] == 2)
-			{
-				if(PlayerInfo[playerid][currentTeam] == 1)
-				{
-					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has killed Fugitive %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
-					PlayerInfo[playerid][Score]++;
-					GivePlayerTokens(playerid, 5);
-					SetWantedLevel(damagedid, 0);
-				}
-			}					
-		}
-		if(hp <= 30 && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && BodypartHits[damagedid][6] <= 1)
+		if(hp <= 30 && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true)
 		{
 			TogglePlayerControllable(damagedid, false);
 			canPlayaGetFinished[damagedid] = false;
@@ -21325,25 +21192,18 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				}
 			}
 
-			if(PlayerInfo[damagedid][Perk] != 3)
+
+			if(PlayerInfo[damagedid][Donator] >= 4)
 			{
-				if(PlayerInfo[damagedid][Donator] >= 4)
+				new chance;
+				chance = randomEx(0, 100);
+				if(chance >= 50)
 				{
-					new chance;
-					chance = randomEx(0, 100);
-					if(chance >= 50)
-					{
-						SendClientMessageEx(damagedid, COLOR_YELLOW, "[DONATOR SECOND CHANCE]{ffffff} You can revive yourself {ffff00}(/selfrevive){ffffff} in 10 seconds!");
-						SetTimerEx("selfReviveTimer", 10000, false, "i", damagedid);
-					}
-					else canSelfRevive[damagedid] = false;
-				}	
-			}
-			else
-			{
-				SendClientMessageEx(damagedid, COLOR_YELLOW, "[SELF REVIVE PERK]{ffffff} You can revive yourself {ffff00}(/selfrevive){ffffff} in 5 seconds!");
-				SetTimerEx("selfReviveTimer", 5000, false, "i", damagedid);				
-			}		
+					SendClientMessageEx(damagedid, COLOR_YELLOW, "[DONATOR SECOND CHANCE]{ffffff} You can revive yourself {ffff00}(/selfrevive){ffffff} in 10 seconds!");
+					SetTimerEx("selfReviveTimer", 10000, false, "i", damagedid);
+				}
+				else canSelfRevive[damagedid] = false;
+			}	
 
 			/*if(IsPlayerInAnyVehicle(damagedid))
 			{
@@ -24234,7 +24094,7 @@ CMD:firstshooter(playerid)
 forward selfReviveTimer(playerid);
 public selfReviveTimer(playerid)
 {
-	if(PlayerInfo[playerid][Donator] < 4 && PlayerInfo[playerid][Perk] != 3) SendClientMessageEx(playerid, COLOR_ACMD, "Unknown Error 0xACF04 : invalid timer started!");
+	if(PlayerInfo[playerid][Donator] < 4) SendClientMessageEx(playerid, COLOR_ACMD, "Unknown Error 0xACF04 : invalid timer started!");
 
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't in copchase and can't use /selfrevive anymore!");
 	if(playerWounded[playerid] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are no longer wounded and can't use /selfrevive!");
@@ -24267,7 +24127,6 @@ CMD:selfrevive(playerid)
 			}
 		}
 	}
-	if(PlayerInfo[playerid][Perk] == 3) enemyNearby = false;
 	if(enemyNearby) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't revive yourself if an enemy is less than 10 meters away from you!");
 
 	BodypartHits[playerid][6] += 3;
@@ -24874,130 +24733,6 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 			}
 		}
 	}
-	return 1;
-}
-
-Dialog:PERKMENU(playerid, response, listitem, inputtext[])
-{
-	if(!response) return 0;
-	if(PlayerInfo[playerid][inGame] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this while in copchase!");
-
-	switch(listitem)
-	{
-		case 0:
-		{
-			PlayerInfo[playerid][Perk] = 0;
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have disabled your perk.");
-		}
-		case 1:
-		{
-			if(!HasUnlockedPerk(playerid, 1))
-			{	
-				if(PlayerInfo[playerid][Tokens] < 650000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 650 000 tokens to buy this perk!");
-				
-				selectionID[playerid] = 1;
-				Dialog_Show(playerid, BUYPERK, DIALOG_STYLE_MSGBOX, sprintf("Perk %d", 1), \
-				"{FF0000}Perk Info:{ffffff} You will deal double damage with all weapons (also works in DM). | {ffff00}650,000 tokens", "Buy", "Exit");				
-			}
-			else
-			{
-				PlayerInfo[playerid][Perk] = 1;
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed your perk to double damage!");
-			}
-		}
-		case 2:
-		{
-			if(!HasUnlockedPerk(playerid, 2))
-			{	
-				if(PlayerInfo[playerid][Tokens] < 500000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 500 000 tokens to buy this perk!");
-				
-				selectionID[playerid] = 2;
-				Dialog_Show(playerid, BUYPERK, DIALOG_STYLE_MSGBOX, sprintf("Perk %d", 2), \
-				"{FF0000}Perk Info:{ffffff} You receive double HP in copchase. | {ffff00}500,000 tokens", "Buy", "Exit");				
-			}
-			else
-			{
-				PlayerInfo[playerid][Perk] = 2;
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed your perk to double health!");
-			}			
-		}
-		case 3:
-		{
-			if(!HasUnlockedPerk(playerid, 3))
-			{	
-				if(PlayerInfo[playerid][Tokens] < 600000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 600 000 tokens to buy this perk!");
-				
-				selectionID[playerid] = 3;
-				Dialog_Show(playerid, BUYPERK, DIALOG_STYLE_MSGBOX, sprintf("Perk %d", 3), \
-				"{FF0000}Perk Info:{ffffff} 100 percent chance to get {ffff00}/selfrevive{ffffff} ability when wounded in copchase. | {ffff00}600,000 tokens", "Buy", "Exit");				
-			}
-			else
-			{
-				PlayerInfo[playerid][Perk] = 3;
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed your perk to self revive ability!");
-			}			
-		}
-		case 4:
-		{
-			if(!HasUnlockedPerk(playerid, 4))
-			{	
-				if(PlayerInfo[playerid][Tokens] < 550000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 550 000 tokens to buy this perk!");
-				
-				selectionID[playerid] = 4;
-				Dialog_Show(playerid, BUYPERK, DIALOG_STYLE_MSGBOX, sprintf("Perk %d", 4), \
-				"{FF0000}Perk Info:{ffffff} You can spawn your selected cop/fugitive vehicle in fugitive. | {ffff00}550,000 tokens", "Buy", "Exit");				
-			}
-			else
-			{
-				PlayerInfo[playerid][Perk] = 4;
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed your perk to the car request perk!");
-			}			
-		}
-		default:
-		{
-			SendClientMessage(playerid, COLOR_ACMD, "ERROR 0xABF07 | {ffffff}Invalid selection ID, contact the developer.");
-		}
-	}
-	return 1;
-}
-
-Dialog:BUYPERK(playerid, response, listitem, inputtext[])
-{
-	if(!response) return 0;
-	new price = 999999;
-	switch(selectionID[playerid])
-	{
-		case 1: price = 650000;
-		case 2: price = 500000;
-		case 3: price = 600000;
-		case 4: price = 550000;
-	}
-
-	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This perk costs atleast %d Tokens!", price);
-	if(HasUnlockedPerk(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You already unlocked this perk!");
-	
-	PlayerInfo[playerid][Tokens] -= price;
-
-	UnlockPerkForPlayer(playerid, selectionID[playerid]);
-
-	SavePlayer(playerid);
-	SendClientMessageEx(playerid, COLOR_GREEN, "You have successfully unlocked this perk. Set it using /perk now.");
-	return 1;	
-}
-
-CMD:perks(playerid, const params[]) return cmd_perk(playerid, params);
-
-CMD:perk(playerid, const params[])
-{
-	if(PlayerInfo[playerid][inGame] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't buy/switch perks mid-copchase!");
-	
-	Dialog_Show(playerid, PERKMENU, DIALOG_STYLE_TABLIST_HEADERS, "Perks",\
-	"ID\tInfo\tCost\n\
-	0\tNone\tFree, I guess?\n\
-	1\tDouble Weapon Damage\t650,000 tokens\n\
-	2\tDouble Health\t500,000 tokens\n\
-	3\tSelf-revive ability\t600,000 tokens\n\
-	4\tRequest a car\t550,000 tokens", "Select", "Exit");
 	return 1;
 }
 
@@ -30507,7 +30242,8 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Time before cops can enter interiors reduced from 10 to 7 seconds.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clans will be saved on every round to improve sync with the in-game and the database stats.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can view whether they want to see all members, or only the online members of their clan.\n");
-	//strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed the INSTANT DEATH when shot in the head, you'll be brutally wounded instead.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed the perks system completely after many requests. Those who purchased perks will be refunded their tokens.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
@@ -33042,7 +32778,6 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "DeagleShotgunAmmo", PlayerInfo[playerid][DeagleShotgunAmmoBought]);
 		cache_get_value_name_int(0, "ClanID", PlayerInfo[playerid][ClanID]);
 		cache_get_value_name_int(0, "ClanTier", PlayerInfo[playerid][ClanTier]);
-		cache_get_value_name_int(0, "Perk", PlayerInfo[playerid][Perk]);
 		cache_get_value_name(0, "MOTD", PlayerInfo[playerid][MOTD], 128);
 		cache_get_value_name(0, "Email", PlayerInfo[playerid][Email], 321);
 		cache_get_value_name_int(0, "FightingStyle", PlayerInfo[playerid][FightStyle]);
@@ -33076,7 +32811,6 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name(0, "CarsUnlocked", PlayerInfo[playerid][CarsUnlocked], 1024);
 		cache_get_value_name(0, "ToysUnlocked", PlayerInfo[playerid][ToysUnlocked], 1024);
 		cache_get_value_name(0, "LoadoutsUnlocked", PlayerInfo[playerid][LoadoutsUnlocked], 1024);
-		cache_get_value_name(0, "PerksUnlocked", PlayerInfo[playerid][PerksUnlocked], 1024);
 		cache_get_value_name(0, "ClanRank", PlayerInfo[playerid][ClanRank], 24);
 		cache_get_value_name(0, "AdminNotes", PlayerInfo[playerid][AdminNotes], 1560);
 
