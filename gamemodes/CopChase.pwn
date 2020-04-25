@@ -362,7 +362,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9-R4"
+#define SCRIPT_VERSION             			"5.5.9-R5"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -13002,6 +13002,8 @@ public PlayerActionTimer(playerid, action_type, target)
 							for(new i = 0; i < 10; i++)
 							{
 								SetPlayerSkillLevel(target, i, 999);
+								SetPlayerSkillLevel(target, WEAPONSKILL_MICRO_UZI, 50);
+								SetPlayerSkillLevel(target, WEAPONSKILL_PISTOL, 50);
 							}
 							
 							reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
@@ -14205,6 +14207,7 @@ public OnPlayerSpawn(playerid)
 		SetPlayerSkillLevel(playerid, i, 999);
 	}
 	SetPlayerSkillLevel(playerid, WEAPONSKILL_MICRO_UZI, 50);
+	SetPlayerSkillLevel(playerid, WEAPONSKILL_PISTOL, 50);
 
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 	Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, 0.0, 0.0, 0.55);
@@ -20586,8 +20589,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 22:
 			{
-				damage = 19.5;
-				penetration = 35.0;
+				damage = 20.5;
+				penetration = 40.0;
 				if(bodypart == 9) damage += 20.6;
 			}
 			case 23:
@@ -20666,38 +20669,38 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 26:
 			{
-				damage = 17.5;
-				penetration = 35.0;
+				damage = 23.5;
+				penetration = 40.0;
 				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
 				{
-					damage = 26.0;
+					damage = 35.0;
 					penetration = 75.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 				{
-					damage = 23.0;
+					damage = 30.0;
 					penetration = 30.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
 				{
-					damage = 19.0;
+					damage = 29.0;
 					penetration = 20.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 25.0)
 				{
-					damage = 18.0;
+					damage = 25.0;
 					penetration = 0.0;
 				}
 				if(bodypart == 9)
 				{
 					if(GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 					{
-						damage += 15.0;
+						damage += 10.0;
 						penetration += 10.0;
 					}
 					else if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0)
 					{
-						damage += 7.5;
+						damage += 5.5;
 					}
 				}
 			}
@@ -20737,6 +20740,12 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 						damage += 7.5;
 					}
 				}
+			}
+			case 28:
+			{
+				damage = 18.75;
+				penetration = 20.5;
+				if(bodypart == 9) { damage += 3.5; penetration = 75.0; }
 			}
 			case 29:
 			{
@@ -29684,6 +29693,8 @@ CMD:arevive(playerid, const params[])
 	for(new i = 0; i < 10; i++)
 	{
 		SetPlayerSkillLevel(target, i, 999);
+		SetPlayerSkillLevel(target, WEAPONSKILL_MICRO_UZI, 50);
+		SetPlayerSkillLevel(target, WEAPONSKILL_PISTOL, 50);
 	}
 	reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
 	SetPlayerHealth(target, 50);
@@ -30371,18 +30382,8 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}clan skins{ffffff} - clan leaders can set a cop skin their members will spawn with.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Clan vehicles{ffffff} - clan leaders can transfer cars to their clans for the members to use.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Custom damages for Sawn Off shotgun and Colt 45 added since they can now be robbed from the police cars.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/removelastrecord{ffffff} has been reworked and gives admins more options and works a bit better.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/swapseats{ffffff} has been added, it allows you to swap seats even in moving vehicles (do not misuse).\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now get the shot tag after they rob a police cruiser.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with receiving only half the bounty claimed from a player.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will get shot tag at {ffff00}60 percent{ffffff} of the game instead of 70.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} If an automatic weapon (M4, UZI...) is robbed from police cruiser, players will get more ammo for it.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} /unmute and /unjail will now show which admin unmuted or unjailed you.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players will no longer spawn in cars if their team is set by admin during an event.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where players wouldn't spawn with guns in Hood Defense after crashing.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added custom damages for the UZI - it's a bit more powerful than the Tec-9.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Sawn Off shotguns buffed, Colt 45 buffed. Players will no loner dual weld Colt 45s.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
