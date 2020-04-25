@@ -7576,12 +7576,12 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Armed Robbery");
-			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 10000, false);
+			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 7000, false);
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1433.8127, -968.4239, 37.3910)) // Bank Back Entrance
 	{
-		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
+		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
@@ -7598,12 +7598,12 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Armed Robbery");
-			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 10000, false);
+			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 7000, false);
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1797.4961, -1578.8918, 14.0853)) // County Jail Entrance
 	{
-		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
+		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
@@ -7622,14 +7622,14 @@ CMD:enter(playerid)
 			SetPlayerShot(playerid, "Armed Robbery");
 			if(copsCanEnter == false && copsEnterTimer == false)
 			{
-				CopsEnterTimer = SetTimer("AllowCopsEnter", 10000, false);
+				CopsEnterTimer = SetTimer("AllowCopsEnter", 7000, false);
 				copsEnterTimer = true;
 			}
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1772.3499, -1548.4374, 9.9063)) // Yard -> Cell block
 	{
-		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
+		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
@@ -7714,7 +7714,7 @@ CMD:enter(playerid)
 				SetPlayerShot(playerid, "Armed Robbery");
 				if(copsCanEnter == false && copsEnterTimer == false)
 				{
-					CopsEnterTimer = SetTimer("AllowCopsEnter", 10000, false);
+					CopsEnterTimer = SetTimer("AllowCopsEnter", 7000, false);
 					copsEnterTimer = true;
 				}
 			}
@@ -30502,6 +30502,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Pressing ~k~~VEHICLE_FIREWEAPON_ALT~ as a cop in a cop car will send a message via the megaphone.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} One new cop skin (EastsideJB) and two new fugitive skins (SlingShot753) were added.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Sawn Off shotguns buffed, Colt 45 buffed. Players will no loner dual weld Colt 45s.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Time before cops can enter interiors reduced from 10 to 7 seconds.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clans will be saved on every round to improve sync with the in-game and the database stats.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can view whether they want to see all members, or only the online members of their clan.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
