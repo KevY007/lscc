@@ -12947,7 +12947,8 @@ public PlayerActionTimer(playerid, action_type, target)
 							}
 						}
 						else
-						{
+						{						
+							beingRevived[target] = -1;
 							SendClientMessageEx(target, COLOR_ACMD, "[!]{FFFFFF} You are currently dead, %s's revive attempt has failed!", PlayerName(playerid));
 							SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s is now dead, you can't revive them anymore!", PlayerName(target));						
 							ApplyAnimation(target, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
@@ -12955,6 +12956,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					}
 					else
 					{
+						beingRevived[target] = -1;
 						SendClientMessageEx(target, COLOR_ACMD, "[!]{FFFFFF} %s has been killed and failed to revive you!", PlayerName(playerid));
 						SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have been killed and failed to revive %s!", PlayerName(target));						
 						ApplyAnimation(target, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
@@ -12962,6 +12964,7 @@ public PlayerActionTimer(playerid, action_type, target)
 				}
 				else
 				{
+					beingRevived[target] = -1;
 					SendClientMessageEx(target, COLOR_ACMD, "[!]{FFFFFF} %s was too far from you and failed to revive you!", PlayerName(playerid));
 					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You moved away too far from %s and failed to revive them!", PlayerName(target));						
 					ApplyAnimation(target, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
@@ -30242,6 +30245,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}/requestcar{ffffff} command (formerly a perk) will now be available to everyone above 5000 score.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Time before cops can enter interiors reduced from 10 to 7 seconds.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clans will be saved on every round to improve sync with the in-game and the database stats.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug: 'target is being revived' message even if they are not.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can view whether they want to see all members, or only the online members of their clan.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed the INSTANT DEATH when shot in the head, you'll be brutally wounded instead.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed the perks system completely after many requests. Those who purchased perks will be refunded their tokens.\n");
