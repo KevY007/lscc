@@ -30500,6 +30500,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/steal{ffffff} - fugitives can now attempt to rob injured or dead cops.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Alias {ffff00}/pt{ffffff} for /predictteam.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Pressing ~k~~VEHICLE_FIREWEAPON_ALT~ as a cop in a cop car will send a message via the megaphone.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} One new cop skin (EastsideJB) and two new fugitive skins (SlingShot753) were added.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Sawn Off shotguns buffed, Colt 45 buffed. Players will no loner dual weld Colt 45s.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clans will be saved on every round to improve sync with the in-game and the database stats.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can view whether they want to see all members, or only the online members of their clan.\n");
@@ -32688,7 +32689,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			SetPlayerSkin(playerid, 20079);
 			SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You've set your skin to the admin skin!");
 		}
-		case 20082..20095:
+		case 20082..20098:
 		{
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
