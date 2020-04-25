@@ -255,60 +255,6 @@ InitMappings(playerid)
 
 new AreRoadblocksOn;
 new admin_picked_RB;
-
-/*
-new BridgeRoadblocks[32];
-CreateBridgeRoadblocks()
-{
-	// LS-LV
-	BridgeRoadblocks[0] = CreateDynamicObject(8168, 1789.83203125, 703.189453125, 15.846367835999, 0.000000, 3, 99.24951171875, -1);
-	BridgeRoadblocks[1] = CreateDynamicObject(8168, 1784.8334960938, 703.94799804688, 16.070636749268, 0.000000, 357, 278.61096191406, -1);
-	BridgeRoadblocks[2] = CreateDynamicObject(966, 1781.4122314453, 697.32531738281, 14.636913299561, 0.000000, 0.000000, 348.09008789063, -1);
-	BridgeRoadblocks[3] = CreateDynamicObject(996, 1767.3087158203, 700.50506591797, 15.281567573547, 0.000000, 0.000000, 346.10510253906, -1);
-	BridgeRoadblocks[4] = CreateDynamicObject(997, 1781.6832275391, 697.34796142578, 14.698781013489, 0.000000, 3, 77.41455078125, -1);
-	BridgeRoadblocks[5] = CreateDynamicObject(997, 1792.7745361328, 706.38543701172, 13.948781013489, 0.000000, 2.999267578125, 81.379638671875, -1);
-	BridgeRoadblocks[6] = CreateDynamicObject(966, 1793.4289550781, 709.87982177734, 13.636913299561, 0.000000, 0.000000, 169.43664550781, -1);
-	BridgeRoadblocks[7] = CreateDynamicObject(996, 1800.8060302734, 708.38299560547, 14.281567573547, 0.000000, 0.000000, 346.10229492188, -1);
-	BridgeRoadblocks[8] = CreateDynamicObject(968, 1781.4133300781, 697.31750488281, 15.420023918152, 0.000000, -90.000000, 348.10229492188, -1);
-	BridgeRoadblocks[9] = CreateDynamicObject(968, 1793.6700439453, 709.84631347656, 14.405718803406, 0.000000, -90.000000, 169.43664550781, -1);
-	
-	//Richman
-	BridgeRoadblocks[10] = CreateDynamicObject( 8168, 612.73895263672, -1191.4602050781, 20.294105529785, 0.000000, 5, 318.31237792969, -1 );
-	BridgeRoadblocks[11] = CreateDynamicObject( 8168, 620.47265625, -1188.49609375, 20.044105529785, 0.000000, 352.99621582031, 138.94409179688, -1 );
-	BridgeRoadblocks[12] = CreateDynamicObject( 966, 613.97229003906, -1197.7174072266, 17.475030899048, 0.000000, 0.000000, 23.81982421875, -1 );
-	BridgeRoadblocks[13] = CreateDynamicObject( 997, 614.33209228516, -1194.3870849609, 17.709369659424, 0.000000, 0.000000, 266.70568847656, -1 );
-	BridgeRoadblocks[14] = CreateDynamicObject( 973, 602.98425292969, -1202.1643066406, 18.000516891479, 0.000000, 0.000000, 19.849853515625, -1 );
-	BridgeRoadblocks[15] = CreateDynamicObject( 968, 613.8935546875, -1197.7329101563, 18.109180450439, 0.000000, -90.000000, 23.81982421875, -1 );
-	BridgeRoadblocks[16] = CreateDynamicObject( 966, 619.42913818359, -1181.6597900391, 18.725030899048, 0.000000, 0.000000, 214.37744140625, -1 );
-	BridgeRoadblocks[17] = CreateDynamicObject( 973, 629.68823242188, -1176.0551757813, 19.500516891479, 0.000000, 0.000000, 21.831787109375, -1 );
-	BridgeRoadblocks[18] = CreateDynamicObject( 997, 619.26574707031, -1181.6518554688, 18.709369659424, 0.000000, 0.000000, 268.68908691406, -1 );
-	BridgeRoadblocks[19] = CreateDynamicObject( 968, 619.44201660156, -1181.6903076172, 19.525806427002, 0.000000, -90.000000, 214.37744140625, -1 );
-	
-	//Flint
-	BridgeRoadblocks[20] = CreateDynamicObject( 8168, 61.256042480469, -1533.3946533203, 6.1042537689209, 0.000000, 0.000000, 9.9252624511719, -1 );
-	BridgeRoadblocks[21] = CreateDynamicObject( 8168, 40.966598510742, -1529.5725097656, 6.1042537689209, 0.000000, 0.000000, 188.5712890625, -1 );
-	BridgeRoadblocks[22] = CreateDynamicObject( 968, 35.838928222656, -1525.9034423828, 5.0012145042419, 0.000000, -90.000000, 270.67565917969, -1 );
-	BridgeRoadblocks[23] = CreateDynamicObject( 966, 35.889751434326, -1526.0096435547, 4.2410612106323, 0.000000, 0.000000, 270.67565917969, -1 );
-	BridgeRoadblocks[24] = CreateDynamicObject( 966, 67.093727111816, -1536.8275146484, 3.9910612106323, 0.000000, 0.000000, 87.337799072266, -1 );
-	BridgeRoadblocks[25] = CreateDynamicObject( 968, 67.116600036621, -1536.8218994141, 4.7504549026489, 0.000000, -90.000000, 87.337799072266, -1 );
-	BridgeRoadblocks[26] = CreateDynamicObject( 973, 52.9794921875, -1531.9252929688, 5.090488910675, 0.000000, 0.000000, 352.06005859375, -1 );
-	BridgeRoadblocks[27] = CreateDynamicObject( 973, 49.042072296143, -1531.5065917969, 5.1758694648743, 0.000000, 0.000000, 352.05688476563, -1 );
-	BridgeRoadblocks[28] = CreateDynamicObject( 997, 68.289916992188, -1546.6020507813, 4.0626411437988, 0.000000, 0.000000, 119.09942626953, -1 );
-	BridgeRoadblocks[29] = CreateDynamicObject( 997, 34.5198097229, -1516.1402587891, 4.0626411437988, 0.000000, 0.000000, 292.50622558594, -1 );
-	BridgeRoadblocks[30] = CreateDynamicObject( 997, 35.903915405273, -1525.8717041016, 4.0626411437988, 0.000000, 0.000000, 342.13012695313, -1 );
-	BridgeRoadblocks[31] = CreateDynamicObject( 997, 63.914081573486, -1535.7126464844, 4.0626411437988, 0.000000, 0.000000, 342.130859375, -1 );	
-	return 1;
-}
-DestroyBridgeRoadblocks()
-{
-	for(new i = 0 ; i < sizeof(BridgeRoadblocks) ; i++)
-	{
-		DestroyDynamicObject(BridgeRoadblocks[i]);
-	}
-	return 1;
-}*/ 
-
-// ^^^ TO BE MAPPED BY EINMALIG / IVEK ^^^
  
 #pragma unused GetCoord3DZone
 #pragma unused IsVehicleCar
@@ -19314,6 +19260,7 @@ public StopGameEx(reason)
 
 RewardBestClan()
 {
+	SaveClans();
 	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 
 	static Query[128];
@@ -28088,8 +28035,37 @@ public ClanMembersSee(playerid)
 		cache_get_value_name_int(i, "ClanTier", tier);
 		cache_get_value_name(i, "ClanRank", rank);
 		cache_get_value_name(i, "Name", pname);
-		new id = GetPlayerIDFromName(pname);
-		SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[%s] %s (Tier %d) | %s", rank, pname, tier, (id != INVALID_PLAYER_ID ? "{00FF00}ONLINE" : "{FF0000}OFFLINE"));
+		SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[%s] %s (Tier %d)", rank, pname, tier);
+	}
+	return 1;
+}
+
+Dialog:CLANMEMBERS_SELECTION(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any clan!");
+
+	switch(listitem)
+	{
+		case 0:
+		{
+			new szQuery[128];
+
+			mysql_format(Database, szQuery, sizeof szQuery, "SELECT * FROM `Accounts` WHERE `ClanID` = %d", 
+				PlayerInfo[playerid][ClanID]);
+
+			mysql_pquery(Database, szQuery, "ClanMembersSee", "d", playerid);
+		}
+		case 1:
+		{
+			foreach(new i : Player)
+			{
+				if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID])
+				{
+					SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[%s]{ffffff}%s {c9c9c9}(%d){ffffff} - Tier %d", PlayerInfo[i][ClanRank], PlayerName(i, true), i, PlayerInfo[i][ClanTier]);
+				}
+			}
+		}
 	}
 	return 1;
 }
@@ -28103,12 +28079,7 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 
 	if(!strcmp(inputtext, "> Members"))
 	{
-		new szQuery[128];
-
-		mysql_format(Database, szQuery, sizeof szQuery, "SELECT * FROM `Accounts` WHERE `ClanID` = %d", 
-			PlayerInfo[playerid][ClanID]);
-
-		mysql_pquery(Database, szQuery, "ClanMembersSee", "d", playerid);
+		Dialog_Show(playerid, CLANMEMBERS_SELECTION, DIALOG_STYLE_LIST, "Choose an option", "{fff4ad}View all members\n{a6ff96}View online members", "Continue", "Exit");
 	}
 	else if(!strcmp(inputtext, "> Unlocked Vehicles"))
 	{
@@ -30529,6 +30500,8 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Alias {ffff00}/pt{ffffff} for /predictteam.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Pressing ~k~~VEHICLE_FIREWEAPON_ALT~ as a cop in a cop car will send a message via the megaphone.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Sawn Off shotguns buffed, Colt 45 buffed. Players will no loner dual weld Colt 45s.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clans will be saved on every round to improve sync with the in-game and the database stats.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can view whether they want to see all members, or only the online members of their clan.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -31500,6 +31473,7 @@ CMD:robcar(playerid)
 	if(!IsValidVehicle(car)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You aren't near any vehicles!");	
 	if(vehicleTeam[car] == 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't rob fugitive vehicles!");	
 	if(carWasRobbed[car] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} This vehicle was already robbed!");
+	if(!IsVehicleCar(car)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} That's not a car...");
 
 	new Float:vPos[3];
 	GetPosBehindVehicle(car, vPos[0], vPos[1], vPos[2]);
@@ -31533,6 +31507,7 @@ CMD:steal(playerid, const params[])
 	if(isRobbingPlayer[playerid]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are already robbing someone!");
 	new target = INVALID_PLAYER_ID;
 	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] steal [PlayerID/PartOfNmae]");
+	if(playerid == target) return SendClientMessage(playerid, COLOR_ACMD, "You're a funny one, aren'y you?");
 	if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Invalid player ID!");
 	if(PlayerInfo[target][currentTeam] != 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can only rob cops!");
 	if(playerWounded[target] == 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} This player is not injured or dead!");
