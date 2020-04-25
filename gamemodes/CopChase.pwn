@@ -11453,6 +11453,7 @@ CMD:stopstream(playerid)
 CMD:fixr(playerid)
 {
 	SendClientMessageEx(playerid, COLOR_GREY, "You have disabled the in-game car radio.");
+	PlayerPlaySound(playerid, 0, 0.0, 0.0, 0.0);
 	PlayAudioStreamForPlayer(playerid, "pornhub.com");
 	StopAudioStreamForPlayer(playerid);
 	return 1;
@@ -19306,6 +19307,7 @@ RewardBestClan()
 	{
 		if(PlayerInfo[i][ClanID] == cID)
 		{
+			PlayerPlaySound(i, 182, 0.0, 0.0, 0.0);
 			PlayerInfo[i][Tokens] += 15000;
 			SendClientMessage(i, COLOR_YELLOW, "You have received 15,000 tokens as a reward for being part of the best clan this week.");
 		}
