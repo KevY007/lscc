@@ -9816,6 +9816,10 @@ public DeployTaserBeanbag(playerid, stage, beanbag)
 				cmd_me(playerid, "unholsters their taser.");
 				GivePlayerWeapon(playerid, 23, 99999);
 				SetPlayerArmedWeapon(playerid, 23);
+				
+				new iStr[96];
+  				format(iStr, sizeof(iStr), "%s shouts: Taser! Taser! Taser!", PlayerName(playerid, true, true)); 
+    			NearMessage(playerid,iStr,COLOR_WHITE,75.0,COLOR_WHITE,COLOR_PLAYER_GREY);
 
 				CanUseTaser[playerid] = true;
 			}
@@ -9862,7 +9866,11 @@ public DeployTaserBeanbag(playerid, stage, beanbag)
 				SetPlayerSkillLevel(playerid, WEAPONSKILL_SHOTGUN, 1);
 				cmd_me(playerid, "loads their shotgun with beanbag shells.");
 				GivePlayerWeapon(playerid, 25, BeanbagBullets[playerid] + GetPlayerMaxBeanbag(playerid));
-				SetPlayerArmedWeapon(playerid, 25);
+				SetPlayerArmedWeapon(playerid, 25);	
+
+				new iStr[64];
+  				format(iStr, sizeof(iStr), "%s shouts: Beanbag deployed!", PlayerName(playerid, true, true)); 
+    			NearMessage(playerid,iStr,COLOR_WHITE,75.0,COLOR_WHITE,COLOR_PLAYER_GREY);
 
 				CanUseTaser[playerid] = true;
 			}
@@ -11803,6 +11811,8 @@ new PredictedTeam[MAX_PLAYERS];
 new locationTeamTP[MAX_PLAYERS];
 new bool:pairingOn[MAX_PLAYERS];
 new bool:isRobbingCar[MAX_PLAYERS];
+new bool:isRobbingPlayer[MAX_PLAYERS];
+new bool:wasRobbed[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
@@ -11811,6 +11821,8 @@ public OnPlayerConnect(playerid)
 	SwappingWith[playerid] = -1;
 	lastSwapTime[playerid] = gettime();
 
+	wasRobbed[playerid] = false;
+	isRobbingPlayer[playerid] = false;
 	adminSetTag[playerid] = false;
 	isRobbingCar[playerid] = false;
 	pairingOn[playerid] = true;
@@ -13125,11 +13137,11 @@ public PlayerActionTimer(playerid, action_type, target)
 				GetVehiclePos(target, vPos[0], vPos[1], vPos[2]);
 				if(!IsPlayerInRangeOfPoint(playerid, 6.5, vPos[0], vPos[1], vPos[2])) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you aren't near the vehicle!");
 				if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you are not a fugitive!");
-				if(playerWounded[playerid] < 0 ) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you are brutally wounded or dead!");
+				if(playerWounded[playerid] > 0 ) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you are brutally wounded or dead!");
 
 				carWasRobbed[target] = true;
 				isRobbingCar[playerid] = false;
-				ClearAnimations(playerid, 1);
+				ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 				TogglePlayerControllable(playerid, true);
 				SetPlayerShot(playerid, "Police cruiser robbery");
 				new prize = random(3);
@@ -13182,6 +13194,7 @@ public PlayerActionTimer(playerid, action_type, target)
 						GivePlayerWeapon(playerid, gunID, ammo);
 						Action(playerid, sprintf("has found a(n) %s with %d ammo in the %s's trunk.", gunName, ammo, GetVehicleNameFromModelEx((GetVehicleModel(target)), 1)));
 						SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You found a %s with %d bullets in the vehicle's trunk.", gunName, ammo);
+						if(gunID == 26) SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} This is a {ffff00}rare weapon{ffffff} and deals a lot of damage. Use it wisely!", gunName, ammo);
 					}
 					case 3:
 					{
@@ -13189,7 +13202,114 @@ public PlayerActionTimer(playerid, action_type, target)
 						SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You didn't find anything in the vehicle's trunk.");
 					}
 				}
+			}
+			case 8: // robbing dead cops
+			{
+				if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - they are no longer online!");
+				new Float:Pos[3];
+				GetPlayerPos(target, Pos[0], Pos[1], Pos[2]);
+				if(!IsPlayerInRangeOfPoint(playerid, 1.5,Pos[0], Pos[1], Pos[2])) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - you aren't close enough!");
+				if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - you are not a fugitive!");
+				if(playerWounded[playerid] > 0 ) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - you are brutally wounded or dead!");
+				if(playerWounded[target] == 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - the player is no longer dead or wounded!");
+				if(PlayerInfo[target][currentTeam] != 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - they are no longer a cop!");
 
+				wasRobbed[target] = true;
+				isRobbingPlayer[playerid] = false;
+				ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+				TogglePlayerControllable(playerid, true);
+
+				new prize = random(2);
+				switch(prize)
+				{
+					case 0: // tokens
+					{
+						new robbed = 0;
+						if(PlayerInfo[target][Tokens] > 0)
+						{
+							if(PlayerInfo[target][Tokens] > 3000)
+							{
+								robbed = randomEx(floatround(PlayerInfo[target][Tokens]*0.02), floatround(PlayerInfo[target][Tokens]*0.07));
+								if(robbed > 1250) robbed = 1250;
+							}
+							else robbed = 100;
+
+							PlayerInfo[playerid][Tokens] += robbed;
+							PlayerInfo[target][Tokens] -= robbed;
+							Action(playerid, sprintf("has robbed %d tokens from %s.", robbed, PlayerName(target, true, true)));
+							SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You've robbed {ffff00}%d{ffffff} tokens from %s!", robbed, PlayerName(target, true, true));
+							SendClientMessageEx(target, COLOR_RED, ">>{ffffff} %s has robbed {ffff00}%d{ffffff} tokens from you!", PlayerName(playerid, true, true), robbed);							
+						}
+						else
+						{
+							Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
+							SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));
+						}
+					}
+					case 1: // tools
+					{
+						new what = random(1); // 0 - medkit | 1 - lockpick
+						switch(what)
+						{
+							case 0:
+							{
+								if(PlayerInfo[target][MedKit] > 0)
+								{
+									PlayerInfo[target][MedKit]--;
+									PlayerInfo[playerid][MedKit]++;
+
+									Action(playerid, sprintf("has robbed a medkit from %s.", PlayerName(target, true, true)));
+									SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You've robbed a medkit from %s! {c9c9c9}(( /medkit ))", PlayerName(target, true, true));
+									SendClientMessageEx(target, COLOR_RED, ">>{ffffff} %s has robbed a medkit from you!", PlayerName(playerid, true, true));									
+								}
+								else
+								{
+									Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
+									SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));
+								}
+							}
+							case 1:
+							{
+								if(PlayerInfo[target][Lockpicks] > 0)
+								{
+									PlayerInfo[target][Lockpicks]--;
+									PlayerInfo[playerid][Lockpicks]++;
+
+									Action(playerid, sprintf("has robbed a lockpick from %s.", PlayerName(target, true, true)));
+									SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You've robbed a lockpick from %s! {c9c9c9}(( /lockpick ))", PlayerName(target, true, true));
+									SendClientMessageEx(target, COLOR_RED, ">>{ffffff} %s has robbed a lockpick from you!", PlayerName(playerid, true, true));									
+								}
+								else
+								{
+									Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
+									SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));
+								}								
+							}
+						}
+					}
+					case 2: // guns
+					{
+						new gunID, ammo, slot;
+						slot = randomEx(1, 6);
+						GetPlayerWeaponData(target, slot, gunID, ammo);
+
+						if(gunID != 0 && ammo != 0)
+						{
+							GivePlayerWeapon(playerid, gunID, ammo);
+							SetPlayerAmmo(target, gunID, 0);
+							new gunName[32];
+							GetWeaponName(gunID, gunName, 32);
+
+							Action(playerid, sprintf("has robbed a %s with %d ammo from %s!", gunName, ammo, PlayerName(target, true, true)));
+							SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You've robbed a %s with %d ammo!", gunName, ammo);
+						}
+						else
+						{
+							Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
+							SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));						
+						}
+					}
+				}
 			}
 		}
 	}
@@ -19609,6 +19729,8 @@ StopGame(reason)
 			}
 		}
 
+		wasRobbed[i] = false;
+		isRobbingPlayer[i] = false;
 		isRobbingCar[i] = false;
 		PredictedTeam[i] = -1;
 		HasRequestedCar[i] = false;
@@ -21056,7 +21178,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetPlayerWeatherEx(damagedid, 0);
 			SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You are now completely dead. You will be respawned in 5 seconds or sooner.");
 			ResetPlayerWeapons(damagedid);
-			SetTimerEx("KillWoundedPlayer", 5000, false, "d", damagedid);
+			SetTimerEx("KillWoundedPlayer", 7000, false, "d", damagedid);
 
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
@@ -21088,7 +21210,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetPlayerWeatherEx(damagedid, 0);
 			SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You have been shot in the head and died instantly on the spot.");
 			ResetPlayerWeapons(damagedid);
-			SetTimerEx("KillWoundedPlayer", 5000, false, "d", damagedid);
+			SetTimerEx("KillWoundedPlayer", 7000, false, "d", damagedid);
 
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
@@ -21580,6 +21702,21 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			    }
 			}
 		}
+		if(IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][currentTeam] == 1)
+		{
+			if(newkeys &  KEY_ACTION)
+			{
+				new msg = random(4);
+				switch(msg)
+				{
+					case 0: cmd_m(playerid, "Los Santos Police Department! Pull over to the side of the road!");
+					case 1: cmd_m(playerid, "This is the LSPD! Pull over your vehicle and surrender, you can't escape!");
+					case 2: cmd_m(playerid, "This is the LSPD! Pull over and exit your vehicle with your hands in the air!");
+					case 3: cmd_m(playerid, "Los Santos Police - pull over now, or we will shoot you!");
+					case 4: cmd_m(playerid, "Stop the vehicle and surrender! You can't escape from the LSPD!");
+				}
+			}
+		}
 		if(IsPlayerInAnyVehicle(playerid) && IsBulletWeapon(GetPVarInt(playerid, "switch_WeaponID")))
 		{
 			// Next Weapon
@@ -21867,7 +22004,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		SetPlayerWeatherEx(hitid, 0);
 		SendClientMessageEx(hitid, COLOR_ACMD, "[!] {FFFFFF}You are now completely dead. You will be respawned in 5 seconds or sooner.");
 		ResetPlayerWeapons(hitid);
-		SetTimerEx("KillWoundedPlayer", 5000, false, "d", hitid);
+		SetTimerEx("KillWoundedPlayer", 7000, false, "d", hitid);
 		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 		ApplyAnimation(hitid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 		SetTimerEx("ApplyWoundedAnim", 500, false, "d", hitid);
@@ -25323,11 +25460,14 @@ CMD:clearchat(playerid)
 	return 1;
 }
 
+
+
 CMD:m(playerid, const params[])
 {
     if(PlayerInfo[playerid][Muted] >= 1 && playerBypassMute[playerid] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
+	if(gettime() < Cooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait before using the megaphone again!");
 	playerBypassMute[playerid] = false;
 	new iText[256];
  	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] m(egaphone) (text)");
@@ -25351,6 +25491,8 @@ CMD:m(playerid, const params[])
   	
     NearMessage(playerid,iStr,COLOR_YELLOW,200.0,COLOR_YELLOW,COLOR_YELLOW);
   	SetPlayerChatBubble(playerid, iText, 0xFFFF00FF, 200.0, 4000);
+
+	Cooldown[playerid] = gettime() + 7;
   	return 1;
 }
 
@@ -26347,7 +26489,7 @@ public TimeUpdate()
 					}
 				}
 				SendClientMessageToAllEx(COLOR_ACMD, "{00FF33}-> {FFFFFF}Copchase is about to start in 10 seconds.");
-				SendClientMessageToAllEx(COLOR_YELLOW, "-->{ffffff} You can use {ffff00}/predictteam{ffffff} to make a quick bet on which team you'll be this round.");
+				SendClientMessageToAllEx(COLOR_YELLOW, "-->{ffffff} You can use {ffff00}/predictteam (/pt){ffffff} to make a quick bet on which team you'll be this round.");
 			    SetTimer("StartGameTimer", 10000, false);
 			    CountdownCount = 0;
 				KillTimer(CountdownTimer);
@@ -30383,6 +30525,9 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added custom damages for the UZI - it's a bit more powerful than the Tec-9.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/steal{ffffff} - fugitives can now attempt to rob injured or dead cops.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Alias {ffff00}/pt{ffffff} for /predictteam.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Pressing ~k~~VEHICLE_FIREWEAPON_ALT~ as a cop in a cop car will send a message via the megaphone.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Sawn Off shotguns buffed, Colt 45 buffed. Players will no loner dual weld Colt 45s.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed hitsounds playing for spectators - they weren't really necessary anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -31277,6 +31422,8 @@ Dialog:CONFIRM_MAIL(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+CMD:pt(playerid, const params[]) return cmd_predictteam(playerid, params);
+
 CMD:predictteam(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Tokens] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must have 100 tokens to bet!");
@@ -31379,6 +31526,29 @@ CMD:robcar(playerid)
 	return 1;
 }
 
+CMD:steal(playerid, const params[])
+{
+	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be a fugitive to use this!");
+	if(playerWounded[playerid] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are injured or dead!");
+	if(isRobbingPlayer[playerid]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are already robbing someone!");
+	new target = INVALID_PLAYER_ID;
+	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] steal [PlayerID/PartOfNmae]");
+	if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Invalid player ID!");
+	if(PlayerInfo[target][currentTeam] != 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can only rob cops!");
+	if(playerWounded[target] == 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} This player is not injured or dead!");
+	new Float:pos[3];
+	GetPlayerPos(target, pos[0], pos[1], pos[2]);
+	if(!IsPlayerInRangeOfPoint(playerid, 1.5, pos[0], pos[1], pos[2])) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be within 1.5 meters of your target!");
+	if(wasRobbed[target]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} %s's ass was already robbed!", PlayerName(target, true, true));
+
+	isRobbingPlayer[playerid] = true;
+	ActionTime[playerid] = 3;		
+	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 8, target);
+	Action(playerid, sprintf("checks for anything useful on %s.", PlayerName(target, true, true)));
+	ApplyAnimation(playerid, "MEDIC", "CPR", 4.1, 0, 0, 0, 1, 0, 1);
+	return 1;	
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8220];
@@ -31389,7 +31559,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun /swapseats");
 
-	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject /robcar");
+	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject /robcar /steal");
 
 	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /placespike /placeroadblock /removeroadblock /r /m(egaphone) /tr(acker)");
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram");
