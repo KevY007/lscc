@@ -14705,6 +14705,8 @@ public PlayerUpdateTimer(playerid)
 				GetPlayerPos(playerid, pX, pY, pZ);
 
 				SetPlayerPos(DraggingPlayer[playerid], pX + 1, pY, pZ);
+
+				ApplyAnimation(DraggingPlayer[playerid], "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			}
 		
 		}
@@ -14718,10 +14720,18 @@ public PlayerUpdateTimer(playerid)
 
 				SetPlayerPos(playerid, pX + 1, pY, pZ);
 
+				ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+
+				if (DraggingPlayer[DraggedPlayer[playerid]] != playerid)
+				{
+					DraggedPlayer[playerid] = -1;
+				}
+
 				if(playerWounded[playerid] == 0 || playerWounded[DraggedPlayer[playerid]] > 0)
 				{
 					DraggedPlayer[playerid] = -1;
 				}
+
 			}
 			else DraggedPlayer[playerid] = -1;
 		}
