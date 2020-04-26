@@ -69,6 +69,8 @@
 #include <easyDialog>
 #include <linegen>
 
+#include <antisurf>
+
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
@@ -1253,6 +1255,7 @@ new GPCIBanCheck = 65535;
 new ProxyCheck = 65535;
 new AntiBH = 65535;
 new AntiCBug = 65535;
+new AntiCarSurf = 65535;
 new SlowOOC = 65535;
 new MinSpecialMapPlayers = 65535;
 new IPSTACK_ACCESSKEY[48] = "NaN";
@@ -5782,6 +5785,7 @@ ReloadServerOptions()
     	dini_IntSet("Server.ini", "SlowOOC", 0);
 		dini_IntSet("Server.ini", "AntiBH", 1);
 		dini_IntSet("Server.ini", "AntiCBug", 1);
+		dini_IntSet("Server.ini", "AntiCarSurf", 1);
 		dini_IntSet("Server.ini", "LastLogClear", gettime());
 		//dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 		dini_Set("Server.ini", "IpStackAPIKey", "NaN");
@@ -5801,6 +5805,9 @@ ReloadServerOptions()
 
 	if(AntiCBug != 65535) dini_IntSet("Server.ini", "AntiCBug", AntiCBug);
 	else AntiCBug = dini_Int("Server.ini", "AntiCBug");
+
+	if(AntiCarSurf != 65535) dini_IntSet("Server.ini", "AntiCarSurf", AntiCarSurf);
+	else AntiCarSurf = dini_Int("Server.ini", "AntiCarSurf");
 
     if(MinSpecialMapPlayers != 65535) dini_IntSet("Server.ini", "MinSpecialMapPlayers", MinSpecialMapPlayers);
     else MinSpecialMapPlayers = dini_Int("Server.ini", "MinSpecialMapPlayers");
@@ -8755,6 +8762,16 @@ public OnGameModeInit()
 	LogInstant("Misc", "Server", "%s Server has started. Version: %s", TimeDate(), SCRIPT_VERSION);
 	SetWeatherEx(0);
     SetWorldTimeEx(12);
+
+	for(new boat = 0 ; boat < sizeof(Boat) ; boat++)
+	{
+		SetVehicleSurfable(boat, true);
+	}
+	for(new air = 0 ; air < sizeof(AirVeh) ; air++)
+	{
+		SetVehicleSurfable(air, true);
+	}
+	
     return 1;
 }
 
@@ -28469,6 +28486,22 @@ CMD:serveroptions(playerid, const params[])
 	    }
 	    ReloadServerOptions();
 	}
+	else if(!strcmp(option, "anticarsurf"))
+	{
+	    if(AntiCarSurf == 0)
+	    {
+	    	AntiCarSurf = 1;
+	    	SendAdminMessage(sprintf("Anti Car Surf has been enabled by %s.", PlayerName(playerid, true)));
+			LogInstant("Server Options", "Server", "%s Anti Car Surf enabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    }
+	    else
+	    {
+	    	AntiCarSurf = 0;
+	    	SendAdminMessage(sprintf("Anti Car Surf has been disabled by %s.", PlayerName(playerid, true)));
+			LogInstant("Server Options", "Server", "%s Anti Car Surf disabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    }
+	    ReloadServerOptions();
+	}
 	else if(!strcmp(option, "specialmapplayers"))
 	{
 		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <specialmapplayers> <minimum players>");
@@ -28533,7 +28566,7 @@ CMD:serveroptions(playerid, const params[])
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
-		SendClientMessageEx(playerid, COLOR_GREY, "[gpcibancheck, proxycheck, specialmapplayers, slowooc, experimentalfeatures, antibh, ipkey, proxykey, anticbug]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[gpcibancheck, proxycheck, specialmapplayers, slowooc, experimentalfeatures, antibh, ipkey, proxykey, anticbug, anticarsurf]");
 	}
 	return 1;
 }
@@ -30357,7 +30390,7 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	//strcat(update, "{00FF00}[+]{FFFFFF} Added custom damages for the UZI - it's a bit more powerful than the Tec-9.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti Car Surf{ffffff} system has been implemented!\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug: 'you are already robbing someone' message after failing a robbery.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Tracker should no longer pop the tires on fugitives' vehicles.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed the INSTANT DEATH when shot in the head, you'll be brutally wounded instead.\n");
@@ -31743,6 +31776,32 @@ CMD:boot(playerid, const params[])
         cmd_me(playerid, sprintf("opens the trunk of the %s.", GetVehicleNameFromModelEx(GetVehicleModel(vid), vehicleTeam[vid])));
     }
     return 1;
+}
+
+public OnPlayerCarSurf(playerid, vehicleid)
+{
+	if(AntiCarSurf == 1)
+	{
+		if(PlayerInfo[playerid][inGame] == true)
+		{
+			if(PlayerInfo[playerid][Admin] < 2)
+			{
+				if(GetVehicleSpeed(vehicleid) >= 30.0)
+				{
+					GameTextForPlayer(playerid, "~r~CARSURFING ~w~IS NOT ALLOWED!", 3000, 4);
+					new Float:pos[3];
+					GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
+					SetPlayerPos(playerid, pos[0], pos[1], pos[2] + 1.0);
+
+					TogglePlayerControllable(playerid, false);
+					SetTimerEx("Unfreeze", 500, false, "d", playerid);
+					Action(playerid, "falls off the vehicle's roof.");
+					NearMessage(playerid,sprintf("%s says: Oh shit, I'm an idiot! Why was I standing on top of a moving vehicle?", PlayerName(playerid, true)),COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+				}
+			}
+		}
+	}
+	return 1;
 }
 
 public OnVehicleSpawn(vehicleid)
