@@ -1051,6 +1051,7 @@ enum ePlayerData
 	bool: Nametags,
 	InsideTp,
 	bool: DonatorSpawning,
+	bool: GrantFugitive,
 	DuelInvite,
 	DuelInvited,
 	Arrests,
@@ -11943,6 +11944,8 @@ public OnPlayerConnect(playerid)
 
 	PlayerInfo[playerid][DonatorSpawning] = true;
 
+	PlayerInfo[playerid][GrantFugitive] = false;
+
 	LastSpeedZ[playerid] = 0.0;
 	LastSpeedPosUpdate[playerid] = GetTickCount();
 
@@ -22306,7 +22309,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
    			{	
 				if(!IsPlayerSpawned(i)) SpawnPlayer(i);
 				Iter_Add(gamePlayers, i);
-				if(PlayerInfo[i][Donator] && PlayerInfo[i][DonatorSpawning]) Iter_Add(Donators, i);
+				if((PlayerInfo[i][Donator] && PlayerInfo[i][DonatorSpawning]) || PlayerInfo[i][GrantFugitive]) Iter_Add(Donators, i);
 				PlayerInfo[i][InFreeroam] = false;
 				PlayerInfo[i][InParkour] = false;
 				inDM[i] = -1;
@@ -22450,6 +22453,12 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}Chance %d/9 (Need <= to 7 to spawn as fugitive)", chance);
 					if(chance <= 7) guy = donor;					
 				}
+			}
+
+			if(PlayerInfo[donor][GrantFugitive])
+			{
+				SendClientMessageEx(donor, COLOR_GREEN, "You have GrantFugitive flag, you have been guaranteed fugitive!");
+				guy = donor;
 			}
 		}
 		
@@ -29100,7 +29109,7 @@ CMD:swapseats(playerid, const params[])
 		lastSwapTime[playerid] = gettime() + 5;
 
 		SetPlayerChatBubble(playerid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
-		SetPlayerChatBubble(playerid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
+		SetPlayerChatBubble(targetid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
 
 		RemovePlayerFromVehicle(playerid);
 		RemovePlayerFromVehicle(targetid);
@@ -29118,6 +29127,68 @@ CMD:swapseats(playerid, const params[])
 		SendClientMessage(playerid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 		SendClientMessage(targetid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 	}
+	return 1;
+}
+
+CMD:forceswapseats(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command.");
+
+	new targetid, targetid2;
+
+	if(sscanf(params, "uu", targetid, targetid2)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] forceswapseats (target) (target2)");
+
+	new vid = GetPlayerVehicleID(targetid2);
+
+	if(targetid == targetid2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Nice try mf. (from kevy personally)");
+
+	if(!IsPlayerInAnyVehicle(targetid2)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target2 not in any vehicle!");
+
+	if(vid != GetPlayerVehicleID(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target2 in the same vehicle as %s.", PlayerName(targetid));
+
+	new playerSeat = GetPlayerVehicleSeat(targetid2), targetSeat = GetPlayerVehicleSeat(targetid);
+
+	if(playerSeat == 128 || targetSeat == 128) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}An error occured, failed to get SeatID's.");
+
+	SwappingWith[targetid] = -1;
+	SwappingWith[targetid2] = -1;
+
+	SetPlayerChatBubble(targetid2, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 1000);
+	SetPlayerChatBubble(targetid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 1000);
+
+	RemovePlayerFromVehicle(targetid2);
+	RemovePlayerFromVehicle(targetid);
+
+	new Float: pX, Float: pY, Float: pZ;
+	GetPlayerPos(targetid2, pX, pY, pZ);
+	pZ -= 20.0;
+
+	SetPlayerPos(targetid2, pX, pY, pZ);
+	SetPlayerPos(targetid, pX, pY, pZ);
+
+	SetTimerEx("PutPlayerInVehicleDelayed", GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 250, false, "ddd", targetid, vid, playerSeat);
+	SetTimerEx("PutPlayerInVehicleDelayed", GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 250, false, "ddd", targetid2, vid, targetSeat);
+
+	SendClientMessage(playerid, COLOR_WHITE, "Forced swapseat.");
+	
+	return 1;
+}
+
+CMD:grantfugitive(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command.");
+
+	new targetid;
+
+	if(sscanf(params, "u", targetid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] grantfugitive (target)");
+
+	PlayerInfo[targetid][GrantFugitive] = !PlayerInfo[targetid][GrantFugitive];
+
+	if(PlayerInfo[targetid][GrantFugitive])
+		SendClientMessageEx(playerid, COLOR_LIMEGREEN, "You have granted fugitive to %s, they will be fugitive if slots available.", PlayerName(targetid));
+	else
+		SendClientMessageEx(playerid, COLOR_RED, "You have removed grantfugitive from %s.", PlayerName(targetid));
+	
 	return 1;
 }
 
@@ -29791,14 +29862,14 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ounjail /ocheckplayer /setskin /removeguns", AdminLevelNameEx(2, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam /ipban /ann2 /removelastrecord", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam /ipban /ann2 /removelastrecord /forceswapseats", AdminLevelNameEx(2, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 3)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby /ocheckstats", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /removeallvehs /setteamar /setteamhp", AdminLevelNameEx(3, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /setteambalance", AdminLevelNameEx(3, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /setteambalance /grantfugitive", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
