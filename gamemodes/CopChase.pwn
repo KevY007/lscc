@@ -25990,7 +25990,7 @@ public OnLightFlash(vehicleid)
     return 1;
 }
 
-
+/*
 CMD:elm(playerid, const params[])
 {
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessage(playerid, COLOR_RED, "You must be a Police Officer!");
@@ -26048,7 +26048,7 @@ CMD:elm(playerid, const params[])
 	  	}
 	}
   	return 1;
-}
+}*/
 
 CMD:siren(playerid, const params[])
 {
@@ -26065,7 +26065,7 @@ CMD:siren(playerid, const params[])
 	  	{
 	  	    AttachSirens(vehicleid);
 			VehicleSirenState[vehicleid] = 1;
-			cmd_elm(playerid, "forceon");
+			//cmd_elm(playerid, "forceon");
 	  	}
   	}
   	else if(!strcmp(params, "forceoff"))
@@ -26073,7 +26073,7 @@ CMD:siren(playerid, const params[])
   		if(VehicleSirenState[vehicleid] != 0)
   		{
 	  		DestroySirens(vehicleid);
-	  		cmd_elm(playerid, "forceoff");
+	  		//cmd_elm(playerid, "forceoff");
 		}
   	}
   	else
@@ -26083,13 +26083,13 @@ CMD:siren(playerid, const params[])
 	  	    AttachSirens(vehicleid);
 			VehicleSirenState[vehicleid] = 1;
 		    GameTextForPlayer(playerid, "~w~YOUR SIREN HAS BEEN TURNED ~g~ON~w~!", 2000, 3);
-		    cmd_elm(playerid, "forceon");
+		    //cmd_elm(playerid, "forceon");
 	  	}
 	  	else
 	  	{
 		    DestroySirens(vehicleid);
 		    GameTextForPlayer(playerid, "~w~YOUR SIREN HAS BEEN TURNED ~r~OFF~w~!", 2000, 3);
-		    cmd_elm(playerid, "forceoff");
+		    //cmd_elm(playerid, "forceoff");
 	  	}
 	}
   	return 1;
