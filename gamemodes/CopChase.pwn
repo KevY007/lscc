@@ -30311,6 +30311,8 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Alias {ffff00}/pt{ffffff} for /predictteam.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Pressing ~k~~VEHICLE_FIREWEAPON_ALT~ as a cop in a cop car will send a message via the megaphone.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} One new cop skin (EastsideJB) and two new fugitive skins (SlingShot753) were added.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/forceswapseats{ffffff} for trial admins to force swap seats.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/grantfugitive{ffffff} for general admins+ to give someone fugitive donator spawning chances.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Sawn Off shotguns buffed, Colt 45 buffed. Players will no loner dual weld Colt 45s.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}/requestcar{ffffff} command (formerly a perk) will now be available to everyone above 5000 score.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Time before cops can enter interiors reduced from 10 to 7 seconds.\n");
