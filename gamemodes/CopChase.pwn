@@ -1755,6 +1755,9 @@ new bool:Tracker[MAX_PLAYERS];
 new TrackerBullets[MAX_PLAYERS];
 new bool:TrackedCar[MAX_VEHICLES];
 
+new DraggingPlayer[MAX_PLAYERS];
+new DraggedPlayer[MAX_PLAYERS];
+
 new bool:Lagged[MAX_PLAYERS];
 new Float:lagger_OldPos[MAX_PLAYERS][4];
 new Float:lagger_NewPos[MAX_PLAYERS][4];
@@ -11746,6 +11749,9 @@ public OnPlayerConnect(playerid)
 	SwappingWith[playerid] = -1;
 	lastSwapTime[playerid] = gettime();
 
+	DraggingPlayer[playerid] = -1;
+	DraggedPlayer[playerid] = -1;
+
 	wasRobbed[playerid] = false;
 	isRobbingPlayer[playerid] = false;
 	adminSetTag[playerid] = false;
@@ -14295,6 +14301,10 @@ public CrashCheck(playerid)
 
 public OnPlayerSpawn(playerid)
 {
+	DraggingPlayer[playerid] = -1;
+	DraggedPlayer[playerid] = -1;
+
+
 	ResetPlayerWeapons(playerid);
 	PlayerTextDrawHide(playerid, ActionText[playerid]);
 	PlayerTextDrawHide(playerid, StartingText[playerid]);
@@ -14657,6 +14667,64 @@ public PlayerUpdateTimer(playerid)
 	if(WantedLevel[playerid] >= 5 && gameMap != 9)
 	{
 		ShowPlayerOnMap(playerid);
+	}
+
+	if(PlayerInfo[playerid][inGame] == true)
+	{
+		if(DraggingPlayer[playerid] != -1)
+		{
+			if(playerWounded[playerid] > 0)
+			{
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been wounded, dragging stopped.");
+
+				DraggingPlayer[playerid] = -1;
+
+				if(IsPlayerConnected(DraggingPlayer[playerid])) DraggedPlayer[DraggingPlayer[playerid]] = -1;
+			}
+
+			if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK)
+			{
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have stopped crouching, dragging stopped.");
+
+				DraggingPlayer[playerid] = -1;
+
+				if(IsPlayerConnected(DraggingPlayer[playerid])) DraggedPlayer[DraggingPlayer[playerid]] = -1;
+			}
+
+			if(GetPlayerWeapon(playerid) >= 25)
+			{
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot equip heavy weapons while dragging!");
+
+				SetPlayerArmedWeapon(playerid, 0);
+			}
+
+			if(IsPlayerConnected(DraggingPlayer[playerid]))
+			{
+				new Float: pX, Float: pY, Float: pZ;
+
+				GetPlayerPos(playerid, pX, pY, pZ);
+
+				SetPlayerPos(DraggingPlayer[playerid], pX + 1, pY, pZ);
+			}
+		
+		}
+		if(DraggedPlayer[playerid] != -1)
+		{
+			if(IsPlayerConnected(DraggedPlayer[playerid]))
+			{
+				new Float: pX, Float: pY, Float: pZ;
+
+				GetPlayerPos(DraggedPlayer[playerid], pX, pY, pZ);
+
+				SetPlayerPos(playerid, pX + 1, pY, pZ);
+
+				if(playerWounded[playerid] == 0 || playerWounded[DraggedPlayer[playerid]] > 0)
+				{
+					DraggedPlayer[playerid] = -1;
+				}
+			}
+			else DraggedPlayer[playerid] = -1;
+		}
 	}
 
 	#if defined ANTICHEAT
@@ -21220,6 +21288,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				SetPlayerHealth(damagedid, 0.0); // to trigger OnPlayerDeath() and the President will be considered dead.
 			}		
+
+			if(DraggingPlayer[damagedid] != -1)
+			{
+				DraggingPlayer[damagedid] = -1;
+
+				if(IsPlayerConnected(DraggingPlayer[damagedid]))
+					DraggedPlayer[DraggingPlayer[damagedid]] = -1;
+
+				SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You have been wounded, dragging stopped.");
+			}
 
 			Killstreak[playerid]++;
 			if(Killstreak[damagedid] >= 5)
@@ -29211,6 +29289,44 @@ CMD:swapseats(playerid, const params[])
 		SendClientMessage(playerid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 		SendClientMessage(targetid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 	}
+	return 1;
+}
+
+CMD:drag(playerid, const params[])
+{
+	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the copchase to use this command.");
+
+	if (!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
+	if (isRobbingCar[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while robbing cars!");
+	if (isReviving[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while reviving!");
+    if (playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || 
+		GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+
+	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching!"); 
+
+	new targetid;
+
+	if(sscanf(params, "u", targetid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] drag (target)");
+
+	if(!IsPlayerConnected(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected.");
+
+	if(playerWounded[targetid] == 0 || PlayerInfo[targetid][currentTeam] != PlayerInfo[playerid][currentTeam] || 
+	!PlayerInfo[targetid][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target cannot be dragged by you right now.");
+
+	if(DraggingPlayer[playerid] != -1 || DraggedPlayer[targetid] != -1) 
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target is already being dragged or you are dragging someone already!");
+
+	new Float:pX, Float:pY, Float:pZ;
+	GetPlayerPos(targetid, pX, pY, pZ);
+	if(!IsPlayerInRangeOfPoint(playerid, 3.0, pX, pY, pZ)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be close to the player you wish to drag.");
+	
+	DraggingPlayer[playerid] = targetid;
+	DraggedPlayer[targetid] = playerid;
+
+	SetPlayerArmedWeapon(playerid, 0);
+
+	Action(playerid, sprintf("grabs %s and starts dragging them.", PlayerName(targetid, true)));
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are now dragging a player. Dragging will stop if you get back on your feet/stop crouching. (You can only use handguns right now)");
 	return 1;
 }
 
