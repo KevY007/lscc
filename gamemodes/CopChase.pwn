@@ -22428,6 +22428,12 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 			if(taken[donor] == 1) continue;
 
+			if(PlayerInfo[donor][GrantFugitive])
+			{
+				SendClientMessageEx(donor, COLOR_GREEN, "You have GrantFugitive flag, you have been guaranteed fugitive!");
+				guy = donor;
+			}
+
 			Iter_Add(DonatorsProcessed, donor);
 
 			new chance = random(10); // 0 - 9
@@ -22453,12 +22459,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}Chance %d/9 (Need <= to 7 to spawn as fugitive)", chance);
 					if(chance <= 7) guy = donor;					
 				}
-			}
-
-			if(PlayerInfo[donor][GrantFugitive])
-			{
-				SendClientMessageEx(donor, COLOR_GREEN, "You have GrantFugitive flag, you have been guaranteed fugitive!");
-				guy = donor;
 			}
 		}
 		
