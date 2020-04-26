@@ -17521,29 +17521,6 @@ CMD:unbanip(playerid, const params[])
 	return 1;
 }
 
-CMD:hitmarker(playerid)
-{
-	HitmarkerOn[playerid] = !HitmarkerOn[playerid];
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have %s hitmarkers.", HitmarkerOn[playerid] == true ? "enabled" : "disabled");
-	return 1;
-}
-
-CMD:hitsound(playerid)
-{
-	if(DMHitsound[playerid] == true) 
-	{
-		SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You have disabled hitsounds!");
-		DMHitsound[playerid] = false;
-	}
-	else if(DMHitsound[playerid] == false)
-	{
-		DMHitsound[playerid] = true;
-		SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have enabled hitsounds!");
-		if(PlayerInfo[playerid][Donator] == 0) SendClientMessage(playerid, COLOR_RED, "You will only hear hitsounds in deathmatch! Donators can hear it in copchase too (/donorperks)!");
-	} 
-	return 1;
-}
-
 CMD:dragout(playerid, const params[])
 {
 	new target;
@@ -17612,23 +17589,6 @@ CMD:silentslap(playerid, const params[])
 CMD:help(playerid)
 {
 	Dialog_Show(playerid, HELP, DIALOG_STYLE_LIST, "{0099FF}Los Santos Copchase", "{FF6347}> {FFFFFF}Commands\n{FF6347}> {FFFFFF}Tutorial\n{FF6347}> {FFFFFF}Rewards", "Select", "Exit");
-	return 1;
-}
-
-CMD:togweather(playerid)
-{
-	if(weatherActive[playerid] == true)
-	{
-		weatherActive[playerid] = false;
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have toggled random weather {FF0000}OFF{ffffff}.");
-		SetPlayerWeather(playerid, 0);
-		PlayerWeather[playerid] = 0;
-	}
-	else if(weatherActive[playerid] == false)
-	{
-		weatherActive[playerid] = true;
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have toggled random weather {00FF00}ON{ffffff}.");
-	}
 	return 1;
 }
 
@@ -17933,6 +17893,40 @@ CMD:tog(playerid, params[])
 			foreach(new p : Player) ShowPlayerNameTagForPlayer(playerid, p, 1);
 		}
 	}
+	else if(!strcmp(option, "hitsound"))
+	{
+		if(DMHitsound[playerid] == true) 
+		{
+			SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You have disabled hitsounds!");
+			DMHitsound[playerid] = false;
+		}
+		else if(DMHitsound[playerid] == false)
+		{
+			DMHitsound[playerid] = true;
+			SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have enabled hitsounds!");
+			if(PlayerInfo[playerid][Donator] == 0) SendClientMessage(playerid, COLOR_RED, "You will only hear hitsounds in deathmatch! Donators can hear it in copchase too (/donorperks)!");
+		} 
+	}
+	else if(!strcmp(option, "hitmarker"))
+	{
+		HitmarkerOn[playerid] = !HitmarkerOn[playerid];
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have %s hitmarkers.", HitmarkerOn[playerid] == true ? "enabled" : "disabled");
+	}
+	else if(!strcmp(option, "weather"))
+	{
+		if(weatherActive[playerid] == true)
+		{
+			weatherActive[playerid] = false;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have toggled random weather {FF0000}OFF{ffffff}.");
+			SetPlayerWeather(playerid, 0);
+			PlayerWeather[playerid] = 0;
+		}
+		else if(weatherActive[playerid] == false)
+		{
+			weatherActive[playerid] = true;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have toggled random weather {00FF00}ON{ffffff}.");
+		}
+	}
 	else if(!strcmp(option, "hud"))
 	{
 		if(HUDStatus[playerid] == true)
@@ -17952,7 +17946,7 @@ CMD:tog(playerid, params[])
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
-		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, weather, hitsound, hitmarker]");
 	}
 	return 1;
 }
@@ -28651,52 +28645,49 @@ CMD:serveroptions(playerid, const params[])
 			LogInstant("Server Options", "Server", "%s Experimental Features disabled by %s.", TimeDate(), PlayerName(playerid, true));
 	    }
 	}
+	else if(!strcmp(option, "teambalance"))
+	{
+		if(!strcmp(par, "copchase"))
+		{
+			Dialog_Show(playerid, COPCHASE_PERCENT, DIALOG_STYLE_TABLIST_HEADERS, "{00c3ff}Copchase Team Percentage",
+			"Percent Cops\tPercent Fugitives\n\
+			{ff0000}10.0\t{00c23a}90.0\n\
+			{ff4400}20.0\t{6fff00}80.0\n\
+			{ff7700}30.0\t{a2ff00}70.0\n\
+			{ffa600}40.0\t{e1ff00}60.0\n\
+			{fff700}50.0\t{fff700}50.0\n\
+			{e1ff00}60.0\t{ffa600}40.0\n\
+			{a2ff00}70.0\t{ff7700}30.0\n\
+			{6fff00}80.0\t{ff4400}20.0\n\
+			{00c23a}90.0\t{ff0000}10.0",
+			"Set", "Close");		
+		}
+		else if(!strcmp(par, "event"))
+		{
+			Dialog_Show(playerid, EVENTS_PERCENT, DIALOG_STYLE_TABLIST_HEADERS, "{00c3ff}Event Team Percentage",
+			"Percent Cops\tPercent Fugitives\n\
+			{ff0000}10.0\t{00c23a}90.0\n\
+			{ff4400}20.0\t{6fff00}80.0\n\
+			{ff7700}30.0\t{a2ff00}70.0\n\
+			{ffa600}40.0\t{e1ff00}60.0\n\
+			{fff700}50.0\t{fff700}50.0\n\
+			{e1ff00}60.0\t{ffa600}40.0\n\
+			{a2ff00}70.0\t{ff7700}30.0\n\
+			{6fff00}80.0\t{ff4400}20.0\n\
+			{00c23a}90.0\t{ff0000}10.0",
+			"Set", "Close");			
+		}
+		else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid option! teambalance <copchase/event>");
+	}
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
 		SendClientMessageEx(playerid, COLOR_GREY, "[gpcibancheck, proxycheck, specialmapplayers, slowooc, experimentalfeatures, antibh, ipkey, proxykey, anticbug, anticarsurf]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[teambalance <event/copchase>]");
 	}
 	return 1;
 }
 
-CMD:setteambalance(playerid, const params[])
-{
-	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-	new option[32];
-	if(sscanf(params, "s[64]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setteambalance <copchase/event>");
-	if(!strcmp(option, "copchase"))
-	{
-		Dialog_Show(playerid, COPCHASE_PERCENT, DIALOG_STYLE_TABLIST_HEADERS, "{00c3ff}Copchase Team Percentage",
-		"Percent Cops\tPercent Fugitives\n\
-		{ff0000}10.0\t{00c23a}90.0\n\
-		{ff4400}20.0\t{6fff00}80.0\n\
-		{ff7700}30.0\t{a2ff00}70.0\n\
-		{ffa600}40.0\t{e1ff00}60.0\n\
-		{fff700}50.0\t{fff700}50.0\n\
-		{e1ff00}60.0\t{ffa600}40.0\n\
-		{a2ff00}70.0\t{ff7700}30.0\n\
-		{6fff00}80.0\t{ff4400}20.0\n\
-		{00c23a}90.0\t{ff0000}10.0",
-		"Set", "Close");		
-	}
-	else if(!strcmp(option, "event"))
-	{
-		Dialog_Show(playerid, EVENTS_PERCENT, DIALOG_STYLE_TABLIST_HEADERS, "{00c3ff}Event Team Percentage",
-		"Percent Cops\tPercent Fugitives\n\
-		{ff0000}10.0\t{00c23a}90.0\n\
-		{ff4400}20.0\t{6fff00}80.0\n\
-		{ff7700}30.0\t{a2ff00}70.0\n\
-		{ffa600}40.0\t{e1ff00}60.0\n\
-		{fff700}50.0\t{fff700}50.0\n\
-		{e1ff00}60.0\t{ffa600}40.0\n\
-		{a2ff00}70.0\t{ff7700}30.0\n\
-		{6fff00}80.0\t{ff4400}20.0\n\
-		{00c23a}90.0\t{ff0000}10.0",
-		"Set", "Close");			
-	}
-	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid option!");
-	return 1;
-}
 Dialog:COPCHASE_PERCENT(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;
@@ -30079,7 +30070,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby /ocheckstats", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /removeallvehs /setteamar /setteamhp", AdminLevelNameEx(3, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /setteambalance /grantfugitive", AdminLevelNameEx(3, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /grantfugitive", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
@@ -31558,12 +31549,12 @@ CMD:cmds(playerid)
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
-	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle");
+	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /tog weather");
 
-	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l /lobby /derby");
+	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l /lobby /derby");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam");
-	strcat(cmdStr, "\n{ABF8DA}[MISC] /hitsound /togweather /clearmychat /credits /update /autoooc /bounty /myweather /requestcar");
+	strcat(cmdStr, "\n{ABF8DA}[MISC] /tog hitsound /clearmychat /credits /update /autoooc /bounty /myweather /requestcar");
 
 	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /togglepairing");
 
