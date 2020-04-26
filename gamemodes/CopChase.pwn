@@ -12751,6 +12751,7 @@ CMD:requestcar(playerid)
 {
 	if(HasRequestedCar[playerid]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have already requested a car!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are not in copchase!");
+	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be a cop to use this!");
 	if(PlayerInfo[playerid][Score] < 5000) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request a car below 5000 score!");
 	if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request cars inside interiors!");
 	if(gameMap == 5 || gameMap == 6 || gameMap == 7 || gameMap == 8 || gameMap == 9) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command during events!");
