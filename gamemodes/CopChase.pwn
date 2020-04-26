@@ -21884,6 +21884,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 					}
 				}
 			}
+			return 0;
 		}
     }
 
