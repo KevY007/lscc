@@ -29486,7 +29486,7 @@ CMD:fakeleave(playerid, const params[])
 	new szDisconnectReason[2][] =
     {
         "Timed Out",
-        "Leaving",
+        "Leaving"
     };
 	new reason = random(sizeof(szDisconnectReason));
 
