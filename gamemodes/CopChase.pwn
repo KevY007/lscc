@@ -30294,6 +30294,9 @@ CMD:fuckup(playerid, const params[])
 	return 1;
 }
 
+CMD:fuup(playerid, const params[]) return cmd_fuckup(playerid, params);
+
+
 CMD:lag(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
