@@ -30582,13 +30582,13 @@ CMD:passgun(playerid, const params[])
 	if(GetPlayerWeapon(playerid) == GetPlayerWeapon(id)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Player already has this weapon!");
 	if(tazerEquipped[playerid] == true || Tracker[playerid] == true || tazerEquipped[id] == true || Tracker[id] == true) return SendClientMessage(playerid, COLOR_ACMD, \
 	"[!]{ffffff} You can't pass guns when either you or the target have a tracker or tazer equipped!");
-	//GetPlayerWeaponData(playerid, slot, weapons, ammo)
 	new name[32];
-	new gunID;
+	new gunID, ammo;
 	gunID = GetPlayerWeapon(playerid);
+	GetPlayerWeaponData(playerid, GetWeaponSlot(gunID), gunID, ammo);
 	GetWeaponName(gunID, name, sizeof(name));
-	GivePlayerWeapon(id, gunID, GetPlayerAmmo(playerid));
-	SetPlayerAmmo(playerid, gunID, 0);
+	GivePlayerWeapon(id, gunID, ammo);
+	GivePlayerWeapon(playerid, gunID, -ammo);
 	Action(playerid, sprintf("has passed their %s to %s.", name, PlayerName(id, true)));
 	SendClientMessageEx(id, COLOR_DARKGREENLSRP, "%s has passed their %s onto you.", PlayerName(playerid), name);
 	return 1;
