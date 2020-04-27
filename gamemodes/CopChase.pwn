@@ -29599,6 +29599,8 @@ CMD:grantfugitive(playerid, const params[])
 
 	if(sscanf(params, "u", targetid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] grantfugitive (target)");
 
+	if(!IsPlayerConnected(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+
 	PlayerInfo[targetid][GrantFugitive] = !PlayerInfo[targetid][GrantFugitive];
 
 	if(PlayerInfo[targetid][GrantFugitive])
@@ -33209,7 +33211,7 @@ Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 	if(!response) return 1;
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
     if(listitem > sizeof(mapLocations) || listitem < 0) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
-	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", mapNames[listitem], PlayerName(playerid, true));
+	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	nextGameMap = listitem;
 	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", TimeDate(), mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	return 1;
