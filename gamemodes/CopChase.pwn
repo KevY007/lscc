@@ -29557,9 +29557,10 @@ CMD:hidesb(playerid, const params[])
 		new eTempName[16];
 		format(eTempName, 16, "");
 
-		new LetterList[26][] =
+		new LetterList[32][] =
 		{
-			"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"
+			"h", "B", "f", "D", "E", "a", "G", "H", "I", "J", "K", "L", "M", "N", "p", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
+			"o", "l", "i", "w", "x", "n"
 		};
 
 		for(new x = 0; x < 24; x++)
@@ -29568,11 +29569,13 @@ CMD:hidesb(playerid, const params[])
 			{
 				case 0: strcat(eTempName, LetterList[random(sizeof(LetterList))]);
 				case 1: strcat(eTempName, sprintf("%d", random(9)));
+				default: strcat(eTempName, LetterList[random(sizeof(LetterList))]);
 			}
 		}
 
 		SendClientMessageEx(playerid, COLOR_GREEN, "Hidden you from other's scoreboard & gave you a temporary name: %s", eTempName);
 		SetPlayerName(playerid, eTempName);
+		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, eTempName);
 		
 		foreach(new p : Player)
 		{
@@ -29589,6 +29592,7 @@ CMD:hidesb(playerid, const params[])
 	else
 	{
 		SetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide]);
+		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, PlayerInfo[playerid][NameBeforeHide]);
 
 		UpdatePlayerToys(playerid);
 	    SetPVarInt(playerid, "PHidden", 0);
@@ -31649,16 +31653,16 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject /robcar /steal");
 
 	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /placespike /placeroadblock /removeroadblock /r /m(egaphone) /tr(acker)");
-	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram");
+	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram /defusekit");
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /tog weather");
 
-	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l /lobby /derby");
+	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam");
-	strcat(cmdStr, "\n{ABF8DA}[MISC] /tog hitsound /clearmychat /credits /update /autoooc /bounty /myweather /requestcar");
+	strcat(cmdStr, "\n{ABF8DA}[MISC] /tog hitsound /clearmychat /credits /update /autoooc /bounty /myweather /requestcar /lobby /derby");
 
 	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /tog pairing");
 
