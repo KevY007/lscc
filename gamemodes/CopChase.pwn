@@ -524,6 +524,8 @@ new Float:EventFugitivePercentage;
 
 new limo_flags[MAX_VEHICLES][4];
 
+new bool:canPrisonersExit;
+
 new bool:carWasRobbed[MAX_VEHICLES];
 
 new Float:rappelLastZ[MAX_PLAYERS];
@@ -7617,7 +7619,8 @@ CMD:enter(playerid)
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1797.4961, -1578.8918, 14.0853)) // County Jail Entrance
 	{
-		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
+		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false && gameMap != 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
+		if(gameMap == 6 && canPrisonersExit == false && PlayerInfo[playerid][currentTeam] == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The door seems to be locked, you can't enter yet!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
@@ -7939,7 +7942,7 @@ CMD:exit(playerid)
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 3.5, 277.9253, 1944.7454, 1401.0859)) // County Jail Exit
 	{
-		if(PlayerInfo[playerid][currentTeam] == 2 && gameMap == 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't exit the prison, stay inside and defend yourself!.");
+		if(PlayerInfo[playerid][currentTeam] == 2 && gameMap == 6 && canPrisonersExit == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't exit the prison yet, the door is still being drilled!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
@@ -8430,6 +8433,7 @@ public OnGameModeInit()
 
 //	SetTimer("HourUpdateTimer", 360000, true);
 //	ClanWarOn = false;
+	canPrisonersExit = false;
 	MonsterMode = false;
 	longerCopChase = false;
 
@@ -8740,6 +8744,10 @@ public OnGameModeInit()
     CreatePickup(1247, 23, -2405.8904,1719.5369,23.6451, 0); // entrance pickup
 
 	// Prison Island end
+
+	// Prison Break /locker point
+	Create3DTextLabel("{5555FF}SWAT LOCKER\n{ffffff}(( /locker ))", -1, 281.8935,-1608.0537,17.8593, 50.0, -1, 0);
+	// end
 
 	// Protect The President GANG ZONE
 	ProtectPresidentGangZone[0] = GangZoneCreate(-2750.2142639160156, 328.85691833496094, -2661.2142639160156, 421.85691833496094); // San Fierro
@@ -19678,7 +19686,7 @@ StopGame(reason)
 				if(PrisonBreakStage != 10)
 				{
 					PrisonBreakStage = 10;
-					SendClientMessageToAllEx(COLOR_DARKGREEN, "* Prisoner's getaway chopper has arrived. SWAT failed to stop them.");
+					SendClientMessageToAllEx(COLOR_DARKGREEN, "* Prisoners' getaway squad arrived, SWAT failed to stop them.");
 
 					PrisonBreakVehicle = CreateVehicle(563, 1763.4878, -1539.2356, 10.0754, 147.3366, 0, 0, -1, 0);
 					PrisonBreakActor = CreateActor(273, 1766.1678, -1541.4501, 9.3946, 216.8623);
@@ -23186,6 +23194,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			
 			SetTimer("fixPrisonBreakSpawns", 4000, false);
 			SetTimer("OpenSwatGates", 45000, false);
+			SetTimer("AllowPrisonBreakExit", 180000, false);
 			PrisonBreakStage = 0;
 			SetTimer("NotifyPrisonBreak", 10000, false);
 
@@ -23517,10 +23526,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 				TogglePlayerControllable(playa, false);
 				SetPlayerCameraLookAt(playa, 1833.124023, -1570.720214, 24.091794);
 
-				SendClientMessageEx(playa, COLOR_ACMD, "You and a group of criminals have broken into the Los Santos County Jail and are now ..");
-				SendClientMessageEx(playa, COLOR_ACMD, ".. considered the most dangerous threat, SWAT has been dispatched to the jail.");
-				SendClientMessageEx(playa, COLOR_ACMD, "There is an getaway chopper inbound for you in ETA 5 minutes and the prisoners.");
-				SendClientMessageEx(playa, COLOR_ACMD, "Hold off the cops and wait until the chopper arrives.");
+				SendClientMessageEx(playa, COLOR_ACMD, "You and a group of prisoners have managed to steal some weapons from the locker.");
+				SendClientMessageEx(playa, COLOR_ACMD, "You were caught on CCTV and a SWAT team has been dispatched to the jail.");
+				SendClientMessageEx(playa, COLOR_ACMD, "The prison is under lockdown, but a drill was planted at the main exit and you'll be able to exit in 3 minutes.");
+				SendClientMessageEx(playa, COLOR_ACMD, "When you exit, SWAT will be waiting, to clear way for your getaway squad to come.");
+				canPrisonersExit = false;
 
 				SetPlayerVirtualWorld(playa, playa + 5);
 			}
@@ -24050,8 +24060,8 @@ public NotifyPrisonBreak()
 				SendClientMessageEx(z, COLOR_ACMD, "This is the prison yard. The getaway chopper will land here in time.");
 				SendClientMessageEx(z, COLOR_ACMD, "Make sure the area is secure and the helicopter is clear to land.");
 
-				TogglePlayerControllable(z, false);
 				SetPlayerPos(z, 1747.930053, -1566.113159, 15.565631);
+				TogglePlayerControllable(z, false);
 				SetPlayerCameraPos(z, 1747.930053, -1566.113159, 25.565631);
 				InterpolateCameraPos(z, 1747.930053, -1566.113159, 25.565631, 1747.930053, -1566.113159, 25.565631, 5000);
 				InterpolateCameraLookAt(z, 1750.090576, -1561.888061, 23.990598, 1750.090576, -1561.888061, 23.990598, 5000);
@@ -24133,6 +24143,23 @@ public fixPrisonBreakSpawns()
 	return 1;
 }
 
+forward AllowPrisonBreakExit();
+public AllowPrisonBreakExit()
+{
+	canPrisonersExit = true;
+	foreach(new c : Cops)
+	{
+		SendClientMessageEx(c, 0x6763D9FF, "[SWAT RADIO] Dispatch: The main prison entrance has been drilled by the prisoners.");	
+		SendClientMessageEx(c, 0x6763D9FF, "[SWAT RADIO] Dispatch: They might exit the prison soon, so brace yourselves!");	
+	}
+	foreach(new f : Fugitives)
+	{
+		SendClientMessageEx(f, COLOR_ACMD, "[PRISON] The main exit has been drilled and is now unlocked! Time to escape!");
+		SendClientMessageEx(f, COLOR_ACMD, "[!]{FFFFFF} You can now {ffff00}/exit{ffffff} the prison.");
+	}
+	return 1;
+}
+
 forward public OpenSwatGates();
 public OpenSwatGates()
 {
@@ -24142,7 +24169,7 @@ public OpenSwatGates()
 		foreach(new c : Cops)
 		{
 			SendClientMessageEx(c, 0x6763D9FF, "[SWAT RADIO] Dispatch: The gates have been opened and the point has been set on your PDA to Los Santos County Jail.");
-			SendClientMessageEx(c, 0x6763D9FF, "[SWAT RADIO] Dispatch: There has been a call that the dangerous criminals will use an air vehicle to evacute.");
+			SendClientMessageEx(c, 0x6763D9FF, "[SWAT RADIO] Dispatch: There was a call that a getaway squad is coming to pick the prisoners up.");
 			SendClientMessageEx(c, 0x6763D9FF, "[SWAT RADIO] Dispatch: Conduct the operation and get to them before they evacuate with the prisoners.");
 
 			SetPlayerCheckpoint(c, 1797.4961, -1578.8918, 14.0853, 15.0);
@@ -30711,6 +30738,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now pass medkits with {ffff00}/medkit pass{ffffff}.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can now remove barricades from doors {ffff00}(/barricade remove){ffffff}.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} BF Injection added as a purchasable fugitive vehicle.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Prison Break{ffffff} was reworked a bit to make it more fun.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug: 'you are already robbing someone' message after failing a robbery.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Tracker should no longer pop the tires on fugitives' vehicles.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed vehicle being repaired on swapseat.\n");
