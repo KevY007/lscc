@@ -4774,6 +4774,9 @@ DonatorLevelName(playerid, bool:color = false)
 			format(name, 32, "{FF0000}%s", CustomDonorTag[playerid]);
 		}			
 	}
+	
+	if(PlayerInfo[playerid][Admin] >= 4 && GetPVarInt(playerid, "PHidden") == 1) format(name, 35, "Player");
+
 	return name;
 }
 
@@ -4836,6 +4839,8 @@ AdminLevelName(playerid, bool:color = false)
 			else if(PlayerInfo[playerid][Donator] == 5) format(name, 35, "{e0115f}Ruby Donator{ffffff}");		
 		}
 	}
+
+	if(PlayerInfo[playerid][Admin] >= 4 && GetPVarInt(playerid, "PHidden") == 1) format(name, 35, "Player");
 	return name;
 }
 
@@ -5861,6 +5866,26 @@ IsVehicleOccupied(vehicleid)
 		}
 	}
 	return toRet;
+}
+
+stock GetLine(file[] , line, dest[] , size = sizeof dest) // in both errors, the passed string will be null;
+{
+    new File:f_file = fopen(file,io_read);
+
+    if( ( !f_file || line < 0 ) && fclose(f_file) ) return 0; // When a file fails to open, it's closed.
+
+    for(new i_lines ; fread(f_file,dest,size) ; i_lines++)
+    {
+        if(line == i_lines)
+        {
+            fclose(f_file);
+            return 1;
+        }
+    }
+
+    fclose(f_file);
+
+    return -1;
 }
 
 Float:GetWeaponDamage(weaponid)
@@ -8595,6 +8620,10 @@ public OnGameModeInit()
         		`Header` char(65), \
         		`Text` char(255), \
 				PRIMARY KEY (`ID`))", false);
+
+		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `FakeNames` ( \
+        		`Name` char(24) NOT NULL, \
+        		UNIQUE KEY `Name` (`Name`))", false);
 	}
 
    	LoadTeleports();
@@ -29546,26 +29575,6 @@ CMD:fakejoin(playerid, const params[])
 	return 1;
 }
 
-ReadFileRandomLine(const efilename[])
-{
-	new src[128];
-
-    new File:file = fopen(efilename, io_read);
-
-    while(fread(file, src)) 
-    {
-        if(random(3) == 1)
-        {
-            fclose(file);
-            src[strlen(src) - 1] = 0;
-            return src;
-        }
-    }
-    fclose(file);
-    src[strlen(src) - 1] = 0;
-    return src;
-}
-
 CMD:hidesb(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
@@ -29576,14 +29585,20 @@ CMD:hidesb(playerid, const params[])
 
 	    SetPVarInt(playerid, "PHidden", 1);
 
-		new eTempName[12];
-		format(eTempName, 12, ReadFileRandomLine("fakenames.txt"));
-		strcat(eTempName, ReadFileRandomLine("fakenames.txt"));
+		new eFirst[16], eLast[14];
+	
+		new Cache: cache = mysql_query(Database, "SELECT `Name` FROM `fakenames` ORDER BY RAND() LIMIT 2");
+		cache_get_value_name(0, "Name", eFirst, sizeof eFirst);
+		cache_get_value_name(1, "Name", eLast, sizeof eLast);
 
-		SendClientMessageEx(playerid, COLOR_GREEN, "Hidden from SB (might wanna /fakeleave or join) & gave you name: %s", eTempName);
-		SetPlayerName(playerid, eTempName);
+		strcat(eFirst, eLast);
+		cache_delete(cache);
+
+
+		SendClientMessageEx(playerid, COLOR_GREEN, "Hidden from SB (might wanna /fakeleave or join) & gave you name: %s", eFirst);
+		SetPlayerName(playerid, eFirst);
 		SetPlayerScore(playerid, random(1000));
-		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, eTempName);
+		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, eFirst);
 		
 		foreach(new p : Player)
 		{
