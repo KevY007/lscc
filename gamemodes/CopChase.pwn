@@ -15054,7 +15054,7 @@ public PlayerUpdateTimer(playerid)
 						GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), 
 						GetVehicleMaxSpeed(GetVehicleModel(vehicleid)));
 
-					SendAdminMessage(sprintf("[AC] %s has possible speed hacks! (%s: %d/%d km/h)", PlayerName(playerid, true), \
+					SendAdminMessage(sprintf("[AC] %s (%d) has possible speed hacks! (%s: %d/%d km/h)", PlayerName(playerid, true), playerid, \
 					GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), GetVehicleMaxSpeed(GetVehicleModel(vehicleid))), 1, false);
 			
 					if(GetAdminCount(true, 2) == 0) 
@@ -20431,7 +20431,7 @@ public OnPlayerJetpackCheat(playerid)
 {
 	if(AntiCheatTakeAction(playerid, false))
 	{
-		SendAdminMessage(sprintf("[AC] %s is using jetpack cheat.", PlayerName(playerid)), 1, false);
+		SendAdminMessage(sprintf("[AC] %s (%d) is using jetpack cheat.", PlayerName(playerid), playerid), 1, false);
 		Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Using jetpack cheat.", TimeDate());
 		if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for jetpack cheats!");
 		return 1;
@@ -20443,7 +20443,7 @@ public OnPlayerSpeedCheat(playerid, speedtype)
 {
 	if(AntiCheatTakeAction(playerid, true))
 	{
-		SendAdminMessage(sprintf("[AC] %s is using speed cheats.", PlayerName(playerid)), 1, false);
+		SendAdminMessage(sprintf("[AC] %s (%d) is using speed cheats.", PlayerName(playerid), playerid), 1, false);
 		Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Using speed cheats type %d.", TimeDate(), speedtype);
 		if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for speed hacks!");
 		
@@ -30717,11 +30717,10 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Sawn Off shotgun damage buffed so it is worth using if received from /robcar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where some messages didn't appear in /robcar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Removed debug messages popping up in /toys -> Delete.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} /setteambalance for admins is now integrated into the /game command (/game teambalance).\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Moved /hitmarker, /togglepairing, /hitsound and /togweather to /tog.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed /slapdist slapping the checked player instead of the target they shoot.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed ELM temporarily (sirens still exist).\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} /setteambalance for admins is now integrated into the /game command (/game teambalance).\n");
-	//strcat(update, "{FF0000}[-]{FFFFFF} Removed the INSTANT DEATH when shot in the head, you'll be brutally wounded instead.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
