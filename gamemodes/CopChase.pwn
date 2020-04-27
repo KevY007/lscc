@@ -7831,28 +7831,58 @@ CMD:barricade(playerid)
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return 1;
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot to use this!");
 	if(gameMap == 7) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");	
+	new option[16];
 
-	foreach(new i : Teleports)
+	if(sscanf(params, "s[16]", option)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] barricade [buy/remove]");
+	if(!strcmp(option, "buy"))
 	{
-		if(IsPlayerInRangeOfPoint(playerid, 6.5, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ]) && \
-			GetPlayerVirtualWorld(playerid) == TeleportInfo[i][iVw] && GetPlayerInterior(playerid) == TeleportInfo[i][iInt])
+		foreach(new i : Teleports)
 		{
-			if(BarricadedDoor[i] == true)
+			if(IsPlayerInRangeOfPoint(playerid, 6.5, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ]) && \
+				GetPlayerVirtualWorld(playerid) == TeleportInfo[i][iVw] && GetPlayerInterior(playerid) == TeleportInfo[i][iInt])
 			{
-				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This door is already barricaded!");
+				if(BarricadedDoor[i] == true)
+				{
+					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This door is already barricaded!");
+				}
+				if(PlayerInfo[playerid][Tokens] < 100)
+				{
+					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You need at least 100 tokens to do this!");
+				}
+				PlayerInfo[playerid][Tokens]-=100;
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Door barricaded, this operation cost you 100 tokens.");
+				BarricadedDoor[i] = true;
+				DoorBeingRammed[i] = false;
+				Action(playerid, "nails some wooden planks on the door, barricading it.");
+				BarricadedText[i] = CreateDynamic3DTextLabel("** DOOR IS BARRICADED **", 0xFFFF00FF, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, TeleportInfo[i][iVw]);
 			}
-			if(PlayerInfo[playerid][Tokens] < 250)
+		}	
+	}
+	else if(!strcmp(option, "remove"))
+	{
+		foreach(new i : Teleports)
+		{
+			if(IsPlayerInRangeOfPoint(playerid, 6.5, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ]) && \
+				GetPlayerVirtualWorld(playerid) == TeleportInfo[i][iVw] && GetPlayerInterior(playerid) == TeleportInfo[i][iInt])
 			{
-				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You need at least 250 tokens to do this!");
+				if(BarricadedDoor[i] == false)
+				{
+					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This door is not barricaded!");
+				}
+				if(DoorBeingRammed[i] == true)
+				{
+					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this while door is being rammed!");
+				}
+
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Door barricade removed, you can now /exit.");
+				BarricadedDoor[i] = false;
+				DoorBeingRammed[i] = false;
+				Action(playerid, "removes the wooden planks off the door.");
+				Delete3DTextLabel(BarricadedText[i]);
 			}
-			PlayerInfo[playerid][Tokens]-=250;
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Door barricaded, this operation cost you 250 tokens.");
-			BarricadedDoor[i] = true;
-			DoorBeingRammed[i] = false;
-			Action(playerid, "nails some wooden planks on the door, barricading it.");
-			BarricadedText[i] = CreateDynamic3DTextLabel("** DOOR IS BARRICADED **", 0xFFFF00FF, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, TeleportInfo[i][iVw]);
-		}
-	}	
+		}			
+	}
+	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] barricade [buy/remove]");
 	return 1;
 }
 
@@ -30643,6 +30673,7 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti Car Surf{ffffff} system has been implemented!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/drag{ffffff} system has been implemented!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can now remove barricades from doors {ffff00}(/barricade remove){ffffff}.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug: 'you are already robbing someone' message after failing a robbery.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Tracker should no longer pop the tires on fugitives' vehicles.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed vehicle being repaired on swapseat.\n");
