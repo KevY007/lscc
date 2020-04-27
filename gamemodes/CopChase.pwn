@@ -4602,7 +4602,7 @@ public UpdatePlayerVariable(i)
 	            PlayerTextDrawSetString(i, BarProgTD[i], strperc);
 	        }
 
-	        if(GetPlayerScore(i) != PlayerInfo[i][Score])
+	        if(GetPlayerScore(i) != PlayerInfo[i][Score] && GetPVarInt(i, "PHidden") != 1)
 			{
 			    SetPlayerScore(i, PlayerInfo[i][Score]);
 			}
@@ -7128,6 +7128,7 @@ SavePlayer(playerid, bool:disconnect = false)
 {
 	if(!IsPlayerConnected(playerid)) return 0;
 	if(PlayerInfo[playerid][LoggedIn] == false) return 0;
+	if(GetPVarInt(playerid, "PHidden") == 1 && PlayerInfo[playerid][Admin] >= 4) return 0;
 
 	GetPlayerIp(playerid, PlayerInfo[playerid][IP], 17);
     static DB_Query[10300];
@@ -7699,9 +7700,8 @@ CMD:enter(playerid)
 					foreach(new c : Cops)
 					{
 						SetPlayerCheckpoint(c, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], 2.0);
-						new name[MAX_PLAYER_NAME];
-						GetPlayerName(playerid, name, sizeof(name));
-						if(Jammer[playerid] == false) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive %s last seen entering %s. GPS Set.", name, TeleportInfo[i][Name]);
+		
+						if(Jammer[playerid] == false) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive %s last seen entering %s. GPS Set.", PlayerName(playerid, true), TeleportInfo[i][Name]);
 					}
 				}
 			}
@@ -11472,6 +11472,8 @@ CMD:id(playerid, const params[])
 	SendClientMessageEx(playerid, 0xADFF2FFF, "Possible matches:");
 	foreach(new i : Player)
 	{
+		if(GetPVarInt(i, "PHidden") == 1 && PlayerInfo[i][Admin] >= 4) continue;
+
     	if(isPlayerAFK(i))
     	{
       		format(string, sizeof(string), "{ff0000}[AFK] ");
@@ -14701,6 +14703,15 @@ public PlayerUpdateTimer(playerid)
 				SetPlayerArmedWeapon(playerid, 0);
 			}
 
+			if(IsPlayerConnected(DraggingPlayer[playerid]) && playerWounded[DraggingPlayer[playerid]] == 0)
+			{
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target is no longer wounded, dragging stopped.");
+
+				DraggingPlayer[playerid] = -1;
+
+				if(IsPlayerConnected(DraggingPlayer[playerid])) DraggedPlayer[DraggingPlayer[playerid]] = -1;
+			}
+
 			if(IsPlayerConnected(DraggingPlayer[playerid]))
 			{
 				new Float: pX, Float: pY, Float: pZ;
@@ -14709,9 +14720,8 @@ public PlayerUpdateTimer(playerid)
 
 				SetPlayerPos(DraggingPlayer[playerid], pX + 1, pY, pZ);
 
-				ApplyAnimation(DraggingPlayer[playerid], "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+				if(playerWounded[DraggingPlayer[playerid]] != 0) ApplyAnimation(DraggingPlayer[playerid], "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			}
-		
 		}
 		if(DraggedPlayer[playerid] != -1)
 		{
@@ -14723,7 +14733,7 @@ public PlayerUpdateTimer(playerid)
 
 				SetPlayerPos(playerid, pX + 1, pY, pZ);
 
-				ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+				if(playerWounded[playerid] != 0) ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 
 				if (DraggingPlayer[DraggedPlayer[playerid]] != playerid)
 				{
@@ -16610,6 +16620,8 @@ ChangePlayerName(playerid, newname[])
 CMD:namechange(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Namechanges] < 1) return SendClientMessageEx(playerid, COLOR_RED, "You don't have any name changes!");
+	if(GetPVarInt(playerid, "PHidden") == 1 && PlayerInfo[playerid][Admin] >= 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do that!");
+
 	new newname[24];
 	if(!sscanf(params, "s[23]", newname))
 	{
@@ -16657,6 +16669,9 @@ CMD:setname(playerid, const params[])
 	    if(!IsValidName(newname)) return SendClientMessageEx(playerid, COLOR_RED, "That name is not valid!");
 	    if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 		if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+
+		if(GetPVarInt(target, "PHidden") == 1 && PlayerInfo[target][Admin] >= 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do that!");
+
     	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot change names of higher or equal admin than you!");
         new string[512];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", newname);
@@ -24350,6 +24365,10 @@ CMD:revive(playerid, params[])
 	if(playerWounded[target] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player isn't brutally wounded.");
 	if(playerWounded[target] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player is dead.");
 	if(BodypartHits[target][6] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player has been shot in the head - they cannot be revived!");
+
+	if(DraggingPlayer[playerid] != -1 || DraggedPlayer[target] != -1) 
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target is being dragged or you are dragging someone right now!");
+
 	if(PlayerInfo[playerid][currentTeam] != PlayerInfo[target][currentTeam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only revive players from the same team.");
 	
 	new Float:pX, Float:pY, Float:pZ;
@@ -27493,7 +27512,10 @@ CMD:admins(playerid, const params[])
 	    {
 	        if(PlayerInfo[h][Admin] > 0)
 	        {
-	            if(PlayerInfo[h][Admin] >= 1 && PlayerInfo[h][Anonymous] == true) continue;
+				if(PlayerInfo[playerid][Admin] < 4)
+				{
+	            	if(PlayerInfo[h][Admin] >= 1 && (PlayerInfo[h][Anonymous] == true || GetPVarInt(h, "PHidden") == 1))) continue;
+				}
 	            count++;
 				format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), AdminLevelName(h, true), h);
 
@@ -29299,6 +29321,17 @@ CMD:swapseats(playerid, const params[])
 
 CMD:drag(playerid, const params[])
 {
+	if(DraggingPlayer[playerid] != -1)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Dragging stopped, user cancelled the operation.");
+
+		DraggingPlayer[playerid] = -1;
+
+		if(IsPlayerConnected(DraggingPlayer[playerid])) DraggedPlayer[DraggingPlayer[playerid]] = -1;
+
+		return 1;
+	}
+
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the copchase to use this command.");
 
 	if (!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
@@ -29502,7 +29535,7 @@ CMD:hidesb(playerid, const params[])
 	if(GetPVarInt(playerid, "PHidden") != 1)
 	{
 	    SetPVarInt(playerid, "PHidden", 1);
-	    SendClientMessageEx(playerid, COLOR_GREEN, "Hidden from SB");
+	    SendClientMessageEx(playerid, COLOR_GREEN, "Hidden from SB, your account / stats won't save anymore.");
 		foreach(new p : Player)
 		{
 			if(p == playerid) continue;
@@ -30295,7 +30328,6 @@ CMD:fuckup(playerid, const params[])
 }
 
 CMD:fuup(playerid, const params[]) return cmd_fuckup(playerid, params);
-
 
 CMD:lag(playerid, const params[])
 {
