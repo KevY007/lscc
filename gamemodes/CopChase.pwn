@@ -28708,14 +28708,14 @@ CMD:serveroptions(playerid, const params[])
 	    if(GPCIBanCheck == 0)
 	    {
 	    	GPCIBanCheck = 1;
-	    	SendAdminMessage(sprintf("GPCI Ban & Evade Checking has been enabled by %s.", PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s GPCI Ban & Evade Checking has been enabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendAdminMessage(sprintf("GPCI Ban & Evade Checking has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s GPCI Ban & Evade Checking has been enabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 	    	GPCIBanCheck = 0;
-	    	SendAdminMessage(sprintf("GPCI Ban & Evade Checking has been disabled by %s.", PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s GPCI Ban & Evade Checking has been disabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendAdminMessage(sprintf("GPCI Ban & Evade Checking has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s GPCI Ban & Evade Checking has been disabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -28728,14 +28728,14 @@ CMD:serveroptions(playerid, const params[])
 	    if(ProxyCheck == 0)
 	    {
 	    	ProxyCheck = 1;
-	    	SendAdminMessage(sprintf("Proxy/VPN Checking has been enabled by %s.", PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s Proxy/VPN checking enabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendAdminMessage(sprintf("Proxy/VPN Checking has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Proxy/VPN checking enabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 	    	ProxyCheck = 0;
-	    	SendAdminMessage(sprintf("Proxy/VPN Checking has been disabled by %s.", PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s Proxy/VPN checking disabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendAdminMessage(sprintf("Proxy/VPN Checking has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Proxy/VPN checking disabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -28744,14 +28744,14 @@ CMD:serveroptions(playerid, const params[])
 	    if(AntiBH == 0)
 	    {
 	    	AntiBH = 1;
-	    	SendAdminMessage(sprintf("Anti Bunny Hop has been enabled by %s.", PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s Anti Bunny Hop enabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendAdminMessage(sprintf("Anti Bunny Hop has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Anti Bunny Hop enabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 	    	AntiBH = 0;
-	    	SendAdminMessage(sprintf("Anti Bunny Hop has been disabled by %s.", PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s Anti Bunny Hop disabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendAdminMessage(sprintf("Anti Bunny Hop has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Anti Bunny Hop disabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -28760,14 +28760,14 @@ CMD:serveroptions(playerid, const params[])
 	    if(AntiCBug == 0)
 	    {
 	    	AntiCBug = 1;
-	    	SendAdminMessage(sprintf("Anti C Bug has been enabled by %s.", PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s Anti C Bug enabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendAdminMessage(sprintf("Anti C Bug has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Anti C Bug enabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 	    	AntiCBug = 0;
-	    	SendAdminMessage(sprintf("Anti C Bug has been disabled by %s.", PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s Anti C Bug disabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendAdminMessage(sprintf("Anti C Bug has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Anti C Bug disabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -28776,14 +28776,14 @@ CMD:serveroptions(playerid, const params[])
 	    if(AntiCarSurf == 0)
 	    {
 	    	AntiCarSurf = 1;
-	    	SendAdminMessage(sprintf("Anti Car Surf has been enabled by %s.", PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s Anti Car Surf enabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendAdminMessage(sprintf("Anti Car Surf has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Anti Car Surf enabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 	    	AntiCarSurf = 0;
-	    	SendAdminMessage(sprintf("Anti Car Surf has been disabled by %s.", PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s Anti Car Surf disabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendAdminMessage(sprintf("Anti Car Surf has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Anti Car Surf disabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -28794,8 +28794,8 @@ CMD:serveroptions(playerid, const params[])
 	    if(strval(par) < 2) return SendClientMessageEx(playerid, COLOR_USAGE, "Players less than two? What?");
 	    MinSpecialMapPlayers = strval(par);
 	    ReloadServerOptions();
-	    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Minimum Special Map start players has been set to %d by %s %s.", MinSpecialMapPlayers, AdminLevelName(playerid, false), PlayerName(playerid, true)));
-		LogInstant("Server Options", "Server", "%s Special map min players to %d by %s.", TimeDate(), MinSpecialMapPlayers, PlayerName(playerid, true));
+	    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Minimum Special Map start players has been set to %d by %s %s.", MinSpecialMapPlayers, AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		LogInstant("Server Options", "Server", "%s Special map min players to %d by %s.", TimeDate(), MinSpecialMapPlayers, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "ipkey"))
 	{
@@ -28804,8 +28804,8 @@ CMD:serveroptions(playerid, const params[])
 	    format(IPSTACK_ACCESSKEY, sizeof IPSTACK_ACCESSKEY, par);
 	    ReloadServerOptions();
 
-	   	SendAdminMessage(sprintf("IPStack Key has been updated by %s.", PlayerName(playerid, true)));
-		LogInstant("Server Options", "Server", "%s IP Stack key updated to %s by %s.", TimeDate(), IPSTACK_ACCESSKEY, PlayerName(playerid, true));
+	   	SendAdminMessage(sprintf("IPStack Key has been updated by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		LogInstant("Server Options", "Server", "%s IP Stack key updated to %s by %s.", TimeDate(), IPSTACK_ACCESSKEY, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "proxykey"))
 	{
@@ -28814,22 +28814,22 @@ CMD:serveroptions(playerid, const params[])
 	    format(PROXYCHECK_ACCESSKEY, sizeof PROXYCHECK_ACCESSKEY, par);
 	    ReloadServerOptions();
 
-	   	SendAdminMessage(sprintf("Proxy Check Key has been updated by %s.", PlayerName(playerid, true)));
-		LogInstant("Server Options", "Server", "%s Proxy Check key updated to %s by %s.", TimeDate(), PROXYCHECK_ACCESSKEY, PlayerName(playerid, true));
+	   	SendAdminMessage(sprintf("Proxy Check Key has been updated by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		LogInstant("Server Options", "Server", "%s Proxy Check key updated to %s by %s.", TimeDate(), PROXYCHECK_ACCESSKEY, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "slowooc"))
 	{
 		if(SlowOOC == 0)
 	    {
 	    	SlowOOC = 1;
-	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("[OOC] Slow Mode has been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s Slow OOC Mode enabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("[OOC] Slow Mode has been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Slow OOC Mode enabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 			SlowOOC = 0;
-	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("[OOC] Slow Mode has been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-	   		LogInstant("Server Options", "Server", "%s Slow OOC Mode disabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("[OOC] Slow Mode has been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+	   		LogInstant("Server Options", "Server", "%s Slow OOC Mode disabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -28838,14 +28838,14 @@ CMD:serveroptions(playerid, const params[])
 		if(UseExperimentalFeatures == 0)
 	    {
 	    	UseExperimentalFeatures = 1;
-	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Experimental Features have been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s Experimental Features enabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Experimental Features have been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Experimental Features enabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 			UseExperimentalFeatures = 0;
-	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Experimental Features have been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-			LogInstant("Server Options", "Server", "%s Experimental Features disabled by %s.", TimeDate(), PlayerName(playerid, true));
+	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Experimental Features have been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Experimental Features disabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	}
 	else if(!strcmp(option, "teambalance"))
@@ -28907,7 +28907,7 @@ Dialog:COPCHASE_PERCENT(playerid, response, listitem, inputtext[])
 		case 7: FugitivePercentage = 20.0;
 		case 8: FugitivePercentage = 10.0;
 	}
-	SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase team balance set to %.00000f percent fugitives and %.000000f percent cops by %s %s.", FugitivePercentage, (100.0-FugitivePercentage), AdminLevelName(playerid, false), PlayerName(playerid, true)));
+	SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase team balance set to %.00000f percent fugitives and %.000000f percent cops by %s %s.", FugitivePercentage, (100.0-FugitivePercentage), AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	return 1;
 }
 Dialog:EVENTS_PERCENT(playerid, response, listitem, inputtext[])
@@ -28925,7 +28925,7 @@ Dialog:EVENTS_PERCENT(playerid, response, listitem, inputtext[])
 		case 7: EventFugitivePercentage = 20.0;
 		case 8: EventFugitivePercentage = 10.0;
 	}
-	SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Event team balance set to %.00000f percent fugitives and %.00000f percent cops by %s %s.", EventFugitivePercentage, (100.0-EventFugitivePercentage), AdminLevelName(playerid, false), PlayerName(playerid, true)));
+	SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Event team balance set to %.00000f percent fugitives and %.00000f percent cops by %s %s.", EventFugitivePercentage, (100.0-EventFugitivePercentage), AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	return 1;
 }
 
@@ -28940,19 +28940,19 @@ CMD:game(playerid, const params[])
 		if(gameStatus == 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do this right now!");
 
 		if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-	    if(StartGame()) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been started by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
+	    if(StartGame()) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been started by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		else SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Couldn't start the copchase! Is one already going on?");
 
-		LogInstant("Game", "Server", "%s Force game start attempt by %s.", TimeDate(), PlayerName(playerid, true));
+		LogInstant("Game", "Server", "%s Force game start attempt by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "stop"))
 	{
 		if(gameStatus == 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do this right now!");
 
 		if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-	    if(StopGame(3)) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been stopped by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
+	    if(StopGame(3)) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been stopped by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		else SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Couldn't stop the copchase! Is one even started?");
-		LogInstant("Game", "Server", "%s Force game stop attempt by %s.", TimeDate(), PlayerName(playerid, true));
+		LogInstant("Game", "Server", "%s Force game stop attempt by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "driveby"))
 	{
@@ -28960,28 +28960,28 @@ CMD:game(playerid, const params[])
 		if(gameDriveby)
 		{
 		    gameDriveby = false;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase drive-by has been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase drive-by has been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		}
 		else
 		{
 		    gameDriveby = true;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase drive-by has been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase drive-by has been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		}
-		LogInstant("Game", "Server", "%s Game driveby toggle (%d) by %s.", TimeDate(), gameDriveby, PlayerName(playerid, true));
+		LogInstant("Game", "Server", "%s Game driveby toggle (%d) by %s.", TimeDate(), gameDriveby, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "ooc"))
 	{
 		if(OOC)
 		{
 		    OOC = false;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat has been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat has been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		}
 		else
 		{
 		    OOC = true;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat has been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat has been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		}
-		LogInstant("Game", "Server", "%s OOC toggle (%d) by %s.", TimeDate(), OOC, PlayerName(playerid, true));
+		LogInstant("Game", "Server", "%s OOC toggle (%d) by %s.", TimeDate(), OOC, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "autostart"))
 	{
@@ -28989,14 +28989,14 @@ CMD:game(playerid, const params[])
 		if(copChaseManual)
 		{
 		    copChaseManual = false;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Auto copchase start has been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-			LogInstant("Game", "Server", "%s Auto start turned ON by %s.", TimeDate(), PlayerName(playerid, true));
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Auto copchase start has been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Game", "Server", "%s Auto start turned ON by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 		}
 		else
 		{
 		    copChaseManual = true;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Auto copchase start has been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
-			LogInstant("Game", "Server", "%s Auto start turned OFF by %s.", TimeDate(), PlayerName(playerid, true));
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Auto copchase start has been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Game", "Server", "%s Auto start turned OFF by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 		}
 	}
 	else if(!strcmp(option, "freeze"))
@@ -29241,11 +29241,11 @@ CMD:ann2(playerid, const params[])
 	{
 		if(PlayerInfo[playerid][Anonymous])
 		{
-			SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s:{ffffff} %s.", PlayerName(playerid,true), iText);
+			SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s:{ffffff} %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), iText);
 		}
 		else
 		{
-			SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s %s:{ffffff} %s.", AdminLevelName(playerid), PlayerName(playerid,true), iText);
+			SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s %s:{ffffff} %s.", AdminLevelName(playerid), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), iText);
 		}
 	}
 	GameTextForAll(iText, (time * 1000), style);
@@ -29265,7 +29265,7 @@ CMD:ann(playerid, const params[])
 	if(PlayerInfo[playerid][Donator]) name = DonatorLevelName(playerid, true);
 	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null")) name = AdminLevelName(playerid, true);
 
-	format(text, 256, "{8bbc8b}[ ANNOUNCEMENT ]  {FFFFFF}%s {FFFFFF}%s: %s", name, PlayerName(playerid, true), iText);
+	format(text, 256, "{8bbc8b}[ ANNOUNCEMENT ]  {FFFFFF}%s {FFFFFF}%s: %s", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), iText);
   	new
 			string2[135],
 			splitpos;
@@ -29280,7 +29280,7 @@ CMD:ann(playerid, const params[])
 			    break;
 			}
 		}
-		strcat(string2, sprintf("{8bbc8b}[ ANNOUNCEMENT ]  {FFFFFF}%s {FFFFFF}%s: ..", name, PlayerName(playerid, true)));
+		strcat(string2, sprintf("{8bbc8b}[ ANNOUNCEMENT ]  {FFFFFF}%s {FFFFFF}%s: ..", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		strcat(string2, text[splitpos]);
 		text[splitpos] = EOS;
 	}
@@ -33210,7 +33210,7 @@ Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
     if(listitem > sizeof(mapLocations) || listitem < 0) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
 	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", mapNames[listitem], PlayerName(playerid, true));
 	nextGameMap = listitem;
-	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", TimeDate(), mapNames[listitem], PlayerName(playerid, true));
+	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", TimeDate(), mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	return 1;
 }
 
