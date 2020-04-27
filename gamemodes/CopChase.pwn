@@ -6090,6 +6090,23 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
     return 1;
 }
 
+
+ReplaceUnderscores(const szName[])
+{
+	new szRet[MAX_PLAYER_NAME];
+	format(szRet, MAX_PLAYER_NAME, szName);
+
+	new len = strlen(szRet);
+	
+	for(new ni = 0; ni < len; ni++ )
+	{
+		if ( szRet[ ni ] == '_' )
+			szRet[ ni ] = ' ';
+	}
+		
+	return szRet;
+}
+
 PlayerName(playerid, bool:removespaces=false, bool:masked=false)
 {
 	new name[MAX_PLAYER_NAME];
@@ -15845,7 +15862,7 @@ CMD:fakekick(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 
 	new prntStr[512];
-	format(prntStr, 512, COLOR_ADMINCOMMAND"AdmCmd: %s was kicked by %s, reason: %s", PlayerName(target, true), PlayerName(playerid, true), reason);
+	format(prntStr, 512, COLOR_ADMINCOMMAND"AdmCmd: %s was kicked by %s, reason: %s", PlayerName(target, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), reason);
 	foreach(new i : Player) SendClientMessageEx(i, COLOR_WHITE, prntStr);
 
 	SendClientMessage(target, 0xA9C4E4AA, "Server closed the connection.");
@@ -15940,12 +15957,12 @@ CMD:kick(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	new prntStr[512];
-	format(prntStr, 512, "AdmCmd: %s was kicked by %s, reason: %s", PlayerName(target, true), PlayerName(playerid, true), reason);
+	format(prntStr, 512, "AdmCmd: %s was kicked by %s, reason: %s", PlayerName(target, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), reason);
 	foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 
 	if(PlayerInfo[target][LoggedIn] == true) 
 	{
-		AddToAdminRecord(target, PlayerName(playerid, true), "Kicked for %s.", reason);
+		AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Kicked for %s.", reason);
 		SavePlayer(target);
 	}
 
@@ -16370,7 +16387,7 @@ CMD:mutel(playerid, const params[])
 	format(PlayerInfo[target][MuteReason], 128, "Foreign Language");
 
 	new prntStr[512];
-	format(prntStr, 512, "AdmCmd: %s was muted by %s for %d minutes for foreign languages.", PlayerName(target, true), PlayerName(playerid, true), time);
+	format(prntStr, 512, "AdmCmd: %s was muted by %s for %d minutes for foreign languages.", PlayerName(target, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), time);
 	if(PlayerInfo[playerid][Anonymous] == true) format(prntStr, 512, "AdmCmd: %s was muted for %d minutes for foreign languages.", PlayerName(target, true), time);
 	SendClientMessageEx(target, COLOR_ACMD, "[!]{ffffff} You have been muted for using a foreign language in a public chat which is against the rules.");
 	SendClientMessageEx(target, COLOR_GREEN, "TIP:{ffffff} To avoid this, please use {ffff00}/languages (/L){ffffff} to speak a foreign language.");
@@ -16402,7 +16419,7 @@ CMD:mutel(playerid, const params[])
 		if(len > 128) SendClientMessageEx(i, COLOR_ACMD, string2);
 	}
 
-    AddToAdminRecord(target, PlayerName(playerid, true), "Foreign language mute (%d minutes)", time);
+    AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Foreign language mute (%d minutes)", time);
 	return 1;
 }
 
@@ -16419,7 +16436,7 @@ CMD:mute(playerid, const params[])
 	format(PlayerInfo[target][MuteReason], 128, reason);
 
 	new prntStr[512];
-	format(prntStr, 512, "AdmCmd: %s was muted by %s for %d minutes, reason: %s", PlayerName(target, true), PlayerName(playerid, true), time, reason);
+	format(prntStr, 512, "AdmCmd: %s was muted by %s for %d minutes, reason: %s", PlayerName(target, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), time, reason);
 	if(PlayerInfo[playerid][Anonymous] == true) format(prntStr, 512, "AdmCmd: %s was muted for %d minutes, reason: %s", PlayerName(target, true), time, reason);
 	new len = strlen(prntStr);
 	new string2[128];
@@ -16449,7 +16466,7 @@ CMD:mute(playerid, const params[])
 		if(len > 128) SendClientMessageEx(i, COLOR_ACMD, string2);
 	}
 
-    AddToAdminRecord(target, PlayerName(playerid, true), "Muted for %s. (%d minutes)", reason, time);
+    AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Muted for %s. (%d minutes)", reason, time);
 	return 1;
 }
 
@@ -16463,9 +16480,9 @@ CMD:unmute(playerid, const params[])
     if(PlayerInfo[target][Muted] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot unmute someone who is not muted!");
 	PlayerInfo[target][Muted] = 0;
 	PlayerInfo[target][MuteTimeLeft] = 0;
-	format(PlayerInfo[target][MuteReason], 127, sprintf("Unmuted by %s", PlayerName(playerid, true)));
+	format(PlayerInfo[target][MuteReason], 127, sprintf("Unmuted by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 
-	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by {FF6347}%s %s", PlayerName(target, true), AdminLevelName(playerid, true), PlayerName(playerid, true)));
+	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by {FF6347}%s %s", PlayerName(target, true), AdminLevelName(playerid, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	return 1;
 }
 
@@ -16479,7 +16496,7 @@ CMD:jail(playerid, const params[])
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot jail higher or equal admin than you!");
 	JailPlayer(target, time, reason);
 	new prntStr[512];
-	format(prntStr, 512, "AdmCmd: %s was jailed by %s for %d minutes, reason: %s", PlayerName(target, true), PlayerName(playerid, true), time, reason);
+	format(prntStr, 512, "AdmCmd: %s was jailed by %s for %d minutes, reason: %s", PlayerName(target, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), time, reason);
 	if(PlayerInfo[playerid][Anonymous] == true) format(prntStr, 512, "AdmCmd: %s was jailed for %d minutes, reason: %s", PlayerName(target, true), time, reason);
 	new len = strlen(prntStr);
 	new string2[128];
@@ -16527,7 +16544,7 @@ CMD:warn(playerid, const params[])
 	PlayerInfo[target][Warns]++;
 	format(PlayerInfo[target][LastWarnReason], 127, reason);
 	new prntStr[512];
-	format(prntStr, 512, "AdmCmd: %s was warned by %s, reason: %s", PlayerName(target, true), PlayerName(playerid, true), reason);
+	format(prntStr, 512, "AdmCmd: %s was warned by %s, reason: %s", PlayerName(target, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), reason);
 	if(PlayerInfo[playerid][Anonymous] == true) format(prntStr, 512, "AdmCmd: %s was warned for %s", PlayerName(target, true), reason);
 	new len = strlen(prntStr);
 	new string2[128];
@@ -16574,7 +16591,7 @@ CMD:unjail(playerid, const params[])
     if(PlayerInfo[target][Jailed] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot unjail someone who is not jailed!");
 	PlayerInfo[target][Jailed] = 0;
 	PlayerInfo[target][JailTimeLeft] = 0;	
-	format(PlayerInfo[target][JailReason], 127, sprintf("Unjailed by %s", PlayerName(playerid, true)));
+	format(PlayerInfo[target][JailReason], 127, sprintf("Unjailed by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	SpawnPlayer(target);
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Unjailed %s.", TimeDate(), PlayerName(target, true));
 	if(PlayerInfo[playerid][Anonymous] == false) AdminMsgToAll(sprintf("{FF6347}%s was unjailed by %s %s", PlayerName(target, true), AdminLevelName(playerid, true), PlayerName(playerid, true)));
@@ -16841,7 +16858,7 @@ CMD:fakeban(playerid, const params[])
 	new target, reason[256];
 	if(sscanf(params, "us[256]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakeban [target] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	BanPlayer(PlayerName(playerid), target, reason, true, 8760, false, true);
+	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, true, 8760, false, true);
 	SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (Kicked)", PlayerName(target, true)));
 	return 1;
 }
@@ -16864,7 +16881,7 @@ CMD:ban(playerid, const params[])
 		AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Banned for %d hours: %s", hours, reason);
 	}
 
-	BanPlayer(PlayerName(playerid), target, reason, false, hours, false);
+	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, false, hours, false);
 	return 1;
 }
 
@@ -16903,7 +16920,7 @@ CMD:oban(playerid, const params[])
 				mysql_query(Database, string);
 
 				new prntStr[512];
-				format(prntStr, 512, "AdmCmd: %s has offline-banned %s for %s (%d hours)", PlayerInfo[playerid][NameBeforeHide], name, reason, hours);
+				format(prntStr, 512, "AdmCmd: %s has offline-banned %s for %s (%d hours)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), name, reason, hours);
 				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been banned for %s.", name, accid, reason);
@@ -16945,7 +16962,7 @@ CMD:ounjail(playerid, const params[])
 
 			mysql_query(Database, string);
 			new prntStr[512];
-			format(prntStr, 512, "AdmCmd: %s was offline-unjailed %s", name, PlayerName(playerid, true));
+			format(prntStr, 512, "AdmCmd: %s was offline-unjailed %s", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been unjailed.", name, accid);
 		}
@@ -16991,7 +17008,7 @@ CMD:ojail(playerid, const params[])
 
 			mysql_query(Database, string);
 			new prntStr[512];
-			format(prntStr, 512, "AdmCmd: %s has offline-jailed %s for %s (%d minutes)", PlayerInfo[playerid][NameBeforeHide], name, reason, minutes);
+			format(prntStr, 512, "AdmCmd: %s has offline-jailed %s for %s (%d minutes)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), name, reason, minutes);
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been jailed for %d minutes: %s.", name, accid, minutes, reason);
 			Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s o-jailed %s for %s. (%d mins)", TimeDate(), name, reason, minutes);
@@ -17032,7 +17049,7 @@ CMD:oipban(playerid, const params[])
 			if(banned == 2) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is already banned!", name, accid);
 		    else
 		    {
-		        AddToAdminRecordEx(accid, PlayerName(playerid, true), "Offline-IP banned for %s", reason);
+		        AddToAdminRecordEx(accid, PlayerInfo[playerid][NameBeforeHide], "Offline-IP banned for %s", reason);
 		        
 		        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
 				`Banned` = %d, `Banner` = '%e', `BanReason` = '%e', `BanDate` = '%e' WHERE `ID` = %d",\
@@ -17040,7 +17057,7 @@ CMD:oipban(playerid, const params[])
 
 				mysql_query(Database, string);
 				new prntStr[512];
-				format(prntStr, 512, "AdmCmd: %s was offline-permanently banned by %s, reason: %s", name, PlayerName(playerid, true), reason);
+				format(prntStr, 512, "AdmCmd: %s was offline-permanently banned by %s, reason: %s", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), reason);
 				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 				new cmd[128];
 				format(cmd, 128, "banip %s", lIP);
@@ -17640,7 +17657,7 @@ CMD:ipban(playerid, const params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 
-	BanPlayer(PlayerName(playerid), target, reason, true);
+	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, true);
 	AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "IP-Banned for %s.", reason);
 
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s ipbanned %s for %s.", TimeDate(), PlayerName(target, true), reason);
