@@ -30073,9 +30073,9 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/removeveh /fixallvehs /set(time/weather) /avehcolor /ann(ounce)", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changemypin /handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes /shotlisten", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
@@ -30089,26 +30089,28 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby", AdminLevelNameEx(3, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /removeallvehs /setteamar /setteamhp", AdminLevelNameEx(3, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /grantfugitive /ocheckstats", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /removeallvehs /setteamar", AdminLevelNameEx(3, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /grantfugitive /ocheckstats /setteamhp", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /happyhours /setscore /setname /setwarns /serveroptions /createtp", AdminLevelNameEx(4, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /bannedgpcis", AdminLevelNameEx(4, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /happyhours /setscore /setname /setwarns /serveroptions", AdminLevelNameEx(4, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /bannedgpcis /createtp", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setkills /settag /monstermode /setdeaths /settp /deletetp", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask /hidesb /fakeleave", AdminLevelNameEx(4, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 5)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only) /anonmsg", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /cough /jumpcar /turncar /givenamechange /clearloginhistory /ochangepin", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin /clearadminrecord", AdminLevelNameEx(5, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only)", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /cough /jumpcar /turncar /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin ", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /motd /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator /clearlogs", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /motd /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars ", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
@@ -30182,6 +30184,8 @@ CMD:anonmsg(playerid, const params[])
 
 CMD:monstermode(playerid)
 {
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+
 	MonsterMode = !MonsterMode;
 	SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} Monster mode has been turned %s by an administrator!", MonsterMode == true ? "ON" : "OFF");
 	return 1;
