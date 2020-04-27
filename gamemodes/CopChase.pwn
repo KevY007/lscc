@@ -11277,6 +11277,8 @@ CMD:acceptduel(playerid, const params[])
 #if defined dcconnector_included
 CMD:dcpm(playerid, const params[])
 {
+	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER:{ffffff} This was moved to {ffff00}/discord -> #report-player{ffffff}.");
+/*
 	new cooldown = GetPVarInt(playerid, "DC_PM_CD");
 
 	if (PlayerInfo[playerid][Score] <= 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need atleast 500 score to use this.");
@@ -11308,8 +11310,10 @@ CMD:dcpm(playerid, const params[])
 
 		SendClientMessageEx(playerid, COLOR_DARKRED, "Abuse this and you will end up being banned. DO NOT use this if you have no idea what this is.");
 	}
+	
 
 	SetPVarInt(playerid, "DC_PM_CD", gettime() + 10);
+*/
  	return 1;
 }
 
@@ -30766,6 +30770,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Moved /hitmarker, /togglepairing, /hitsound and /togweather to /tog.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed /slapdist slapping the checked player instead of the target they shoot.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed ELM temporarily (sirens still exist).\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Disabled /dcpm since you can now use the #report-player channel on /discord.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
