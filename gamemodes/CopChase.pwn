@@ -24708,6 +24708,13 @@ public PutPlayerInVehicleDelayed(playerid, vehicleid, seat)
   	return 1;
 }
 
+forward public PutPlayerInVehicleDelayedEx(playerid, vehicleid, seat);
+public PutPlayerInVehicleDelayedEx(playerid, vehicleid, seat)
+{
+	PutPlayerInVehicle(playerid, vehicleid, seat);
+  	return 1;
+}
+
 Dialog:BUYLOADOUT(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
@@ -29348,8 +29355,8 @@ CMD:swapseats(playerid, const params[])
 		SetPlayerPos(playerid, pX, pY, pZ);
 		SetPlayerPos(targetid, pX, pY, pZ);
 
-		SetTimerEx("PutPlayerInVehicleDelayed", GetPlayerPing(playerid) + GetPlayerPing(targetid) + 250, false, "ddd", targetid, vid, playerSeat);
-		SetTimerEx("PutPlayerInVehicleDelayed", GetPlayerPing(playerid) + GetPlayerPing(targetid) + 250, false, "ddd", playerid, vid, targetSeat);
+		SetTimerEx("PutPlayerInVehicleDelayedEx", GetPlayerPing(playerid) + GetPlayerPing(targetid) + 250, false, "ddd", targetid, vid, playerSeat);
+		SetTimerEx("PutPlayerInVehicleDelayedEx", GetPlayerPing(playerid) + GetPlayerPing(targetid) + 250, false, "ddd", playerid, vid, targetSeat);
 
 		SendClientMessage(playerid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 		SendClientMessage(targetid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
@@ -29442,8 +29449,8 @@ CMD:forceswapseats(playerid, const params[])
 	SetPlayerPos(targetid2, pX, pY, pZ);
 	SetPlayerPos(targetid, pX, pY, pZ);
 
-	SetTimerEx("PutPlayerInVehicleDelayed", GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 250, false, "ddd", targetid, vid, playerSeat);
-	SetTimerEx("PutPlayerInVehicleDelayed", GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 250, false, "ddd", targetid2, vid, targetSeat);
+	SetTimerEx("PutPlayerInVehicleDelayedEx", GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 250, false, "ddd", targetid, vid, playerSeat);
+	SetTimerEx("PutPlayerInVehicleDelayedEx", GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 250, false, "ddd", targetid2, vid, targetSeat);
 
 	SendClientMessage(playerid, COLOR_WHITE, "Forced swapseat.");
 	
@@ -30638,6 +30645,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/drag{ffffff} system has been implemented!\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug: 'you are already robbing someone' message after failing a robbery.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Tracker should no longer pop the tires on fugitives' vehicles.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed vehicle being repaired on swapseat.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Removed debug messages popping up in /toys -> Delete.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Moved /hitmarker, /togglepairing, /hitsound and /togweather to /tog.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed ELM temporarily (sirens still exist).\n");
