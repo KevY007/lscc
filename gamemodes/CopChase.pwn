@@ -12969,10 +12969,26 @@ public PlayerActionTimer(playerid, action_type, target)
 
 		if(cancelledAction[playerid])
 		{
+			SetPlayerChatBubble(playerid, "(( ACTION CANCELLED ))", COLOR_YELLOW, 12.0, 2000);	
 			ClearAnimations(playerid);
 			TogglePlayerControllable(playerid, true);
 
-			SendClientMessage(playerid, COLOR_RED, ">>{ffffff} You have cancelled your action and... nothing happened.");			
+			SendClientMessage(playerid, COLOR_RED, ">>{ffffff} You have cancelled your action and... nothing happened.");	
+
+			// resetting some variables
+			if(isReviving[playerid] == true)
+			{
+				beingRevived[target] = -1;
+				isReviving[playerid] = false;
+				ApplyAnimation(target, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+				reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
+			}
+			else
+			{
+				isHotwiring[playerid] = false;	
+				isRobbingCar[playerid] = false;				
+				isRobbingPlayer[playerid] = false;
+			}
 		}
 		else if(!cancelledAction[playerid])
 		{
@@ -13442,6 +13458,7 @@ CMD:medkit(playerid, const params[])
 		if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Invalid player ID!");	
 		if(target == playerid) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} no.");	
 		new Float:trX, Float:trY, Float:trZ;
+		GetPlayerPos(target, trX, trY, trZ);
 		if(!IsPlayerInRangeOfPoint(playerid, 3.0, trX, trY, trZ)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You aren't near the player!");	
 		if(PlayerInfo[playerid][MedKit] <= 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You don't have any medkits!");
 		if(PlayerInfo[target][MedKit] >= 5) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target has maximum amount of medkits! [5/5]");	
@@ -24500,7 +24517,6 @@ CMD:revive(playerid, params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
 	if(playerWounded[target] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player isn't brutally wounded.");
 	if(playerWounded[target] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player is dead.");
-	if(BodypartHits[target][6] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player has been shot in the head - they cannot be revived!");
 
 	if(DraggingPlayer[playerid] != -1 || DraggedPlayer[target] != -1) 
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target is being dragged or you are dragging someone right now!");
@@ -32156,8 +32172,6 @@ public OnPlayerCarSurf(playerid, vehicleid)
 		{
 			if(PlayerInfo[playerid][Admin] < 2)
 			{
-				if(GetVehicleSpeed(vehicleid) >= 30.0)
-				{
 					GameTextForPlayer(playerid, "~r~CARSURFING ~w~IS NOT ALLOWED!", 3000, 4);
 					new Float:pos[3];
 					GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
@@ -32167,7 +32181,6 @@ public OnPlayerCarSurf(playerid, vehicleid)
 					SetTimerEx("Unfreeze", 500, false, "d", playerid);
 					Action(playerid, "falls off the vehicle's roof.");
 					NearMessage(playerid,sprintf("%s says: Oh shit, I'm an idiot! Why was I standing on top of a moving vehicle?", PlayerName(playerid, true)),COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
-				}
 			}
 		}
 	}
