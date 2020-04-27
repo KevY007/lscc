@@ -28650,6 +28650,7 @@ CMD:serveroptions(playerid, const params[])
 	}
 	else if(!strcmp(option, "teambalance"))
 	{
+		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Valid options for teambalance are <event/copchase> (e.g. /serveroptions teambalance event)");
 		if(!strcmp(par, "copchase"))
 		{
 			Dialog_Show(playerid, COPCHASE_PERCENT, DIALOG_STYLE_TABLIST_HEADERS, "{00c3ff}Copchase Team Percentage",
@@ -30527,8 +30528,13 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti Car Surf{ffffff} system has been implemented!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/drag{ffffff} system has been implemented!\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug: 'you are already robbing someone' message after failing a robbery.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Tracker should no longer pop the tires on fugitives' vehicles.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Removed debug messages popping up in /toys -> Delete.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Moved /hitmarker, /hitsound and /togweather to /tog.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Move /setteambalanace to /serveroptions for higher level staff.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed ELM temporarily (sirens still exist).\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed the INSTANT DEATH when shot in the head, you'll be brutally wounded instead.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
