@@ -7028,7 +7028,8 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		if(!IsPlayerConnected(playerid)) return 1;
 		if(PlayerInfo[playerid][LoggedIn] == false) return 1;
 
-		format(pName, sizeof pName, PlayerName(playerid, true));
+		format(pName, sizeof pName, PlayerInfo[playerid][NameBeforeHide]);
+		strreplace(PlayerInfo[playerid][NameBeforeHide], "_", " ");
 	}
 	else
 	{
