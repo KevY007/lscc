@@ -30646,9 +30646,11 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug: 'you are already robbing someone' message after failing a robbery.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Tracker should no longer pop the tires on fugitives' vehicles.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed vehicle being repaired on swapseat.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where some messages didn't appear in /robcar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Removed debug messages popping up in /toys -> Delete.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Moved /hitmarker, /togglepairing, /hitsound and /togweather to /tog.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed ELM temporarily (sirens still exist).\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} /setteambalance for admins is now integrated into the /game command (/game teambalance).\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Removed the INSTANT DEATH when shot in the head, you'll be brutally wounded instead.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -31633,7 +31635,7 @@ CMD:robcar(playerid)
 	SetVehicleParamsEx(car, engine, lights, 1, doors, 1, 1, 1); // the trunk shall open	
 	ActionTime[playerid] = 5;
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 7, car);
-	Action(playerid, sprintf("searches for anything helpful inside the %s's trunk.", GetVehicleNameFromModelEx(car, 1)));
+	Action(playerid, sprintf("searches for anything helpful inside the %s's trunk.", GetVehicleNameFromModelEx(GetVehicleModel(car), 1)));
 	SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are now searching this vehicle's trunk for anything valuable.");
 
 	new Float:x, Float:y, Float:z;
