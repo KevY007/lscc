@@ -5615,7 +5615,7 @@ new buyFugitiveCarArray[] =
 	401, 404, 412, 413, 419, 421, 426, 436, 438, 439, 458, 466, 467, 
 	474, 475, 491, 496, 500, 516, 517, 518, 526, 527, 529, 533, 534,
 	535, 536, 540, 542, 543, 545, 546, 547, 549, 551, 555, 558, 559, 560, 
-	561, 562, 575, 576, 580, 587, 589, 602, 603
+	561, 562, 575, 576, 580, 587, 589, 602, 603, 424
 };
 
 new fugitiveCarArray[] =
@@ -5623,7 +5623,7 @@ new fugitiveCarArray[] =
 	18631, 401, 404, 412, 413, 419, 421, 426, 436, 438, 439, 458, 466, 467, 
 	474, 475, 491, 496, 500, 516, 517, 518, 526, 527, 529, 533, 534,
 	535, 536, 540, 542, 543, 545, 546, 547, 549, 551, 555, 558, 559, 560, 
-	561, 562, 575, 576, 580, 587, 589, 602, 603
+	561, 562, 575, 576, 580, 587, 589, 602, 603, 424
 };
 
 VehiclePrice(modelid)
@@ -5695,6 +5695,7 @@ VehiclePrice(modelid)
 		case 589: price = 6000;
 		case 602: price = 8000;
 		case 603: price = 10000;
+		case 424: price = 5000;
 		default: price = 100000000;
 	}
 	return price;
@@ -20972,26 +20973,26 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 26:
 			{
-				damage = 23.5;
+				damage = 32.5;
 				penetration = 40.0;
 				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
 				{
-					damage = 35.0;
+					damage = 50.0;
 					penetration = 75.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 				{
-					damage = 30.0;
+					damage = 47.0;
 					penetration = 30.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
 				{
-					damage = 29.0;
+					damage = 34.0;
 					penetration = 20.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 25.0)
 				{
-					damage = 25.0;
+					damage = 26.5;
 					penetration = 0.0;
 				}
 				if(bodypart == 9)
@@ -24152,7 +24153,7 @@ public OpenSwatGates()
 
 TwoFugitiveVehicle(hsiuVehs = 0)
 {
-	new vehicle = random(14);
+	new vehicle = random(15);
 	new model = 420;
 	switch(vehicle)
 	{
@@ -24171,6 +24172,7 @@ TwoFugitiveVehicle(hsiuVehs = 0)
 		case 12: model = 492;
 		case 13: model = 463;
 		case 14: model = 586;
+		case 15: model = 424;
 		default: model = 566;
 	}
 	return model;
@@ -30708,9 +30710,11 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/cancel{ffffff} to stop actions such as lockpicking, robbing, etc.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now pass medkits with {ffff00}/medkit pass{ffffff}.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can now remove barricades from doors {ffff00}(/barricade remove){ffffff}.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} BF Injection added as a purchasable fugitive vehicle.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug: 'you are already robbing someone' message after failing a robbery.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Tracker should no longer pop the tires on fugitives' vehicles.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed vehicle being repaired on swapseat.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Sawn Off shotgun damage buffed so it is worth using if received from /robcar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where some messages didn't appear in /robcar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Removed debug messages popping up in /toys -> Delete.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Moved /hitmarker, /togglepairing, /hitsound and /togweather to /tog.\n");
