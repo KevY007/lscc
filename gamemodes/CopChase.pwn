@@ -27677,7 +27677,11 @@ CMD:admins(playerid, const params[])
 	            	if(PlayerInfo[h][Anonymous] == true || GetPVarInt(h, "PHidden") == 1) continue;
 				}
 	            count++;
-				format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), AdminLevelName(h, true), h);
+
+				if(PlayerInfo[playerid][Admin] >= 4)
+					format(addon, 256, "{FFFFFF}%s (%s)\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), PlayerInfo[h][NameBeforeHide], AdminLevelName(h, true), h);
+				else
+					format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), AdminLevelName(h, true), h);
 
 				strcat(list, addon);
 	        }
