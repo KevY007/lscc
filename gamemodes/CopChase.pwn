@@ -7884,7 +7884,7 @@ CMD:barricade(playerid, const params[])
 				BarricadedDoor[i] = false;
 				DoorBeingRammed[i] = false;
 				Action(playerid, "removes the wooden planks off the door.");
-				Delete3DTextLabel(BarricadedText[i]);
+				DestroyDynamic3DTextLabel(BarricadedText[i]);
 			}
 		}			
 	}
