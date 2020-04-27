@@ -13440,6 +13440,7 @@ CMD:medkit(playerid, const params[])
 	else if(!strcmp(option, "pass"))
 	{
 		if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Invalid player ID!");	
+		if(target == playerid) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} no.");	
 		new Float:trX, Float:trY, Float:trZ;
 		if(!IsPlayerInRangeOfPoint(playerid, 3.0, trX, trY, trZ)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You aren't near the player!");	
 		if(PlayerInfo[playerid][MedKit] <= 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You don't have any medkits!");
@@ -30745,7 +30746,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Sawn Off shotgun damage buffed so it is worth using if received from /robcar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where some messages didn't appear in /robcar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Removed debug messages popping up in /toys -> Delete.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} /setteambalance for admins is now integrated into the /game command (/game teambalance).\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} /setteambalance for admins is now integrated into the /serveroptions command (/game teambalance).\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Moved /hitmarker, /togglepairing, /hitsound and /togweather to /tog.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed /slapdist slapping the checked player instead of the target they shoot.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed ELM temporarily (sirens still exist).\n");
