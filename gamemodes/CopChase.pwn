@@ -1077,6 +1077,7 @@ enum ePlayerData
 	ConnectionMinutes,
 	ConnectionHours,
 	NameBeforeHide[MAX_PLAYER_NAME],
+	ScoreBeforeHide,
 
 	VehicleOfferedTo,
 	VehicleOfferedPrice,
@@ -29545,36 +29546,43 @@ CMD:fakejoin(playerid, const params[])
 	return 1;
 }
 
+ReadFileRandomLine(const efilename[])
+{
+	new src[128];
+
+    new File:file = fopen(efilename, io_read);
+
+    while(fread(file, src)) 
+    {
+        if(random(3) == 1)
+        {
+            fclose(file);
+            src[strlen(src) - 1] = 0;
+            return src;
+        }
+    }
+    fclose(file);
+    src[strlen(src) - 1] = 0;
+    return src;
+}
+
 CMD:hidesb(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
 	if(GetPVarInt(playerid, "PHidden") != 1)
 	{
 		GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
+		PlayerInfo[playerid][ScoreBeforeHide] = GetPlayerScore(playerid);
 
 	    SetPVarInt(playerid, "PHidden", 1);
 
-		new eTempName[16];
-		format(eTempName, 16, "");
+		new eTempName[12];
+		format(eTempName, 12, ReadFileRandomLine("fakenames.txt"));
+		strcat(eTempName, ReadFileRandomLine("fakenames.txt"));
 
-		new LetterList[32][] =
-		{
-			"h", "B", "f", "D", "E", "a", "G", "H", "I", "J", "K", "L", "M", "N", "p", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
-			"o", "l", "i", "w", "x", "n"
-		};
-
-		for(new x = 0; x < 24; x++)
-		{
-			switch(random(3)) // 0 and 2 = leter, more letters less number
-			{
-				case 0: strcat(eTempName, LetterList[random(sizeof(LetterList))]);
-				case 1: strcat(eTempName, sprintf("%d", random(9)));
-				default: strcat(eTempName, LetterList[random(sizeof(LetterList))]);
-			}
-		}
-
-		SendClientMessageEx(playerid, COLOR_GREEN, "Hidden you from other's scoreboard & gave you a temporary name: %s", eTempName);
+		SendClientMessageEx(playerid, COLOR_GREEN, "Hidden from SB (might wanna /fakeleave or join) & gave you name: %s", eTempName);
 		SetPlayerName(playerid, eTempName);
+		SetPlayerScore(playerid, random(1000));
 		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, eTempName);
 		
 		foreach(new p : Player)
@@ -29593,6 +29601,7 @@ CMD:hidesb(playerid, const params[])
 	{
 		SetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide]);
 		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, PlayerInfo[playerid][NameBeforeHide]);
+		SetPlayerScore(playerid, PlayerInfo[playerid][ScoreBeforeHide]);
 
 		UpdatePlayerToys(playerid);
 	    SetPVarInt(playerid, "PHidden", 0);
