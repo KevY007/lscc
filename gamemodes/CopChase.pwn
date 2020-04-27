@@ -29554,22 +29554,20 @@ CMD:hidesb(playerid, const params[])
 
 	    SetPVarInt(playerid, "PHidden", 1);
 
-		new eTempName[MAX_PLAYER_NAME];
-		format(eTempName, MAX_PLAYER_NAME, "");
+		new eTempName[16];
+		format(eTempName, 16, "");
 
-		new LetterList[52][] =
+		new LetterList[26][] =
 		{
-			"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
-			"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"
+			"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"
 		};
 
-		for(new x = 0; x < MAX_PLAYER_NAME; x++)
+		for(new x = 0; x < 24; x++)
 		{
 			switch(random(3)) // 0 and 2 = leter, more letters less number
 			{
 				case 0: strcat(eTempName, LetterList[random(sizeof(LetterList))]);
-				case 1: strcat(eTempName, sprintf("%d", random(10)));
-				default: strcat(eTempName, LetterList[random(sizeof(LetterList))]);
+				case 1: strcat(eTempName, sprintf("%d", random(9)));
 			}
 		}
 
