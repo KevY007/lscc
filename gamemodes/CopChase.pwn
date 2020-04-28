@@ -22751,14 +22751,16 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 			if(taken[donor] == 1) continue;
 
+			Iter_Add(DonatorsProcessed, donor);
+
 			if(PlayerInfo[donor][GrantFugitive])
 			{
 				SendClientMessageEx(donor, COLOR_GREEN, "You have GrantFugitive flag, you have been guaranteed fugitive!");
 				guy = donor;
+
+				break;
 			}
-
-			Iter_Add(DonatorsProcessed, donor);
-
+			
 			new chance = random(10); // 0 - 9
 			switch(PlayerInfo[donor][Donator])
 			{
