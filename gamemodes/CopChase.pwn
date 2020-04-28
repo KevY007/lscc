@@ -14980,7 +14980,7 @@ public PlayerUpdateTimer(playerid)
 		}
 
 		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-			(( Has been hit %d times and knocked\n out, /revive %d to help them up. ))", count, playerid));
+			(( Has been hit %d times and knocked\n out, /revive %d to help or /drag %d to move them. ))", count, playerid, playerid));
 
 		SetPlayerArmedWeapon(playerid, 0);
 	}
@@ -21445,8 +21445,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(BodypartHits[damagedid][6] < 2)
 			{
 				Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-				(( Has been hit %d times and knocked\n out, /revive %d to help them up. ))\n\
-							))\n", count, damagedid));
+				(( Has been hit %d times and knocked\n out, /revive %d to help or /drag %d to move them. ))\n\
+							))\n", count, damagedid, damagedid));
 			}
 			else
 			{
