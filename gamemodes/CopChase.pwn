@@ -22755,7 +22755,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 			if(PlayerInfo[donor][GrantFugitive])
 			{
-				SendClientMessageEx(donor, COLOR_GREEN, "You have GrantFugitive flag, you have been guaranteed fugitive!");
 				guy = donor;
 
 				break;
@@ -22798,6 +22797,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 		PlayerInfo[guy][inGame] = true;
 		PlayerInfo[guy][currentTeam] = 2;
 		Iter_Add(Fugitives, guy);
+
+		if(PlayerInfo[guy][GrantFugitive])
+			SendClientMessageEx(guy, COLOR_GREEN, "You have GrantFugitive flag, you have been guaranteed fugitive!");
 	}
 
 	foreach(new p : gamePlayers)
