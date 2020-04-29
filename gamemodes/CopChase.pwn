@@ -104,6 +104,7 @@
 #include "mapping\5.4.7-mappings.pwn"
 #include "mapping\5.5.4-mappings.pwn"
 #include "mapping\5.5.7-mappings.pwn"
+#include "mapping\gnaghouse.pwn"
 
 #define RPC_ServerJoin (137)
 #define RPC_ServerQuit (138)
@@ -217,6 +218,7 @@ CreateMappings()
 	CreateV549Mapping();
 	CreateV554Mapping();
 	CreateV557Mapping();
+	CreateGNAGHouseMapping();
 
 	printf("\n       > Created %d objects in mappings.\n", GetObjectCount());
     return 1;
@@ -252,6 +254,8 @@ InitMappings(playerid)
 	InitV549Mapping(playerid);
 	InitV554Mapping(playerid);
 	InitV557Mapping(playerid);
+	InitGNAGHouseMapping(playerid);
+
 	return 1;
 }
 
