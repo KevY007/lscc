@@ -27859,12 +27859,14 @@ CMD:clans(playerid, const params[])
 CMD:c(playerid, const params[])
 {
 	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any clan!");
-
+	if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
+	new iText[100];
+	if(sscanf(params, "s[100]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] c [Text]");
 	foreach(new p : Player)
 	{
 		if(PlayerInfo[p][LoggedIn] && PlayerInfo[p][ClanID] == PlayerInfo[playerid][ClanID])
 		{
-			SendClientMessageEx(p, 0x189A0EFF, "[%s] %s: %s", PlayerInfo[playerid][ClanRank], PlayerName(playerid, true), params);
+			SendClientMessageEx(p, 0x189A0EFF, "[%s] %s: %s", PlayerInfo[playerid][ClanRank], PlayerName(playerid, true), iText);
 		}
 	}
 	return 1;
@@ -30827,6 +30829,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Players who /q while being robbed will be jailed for two minutes.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players can no longer go to /lobby while being robbed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Completely dead players will no longer automatically be sent to lobby if being robbed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Muted players can no longer speak in /c(lan) chat.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Disabled /dcpm since you can now use the #report-player channel on /discord.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
