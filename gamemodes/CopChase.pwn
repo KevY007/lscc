@@ -30904,6 +30904,7 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} Four new police skins added.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players who /q while being robbed will now be jailed for two minutes.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}offline clan member kick{ffffff} - clan leaders can kick offline members.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives that can drive boats will now get the shot tag when they enter it.\n");
@@ -33145,7 +33146,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			SetPlayerSkin(playerid, 20079);
 			SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You've set your skin to the admin skin!");
 		}
-		case 20082..20098:
+		case 20082..200102:
 		{
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
