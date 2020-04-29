@@ -9109,12 +9109,30 @@ CMD:putinveh(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new id, veh, seat;
-    if (sscanf(params, "udd", id, veh, seat)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] putinveh [player] [vehicle id] [seat]");
-    if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not connected.");
-    if(!IsPlayerSpawned(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is currently spectating.");
-    if(!IsValidVehicle(veh)) return SendClientMessageEx(playerid, COLOR_RED, "That isn't a valid vehicle ID.");
-    PutPlayerInVehicle(id, veh, seat);
-    SendAdminMessage(sprintf("%s put player %s in a vehicle.", PlayerName(playerid, true), PlayerName(id, true)));
+    if (sscanf(params, "udd", id, veh, seat))
+	{
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] putinveh [player] [vehicle id] [seat]");
+		SendClientMessageEx(playerid, COLOR_USAGE, "[SEATS] 0 > Driver | 1 > Front passenger | 2 > Back left | 3 > Back right");
+		SendClientMessageEx(playerid, COLOR_USAGE, "[VEHICLE] Enter {ffffff}-1{AFAFAF} in vehicle ID parameter to put in your current vehicle.");
+	}
+	if(veh != -1)
+	{
+		if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not connected.");
+		if(!IsPlayerSpawned(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is currently spectating.");
+		if(!IsValidVehicle(veh)) return SendClientMessageEx(playerid, COLOR_RED, "That isn't a valid vehicle ID.");
+
+		PutPlayerInVehicle(id, veh, seat);
+		SendAdminMessage(sprintf("%s put player %s in a vehicle.", PlayerName(playerid, true), PlayerName(id, true)));
+	}
+	else
+	{
+		if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not connected.");
+		if(!IsPlayerSpawned(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is currently spectating.");
+		if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any vehicle!");
+
+		PutPlayerInVehicle(id, GetPlayerVehicleID(playerid), seat);
+		SendAdminMessage(sprintf("%s put player %s in a vehicle.", PlayerName(playerid, true), PlayerName(id, true)));
+	}
     return 1;
 }
 CMD:goto(playerid, const params[])
@@ -10932,6 +10950,21 @@ CMD:showadminrecord(playerid, const params[])
 	ShowAdminRecord(toshow, PlayerInfo[target][ID]);
   	return 1;
 }
+
+CMD:checkadminrecord(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new target;
+	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkadminrecord (PlayerID / PartOfName)");
+
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Target isn't connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "[!] {ffffff}Target isn't logged in!");
+
+	ShowAdminRecord(playerid, PlayerInfo[target][ID]);	
+	return 1;
+}
+
+CMD:cadmr(playerid, const params[]) return cmd_checkadminrecord(playerid, params);
 
 CMD:ravehs(playerid, const params[])
 {
@@ -20138,6 +20171,11 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 				GetPlayerPos(playerid, Float:x, Float:y, Float:z);
 				SetPlayerPos(playerid, Float:x, Float:y, Float:z + 2.5);
 			}
+			if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][Donator] > 0)
+			{				
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are trying to escape by boat and have the shot tag now!");
+				SetPlayerShot(playerid, "Aiding armed suspects");
+			}
 		}
 	}
 	if(newstate == PLAYER_STATE_PASSENGER || newstate == PLAYER_STATE_DRIVER)
@@ -26691,14 +26729,14 @@ public TimeUpdate()
 					if(WantedLevel[p] < 5) SetWantedLevel(p, 5);
 				}
 			}
-			if(escapeValue >= 60.0 && gameMap == 7)
+			if(escapeValue >= 35.0 && gameMap == 7)
 			{
 				foreach(new p : Fugitives)
 				{
 					if(PlayerInfo[p][hasShot] == false)
 					{
 						SetPlayerShot(p, "Attempted Assault on a Government Employee");
-						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}60 percent of the time has elapsed, you have the shot tag now.");
+						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}35 percent of the time has elapsed, you have the shot tag now.");
 					}
 				}
 			}			
@@ -28375,6 +28413,46 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 
 		ShowModelSelectionMenuEx(playerid, vList, cnt, "Transfer To Clan", SELECTION_CAR_TRANSFERCLAN);
 	}
+	else if(!strcmp(inputtext, "> Kick Offline Member"))
+	{
+		if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this.");
+
+		Dialog_Show(playerid, OFFCLANKICK, DIALOG_STYLE_INPUT, "Kick Offline Member", "Type in the full name of the player you wish to kick:", "Kick", "Cancel");
+	}
+	return 1;
+}
+Dialog:OFFCLANKICK(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+         return 1;
+
+	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any clan!");
+	if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this!");
+
+	new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+	if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
+
+	new string[256];
+	mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e' AND `ClanID` = %d", inputtext, PlayerInfo[playerid][ClanID]);
+	new Cache: cache = mysql_query(Database, string);
+	cache_set_active(cache);
+	
+	if(cache_num_rows())
+	{
+		if(GetPlayerIDFromName(inputtext) == INVALID_PLAYER_ID)
+		{
+			new string2[128];
+			mysql_format(Database, string2, sizeof(string2), "UPDATE `Accounts` SET `ClanID` = -1 WHERE `Name` = '%e", inputtext);
+			mysql_query(Database, string2, false);
+
+			SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[%s]{ffffff} You have kicked %s from the clan!", ClanData[PlayerInfo[playerid][ClanID]][Name], inputtext);
+		}
+		else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} That player is online! Use {ffff00}/clan > Kick Player{ffffff}.");
+	}
+	else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Entered name does not exist or is not in your clan!");
+
+	cache_delete(cache);
+
 	return 1;
 }
 
@@ -28432,7 +28510,7 @@ CMD:clan(playerid, const params[])
 		strcat(strDlg, "> Invite Player\n> Kick Member\n> Set Rank\n> Upgrade Slots\n");
 
 	if(PlayerInfo[playerid][ClanTier] == 0)
-		strcat(strDlg, "> Set Tier\n> Set MOTD\n> Clan Skin\n> Transfer Vehicle");
+		strcat(strDlg, "> Set Tier\n> Set MOTD\n> Clan Skin\n> Transfer Vehicle\n> Kick Offline Member");
 
 	Dialog_Show(playerid, CLANMENU, DIALOG_STYLE_LIST, "{FF6347}Clan Menu", strDlg, "Ok", "");
 	return 1;
@@ -30368,7 +30446,7 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr)", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
@@ -30826,9 +30904,14 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Players who /q while being robbed will be jailed for two minutes.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Players who /q while being robbed will now be jailed for two minutes.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}offline clan member kick{ffffff} - clan leaders can kick offline members.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives that can drive boats will now get the shot tag when they enter it.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/checkadminrecord{ffffff} - a simpler alternative to /showadminrecord for admins.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now get the shot tag at {ffff00}35 percent{ffffff} in Protect the President.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players can no longer go to /lobby while being robbed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Completely dead players will no longer automatically be sent to lobby if being robbed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Minor rework on admin {ffff00}/putinveh{ffffff} command.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Muted players can no longer speak in /c(lan) chat.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Disabled /dcpm since you can now use the #report-player channel on /discord.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
