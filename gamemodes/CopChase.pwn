@@ -33146,7 +33146,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			SetPlayerSkin(playerid, 20079);
 			SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You've set your skin to the admin skin!");
 		}
-		case 20082..200102:
+		case 20082..20102:
 		{
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
