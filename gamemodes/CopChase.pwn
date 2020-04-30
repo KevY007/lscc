@@ -7806,7 +7806,8 @@ CMD:ram(playerid)
 			}
 			SetTimerEx("breakIntoBuilding", 5000, false, "ii", playerid, i);
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You are now breaking into this building, stay near the door for five seconds.");
-
+			UpdateDynamic3DTextLabel(BarricadedText[i], 0xFF0000FF, "** DOOR IS BEING BROKEN INTO **");
+			
 			foreach(new z : Fugitives)
 			{
 				if(PlayerInfo[z][InsideTp] == i)
@@ -7834,6 +7835,8 @@ public breakIntoBuilding(playerid, tpid)
 		DoorBeingRammed[tpid] = false;
 		canPass = false;
 		Action(playerid, "fails to break open the door.");
+		UpdateDynamic3DTextLabel(BarricadedText[tpid], 0xFF5429FF, "** DOOR IS PARTIALLY BROKEN (( STOPPED BREAKING )) **");
+
 	}
 	if(playerWounded[playerid] > 0)
 	{
@@ -7841,6 +7844,7 @@ public breakIntoBuilding(playerid, tpid)
 		canPass = false;
 		DoorBeingRammed[tpid] = false;
 		Action(playerid, "fails to break open the door.");
+		UpdateDynamic3DTextLabel(BarricadedText[tpid], 0xFF5429FF, "** DOOR IS PARTIALLY BROKEN WITH BULLET HOLES (( STOPPED BREAKING IN )) **");
 	}
 	if(PlayerInfo[playerid][currentTeam] != 1)
 	{
@@ -7848,6 +7852,7 @@ public breakIntoBuilding(playerid, tpid)
 		canPass = false;		
 		DoorBeingRammed[tpid] = false;
 		Action(playerid, "fails to break open the door.");
+		UpdateDynamic3DTextLabel(BarricadedText[tpid], 0xFF5429FF, "** DOOR IS PARTIALLY BROKEN (( STOPPED BREAKING IN )) **");
 	}
 	if(canPass == true){
 		ClearAnimations(playerid, 1);
