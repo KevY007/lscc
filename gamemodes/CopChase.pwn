@@ -7746,7 +7746,9 @@ CMD:enter(playerid)
 
 			SetPlayerVirtualWorld(playerid, random(5000));
 			SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, TeleportInfo[i][iVw]);
-	
+
+			Streamer_UpdateEx(playerid, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], TeleportInfo[i][iVw], TeleportInfo[i][iInt], 0);
+			
 			SetPlayerInterior(playerid, TeleportInfo[i][iInt]);
 
 			PlayerInfo[playerid][InsideTp] = i;
@@ -8072,6 +8074,8 @@ public SetPlayerWorld(playerid, world)
 	plX += 0.1;
 	plY -= 0.1;
 	plZ += 0.1;
+
+	Streamer_Update(playerid, 0);
 
 	SetTimerEx("SetPlayerPosDelayed", 250, false, "dffffdd", playerid, plX, plY, plZ, plA, world, GetPlayerInterior(playerid));
 
@@ -23305,7 +23309,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 				SetPlayerInterior(z, 0);
 				if(z != playerGiveGun) 
 				{
-					SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffff", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5);
+					SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffffdd", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5, 0, 0);
 				}
 				SetPlayerSkin(z, randomEx(20083, 20088)); // will set a heist skin
 				new ammo = 0;
