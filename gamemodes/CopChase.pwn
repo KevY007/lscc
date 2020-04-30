@@ -8068,20 +8068,16 @@ forward public SetPlayerWorld(playerid, world);
 public SetPlayerWorld(playerid, world)
 {
 	SetPlayerVirtualWorld(playerid, world);
-	
-	Streamer_Update(playerid, 0);
 
-	/*new Float: plX, Float: plY, Float: plZ, Float: plA;
+	new Float: plX, Float: plY, Float: plZ;
 
 	GetPlayerPos(playerid, plX, plY, plZ);
-	GetPlayerFacingAngle(playerid, plA);
+
 	plX += 0.1;
 	plY -= 0.1;
 	plZ += 0.1;
 
-
-	SetTimerEx("SetPlayerPosDelayed", 250, false, "dffffdd", playerid, plX, plY, plZ, plA, world, GetPlayerInterior(playerid));
-	*/
+	SetPlayerPos(playerid, plX, plY, plZ);
 	return 1;
 }
 
