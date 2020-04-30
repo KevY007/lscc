@@ -700,6 +700,7 @@ enum eTeleportInfo
 	Float:iZ,
 	Float:iA,
 
+	FreezeTime,
 	Fee,
 	MapIconID
 }
@@ -4918,8 +4919,8 @@ SaveTeleports()
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `iVw` = %d, `iInt` = %d, `iX` = %f, `iY` = %f, `iZ` = %f, `iA` = %f, `Fee` = %d", DB_Query, TeleportInfo[i][iVw], \
 			TeleportInfo[i][iInt], TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], TeleportInfo[i][iA], TeleportInfo[i][Fee]);
 
-		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `MapIcon` = %d WHERE `ID` = %d", DB_Query, \
-			TeleportInfo[i][MapIconID], TeleportInfo[i][SQLID]);
+		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `MapIcon` = %d, `FreezeTime` = %d WHERE `ID` = %d", DB_Query, \
+			TeleportInfo[i][MapIconID], TeleportInfo[i][FreezeTime], TeleportInfo[i][SQLID]);
 		
 		mysql_tquery(Database, DB_Query);
 	}
@@ -5022,6 +5023,7 @@ public OnLoadTeleports()
 
 		cache_get_value_name_int(i, "Fee", TeleportInfo[id][Fee]);
 		cache_get_value_name_int(i, "MapIcon", TeleportInfo[id][MapIconID]);
+		cache_get_value_name_int(i, "FreezeTime", TeleportInfo[id][FreezeTime]);
 
 		cache_get_value_name(i, "Name", TeleportInfo[id][Name], 64);
 		Iter_Add(Teleports, id);
@@ -7560,8 +7562,9 @@ CMD:enter(playerid)
 				{
 					if(GetPlayerVehicleID(p) == GetPlayerVehicleID(playerid))
 					{
+						GivePlayerMoney(p, 1000);
 						TogglePlayerControllable(p, false);
-						SetTimerEx("Unfreeze", 10500, false, "d", p);
+						SetTimerEx("Unfreeze", 6500, false, "d", p);
 					}
 				}
 
@@ -7728,8 +7731,11 @@ CMD:enter(playerid)
 			PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 			TogglePlayerControllable(playerid, false);
 
-			SetTimerEx("Unfreeze", 2500, false, "d", playerid);
+			new time = 2500;
+			if(TeleportInfo[i][FreezeTime] > 0) time = TeleportInfo[i][FreezeTime];
 
+			SetTimerEx("Unfreeze", time, false, "d", playerid);
+			
 			SetPlayerPos(playerid, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ]);
 			SetPlayerFacingAngle(playerid, TeleportInfo[i][iA]);
 
@@ -8648,6 +8654,7 @@ public OnGameModeInit()
    				`iA` FLOAT NOT NULL, \
 				`MapIcon` int(11) NOT NULL DEFAULT '-1', \
 				`Fee` int(11) NOT NULL DEFAULT '0', \
+				`FreezeTime` int(11) NOT NULL DEFAULT '0', \
 				PRIMARY KEY (`ID`))", false);
 
 		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Clans` ( \
@@ -18839,7 +18846,7 @@ CMD:settp(playerid, const params[])
 
 	new id, variable[128], scmd[130];
 
-	if(sscanf(params, "ds[128]S()[130]", id, variable, scmd)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [exterior/interior/name/pickupmodel/fee/mapicon]");
+	if(sscanf(params, "ds[128]S()[130]", id, variable, scmd)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [exterior/interior/name/pickupmodel/fee/mapicon/freezetime]");
 
 	if(!Iter_Contains(Teleports, id)) return SendClientMessageEx(playerid, COLOR_RED, "Invalid teleport id!");
 
@@ -18873,6 +18880,19 @@ CMD:settp(playerid, const params[])
 		new option;
 		if(sscanf(scmd, "d", option)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [pickupmodel] (value/id)");
 		TeleportInfo[id][PickupID] = option;
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
+	}
+	else if(!strcmp(variable, "freezetime"))
+	{
+		new option;
+		if(sscanf(scmd, "d", option)) 
+		{
+			SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [freezetime] (milliseconds)");
+			SendClientMessageEx(playerid, COLOR_GREY, "0 is the default teleport setting, 3000 onwards is when objects are possibly fully loaded.");
+
+			return 1;
+		}
+		TeleportInfo[id][FreezeTime] = option;
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
 	}
 	else if(!strcmp(variable, "fee"))
