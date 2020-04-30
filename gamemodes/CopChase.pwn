@@ -13567,6 +13567,10 @@ public PlayerActionTimer(playerid, action_type, target)
 						{
 
 						}
+						default:
+						{
+							return SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: An error was detected (0x69FCUK) - contact the developers.");
+						}
 					}
 				}
 			}
@@ -23994,6 +23998,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			}
 		}
 		PredictedTeam[i] = -1;
+
+		if(PlayerInfo[i][inGame] == false)
+		{
+			TogglePlayerControllable(i, true);
+		}
 	}
 
 	if(Iter_Count(Fugitives) + Iter_Count(Cops) >= 20)
@@ -31005,7 +31014,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}Interior robbing{ffffff} has been added! You can now rob certain interiors with /rob.\n");
-	//strcat(update, "{FFFF00}[~]{FFFFFF} Muted players can no longer speak in /c(lan) chat.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players that didn't join copchase will no longer be stuck frozen in the lobby.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Disabled /dcpm since you can now use the #report-player channel on /discord.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
