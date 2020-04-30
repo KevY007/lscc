@@ -7375,6 +7375,11 @@ CMD:carbomb(playerid, const params[])
 			return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The vehicle you attached the bomb to has been destroyed.");
 		}
 
+		if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn]))
+		{
+			return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} The level of kamikaze you're trying to pull off is disabled in this server.");
+		}
+
 		new Float: vX, Float: vY, Float: vZ;
 		GetVehiclePos(PlayerInfo[playerid][CarBombOn], vX, vY, vZ);
 
@@ -7383,7 +7388,7 @@ CMD:carbomb(playerid, const params[])
 		new bool:success = true;
 		foreach(new pl : Player)
 		{
-			if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn]) && PlayerInfo[pl][currentTeam] == 2 && playerWounded[pl] < 1)
+			if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn]) && PlayerInfo[pl][currentTeam] == 2 && playerWounded[pl] < 1 && GetPlayerVehicleSeat(pl) == 0)
 			{
 				SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Your teammate(s) are in the vehicle, you can't detonate the car bomb now!");
 				success = false;
