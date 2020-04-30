@@ -8063,7 +8063,18 @@ CMD:exit(playerid)
 forward public SetPlayerWorld(playerid, world);
 public SetPlayerWorld(playerid, world)
 {
+	new Float: plX, Float: plY, Float: plZ, Float: plA;
+
 	SetPlayerVirtualWorld(playerid, world);
+
+	GetPlayerPos(playerid, plX, plY, plZ);
+	GetPlayerFacingAngle(playerid, plA);
+	plX += 0.1;
+	plY -= 0.1;
+	plZ += 0.1;
+
+	SetTimerEx("SetPlayerPosDelayed", 250, false, "dffffdd", playerid, plX, plY, plZ, plA, world, GetPlayerInterior(playerid));
+
 	return 1;
 }
 
@@ -20417,7 +20428,7 @@ public SpawnPTP()
 		SetPlayerFacingAngle(z, 180.0);
 		SetPlayerInterior(z, 0);
 
-		SetTimerEx("SetPlayerPosDelayed", 100, false, "dffff", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5);
+		SetTimerEx("SetPlayerPosDelayed", 100, false, "dffffdd", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5, 0, 0);
 		SetPlayerSkin(z, PlayerInfo[z][FugitiveSkin]);
 		
 		new ammo = 0;
