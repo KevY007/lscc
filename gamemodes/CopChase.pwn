@@ -314,7 +314,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9-R7"
+#define SCRIPT_VERSION             			"5.5.9-R8"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -702,9 +702,11 @@ enum eTeleportInfo
 
 	FreezeTime,
 	Fee,
-	MapIconID
+	MapIconID,
+	TeleportType,
 }
 new TeleportInfo[MAX_TELEPORTS][eTeleportInfo];
+new bool:isTeleportRobbed[MAX_TELEPORTS];
 new Iterator:Teleports<MAX_TELEPORTS>;
 
 new LotteryNumber = -1;
@@ -1137,6 +1139,7 @@ new locationTeamTP[MAX_PLAYERS];
 new bool:pairingOn[MAX_PLAYERS];
 new bool:isRobbingCar[MAX_PLAYERS];
 new isRobbingPlayer[MAX_PLAYERS] = -1;
+new isRobbingTeleport[MAX_PLAYERS] = -1;
 new bool:wasRobbed[MAX_PLAYERS];
 
 new ProtectPresidentStage = 0;
@@ -4919,8 +4922,8 @@ SaveTeleports()
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `iVw` = %d, `iInt` = %d, `iX` = %f, `iY` = %f, `iZ` = %f, `iA` = %f, `Fee` = %d", DB_Query, TeleportInfo[i][iVw], \
 			TeleportInfo[i][iInt], TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], TeleportInfo[i][iA], TeleportInfo[i][Fee]);
 
-		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `MapIcon` = %d, `FreezeTime` = %d WHERE `ID` = %d", DB_Query, \
-			TeleportInfo[i][MapIconID], TeleportInfo[i][FreezeTime], TeleportInfo[i][SQLID]);
+		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `MapIcon` = %d, `FreezeTime` = %d, `TeleportType` = %d WHERE `ID` = %d", DB_Query, \
+			TeleportInfo[i][MapIconID], TeleportInfo[i][FreezeTime], TeleportInfo[i][TeleportType], TeleportInfo[i][SQLID]);
 		
 		mysql_tquery(Database, DB_Query);
 	}
@@ -5024,6 +5027,7 @@ public OnLoadTeleports()
 		cache_get_value_name_int(i, "Fee", TeleportInfo[id][Fee]);
 		cache_get_value_name_int(i, "MapIcon", TeleportInfo[id][MapIconID]);
 		cache_get_value_name_int(i, "FreezeTime", TeleportInfo[id][FreezeTime]);
+		cache_get_value_name_int(i, "TeleportType", TeleportInfo[id][TeleportType]);
 
 		cache_get_value_name(i, "Name", TeleportInfo[id][Name], 64);
 		Iter_Add(Teleports, id);
@@ -7623,7 +7627,7 @@ CMD:enter(playerid)
 
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
-			SetPlayerShot(playerid, "Armed Robbery");
+			SetPlayerShot(playerid, "Barricaded Suspects");
 			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 7000, false);
 		}
 	}
@@ -7645,7 +7649,7 @@ CMD:enter(playerid)
 
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
-			SetPlayerShot(playerid, "Armed Robbery");
+			SetPlayerShot(playerid, "Barricaded Suspects");
 			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 7000, false);
 		}
 	}
@@ -7668,7 +7672,7 @@ CMD:enter(playerid)
 
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
-			SetPlayerShot(playerid, "Armed Robbery");
+			SetPlayerShot(playerid, "Barricaded Suspects");
 			if(copsCanEnter == false && copsEnterTimer == false)
 			{
 				CopsEnterTimer = SetTimer("AllowCopsEnter", 7000, false);
@@ -7765,7 +7769,7 @@ CMD:enter(playerid)
 
 			if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 			{
-				SetPlayerShot(playerid, "Armed Robbery");
+				SetPlayerShot(playerid, "Barricaded Suspects");
 				if(copsCanEnter == false && copsEnterTimer == false)
 				{
 					CopsEnterTimer = SetTimer("AllowCopsEnter", 7000, false);
@@ -8679,6 +8683,7 @@ public OnGameModeInit()
 				`MapIcon` int(11) NOT NULL DEFAULT '-1', \
 				`Fee` int(11) NOT NULL DEFAULT '0', \
 				`FreezeTime` int(11) NOT NULL DEFAULT '0', \
+				`TeleportType` int(11) NOT NULL DEFAULT '0', \
 				PRIMARY KEY (`ID`))", false);
 
 		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Clans` ( \
@@ -11923,7 +11928,7 @@ public OnRconLoginAttempt(ip[], password[], success)
 
 public OnPlayerConnect(playerid)
 {
-	if(strfind("ugbase", PlayerName(playerid), true) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
+	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
 	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 
@@ -11934,6 +11939,7 @@ public OnPlayerConnect(playerid)
 	DraggingPlayer[playerid] = -1;
 	DraggedPlayer[playerid] = -1;
 
+	isRobbingTeleport[playerid] = -1;
 	wasRobbed[playerid] = false;
 	isRobbingPlayer[playerid] = -1;
 	adminSetTag[playerid] = false;
@@ -13529,6 +13535,38 @@ public PlayerActionTimer(playerid, action_type, target)
 						isRobbingPlayer[playerid] = -1;
 						ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 						TogglePlayerControllable(playerid, true);
+					}
+				}
+				case 9: // interior robbery
+				{
+					if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - you are no longer a fugitive!");
+					if(playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - You are injured or dead!");
+					if(PlayerInfo[playerid][InsideTp] != target) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - You are not inside the interior!");
+					if(playerTazed[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - You are tazed/beanbagged!");
+					if(isTeleportRobbed[target] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - Interior was already robbed!");
+
+					switch(TeleportInfo[target][TeleportType])
+					{
+						case 0:
+						{
+							return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - This interior is not robbable!");
+						}
+						case 1: // 24/7 - will give some tokens and/or a medkit?
+						{
+							
+						}
+						case 2: // House - will give tokens and/or a random pistol?
+						{
+
+						}
+						case 3: // AmmuNation - will give a smaller amount of tokens but a random gun between 25 and 34
+						{
+
+						}
+						case 4: // Casino - takes the longer to rob, gives a nice amount of tokens
+						{
+
+						}
 					}
 				}
 			}
@@ -18870,7 +18908,7 @@ CMD:settp(playerid, const params[])
 
 	new id, variable[128], scmd[130];
 
-	if(sscanf(params, "ds[128]S()[130]", id, variable, scmd)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [exterior/interior/name/pickupmodel/fee/mapicon/freezetime]");
+	if(sscanf(params, "ds[128]S()[130]", id, variable, scmd)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [exterior/interior/name/pickupmodel/fee/mapicon/freezetime/type]");
 
 	if(!Iter_Contains(Teleports, id)) return SendClientMessageEx(playerid, COLOR_RED, "Invalid teleport id!");
 
@@ -18931,6 +18969,19 @@ CMD:settp(playerid, const params[])
 		new option;
 		if(sscanf(scmd, "d", option)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [mapicon] (icon id)");
 		TeleportInfo[id][MapIconID] = option;
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
+	}
+	else if(!strcmp(variable, "type"))
+	{
+		new type;
+		if(sscanf(scmd, "d", type))
+		{
+			SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [type]");
+			SendClientMessageEx(playerid, COLOR_GREY, "[TYPES] 0 - None | 1 - 24/7 | 2 - House | 3 - AmmuNation | 4 - Casino");
+			return 1;
+		}
+		if(type < 0 || type > 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid teleport type!");
+		TeleportInfo[id][TeleportType] = type;
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
 	}
 	else SendClientMessageEx(playerid, COLOR_GREY, "Invalid option!");
@@ -20075,6 +20126,7 @@ StopGame(reason)
 			}
 		}
 
+		isRobbingTeleport[i] = -1;
 		KillTimer(killWoundedTimer[i]);
 		wasRobbed[i] = false;
 		isRobbingPlayer[i] = -1;
@@ -22638,6 +22690,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 	{
 		BarricadedDoor[tpid] = false;
 		DoorBeingRammed[tpid] = false;
+		isTeleportRobbed[tpid] = false;
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 	}
 
@@ -30951,18 +31004,8 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Four new police skins added.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Players who /q while being robbed will now be jailed for two minutes.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added freezetime for separate teleports.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}offline clan member kick{ffffff} - clan leaders can kick offline members.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives that can drive boats will now get the shot tag when they enter it.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/checkadminrecord{ffffff} - a simpler alternative to /showadminrecord for admins.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now get the shot tag at {ffff00}35 percent{ffffff} in Protect the President.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players can no longer go to /lobby while being robbed.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} /ram'ing into a door will update the door text label.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Completely dead players will no longer automatically be sent to lobby if being robbed.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Minor rework on admin {ffff00}/putinveh{ffffff} command.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Muted players can no longer speak in /c(lan) chat.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}Interior robbing{ffffff} has been added! You can now rob certain interiors with /rob.\n");
+	//strcat(update, "{FFFF00}[~]{FFFFFF} Muted players can no longer speak in /c(lan) chat.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Disabled /dcpm since you can now use the #report-player channel on /discord.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -31990,6 +32033,7 @@ CMD:steal(playerid, const params[])
 
 CMD:cancel(playerid)
 {
+	if(isRobbingTeleport[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't cancel an interior robbery!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase!");
 	if(ActionTime[playerid] <= 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't performing any action at the moment!");
 	if(cancelledAction[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You already cancelled an action, please wait!");
@@ -31997,6 +32041,69 @@ CMD:cancel(playerid)
 	cancelledAction[playerid] = true;
 	ActionTime[playerid] = 0;
 	SendClientMessage(playerid, COLOR_ACMD, "SERVER: Action cancelled, stand-by.");
+	return 1;
+}
+
+CMD:rob(playerid)
+{
+	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase!");
+	if(ActionTime[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already performing an action, please wait or /cancel!");
+	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a fugitive to use this!");
+	if(PlayerInfo[playerid][InsideTp] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in an interior to use this!");
+	new tpid = PlayerInfo[playerid][InsideTp];
+	if(TeleportInfo[tpid][TeleportType] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This interior is not robbable at the moment!");
+	if(isTeleportRobbed[tpid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This interior was already robbed!");
+	if(isRobbingTeleport[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already robbing this!");
+	foreach(new i : Fugitives)
+	{
+		if(isRobbingTeleport[i] == tpid)
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Someone is robbing this interior! {c9c9c9}(Stay inside with them to receive some loot too)");
+			return 1;
+		}
+	}
+
+	ActionTime[playerid] = (TeleportInfo[tpid][TeleportType]*6); // 24/7 - 6 seconds, House 12 seconds, AmmuNation 18 seconds, Casino 24 seconds.
+	cancelledAction[playerid] = false;
+	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 9, tpid);	
+
+	isRobbingTeleport[playerid] = tpid;
+	if(TeleportInfo[tpid][TeleportType] != 2) // cuz it wouldnt make sense if he shouted in a house
+	{
+		Action(playerid, "aims his weapon at the civilians and shouts.");	
+		NearMessage(playerid,sprintf("%s shouts: Get on the fucking ground! This is a robbery!", PlayerName(playerid, true, true)),COLOR_WHITE,100.0,COLOR_WHITE,COLOR_PLAYER_GREY);
+		SetPlayerChatBubble(playerid, "Get on the fucking ground! This is a robbery!", 0xFFFFFFFF, 100.0, 3000);	
+		ApplyAnimation(playerid,"RIOT","RIOT_CHANT",4.1, 0, 1, 1, 1, 2000, 1);
+	}
+	else
+	{
+		Action(playerid, "starts looking around the house for any valuables.");	
+	}
+	foreach(new f : Fugitives)
+	{
+		if(PlayerInfo[f][InsideTp] == tpid)
+		{
+			SetWantedLevel(f, 10);
+			if(f == playerid)
+			{
+				SendClientMessageEx(f, COLOR_GREEN, "[ROBBERY]{ffffff} You have initiated a robbery!");
+				SendClientMessageEx(f, COLOR_GREEN, "[ROBBERY]{ffffff} You must stay inside and survive for {ffff00}%d{ffffff} seconds to successfully rob this!", ActionTime[playerid]);
+				SendClientMessageEx(f, COLOR_GREEN, "[ROBBERY]{ffffff} The loot you receive depends on the interior you're robbing.");
+			}
+			else
+			{
+				SendClientMessageEx(f, COLOR_GREEN, "[ROBBERY]{ffffff} Your teammate, %s, has initiated a robbery!", PlayerName(playerid, true, true));
+				SendClientMessageEx(f, COLOR_GREEN, "[ROBBERY]{ffffff} You must stay inside and protect them for {ffff00}%d{ffffff} seconds.", ActionTime[playerid]);
+				SendClientMessageEx(f, COLOR_GREEN, "[ROBBERY]{ffffff} If you do, you will receive your share of the robbed loot.");
+			}
+		}
+	}
+	foreach(new c : Cops)
+	{
+		SetPlayerCheckpoint(c, TeleportInfo[tpid][eX], TeleportInfo[tpid][eY], TeleportInfo[tpid][eZ], 4.0);		
+		SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: All units, we have %s at %s. GPS has been set.", (tpid != 2 ? "an armed robbery" : "a burglary"), TeleportInfo[tpid][Name]);		
+	}
+
 	return 1;
 }
 
@@ -32010,7 +32117,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun /swapseats");
 
-	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject /robcar /steal");
+	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject /rob /robcar /steal");
 
 	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /placespike /placeroadblock /removeroadblock /r /m(egaphone) /tr(acker)");
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram /defusekit");
