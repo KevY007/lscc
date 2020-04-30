@@ -28466,8 +28466,11 @@ Dialog:OFFCLANKICK(playerid, response, listitem, inputtext[])
 	{
 		if(GetPlayerIDFromName(inputtext) == INVALID_PLAYER_ID)
 		{
+			new ePlayerID = -1;
+			cache_get_value_name_int(0, "ID", ePlayerID);
+			
 			new string2[128];
-			mysql_format(Database, string2, sizeof(string2), "UPDATE `Accounts` SET `ClanID` = -1 WHERE `Name` = '%e", inputtext);
+			mysql_format(Database, string2, sizeof(string2), "UPDATE `Accounts` SET `ClanID` = -1 WHERE `ID` = %d", ePlayerID);
 			mysql_query(Database, string2, false);
 
 			SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[%s]{ffffff} You have kicked %s from the clan!", ClanData[PlayerInfo[playerid][ClanID]][Name], inputtext);
@@ -30931,11 +30934,13 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Four new police skins added.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players who /q while being robbed will now be jailed for two minutes.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added freezetime for separate teleports.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}offline clan member kick{ffffff} - clan leaders can kick offline members.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives that can drive boats will now get the shot tag when they enter it.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/checkadminrecord{ffffff} - a simpler alternative to /showadminrecord for admins.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now get the shot tag at {ffff00}35 percent{ffffff} in Protect the President.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players can no longer go to /lobby while being robbed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} /ram'ing into a door will update the door text label.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Completely dead players will no longer automatically be sent to lobby if being robbed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Minor rework on admin {ffff00}/putinveh{ffffff} command.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Muted players can no longer speak in /c(lan) chat.\n");
