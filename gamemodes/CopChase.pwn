@@ -8051,6 +8051,8 @@ CMD:exit(playerid)
 
 			SetPlayerInterior(playerid, TeleportInfo[i][eInt]);
 
+			Streamer_UpdateEx(playerid, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], TeleportInfo[i][eVw], TeleportInfo[i][eInt], 0);
+
 			if(IntRadioOn[PlayerInfo[playerid][InsideTp]] == true)
 			{
 				StopAudioStreamForPlayer(playerid);
@@ -8065,9 +8067,11 @@ CMD:exit(playerid)
 forward public SetPlayerWorld(playerid, world);
 public SetPlayerWorld(playerid, world)
 {
-	new Float: plX, Float: plY, Float: plZ, Float: plA;
-
 	SetPlayerVirtualWorld(playerid, world);
+	
+	Streamer_Update(playerid, 0);
+
+	/*new Float: plX, Float: plY, Float: plZ, Float: plA;
 
 	GetPlayerPos(playerid, plX, plY, plZ);
 	GetPlayerFacingAngle(playerid, plA);
@@ -8075,10 +8079,9 @@ public SetPlayerWorld(playerid, world)
 	plY -= 0.1;
 	plZ += 0.1;
 
-	Streamer_Update(playerid, 0);
 
 	SetTimerEx("SetPlayerPosDelayed", 250, false, "dffffdd", playerid, plX, plY, plZ, plA, world, GetPlayerInterior(playerid));
-
+	*/
 	return 1;
 }
 
