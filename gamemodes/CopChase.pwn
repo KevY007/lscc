@@ -9805,6 +9805,7 @@ public CompletePlayerCuff(target, playerid)
 				PlayerInfo[playerid][Score] += 10;
 				PlayerInfo[playerid][Arrests]++;
 				GivePlayerTokens(playerid, 50);
+				SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has apprehended Fugitive %s", PlayerName(playerid, true), PlayerName(target, true)));
 			}
 			else 
 			{
@@ -25688,7 +25689,7 @@ CMD:low(playerid, const params[])
  	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] low (text)");
 	new iStr[288];
   	format(iStr, sizeof(iStr), "%s [low]: %s", PlayerName(playerid, true, true), iText);
-    NearMessage(playerid,iStr,COLOR_PLAYER_GREY,10.0,COLOR_PLAYER_DARKGREY,COLOR_PLAYER_DARKGREY);
+    NearMessage(playerid,iStr,COLOR_PLAYER_GREY,5.0,COLOR_PLAYER_DARKGREY,COLOR_PLAYER_DARKGREY);
   	return 1;
 }
 CMD:quiet(playerid, const params[]) return cmd_low(playerid, params);
@@ -31012,9 +31013,11 @@ CMD:update(playerid)
 {
 	new update[2500];
 
-	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>> LS:CC %s <<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}Interior robbing{ffffff} has been added! You can now rob certain interiors with /rob.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A message will be sent to everyone if a cop apprehends a fugitive.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players that didn't join copchase will no longer be stuck frozen in the lobby.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} /low range reduced from 10.0 to 5.0 meters which seems more realistic.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Disabled /dcpm since you can now use the #report-player channel on /discord.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
