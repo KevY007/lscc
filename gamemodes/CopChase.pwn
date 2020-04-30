@@ -7375,7 +7375,7 @@ CMD:carbomb(playerid, const params[])
 			return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The vehicle you attached the bomb to has been destroyed.");
 		}
 
-		if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn]))
+		if(IsPlayerInVehicle(playerid, PlayerInfo[playerid][CarBombOn]))
 		{
 			return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} The level of kamikaze you're trying to pull off is disabled in this server.");
 		}
