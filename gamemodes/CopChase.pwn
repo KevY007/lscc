@@ -7747,8 +7747,6 @@ CMD:enter(playerid)
 			SetPlayerVirtualWorld(playerid, random(5000));
 			SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, TeleportInfo[i][iVw]);
 
-			Streamer_UpdateEx(playerid, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], TeleportInfo[i][iVw], TeleportInfo[i][iInt], 0);
-			
 			SetPlayerInterior(playerid, TeleportInfo[i][iInt]);
 
 			PlayerInfo[playerid][InsideTp] = i;
@@ -8051,8 +8049,6 @@ CMD:exit(playerid)
 
 			SetPlayerInterior(playerid, TeleportInfo[i][eInt]);
 
-			Streamer_UpdateEx(playerid, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], TeleportInfo[i][eVw], TeleportInfo[i][eInt], 0);
-
 			if(IntRadioOn[PlayerInfo[playerid][InsideTp]] == true)
 			{
 				StopAudioStreamForPlayer(playerid);
@@ -8068,6 +8064,8 @@ forward public SetPlayerWorld(playerid, world);
 public SetPlayerWorld(playerid, world)
 {
 	SetPlayerVirtualWorld(playerid, world);
+
+	Streamer_Update(playerid, 0);
 
 	new Float: plX, Float: plY, Float: plZ;
 
