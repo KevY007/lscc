@@ -13560,6 +13560,7 @@ public PlayerActionTimer(playerid, action_type, target)
 
 					ClearAnimations(playerid);
 					isRobbingTeleport[playerid] = -1;
+					isTeleportRobbed[target] = true;
 					switch(TeleportInfo[target][TeleportType])
 					{
 						case 0:
