@@ -13310,7 +13310,8 @@ public PlayerActionTimer(playerid, action_type, target)
 					if(!IsPlayerInRangeOfPoint(playerid, 6.5, vPos[0], vPos[1], vPos[2])) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you aren't near the vehicle!");
 					if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you are not a fugitive!");
 					if(playerWounded[playerid] > 0 ) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - you are brutally wounded or dead!");
-
+					if(carWasRobbed[target] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - vehicle was already robbed!");
+					
 					carWasRobbed[target] = true;
 					isRobbingCar[playerid] = false;
 					ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
@@ -13391,107 +13392,117 @@ public PlayerActionTimer(playerid, action_type, target)
 									{
 										if(PlayerInfo[target][currentTeam] == 1)
 										{
-											wasRobbed[target] = true;
-											isRobbingPlayer[playerid] = -1;
-											ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-											TogglePlayerControllable(playerid, true);
-
-											if(playerWounded[target] == 2) 
+											if(wasRobbed[target] == false)
 											{
-												killWoundedTimer[target] = SetTimerEx("KillWoundedPlayer", 5000, false, "d", target);
-												SendClientMessage(target, COLOR_ACMD, "[!]{ffffff} You will be respawned in 5 seconds or sooner!");
+												wasRobbed[target] = true;
+												isRobbingPlayer[playerid] = -1;
+												ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+												TogglePlayerControllable(playerid, true);
+
+												if(playerWounded[target] == 2) 
+												{
+													killWoundedTimer[target] = SetTimerEx("KillWoundedPlayer", 5000, false, "d", target);
+													SendClientMessage(target, COLOR_ACMD, "[!]{ffffff} You will be respawned in 5 seconds or sooner!");
+												}
+
+												new prize = random(2);
+												switch(prize)
+												{
+													case 0: // tokens
+													{
+														new robbed = 0;
+														if(PlayerInfo[target][Tokens] > 0)
+														{
+															if(PlayerInfo[target][Tokens] > 3000)
+															{
+																robbed = randomEx(floatround(PlayerInfo[target][Tokens]*0.02), floatround(PlayerInfo[target][Tokens]*0.07));
+																if(robbed > 1250) robbed = 1250;
+															}
+															else robbed = 100;
+
+															PlayerInfo[playerid][Tokens] += robbed;
+															PlayerInfo[target][Tokens] -= robbed;
+															Action(playerid, sprintf("has robbed %d tokens from %s.", robbed, PlayerName(target, true, true)));
+															SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You've robbed {ffff00}%d{ffffff} tokens from %s!", robbed, PlayerName(target, true, true));
+															SendClientMessageEx(target, COLOR_RED, ">>{ffffff} %s has robbed {ffff00}%d{ffffff} tokens from you!", PlayerName(playerid, true, true), robbed);							
+														}
+														else
+														{
+															Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
+															SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));
+														}
+													}
+													case 1: // tools
+													{
+														new what = random(1); // 0 - medkit | 1 - lockpick
+														switch(what)
+														{
+															case 0:
+															{
+																if(PlayerInfo[target][MedKit] > 0)
+																{
+																	PlayerInfo[target][MedKit]--;
+																	PlayerInfo[playerid][MedKit]++;
+
+																	Action(playerid, sprintf("has robbed a medkit from %s.", PlayerName(target, true, true)));
+																	SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You've robbed a medkit from %s! {c9c9c9}(( /medkit ))", PlayerName(target, true, true));
+																	SendClientMessageEx(target, COLOR_RED, ">>{ffffff} %s has robbed a medkit from you!", PlayerName(playerid, true, true));									
+																}
+																else
+																{
+																	Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
+																	SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));
+																}
+															}
+															case 1:
+															{
+																if(PlayerInfo[target][Lockpicks] > 0)
+																{
+																	PlayerInfo[target][Lockpicks]--;
+																	PlayerInfo[playerid][Lockpicks]++;
+
+																	Action(playerid, sprintf("has robbed a lockpick from %s.", PlayerName(target, true, true)));
+																	SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You've robbed a lockpick from %s! {c9c9c9}(( /lockpick ))", PlayerName(target, true, true));
+																	SendClientMessageEx(target, COLOR_RED, ">>{ffffff} %s has robbed a lockpick from you!", PlayerName(playerid, true, true));									
+																}
+																else
+																{
+																	Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
+																	SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));
+																}								
+															}
+														}
+													}
+													case 2: // guns
+													{
+														new gunID, ammo, slot;
+														slot = randomEx(1, 6);
+														GetPlayerWeaponData(target, slot, gunID, ammo);
+
+														if(gunID != 0 && ammo != 0)
+														{
+															GivePlayerWeapon(playerid, gunID, ammo);
+															SetPlayerAmmo(target, gunID, 0);
+															new gunName[32];
+															GetWeaponName(gunID, gunName, 32);
+
+															Action(playerid, sprintf("has robbed a %s with %d ammo from %s!", gunName, ammo, PlayerName(target, true, true)));
+															SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You've robbed a %s with %d ammo!", gunName, ammo);
+														}
+														else
+														{
+															Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
+															SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));						
+														}
+													}
+												}
 											}
-
-											new prize = random(2);
-											switch(prize)
+											else
 											{
-												case 0: // tokens
-												{
-													new robbed = 0;
-													if(PlayerInfo[target][Tokens] > 0)
-													{
-														if(PlayerInfo[target][Tokens] > 3000)
-														{
-															robbed = randomEx(floatround(PlayerInfo[target][Tokens]*0.02), floatround(PlayerInfo[target][Tokens]*0.07));
-															if(robbed > 1250) robbed = 1250;
-														}
-														else robbed = 100;
-
-														PlayerInfo[playerid][Tokens] += robbed;
-														PlayerInfo[target][Tokens] -= robbed;
-														Action(playerid, sprintf("has robbed %d tokens from %s.", robbed, PlayerName(target, true, true)));
-														SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You've robbed {ffff00}%d{ffffff} tokens from %s!", robbed, PlayerName(target, true, true));
-														SendClientMessageEx(target, COLOR_RED, ">>{ffffff} %s has robbed {ffff00}%d{ffffff} tokens from you!", PlayerName(playerid, true, true), robbed);							
-													}
-													else
-													{
-														Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
-														SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));
-													}
-												}
-												case 1: // tools
-												{
-													new what = random(1); // 0 - medkit | 1 - lockpick
-													switch(what)
-													{
-														case 0:
-														{
-															if(PlayerInfo[target][MedKit] > 0)
-															{
-																PlayerInfo[target][MedKit]--;
-																PlayerInfo[playerid][MedKit]++;
-
-																Action(playerid, sprintf("has robbed a medkit from %s.", PlayerName(target, true, true)));
-																SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You've robbed a medkit from %s! {c9c9c9}(( /medkit ))", PlayerName(target, true, true));
-																SendClientMessageEx(target, COLOR_RED, ">>{ffffff} %s has robbed a medkit from you!", PlayerName(playerid, true, true));									
-															}
-															else
-															{
-																Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
-																SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));
-															}
-														}
-														case 1:
-														{
-															if(PlayerInfo[target][Lockpicks] > 0)
-															{
-																PlayerInfo[target][Lockpicks]--;
-																PlayerInfo[playerid][Lockpicks]++;
-
-																Action(playerid, sprintf("has robbed a lockpick from %s.", PlayerName(target, true, true)));
-																SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You've robbed a lockpick from %s! {c9c9c9}(( /lockpick ))", PlayerName(target, true, true));
-																SendClientMessageEx(target, COLOR_RED, ">>{ffffff} %s has robbed a lockpick from you!", PlayerName(playerid, true, true));									
-															}
-															else
-															{
-																Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
-																SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));
-															}								
-														}
-													}
-												}
-												case 2: // guns
-												{
-													new gunID, ammo, slot;
-													slot = randomEx(1, 6);
-													GetPlayerWeaponData(target, slot, gunID, ammo);
-
-													if(gunID != 0 && ammo != 0)
-													{
-														GivePlayerWeapon(playerid, gunID, ammo);
-														SetPlayerAmmo(target, gunID, 0);
-														new gunName[32];
-														GetWeaponName(gunID, gunName, 32);
-
-														Action(playerid, sprintf("has robbed a %s with %d ammo from %s!", gunName, ammo, PlayerName(target, true, true)));
-														SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You've robbed a %s with %d ammo!", gunName, ammo);
-													}
-													else
-													{
-														Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
-														SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));						
-													}
-												}
+												SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - they were already robbed!");
+												isRobbingPlayer[playerid] = -1;
+												ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+												TogglePlayerControllable(playerid, true);												
 											}
 										}
 										else
@@ -15210,7 +15221,7 @@ public PlayerUpdateTimer(playerid)
 		}
 
 		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-			(( Has been hit %d times and knocked\n out, /revive %d to help or /drag %d to move them. ))", count, playerid, playerid));
+			(( Has been hit %d times and knocked\n out, /revive %d to help , /drag %d to move them.\n or /steal %d to rob them. ))", count, playerid, playerid, playerid));
 
 		SetPlayerArmedWeapon(playerid, 0);
 	}
@@ -21702,21 +21713,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 
 			SendClientMessageEx(damagedid, COLOR_ACMD, "(( You were injured %d times. Do /damages %d to see your injuries. ))", count, damagedid);
-			if(BodypartHits[damagedid][6] < 2) SendClientMessageEx(damagedid, COLOR_GREEN, ">>{FFFFFF} You can still be revived by your teammates!");
-			else SendClientMessageEx(damagedid, COLOR_RED, ">>{FFFFFF} You were shot in the head and cannot be revived by your teammates!"); 
 
-			if(BodypartHits[damagedid][6] < 2)
-			{
-				Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-				(( Has been hit %d times and knocked\n out, /revive %d to help or /drag %d to move them. ))\n\
-							))\n", count, damagedid, damagedid));
-			}
-			else
-			{
-				Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-				(( Has been injured %d times and\nshot in the head, they can't be revived.\n\
-							))\n", count, damagedid));
-			}
+			Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+			(( Has been hit %d times and knocked\n out, /revive %d to help , /drag %d to move them.\n or /steal %d to rob them.\n\
+			))\n", count, damagedid, damagedid, damagedid));
 
 			SendDeathMessage(playerid, damagedid, weaponid);
 
@@ -31102,6 +31102,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} A message will be sent to everyone if a cop apprehends a fugitive.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players that didn't join copchase will no longer be stuck frozen in the lobby.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /low range reduced from 10.0 to 5.0 meters which seems more realistic.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where multiple players could rob one player/car.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Disabled /dcpm since you can now use the #report-player channel on /discord.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
