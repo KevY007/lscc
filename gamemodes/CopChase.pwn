@@ -1722,6 +1722,7 @@ realRepairVehicle(vehicleid)
 			case 426: SetVehicleHealth(vehicleid, 1500.0);
 			case 541: SetVehicleHealth(vehicleid, 1500.0);
 			case 470: SetVehicleHealth(vehicleid, 2200.0);
+			case 427: SetVehicleHealth(vehicleid, 1750.0);
 		}
 		if(gameMap == 7)
 		{
@@ -4968,7 +4969,7 @@ UpdateTeleport(id)
 
 	new labelStr[128];
 
-	format(labelStr, sizeof labelStr, "%s (%d)\n/enter or press [LALT]", TeleportInfo[id][Name], id);
+	format(labelStr, sizeof labelStr, "%s (%d)\n/enter or press [H]", TeleportInfo[id][Name], id);
 
 	if(TeleportInfo[id][Fee] != 0) strcat(labelStr, sprintf("\nEntrance Fee: %s%d Tokens", COLOR_ADMINCOMMAND, TeleportInfo[id][Fee]));
 
@@ -5616,12 +5617,12 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 
 new buyCopCarArray[] =
 {
-	597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470
+	597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470, 427
 };
 
 new copCarArray[] =
 {
-	596, 598, 599, 597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470
+	596, 598, 599, 597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470, 427
 };
 
 new buyFugitiveCarArray[] =
@@ -5658,6 +5659,7 @@ VehiclePrice(modelid)
 		case 461: price = 10000;
 		case 541: price = 50000;
 		case 470: price = 22500;
+		case 427: price = 13500;
 
 		// Fugitive crap....
 
@@ -7611,7 +7613,7 @@ CMD:enter(playerid)
 
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1462.4130, -1010.6805, 26.8438)) // Bank Front Entrance
 	{
-		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
+		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
@@ -7698,7 +7700,7 @@ CMD:enter(playerid)
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 277.9326, 1975.7740, 1401.1299)) // RR -> Cell block
 	{
-		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
+		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
@@ -7735,7 +7737,7 @@ CMD:enter(playerid)
 				}
 			}
 
-			if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 10 seconds after a fugitive enters one!");
+			if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
 
 			PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 			TogglePlayerControllable(playerid, false);
@@ -8752,14 +8754,14 @@ public OnGameModeInit()
     TextDrawColor(txtAnimTester,0xFFFFFFFF);
     TextDrawAlignment(txtAnimTester,3);
 
-    Create3DTextLabel("Vinewood Bank\n/enter or press [LALT]", COLOR_GOLD, 1462.4130, -1010.6805, 26.8438, 50.0, 0, 1); // Front
+    Create3DTextLabel("Vinewood Bank\n/enter or press [H]", COLOR_GOLD, 1462.4130, -1010.6805, 26.8438, 50.0, 0, 1); // Front
     CreatePickup(1274, 23, 1462.4130, -1010.6805, 26.8438, 0);
-    Create3DTextLabel("Vinewood Bank\n/exit or press [LALT]", COLOR_GOLD, 1450.0000, -1001.0000, 1001.5500, 40.0, 23, 1);
+    Create3DTextLabel("Vinewood Bank\n/exit or press [H]", COLOR_GOLD, 1450.0000, -1001.0000, 1001.5500, 40.0, 23, 1);
     CreatePickup(1274, 23, 1450.0000, -1001.0000, 1001.5500, 23);
 
-    Create3DTextLabel("Vinewood Bank\n/enter or press [LALT]", COLOR_GOLD, 1433.8127, -968.4239, 37.3910, 50.0, 0, 1); // Back
+    Create3DTextLabel("Vinewood Bank\n/enter or press [H]", COLOR_GOLD, 1433.8127, -968.4239, 37.3910, 50.0, 0, 1); // Back
     CreatePickup(1274, 23, 1433.8127, -968.4239, 37.3910, 0);
-    Create3DTextLabel("Vinewood Bank\n/exit or press [LALT]", COLOR_GOLD, 1416.3000, -1023.3600, 1001.5, 40.0, 23, 1);
+    Create3DTextLabel("Vinewood Bank\n/exit or press [H]", COLOR_GOLD, 1416.3000, -1023.3600, 1001.5, 40.0, 23, 1);
     CreatePickup(1274, 23, 1416.3000, -1023.3600, 1001.5, 23);
 
 	new sheriff = CreateActor(283, 2019.0785, -2085.7229, 4421.7837, 358.1710); // Crossarms Sheriff.
@@ -8783,22 +8785,22 @@ public OnGameModeInit()
 
 	// Prison
 
-	Create3DTextLabel("Los Santos County Jail\n/enter or press [LALT]", COLOR_ACMD, 1797.4961, -1578.8918, 14.0853, 50.0, 0, 1);
+	Create3DTextLabel("Los Santos County Jail\n/enter or press [H]", COLOR_ACMD, 1797.4961, -1578.8918, 14.0853, 50.0, 0, 1);
     CreatePickup(1247, 23, 1797.4961, -1578.8918, 14.0853, 0);
 
-	Create3DTextLabel("Cell Block\n/enter or press [LALT]", COLOR_ACMD, 1772.3499, -1548.4374, 9.9063, 50.0, 0, 1); // From Yard.
-	Create3DTextLabel("Cell Block\n/enter or press [LALT]", COLOR_ACMD, 277.9326, 1975.7740, 1401.1299, 50.0, 22, 1); // From RR Dept.
+	Create3DTextLabel("Cell Block\n/enter or press [H]", COLOR_ACMD, 1772.3499, -1548.4374, 9.9063, 50.0, 0, 1); // From Yard.
+	Create3DTextLabel("Cell Block\n/enter or press [H]", COLOR_ACMD, 277.9326, 1975.7740, 1401.1299, 50.0, 22, 1); // From RR Dept.
 
-	Create3DTextLabel("Los Santos County Jail\n/exit or press [LALT]", COLOR_ACMD, 277.9253, 1944.7454, 1401.0859, 50.0, 22, 1);
-	Create3DTextLabel("Prison Yard\n/exit or press [LALT]", COLOR_ACMD, 2681.3354, 1089.5006, 1308.5800, 50.0, 24, 1); // From Cell Block.
-	Create3DTextLabel("RR Department\n/exit or press [LALT]", COLOR_ACMD, 2694.8682, 1103.8103, 1308.4700, 50.0, 24, 1); // From Cell Block.
+	Create3DTextLabel("Los Santos County Jail\n/exit or press [H]", COLOR_ACMD, 277.9253, 1944.7454, 1401.0859, 50.0, 22, 1);
+	Create3DTextLabel("Prison Yard\n/exit or press [H]", COLOR_ACMD, 2681.3354, 1089.5006, 1308.5800, 50.0, 24, 1); // From Cell Block.
+	Create3DTextLabel("RR Department\n/exit or press [H]", COLOR_ACMD, 2694.8682, 1103.8103, 1308.4700, 50.0, 24, 1); // From Cell Block.
 
 	// Prison end
 
 	// Prison Island by CodeName420
 
-	Create3DTextLabel("Alcatraz Yard\n/enter or press [LALT]", COLOR_ACMD, -2405.8904,1719.5369,23.6451, 50.0, 0, 1); // entrance
-	Create3DTextLabel("Alcatraz Yard\n/exit or press [LALT]", COLOR_ACMD, -2345.8755,1733.6770,24.7680, 50.0, 0, 1); // exit
+	Create3DTextLabel("Alcatraz Yard\n/enter or press [H]", COLOR_ACMD, -2405.8904,1719.5369,23.6451, 50.0, 0, 1); // entrance
+	Create3DTextLabel("Alcatraz Yard\n/exit or press [H]", COLOR_ACMD, -2345.8755,1733.6770,24.7680, 50.0, 0, 1); // exit
     CreatePickup(1247, 23, -2405.8904,1719.5369,23.6451, 0); // entrance pickup
 
 	// Prison Island end
@@ -10085,7 +10087,7 @@ CMD:lobby(playerid, const params[])
 	if(Iter_Contains(Fugitives, playerid) && playerWounded[playerid] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't do this right now.");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 //	if(WarTeam[playerid] != -1 || Iter_Contains(ClanWarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "You can't use this in a clan war!!!");
-
+	if(beingCuffed[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while being cuffed!");
 	if(playerWounded[playerid] > 0 && PlayerInfo[playerid][currentTeam] == 1)
 	{
 		foreach(new i : Player)
@@ -13557,6 +13559,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					if(isTeleportRobbed[target] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - Interior was already robbed!");
 
 					ClearAnimations(playerid);
+					isRobbingTeleport[playerid] = -1;
 					switch(TeleportInfo[target][TeleportType])
 					{
 						case 0:
@@ -21547,6 +21550,14 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					damage = damage / 2;
 					penetration = penetration / 2;
 				}
+				case 427:
+				{
+					new Float: vHp;
+					GetVehicleHealth(vehicleid, vHp);
+					SetVehicleHealth(vehicleid, (vHp - (damage * 3.5)));
+					damage = damage / 2;
+					penetration = penetration / 2;
+				}
 				case 415:
 				{
 					new Float: vHp;
@@ -22223,7 +22234,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					}
 				}
 			}
-			if((newkeys & KEY_WALK) && !IsPlayerInAnyVehicle(playerid))
+			if(PRESSED( KEY_CTRL_BACK ) && !IsPlayerInAnyVehicle(playerid))
 			{
 				if(PlayerInfo[playerid][InsideTp] == -1)
 				{
@@ -31111,11 +31122,13 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}Interior robbing{ffffff} has been added! You can now rob certain interiors with /rob.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Players can now enter/exit buildings by pressing {FFFF00}LALT{ffffff} on the keyboard.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Players can now enter/exit buildings by pressing {FFFF00}H{ffffff} on the keyboard.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} The {ffff00}Enforcer{ffffff} is now purchasable for cops - comes with 1750 HP.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A message will be sent to everyone if a cop apprehends a fugitive.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players that didn't join copchase will no longer be stuck frozen in the lobby.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /low range reduced from 10.0 to 5.0 meters which seems more realistic.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} If a cop dies while cuffing, he will fail to cuff the fugitive.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives can no longer /lobby while being cuffed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where multiple players could rob one player/car.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Disabled /dcpm since you can now use the #report-player channel on /discord.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -32174,7 +32187,7 @@ CMD:rob(playerid)
 		}
 	}
 
-	ActionTime[playerid] = (TeleportInfo[tpid][TeleportType]*6); // 24/7 - 6 seconds, House 12 seconds, AmmuNation 18 seconds, Casino 24 seconds.
+	ActionTime[playerid] = floatround(TeleportInfo[tpid][TeleportType]*6.5); // 24/7 - 7 seconds, House 13 seconds, AmmuNation 20 seconds, Casino 26 seconds.
 	cancelledAction[playerid] = false;
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 9, tpid);	
 
