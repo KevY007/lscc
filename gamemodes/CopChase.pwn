@@ -13546,6 +13546,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					if(playerTazed[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - You are tazed/beanbagged!");
 					if(isTeleportRobbed[target] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - Interior was already robbed!");
 
+					ClearAnimations(playerid);
 					switch(TeleportInfo[target][TeleportType])
 					{
 						case 0:
@@ -13554,19 +13555,102 @@ public PlayerActionTimer(playerid, action_type, target)
 						}
 						case 1: // 24/7 - will give some tokens and/or a medkit?
 						{
-							
+							new tokens = randomEx(25, 75);
+							new cut = floatround(tokens/2); // teammates who are with the robber in the interior will get a cut
+							new medkit = random(1);
+
+							if(medkit == 1)
+							{
+								PlayerInfo[playerid][MedKit]++;
+								SendClientMessageEx(playerid, COLOR_GREEN, "[ROBBERY]{ffffff} You robbed a medkit from the store!");
+							}
+							GivePlayerTokens(playerid, tokens);
+							SendClientMessageEx(playerid, COLOR_GREEN, "[ROBBERY]{ffffff} You robbed %d tokens from the store!", tokens);
+
+							foreach(new f : Fugitives)
+							{
+								if(PlayerInfo[f][InsideTp] == target && f != playerid)
+								{
+									GivePlayerTokens(f, cut);
+									SendClientMessageEx(f, COLOR_GREEN, "[ROBBERY]{ffffff} You received a 50 percent cut (%d tokens) for assisting the robber!", cut);
+								}
+							}
+							SendClientMessageToAllEx(0x69C76EFF, "[NEWS]{ffffff} A fugitive by the name of %s has robbed %s for %d tokens!", PlayerName(playerid, true, true), TeleportInfo[target][Name], tokens);
+							GameTextForPlayer(playerid, "~g~~h~ROBBERY SUCCESSFUL", 2000, 6);
 						}
 						case 2: // House - will give tokens and/or a random pistol?
 						{
+							new tokens = randomEx(35, 85);
+							new cut = floatround(tokens/2);
+							new pistol = random(1);
 
+							if(pistol == 1)
+							{
+								new gunID = randomEx(22, 24);
+								new gName[32];
+								GetWeaponName(gunID, gName, sizeof(gName));
+
+								GivePlayerWeapon(playerid, gunID, 50);
+								SendClientMessageEx(playerid, COLOR_GREEN, "[ROBBERY]{ffffff} You found a %s with 50 bullets in the house!", gName);
+							}
+							GivePlayerTokens(playerid, tokens);
+							SendClientMessageEx(playerid, COLOR_GREEN, "[ROBBERY]{ffffff} You found %d tokens in the house!", tokens);
+
+							foreach(new f : Fugitives)
+							{
+								if(PlayerInfo[f][InsideTp] == target && f != playerid)
+								{
+									GivePlayerTokens(f, cut);
+									SendClientMessageEx(f, COLOR_GREEN, "[ROBBERY]{ffffff} You received a 50 percent cut (%d tokens) for assisting the robber!", cut);
+								}
+							}
+							GameTextForPlayer(playerid, "~g~~h~ROBBERY SUCCESSFUL", 2000, 6);
 						}
 						case 3: // AmmuNation - will give a smaller amount of tokens but a random gun between 25 and 34
 						{
+							new tokens = randomEx(20, 50);
+							new gunID = randomEx(25, 33);
+							new bullets;
+							if(gunID < 33) bullets = randomEx(50, 100);
+							else bullets = randomEx(5, 15);
 
+							new gName[32];
+							GetWeaponName(gunID, gName, sizeof(gName));
+							GivePlayerWeapon(playerid, gunID, bullets);
+							SendClientMessageEx(playerid, COLOR_GREEN, "[ROBBERY]{ffffff} You took a %s with %d bullets from the gun store!", gName, bullets);
+
+							GivePlayerTokens(playerid, tokens);
+							SendClientMessageEx(playerid, COLOR_GREEN, "[ROBBERY]{ffffff} You also robbed %d tokens from the gun store!", tokens);
+
+							foreach(new f : Fugitives)
+							{
+								if(PlayerInfo[f][InsideTp] == target && f != playerid)
+								{
+									GivePlayerTokens(f, tokens);
+									SendClientMessageEx(f, COLOR_GREEN, "[ROBBERY]{ffffff} You received %d tokens for assisting the robber!", tokens);
+								}
+							}
+							GameTextForPlayer(playerid, "~g~~h~ROBBERY SUCCESSFUL", 2000, 6);
+							SendClientMessageToAllEx(0x69C76EFF, "[NEWS]{ffffff} A fugitive by the name of %s has robbed %s for %d tokens!", PlayerName(playerid, true, true), TeleportInfo[target][Name], tokens);
 						}
 						case 4: // Casino - takes the longer to rob, gives a nice amount of tokens
 						{
+							new tokens = randomEx(150, 250);
+							new cut = floatround(tokens/2);
 
+							GivePlayerTokens(playerid, tokens);
+							SendClientMessageEx(playerid, COLOR_GREEN, "[ROBBERY]{ffffff} You robbed %d tokens worth of chips from the casino!", tokens);
+
+							foreach(new f : Fugitives)
+							{
+								if(PlayerInfo[f][InsideTp] == target && f != playerid)
+								{
+									GivePlayerTokens(f, cut);
+									SendClientMessageEx(f, COLOR_GREEN, "[ROBBERY]{ffffff} You received a 50 percent cut (%d tokens) for assisting the robber!", cut);
+								}
+							}
+							GameTextForPlayer(playerid, "~g~~h~ROBBERY SUCCESSFUL", 2000, 6);
+							SendClientMessageToAllEx(0x69C76EFF, "[NEWS]{ffffff} A fugitive by the name of %s has robbed a casino, %s, for %d tokens!", PlayerName(playerid, true, true), TeleportInfo[target][Name], tokens);
 						}
 						default:
 						{
@@ -31022,7 +31106,7 @@ CMD:update(playerid)
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
-	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "fuck", "school");
+	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "send", "help");
 	return 1;
 }
 
