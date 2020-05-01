@@ -4968,7 +4968,7 @@ UpdateTeleport(id)
 
 	new labelStr[128];
 
-	format(labelStr, sizeof labelStr, "%s (%d)\n/enter or press [H]", TeleportInfo[id][Name], id);
+	format(labelStr, sizeof labelStr, "%s (%d)\n/enter or press [LALT]", TeleportInfo[id][Name], id);
 
 	if(TeleportInfo[id][Fee] != 0) strcat(labelStr, sprintf("\nEntrance Fee: %s%d Tokens", COLOR_ADMINCOMMAND, TeleportInfo[id][Fee]));
 
@@ -8754,14 +8754,14 @@ public OnGameModeInit()
     TextDrawColor(txtAnimTester,0xFFFFFFFF);
     TextDrawAlignment(txtAnimTester,3);
 
-    Create3DTextLabel("Vinewood Bank\n/enter or press [H]", COLOR_GOLD, 1462.4130, -1010.6805, 26.8438, 50.0, 0, 1); // Front
+    Create3DTextLabel("Vinewood Bank\n/enter or press [LALT]", COLOR_GOLD, 1462.4130, -1010.6805, 26.8438, 50.0, 0, 1); // Front
     CreatePickup(1274, 23, 1462.4130, -1010.6805, 26.8438, 0);
-    Create3DTextLabel("Vinewood Bank\n/exit or press [H]", COLOR_GOLD, 1450.0000, -1001.0000, 1001.5500, 40.0, 23, 1);
+    Create3DTextLabel("Vinewood Bank\n/exit or press [LALT]", COLOR_GOLD, 1450.0000, -1001.0000, 1001.5500, 40.0, 23, 1);
     CreatePickup(1274, 23, 1450.0000, -1001.0000, 1001.5500, 23);
 
-    Create3DTextLabel("Vinewood Bank\n/enter or press [H]", COLOR_GOLD, 1433.8127, -968.4239, 37.3910, 50.0, 0, 1); // Back
+    Create3DTextLabel("Vinewood Bank\n/enter or press [LALT]", COLOR_GOLD, 1433.8127, -968.4239, 37.3910, 50.0, 0, 1); // Back
     CreatePickup(1274, 23, 1433.8127, -968.4239, 37.3910, 0);
-    Create3DTextLabel("Vinewood Bank\n/exit or press [H]", COLOR_GOLD, 1416.3000, -1023.3600, 1001.5, 40.0, 23, 1);
+    Create3DTextLabel("Vinewood Bank\n/exit or press [LALT]", COLOR_GOLD, 1416.3000, -1023.3600, 1001.5, 40.0, 23, 1);
     CreatePickup(1274, 23, 1416.3000, -1023.3600, 1001.5, 23);
 
 	new sheriff = CreateActor(283, 2019.0785, -2085.7229, 4421.7837, 358.1710); // Crossarms Sheriff.
@@ -8785,22 +8785,22 @@ public OnGameModeInit()
 
 	// Prison
 
-	Create3DTextLabel("Los Santos County Jail\n/enter or press [H]", COLOR_ACMD, 1797.4961, -1578.8918, 14.0853, 50.0, 0, 1);
+	Create3DTextLabel("Los Santos County Jail\n/enter or press [LALT]", COLOR_ACMD, 1797.4961, -1578.8918, 14.0853, 50.0, 0, 1);
     CreatePickup(1247, 23, 1797.4961, -1578.8918, 14.0853, 0);
 
-	Create3DTextLabel("Cell Block\n/enter or press [H]", COLOR_ACMD, 1772.3499, -1548.4374, 9.9063, 50.0, 0, 1); // From Yard.
-	Create3DTextLabel("Cell Block\n/enter or press [H]", COLOR_ACMD, 277.9326, 1975.7740, 1401.1299, 50.0, 22, 1); // From RR Dept.
+	Create3DTextLabel("Cell Block\n/enter or press [LALT]", COLOR_ACMD, 1772.3499, -1548.4374, 9.9063, 50.0, 0, 1); // From Yard.
+	Create3DTextLabel("Cell Block\n/enter or press [LALT]", COLOR_ACMD, 277.9326, 1975.7740, 1401.1299, 50.0, 22, 1); // From RR Dept.
 
-	Create3DTextLabel("Los Santos County Jail\n/exit or press [H]", COLOR_ACMD, 277.9253, 1944.7454, 1401.0859, 50.0, 22, 1);
-	Create3DTextLabel("Prison Yard\n/exit or press [H]", COLOR_ACMD, 2681.3354, 1089.5006, 1308.5800, 50.0, 24, 1); // From Cell Block.
-	Create3DTextLabel("RR Department\n/exit or press [H]", COLOR_ACMD, 2694.8682, 1103.8103, 1308.4700, 50.0, 24, 1); // From Cell Block.
+	Create3DTextLabel("Los Santos County Jail\n/exit or press [LALT]", COLOR_ACMD, 277.9253, 1944.7454, 1401.0859, 50.0, 22, 1);
+	Create3DTextLabel("Prison Yard\n/exit or press [LALT]", COLOR_ACMD, 2681.3354, 1089.5006, 1308.5800, 50.0, 24, 1); // From Cell Block.
+	Create3DTextLabel("RR Department\n/exit or press [LALT]", COLOR_ACMD, 2694.8682, 1103.8103, 1308.4700, 50.0, 24, 1); // From Cell Block.
 
 	// Prison end
 
 	// Prison Island by CodeName420
 
-	Create3DTextLabel("Alcatraz Yard\n/enter or press [H]", COLOR_ACMD, -2405.8904,1719.5369,23.6451, 50.0, 0, 1); // entrance
-	Create3DTextLabel("Alcatraz Yard\n/exit or press [H]", COLOR_ACMD, -2345.8755,1733.6770,24.7680, 50.0, 0, 1); // exit
+	Create3DTextLabel("Alcatraz Yard\n/enter or press [LALT]", COLOR_ACMD, -2405.8904,1719.5369,23.6451, 50.0, 0, 1); // entrance
+	Create3DTextLabel("Alcatraz Yard\n/exit or press [LALT]", COLOR_ACMD, -2345.8755,1733.6770,24.7680, 50.0, 0, 1); // exit
     CreatePickup(1247, 23, -2405.8904,1719.5369,23.6451, 0); // entrance pickup
 
 	// Prison Island end
@@ -22225,7 +22225,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					}
 				}
 			}
-			if((newkeys & KEY_CTRL_BACK) && !IsPlayerInAnyVehicle(playerid))
+			if((newkeys & KEY_WALK) && !IsPlayerInAnyVehicle(playerid))
 			{
 				if(PlayerInfo[playerid][InsideTp] == -1)
 				{
@@ -31113,7 +31113,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}Interior robbing{ffffff} has been added! You can now rob certain interiors with /rob.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Players can now enter/exit buildings by pressing {FFFF00}H{ffffff} on the keyboard.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Players can now enter/exit buildings by pressing {FFFF00}LALT{ffffff} on the keyboard.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A message will be sent to everyone if a cop apprehends a fugitive.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players that didn't join copchase will no longer be stuck frozen in the lobby.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /low range reduced from 10.0 to 5.0 meters which seems more realistic.\n");
