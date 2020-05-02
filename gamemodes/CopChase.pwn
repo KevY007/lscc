@@ -14694,6 +14694,8 @@ public CrashCheck(playerid)
 
 public OnPlayerSpawn(playerid)
 {
+	DisableRemoteVehicleCollisions(playerid, 0);
+	
 	DraggingPlayer[playerid] = -1;
 	DraggedPlayer[playerid] = -1;
 
