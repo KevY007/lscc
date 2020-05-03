@@ -314,7 +314,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9-R9"
+#define SCRIPT_VERSION             			"5.5.9-R8"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -31127,9 +31127,16 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/dcpm{ffffff} has been reworked a bit and added again. It is now more organized for staff.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/jammer{ffffff} can now disable car trackers.\n");
-	//strcat(update, "{FFFF00}[~]{FFFFFF} Players that didn't join copchase will no longer be stuck frozen in the lobby.\n");
-	//strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where multiple players could rob one player/car.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/jammer{ffffff} can now disable car trackers.\n\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}Interior robbing{ffffff} has been added! You can now rob certain interiors with /rob.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Players can now enter/exit buildings by pressing {FFFF00}H{ffffff} on the keyboard.\n");	
+	strcat(update, "{00FF00}[+]{FFFFFF} The {ffff00}Enforcer{ffffff} is now purchasable for cops - comes with 1750 HP.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A message will be sent to everyone if a cop apprehends a fugitive.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players that didn't join copchase will no longer be stuck frozen in the lobby.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} /low range reduced from 10.0 to 5.0 meters which seems more realistic.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} If a cop dies while cuffing, he will fail to cuff the fugitive.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives can no longer /lobby while being cuffed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where multiple players could rob one player/car.\n");
 	//strcat(update, "{FF0000}[-]{FFFFFF} Disabled /dcpm since you can now use the #report-player channel on /discord.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -31533,7 +31540,7 @@ CMD:jammer(playerid)
 
 	PlayerInfo[playerid][Tokens] -= 250;
 	Jammer[playerid] = true;
-	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You have activated a jammer! Cops will not be able to see you on the map for 60 seconds!");
+	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You have activated a jammer for 250 tokens! Cops will not be able to see you on the map for 60 seconds!");
 	JammerTimer[playerid] = SetTimerEx("JammerOff", 60000, false, "i", playerid);
 
 	if(IsPlayerInAnyVehicle(playerid))
