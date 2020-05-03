@@ -11383,8 +11383,6 @@ CMD:acceptduel(playerid, const params[])
 #if defined dcconnector_included
 CMD:dcpm(playerid, const params[])
 {
-	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER:{ffffff} This was moved to {ffff00}/discord -> #report-player{ffffff}.");
-/*
 	new cooldown = GetPVarInt(playerid, "DC_PM_CD");
 
 	if (PlayerInfo[playerid][Score] <= 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need atleast 500 score to use this.");
@@ -11407,7 +11405,7 @@ CMD:dcpm(playerid, const params[])
    	new iText[256];
  	if( sscanf ( params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dcpm (message)");
 	
-	SendDCByName(CHAN_STAFF, "@here\n%s (%d) sends from the server: %s", PlayerName(playerid), playerid, iText);
+	SendDCByName(CHAN_STAFF, "!dcpm %s %d %s", PlayerName(playerid), playerid, iText);
 
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have sent the message to all the staff available in discord bot.");
 	if(cooldown == 0) 
@@ -11419,7 +11417,6 @@ CMD:dcpm(playerid, const params[])
 	
 
 	SetPVarInt(playerid, "DC_PM_CD", gettime() + 10);
-*/
  	return 1;
 }
 
@@ -31126,6 +31123,7 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}Interior robbing{ffffff} has been added! You can now rob certain interiors with /rob.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now enter/exit buildings by pressing {FFFF00}H{ffffff} on the keyboard.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/dcpm{ffffff} has been reworked a bit and added again. It is now more organized for staff.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} The {ffff00}Enforcer{ffffff} is now purchasable for cops - comes with 1750 HP.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A message will be sent to everyone if a cop apprehends a fugitive.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players that didn't join copchase will no longer be stuck frozen in the lobby.\n");
