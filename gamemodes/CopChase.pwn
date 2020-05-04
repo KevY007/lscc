@@ -4629,7 +4629,7 @@ public UpdatePlayerVariable(i)
 	            PlayerTextDrawSetString(i, BarProgTD[i], strperc);
 	        }
 
-	        if(GetPlayerScore(i) != PlayerInfo[i][Score] && GetPVarInt(i, "PHidden") != 1)
+	        if(GetPlayerScore(i) != PlayerInfo[i][Score] && GetPVarInt(i, "PHidden") != 1 && GetPVarInt(i, "PFakeName") != 1)
 			{
 			    SetPlayerScore(i, PlayerInfo[i][Score]);
 			}
@@ -4789,7 +4789,7 @@ DonatorLevelName(playerid, bool:color = false)
 		}			
 	}
 	
-	if(PlayerInfo[playerid][Admin] >= 4 && GetPVarInt(playerid, "PHidden") == 1) format(name, 35, "Player");
+	if(PlayerInfo[playerid][Admin] >= 4 && (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) format(name, 35, "Player");
 
 	return name;
 }
@@ -4854,7 +4854,7 @@ AdminLevelName(playerid, bool:color = false)
 		}
 	}
 
-	if(PlayerInfo[playerid][Admin] >= 4 && GetPVarInt(playerid, "PHidden") == 1) format(name, 35, "Player");
+	if(PlayerInfo[playerid][Admin] >= 4 && (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) format(name, 35, "Player");
 	return name;
 }
 
@@ -12112,6 +12112,7 @@ public OnPlayerConnect(playerid)
 
 	SetPVarInt(playerid, "PInvisible", 0);
 	SetPVarInt(playerid, "PHidden", 0);
+	SetPVarInt(playerid, "PFakeName", 0);
 
 	SetPVarInt(playerid, "EditingObject", 0);
 
@@ -14756,7 +14757,7 @@ public OnPlayerSpawn(playerid)
 
 	if(PlayerInfo[playerid][inGame] == false)
 	{
-		if(!PlayerInfo[playerid][InFreeroam]) 
+		if(!PlayerInfo[playerid][InFreeroam] && GetPVarInt(playerid, "PHidden") != 1 && GetPVarInt(playerid, "PInvisible") != 1 && GetPVarInt(playerid, "PFakeName") != 1) 
 		{
 			new stringTag[64] = "";
 
@@ -15013,6 +15014,8 @@ public UpdateTimeTD()
 forward public PlayerUpdateTimer(playerid);
 public PlayerUpdateTimer(playerid)
 {
+	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 4) HidePlayerFromMap(playerid);
+	
 	AFKCheck(playerid);
 	PlayerInfo[playerid][ConnectionSeconds]++;
 	if(PlayerInfo[playerid][ConnectionSeconds] == 60)
@@ -15178,7 +15181,7 @@ public PlayerUpdateTimer(playerid)
 
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 
-	if(inDM[playerid] == -1 && !PlayerInfo[playerid][InFreeroam] && !PlayerInfo[playerid][inGame]) 
+	if(inDM[playerid] == -1 && !PlayerInfo[playerid][InFreeroam] && !PlayerInfo[playerid][inGame] && GetPVarInt(playerid, "PHidden") != 1 && GetPVarInt(playerid, "PInvisible") != 1 && GetPVarInt(playerid, "PFakeName") != 1)
 	{
 		new stringTag[64] = "";
 
@@ -17010,7 +17013,7 @@ ChangePlayerName(playerid, newname[])
 CMD:namechange(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Namechanges] < 1) return SendClientMessageEx(playerid, COLOR_RED, "You don't have any name changes!");
-	if(GetPVarInt(playerid, "PHidden") == 1 && PlayerInfo[playerid][Admin] >= 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do that!");
+	if((GetPVarInt(playerid, "PFakeName") == 1 || GetPVarInt(playerid, "PHidden") == 1) && PlayerInfo[playerid][Admin] >= 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do that!");
 
 	new newname[24];
 	if(!sscanf(params, "s[23]", newname))
@@ -17062,7 +17065,7 @@ CMD:setname(playerid, const params[])
 	    if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 		if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 
-		if(GetPVarInt(target, "PHidden") == 1 && PlayerInfo[target][Admin] >= 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do that!");
+		if((GetPVarInt(target, "PFakeName") == 1 || GetPVarInt(target, "PHidden") == 1) && PlayerInfo[target][Admin] >= 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do that!");
 
     	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot change names of higher or equal admin than you!");
         new string[512];
@@ -27237,7 +27240,7 @@ public UpdatePlayerVariables()
 			}
 			else
 			{
-				if(!PlayerInfo[i][InFreeroam]) 
+				if(!PlayerInfo[i][InFreeroam] && GetPVarInt(i, "PHidden") != 1 && GetPVarInt(i, "PInvisible") != 1 && GetPVarInt(i, "PFakeName") != 1) 
 				{
 					new stringTag[64] = "";
 
@@ -28003,7 +28006,7 @@ CMD:admins(playerid, const params[])
 	        {
 				if(PlayerInfo[playerid][Admin] < 4)
 				{
-	            	if(PlayerInfo[h][Anonymous] == true || GetPVarInt(h, "PHidden") == 1) continue;
+	            	if(PlayerInfo[h][Anonymous] == true || (GetPVarInt(h, "PHidden") == 1 || GetPVarInt(h, "PFakeName") == 1)) continue;
 				}
 	            count++;
 
@@ -30070,15 +30073,15 @@ CMD:fakejoin(playerid, const params[])
 	return 1;
 }
 
-CMD:hidesb(playerid, const params[])
+CMD:fakename(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
-	if(GetPVarInt(playerid, "PHidden") != 1)
+	if(GetPVarInt(playerid, "PFakeName") != 1)
 	{
 		GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 		PlayerInfo[playerid][ScoreBeforeHide] = GetPlayerScore(playerid);
 
-	    SetPVarInt(playerid, "PHidden", 1);
+	    SetPVarInt(playerid, "PFakeName", 1);
 
 		new eFirst[16], eLast[14];
 	
@@ -30090,10 +30093,40 @@ CMD:hidesb(playerid, const params[])
 		cache_delete(cache);
 
 
-		SendClientMessageEx(playerid, COLOR_GREEN, "Hidden from SB (might wanna /fakeleave or join) & gave you name: %s", eFirst);
+		SendClientMessageEx(playerid, COLOR_GREEN, "FakeNamed you as %s (might wanna /fakeleave or join and /donatorstatus)", eFirst);
 		SetPlayerName(playerid, eFirst);
 		SetPlayerScore(playerid, random(1000));
 		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, eFirst);
+		
+		new pVw = GetPlayerVirtualWorld(playerid);
+		SetPlayerVirtualWorld(playerid, 69);
+
+		SetTimerEx("TimedSetVw", 500, false, "dd", playerid, pVw);
+	}
+	else
+	{
+		SetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide]);
+		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, PlayerInfo[playerid][NameBeforeHide]);
+		SetPlayerScore(playerid, PlayerInfo[playerid][ScoreBeforeHide]);
+
+		UpdatePlayerToys(playerid);
+	    SetPVarInt(playerid, "PFakeName", 0);
+	    SendClientMessageEx(playerid, COLOR_RED, "Reverted name. (You might wanna use /fakejoin)");
+
+		new pVw = GetPlayerVirtualWorld(playerid);
+		SetPlayerVirtualWorld(playerid, 69);
+
+		SetTimerEx("TimedSetVw", 500, false, "dd", playerid, pVw);
+	}
+	return 1;
+}
+
+CMD:hidesb(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4) return 0;
+	if(GetPVarInt(playerid, "PHidden") != 1)
+	{
+		SendClientMessageEx(playerid, COLOR_GREEN, "Hidden from SB (might wanna /fakeleave and /donatorstatus)");
 		
 		foreach(new p : Player)
 		{
@@ -30106,16 +30139,17 @@ CMD:hidesb(playerid, const params[])
 			}
 		}
 		for(new pos = 0; pos < 10; pos++) RemovePlayerAttachedObject(playerid, pos);
+
+		new pVw = GetPlayerVirtualWorld(playerid);
+		SetPlayerVirtualWorld(playerid, 69);
+
+		SetTimerEx("TimedSetVw", 500, false, "dd", playerid, pVw);
 	}
 	else
 	{
-		SetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide]);
-		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, PlayerInfo[playerid][NameBeforeHide]);
-		SetPlayerScore(playerid, PlayerInfo[playerid][ScoreBeforeHide]);
-
 		UpdatePlayerToys(playerid);
 	    SetPVarInt(playerid, "PHidden", 0);
-	    SendClientMessageEx(playerid, COLOR_RED, "Appeared back on scoreboard, reverting name. (You might wanna use /fakejoin)");
+	    SendClientMessageEx(playerid, COLOR_RED, "Appeared back on scoreboard. (You might wanna use /fakejoin)");
 
 		foreach(new p : Player)
 		{
@@ -30155,6 +30189,8 @@ CMD:goinvisible(playerid, const params[])
 			}
 		}
 		for(new pos = 0; pos < 10; pos++) RemovePlayerAttachedObject(playerid, pos);
+
+		HidePlayerFromMap(playerid);
 	}
 	else
 	{
@@ -30693,7 +30729,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /happyhours /setscore /setname /setwarns /serveroptions", AdminLevelNameEx(4, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /bannedgpcis /createtp", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setkills /settag /monstermode /setdeaths /settp /deletetp /fakejoin", AdminLevelNameEx(4, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask /hidesb /fakeleave", AdminLevelNameEx(4, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask /hidesb /fakeleave /fakename", AdminLevelNameEx(4, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 5)
     {
