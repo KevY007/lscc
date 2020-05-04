@@ -5497,7 +5497,7 @@ TimeDate()
   	return tmp;
 }
 
-BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours = 0, bool:rawTime = false, bool:fake = false)
+BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours = 0, bool:rawTime = false, bool:fake = false, bool:anonymousban = false)
 {
 	if(!fake) PlayerInfo[banned][Reconnecting] = false;
 	if(PlayerInfo[banned][LoggedIn] == false && !fake) return Ban(banned);
@@ -5519,7 +5519,7 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 	new prntStr[512];
 	if(ipban == true)
 	{
-		format(prntStr, 512, "AdmCmd: %s was banned by %s, reason: %s", PlayerName(banned, true), nameNewBanner, reason);
+		format(prntStr, 512, "AdmCmd: %s was banned%s, reason: %s", PlayerName(banned, true), anonymousban == true ? "" : sprintf(" by %s", nameNewBanner), nameNewBanner, reason);
 	}
 	else
 	{
@@ -5527,13 +5527,13 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 		{
 			new Days, Hours, Minutes, Seconds;
 			StoDHMS(PlayerInfo[banned][BanTime], Days, Hours, Minutes, Seconds);
-			if(Hours > 1) format(prntStr, 512, COLOR_ADMINCOMMAND"AdmCmd: %s was temp-banned by %s, reason: %s (%d hours)", PlayerName(banned, true), nameNewBanner, reason, Hours);
-			else format(prntStr, 512, COLOR_ADMINCOMMAND"AdmCmd: %s was temp-banned by %s, reason: %s (%d hour)", PlayerName(banned, true), nameNewBanner, reason, Hours);
+			if(Hours > 1) format(prntStr, 512, COLOR_ADMINCOMMAND"AdmCmd: %s was temp-banned%s, reason: %s (%d hours)", PlayerName(banned, true), anonymousban == true ? "" : sprintf(" by %s", nameNewBanner), reason, Hours);
+			else format(prntStr, 512, COLOR_ADMINCOMMAND"AdmCmd: %s was temp-banned%s, reason: %s (%d hour)", PlayerName(banned, true), anonymousban == true ? "" : sprintf(" by %s", nameNewBanner), reason, Hours);
 		}
 		else
 		{
-			if(banHours > 1) format(prntStr, 512, COLOR_ADMINCOMMAND"AdmCmd: %s was temp-banned by %s, reason: %s (%d hours)", PlayerName(banned, true), nameNewBanner, reason, banHours);
-			else format(prntStr, 512, COLOR_ADMINCOMMAND"AdmCmd: %s was temp-banned by %s, reason: %s (%d hour)", PlayerName(banned, true), nameNewBanner, reason, banHours);
+			if(banHours > 1) format(prntStr, 512, COLOR_ADMINCOMMAND"AdmCmd: %s was temp-banned%s, reason: %s (%d hours)", PlayerName(banned, true), anonymousban == true ? "" : sprintf(" by %s", nameNewBanner), reason, banHours);
+			else format(prntStr, 512, COLOR_ADMINCOMMAND"AdmCmd: %s was temp-banned%s, reason: %s (%d hour)", PlayerName(banned, true), anonymousban == true ? "" : sprintf(" by %s", nameNewBanner), reason, banHours);
 		}
 	}
 	new len = strlen(prntStr);
@@ -5568,7 +5568,7 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
   	SendClientMessageEx(banned,COLOR_RED," ");
   	SendClientMessageEx(banned,COLOR_GREY,"Your IP: %s", PlayerInfo[banned][IP]);
   	SendClientMessageEx(banned,COLOR_GREY,"Reason: %s", reason);
-  	SendClientMessageEx(banned,COLOR_GREY,"Banned By: %s", nameNewBanner);
+  	SendClientMessageEx(banned,COLOR_GREY,"Banned By: %s", anonymousban == true ? "Anon" : sprintf("%s", nameNewBanner));
   	SendClientMessageEx(banned,COLOR_GREY,"Date & Time: %s", TimeDate());
   	if(PlayerInfo[banned][Banned] == 1)
   	{
@@ -5607,10 +5607,11 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
   	SendClientMessageEx(banned,COLOR_YELLOW," NOTE: {FF6347}Screenshot is required for ban appeals! ");
   	SendClientMessageEx(banned,COLOR_RED,"==============================================");
 
-  	ShowInfoBox(banned, "Banned", "~w~You have been banned from ~r~LS:CC~n~~w~ If you think you have been banned for an invalid reason~n~You may appeal at "SCRIPT_WEBSITE" with a screenshot of this.", 60);
+  	ShowInfoBox(banned, "Banned", "~w~You have been banned from ~r~LS:CC~n~~w~ If you think you have been banned for an invalid reason~n~You may appeal at "SCRIPT_WEBSITE" with a screenshot of this.", 10);
 	if(!fake) SavePlayer(banned);
 	if(!fake) SetTimerEx("OnSavedBannedAccount", 500, false, "ds", banned, PlayerInfo[banned][IP]);
-	if(!fake) GameTextForPlayer(banned, "~r~~h~You have been banned!", 10000, 2);
+	
+	GameTextForPlayer(banned, "~r~~h~You have been banned!", 10000, 2);
 	if(fake) SendClientMessage(banned, 0xA9C4E4AA, "Server closed the connection.");
 	return 1;
 }
@@ -16203,7 +16204,7 @@ CMD:kick(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	new prntStr[512];
-	format(prntStr, 512, "AdmCmd: %s was kicked by %s, reason: %s", PlayerName(target, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), reason);
+	format(prntStr, 512, "AdmCmd: %s was kicked%s, reason: %s", PlayerName(target, true), PlayerInfo[playerid][Anonymous] == true ? "" : sprintf(" by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])), reason);
 	foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 
 	if(PlayerInfo[target][LoggedIn] == true) 
