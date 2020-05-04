@@ -17007,6 +17007,8 @@ ChangePlayerName(playerid, newname[])
 	Log("Namechange", PlayerInfo[playerid][NameBeforeHide], "Name changed to %s.", newname);
 
 	SetPlayerName(playerid, newname);
+
+	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 	return 1;
 }
 
