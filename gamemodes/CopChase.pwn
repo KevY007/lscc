@@ -11841,6 +11841,8 @@ public PROXYCHECK_HTTPREQUEST(playerid, response_code, data[])
 	if(!strcmp(PROXYCHECK_ACCESSKEY, "NaN")) return SendAdminMessage(sprintf("Please update the Proxy Check API key in /serveroptions."));
 	if(!IsPlayerConnected(playerid)) return 1;
 
+	printf("Proxy Check for %s (response: %d): %s", PlayerName(playerid), response_code, data);
+
 	if(response_code != 200) return 1;
 
 	new find = strfind(data, "\"provider\": \"");
