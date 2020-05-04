@@ -11888,7 +11888,7 @@ public OnPlayerIpCheck(playerid, corrupt_check)
 
 	if(!cache_num_rows())
 	{
-		new szQuery[256];
+		new szQuery[384];
 
 		format(szQuery, sizeof szQuery, "proxycheck.io/v2/%s?key=%s&risk=1&vpn=1&asn=1", PlayerInfo[playerid][IP], PROXYCHECK_ACCESSKEY);
 		HTTP(playerid, HTTP_GET, szQuery, "", "PROXYCHECK_HTTPREQUEST");
