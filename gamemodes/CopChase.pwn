@@ -30146,6 +30146,8 @@ CMD:hidesb(playerid, const params[])
 		SetPlayerVirtualWorld(playerid, 69);
 
 		SetTimerEx("TimedSetVw", 500, false, "dd", playerid, pVw);
+
+		SetPVarInt(playerid, "PHidden", 1);
 	}
 	else
 	{
