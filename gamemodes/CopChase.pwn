@@ -21152,12 +21152,23 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				return 0;
 			}
 			#if defined ANTICHEAT
+
 			if((weaponid < 25 || weaponid > 34))
 			{
 				if(AntiCheatTakeAction(playerid, false))
 				{
-					SetPlayerArmedWeapon(playerid, 0);
-					return 0;
+					new stopornot = false;
+
+					if(weaponid == 23 && tazerEquipped[playerid] == false)
+					{
+						stopornot = true;
+					}
+
+					if(!stopornot)
+					{
+						SetPlayerArmedWeapon(playerid, 0);
+						return 0;
+					}
 				}
 			}
 			#endif
@@ -22593,10 +22604,19 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		#if defined ANTICHEAT
 		if(weaponid < 25 || weaponid > 34)
 		{
-		    if(AntiCheatTakeAction(playerid, false))
-		    {
-				SetPlayerArmedWeapon(playerid, 0);
-			    return 0;
+			new stopornot = false;
+					
+			if(weaponid == 23 && tazerEquipped[playerid] == false)
+			{
+				stopornot = true;
+			}
+			if(!stopornot)
+			{
+				if(AntiCheatTakeAction(playerid, false))
+				{
+					SetPlayerArmedWeapon(playerid, 0);
+					return 0;
+				}
 			}
 		}
 		#endif
@@ -29890,6 +29910,9 @@ CMD:drag(playerid, const params[])
 
 	if(playerWounded[targetid] == 0 || PlayerInfo[targetid][currentTeam] != PlayerInfo[playerid][currentTeam] || 
 	!PlayerInfo[targetid][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target cannot be dragged by you right now.");
+
+	if(IsPlayerConnected(beingRevived[targetid])) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}Target is being revived by someone!");
+
 
 	if(DraggingPlayer[playerid] != -1 || DraggedPlayer[targetid] != -1) 
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target is already being dragged or you are dragging someone already!");
