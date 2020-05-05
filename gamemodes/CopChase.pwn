@@ -15117,6 +15117,12 @@ public PlayerUpdateTimer(playerid)
 
 				SetPlayerPos(DraggingPlayer[playerid], pX + 1, pY, pZ);
 
+				new tVw = GetPlayerVirtualWorld(DraggingPlayer[playerid]);
+				SetPlayerInterior(DraggingPlayer[playerid], GetPlayerInterior(playerid));
+				if(tVw != GetPlayerVirtualWorld(playerid)) SetPlayerVirtualWorld(DraggingPlayer[playerid], GetPlayerVirtualWorld(playerid));
+				
+				PlayerInfo[DraggingPlayer[playerid]][InsideTp] = PlayerInfo[playerid][InsideTp];
+
 				if(playerWounded[DraggingPlayer[playerid]] != 0) ApplyAnimation(DraggingPlayer[playerid], "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			}
 		}
@@ -15129,6 +15135,11 @@ public PlayerUpdateTimer(playerid)
 				GetPlayerPos(DraggedPlayer[playerid], pX, pY, pZ);
 
 				SetPlayerPos(playerid, pX + 1, pY, pZ);
+
+				new tVw = GetPlayerVirtualWorld(playerid);
+				SetPlayerInterior(playerid, GetPlayerInterior(DraggedPlayer[playerid]));
+				if(tVw != GetPlayerVirtualWorld(DraggedPlayer[playerid])) SetPlayerVirtualWorld(playerid, GetPlayerVirtualWorld(DraggedPlayer[playerid]));
+				PlayerInfo[playerid][InsideTp] = PlayerInfo[DraggedPlayer[playerid]][InsideTp];
 
 				if(playerWounded[playerid] != 0) ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 
