@@ -24876,8 +24876,17 @@ CMD:revive(playerid, params[])
 	if(playerWounded[target] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player isn't brutally wounded.");
 	if(playerWounded[target] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player is dead.");
 
-	if(DraggingPlayer[playerid] != -1 || DraggedPlayer[target] != -1) 
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target is being dragged or you are dragging someone right now!");
+	if(DraggingPlayer[playerid] != -1 || DraggedPlayer[target] != -1)
+	{
+		if(DraggingPlayer[playerid] == target && DraggedPlayer[target] == playerid)
+		{
+			DraggingPlayer[playerid] = -1; 
+			DraggedPlayer[target] = -1; // Stop dragging and continue reviving
+		}
+		else { // If not the dragger then just don't let him revive since someone else is dragging him.
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target is being dragged by someone else right now!");
+		}
+	}
 
 	if(PlayerInfo[playerid][currentTeam] != PlayerInfo[target][currentTeam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only revive players from the same team.");
 	
@@ -29908,7 +29917,7 @@ CMD:drag(playerid, const params[])
 
 	if(!IsPlayerConnected(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected.");
 
-	if(playerWounded[targetid] == 0 || PlayerInfo[targetid][currentTeam] != PlayerInfo[playerid][currentTeam] || 
+	if(playerWounded[targetid] == 0 /*|| PlayerInfo[targetid][currentTeam] != PlayerInfo[playerid][currentTeam]*/ || 
 	!PlayerInfo[targetid][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target cannot be dragged by you right now.");
 
 	if(IsPlayerConnected(beingRevived[targetid])) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}Target is being revived by someone!");
