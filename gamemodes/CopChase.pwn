@@ -15083,8 +15083,8 @@ public PlayerUpdateTimer(playerid)
 
 				if(IsPlayerConnected(DraggingPlayer[playerid])) DraggedPlayer[DraggingPlayer[playerid]] = -1;
 			}
-
-			if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK)
+			
+			if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK && GetTickDiff(GetTickCount(), PlayerInfo[playerid][lastEnterExitTick]) > 2000)
 			{
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have stopped crouching, dragging stopped.");
 
@@ -31216,18 +31216,11 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/dcpm{ffffff} has been reworked a bit and added again. It is now more organized for staff.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/jammer{ffffff} can now disable car trackers.\n\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}Interior robbing{ffffff} has been added! You can now rob certain interiors with /rob.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Players can now enter/exit buildings by pressing {FFFF00}H{ffffff} on the keyboard.\n");	
-	strcat(update, "{00FF00}[+]{FFFFFF} The {ffff00}Enforcer{ffffff} is now purchasable for cops - comes with 1750 HP.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} A message will be sent to everyone if a cop apprehends a fugitive.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players that didn't join copchase will no longer be stuck frozen in the lobby.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} /low range reduced from 10.0 to 5.0 meters which seems more realistic.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} If a cop dies while cuffing, he will fail to cuff the fugitive.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives can no longer /lobby while being cuffed.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where multiple players could rob one player/car.\n");
-	//strcat(update, "{FF0000}[-]{FFFFFF} Disabled /dcpm since you can now use the #report-player channel on /discord.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} You can /revive while dragging someone (it will stop the drag once you start) as forcefully stopping /drag can be annoying.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Enabled driveby with Silenced Pistol (fugitive loadout).\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Enabled dragging enemy team members.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed entering interior while /dragging.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} /drag will no longer work if the target is being revived by someone (prevents trolling).\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
