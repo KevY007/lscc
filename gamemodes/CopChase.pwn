@@ -17137,7 +17137,7 @@ CMD:ban(playerid, const params[])
 		AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Banned for %d hours: %s", hours, reason);
 	}
 
-	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, false, hours, false);
+	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, false, hours, false, false, PlayerInfo[playerid][Anonymous]);
 	return 1;
 }
 
@@ -17913,7 +17913,7 @@ CMD:ipban(playerid, const params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 
-	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, true);
+	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, true, 0, false, false, PlayerInfo[playerid][Anonymous]);
 	AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "IP-Banned for %s.", reason);
 
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s ipbanned %s for %s.", TimeDate(), PlayerName(target, true), reason);
