@@ -21631,9 +21631,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 29:
 			{
-				damage = 19.0;
-				penetration = 50.0;
-				if(bodypart == 9) { damage += 6.0; penetration = 75.0; }
+				damage = 22.5;
+				penetration = 60.0;
+				if(bodypart == 9) { damage += 6.5; penetration = 75.0; }
 			}
 			case 32:
 			{
@@ -22362,13 +22362,12 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 
 		if((IsPlayerInAnyVehicle(playerid) && GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsPlayerDrivebying(playerid)) && newkeys & KEY_CROUCH)
 		{
-			/*new Float:dXX, Float:dYY, Float:dZZ;
-			GetPlayerPos(playerid, dXX, dYY, dZZ);
-			SetPlayerPos(playerid, dXX, dYY, dZZ - 2.0);*/
+			new Float:dXX, Float:dYY, Float:dZZ;
 			RemovePlayerFromVehicle(playerid);
-			ApplyAnimation(playerid,"PED","CAR_GETIN_RHS",4.1,0,0,0,0,1,1);
+			GetPlayerPos(playerid, dXX, dYY, dZZ);
+			SetPlayerPos(playerid, dXX, dYY, dZZ - 10.0);
 
-			SetTimerEx("revertDriveby", 500, false, "dddd", playerid, GetPlayerWeapon(playerid), GetPlayerVehicleID(playerid), GetPlayerVehicleSeat(playerid));
+			SetTimerEx("revertDriveby", GetPlayerPing(playerid) + 300, false, "dddd", playerid, GetPlayerWeapon(playerid), GetPlayerVehicleID(playerid), GetPlayerVehicleSeat(playerid));
 		}
 
 		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_FIRE) && PlayerInfo[playerid][inGame] &&
@@ -22428,7 +22427,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		{
 			if(newkeys &  KEY_ACTION)
 			{
-				new msg = random(4);
+				new msg = random(7);
 				switch(msg)
 				{
 					case 0: cmd_m(playerid, "Los Santos Police Department! Pull over to the side of the road!");
@@ -22436,6 +22435,10 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					case 2: cmd_m(playerid, "This is the LSPD! Pull over and exit your vehicle with your hands in the air!");
 					case 3: cmd_m(playerid, "Los Santos Police - pull over now, or we will shoot you!");
 					case 4: cmd_m(playerid, "Stop the vehicle and surrender! You can't escape from the LSPD!");
+					case 5: cmd_m(playerid, "This is the police! Pull over your vehicle, NOW!");
+					case 6: cmd_m(playerid, "LSPD! Pull over your damn vehicle or we will shoot you!");
+					case 7: cmd_m(playerid, "LSPD! Leave your vehicle with your hands in the air!");
+					default: cmd_m(playerid, "You can't escape from the police, so give up!");
 				}
 			}
 		}
@@ -31301,6 +31304,25 @@ CMD:p2p(playerid, const params[])
 	return 1;
 }
 
+CMD:debug_anticarsurf(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	
+	if(AntiCarSurf == 0)
+	{
+	  	AntiCarSurf = 1;
+	   	SendAdminMessage(sprintf("Anti Car Surf has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This is debug-only command for developers!");
+	}
+	else
+	{
+	   	AntiCarSurf = 0;
+	   	SendAdminMessage(sprintf("Anti Car Surf has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This is debug-only command for developers!");
+	}
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -31795,7 +31817,9 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now sell their loadouts with {ffff00}/loadout sell{ffffff}.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} MP5's damage was (once again) buffed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Minor change to shot tag text - it now only says {ffff00}(( PLAYER HAS SHOT ))\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} The 'press H to stop driveby' system was altered a bit, will now also take player ping into account.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
