@@ -20104,10 +20104,6 @@ RewardBestClan()
 			SendClientMessage(i, COLOR_YELLOW, "You have received 15,000 tokens as a reward for being part of the best clan this week.");
 		}
 	}
-<<<<<<< HEAD
-=======
-
->>>>>>> parent of 467f0be... clan rewards split equally between members
 	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 	return 1;
 }
@@ -31413,7 +31409,7 @@ CMD:setshot(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	new target, crime[32];
-	if(sscanf(params, "uS(Aiding armed suspects)[32]")) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setshot (target)(optional:crime)");
+	if(sscanf(params, "uS(Aiding armed suspects)[32]", target, crime)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setshot (target)(optional:crime)");
 	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target not connected or logged in!");
 	if(PlayerInfo[target][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is not a fugitive!");
 
