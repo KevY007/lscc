@@ -30419,19 +30419,27 @@ CMD:fakename(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
 	if(GetPVarInt(playerid, "PFakeName") != 1)
 	{
-		GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
-		PlayerInfo[playerid][ScoreBeforeHide] = GetPlayerScore(playerid);
-
-	    SetPVarInt(playerid, "PFakeName", 1);
-
 		new eFirst[16], eLast[14];
 	
-		new Cache: cache = mysql_query(Database, "SELECT `Name` FROM `fakenames` ORDER BY RAND() LIMIT 2");
+		new Cache: cache = mysql_query(Database, "SELECT `Name` FROM `FakeNames` ORDER BY RAND() LIMIT 2");
+
+		if(!cache_num_rows())
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[CRITICAL ERROR] {FFFFFF}FakeNames TABLE is not created or no result was received!");
+			cache_delete(cache);
+			return 1;
+		}
+		
 		cache_get_value_name(0, "Name", eFirst, sizeof eFirst);
 		cache_get_value_name(1, "Name", eLast, sizeof eLast);
 
 		strcat(eFirst, eLast);
 		cache_delete(cache);
+
+		GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
+		PlayerInfo[playerid][ScoreBeforeHide] = GetPlayerScore(playerid);
+
+	    SetPVarInt(playerid, "PFakeName", 1);
 
 
 		SendClientMessageEx(playerid, COLOR_GREEN, "FakeNamed you as %s (might wanna /fakeleave or join and /donatorstatus)", eFirst);
