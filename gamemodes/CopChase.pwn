@@ -22353,12 +22353,14 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 	if(IsPlayerSpawned(playerid))
 	{
 
+		/*
 		if(AntiCBug && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && 
 		newkeys & KEY_FIRE && oldkeys & KEY_CROUCH && (GetPlayerWeapon(playerid) == 24 || GetPlayerWeapon(playerid) == 25))
 		{
 			ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
 			GameTextForPlayer(playerid, "~r~No c bugging!", 1500, 6);
 		}
+		*/
 
 		if((IsPlayerInAnyVehicle(playerid) && GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsPlayerDrivebying(playerid)) && newkeys & KEY_CROUCH)
 		{
@@ -22680,6 +22682,12 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			{
 				if(diff <= 350) // 350 ms since last shot.
 				{
+					if(AntiCBug == 1 && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
+					{
+						ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
+						GameTextForPlayer(playerid, "~r~No c bugging!", 1500, 6);
+					}
+
 					foreach(new p : Player)
 					{
 						if(PlayerInfo[p][Admin] && PlayerInfo[p][ListeningShots])
@@ -22694,6 +22702,12 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			{
 				if(diff <= 350) // 350 ms since last shot.
 				{
+					if(AntiCBug == 1 && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
+					{
+						ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
+						GameTextForPlayer(playerid, "~r~No c bugging!", 1500, 6);
+					}
+
 					foreach(new p : Player)
 					{
 						if(PlayerInfo[p][Admin] && PlayerInfo[p][ListeningShots])
@@ -22708,6 +22722,12 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			{
 				if(diff <= 600) // 600 ms since last shot.
 				{
+					if(AntiCBug == 1 && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
+					{
+						ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
+						GameTextForPlayer(playerid, "~r~No c bugging!", 1500, 6);
+					}
+
 					foreach(new p : Player)
 					{
 						if(PlayerInfo[p][Admin] && PlayerInfo[p][ListeningShots])
@@ -31818,6 +31838,7 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now sell their loadouts with {ffff00}/loadout sell{ffffff}.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} MP5's damage was (once again) buffed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Anti C-bug system reworked a bit - it is only experimental for now.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Minor change to shot tag text - it now only says {ffff00}(( PLAYER HAS SHOT ))\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} The 'press H to stop driveby' system was altered a bit, will now also take player ping into account.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
