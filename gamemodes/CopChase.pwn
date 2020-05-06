@@ -11960,7 +11960,18 @@ public OnPlayerIpCheck(playerid, corrupt_check)
 {
 	if(Corrupt_Check[playerid] != corrupt_check) return Kick(playerid);
 
-	if(!cache_num_rows())
+	new checkWhitelist = true;
+
+	if(cache_num_rows())
+	{
+		new eNoteEh[64], eIpEh[64];
+		cache_get_value_name(0, "Note", eNoteEh);
+		cache_get_value_name(0, "IP", eIpEh);
+
+		if(strlen(eNoteEh) > 1 && strlen(eIpEh) > 1) checkWhitelist = false;
+	}
+	
+	if(checkWhitelist)
 	{
 		new szQuery[384];
 
