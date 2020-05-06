@@ -25784,7 +25784,7 @@ Dialog:LOADOUT_FUGI_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 1;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"You will receive 1/2 of the price you paid for this loadout:\nShotgun, Deagle, Bat, 1 Molotov", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nShotgun, Deagle, Bat, 1 Molotov", "Sell", "Close");
 			}
 		}
 		case 2:
@@ -25797,7 +25797,7 @@ Dialog:LOADOUT_FUGI_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 2;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"You will receive 1/2 of the price you paid for this loadout:\nAK, Deagle, Rifle, Bat, 1 Molotov", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nAK, Deagle, Rifle, Bat, 1 Molotov", "Sell", "Close");
 			}
 		}
 		case 3:
@@ -25810,7 +25810,7 @@ Dialog:LOADOUT_FUGI_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 3;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"You will receive 1/2 of the price you paid for this loadout:\nTec9, Silenced 9MM, Sniper, Bat, 1 Grenade", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nTec9, Silenced 9MM, Sniper, Bat, 1 Grenade", "Sell", "Close");
 			}
 		}
 		case 4:
@@ -25823,7 +25823,7 @@ Dialog:LOADOUT_FUGI_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 8;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"You will receive 1/2 of the price you paid for this loadout:\nAK47, Shotgun, SDPistol, 1x Car Bomb", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nAK47, Shotgun, SDPistol, 1x Car Bomb", "Sell", "Close");
 			}
 		}
 		case 5:
@@ -25836,7 +25836,7 @@ Dialog:LOADOUT_FUGI_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 9;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"You will receive 1/2 of the price you paid for this loadout:\nUZI, Shotgun, M4, 1x Carbomb", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nUZI, Shotgun, M4, 1x Carbomb", "Sell", "Close");
 			}
 		}
 		case 6:
@@ -25849,7 +25849,7 @@ Dialog:LOADOUT_FUGI_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 11;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"You will receive 1/2 of the price you paid for this loadout:\nExtra Armour (500 AR), Shotgun, Deagle", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nExtra Armour (500 AR), Shotgun, Deagle", "Sell", "Close");
 			}
 		}
 	}
@@ -25875,7 +25875,7 @@ Dialog:LOADOUT_COP_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 4;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"You will receive 1/2 of the price you paid for this loadout:\nShotgun, Deagle, Rifle", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nShotgun, Deagle, Rifle", "Sell", "Close");
 			}
 		}
 		case 2:
@@ -25888,7 +25888,7 @@ Dialog:LOADOUT_COP_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 5;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"You will receive 1/2 of the price you paid for this loadout:\nDeagle, SPAS-12", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nDeagle, SPAS-12", "Sell", "Close");
 			}
 		}
 		case 3:
@@ -25901,7 +25901,7 @@ Dialog:LOADOUT_COP_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 6;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"You will receive 1/2 of the price you paid for this loadout:\nSilenced 9MM, Sniper, Shotgun", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nSilenced 9MM, Sniper, Shotgun", "Sell", "Close");
 			}
 		}
 		case 4:
@@ -25914,7 +25914,7 @@ Dialog:LOADOUT_COP_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 7;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"You will receive 1/2 of the price you paid for this loadout:\nDeagle, Shotgun, MP5", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nDeagle, Shotgun, MP5", "Sell", "Close");
 			}
 		}
 		case 5:
@@ -25927,7 +25927,7 @@ Dialog:LOADOUT_COP_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 10;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"You will receive 1/2 of the price you paid for this loadout:\nSWAT Armour (300 AR), Shotgun, Deagle", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nSWAT Armour (300 AR), Shotgun, Deagle", "Sell", "Close");
 			}
 		}
 		case 6:
@@ -25940,7 +25940,7 @@ Dialog:LOADOUT_COP_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 12;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"You will receive 1/2 of the price you paid for this loadout:\nBomb Suit (prevents carbomb damage), Deagle, MP5", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nBomb Suit (prevents carbomb damage), Deagle, MP5", "Sell", "Close");
 			}
 		}
 	}
@@ -25974,9 +25974,13 @@ Dialog:SELLLOADOUT(playerid, response, listitem, inputtext[])
 	PlayerInfo[playerid][Tokens] += price;
 
 	RemoveLoadoutFromPlayer(playerid, selectionID[playerid]);
+	PlayerInfo[playerid][LoadoutCop] = 0;
+	PlayerInfo[playerid][LoadoutFugitive] = 0; // resetting their loadout to default so they dont spawn with them after it was sold
 
 	SavePlayer(playerid);
 	SendClientMessageEx(playerid, COLOR_GREEN, "[SELL]{FFFFFF} You successfully sold your loadout and received %d tokens!", price);
+	SendClientMessageEx(playerid, COLOR_GREEN, "[TIP]{FFFFFF} Fugitive and cop loadouts set to default! Set it to your own with /loadout.");
+
 	return 1;
 }
 
@@ -26010,6 +26014,7 @@ CMD:loadout(playerid, const params[])
 	}
 	else if(!strcmp(option, "sell"))
 	{
+		if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't sell loadouts while in copchase!");
 		if(!strcmp(team, "fugitive"))
 		{
 			Dialog_Show(playerid, LOADOUT_FUGI_SELL, DIALOG_STYLE_TABLIST_HEADERS, "Fugitive Loadout", \
