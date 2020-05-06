@@ -14053,7 +14053,8 @@ CMD:nitrous(playerid, const params[])
 				{
 					if(GetPlayerVehicleID(p) == GetPlayerVehicleID(playerid))
 					{
-						SendClientMessageEx(p, COLOR_GOLDENROD, "[DONATOR] %s has used donator nitrous, it will last for %d seconds.", PlayerName(playerid, true), floatround(vehicleMaxNos[playerid] / 10));
+						SendClientMessageEx(p, COLOR_GOLDENROD, "[DONATOR] %s has used donator nitrous, it will last for %d seconds.", PlayerName(playerid, true), 
+						(PlayerInfo[playerid][Donator] == 2 ? 18 : 25));
 					}
 				}
 			}
