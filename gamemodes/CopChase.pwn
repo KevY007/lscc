@@ -15431,7 +15431,7 @@ public PlayerUpdateTimer(playerid)
 		{
 			if(gameMap != 9)
 			{
-				Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( THIS PLAYER HAS SHOT ))");
+				Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
 			}
 		}
 	}
@@ -22222,7 +22222,7 @@ SetPlayerShot(playerid, typeOrWeapon[])
 	GetPlayerPos(playerid, pPX, pPY, pPZ);
 	if(gameMap != 9)
 	{
-		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( THIS PLAYER HAS SHOT ))");
+		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
 		Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], playerid, 0.0, 0.0, 0.55);
 	}
 	if(hasFugitivesShot == false)
@@ -31350,7 +31350,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only)", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /cough /jumpcar /turncar /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin ", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
@@ -31361,6 +31361,21 @@ CMD:acmds(playerid)
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:setshot(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new target, crime[32];
+	if(sscanf(params, "uS(Aiding armed suspects)[32]")) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setshot (target)(optional:crime)");
+	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target not connected or logged in!");
+	if(PlayerInfo[target][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is not a fugitive!");
+
+	SetPlayerShot(target, crime);
+	SendClientMessageEx(playerid, COLOR_GREEN, "You gave %s the shot tag for %s", PlayerName(target, true), crime);
+	SendClientMessageEx(target, COLOR_ACMD, "[!]{ffffff} You have the shot tag now!");
+
 	return 1;
 }
 
@@ -31780,6 +31795,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now sell their loadouts with {ffff00}/loadout sell{ffffff}.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Minor change to shot tag text - it now only says {ffff00}(( PLAYER HAS SHOT ))\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
