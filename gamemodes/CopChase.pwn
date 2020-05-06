@@ -20090,30 +20090,24 @@ RewardBestClan()
 		ClanData[i][Deaths] = 0;
 	}
 
-	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM `Accounts` WHERE `ClanID` = %d", cID);
-
-	new Cache:memberCache = mysql_query(Database, Query);
-	new members = cache_num_rows();
-
-	cache_delete(memberCache);
-
-	new prize = floatround((15000 / members)*2.5);
-
-	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET Tokens = Tokens + %d WHERE ClanID = %d", prize, cID);
+	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET Tokens = Tokens + 15000 WHERE ClanID = %d", cID);
 	mysql_tquery(Database, Query);
-	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET MOTD = 'Congratulations! Your clan was clan of the week and you received %d tokens!' WHERE ClanID = %d", prize, cID);
+	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET MOTD = 'Congratulations! Your clan was clan of the week and you received 15,000 tokens!' WHERE ClanID = %d", cID);
 	mysql_tquery(Database, Query);
-
 
 	foreach(new i : Player)
 	{
 		if(PlayerInfo[i][ClanID] == cID)
 		{
 			PlayerPlaySound(i, 182, 0.0, 0.0, 0.0);
-			PlayerInfo[i][Tokens] += prize;
-			SendClientMessageEx(i, COLOR_YELLOW, "You have received %d tokens as a reward for being part of the best clan this week.", prize);
+			PlayerInfo[i][Tokens] += 15000;
+			SendClientMessage(i, COLOR_YELLOW, "You have received 15,000 tokens as a reward for being part of the best clan this week.");
 		}
 	}
+<<<<<<< HEAD
+=======
+
+>>>>>>> parent of 467f0be... clan rewards split equally between members
 	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 	return 1;
 }
@@ -31849,7 +31843,6 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} MP5's damage was (once again) buffed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Anti C-bug system reworked a bit - it is only experimental for now.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Minor change to shot tag text - it now only says {ffff00}(( PLAYER HAS SHOT ))\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan of the week rewards changed so now they are split equally between all clan members\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} The 'press H to stop driveby' system was altered a bit, will now also take player ping into account.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
