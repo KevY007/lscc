@@ -20115,9 +20115,6 @@ RewardBestClan()
 		}
 	}
 	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
-
-	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET MOTD = 'Clan ID %d was rewarded %d tokens for being clan of the week.' WHERE `Admin` = 6", cID, prize);
-	mysql_tquery(Database, Query); // to set motd for the management so i can see when clan of the week is
 	return 1;
 }
 
