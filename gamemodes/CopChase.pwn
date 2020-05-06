@@ -22292,6 +22292,7 @@ public PlayerNOSTimer(playerid)
 	{
 		vehicleNos[vid] = 0;
 		KillPower = true;
+		printf("NOSTimer Killed reason 3");
 	}
 
 	if(KillPower) {
@@ -22303,7 +22304,6 @@ public PlayerNOSTimer(playerid)
 		}
 		
 		RemoveVehicleComponent(vid, 1010);
-
 		return 1;
 	}
 	
@@ -22476,7 +22476,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			new bool: KillPower = false;
 			if(PlayerInfo[playerid][InFreeroam]) vehicleNos[GetPlayerVehicleID(playerid)] = 100;
 
-			if(HOLDING(KEY_FIRE))
+			if(PRESSED(KEY_FIRE))
 			{
 				if(vehicleNos[GetPlayerVehicleID(playerid)] > 0 && IsVehicleCar(GetPlayerVehicleID(playerid)))
 				{
@@ -22490,11 +22490,17 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 						PlayerInfo[playerid][NOSTimerActive] = true;
 					}
 				}
-				else KillPower = true;
+				else 
+				{
+					KillPower = true;
+					printf("NOSTimer Killed reason 2");
+				}
+
 			}
 			else if(RELEASED(KEY_FIRE))
 			{
 				KillPower = true;
+				printf("NOSTimer Killed reason 1");
 			}
 
 			if(KillPower) {
