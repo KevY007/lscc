@@ -397,6 +397,9 @@ AntiDeAMX()
 #define PRESSING(%0,%1) \
 	(%0 & (%1))
 
+#define HOLDING(%0) \
+	((newkeys & (%0)) == (%0))
+
 #define RELEASED(%0) \
 	(((newkeys & (%0)) != (%0)) && ((oldkeys & (%0)) == (%0)))
 	
@@ -22295,12 +22298,10 @@ public PlayerNOSTimer(playerid)
 	
 	nosHoldTime[playerid] += 200;
 
-
-	if(vehicleNos[vid] > 0 && IsVehicleCar(vid))
+	if(vehicleNos[vid] > 0)
 	{
 		if(nosHoldTime[playerid] >= 3000)
 		{
-			RemoveVehicleComponent(vid, 1010);
 			AddVehicleComponent(vid, 1010);
 			nosHoldTime[playerid] = -1;
 		}
@@ -22464,7 +22465,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			new bool: KillPower = false;
 			if(PlayerInfo[playerid][InFreeroam]) vehicleNos[GetPlayerVehicleID(playerid)] = 100;
 
-			if(PRESSING(newkeys, KEY_FIRE))
+			if(HOLDING(KEY_FIRE))
 			{
 				if(vehicleNos[GetPlayerVehicleID(playerid)] > 0 && IsVehicleCar(GetPlayerVehicleID(playerid)))
 				{
