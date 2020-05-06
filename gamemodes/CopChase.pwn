@@ -314,7 +314,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9-R9/2"
+#define SCRIPT_VERSION             			"5.5.9-R9/3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -7017,6 +7017,21 @@ UnlockLoadoutForPlayer(playerid, loadout)
 	format(fmt, 128, "%d|", loadout);
 	strcat(PlayerInfo[playerid][LoadoutsUnlocked], fmt);
     SavePlayer(playerid);
+	return 1;
+}
+
+RemoveLoadoutFromPlayer(playerid, loadout)
+{
+	if(!IsPlayerConnected(playerid) || PlayerInfo[playerid][LoggedIn] == false) return 0;
+	new fmt[128];
+	format(fmt, 128, "%d|", loadout);
+	new pos = strfind(PlayerInfo[playerid][LoadoutsUnlocked], fmt, true);
+
+	if(pos != -1)
+	{
+		strdel(PlayerInfo[playerid][LoadoutsUnlocked], pos, pos+strlen(fmt));
+    	SavePlayer(playerid);
+    }
 	return 1;
 }
 
@@ -25750,10 +25765,225 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+Dialog:LOADOUT_FUGI_SELL(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	switch(listitem)
+	{
+		case 0:
+		{
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} No.");
+		}
+		case 1:
+		{
+			if(!HasUnlockedLoadout(playerid, 1))
+			{	
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - you haven't unlocked this loadout yet!");
+			}
+			else
+			{
+				selectionID[playerid] = 1;
+				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
+				"You will receive 1/2 of the price you paid for this loadout:\nShotgun, Deagle, Bat, 1 Molotov", "Sell", "Close");
+			}
+		}
+		case 2:
+		{				
+			if(!HasUnlockedLoadout(playerid, 2))
+			{	
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - you haven't unlocked this loadout yet!");
+			}
+			else
+			{
+				selectionID[playerid] = 2;
+				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
+				"You will receive 1/2 of the price you paid for this loadout:\nAK, Deagle, Rifle, Bat, 1 Molotov", "Sell", "Close");
+			}
+		}
+		case 3:
+		{
+			if(!HasUnlockedLoadout(playerid, 3))
+			{	
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - you haven't unlocked this loadout yet!");
+			}
+			else
+			{
+				selectionID[playerid] = 3;
+				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
+				"You will receive 1/2 of the price you paid for this loadout:\nTec9, Silenced 9MM, Sniper, Bat, 1 Grenade", "Sell", "Close");
+			}
+		}
+		case 4:
+		{
+			if(!HasUnlockedLoadout(playerid, 8))
+			{	
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - you haven't unlocked this loadout yet!");
+			}
+			else
+			{
+				selectionID[playerid] = 8;
+				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
+				"You will receive 1/2 of the price you paid for this loadout:\nAK47, Shotgun, SDPistol, 1x Car Bomb", "Sell", "Close");
+			}
+		}
+		case 5:
+		{
+			if(!HasUnlockedLoadout(playerid, 9))
+			{	
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - you haven't unlocked this loadout yet!");
+			}
+			else
+			{
+				selectionID[playerid] = 9;
+				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
+				"You will receive 1/2 of the price you paid for this loadout:\nUZI, Shotgun, M4, 1x Carbomb", "Sell", "Close");
+			}
+		}
+		case 6:
+		{
+			if(!HasUnlockedLoadout(playerid, 11))
+			{	
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - you haven't unlocked this loadout yet!");
+			}
+			else
+			{
+				selectionID[playerid] = 11;
+				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
+				"You will receive 1/2 of the price you paid for this loadout:\nExtra Armour (500 AR), Shotgun, Deagle", "Sell", "Close");
+			}
+		}
+	}
+	return 1;	
+}
+
+Dialog:LOADOUT_COP_SELL(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	switch(listitem)
+	{
+		case 0:
+		{
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} No.");
+		}
+		case 1:
+		{
+			if(!HasUnlockedLoadout(playerid, 4))
+			{	
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - you haven't unlocked this loadout yet!");
+			}
+			else
+			{
+				selectionID[playerid] = 4;
+				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
+				"You will receive 1/2 of the price you paid for this loadout:\nShotgun, Deagle, Rifle", "Sell", "Close");
+			}
+		}
+		case 2:
+		{				
+			if(!HasUnlockedLoadout(playerid, 5))
+			{	
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - you haven't unlocked this loadout yet!");
+			}
+			else
+			{
+				selectionID[playerid] = 5;
+				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
+				"You will receive 1/2 of the price you paid for this loadout:\nDeagle, SPAS-12", "Sell", "Close");
+			}
+		}
+		case 3:
+		{
+			if(!HasUnlockedLoadout(playerid, 6))
+			{	
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - you haven't unlocked this loadout yet!");
+			}
+			else
+			{
+				selectionID[playerid] = 6;
+				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
+				"You will receive 1/2 of the price you paid for this loadout:\nSilenced 9MM, Sniper, Shotgun", "Sell", "Close");
+			}
+		}
+		case 4:
+		{
+			if(!HasUnlockedLoadout(playerid, 7))
+			{	
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - you haven't unlocked this loadout yet!");
+			}
+			else
+			{
+				selectionID[playerid] = 7;
+				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
+				"You will receive 1/2 of the price you paid for this loadout:\nDeagle, Shotgun, MP5", "Sell", "Close");
+			}
+		}
+		case 5:
+		{
+			if(!HasUnlockedLoadout(playerid, 10))
+			{	
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - you haven't unlocked this loadout yet!");
+			}
+			else
+			{
+				selectionID[playerid] = 10;
+				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
+				"You will receive 1/2 of the price you paid for this loadout:\nSWAT Armour (300 AR), Shotgun, Deagle", "Sell", "Close");
+			}
+		}
+		case 6:
+		{
+			if(!HasUnlockedLoadout(playerid, 12))
+			{	
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - you haven't unlocked this loadout yet!");
+			}
+			else
+			{
+				selectionID[playerid] = 12;
+				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
+				"You will receive 1/2 of the price you paid for this loadout:\nBomb Suit (prevents carbomb damage), Deagle, MP5", "Sell", "Close");
+			}
+		}
+	}
+	return 1;	
+}
+
+Dialog:SELLLOADOUT(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	new price = 999999;
+	switch(selectionID[playerid])
+	{
+		case 1: price = 2500;
+		case 2: price = 5000;
+		case 3: price = 7500;
+		case 4: price = 8000;
+		case 5: price = 10000;
+		case 6: price = 12500;
+		case 7: price = 11000;
+		case 8: price = 8000;
+		case 9: price = 7500;
+		case 10: price = 9000;
+		case 11: price = 9500;
+		case 12: price = 7500;
+		default: price = 0;
+	}
+	price = floatround(price/2);
+
+	if(!HasUnlockedLoadout(playerid, selectionID[playerid])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You don't have this loadout!");
+	
+	PlayerInfo[playerid][Tokens] += price;
+
+	RemoveLoadoutFromPlayer(playerid, selectionID[playerid]);
+
+	SavePlayer(playerid);
+	SendClientMessageEx(playerid, COLOR_GREEN, "[SELL]{FFFFFF} You successfully sold your loadout and received %d tokens!", price);
+	return 1;
+}
+
 CMD:loadout(playerid, const params[])
 {
-	new option[256];
-	if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout <cop/fugitive>");
+	new option[128], team[64];
+	if(sscanf(params, "s[256]S(N/A)[64]", option, team)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout <cop/fugitive/sell>");
 	if(!strcmp(option, "cop"))
 	{
 		Dialog_Show(playerid, LOADOUT_COP, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
@@ -25778,9 +26008,37 @@ CMD:loadout(playerid, const params[])
 			{C0C0C0}9\tUZI, Shotgun, M4, 1x Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
 			11\tExtra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");
 	}
+	else if(!strcmp(option, "sell"))
+	{
+		if(!strcmp(team, "fugitive"))
+		{
+			Dialog_Show(playerid, LOADOUT_FUGI_SELL, DIALOG_STYLE_TABLIST_HEADERS, "Fugitive Loadout", \
+				"ID\tItems\tRequirements\n\
+				0\tAK, Shotgun, Deagle\tDefault/Free\n\
+				1\tShotgun, Deagle, Bat, 1 Molotov\t2,500 Tokens & 500 Score\n\
+				2\tAK, Deagle, Rifle, Bat, 1 Molotov\t5,000 Tokens & 1000 Score\n\
+				3\tTec9, Silenced 9MM, Sniper, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
+				8\tAK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
+				{C0C0C0}9\tUZI, Shotgun, M4, 1x Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
+				11\tExtra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");			
+		}
+		else if(!strcmp(team, "cop"))
+		{
+			Dialog_Show(playerid, LOADOUT_COP_SELL, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
+				"ID\tItems\tRequirements\n\
+				0\tM4, Shotgun, Deagle\tDefault/Free\n\
+				4\tShotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
+				5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
+				6\tSilenced 9MM, Sniper, Shotgun\t12,500 Tokens & 2500 Score\n\
+				7\tDeagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
+				10\tSWAT Armour (300 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
+				12\tBomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");			
+		}
+		else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout sell <cop/fugitive>");
+	}
 	else
 	{
-	    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout <cop/fugitive>");
+	    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout <cop/fugitive/sell>");
 	}
 	
 	return 1;
@@ -31516,8 +31774,7 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added /hydraulics for Fugitive (costs 250 tokens).\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Entirely reworked the nitrous system. /nitrous buy\n\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Players can now sell their loadouts with {ffff00}/loadout sell{ffffff}.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
