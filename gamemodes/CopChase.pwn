@@ -24102,7 +24102,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: You will have to catch up to them with your boats and eliminate them. They are armed and dangerous!");
 				}
 				if(PlayerInfo[i][currentTeam] == 2)
-				{
+				{			
+					SetPlayerShot(i, "Armed illegal immigrants");
 					for(new num = 0; num < 50; num++) SendClientMessageEx(i, -1, " ");
 					SetWantedLevel(i, 4);
 
@@ -31234,7 +31235,7 @@ CMD:happyhours(playerid)
 	{
 		HappyHours = true;
 		SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {00c8ff}%s has activated Happy Hours! You will now receive double tokens in copchase.", PlayerName(playerid, true));
-		SendRconCommand("hostname [0.3.DL] Los Santos Copchase - HAPPY HOURS ACTIVE!");
+		SendRconCommand("hostname [0.3.DL] Los Santos Copchase - DOUBLE TOKENS!");
 		return 1;
 	}
 	else if(HappyHours == true)
@@ -31868,6 +31869,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a text label for the SWAT locker in prison break.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan of the week rewards will now be distributed depending on number of members.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fences for the prison break map to prevent cops abusing and entering too early.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now spawn with shot tag in Immigrant Escape.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Drill time in prison break reduced from 3 to 2 minutes.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
