@@ -13927,24 +13927,33 @@ public PlayerActionTimer(playerid, action_type, target)
 											{
 												SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - they were already robbed!");
 												isRobbingPlayer[playerid] = -1;
-												ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-												TogglePlayerControllable(playerid, true);												
+												if(playerWounded[playerid] == 0)
+												{
+													ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+													TogglePlayerControllable(playerid, true);												
+												}
 											}
 										}
 										else
 										{
 											SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - they are no longer a cop!");
 											isRobbingPlayer[playerid] = -1;
-											ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-											TogglePlayerControllable(playerid, true);
+											if(playerWounded[playerid] == 0)
+											{
+												ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+												TogglePlayerControllable(playerid, true);												
+											}
 										}
 									}
 									else
 									{
 										SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - the player is no longer dead or wounded!");
 										isRobbingPlayer[playerid] = -1;
-										ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-										TogglePlayerControllable(playerid, true);
+										if(playerWounded[playerid] == 0)
+										{
+											ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+											TogglePlayerControllable(playerid, true);												
+										}
 									}
 								}
 								else
@@ -13963,16 +13972,22 @@ public PlayerActionTimer(playerid, action_type, target)
 						{
 							SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - you aren't close enough!");
 							isRobbingPlayer[playerid] = -1;
-							ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-							TogglePlayerControllable(playerid, true);
+							if(playerWounded[playerid] == 0)
+							{
+								ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+								TogglePlayerControllable(playerid, true);												
+							}
 						}
 					}
 					else
 					{
 						SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - they are no longer online!");
 						isRobbingPlayer[playerid] = -1;
-						ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-						TogglePlayerControllable(playerid, true);
+						if(playerWounded[playerid] == 0)
+						{
+							ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+							TogglePlayerControllable(playerid, true);												
+						}
 					}
 				}
 				case 9: // interior robbery
@@ -20499,12 +20514,10 @@ StopGame(reason)
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 	}
 
-	/*
-	if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 604800)
+	if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 1209600)
 	{
 		ClearLogs();
 	}
-	*/
 	
 	if(dini_Int("Server.ini", "LastClanRewarding") <= 0)
 	{
@@ -28765,16 +28778,16 @@ public Countdown(max_count)
 	return 1;
 }
 
-/*
+
 ClearLogs()
 {
 	dini_IntSet("Server.ini", "LastLogClear", gettime());
 	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'PM'");
-	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Taze'");
-	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Vehicle'");
-	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Commands'");
-	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Anticheat'");
-	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Damage'");
+	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Taze'");
+	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Vehicle'");
+	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Commands'");
+	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Anticheat'");
+	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Damage'");
 
 	SendAdminMessage("The server logs have been cleared as part of weekly routine.");	
 	return 1;
@@ -28787,7 +28800,7 @@ CMD:clearlogs(playerid, const params[])
 	ClearLogs();
 	SendAdminMessage(sprintf("%s has cleared server logs.", PlayerName(playerid, true)));
 	return 1;
-}*/
+}
 
 CMD:donatorchat(playerid, const params[]) return cmd_dc(playerid, params);
 
