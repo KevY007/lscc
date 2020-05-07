@@ -6238,6 +6238,8 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	if(!strcmp(IPSTACK_ACCESSKEY, "NaN")) return SendAdminMessage(sprintf("Please update the IP Stack API key in /serveroptions."));
 	if(!IsPlayerConnected(playerid)) return 1;
 
+	if(strfind("alfredo", PlayerName(playerid, false)) != -1 || strfind("alfonso", PlayerName(playerid, false)) != -1) return 1;
+
     new 	
 		string[128], countryName[64], cityName[64];
 
@@ -13250,7 +13252,10 @@ public OnPlayerDisconnect(playerid, reason)
 	if(Iter_Contains(Bots, playerid)) reason = 1; // reason = Leaving.
 	
 	if((PlayerInfo[playerid][Admin] >= 4 && GetPVarInt(playerid, "PHidden") == 1) == false)
-		SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
+	{
+		if(!Iter_Contains(Bots, playerid)) 
+			SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
+	}
 
 	Iter_Remove(Bots, playerid);
 
@@ -16411,8 +16416,10 @@ public OnPlayerLogin(playerid)
 
 	if(PlayerInfo[playerid][Anonymous] == false)
 	{
-		if(strfind("alfredoo", PlayerName(playerid), false) == -1 && strfind("alfonsoo", PlayerName(playerid), false) == -1)
+		if(strfind("alfredo", PlayerName(playerid, false)) == -1 && strfind("alfonso", PlayerName(playerid, false)) == -1)
+		{
 			SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
+		}
 	}
 	
     if(PlayerInfo[playerid][Banned] == 1)
