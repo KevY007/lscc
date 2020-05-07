@@ -670,6 +670,8 @@ new PlayerText:Hitmarker[MAX_PLAYERS];
 new HitmarkerTimer[MAX_PLAYERS];
 new bool:HitmarkerOn[MAX_PLAYERS];
 
+new PlayerText:TokenDisplayTD[MAX_PLAYERS][2];
+
 // All music is taken from "https://www.internet-radio.com/" - in case a link doesn't work, it's their fault.
 
 new RandomSongURL[][] =
@@ -1222,6 +1224,8 @@ GivePlayerTokens(playerid, tokens)
 	if(HappyHours == true) amount = (amount*2);
 
 	PlayerInfo[playerid][Tokens] += amount;
+
+	TextdrawStatusHandler(playerid);
 	return 1;
 }
 
@@ -4441,7 +4445,8 @@ new RandomMSG[][] =
     "Have you seen someone cheating? Please, contact an administrator ASAP.",
 	"You can toggle random weather in copchase with the (/tog weather) command.",
 	"Want to earn some tokens? Kill players with (/bounties) on their heads!",
-	"Foreign language in public chats is not allowed. Please use (/languages) and (/L) for that."
+	"Foreign language in public chats is not allowed. Please use (/languages) and (/L) for that.",
+	"You can easily swap seats with another player using the (/swapseats) command."
 };
 
 AdminMsgToAll(msg[])
@@ -4544,7 +4549,15 @@ TextdrawStatusHandler(playerid)
 
 			PlayerTextDrawHide(playerid, statsBar[playerid]);
 
-
+			PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][0]);
+			PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][1]);
+			PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("{8888FF}TOKENS: {ffffff}%d", PlayerInfo[playerid][Tokens]));
+			if(HappyHours)
+			{
+				PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][1]); // show HAPPY HOURS text
+				PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("{77FF77}TOKENS: {ffffff}%d", PlayerInfo[playerid][Tokens])); // light green 'TOKENS' text
+			}
+			PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][0]);
 
 			if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && fugitiveShown == true && Jammer[playerid] == false) && gameMap != 7)
 			{
@@ -4623,6 +4636,9 @@ TextdrawStatusHandler(playerid)
 		TextDrawHideForPlayer(playerid, LSCCGameTD[0]);
 		TextDrawHideForPlayer(playerid, LSCCGameTD[1]);
 		TextDrawHideForPlayer(playerid, LSCCGameTD[3]);
+
+		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][0]);
+		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][1]);
 	}
 	if(GetPlayerState(playerid) == PLAYER_STATE_SPECTATING && IsPlayerConnected(gSpectateID[playerid]) && PlayerInfo[playerid][Admin])
 	{
@@ -4719,7 +4735,7 @@ public UpdatePlayerVariable(i)
 				static strI[492];
 
 				new Float: KD = floatdiv(float(PlayerInfo[i][Kills]), float(PlayerInfo[i][Deaths]));
-				format(strI, 492, "Tokens: %d - Score: %d - Kills: %d - Deaths: %d - KDR: %0.1f", PlayerInfo[i][Tokens], PlayerInfo[i][Score], PlayerInfo[i][Kills], PlayerInfo[i][Deaths], KD);
+				format(strI, 492, "Tokens: [%d] - Score: [%d] - Kills: [%d] - Deaths: [%d] - KDR: [%0.1f]", PlayerInfo[i][Tokens], PlayerInfo[i][Score], PlayerInfo[i][Kills], PlayerInfo[i][Deaths], KD);
 				PlayerTextDrawSetString(i, statsBar[i], strI);
 			}
 	    }
@@ -12092,6 +12108,28 @@ public OnPlayerConnect(playerid)
 	CustomDonorTag[playerid] = "null";
 
 	SetWantedLevel(playerid, 0);
+
+	TokenDisplayTD[playerid][0] = CreatePlayerTextDraw(playerid, 608.666992, 102.474113, "TOKENS: 1250");
+	PlayerTextDrawLetterSize(playerid, TokenDisplayTD[playerid][0], 0.400000, 2.000000);
+	PlayerTextDrawTextSize(playerid, TokenDisplayTD[playerid][0], 13.000000, 0.000000);
+	PlayerTextDrawAlignment(playerid, TokenDisplayTD[playerid][0], 3);
+	PlayerTextDrawColor(playerid, TokenDisplayTD[playerid][0], 1718026239);
+	PlayerTextDrawSetShadow(playerid, TokenDisplayTD[playerid][0], 0);
+	PlayerTextDrawSetOutline(playerid, TokenDisplayTD[playerid][0], 1);
+	PlayerTextDrawBackgroundColor(playerid, TokenDisplayTD[playerid][0], 255);
+	PlayerTextDrawFont(playerid, TokenDisplayTD[playerid][0], 3);
+	PlayerTextDrawSetProportional(playerid, TokenDisplayTD[playerid][0], 1);
+
+	TokenDisplayTD[playerid][1] = CreatePlayerTextDraw(playerid, 563.000122, 121.555488, "HAPPY HOURS");
+	PlayerTextDrawLetterSize(playerid, TokenDisplayTD[playerid][1], 0.300000, 0.899999);
+	PlayerTextDrawTextSize(playerid, TokenDisplayTD[playerid][1], 0.000000, 116.000000);
+	PlayerTextDrawAlignment(playerid, TokenDisplayTD[playerid][1], 2);
+	PlayerTextDrawColor(playerid, TokenDisplayTD[playerid][1], 2013231103);
+	PlayerTextDrawSetShadow(playerid, TokenDisplayTD[playerid][1], 0);
+	PlayerTextDrawSetOutline(playerid, TokenDisplayTD[playerid][1], 1);
+	PlayerTextDrawBackgroundColor(playerid, TokenDisplayTD[playerid][1], 255);
+	PlayerTextDrawFont(playerid, TokenDisplayTD[playerid][1], 1);
+	PlayerTextDrawSetProportional(playerid, TokenDisplayTD[playerid][1], 1);
 
 	Hitmarker[playerid] = CreatePlayerTextDraw(playerid, 339.333343, 171.185241, "X");
 	PlayerTextDrawLetterSize(playerid, Hitmarker[playerid], 0.400000, 1.600000);
@@ -31866,6 +31904,7 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a text label for the SWAT locker in prison break.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan of the week rewards will now be distributed depending on number of members.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a new tokens display below the money display. Toggle it with /tog hud.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fences for the prison break map to prevent cops abusing and entering too early.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now spawn with shot tag in Immigrant Escape.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan slot upgrade price increased from 500 to 1000 tokens per slot.\n");
