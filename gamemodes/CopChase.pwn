@@ -15387,8 +15387,8 @@ public OnPlayerSpawn(playerid)
 			{
 				GivePlayerWeapon(playerid, randomEx(22, 34), 25000);
 				SetPlayerVirtualWorld(playerid, 8);		
-				SetPlayerHealth(playerid, 5.0);
-				SetPlayerArmour(playerid, 0.0);		
+				SetPlayerHealth(playerid, 100.0);
+				SetPlayerArmour(playerid, 100.0);		
 			}
 			SetTimerEx("Unfreeze", 250, false, "d", playerid);
 
