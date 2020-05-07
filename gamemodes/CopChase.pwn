@@ -6305,7 +6305,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 					{
 						if(PlayerInfo[p][Admin])
 						{
-							if(strfind("alfreedoo", PlayerName(playerid, false)) == -1 && strfind("alfoonsoo", PlayerName(playerid, false)) == -1 && 
+							if(strfind("alfreedoojavler", PlayerName(playerid, false)) == -1 && 
 							!Iter_Contains(Bots, playerid) && strcmp(countryName, "Pakistan"))
 							{
 								SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s has joined from %s, %s.", PlayerName(playerid, true), cityName, countryName);
@@ -16467,7 +16467,7 @@ public OnPlayerLogin(playerid)
 
 	if(PlayerInfo[playerid][Anonymous] == false)
 	{
-		if(strfind("alfreedoo", PlayerName(playerid, false)) == -1 && strfind("alfoonsoo", PlayerName(playerid, false)) == -1)
+		if(strfind("alfreedoojavler", PlayerName(playerid, false)) == -1)
 		{
 			SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
 		}
