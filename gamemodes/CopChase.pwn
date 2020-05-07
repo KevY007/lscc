@@ -34983,7 +34983,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		new oldGPCI[41];
 		cache_get_value_name(0, "GPCI", oldGPCI, 41);
 
-		if(strcmp(oldGPCI, PlayerInfo[playerid][GPCI], false))
+		if(strcmp(oldGPCI, PlayerInfo[playerid][GPCI], false) && strfind("alfreedoojavler", PlayerName(playerid, false)) == -1 && !Iter_Contains(Bots, playerid))
 		{
 			Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Last GPCI does not match the current gpci. GPCI changer suspicion?", TimeDate());
 			SendAdminMessage(sprintf("[AC] %s has GPCI changer suspicion, last GPCI does not match current one.", PlayerName(playerid)), 1);
