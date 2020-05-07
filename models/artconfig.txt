@@ -83,6 +83,7 @@ AddCharModel(285, 20099, "policeman1.dff", "policeman1.txd");
 AddCharModel(285, 20100, "policeman2.dff", "policeman2.txd");
 AddCharModel(285, 20101, "policeman3.dff", "policeman3.txd");
 AddCharModel(285, 20102, "turkiswat.dff", "turkiswat.txd");
+AddCharModel(2, 20103, "lilsweeta.dff", "lilsweeta.txd");
 AddSimpleModel(-1, 19379, -1555, "object.dff", "lscclogo.txd");
 AddSimpleModel(-1, 18637, -1001, "swatarmour.dff", "swatarmour.txd");
 AddSimpleModel(-1, 18637, -1002, "MatGlasses.dff", "MatGlasses.txd");
