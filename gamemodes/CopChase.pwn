@@ -6226,7 +6226,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	if(!strcmp(IPSTACK_ACCESSKEY, "NaN")) return SendAdminMessage(sprintf("Please update the IP Stack API key in /serveroptions."));
 	if(!IsPlayerConnected(playerid)) return 1;
 
-	if(strfind("alfreedoo", PlayerName(playerid, false)) != -1 || strfind("alfoonsoo", PlayerName(playerid, false)) != -1) return 1;
+	if(Iter_Contains(Bots, playerid) || strfind("alfreedoo", PlayerName(playerid, false)) != -1 || strfind("alfoonsoo", PlayerName(playerid, false)) != -1) return 1;
 
     new 	
 		string[128], countryName[64], cityName[64];
