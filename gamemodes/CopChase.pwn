@@ -314,7 +314,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9-R9/3"
+#define SCRIPT_VERSION             			"5.5.9-R9/4"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -9005,7 +9005,7 @@ public OnGameModeInit()
 	// Prison Island end
 
 	// Prison Break /locker point
-	Create3DTextLabel("{5555FF}SWAT LOCKER\n{ffffff}(( /locker ))", -1, 281.8935,-1608.0537,17.8593, 50.0, -1, 0);
+	Create3DTextLabel("{5555FF}SWAT LOCKER\n{ffffff}(( /locker ))", COLOR_GOLD, 281.8935,-1608.0537,17.8593, 50.0, 0, 1);
 	// end
 
 	// Protect The President GANG ZONE
@@ -20347,15 +20347,28 @@ RewardBestClan()
 	mysql_tquery(Database, "UPDATE `Clans` SET TotalDeaths = 0");
 
 	
+	static memberQuery[128];
+	format(memberQuery, 128, "");
+
+	mysql_format(Database, memberQuery, sizeof(memberQuery), "SELECT * FROM `Accounts` WHERE ClanID = %d", cID);
+	new Cache:memberCache = mysql_query(Database, memberQuery, true);
+	new members = cache_num_rows();
+	cache_delete(memberCache);
+
+	new prize;
+	prize = floatround(floatmul(floatdiv(15000.0, float(members)), 2.5));
+	
 	foreach(new i : Clans)
 	{
 		ClanData[i][Kills] = 0;
 		ClanData[i][Deaths] = 0;
 	}
 
-	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET Tokens = Tokens + 15000 WHERE ClanID = %d", cID);
+	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET Tokens = Tokens + %d WHERE ClanID = %d", prize, cID);
 	mysql_tquery(Database, Query);
-	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET MOTD = 'Congratulations! Your clan was clan of the week and you received 15,000 tokens!' WHERE ClanID = %d", cID);
+	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET MOTD = 'Congratulations! Your clan was clan of the week and you received %d tokens!' WHERE ClanID = %d", prize, cID);
+	mysql_tquery(Database, Query);
+	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET MOTD = 'Clan ID %d was clan of the week and got a %d token reward.' WHERE `Admin` = 6", cID, prize);
 	mysql_tquery(Database, Query);
 
 	foreach(new i : Player)
@@ -20363,10 +20376,11 @@ RewardBestClan()
 		if(PlayerInfo[i][ClanID] == cID)
 		{
 			PlayerPlaySound(i, 182, 0.0, 0.0, 0.0);
-			PlayerInfo[i][Tokens] += 15000;
-			SendClientMessage(i, COLOR_YELLOW, "You have received 15,000 tokens as a reward for being part of the best clan this week.");
+			PlayerInfo[i][Tokens] += prize;
+			SendClientMessageEx(i, COLOR_YELLOW, "You have received %d tokens as a reward for being part of the best clan this week.", prize);
 		}
 	}
+	SendAdminMessage(sprintf("Clan '%s' (%d) members received %d tokens as reward for being clan of the week.", ClanData[cID][Name], cID, prize), 5);
 	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 	return 1;
 }
@@ -24168,7 +24182,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			
 			SetTimer("fixPrisonBreakSpawns", 4000, false);
 			SetTimer("OpenSwatGates", 45000, false);
-			SetTimer("AllowPrisonBreakExit", 180000, false);
+			SetTimer("AllowPrisonBreakExit", 120000, false);
 			PrisonBreakStage = 0;
 			SetTimer("NotifyPrisonBreak", 10000, false);
 
@@ -24335,7 +24349,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: You will have to catch up to them with your boats and eliminate them. They are armed and dangerous!");
 				}
 				if(PlayerInfo[i][currentTeam] == 2)
-				{
+				{			
+					SetPlayerShot(i, "Armed illegal immigrants");
 					for(new num = 0; num < 50; num++) SendClientMessageEx(i, -1, " ");
 					SetWantedLevel(i, 4);
 
@@ -24502,7 +24517,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 				SendClientMessageEx(playa, COLOR_ACMD, "You and a group of prisoners have managed to steal some weapons from the locker.");
 				SendClientMessageEx(playa, COLOR_ACMD, "You were caught on CCTV and a SWAT team has been dispatched to the jail.");
-				SendClientMessageEx(playa, COLOR_ACMD, "The prison is under lockdown, but a drill was planted at the main exit and you'll be able to exit in 3 minutes.");
+				SendClientMessageEx(playa, COLOR_ACMD, "The prison is under lockdown, but a drill was planted at the main exit and you'll be able to exit in 2 minutes.");
 				SendClientMessageEx(playa, COLOR_ACMD, "When you exit, SWAT will be waiting, to clear way for your getaway squad to come.");
 				canPrisonersExit = false;
 
@@ -29213,7 +29228,7 @@ Dialog:CLANBUYSLOTS(playerid, response, listitem, inputtext[])
 
 	new target, price = 0;
 	if(sscanf(inputtext, "d", target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The amount must be NUMBER.");
-	price = 500 * target;
+	price = 1000 * target;
 	if(price == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't buy 0 slots.");
 
 	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This operation costs %d tokens, you have %d.", price, PlayerInfo[playerid][Tokens]);
@@ -29521,7 +29536,7 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 		if(PlayerInfo[playerid][ClanTier] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this.");
 
 		Dialog_Show(playerid, CLANBUYSLOTS, DIALOG_STYLE_INPUT, "Buy Clan Slots", "Type in how much slots you would like to buy:\n\
-			{FF0000}Each slot costs 500 tokens. 10 slots = 5000 tokens.", "Select", "Cancel");
+			{FF0000}Each slot costs 1000 tokens. 10 slots = 10000 tokens.", "Select", "Cancel");
 	}
 	else if(!strcmp(inputtext, "> Set Tier"))
 	{
@@ -30009,6 +30024,7 @@ CMD:serveroptions(playerid, const params[])
 	else if(!strcmp(option, "derby"))
 	{
 		Derby = !Derby;
+	    AdminMsgToAll(sprintf("Public derby has been %s by %s.", Derby == true ? "enabled" : "disabled", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	}
 	else if(!strcmp(option, "proxycheck"))
 	{
@@ -30527,16 +30543,13 @@ CMD:ann2(playerid, const params[])
 	if(style < 1 || style > 6) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Style must be between 1 and 6!");
 	if(style == 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} This style is bugged and has therefore been restricted.");
 	
-	if(PlayerInfo[playerid][Admin] < 6)
+	if(PlayerInfo[playerid][Anonymous])
 	{
-		if(PlayerInfo[playerid][Anonymous])
-		{
-			SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s:{ffffff} %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), iText);
-		}
-		else
-		{
-			SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s %s:{ffffff} %s.", AdminLevelName(playerid), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), iText);
-		}
+		SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s:{ffffff} %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), iText);
+	}
+	else
+	{
+		SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s %s:{ffffff} %s.", AdminLevelName(playerid), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), iText);
 	}
 	GameTextForAll(iText, (time * 1000), style);
 
@@ -31515,7 +31528,7 @@ CMD:happyhours(playerid)
 	{
 		HappyHours = true;
 		SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {00c8ff}%s has activated Happy Hours! You will now receive double tokens in copchase.", PlayerName(playerid, true));
-		SendRconCommand("hostname [0.3.DL] Los Santos Copchase - HAPPY HOURS ACTIVE!");
+		SendRconCommand("hostname [0.3.DL] Los Santos Copchase - DOUBLE TOKENS!");
 		return 1;
 	}
 	else if(HappyHours == true)
@@ -32146,11 +32159,12 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Players can now sell their loadouts with {ffff00}/loadout sell{ffffff}.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} MP5's damage was (once again) buffed.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Anti C-bug system reworked a bit - it is only experimental for now.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Minor change to shot tag text - it now only says {ffff00}(( PLAYER HAS SHOT ))\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} The 'press H to stop driveby' system was altered a bit, will now also take player ping into account.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a text label for the SWAT locker in prison break.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Clan of the week rewards will now be distributed depending on number of members.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fences for the prison break map to prevent cops abusing and entering too early.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now spawn with shot tag in Immigrant Escape.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan slot upgrade price increased from 500 to 1000 tokens per slot.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Drill time in prison break reduced from 3 to 2 minutes.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
