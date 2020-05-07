@@ -2914,7 +2914,8 @@ new DMArenas[][] =
 	"Caligula's Basement",
 	"{FFFF00}[DEAGLE ONLY]{ffffff} - LVPD",
 	"{FFFF00}[FUGITIVE WEAPONS]{ffffff} - LVPD",
-	"{FFFF00}[ONE SHOT KILL]{ffffff} - RC Battle Grounds"
+	"{FFFF00}[ONE SHOT KILL]{ffffff} - RC Battle Grounds",
+	"{FFFF00}[RANDOM WEAPONS]{ffffff} - LVPD"
 };
 
 new Float:ConnectCameras[][][] = 
@@ -15340,7 +15341,7 @@ public OnPlayerSpawn(playerid)
 
             SetPlayerInterior(playerid, DMSpawns[inDM[playerid]][spawnLoc][dInt]);			
 
-			if(inDM[playerid] != 7 && inDM[playerid] != 8 && inDM[playerid] != 9)
+			if(inDM[playerid] != 7 && inDM[playerid] != 8 && inDM[playerid] != 9 && inDM[playerid] != 10)
 			{
 				GivePlayerWeapon(playerid, 10, 1);
 				GivePlayerWeapon(playerid, 24, 25000);
@@ -15371,6 +15372,13 @@ public OnPlayerSpawn(playerid)
 			else if(inDM[playerid] == 9)
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
+				SetPlayerVirtualWorld(playerid, 8);		
+				SetPlayerHealth(playerid, 5.0);
+				SetPlayerArmour(playerid, 0.0);		
+			}
+			else if(inDM[playerid] == 10)
+			{
+				GivePlayerWeapon(playerid, randomEx(22, 34), 25000);
 				SetPlayerVirtualWorld(playerid, 8);		
 				SetPlayerHealth(playerid, 5.0);
 				SetPlayerArmour(playerid, 0.0);		
@@ -32273,6 +32281,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan of the week rewards will now be distributed depending on number of members.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}random weapon{ffffff} DM arena.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a new tokens display below the money display. Toggle it with /tog hud.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fences for the prison break map to prevent cops abusing and entering too early.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now spawn with shot tag in Immigrant Escape.\n");
