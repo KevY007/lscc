@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -766,6 +766,108 @@ new LotteryNumber = -1;
 new LotteryTime = 1800;
 new LotteryPrize;
 new pickedNumber[MAX_PLAYERS] = -1;
+
+new botPassword[64] = "matchwithusretard8346";
+new botMessageTimer[MAX_PLAYERS];
+new Iterator: Bots<MAX_PLAYERS>;
+new botColorRefresh = 0;
+new bool: botLobbyMsg = true;
+new bool: botOOCMsg = true;
+new bool: botPMMsg = true;
+
+new botPmReply[][] = // PM REPLIES
+{
+	"que pasa?",
+    "ckemi",
+    "Sta ima",
+    "kabko ctaba",
+    "que hai",
+    "kya chal raha hai",
+	"kese ho tum",
+	"mujhe nahi pata",
+	"theek hai",
+	"huh?",
+	"bz",
+	"busy bro",
+	"naber",
+	"salut",
+	"bonjour",
+	"orospu cocgu evladi",
+	"ciao",
+	"ni hao",
+	"privet blyat",
+	"hola",
+	"iku?",
+	"what's that",
+	"ola",
+	"ay",
+	"hej",
+	"que tal",
+	"",
+	"",
+	"",
+	"",
+	"", // EMPTY LINES MEAN IT WONT SEND MESSAGE SOMETIMES, AKA IT WILL BE EMPTY.
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	"",
+	""
+};
+
+new botRandomMsg[][] =
+{
+	"let me drive",
+    "gg",
+    "are you fucking serious",
+    "ffs",
+    "can u stop?",
+    "SHOOT",
+	"whats up with that shit",
+	"Dude?",
+	"This car sucks.",
+	"WHY ARE YOU guys ramming your own team.",
+	"leave me alone ffs",
+	"i'm fucking crying right now lmao",
+	"wow what a bunch of retards",
+	"you cant shoot for real",
+	"im better off soloing",
+	"real shit cap",
+	"is this a bug...?",
+	"yo pass me some ammo",
+	"someone install nos",
+	"buy nitrous",
+	"where is my fucking team",
+	"only if these idiots knew how to aim",
+	"feels like aimbot",
+	"ay gimme the wheel",
+	"HAHA F",
+	"haha",
+	"bruh",
+	"LOL",
+	"lmfao",
+	"",
+	"",
+	"", // EMPTY LINES MEAN IT WONT SEND MESSAGE SOMETIMES, IT WILL BE EMPTY AKA REDUCE CHANCES OF OTHER MESSAGES
+	"",
+	""
+};
 
 /*
 new bool:ClanWarOn; // used to detect if there is a clan war being led right now
@@ -7298,6 +7400,7 @@ SavePlayer(playerid, bool:disconnect = false)
 {
 	if(!IsPlayerConnected(playerid)) return 0;
 	if(PlayerInfo[playerid][LoggedIn] == false) return 0;
+	if(Iter_Contains(Bots, playerid)) return 0;
 
 	GetPlayerIp(playerid, PlayerInfo[playerid][IP], 17);
     static DB_Query[10300];
@@ -9026,6 +9129,7 @@ CMD:bring(playerid, const params[])
     if (sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_RED, "You must specify a user to summon.");
     if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not connected.");
     if(GetPlayerState(id) == PLAYER_STATE_SPECTATING) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is currently spectating.");
+	if(Iter_Contains(Bots, id) && PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your lobby!");
 
     SendPlayerToPlayer(id, playerid);
     SendAdminMessage(sprintf("%s summoned %s", PlayerName(playerid, true), PlayerName(id, true)));
@@ -9292,6 +9396,7 @@ CMD:goto(playerid, const params[])
 		if (sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You must specify a user to teleport to.");
 		if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not connected.");
 		if(GetPlayerState(id) == PLAYER_STATE_SPECTATING) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is currently spectating.");
+		if(Iter_Contains(Bots, id) && PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your lobby!");
 
 		SendPlayerToPlayer(playerid, id);
 		SendAdminMessage(sprintf("%s teleported to %s", PlayerName(playerid, true), PlayerName(id, true)));
@@ -9658,6 +9763,7 @@ CMD:sendtolobby(playerid, const params[])
     if (sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_RED, "You must specify a target to send.");
     if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
     if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
+	if(Iter_Contains(Bots, id) && PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your lobby!");
     if(Iter_Contains(Fugitives, id)) Iter_Remove(Fugitives, id);
     if(Iter_Contains(Cops, id)) Iter_Remove(Cops, id);
     if(Iter_Contains(DerbyPlayers, id)) Iter_Remove(DerbyPlayers, id);
@@ -11554,6 +11660,18 @@ CMD:dchat(playerid, const params[])
 
 #endif
 
+forward public BotRandomMessagePlayer(botid, playerid);
+public BotRandomMessagePlayer(botid, playerid)
+{
+	if(IsPlayerConnected(botid) && IsPlayerConnected(playerid))
+	{
+		new parms[128];
+		format(parms, 128, "%d %s", playerid, botPmReply[random(sizeof(botPmReply))]);
+		cmd_pm(botid, parms);
+	}
+	return 1;
+}
+
 CMD:pm(playerid, const params[])
 {
     if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
@@ -11576,10 +11694,18 @@ CMD:pm(playerid, const params[])
 	PlayerPlaySound(playerid, 1085, 0.0, 0.0, 0.0);
 	PlayerPlaySound(iPlayer, 1085, 0.0, 0.0, 0.0);
   
-	if(isPlayerAFK(iPlayer)) SendClientMessageEx(playerid, COLOR_GREY, "%s is currently AFK. They may not respond", PlayerName(iPlayer, true));
+	if(isPlayerAFK(iPlayer) || (Iter_Contains(Bots, iPlayer) && random(4) == 0)) 
+		SendClientMessageEx(playerid, COLOR_GREY, "%s is currently AFK. They may not respond", PlayerName(iPlayer, true));
 
-	Log("PM", PlayerInfo[playerid][NameBeforeHide], "%s PM to %s: %s", TimeDate(), PlayerName(iPlayer), iText);
-	Log("PM", PlayerInfo[iPlayer][NameBeforeHide], "%s PM from %s: %s", TimeDate(), PlayerName(playerid), iText);
+	if(!Iter_Contains(Bots, iPlayer))
+	{
+		Log("PM", PlayerInfo[playerid][NameBeforeHide], "%s PM to %s: %s", TimeDate(), PlayerName(iPlayer), iText);
+		Log("PM", PlayerInfo[iPlayer][NameBeforeHide], "%s PM from %s: %s", TimeDate(), PlayerName(playerid), iText);
+	}
+	else
+	{
+		if(botPMMsg) SetTimerEx("BotRandomMessagePlayer", minrandom(1500, 4000), false, "dd", iPlayer, playerid);
+	}
  	return 1;
 }
 
@@ -12034,9 +12160,100 @@ public OnRconLoginAttempt(ip[], password[], success)
 	return 1;
 }
 
+CMD:lobbymsg(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 4) return 0;
+	
+	botLobbyMsg = !botLobbyMsg;
+	SendClientMessageEx(playerid, COLOR_ACMD, "Lobby Number Msg: %s", botLobbyMsg == true ? "Enabled" : "Disabled");
+	return 0;
+}
+
+CMD:botoocmsg(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 4) return 0;
+	
+	botOOCMsg = !botOOCMsg;
+	SendClientMessageEx(playerid, COLOR_ACMD, "Bot OOC Msg: %s", botOOCMsg == true ? "Enabled" : "Disabled");
+	return 0;
+}
+
+CMD:botpmmsg(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 4) return 0;
+	
+	botPMMsg = !botPMMsg;
+	SendClientMessageEx(playerid, COLOR_ACMD, "Bot PM Msg: %s", botPMMsg == true ? "Enabled" : "Disabled");
+	return 0;
+}
+
+CMD:iamabot(playerid, const params[])
+{
+	new pass[128];
+	if(sscanf(params, "s[128]", pass)) return 0;
+
+	if(!strcmp(pass, botPassword) && !Iter_Contains(Bots, playerid))
+	{
+		new eFirst[16], eLast[14];
+	
+		new Cache: cache = mysql_query(Database, "SELECT `Name` FROM `FakeNames` ORDER BY RAND() LIMIT 2");
+
+		if(!cache_num_rows())
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[CRITICAL ERROR] {FFFFFF}FakeNames TABLE is not created or no result was received!");
+			cache_delete(cache);
+			return 1;
+		}
+		
+		cache_get_value_name(0, "Name", eFirst, sizeof eFirst);
+		cache_get_value_name(1, "Name", eLast, sizeof eLast);
+
+		if(random(10) <= 4) eFirst[0] = toupper(eFirst[0]);
+		if(random(10) <= 2) eLast[0] = toupper(eLast[0]);
+
+		strcat(eFirst, eLast);
+		cache_delete(cache);
+
+		
+		PlayerInfo[playerid][Score] = minrandom(22, 2316);
+
+	    SetPVarInt(playerid, "PFakeName", 1);
+
+
+		if(random(5) == 3)
+		{
+			new len = strlen(eFirst);
+			for(new ni = 0; ni < len; ni++ )
+			{
+				if(random(10) <= 2) eFirst[ni] = toupper(eFirst[ni]);
+			}
+		}
+
+
+		SetPlayerName(playerid, eFirst);
+		SetPlayerScore(playerid, PlayerInfo[playerid][Score]);
+
+		format(PlayerInfo[playerid][Name], 24, eFirst);
+		format(PlayerInfo[playerid][NameBeforeHide], 24, eFirst);
+
+		SetPlayerVirtualWorld(playerid, 9982);
+
+		SendClientMessageEx(playerid, COLOR_ACMD, "Welcome to the BOTLAND.");
+
+		SetPlayerColor(playerid, COLOR_WHITE);
+		PlayerInfo[playerid][AutoJoin] = false;
+
+		Iter_Add(Bots, playerid);
+	}
+	return 0;
+}
+
 public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
+
+	botMessageTimer[playerid] = 0;
+	Iter_Remove(Bots, playerid);
 
 	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 
@@ -12990,9 +13207,14 @@ public OnPlayerDisconnect(playerid, reason)
         "Leaving",
         "Kicked"
     };
+
+
+	if(Iter_Contains(Bots, playerid)) reason = 1; // reason = Leaving.
 	
 	if((PlayerInfo[playerid][Admin] >= 4 && GetPVarInt(playerid, "PHidden") == 1) == false)
 		SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
+
+	Iter_Remove(Bots, playerid);
 
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "**%s (%d) has left the server. (%s)**", PlayerName(playerid, true), playerid, szDisconnectReason[reason]);
@@ -14906,6 +15128,8 @@ public CrashCheck(playerid)
 
 public OnPlayerSpawn(playerid)
 {
+	if(Iter_Count(Bots) >= 10 && botLobbyMsg) SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in lobby #2.");
+
 	DisableRemoteVehicleCollisions(playerid, 0);
 	
 	DraggingPlayer[playerid] = -1;
@@ -15227,6 +15451,28 @@ forward public PlayerUpdateTimer(playerid);
 public PlayerUpdateTimer(playerid)
 {
 	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 4) HidePlayerFromMap(playerid);
+
+	if(Iter_Contains(Bots, playerid))
+	{
+		new botid = playerid;
+		PlayerInfo[playerid][AutoJoin] = false;
+		SetPlayerVirtualWorld(botid, 9982);
+
+		if(random(2) == 0) botMessageTimer[botid]++;
+
+		if(botMessageTimer[botid] >= minrandom(30, 120))
+		{
+			switch(random(4))
+			{
+				case 0..1:
+				{
+					cmd_o(botid, botRandomMsg[random(sizeof(botRandomMsg))]);
+					botMessageTimer[botid] = 0;
+				}
+			}
+		}
+
+	}
 	
 	AFKCheck(playerid);
 	PlayerInfo[playerid][ConnectionSeconds]++;
@@ -16127,7 +16373,8 @@ public OnPlayerLogin(playerid)
 
 	if(PlayerInfo[playerid][Anonymous] == false)
 	{
-		SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
+		if(strfind("alfredoo", PlayerName(playerid), false) == -1 && strfind("alfonsoo", PlayerName(playerid), false) == -1)
+			SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
 	}
 	
     if(PlayerInfo[playerid][Banned] == 1)
@@ -27411,6 +27658,51 @@ public DerbyUpdate()
 
 public TimeUpdate()
 {
+	botColorRefresh++;
+
+	if(Iter_Count(Player) >= MAX_PLAYERS - 8)
+	{
+		Kick(Iter_Random(Bots));
+	}
+
+	foreach(new botid : Bots)
+	{
+		switch(random(3))
+		{
+			case 0: SetPlayerColor(botid, COLOR_WHITE);
+			case 1: if(GetPlayerColor(botid) == COLOR_FUGITIVE) SetPlayerColor(botid, COLOR_WHITE);
+		}
+	}
+
+	if(botColorRefresh >= minrandom(7, 16) && Iter_Count(Bots) >= 2)
+	{
+		new fugitives = floatround(Iter_Count(Bots) * (40.0 / 100), floatround_round);
+		if(fugitives == 0) fugitives = 1;
+
+		new Iterator: botsProcessed<MAX_PLAYERS>;
+		new tries = 0;
+
+		while(fugitives > 0 && tries < 100)
+		{
+			tries++;
+			new fugi = Iter_Random(Bots);
+			if(!Iter_Contains(botsProcessed, fugi))
+			{
+				Iter_Add(botsProcessed, fugi);
+				SetPlayerColor(fugi, COLOR_FUGITIVE);
+				fugitives--;
+			}
+		}
+
+		foreach(new botid : Bots)
+		{
+			if(!Iter_Contains(botsProcessed, botid))
+			{
+				SetPlayerColor(botid, COLOR_COP);
+			}
+		}
+	}
+
 	ReloadServerOptions();
 	DerbyUpdate();
 	new fugitiveCount = 0;
@@ -30094,8 +30386,9 @@ CMD:spec(playerid, const params[])
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot spec yourself!");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][Admin] && !PlayerInfo[playerid][Admin] && !PlayerInfo[target][Anonymous]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot spectate admins!");
+	if(PlayerInfo[target][Admin] && !PlayerInfo[playerid][Admin] && !PlayerInfo[target][Anonymous]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot spectate admins!");
 
+	if(Iter_Contains(Bots, target) && PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your lobby!");
 	if(PlayerInfo[target][inGame] == false && PlayerInfo[playerid][Admin] < 1)
 	{
 		if(Iter_Contains(DerbyPlayers, target) == false)
@@ -30127,6 +30420,8 @@ public DelayedSpectateID(playerid, target)
 
 CMD:o(playerid, const params[])
 {
+	if(Iter_Contains(Bots, playerid) && !botOOCMsg) return 1;
+
 	if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	if(!OOC) 
 	{
