@@ -573,8 +573,10 @@ stock Float: Interpolate(Float: d1, Float: d2, Float: fraction)
     return d1 + (d2 - d1) * fraction;
 }
 
-GetBlendedColor(percentage)
+GetBlendedColor(value, maxvalue)
 {
+	new percentage = floatround(floatmul(floatdiv(value, maxvalue), 100.0));
+
 	if(percentage > 100) percentage = 100;
 
 	new r, g, b;
@@ -15553,7 +15555,7 @@ public PlayerUpdateTimer(playerid)
 			
 			SetPlayerProgressBarMaxValue(playerid, NOSBar[playerid], vehicleMaxNos[vid]);
 			SetPlayerProgressBarValue(playerid, NOSBar[playerid], vehicleNos[vid]);
-			SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid]));
+			SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid], vehicleMaxNos[vid]));
 
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][0]);
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][1]);
@@ -15635,7 +15637,7 @@ public PlayerUpdateTimer(playerid)
 			
 			SetPlayerProgressBarMaxValue(playerid, NOSBar[playerid], vehicleMaxNos[vid]);
 			SetPlayerProgressBarValue(playerid, NOSBar[playerid], vehicleNos[vid]);
-			SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid]));
+			SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid], vehicleMaxNos[vid]));
 		}
 	}
 
@@ -22344,7 +22346,7 @@ public PlayerNOSTimer(playerid)
 
 		SetPlayerProgressBarMaxValue(playerid, NOSBar[playerid], vehicleMaxNos[vid]);
 		SetPlayerProgressBarValue(playerid, NOSBar[playerid], vehicleNos[vid]);
-		SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid]));
+		SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid], vehicleMaxNos[vid]));
 
 		PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
 		ShowPlayerProgressBar(playerid, NOSBar[playerid]);
