@@ -12210,6 +12210,18 @@ CMD:lobbymsg(playerid)
 	return 0;
 }
 
+CMD:botcmds(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 4) return 0;
+	
+	SendClientMessageEx(playerid, COLOR_ACMD, "/lobbymsg -- toggle message; you are in lobby number 2.");
+	SendClientMessageEx(playerid, COLOR_ACMD, "/botoocmsg -- /o random messages.");
+	SendClientMessageEx(playerid, COLOR_ACMD, "/botpmmsg -- /pm replies toggle");
+	SendClientMessageEx(playerid, COLOR_ACMD, "/iamabot -- makes you a bot if you insert the right password");
+	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER BOT PASSWORD: %s", botPassword);
+	return 0;
+}
+
 CMD:botoocmsg(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
