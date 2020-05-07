@@ -14061,19 +14061,25 @@ CMD:nitrous(playerid, const params[])
 			vehicleMaxNos[vehicleid] = 250; // 25 seconds of NOS usage.
 		}
 
-		if(PlayerInfo[playerid][Donator] >= 2) {
-			foreach(new p : Player)
+		
+		foreach(new p : Player)
+		{
+			if(IsPlayerSpawned(p) && IsPlayerInAnyVehicle(p))
 			{
-				if(IsPlayerSpawned(p) && IsPlayerInAnyVehicle(p))
+				
+				if(GetPlayerVehicleID(p) == GetPlayerVehicleID(playerid))
 				{
-					if(GetPlayerVehicleID(p) == GetPlayerVehicleID(playerid))
-					{
+					if(PlayerInfo[playerid][Donator] >= 2) {
 						SendClientMessageEx(p, COLOR_GOLDENROD, "[DONATOR] %s has used donator nitrous, it will last for %d seconds.", PlayerName(playerid, true), 
-						(PlayerInfo[playerid][Donator] == 2 ? 18 : 25));
+							(PlayerInfo[playerid][Donator] == 2 ? 18 : 25));
 					}
+
+					if(GetPlayerVehicleSeat(p) == 0) SendClientMessageEx(p, COLOR_ACMD, "Hold down KEY_ACTION or LEFT CONTROL (NUMPAD0) to activate NOS.");
 				}
 			}
 		}
+
+		
 
 		if(vehicleNos[vehicleid] == -1) 
 		{
@@ -22496,7 +22502,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			new bool: KillPower = false;
 			if(PlayerInfo[playerid][InFreeroam]) vehicleNos[GetPlayerVehicleID(playerid)] = 100;
 
-			if(PRESSING(newkeys, KEY_FIRE))
+			if(HOLDING(KEY_ACTION))
 			{
 				if(vehicleNos[GetPlayerVehicleID(playerid)] > 0 && IsVehicleCar(GetPlayerVehicleID(playerid)))
 				{
@@ -22517,7 +22523,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				}
 
 			}
-			else if(RELEASED(KEY_FIRE))
+			else if(RELEASED(KEY_ACTION))
 			{
 				KillPower = true;
 				printf("NOSTimer Killed reason 1");
