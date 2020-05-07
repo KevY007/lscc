@@ -30248,16 +30248,13 @@ CMD:ann2(playerid, const params[])
 	if(style < 1 || style > 6) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Style must be between 1 and 6!");
 	if(style == 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} This style is bugged and has therefore been restricted.");
 	
-	if(PlayerInfo[playerid][Admin] < 6)
+	if(PlayerInfo[playerid][Anonymous])
 	{
-		if(PlayerInfo[playerid][Anonymous])
-		{
-			SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s:{ffffff} %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), iText);
-		}
-		else
-		{
-			SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s %s:{ffffff} %s.", AdminLevelName(playerid), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), iText);
-		}
+		SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s:{ffffff} %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), iText);
+	}
+	else
+	{
+		SendClientMessageToAllEx(COLOR_GREEN, "[ANNOUNCEMENT] %s %s:{ffffff} %s.", AdminLevelName(playerid), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), iText);
 	}
 	GameTextForAll(iText, (time * 1000), style);
 
