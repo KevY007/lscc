@@ -314,7 +314,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9-R9/3"
+#define SCRIPT_VERSION             			"5.5.9-R9/4"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -8902,7 +8902,7 @@ public OnGameModeInit()
 	// Prison Island end
 
 	// Prison Break /locker point
-	Create3DTextLabel("{5555FF}SWAT LOCKER\n{ffffff}(( /locker ))", -1, 281.8935,-1608.0537,17.8593, 50.0, -1, 0);
+	Create3DTextLabel("{5555FF}SWAT LOCKER\n{ffffff}(( /locker ))", COLOR_GOLD, 281.8935,-1608.0537,17.8593, 50.0, 0, 1);
 	// end
 
 	// Protect The President GANG ZONE
@@ -31851,11 +31851,8 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Players can now sell their loadouts with {ffff00}/loadout sell{ffffff}.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} MP5's damage was (once again) buffed.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Anti C-bug system reworked a bit - it is only experimental for now.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Minor change to shot tag text - it now only says {ffff00}(( PLAYER HAS SHOT ))\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} The 'press H to stop driveby' system was altered a bit, will now also take player ping into account.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a text label for the SWAT locker in prison break.\n");
+	//strcat(update, "{FFFF00}[~]{FFFFFF} MP5's damage was (once again) buffed.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
