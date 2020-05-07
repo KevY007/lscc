@@ -2900,7 +2900,14 @@ new DMSpawns[][][DMSpawnInfo] =
 		{-1034.8796, 1093.3014, 1343.1335, 190.0, 10},
 		{-1075.8081, 1093.7041, 1342.9619, 210.0, 10},
 		{-1130.6501, 1045.0248, 1345.7344, 270.0, 10}
-	}	
+	},	
+	{ // LVPD RANDOM GUNS
+	    {239.2567, 180.0637, 1003.0300, 270.0, 3},
+	    {239.3636, 141.9164, 1003.0234, 0.0, 3},
+	    {298.7274, 174.5429, 1007.1719, 90.0, 3},
+	    {283.3949, 191.2911, 1007.1719, 90.0, 3},
+	    {220.5131, 158.1609, 1003.0234, 270.0, 3}
+	}
 };
 
 new DMArenas[][] =
@@ -32474,7 +32481,7 @@ Dialog:SETCARSTATION(playerid, response, listitem, inputtext[])
 		case 2: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
 		case 3: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
 		case 4: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://stream2.rtvtakip.com:7000", "Istanbul FM");
-		case 5: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://ca10.rcast.net:8036/listen.pls?sid=1&t=.pls", "Austin Blues");
+		case 5: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://live.coolradio.rs/cool128", "COOL Radio");
 		case 6: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls", "Smooth Jazz Global");
 		case 7: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls", "242 Radio Stream");
 		case 8: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
@@ -32526,7 +32533,7 @@ Dialog:SETINTSTATION(playerid, response, listitem, inputtext[])
 		case 2: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
 		case 3: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
 		case 4: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://stream2.rtvtakip.com:7000", "Istanbul FM");
-		case 5: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://ca10.rcast.net:8036/listen.pls?sid=1&t=.pls", "Austin Blues");
+		case 5: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://live.coolradio.rs/cool128", "COOL Radio");
 		case 6: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls", "Smooth Jazz Global");
 		case 7: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls", "242 Radio Stream");
 		case 8: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
@@ -32568,7 +32575,7 @@ CMD:setstation(playerid)
 		MoveDaHouse\tHouse, Techno\n\
 		DLTR Radio\tHip Hop\n\
 		Istanbul FM\tTurkish Radio\n\
-		Austin Blues\tCountry\n\
+		COOL Radio\tSerbian Pop\n\
 		Smooth Jazz Global\tSmooth Jazz\n\
 		242 Radio Stream\tOldies, Rock\n\
 		Underground FM\tDrum & Bass\n\
@@ -32594,7 +32601,7 @@ CMD:boombox(playerid)
 	MoveDaHouse\tHouse, Techno\n\
 	DLTR Radio\tHip Hop\n\
 	Istanbul FM\tTurkish radio\n\
-	Austin Blues\tCountry\n\
+	COOL Radio\tSerbian Pop\n\
 	Smooth Jazz Global\tSmooth Jazz\n\
 	242 Radio Stream\tOldies, Rock\n\
 	Underground FM\tDrum & Bass\n\
