@@ -22496,7 +22496,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			new bool: KillPower = false;
 			if(PlayerInfo[playerid][InFreeroam]) vehicleNos[GetPlayerVehicleID(playerid)] = 100;
 
-			if(PRESSED(KEY_FIRE))
+			if(PRESSING(newkeys, KEY_FIRE))
 			{
 				if(vehicleNos[GetPlayerVehicleID(playerid)] > 0 && IsVehicleCar(GetPlayerVehicleID(playerid)))
 				{
