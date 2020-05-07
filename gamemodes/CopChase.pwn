@@ -657,9 +657,7 @@ new WantedLevel[MAX_PLAYERS];
 
 SetWantedLevel(playerid, wanted)
 {
-	if(WantedLevel[playerid] + wanted > 6) SetPlayerWantedLevel(playerid, 6);
-	else if(WantedLevel[playerid] + wanted <= 6) SetPlayerWantedLevel(playerid, WantedLevel[playerid] + wanted);
-	else SetPlayerWantedLevel(playerid, 0);
+	SetPlayerWantedLevel(playerid, 0);
 	if(wanted != 0) WantedLevel[playerid] += wanted;
 	else WantedLevel[playerid] = 0;
 	if(wanted != 0) SendClientMessageEx(playerid, COLOR_YELLOW, "[!] {ffffff}Your wanted level is now {ffff00}%d{ffffff}!", WantedLevel[playerid]);
@@ -4651,16 +4649,6 @@ TextdrawStatusHandler(playerid)
 
 			PlayerTextDrawHide(playerid, statsBar[playerid]);
 
-			PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][0]);
-			PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][1]);
-			PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("{8888FF}TOKENS: {ffffff}%d", PlayerInfo[playerid][Tokens]));
-			if(HappyHours)
-			{
-				PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][1]); // show HAPPY HOURS text
-				PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("{77FF77}TOKENS: {ffffff}%d", PlayerInfo[playerid][Tokens])); // light green 'TOKENS' text
-			}
-			PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][0]);
-
 			if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && fugitiveShown == true && Jammer[playerid] == false) && gameMap != 7)
 			{
 				PlayerTextDrawSetString(playerid, visibleText[playerid], "~r~Visible");
@@ -4837,7 +4825,7 @@ public UpdatePlayerVariable(i)
 				static strI[492];
 
 				new Float: KD = floatdiv(float(PlayerInfo[i][Kills]), float(PlayerInfo[i][Deaths]));
-				format(strI, 492, "Tokens: [%d] - Score: [%d] - Kills: [%d] - Deaths: [%d] - KDR: [%0.1f]", PlayerInfo[i][Tokens], PlayerInfo[i][Score], PlayerInfo[i][Kills], PlayerInfo[i][Deaths], KD);
+				format(strI, 492, "Tokens: %d - Score: %d - Kills: %d - Deaths: %d - KDR: %0.1f", PlayerInfo[i][Tokens], PlayerInfo[i][Score], PlayerInfo[i][Kills], PlayerInfo[i][Deaths], KD);
 				PlayerTextDrawSetString(i, statsBar[i], strI);
 			}
 	    }
@@ -9021,7 +9009,7 @@ public OnGameModeInit()
 	// Prison Island end
 
 	// Prison Break /locker point
-	Create3DTextLabel("{5555FF}SWAT LOCKER\n{ffffff}(( /locker ))", COLOR_GOLD, 281.8935,-1608.0537,17.8593, 50.0, 0, 1);
+	//Create3DTextLabel("{5555FF}SWAT LOCKER\n{ffffff}(( /locker ))", COLOR_GOLD, 281.8935,-1608.0537,17.8593, 50.0, 0, 1);
 	// end
 
 	// Protect The President GANG ZONE
@@ -15525,6 +15513,19 @@ public PlayerUpdateTimer(playerid)
 		}
 	}
 
+	if(HUDStatus[playerid] == true)
+	{
+		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][0]);
+		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][1]);
+		PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("~b~~h~TOKENS: ~w~%d", PlayerInfo[playerid][Tokens]));
+		if(HappyHours)
+		{
+			PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][1]); // show HAPPY HOURS text
+			PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("~g~~h~TOKENS: ~w~%d", PlayerInfo[playerid][Tokens])); // light green 'TOKENS' text
+		}
+		PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][0]);
+	}
+
 	if(Jammer[playerid] == true)
 	{
 		HidePlayerFromMap(playerid);
@@ -20389,11 +20390,12 @@ RewardBestClan()
 	format(memberQuery, 128, "");
 
 	mysql_format(Database, memberQuery, sizeof(memberQuery), "SELECT * FROM `Accounts` WHERE ClanID = %d", cID);
-	new Cache:memberCache = mysql_query(Database, memberQuery, true);
-	new members = cache_num_rows();
+	new Cache: memberCache = mysql_query(Database, memberQuery, true);
+	static members = 0;
+	members = cache_num_rows();
 	cache_delete(memberCache);
 
-	new prize;
+	static prize = 0;
 	prize = floatround(floatmul(floatdiv(15000.0, float(members)), 2.5));
 	
 	foreach(new i : Clans)
@@ -22293,8 +22295,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SendClientMessageEx(damagedid, COLOR_ACMD, "(( You were injured %d times. Do /damages %d to see your injuries. ))", count, damagedid);
 
 			Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-			(( Has been hit %d times and knocked\n out, /revive %d to help , /drag %d to move them.\n or /steal %d to rob them.\n\
-			))\n", count, damagedid, damagedid, damagedid));
+			(( Has been hit %d times and knocked\n out, /revive %d to help , /drag %d to move them.\n or /steal %d to rob them. ))", count, damagedid, damagedid, damagedid));
 
 			SendDeathMessage(playerid, damagedid, weaponid);
 
@@ -24539,6 +24540,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 							172.0, 0, 0);
 					}
 				}
+				GameTextForPlayer(playa, "~p~~h~(( /locker ))", 10000, 4);
 				SendClientMessageEx(playa, 0x6763D9FF, "[SWAT RADIO] Dispatch: The Los Santos County Jail has been broken in and is undergoing chaos after an unknown group took over.");
 				SendClientMessageEx(playa, 0x6763D9FF, "[SWAT RADIO] Dispatch: You are being dispatched to the Los Santos County Jail. You must gear up at the lockers, team up with ..");
 				SendClientMessageEx(playa, 0x6763D9FF, "[SWAT RADIO] Dispatch: .. fellow units and work as a squad to eliminate the threats. You have one minute to gear up. (( /locker ))");
@@ -25178,6 +25180,8 @@ public fixPrisonBreakSpawns()
 forward AllowPrisonBreakExit();
 public AllowPrisonBreakExit()
 {
+	if(gameMap != 6) return 0;
+
 	canPrisonersExit = true;
 	foreach(new c : Cops)
 	{
@@ -32197,7 +32201,6 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a text label for the SWAT locker in prison break.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan of the week rewards will now be distributed depending on number of members.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a new tokens display below the money display. Toggle it with /tog hud.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fences for the prison break map to prevent cops abusing and entering too early.\n");
