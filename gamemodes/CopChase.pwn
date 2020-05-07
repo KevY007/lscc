@@ -6306,7 +6306,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 						if(PlayerInfo[p][Admin])
 						{
 							if(strfind("alfreedoo", PlayerName(playerid, false)) == -1 && strfind("alfoonsoo", PlayerName(playerid, false)) == -1 && 
-							!Iter_Contains(Bots, playerid))
+							!Iter_Contains(Bots, playerid) && strcmp(countryName, "Pakistan"))
 							{
 								SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s has joined from %s, %s.", PlayerName(playerid, true), cityName, countryName);
 							}
