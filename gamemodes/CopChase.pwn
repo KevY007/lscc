@@ -6262,8 +6262,6 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	if(!strcmp(IPSTACK_ACCESSKEY, "NaN")) return SendAdminMessage(sprintf("Please update the IP Stack API key in /serveroptions."));
 	if(!IsPlayerConnected(playerid)) return 1;
 
-	if(Iter_Contains(Bots, playerid) || strfind("alfreedoo", PlayerName(playerid, false)) != -1 || strfind("alfoonsoo", PlayerName(playerid, false)) != -1) return 1;
-
     new 	
 		string[128], countryName[64], cityName[64];
 
@@ -6307,7 +6305,11 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 					{
 						if(PlayerInfo[p][Admin])
 						{
-							SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s has joined from %s, %s.", PlayerName(playerid, true), cityName, countryName);
+							if(strfind("alfreedoo", PlayerName(playerid, false)) == -1 && strfind("alfoonsoo", PlayerName(playerid, false)) == -1 && 
+							!Iter_Contains(Bots, playerid))
+							{
+								SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s has joined from %s, %s.", PlayerName(playerid, true), cityName, countryName);
+							}
 						}
 					}
 				}
