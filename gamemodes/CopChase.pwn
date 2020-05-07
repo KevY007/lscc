@@ -14076,7 +14076,7 @@ CMD:nitrous(playerid, const params[])
 							(PlayerInfo[playerid][Donator] == 2 ? 18 : 25));
 					}
 
-					if(GetPlayerVehicleSeat(p) == 0) SendClientMessageEx(p, COLOR_ACMD, "Hold down KEY_ACTION or LEFT CONTROL (NUMPAD0) to activate NOS.");
+					if(GetPlayerVehicleSeat(p) == 0) SendClientMessageEx(p, COLOR_ACMD, "Hold down KEY_FIRE (LMB, LALT) to activate NOS.");
 				}
 			}
 		}
@@ -22504,7 +22504,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			new bool: KillPower = false;
 			if(PlayerInfo[playerid][InFreeroam]) vehicleNos[GetPlayerVehicleID(playerid)] = 100;
 
-			if(HOLDING(KEY_ACTION))
+			if(HOLDING(KEY_FIRE))
 			{
 				if(vehicleNos[GetPlayerVehicleID(playerid)] > 0 && IsVehicleCar(GetPlayerVehicleID(playerid)))
 				{
@@ -22525,7 +22525,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				}
 
 			}
-			else if(RELEASED(KEY_ACTION))
+			else if(RELEASED(KEY_FIRE))
 			{
 				KillPower = true;
 				printf("NOSTimer Killed reason 1");
