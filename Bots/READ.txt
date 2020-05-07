@@ -2,3 +2,4 @@ Use name either alfoonsoo or alfreedoo, these names won't send JOIN and QUIT mes
 And the /iambot [password] must be updated according to server.
 
 DO NOT SPAM LIKE 10 AT THE SAME TIME OR YOU WILL GET YOU HAVE BEEN BANNED FROM SERVER (SAMP BUG / CONNECTION BUG)
+THE START20.BAT WILL START EACH 2 SECOND
