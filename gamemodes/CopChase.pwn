@@ -885,10 +885,6 @@ new bool: botLobbyMsg = true;
 new bool: botOOCMsg = true;
 new bool: botPMMsg = true;
 
-new Iterator: botFreeOocMsg<sizeof(botRandomMsg)>;
-new botFreeReset = 0;
-
-
 /*
 new bool:ClanWarOn; // used to detect if there is a clan war being led right now
 new Iterator:ClanWarMembers<MAX_PLAYERS>; // to store IDs of those who are part of the clan war
@@ -15537,14 +15533,7 @@ public PlayerUpdateTimer(playerid)
 			{
 				case 0..1:
 				{
-					new messageid = -1;
-					if(Iter_Count(botFreeOocMsg) > 0) messageid = Iter_Random(botFreeOocMsg);
-
-					if(messageid != -1)
-					{
-						cmd_o(botid, botRandomMsg[messageid]);
-						Iter_Remove(botFreeOocMsg, messageid);
-					}
+					cmd_o(botid, botRandomMsg[random(sizeof(botRandomMsg))]);
 					
 					botMessageTimer[botid] = 0;
 				}
@@ -27775,13 +27764,6 @@ public DerbyUpdate()
 public TimeUpdate()
 {
 	botColorRefresh++;
-
-	botFreeReset++;
-
-	if(botFreeReset >= 40)
-	{
-		for(new i = 0; i < sizeof(botOOCMsg); i++) Iter_Add(botFreeOocMsg, i);
-	}
 
 	if(Iter_Count(Player) >= MAX_PLAYERS - 8)
 	{
