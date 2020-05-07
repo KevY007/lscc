@@ -28936,7 +28936,7 @@ Dialog:CLANBUYSLOTS(playerid, response, listitem, inputtext[])
 
 	new target, price = 0;
 	if(sscanf(inputtext, "d", target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The amount must be NUMBER.");
-	price = 500 * target;
+	price = 1000 * target;
 	if(price == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't buy 0 slots.");
 
 	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This operation costs %d tokens, you have %d.", price, PlayerInfo[playerid][Tokens]);
@@ -29244,7 +29244,7 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 		if(PlayerInfo[playerid][ClanTier] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this.");
 
 		Dialog_Show(playerid, CLANBUYSLOTS, DIALOG_STYLE_INPUT, "Buy Clan Slots", "Type in how much slots you would like to buy:\n\
-			{FF0000}Each slot costs 500 tokens. 10 slots = 5000 tokens.", "Select", "Cancel");
+			{FF0000}Each slot costs 1000 tokens. 10 slots = 10000 tokens.", "Select", "Cancel");
 	}
 	else if(!strcmp(inputtext, "> Set Tier"))
 	{
@@ -29732,6 +29732,7 @@ CMD:serveroptions(playerid, const params[])
 	else if(!strcmp(option, "derby"))
 	{
 		Derby = !Derby;
+	    AdminMsgToAll(sprintf("Public derby has been %s by %s.", Derby == true ? "enabled" : "disabled", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	}
 	else if(!strcmp(option, "proxycheck"))
 	{
@@ -31870,6 +31871,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan of the week rewards will now be distributed depending on number of members.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fences for the prison break map to prevent cops abusing and entering too early.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now spawn with shot tag in Immigrant Escape.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan slot upgrade price increased from 500 to 1000 tokens per slot.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Drill time in prison break reduced from 3 to 2 minutes.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
