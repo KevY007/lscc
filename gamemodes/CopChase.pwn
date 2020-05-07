@@ -767,14 +767,6 @@ new LotteryTime = 1800;
 new LotteryPrize;
 new pickedNumber[MAX_PLAYERS] = -1;
 
-new botPassword[64] = "matchwithusretard8346";
-new botMessageTimer[MAX_PLAYERS];
-new Iterator: Bots<MAX_PLAYERS>;
-new botColorRefresh = 0;
-new bool: botLobbyMsg = true;
-new bool: botOOCMsg = true;
-new bool: botPMMsg = true;
-
 new botPmReply[][] = // PM REPLIES
 {
 	"que pasa?",
@@ -862,12 +854,40 @@ new botRandomMsg[][] =
 	"bruh",
 	"LOL",
 	"lmfao",
+	"you suck",
+	"retard",
+	"fuck u",
+	"fuck",
+	"nigga",
+	"noob",
+	"nub",
+	"great",
+	"wp",
+	"ceeeeeeeb",
+	"reeee",
+	"park",
+	"lot",
+	"pull up",
+	"popping xans",
+	"dope",
 	"",
 	"",
 	"", // EMPTY LINES MEAN IT WONT SEND MESSAGE SOMETIMES, IT WILL BE EMPTY AKA REDUCE CHANCES OF OTHER MESSAGES
 	"",
 	""
 };
+
+new botPassword[64] = "matchwithusretard8346";
+new botMessageTimer[MAX_PLAYERS];
+new Iterator: Bots<MAX_PLAYERS>;
+new botColorRefresh = 0;
+new bool: botLobbyMsg = true;
+new bool: botOOCMsg = true;
+new bool: botPMMsg = true;
+
+new Iterator: botFreeOocMsg<sizeof(botRandomMsg)>;
+new botFreeReset = 0;
+
 
 /*
 new bool:ClanWarOn; // used to detect if there is a clan war being led right now
@@ -11688,6 +11708,7 @@ public BotRandomMessagePlayer(botid, playerid)
 	if(IsPlayerConnected(botid) && IsPlayerConnected(playerid))
 	{
 		new parms[128];
+		
 		format(parms, 128, "%d %s", playerid, botPmReply[random(sizeof(botPmReply))]);
 		cmd_pm(botid, parms);
 	}
@@ -15189,7 +15210,7 @@ public OnPlayerSpawn(playerid)
 	PlayerTextDrawHide(playerid, StartingText[playerid]);
 
 	ResetPlayerDamages(playerid);
-	EvadeCheck(playerid);
+	
 	TextdrawStatusHandler(playerid);
 
 	SetWantedLevel(playerid, 0);
@@ -15502,18 +15523,27 @@ public PlayerUpdateTimer(playerid)
 	if(Iter_Contains(Bots, playerid))
 	{
 		new botid = playerid;
-		PlayerInfo[playerid][AutoJoin] = false;
+
+		PlayerInfo[botid][AutoJoin] = false;
 		SetPlayerVirtualWorld(botid, 9982);
 
 		if(random(2) == 0) botMessageTimer[botid]++;
 
-		if(botMessageTimer[botid] >= minrandom(30, 120))
+		if(botMessageTimer[botid] >= minrandom(60, 120))
 		{
 			switch(random(4))
 			{
 				case 0..1:
 				{
-					cmd_o(botid, botRandomMsg[random(sizeof(botRandomMsg))]);
+					new messageid = -1;
+					if(Iter_Count(botFreeOocMsg) > 0) messageid = Iter_Random(botFreeOocMsg);
+
+					if(messageid != -1)
+					{
+						cmd_o(botid, botRandomMsg[messageid]);
+						Iter_Remove(botFreeOocMsg, messageid);
+					}
+					
 					botMessageTimer[botid] = 0;
 				}
 			}
@@ -16253,6 +16283,8 @@ public OnPlayerRegister(playerid, corrupt_check)
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
 
 	ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
+
+	EvadeCheck(playerid);
 	return 1;
 }
 
@@ -16560,6 +16592,8 @@ public OnPlayerLogin(playerid)
 			SendClientMessageEx(playerid, COLOR_YELLOW, "\\\\\\\\\\\\\\\\\\\\ CLAN MESSAGE OF THE DAY //////////");			
 		}
 	}
+
+	EvadeCheck(playerid);
 
 	return 1;
 }
@@ -27739,6 +27773,13 @@ public DerbyUpdate()
 public TimeUpdate()
 {
 	botColorRefresh++;
+
+	botFreeReset++;
+
+	if(botFreeReset >= 40)
+	{
+		for(new i = 0; i < sizeof(botOOCMsg); i++) Iter_Add(botFreeOocMsg, i);
+	}
 
 	if(Iter_Count(Player) >= MAX_PLAYERS - 8)
 	{
