@@ -27801,7 +27801,7 @@ public TimeUpdate()
 			{
 				if(GetTickDiff(GetTickCount(), PlayerInfo[i][LoginTick]) > 2500 && PlayerInfo[i][LoginTick] != 0)
 				{
-					if(PlayerInfo[i][Admin] == 0)
+					if(PlayerInfo[i][Admin] == 0 && !Iter_Contains(Bots, i))
 					{
 						SendClientMessageEx(i, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for too long!"); 
 						Kick(i);
@@ -27827,7 +27827,7 @@ public TimeUpdate()
 		    if(countPlayersEx >= 2 && copChaseManual == false) 
 		    {
 		    	new stfu = 0;
-		    	foreach(new p : Player) if(PlayerInfo[p][AutoJoin] == false) stfu++; 
+		    	foreach(new p : Player) if(PlayerInfo[p][AutoJoin] == false && !Iter_Contains(Bots, p)) stfu++; 
 		    	if(stfu != Iter_Count(Player)) 
 				{
 					g_CCStartMsg++;
