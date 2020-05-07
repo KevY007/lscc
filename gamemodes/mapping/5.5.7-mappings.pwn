@@ -651,6 +651,10 @@ CreateV557Mapping(){
     saintjamal = CreateDynamicObjectEx(11414, 3167.114257, -1112.028320, 11.671024, 0.000000, 0.000000, 0.000000, 1000.00, 1000.00); 
     saintjamal = CreateDynamicObjectEx(11414, 3285.775146, -1102.118652, 10.751022, 0.000000, 0.000000, 0.000000, 1000.00, 1000.00); 
 
+    // prison break fences on the roof, added to avoid cops from abusing and coming from the back through the garden inside
+    CreateDynamicObject(19313, 1777.90430, -1546.01343, 25.02848,   0.00000, 0.00000, 40.44005);
+    CreateDynamicObject(19313, 1782.68005, -1551.87097, 25.02848,   0.00000, 0.00000, 40.44005);
+
     // Market Station
     new marketstation;
     marketstation = CreateDynamicObjectEx(970, 825.809570, -1337.390380, 13.076870, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
