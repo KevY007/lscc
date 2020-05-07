@@ -17414,8 +17414,12 @@ CMD:oban(playerid, const params[])
 
 				mysql_query(Database, string);
 
+				
 				new prntStr[512];
-				format(prntStr, 512, "AdmCmd: %s has offline-banned %s for %s (%d hours)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), name, reason, hours);
+				format(prntStr, 512, "AdmCmd: %s has offline-banned %s for %s (%d hours)", 
+				(PlayerInfo[playerid][Anonymous] == true || (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) ? "Anon" : ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), 
+				name, reason, hours);
+
 				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been banned for %s.", name, accid, reason);
@@ -17503,7 +17507,9 @@ CMD:ojail(playerid, const params[])
 
 			mysql_query(Database, string);
 			new prntStr[512];
-			format(prntStr, 512, "AdmCmd: %s has offline-jailed %s for %s (%d minutes)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), name, reason, minutes);
+			format(prntStr, 512, "AdmCmd: %s has offline-jailed %s for %s (%d minutes)", 
+			(PlayerInfo[playerid][Anonymous] == true || (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) ? "Anon" : ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), 
+			name, reason, minutes);
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been jailed for %d minutes: %s.", name, accid, minutes, reason);
 			Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s o-jailed %s for %s. (%d mins)", TimeDate(), name, reason, minutes);
@@ -17552,7 +17558,9 @@ CMD:oipban(playerid, const params[])
 
 				mysql_query(Database, string);
 				new prntStr[512];
-				format(prntStr, 512, "AdmCmd: %s was offline-permanently banned by %s, reason: %s", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), reason);
+				format(prntStr, 512, "AdmCmd: %s was offline-permanently banned by %s, reason: %s", name, 
+				(PlayerInfo[playerid][Anonymous] == true || (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) ? "Anon" : ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), 
+				reason);
 				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 				new cmd[128];
 				format(cmd, 128, "banip %s", lIP);
