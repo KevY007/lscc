@@ -20100,15 +20100,28 @@ RewardBestClan()
 	mysql_tquery(Database, "UPDATE `Clans` SET TotalDeaths = 0");
 
 	
+	static memberQuery[128];
+	format(memberQuery, 128, "");
+
+	mysql_format(Database, memberQuery, sizeof(memberQuery), "SELECT * FROM `Accounts` WHERE ClanID = %d", cID);
+	new Cache:memberCache = mysql_query(Database, memberQuery, true);
+	new members = cache_num_rows();
+	cache_delete(memberCache);
+
+	new prize;
+	prize = floatround(floatmul(floatdiv(15000.0, float(members)), 2.5));
+	
 	foreach(new i : Clans)
 	{
 		ClanData[i][Kills] = 0;
 		ClanData[i][Deaths] = 0;
 	}
 
-	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET Tokens = Tokens + 15000 WHERE ClanID = %d", cID);
+	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET Tokens = Tokens + %d WHERE ClanID = %d", prize, cID);
 	mysql_tquery(Database, Query);
-	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET MOTD = 'Congratulations! Your clan was clan of the week and you received 15,000 tokens!' WHERE ClanID = %d", cID);
+	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET MOTD = 'Congratulations! Your clan was clan of the week and you received %d tokens!' WHERE ClanID = %d", prize, cID);
+	mysql_tquery(Database, Query);
+	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET MOTD = 'Clan ID %d was clan of the week and got a %d token reward.' WHERE `Admin` = 6", cID, prize);
 	mysql_tquery(Database, Query);
 
 	foreach(new i : Player)
@@ -20116,10 +20129,11 @@ RewardBestClan()
 		if(PlayerInfo[i][ClanID] == cID)
 		{
 			PlayerPlaySound(i, 182, 0.0, 0.0, 0.0);
-			PlayerInfo[i][Tokens] += 15000;
-			SendClientMessage(i, COLOR_YELLOW, "You have received 15,000 tokens as a reward for being part of the best clan this week.");
+			PlayerInfo[i][Tokens] += prize;
+			SendClientMessageEx(i, COLOR_YELLOW, "You have received %d tokens as a reward for being part of the best clan this week.", prize);
 		}
 	}
+	SendAdminMessage(sprintf("Clan '%s' (%d) members received %d tokens as reward for being clan of the week.", ClanData[cID][Name], cID, prize), 5);
 	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 	return 1;
 }
@@ -23921,7 +23935,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			
 			SetTimer("fixPrisonBreakSpawns", 4000, false);
 			SetTimer("OpenSwatGates", 45000, false);
-			SetTimer("AllowPrisonBreakExit", 180000, false);
+			SetTimer("AllowPrisonBreakExit", 120000, false);
 			PrisonBreakStage = 0;
 			SetTimer("NotifyPrisonBreak", 10000, false);
 
@@ -24255,7 +24269,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 				SendClientMessageEx(playa, COLOR_ACMD, "You and a group of prisoners have managed to steal some weapons from the locker.");
 				SendClientMessageEx(playa, COLOR_ACMD, "You were caught on CCTV and a SWAT team has been dispatched to the jail.");
-				SendClientMessageEx(playa, COLOR_ACMD, "The prison is under lockdown, but a drill was planted at the main exit and you'll be able to exit in 3 minutes.");
+				SendClientMessageEx(playa, COLOR_ACMD, "The prison is under lockdown, but a drill was planted at the main exit and you'll be able to exit in 2 minutes.");
 				SendClientMessageEx(playa, COLOR_ACMD, "When you exit, SWAT will be waiting, to clear way for your getaway squad to come.");
 				canPrisonersExit = false;
 
@@ -31852,7 +31866,9 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a text label for the SWAT locker in prison break.\n");
-	//strcat(update, "{FFFF00}[~]{FFFFFF} MP5's damage was (once again) buffed.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Clan of the week rewards will now be distributed depending on number of members.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fences for the prison break map to prevent cops abusing and entering too early.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Drill time in prison break reduced from 3 to 2 minutes.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
