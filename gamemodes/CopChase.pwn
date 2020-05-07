@@ -23885,7 +23885,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 		if(gameMap != 9)
 		{
 				SetTimerEx("SetPlayerPosDelayed", 1 + (player * 100), false, "dffffdd", \
-				player, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2] + 30.0, \
+				player, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2] - 30.0, \
 				0.0, 0, 0);
 		}
 		else
@@ -24097,7 +24097,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			if(gameMap !=  9)
 			{
 				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 100), false, "dffffdd", \
-					driver, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2] + 15.0, \
+					driver, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2] - 15.0, \
 					0.0, 0, 0);
 			}
 			else
@@ -24131,7 +24131,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 				if(gameMap != 9)
 				{
 					SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 100), false, "dffffdd", \
-						fugitive, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2] + 15.0, \
+						fugitive, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2] - 15.0, \
 						0.0, 0, 0);
 				}
 				else
@@ -27711,13 +27711,9 @@ JoinDerby(playerid)
 
 	TogglePlayerControllable(playerid, false);
 
-	SetTimerEx("SetPlayerPosDelayed", 1, false, "dffffdd", \
+	SetTimerEx("SetPlayerPosDelayed", 250, false, "dffffdd", \
 			playerid, derbyLocs[locs][0], derbyLocs[locs][1], derbyLocs[locs][2] + 15.0, \
 			0.0, 555, 0);
-
-	SetTimerEx("SetPlayerPosDelayed", 750, false, "dffffdd", \
-		playerid, derbyLocs[locs][0], derbyLocs[locs][1], derbyLocs[locs][2] + 15.0, \
-		0.0, 4, 0);
 			
 	SetTimerEx("PutPlayerInVehicleDelayed", 1500, false, "ddd", playerid, vid, 0);
 
