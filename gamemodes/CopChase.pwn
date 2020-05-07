@@ -1828,6 +1828,22 @@ new AttachmentObjects[][AttachmentEnum] = {
 new bool: _VehicleDied[MAX_VEHICLES];
 new bool: _AttachAttachments[MAX_VEHICLES];
 
+
+
+realSetPlayerName(playerid, const name[])
+{
+  	format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, name);
+    return SetPlayerName(playerid, name);
+}
+
+#if defined _ALS_SetPlayerName
+    #undef SetPlayerName
+#else
+    #define _ALS_SetPlayerName
+#endif
+#define SetPlayerName realSetPlayerName
+
+
 realCreateVehicle(modelid, Float:x, Float:y, Float:z, Float:angle, color1, color2, respawn_delay, addsiren=0, bool: attachattachments=true) // Hook for OnVehicleSpawn
 {
     new vehicleid = CreateVehicle(modelid, Float:x, Float:y, Float:z, Float:angle, color1, color2, respawn_delay, addsiren);
@@ -27731,6 +27747,8 @@ public TimeUpdate()
 
 	foreach(new botid : Bots)
 	{
+		PlayerInfo[botid][Score]++;
+		SetPlayerScore(botid, GetPlayerScore(botid)+1);
 		switch(random(3))
 		{
 			case 0: SetPlayerColor(botid, COLOR_WHITE);
