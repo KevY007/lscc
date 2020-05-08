@@ -12213,7 +12213,7 @@ public OnRconLoginAttempt(ip[], password[], success)
 
 CMD:lobbymsg(playerid)
 {
-	if(PlayerInfo[playerid][Admin] < 4 || !Iter_Contains(Bots, playerid)) return 0;
+	if(PlayerInfo[playerid][Admin] < 4 && !Iter_Contains(Bots, playerid)) return 0;
 	
 	botLobbyMsg = !botLobbyMsg;
 	SendClientMessageEx(playerid, COLOR_ACMD, "Lobby Number Msg: %s", botLobbyMsg == true ? "Enabled" : "Disabled");
@@ -12222,7 +12222,7 @@ CMD:lobbymsg(playerid)
 
 CMD:bots(playerid)
 {
-	if(PlayerInfo[playerid][Admin] < 4 || !Iter_Contains(Bots, playerid)) return 0;
+	if(PlayerInfo[playerid][Admin] < 4 && !Iter_Contains(Bots, playerid)) return 0;
 
 	static eStr[8192];
 	format(eStr, 8192, "Name\tID\n");
@@ -12238,7 +12238,7 @@ CMD:bots(playerid)
 
 CMD:botcmds(playerid)
 {
-	if(PlayerInfo[playerid][Admin] < 4 || !Iter_Contains(Bots, playerid)) return 0;
+	if(PlayerInfo[playerid][Admin] < 4 && !Iter_Contains(Bots, playerid)) return 0;
 	
 	SendClientMessageEx(playerid, COLOR_ACMD, "/lobbymsg -- toggle message; you are in lobby number 2.");
 	SendClientMessageEx(playerid, COLOR_ACMD, "/botoocmsg -- /o random messages toggle for a specific bot.");
@@ -12253,7 +12253,7 @@ CMD:botcmds(playerid)
 
 CMD:botoocmsg(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 4 || !Iter_Contains(Bots, playerid)) return 0;
+	if(PlayerInfo[playerid][Admin] < 4 && !Iter_Contains(Bots, playerid)) return 0;
 	
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] botoocmsg [playerid] toggles specific bots ooc message");
@@ -12266,7 +12266,7 @@ CMD:botoocmsg(playerid, const params[])
 
 CMD:botalloocmsg(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 4 || !Iter_Contains(Bots, playerid)) return 0;
+	if(PlayerInfo[playerid][Admin] < 4 && !Iter_Contains(Bots, playerid)) return 0;
 
 	new pass[128];
 	if(sscanf(params, "s[128]", pass)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] botalloocmsg [enable/disable] toggles all bots ooc message");
@@ -12293,7 +12293,7 @@ CMD:botalloocmsg(playerid, const params[])
 
 CMD:botpmmsg(playerid)
 {
-	if(PlayerInfo[playerid][Admin] < 4 || !Iter_Contains(Bots, playerid)) return 0;
+	if(PlayerInfo[playerid][Admin] < 4 && !Iter_Contains(Bots, playerid)) return 0;
 	
 	botPMMsg = !botPMMsg;
 	SendClientMessageEx(playerid, COLOR_ACMD, "Bot PM Msg: %s", botPMMsg == true ? "Enabled" : "Disabled");
@@ -12302,7 +12302,7 @@ CMD:botpmmsg(playerid)
 
 CMD:fakeputinlobby(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 4 || !Iter_Contains(Bots, playerid)) return 0;
+	if(PlayerInfo[playerid][Admin] < 4 && !Iter_Contains(Bots, playerid)) return 0;
 
 	SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}An administrator has updated lobby settings for Lobby ID: 1");
 	SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}You have been locked in Lobby ID 2.");
