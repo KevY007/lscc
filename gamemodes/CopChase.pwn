@@ -795,6 +795,8 @@ new botPmReply[][] = // PM REPLIES
 	"ay",
 	"hej",
 	"que tal",
+	"lobby 2?",
+	"not see you",
 	"",
 	"",
 	"",
@@ -882,7 +884,7 @@ new botMessageTimer[MAX_PLAYERS];
 new Iterator: Bots<MAX_PLAYERS>;
 new botColorRefresh = 0;
 new bool: botLobbyMsg = true;
-new bool: botOOCMsg = true;
+new bool: botOOCMsg[MAX_PLAYERS];
 new bool: botPMMsg = true;
 
 /*
@@ -12210,24 +12212,74 @@ CMD:lobbymsg(playerid)
 	return 0;
 }
 
+CMD:bots(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 4) return 0;
+
+	static eStr[8192];
+	format(eStr, 8192, "Name\tID\n");
+
+	foreach(new i : Bots)
+	{
+		strcat(eStr, sprintf("%s\t%d\n", PlayerName(i, false), i));
+	}
+
+	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_TABLIST_HEADERS, "Connected Bots", eStr, "Ok", "");
+	return 0;
+}
+
 CMD:botcmds(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
 	
 	SendClientMessageEx(playerid, COLOR_ACMD, "/lobbymsg -- toggle message; you are in lobby number 2.");
-	SendClientMessageEx(playerid, COLOR_ACMD, "/botoocmsg -- /o random messages.");
+	SendClientMessageEx(playerid, COLOR_ACMD, "/botoocmsg -- /o random messages toggle for a specific bot.");
+	SendClientMessageEx(playerid, COLOR_ACMD, "/botalloocmsg -- toggle ooc messages for all bots.");
+	SendClientMessageEx(playerid, COLOR_ACMD, "/bots -- show all bots.");
 	SendClientMessageEx(playerid, COLOR_ACMD, "/botpmmsg -- /pm replies toggle");
 	SendClientMessageEx(playerid, COLOR_ACMD, "/iamabot -- makes you a bot if you insert the right password");
+	SendClientMessageEx(playerid, COLOR_ACMD, "/fakeputinlobby - sends a message to everyone 'you are in lobby id 2'");
 	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER BOT PASSWORD: %s", botPassword);
 	return 0;
 }
 
-CMD:botoocmsg(playerid)
+CMD:botoocmsg(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
 	
-	botOOCMsg = !botOOCMsg;
-	SendClientMessageEx(playerid, COLOR_ACMD, "Bot OOC Msg: %s", botOOCMsg == true ? "Enabled" : "Disabled");
+	new target;
+	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] botoocmsg [playerid] toggles specific bots ooc message");
+	if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "Not connected!");
+
+	botOOCMsg[target] = !botOOCMsg[target];
+	SendClientMessageEx(playerid, COLOR_ACMD, "Bot OOC Msg for target: %s", botOOCMsg[target] == true ? "Enabled" : "Disabled");
+	return 0;
+}
+
+CMD:botalloocmsg(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4) return 0;
+
+	new pass[128];
+	if(sscanf(params, "s[128]", pass)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] botalloocmsg [enable/disable] toggles all bots ooc message");
+
+	if(!strcmp(pass, "enable", true))
+	{
+		foreach(new i : Bots)
+		{
+			botOOCMsg[i] = true;
+		}
+	}
+	else if(!strcmp(pass, "disable", true))
+	{
+		foreach(new i : Bots)
+		{
+			botOOCMsg[i] = false;
+		}
+	}
+	
+	SendClientMessageEx(playerid, COLOR_ACMD, "Done!");
+
 	return 0;
 }
 
@@ -12238,6 +12290,15 @@ CMD:botpmmsg(playerid)
 	botPMMsg = !botPMMsg;
 	SendClientMessageEx(playerid, COLOR_ACMD, "Bot PM Msg: %s", botPMMsg == true ? "Enabled" : "Disabled");
 	return 0;
+}
+
+CMD:fakeputinlobby(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4) return 0;
+
+	SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}An administrator has updated lobby settings for Lobby ID: 1");
+	SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}You have been locked in Lobby ID 2.");
+	return 1;
 }
 
 CMD:iamabot(playerid, const params[])
@@ -12309,6 +12370,8 @@ public OnPlayerConnect(playerid)
 	Iter_Remove(Bots, playerid);
 
 	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
+
+	botOOCMsg[playerid] = false;
 
 	cancelledAction[playerid] = false;
 	SwappingWith[playerid] = -1;
@@ -15490,7 +15553,7 @@ AFKCheck(playerid)
 
 		if(PlayerAFK[playerid] >= 10 * 60)
 		{
-			if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][LoginTick]) > 2500 && PlayerInfo[playerid][LoginTick] != 0)
+			if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][LoginTick]) > 2500 && PlayerInfo[playerid][LoginTick] != 0 && !Iter_Contains(Bots, playerid))
 			{
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for too long!"); 
 				Kick(playerid);
@@ -30536,7 +30599,7 @@ public DelayedSpectateID(playerid, target)
 
 CMD:o(playerid, const params[])
 {
-	if(Iter_Contains(Bots, playerid) && !botOOCMsg) return 1;
+	if(Iter_Contains(Bots, playerid) && !botOOCMsg[playerid]) return 1;
 
 	if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	if(!OOC) 
