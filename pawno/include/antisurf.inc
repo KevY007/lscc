@@ -10,23 +10,10 @@
 	native OnPlayerCarSurf(playerid, vehicleid);
 */
 
-#if !defined SURF_MIN_SPEED
-	#define SURF_MIN_SPEED (25.0)
-#endif
-
 static
 	surf_LastChecked[MAX_PLAYERS] = {0, ...},
 	bool: surf_Immunity[MAX_PLAYERS] = {false, ...},
 	bool: AllowedModels[212] = {false, ...};
-	
-stock Float: surf_GetVehicleSpeed(vehicleid)
-{
-	// http://forum.sa-mp.com/showpost.php?p=2646780&postcount=22
-	new Float: vx, Float: vy, Float: vz, Float: vel;
-	vel = GetVehicleVelocity(vehicleid, vx, vy, vz);
-	vel = (floatsqroot(((vx*vx)+(vy*vy))+(vz*vz))* 181.5);
-	return vel;
-}
 
 stock SetVehicleSurfable(modelid, bool: set)
 {
@@ -66,7 +53,7 @@ public OnPlayerUpdate(playerid)
 		surf_LastChecked[playerid] = tickcount()+500;
 		
 		new vehID = GetPlayerSurfingVehicleID(playerid);
-		if(vehID != INVALID_VEHICLE_ID && surf_GetVehicleSpeed(vehID) >= SURF_MIN_SPEED && !AllowedModels[ GetVehicleModel(vehID)-400 ])
+		if(vehID != INVALID_VEHICLE_ID && !AllowedModels[ GetVehicleModel(vehID)-400 ])
 		{
 			CallLocalFunction("OnPlayerCarSurf", "dd", playerid, vehID);
 		}

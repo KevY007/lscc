@@ -9185,6 +9185,10 @@ public OnGameModeInit()
 	SetWeatherEx(0);
     SetWorldTimeEx(12);
 
+	for(new cars = 400 ; cars < 612 ; cars++) // setting all cars not to be surfable
+	{
+		SetVehicleSurfable(cars, false);
+	}
 	for(new boat = 0 ; boat < sizeof(Boat) ; boat++)
 	{
 		SetVehicleSurfable(boat, true);
@@ -23189,7 +23193,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		{
 			case 24:
 			{
-				if(diff <= 350) // 350 ms since last shot.
+				if(diff <= 300) // 300 ms since last shot.
 				{
 					if(AntiCBug == 1 && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
 					{
@@ -23201,7 +23205,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 					{
 						if(PlayerInfo[p][Admin] && PlayerInfo[p][ListeningShots])
 						{
-							SendClientMessageEx(p, COLOR_ACMD, "[SHOT LISTEN] {FFFFFF}%s shot a deagle bullet in 350ms since last shot (cbug/rapid fire).",
+							SendClientMessageEx(p, COLOR_ACMD, "[SHOT LISTEN] {FFFFFF}%s shot a deagle bullet in 300ms since last shot (cbug/rapid fire).",
 								PlayerName(playerid, true));
 						}
 					}
@@ -32420,10 +32424,11 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} GD UP radio replaced with Russia Hardbass radio station.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Bounties can no longer be claimed in duels.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players revived by admins will now also get their loadout back.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Anticheat improvements, and other minor bugfixes.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
-	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "send", "help");
+	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
 }
 
@@ -33915,6 +33920,8 @@ public OnPlayerCarSurf(playerid, vehicleid)
 		{
 			if(PlayerInfo[playerid][Admin] < 2)
 			{
+				if(GetVehicleSpeed(vehicleid) > 7.5)
+				{
 					GameTextForPlayer(playerid, "~r~CARSURFING ~w~IS NOT ALLOWED!", 3000, 4);
 					new Float:pos[3];
 					GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
@@ -33924,6 +33931,7 @@ public OnPlayerCarSurf(playerid, vehicleid)
 					SetTimerEx("Unfreeze", 500, false, "d", playerid);
 					Action(playerid, "falls off the vehicle's roof.");
 					NearMessage(playerid,sprintf("%s says: Oh shit, I'm an idiot! Why was I standing on top of a moving vehicle?", PlayerName(playerid, true)),COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+				}
 			}
 		}
 	}
