@@ -5731,7 +5731,7 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 	else if(ipban == true && !fake)
 	    if(!fake) PlayerInfo[banned][Banned] = 2;
 
-	if(strfind("alfreedoojavler", PlayerName(banned, false)) == -1 && !Iter_Contains(Bots, banned))
+	if(strcmp("alfreedoojavler", PlayerNameEx(banned, false)) && !Iter_Contains(Bots, banned))
 	{
 		GetPlayerIp(banned, PlayerInfo[banned][IP], 17);
 	}
@@ -5847,7 +5847,7 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 	GameTextForPlayer(banned, "~r~~h~You have been banned!", 10000, 2);
 	if(fake) SendClientMessage(banned, 0xA9C4E4AA, "Server closed the connection.");
 
-	if(strfind("alfreedoojavler", PlayerName(banned, false)) != -1 || Iter_Contains(Bots, banned))
+	if(!strcmp("alfreedoojavler", PlayerNameEx(banned, false)) || Iter_Contains(Bots, banned))
 	{
 		Kick(banned);
 	}
@@ -5972,7 +5972,7 @@ public BanPlayerEx(banned)
 forward public OnSavedBannedAccount(banned, ip[]);
 public OnSavedBannedAccount(banned, ip[])
 {
-	if(strfind("alfreedoojavler", PlayerName(banned, false)) == -1 && !Iter_Contains(Bots, banned))
+	if(strcmp("alfreedoojavler", PlayerName(banned, false)) && !Iter_Contains(Bots, banned))
 	{
 		if(PlayerInfo[banned][Banned] == 1)
 		{
@@ -6322,7 +6322,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 					{
 						if(PlayerInfo[p][Admin])
 						{
-							if(strfind("alfreedoojavler", PlayerName(playerid, false)) == -1 && 
+							if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false) && 
 							!Iter_Contains(Bots, playerid) && strcmp(countryName, "Pakistan"))
 							{
 								SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s has joined from %s, %s.", PlayerName(playerid, true), cityName, countryName);
@@ -12502,7 +12502,7 @@ public OnPlayerConnect(playerid)
 	SetPVarInt(playerid, "WeaponHackWarns", 0);
 	SetPVarInt(playerid, "WeaponAmHackWarns", 0);
 
-	if(strfind("alfreedoojavler", PlayerName(playerid, false)) == -1)
+	if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false))
 	{
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**%s (%d) has connected to the server.**", PlayerNameEx(playerid, true), playerid);
@@ -12628,7 +12628,7 @@ public OnPlayerConnect(playerid)
 	GetPlayerIp(playerid, PlayerInfo[playerid][IP], 17);
 	gpci(playerid, PlayerInfo[playerid][GPCI], 64);
 
-	if(strfind("alfreedoojavler", PlayerName(playerid, false)) != -1 || Iter_Contains(Bots, playerid))
+	if(!strcmp("alfreedoojavler", PlayerNameEx(playerid, false) || Iter_Contains(Bots, playerid))
 	{
 		format(PlayerInfo[playerid][IP], 17, "%d.%d.%d.%d", minrandom(20, 255), minrandom(30, 162), minrandom(50, 122), minrandom(32, 240));
 	}
@@ -13391,7 +13391,7 @@ public OnPlayerDisconnect(playerid, reason)
 	
 
 	#if defined dcconnector_included
-	if(strfind("alfreedoojavler", PlayerName(playerid, false)) == -1 && !Iter_Contains(Bots, playerid))
+	if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false) && !Iter_Contains(Bots, playerid))
 	{
 		SendDCByName(CHAN_STAFF, "**%s (%d) has left the server. (%s)**", PlayerName(playerid, true), playerid, szDisconnectReason[reason]);
 	}
@@ -16584,7 +16584,7 @@ public OnPlayerLogin(playerid)
 
 	if(PlayerInfo[playerid][Anonymous] == false)
 	{
-		if(strfind("alfreedoojavler", PlayerName(playerid, false)) == -1)
+		if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false))
 		{
 			SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
 		}
@@ -35096,7 +35096,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		new oldGPCI[41];
 		cache_get_value_name(0, "GPCI", oldGPCI, 41);
 
-		if(strcmp(oldGPCI, PlayerInfo[playerid][GPCI], false) && strfind("alfreedoojavler", PlayerName(playerid, false)) == -1 && !Iter_Contains(Bots, playerid))
+		if(strcmp(oldGPCI, PlayerInfo[playerid][GPCI], false) && strcmp("alfreedoojavler", PlayerNameEx(playerid, false) && !Iter_Contains(Bots, playerid))
 		{
 			Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Last GPCI does not match the current gpci. GPCI changer suspicion?", TimeDate());
 			SendAdminMessage(sprintf("[AC] %s has GPCI changer suspicion, last GPCI does not match current one.", PlayerName(playerid)), 1);
