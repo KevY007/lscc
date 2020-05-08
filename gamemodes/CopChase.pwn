@@ -314,7 +314,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9-R9/4"
+#define SCRIPT_VERSION             			"5.5.9-R9/5"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -851,6 +851,24 @@ new botRandomMsg[][] =
 	"only if these idiots knew how to aim",
 	"feels like aimbot",
 	"ay gimme the wheel",
+	"can someone pls give 1000 tokens",
+	"fuck this game fr how tf i always die",
+	"How do I change my car color?",
+	"can you change cop car color?",
+	"PLEASE BANK ROB EVENT",
+	"ay can you start hood defense",
+	"please prison break event",
+	"go interior",
+	"this car sucks",
+	"1v1 me bro",
+	"kill me",
+	"how to rob interior",
+	"how can i rob players?",
+	"ok boomer",
+	"jebem ti mater u picku krvavu",
+	"where do i buy donator",
+	"how to buy donator here?",
+	"can you buy donor with tokens",
 	"HAHA F",
 	"haha",
 	"bruh",
@@ -15475,6 +15493,7 @@ public OnPlayerSpawn(playerid)
 			else if(inDM[playerid] == 10)
 			{
 				GivePlayerWeapon(playerid, randomEx(22, 34), 25000);
+				GivePlayerWeapon(playerid, randomEx(22, 34), 25000);
 				SetPlayerVirtualWorld(playerid, 8);		
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 100.0);		
@@ -18108,7 +18127,7 @@ CMD:omakeadmin(playerid, const params[])
 		    else
 		    {
 		        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
-				`Admin` = %d AND `AdminPin` = 1111 WHERE `ID` = %d", level, accid);
+				`Admin` = %d `ID` = %d", level, accid);
 				mysql_query(Database, string);
 
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been made a %s.", name, accid, AdminLevelNameEx(level, true));
