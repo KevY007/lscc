@@ -27159,14 +27159,15 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 		if(PlayerInfo[playerid][Bounty] > 0)
 		{
-			if(PlayerInfo[playerid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(killerid, true), PlayerInfo[playerid][Bounty], PlayerName(playerid));
-			GivePlayerTokens(killerid, HappyHours == true ? floatround(PlayerInfo[playerid][Bounty]/2) : PlayerInfo[playerid][Bounty]);
-			SendClientMessageEx(killerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[playerid][Bounty]);
-			PlayerInfo[playerid][Bounty] = 0;
-			SendClientMessage(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
+			if(GetPVarInt(playerid, "InDuel") == -1)
+			{
+				if(PlayerInfo[playerid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(killerid, true), PlayerInfo[playerid][Bounty], PlayerName(playerid));
+				GivePlayerTokens(killerid, HappyHours == true ? floatround(PlayerInfo[playerid][Bounty]/2) : PlayerInfo[playerid][Bounty]);
+				SendClientMessageEx(killerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[playerid][Bounty]);
+				PlayerInfo[playerid][Bounty] = 0;
+				SendClientMessage(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
+			}
 		}
-
-
 		
 		PlayerInfo[killerid][Kills]++;
 
@@ -28642,7 +28643,7 @@ CMD:report(playerid, const params[])
 	new msgFrmt[512];
 	format(msgFrmt, 512, "{FFD70F}%s(%d)'s report on %s(%d): %s {9c9c9c}(/reports, RID:%d)", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason, playerid);
 	SendAdminMessage(msgFrmt, 1, false);
-	SendClientMessageEx(playerid, 0x7EA8DEFF, "Thank you for your report. It is currently #%d in the queue.", NumberOfReports);
+	SendClientMessageEx(playerid, 0x7EA8DEFF, "Thank you for your report. Your repord ID is %d", NumberOfReports);
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, ":bangbang: **%s (%d) reported %s (%d): %s**", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason);
 	#endif
@@ -30707,6 +30708,7 @@ CMD:o(playerid, const params[])
 	if(strfind(iText, "retard", true) != -1) strreplace(iText, "retard", "beautiful");
 	if(strfind(iText, "pussy", true) != -1) strreplace(iText, "pussy", "cupcake");
 	if(strfind(iText, "pussies", true) != -1) strreplace(iText, "pussies", "cupcakes");
+	if(strfind(iText, "orospu cocugu", true) != -1) strreplace(iText, "orospu cocugu", "you are beautiful");
 
 	new text[256];
 	new name[35] = "Player";
@@ -31683,6 +31685,10 @@ CMD:arevive(playerid, const params[])
 	GameTextForPlayer(target, "~b~REVIVED BY ADMIN", 3000, 4);
 	SetPlayerChatBubble(target, "(( PLAYER REVIVED BY ADMIN ))", COLOR_YELLOW, 20.0, 3000);	
 	SendAdminMessage(sprintf("%s %s has revived %s .", AdminLevelName(playerid), PlayerName(playerid), PlayerName(target)));
+
+	if(PlayerInfo[target][currentTeam] == 1) GiveCopWeapons(target);
+	else GiveFugitiveWeapons(target);
+
 	return 1;
 }
 
@@ -32169,8 +32175,16 @@ CMD:lag(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	new id;
-	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] crash <PlayerID> {ff0000}| {ffffff}Don't use on too many players at once, it may lag the server!");
+	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] lag <PlayerID> {ff0000}| {ffffff}Can only use on one player at a time.");
 	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
+
+	foreach(new i : Player)
+	{
+		if(Lagged[i] == true)
+		{
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Another player is already being lagged - {ffff00}%s (%d)", PlayerName(i, true), i);
+		}
+	}
 
 	if(Lagged[id] == false)
 	{
@@ -32402,13 +32416,10 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Clan of the week rewards will now be distributed depending on number of members.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}random weapon{ffffff} DM arena.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a new tokens display below the money display. Toggle it with /tog hud.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fences for the prison break map to prevent cops abusing and entering too early.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now spawn with shot tag in Immigrant Escape.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan slot upgrade price increased from 500 to 1000 tokens per slot.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Drill time in prison break reduced from 3 to 2 minutes.\n");
+	//strcat(update, "{00FF00}[+]{FFFFFF} Clan of the week rewards will now be distributed depending on number of members.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} GD UP radio replaced with Russia Hardbass radio station.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Bounties can no longer be claimed in duels.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players revived by admins will now also get their loadout back.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
@@ -32592,7 +32603,7 @@ Dialog:SETCARSTATION(playerid, response, listitem, inputtext[])
 	switch(listitem)
 	{
 		case 0:	PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8078/listen.pls&t=.pls", "Faymus Radio");
-		case 1: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8577/listen.pls&t=.pls", "GD UP Radio");
+		case 1: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "http://air.radiorecord.ru:805/hbass_128", "Radio Record Hardbass");
 		case 2: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
 		case 3: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
 		case 4: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://stream2.rtvtakip.com:7000", "Istanbul FM");
@@ -32644,7 +32655,7 @@ Dialog:SETINTSTATION(playerid, response, listitem, inputtext[])
 	switch(listitem)
 	{
 		case 0:	PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8078/listen.pls&t=.pls", "Faymus Radio");
-		case 1: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8577/listen.pls&t=.pls", "GD UP Radio");
+		case 1: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "http://air.radiorecord.ru:805/hbass_128", "Radio Record Hardbass");
 		case 2: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
 		case 3: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
 		case 4: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://stream2.rtvtakip.com:7000", "Istanbul FM");
@@ -32686,7 +32697,7 @@ CMD:setstation(playerid)
 		Dialog_Show(playerid, SETCARSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Car Radio",\
 		"Name\tGenre\n\
 		Faymus Radio\tRap, Hip Hop\n\
-		GD UP Radio\tRap\n\
+		Radio Record\tRuski Hardbass\n\
 		MoveDaHouse\tHouse, Techno\n\
 		DLTR Radio\tHip Hop\n\
 		Istanbul FM\tTurkish Radio\n\
@@ -32712,7 +32723,7 @@ CMD:boombox(playerid)
 	Dialog_Show(playerid, SETINTSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Boombox Stations",\
 	"Name\tGenre\n\
 	Faymus Radio\tRap, Hip Hop\n\
-	GD UP Radio\tRap\n\
+	Radio Record\tRuski Hardbass\n\
 	MoveDaHouse\tHouse, Techno\n\
 	DLTR Radio\tHip Hop\n\
 	Istanbul FM\tTurkish radio\n\
