@@ -12314,8 +12314,14 @@ CMD:fakeputinlobby(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4 && !Iter_Contains(Bots, playerid)) return 0;
 
-	SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}An administrator has updated lobby settings for Lobby ID: 1");
-	SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}You have been locked in Lobby ID 2.");
+	SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}An administrator has updated lobby settings.");
+
+	if(Iter_Count(Bots) >= 15)
+	{
+		new lobbyNum = floatround(floatdiv(float(Iter_Count(Bots)), 15.0));
+		lobbyNum++;
+		SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}You have been locked in Lobby ID %d.", lobbyNum);
+	}
 	return 1;
 }
 
@@ -15316,14 +15322,6 @@ public CrashCheck(playerid)
 
 public OnPlayerSpawn(playerid)
 {
-	if(Iter_Count(Bots) >= 15 && botLobbyMsg)
-	{
-		new lobbyNum = floatround(floatdiv(float(Iter_Count(Bots)), 15.0));
-		lobbyNum++;
-
-		if(lobbyNum > 0) SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in lobby #%d.", lobbyNum);
-	}
-
 	DisableRemoteVehicleCollisions(playerid, 0);
 	
 	DraggingPlayer[playerid] = -1;
@@ -23749,6 +23747,14 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 	foreach(new i : Player)
 	{
+		if(Iter_Count(Bots) >= 15 && botLobbyMsg)
+		{
+			new lobbyNum = floatround(floatdiv(float(Iter_Count(Bots)), 15.0));
+			lobbyNum++;
+
+			if(lobbyNum > 0) SendClientMessageEx(i, COLOR_ACMD, "[!] {FFFFFF}You are in lobby #%d.", lobbyNum);
+		}
+
 		PlayerTextDrawHide(i, StartingText[i]);
 		gameVehicle[i] = -1;
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true)
@@ -27906,7 +27912,7 @@ public TimeUpdate()
 		}
 	}
 
-	if(botColorRefresh >= minrandom(7, 16) && Iter_Count(Bots) >= 2)
+	if(botColorRefresh >= minrandom(10, 16) && Iter_Count(Bots) >= 2)
 	{
 		new fugitives = floatround(Iter_Count(Bots) * (40.0 / 100), floatround_round);
 		if(fugitives == 0) fugitives = 1;
@@ -27930,7 +27936,8 @@ public TimeUpdate()
 		{
 			if(!Iter_Contains(botsProcessed, botid))
 			{
-				SetPlayerColor(botid, COLOR_COP);
+				SetPlayerColor(botid, COLOR_WHITE);
+				if(random(2) == 0) SetPlayerColor(botid, COLOR_COP);
 			}
 		}
 	}
