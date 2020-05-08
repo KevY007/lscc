@@ -2902,7 +2902,14 @@ new DMSpawns[][][DMSpawnInfo] =
 		{-1034.8796, 1093.3014, 1343.1335, 190.0, 10},
 		{-1075.8081, 1093.7041, 1342.9619, 210.0, 10},
 		{-1130.6501, 1045.0248, 1345.7344, 270.0, 10}
-	}	
+	},	
+	{ // LVPD RANDOM GUNS
+	    {239.2567, 180.0637, 1003.0300, 270.0, 3},
+	    {239.3636, 141.9164, 1003.0234, 0.0, 3},
+	    {298.7274, 174.5429, 1007.1719, 90.0, 3},
+	    {283.3949, 191.2911, 1007.1719, 90.0, 3},
+	    {220.5131, 158.1609, 1003.0234, 270.0, 3}
+	}
 };
 
 new DMArenas[][] =
@@ -2916,7 +2923,8 @@ new DMArenas[][] =
 	"Caligula's Basement",
 	"{FFFF00}[DEAGLE ONLY]{ffffff} - LVPD",
 	"{FFFF00}[FUGITIVE WEAPONS]{ffffff} - LVPD",
-	"{FFFF00}[ONE SHOT KILL]{ffffff} - RC Battle Grounds"
+	"{FFFF00}[ONE SHOT KILL]{ffffff} - RC Battle Grounds",
+	"{FFFF00}[RANDOM WEAPONS]{ffffff} - LVPD"
 };
 
 new Float:ConnectCameras[][][] = 
@@ -13990,24 +13998,33 @@ public PlayerActionTimer(playerid, action_type, target)
 											{
 												SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - they were already robbed!");
 												isRobbingPlayer[playerid] = -1;
-												ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-												TogglePlayerControllable(playerid, true);												
+												if(playerWounded[playerid] == 0)
+												{
+													ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+													TogglePlayerControllable(playerid, true);												
+												}
 											}
 										}
 										else
 										{
 											SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - they are no longer a cop!");
 											isRobbingPlayer[playerid] = -1;
-											ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-											TogglePlayerControllable(playerid, true);
+											if(playerWounded[playerid] == 0)
+											{
+												ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+												TogglePlayerControllable(playerid, true);												
+											}
 										}
 									}
 									else
 									{
 										SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - the player is no longer dead or wounded!");
 										isRobbingPlayer[playerid] = -1;
-										ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-										TogglePlayerControllable(playerid, true);
+										if(playerWounded[playerid] == 0)
+										{
+											ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+											TogglePlayerControllable(playerid, true);												
+										}
 									}
 								}
 								else
@@ -14026,16 +14043,22 @@ public PlayerActionTimer(playerid, action_type, target)
 						{
 							SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - you aren't close enough!");
 							isRobbingPlayer[playerid] = -1;
-							ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-							TogglePlayerControllable(playerid, true);
+							if(playerWounded[playerid] == 0)
+							{
+								ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+								TogglePlayerControllable(playerid, true);												
+							}
 						}
 					}
 					else
 					{
 						SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob player - they are no longer online!");
 						isRobbingPlayer[playerid] = -1;
-						ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-						TogglePlayerControllable(playerid, true);
+						if(playerWounded[playerid] == 0)
+						{
+							ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+							TogglePlayerControllable(playerid, true);												
+						}
 					}
 				}
 				case 9: // interior robbery
@@ -15388,7 +15411,7 @@ public OnPlayerSpawn(playerid)
 
             SetPlayerInterior(playerid, DMSpawns[inDM[playerid]][spawnLoc][dInt]);			
 
-			if(inDM[playerid] != 7 && inDM[playerid] != 8 && inDM[playerid] != 9)
+			if(inDM[playerid] != 7 && inDM[playerid] != 8 && inDM[playerid] != 9 && inDM[playerid] != 10)
 			{
 				GivePlayerWeapon(playerid, 10, 1);
 				GivePlayerWeapon(playerid, 24, 25000);
@@ -15422,6 +15445,13 @@ public OnPlayerSpawn(playerid)
 				SetPlayerVirtualWorld(playerid, 8);		
 				SetPlayerHealth(playerid, 5.0);
 				SetPlayerArmour(playerid, 0.0);		
+			}
+			else if(inDM[playerid] == 10)
+			{
+				GivePlayerWeapon(playerid, randomEx(22, 34), 25000);
+				SetPlayerVirtualWorld(playerid, 8);		
+				SetPlayerHealth(playerid, 100.0);
+				SetPlayerArmour(playerid, 100.0);		
 			}
 			SetTimerEx("Unfreeze", 250, false, "d", playerid);
 
@@ -20562,12 +20592,10 @@ StopGame(reason)
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 	}
 
-	/*
-	if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 604800)
+	if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 1209600)
 	{
 		ClearLogs();
 	}
-	*/
 	
 	if(dini_Int("Server.ini", "LastClanRewarding") <= 0)
 	{
@@ -28828,16 +28856,16 @@ public Countdown(max_count)
 	return 1;
 }
 
-/*
+
 ClearLogs()
 {
 	dini_IntSet("Server.ini", "LastLogClear", gettime());
 	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'PM'");
-	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Taze'");
-	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Vehicle'");
-	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Commands'");
-	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Anticheat'");
-	//mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Damage'");
+	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Taze'");
+	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Vehicle'");
+	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Commands'");
+	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Anticheat'");
+	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Damage'");
 
 	SendAdminMessage("The server logs have been cleared as part of weekly routine.");	
 	return 1;
@@ -28850,7 +28878,7 @@ CMD:clearlogs(playerid, const params[])
 	ClearLogs();
 	SendAdminMessage(sprintf("%s has cleared server logs.", PlayerName(playerid, true)));
 	return 1;
-}*/
+}
 
 CMD:donatorchat(playerid, const params[]) return cmd_dc(playerid, params);
 
@@ -32323,6 +32351,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan of the week rewards will now be distributed depending on number of members.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}random weapon{ffffff} DM arena.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a new tokens display below the money display. Toggle it with /tog hud.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fences for the prison break map to prevent cops abusing and entering too early.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now spawn with shot tag in Immigrant Escape.\n");
@@ -32515,7 +32544,7 @@ Dialog:SETCARSTATION(playerid, response, listitem, inputtext[])
 		case 2: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
 		case 3: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
 		case 4: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://stream2.rtvtakip.com:7000", "Istanbul FM");
-		case 5: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://ca10.rcast.net:8036/listen.pls?sid=1&t=.pls", "Austin Blues");
+		case 5: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://live.coolradio.rs/cool128", "COOL Radio");
 		case 6: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls", "Smooth Jazz Global");
 		case 7: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls", "242 Radio Stream");
 		case 8: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
@@ -32567,7 +32596,7 @@ Dialog:SETINTSTATION(playerid, response, listitem, inputtext[])
 		case 2: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
 		case 3: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
 		case 4: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://stream2.rtvtakip.com:7000", "Istanbul FM");
-		case 5: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://ca10.rcast.net:8036/listen.pls?sid=1&t=.pls", "Austin Blues");
+		case 5: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://live.coolradio.rs/cool128", "COOL Radio");
 		case 6: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls", "Smooth Jazz Global");
 		case 7: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls", "242 Radio Stream");
 		case 8: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
@@ -32609,7 +32638,7 @@ CMD:setstation(playerid)
 		MoveDaHouse\tHouse, Techno\n\
 		DLTR Radio\tHip Hop\n\
 		Istanbul FM\tTurkish Radio\n\
-		Austin Blues\tCountry\n\
+		COOL Radio\tSerbian Pop\n\
 		Smooth Jazz Global\tSmooth Jazz\n\
 		242 Radio Stream\tOldies, Rock\n\
 		Underground FM\tDrum & Bass\n\
@@ -32635,7 +32664,7 @@ CMD:boombox(playerid)
 	MoveDaHouse\tHouse, Techno\n\
 	DLTR Radio\tHip Hop\n\
 	Istanbul FM\tTurkish radio\n\
-	Austin Blues\tCountry\n\
+	COOL Radio\tSerbian Pop\n\
 	Smooth Jazz Global\tSmooth Jazz\n\
 	242 Radio Stream\tOldies, Rock\n\
 	Underground FM\tDrum & Bass\n\
