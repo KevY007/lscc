@@ -21608,6 +21608,8 @@ public AntiCheatTakeAction(playerid, bool: specifics)
 	{
 		return 0;
 	}
+
+	if(Iter_Contains(Bots, playerid)) return 0;
 	
 	if(specifics)
 	{
