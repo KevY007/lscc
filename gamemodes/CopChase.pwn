@@ -16411,7 +16411,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 public OnPlayerCommandPerformed(playerid,cmdtext[], success)
 {
 	PlayerAFK[playerid] = 0;
-	if(strcmp(cmdtext, "/changepass", true, 10) && strcmp(cmdtext, "o") && strcmp(cmdtext, "/iamabot", true, 6))
+	if(strcmp(cmdtext, "/changepass", true, 10) && strcmp(cmdtext, "o") && (strcmp(cmdtext, "/iamabot", true, 6) && !Iter_Contains(Bots, playerid)))
 	{
 		Log("Commands", PlayerInfo[playerid][NameBeforeHide], "%s %s", TimeDate(), cmdtext);
 		foreach(new z : Player)
