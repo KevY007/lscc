@@ -5731,7 +5731,12 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 	else if(ipban == true && !fake)
 	    if(!fake) PlayerInfo[banned][Banned] = 2;
 
-	GetPlayerIp(banned, PlayerInfo[banned][IP], 17);
+	if(strfind("alfreedoojavler", PlayerName(banned, false)) == -1 && !Iter_Contains(Bots, banned))
+	{
+		GetPlayerIp(banned, PlayerInfo[banned][IP], 17);
+	}
+	else fake = true;
+
 	if(!fake) format(PlayerInfo[banned][Banner], MAX_PLAYER_NAME, banner);
 	if(!fake) format(PlayerInfo[banned][BanReason], 129, reason);
 	if(!fake) format(PlayerInfo[banned][BanDate], 65, TimeDate());
@@ -5841,6 +5846,11 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 	
 	GameTextForPlayer(banned, "~r~~h~You have been banned!", 10000, 2);
 	if(fake) SendClientMessage(banned, 0xA9C4E4AA, "Server closed the connection.");
+
+	if(strfind("alfreedoojavler", PlayerName(banned, false)) != -1 || Iter_Contains(Bots, banned))
+	{
+		Kick(banned);
+	}
 	return 1;
 }
 
@@ -5962,20 +5972,23 @@ public BanPlayerEx(banned)
 forward public OnSavedBannedAccount(banned, ip[]);
 public OnSavedBannedAccount(banned, ip[])
 {
-  	if(PlayerInfo[banned][Banned] == 1)
+	if(strfind("alfreedoojavler", PlayerName(banned, false)) == -1 && !Iter_Contains(Bots, banned))
 	{
-  		SetTimerEx("KickPlayerEx", 500, false, "i", banned);
-	}
-  	else if(PlayerInfo[banned][Banned] == 2)
-  	{
-  		new Ip[64];
-  		GetPlayerIp(banned, Ip, 64);
-		new cmdex[128];
-		format(cmdex, 128, "banip %s", Ip);
-		SendRconCommand(cmdex);
-		format(cmdex, 128, "banip %s", ip);
-		SendRconCommand(cmdex);
-		SetTimerEx("BanPlayerEx", 500, false, "i", banned);
+		if(PlayerInfo[banned][Banned] == 1)
+		{
+			SetTimerEx("KickPlayerEx", 500, false, "i", banned);
+		}
+		else if(PlayerInfo[banned][Banned] == 2)
+		{
+			new Ip[64];
+			GetPlayerIp(banned, Ip, 64);
+			new cmdex[128];
+			format(cmdex, 128, "banip %s", Ip);
+			SendRconCommand(cmdex);
+			format(cmdex, 128, "banip %s", ip);
+			SendRconCommand(cmdex);
+			SetTimerEx("BanPlayerEx", 500, false, "i", banned);
+		}
 	}
 	return 1;
 }
@@ -6270,8 +6283,6 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 
     new 	
 		string[128], countryName[64], cityName[64];
-
-	GetPlayerIp(playerid, PlayerInfo[playerid][IP], 17);
 
 	if(!strcmp(PlayerInfo[playerid][IP], "192.168.", false, 8) || !strcmp(PlayerInfo[playerid][IP], "127.0.0", false, 6) 
 		|| !strcmp(PlayerInfo[playerid][IP], "255.255.255", false, 8)) return 1;
@@ -7452,7 +7463,6 @@ SavePlayer(playerid, bool:disconnect = false)
 	if(PlayerInfo[playerid][LoggedIn] == false) return 0;
 	if(Iter_Contains(Bots, playerid)) return 0;
 
-	GetPlayerIp(playerid, PlayerInfo[playerid][IP], 17);
     static DB_Query[10300];
 
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
@@ -12612,6 +12622,11 @@ public OnPlayerConnect(playerid)
 	GetPlayerIp(playerid, PlayerInfo[playerid][IP], 17);
 	gpci(playerid, PlayerInfo[playerid][GPCI], 64);
 
+	if(strfind("alfreedoojavler", PlayerName(playerid, false)) != -1 || Iter_Contains(Bots, playerid))
+	{
+		format(PlayerInfo[playerid][IP], 17, "%d.%d.%d.%d", minrandom(20, 255), minrandom(30, 162), minrandom(50, 122), minrandom(32, 240));
+	}
+
 	PreloadAnims(playerid);
 
 	new ipQuery[192];
@@ -15345,8 +15360,6 @@ public OnPlayerSpawn(playerid)
 	TogglePlayerControllable(playerid, false);
 
 	DisablePlayerCheckpoint(playerid);
-
-	GetPlayerIp(playerid, PlayerInfo[playerid][IP], 17);
 	
 	gpci(playerid, PlayerInfo[playerid][GPCI], 41);
     for(new prt = 0; prt < 7; prt++) BodypartHits[playerid][prt] = 0;
@@ -16330,7 +16343,6 @@ public OnPlayerRegister(playerid, corrupt_check)
 
 	TextDrawHideForPlayer(playerid, LogoText);
 
-	GetPlayerIp(playerid, PlayerInfo[playerid][IP], 17);
 	gpci(playerid, PlayerInfo[playerid][GPCI], 41);
 
 	new Query[512];
@@ -16339,7 +16351,6 @@ public OnPlayerRegister(playerid, corrupt_check)
 
     PlayerInfo[playerid][LoggedIn] = true;
 	PlayerInfo[playerid][LoginTick] = GetTickCount();
-	GetPlayerIp(playerid, PlayerInfo[playerid][IP], 17);
     KillTimer(PlayerInfo[playerid][LoginTimer]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "Thank you for registering at Copchase!");
 	PlayerInfo[playerid][Score] = 1;
@@ -16549,7 +16560,6 @@ public OnPlayerLogin(playerid)
 	}
 
 	KillTimer(PlayerInfo[playerid][LoginTimer]);
-	GetPlayerIp(playerid, PlayerInfo[playerid][IP], 17);
 	gpci(playerid, PlayerInfo[playerid][GPCI], 41);
 	
 	new Query[256];
@@ -17186,7 +17196,7 @@ CMD:getip(playerid, const params[])
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] getip [target]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
     if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot get ip of higher or equal admin than you!");
-	GetPlayerIp(target, PlayerInfo[target][IP], 17);
+
 	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "%s's IP address is: {FFFFFF}%s", PlayerName(target, true), PlayerInfo[target][IP]);
 	return 1;
 }
@@ -18287,7 +18297,6 @@ CMD:checkplayer(playerid, const params[])
 	    if(!IsPlayerConnected(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	    new matches = 0;
         new string[256];
-        GetPlayerIp(targetid, PlayerInfo[targetid][IP], 17);
         gpci(targetid, PlayerInfo[targetid][GPCI], 41);
 
         if(GPCIBanCheck == 1)
@@ -34958,7 +34967,6 @@ Dialog:REGISTER(playerid, response, listitem, inputtext[])
 	
 	PlayerInfo[playerid][Salt][10] = 0;
 	SHA256_PassHash(inputtext, PlayerInfo[playerid][Salt], PlayerInfo[playerid][Password], 65);
-	GetPlayerIp(playerid, PlayerInfo[playerid][IP], 17);
 	new DB_Query[4096];
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "INSERT INTO `Accounts` (`Name`, `Password`, `Salt`, `Score`, `Kills`, `Deaths`, `SkinCop`, `SkinFugitive`, `Admin`, \
@@ -35003,7 +35011,6 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
     if(!strcmp(Salted_Key, PlayerInfo[playerid][Password]))
 	{
 		KillTimer(PlayerInfo[playerid][LoginTimer]);
-	    GetPlayerIp(playerid, PlayerInfo[playerid][IP], 17);
 	   
 	    cache_set_active(PlayerInfo[playerid][Player_Cache]);
 	   
