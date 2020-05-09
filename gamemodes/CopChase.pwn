@@ -1566,6 +1566,8 @@ new Text:DateTimeTD[2];
 new Text:LogoText;
 new Text:LSCCGameTD[6];
 
+new Text:blindfoldTD;
+
 
 new SpikeData[MAX_SPIKES][5];
 new Iterator:Spikes<MAX_SPIKES>;
@@ -9113,6 +9115,12 @@ public OnGameModeInit()
 			PayNSprays[id][eX], PayNSprays[id][eY], PayNSprays[id][eZ] - 1.0, 80.0);
 	}
 
+	blindfoldTD = TextDrawCreate(641.199951, 1.500000, "anything");
+	TextDrawLetterSize(blindfoldTD, 0.000000, 49.378147);
+	TextDrawAlignment(blindfoldTD, 3);
+	TextDrawUseBox(blindfoldTD, true);
+	TextDrawBoxColor(blindfoldTD, 255);
+
 	DateTimeTD[0] = TextDrawCreate(636.999877, 1.903676, "17/APR/2020");
 	TextDrawLetterSize(DateTimeTD[0], 0.400000, 1.600000);
 	TextDrawTextSize(DateTimeTD[0], 641.999877, 0.000000);
@@ -9426,6 +9434,9 @@ CMD:givegun(playerid, const params[])
     AdminMsgToPlayer(player, sprintf("%s has given you %s with %d ammo.", PlayerName(playerid, true), GetWeaponNameFromID(weaponid), ammo));
 	return 1;
 }
+
+CMD:piv(playerid, const params[]) return cmd_putinveh(playerid, params);
+
 CMD:putinveh(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
@@ -32423,7 +32434,9 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} A new {ffff00}bar interior{ffffff} was added! (by CodeName420)\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/blindfold{ffffff} for screenshots.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Alias /sopt for /serveroptions.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Alias /piv for /putinveh.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Gold donators can now use {ffff00}/requestcar{ffffff} as fugitives.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] /roadblocks command is now part of /game command. (/game roadblocks)\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -33549,6 +33562,22 @@ CMD:rob(playerid)
 	return 1;
 }
 
+CMD:blindfold(playerid, const params[])
+{
+	new opt[8];
+	if(sscanf(params, "s[8]", opt)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] blindfold (on/off)");
+	if(!strcmp(opt, "on"))
+	{
+		TextDrawShowForPlayer(playerid, blindfoldTD);
+	}
+	else if(!strcmp(opt, "off"))
+	{
+		TextDrawHideForPlayer(playerid, blindfoldTD);
+	}
+	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] blindfold (on/off)");
+	return 1;
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8220];
@@ -33570,7 +33599,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /tog weather");
 
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l");
-	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime /cancel");
+	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /blindfold /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime /cancel");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /tog hitsound /clearmychat /credits /update /autoooc /bounty /myweather /requestcar /lobby /derby");
 
