@@ -104,6 +104,7 @@
 #include "mapping\5.4.7-mappings.pwn"
 #include "mapping\5.5.4-mappings.pwn"
 #include "mapping\5.5.7-mappings.pwn"
+#include "mapping\5.5.9-mappings.pwn"
 #include "mapping\gnaghouse.pwn"
 
 #define RPC_ServerJoin (137)
@@ -218,6 +219,7 @@ CreateMappings()
 	CreateV549Mapping();
 	CreateV554Mapping();
 	CreateV557Mapping();
+	CreateV559Mapping();
 	CreateGNAGHouseMapping();
 
 	printf("\n       > Created %d objects in mappings.\n", GetObjectCount());
@@ -254,6 +256,7 @@ InitMappings(playerid)
 	InitV549Mapping(playerid);
 	InitV554Mapping(playerid);
 	InitV557Mapping(playerid);
+	InitV559Mapping(playerid);
 	InitGNAGHouseMapping(playerid);
 
 	return 1;
@@ -314,7 +317,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9-R9/5"
+#define SCRIPT_VERSION             			"5.5.9-R9/6"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -13530,7 +13533,6 @@ CMD:requestcar(playerid)
 {
 	if(HasRequestedCar[playerid]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have already requested a car!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are not in copchase!");
-	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be a cop to use this!");
 	if(PlayerInfo[playerid][Score] < 5000) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request a car below 5000 score!");
 	if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request cars inside interiors!");
 	if(gameMap == 5 || gameMap == 6 || gameMap == 7 || gameMap == 8 || gameMap == 9) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command during events!");
@@ -13542,11 +13544,13 @@ CMD:requestcar(playerid)
 	}
 	else if(PlayerInfo[playerid][currentTeam] == 2)
 	{
+		if(PlayerInfo[playerid][Donator] < 3) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Only gold donators+ can request car as fugitive!");
+
 		if(PlayerInfo[playerid][FugitiveCar] != 0)
 		{
 			carToSpawn = PlayerInfo[playerid][FugitiveCar];
 		}
-		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You haven't purchased/selected any personal fugitive vehicle!");
+		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You haven't purchased/selected any personal fugitive vehicle! {c9c9c9}(( /car fugitive ))");
 	}
 	new Float:playX, Float:playY, Float:playZ;
 	GetPlayerPos(playerid, playX, playY, playZ);	
@@ -32420,11 +32424,8 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	//strcat(update, "{00FF00}[+]{FFFFFF} Clan of the week rewards will now be distributed depending on number of members.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} GD UP radio replaced with Russia Hardbass radio station.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Bounties can no longer be claimed in duels.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players revived by admins will now also get their loadout back.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Anticheat improvements, and other minor bugfixes.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A new {ffff00}bar interior{ffffff} was added! (by CodeName420)\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Gold donators can now use {ffff00}/requestcar{ffffff} as fugitives.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
