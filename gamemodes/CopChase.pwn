@@ -30251,6 +30251,8 @@ CMD:givetokenstoall(playerid, const params[])
 	return 1;
 }
 
+CMD:sopt(playerid, const params[]) return cmd_serveroptions(playerid, params);
+
 CMD:serveroptions(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
@@ -30567,6 +30569,21 @@ CMD:game(playerid, const params[])
 		    timeFrozen = true;
 		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase time has been paused by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
 			LogInstant("Game", "Server", "%s Timer paused by %s.", TimeDate(), PlayerName(playerid, true));
+		}
+	}
+	else if(!strcmp(option, "roadblocks"))
+	{
+		if(AreRoadblocksOn)
+		{
+			admin_picked_RB = false;
+			AreRoadblocksOn = false;
+			SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase roadblocks have been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
+		}
+		else
+		{
+			admin_picked_RB = true;
+			AreRoadblocksOn = true;
+			SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase roadblocks have been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
 		}
 	}
 	else
@@ -31579,25 +31596,6 @@ CMD:website(playerid, params)
 	return 1;
 }
 
-CMD:roadblocks(playerid)
-{
-	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
-
-	if(AreRoadblocksOn)
-	{
-		admin_picked_RB = false;
-		AreRoadblocksOn = false;
- 		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase roadblocks have been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
-	}
-	else
-	{
-		admin_picked_RB = true;
-		AreRoadblocksOn = true;
- 		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase roadblocks have been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
-	}
-	return 1;
-}
-
 CMD:startvote(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Donator] >= 2 || PlayerInfo[playerid][Admin] >= 1)
@@ -32425,7 +32423,9 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} A new {ffff00}bar interior{ffffff} was added! (by CodeName420)\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Alias /sopt for /serveroptions.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Gold donators can now use {ffff00}/requestcar{ffffff} as fugitives.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] /roadblocks command is now part of /game command. (/game roadblocks)\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
