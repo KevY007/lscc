@@ -918,6 +918,8 @@ new WarClan[2]; // 0 - initiating clan ; 1 - accepting clan
 new WarRound = -1;
 new WarPoints[2]; // 0 - initiating clan ; 1 - accepting clan 
 new WarMembers[2]; // shows how many members each team has
+new bool:diedInWar[MAX_PLAYERS] = false;
+new ClanTimer; // clan war handler
 
 new Float:WarLocs1[3][3][4] = // spawn locations for initiating team
 {
@@ -5442,6 +5444,10 @@ forward ClearClanWar();
 public ClearClanWar()
 {
 	ClanWarOn = false;
+	foreach(new w : WarMembers)
+	{
+		SetPlayerHealth(w, 0.0);
+	}
 	Iter_Clear(WarMembers);
 	WarClan[0] = -1;
 	WarClan[1] = -1;
@@ -5455,6 +5461,7 @@ public ClearClanWar()
 	{
 		WarTeam[p] = -1;
 		SetPVarInt(p, "RequestingWarWith", -1);
+		diedInWar[p] = false;
 	}
 	return 1;
 }
@@ -10404,6 +10411,82 @@ CMD:beanbag(playerid)
 
 CMD:exitparkour(playerid, const params[]) return cmd_lobby(playerid, params);
 
+ForceToLobby(playerid)
+{
+	if(IsPlayerInAnyVehicle(playerid) && Iter_Contains(DerbyPlayers, playerid)) 
+	{
+		new vehicleid = GetPlayerVehicleID(playerid);
+		if(Iter_Contains(DerbyVehicles, vehicleid))
+		{
+			DestroyVehicle(vehicleid);
+			if(Iter_Contains(DerbyVehicles, vehicleid)) Iter_Remove(DerbyVehicles, vehicleid);
+			if(Iter_Contains(AdminVehicles, vehicleid)) Iter_Remove(AdminVehicles, vehicleid);
+			if(Iter_Contains(FreeroamVehicles, vehicleid)) Iter_Remove(FreeroamVehicles, vehicleid);
+			if(Iter_Contains(GameVehicles, vehicleid)) Iter_Remove(GameVehicles, vehicleid);
+			if(Iter_Contains(Rentals, vehicleid)) Iter_Remove(Rentals, vehicleid);
+		}
+	}
+	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Lobby");
+	inDM[playerid] = -1;
+
+	
+	SetWantedLevel(playerid, 0);
+	PlayerInfo[playerid][inGame] = false;
+	PlayerInfo[playerid][currentTeam] = 0;
+	Iter_Remove(Fugitives, playerid);
+
+	Iter_Remove(DerbyPlayers, playerid);
+	Iter_Remove(Cops, playerid);
+
+	SetPlayerTeam(playerid, 0);
+
+	if(IsPlayerConnected(GetPVarInt(playerid, "InDuel")))
+    {
+    	new target = GetPVarInt(playerid, "InDuel");
+
+    	if(IsPlayerConnected(target) && GetPVarInt(target, "InDuel") == playerid)
+    	{
+    		SetPVarInt(target, "InDuel", -1);
+    		SetPVarInt(playerid, "InDuel", -1);
+    		SendClientMessageEx(target, COLOR_LIGHTGREEN, "[>] {FFFFFF}You won your duel against %s.", PlayerName(playerid, true));
+    		SpawnPlayer(target);
+    	}
+    }
+
+	if(PlayerInfo[playerid][InsideTp] != -1)
+	{
+		if(IntRadioOn[PlayerInfo[playerid][InsideTp]] == true)
+		{
+			StopAudioStreamForPlayer(playerid);
+		}
+	}
+	if(IsPlayerInAnyVehicle(playerid))
+	{
+		if(CarRadioOn[GetPlayerVehicleID(playerid)] == true)
+		{
+			StopAudioStreamForPlayer(playerid);
+		}
+	}
+
+	PlayerInfo[playerid][InFreeroam] = false;
+	PlayerInfo[playerid][InParkour] = false;
+	PlayerInfo[playerid][AutoJoin] = true;
+	if(IsValidVehicle(gameVehicle[playerid]))
+    {
+    	if(!Iter_Contains(DerbyVehicles, gameVehicle[playerid]) && !Iter_Contains(GameVehicles, gameVehicle[playerid]) 
+		&& !Iter_Contains(AdminVehicles, gameVehicle[playerid]) && !Iter_Contains(Rentals, gameVehicle[playerid])) 
+			Iter_Remove(FreeroamVehicles, gameVehicle[playerid]), DestroyVehicle(gameVehicle[playerid]), gameVehicle[playerid] = INVALID_VEHICLE_ID;
+    }
+	SpawnPlayer(playerid);
+	if(IsValidVehicle(gameVehicle[playerid]))
+    {
+    	if(!Iter_Contains(DerbyVehicles, gameVehicle[playerid]) && !Iter_Contains(GameVehicles, gameVehicle[playerid]) 
+		&& !Iter_Contains(AdminVehicles, gameVehicle[playerid]) && !Iter_Contains(Rentals, gameVehicle[playerid]))
+			Iter_Remove(FreeroamVehicles, gameVehicle[playerid]), DestroyVehicle(gameVehicle[playerid]), gameVehicle[playerid] = INVALID_VEHICLE_ID;
+    }
+	return 1;
+}
+
 CMD:lobby(playerid, const params[])
 {
 	if(Iter_Contains(Fugitives, playerid) && playerWounded[playerid] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't do this right now.");
@@ -10433,6 +10516,7 @@ CMD:lobby(playerid, const params[])
 	{
 		TimeUpdate();
 	}
+    if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 
 	if(IsPlayerInAnyVehicle(playerid) && Iter_Contains(DerbyPlayers, playerid)) 
 	{
@@ -10447,7 +10531,6 @@ CMD:lobby(playerid, const params[])
 			if(Iter_Contains(Rentals, vehicleid)) Iter_Remove(Rentals, vehicleid);
 		}
 	}
-    if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Lobby");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sending you to the Lobby! ");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Auto Join has been turned {00FF33}ON{FFFFFF}.");
@@ -32008,7 +32091,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only)", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /cough /jumpcar /turncar /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin ", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
@@ -32019,6 +32102,15 @@ CMD:acmds(playerid)
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:stopwar(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command!");
+
+	ClearClanWar();
+	SendClientMessageToAllEx(COLOR_ACMD, "SERVER: %s %s has stopped all clan wars in progress!", AdminLevelName(playerid), PlayerName(playerid, true));
 	return 1;
 }
 
@@ -32956,6 +33048,8 @@ CMD:war(playerid, const params[])
 	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s's clan wants to go to war with your clan! {ffff00}/acceptwar %d{ffffff} to accept.", PlayerName(playerid, true), playerid);
 	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} Request sent to %s. Please wait for them to accept it.", PlayerName(target, true));
 	
+	PlayerInfo[playerid][AutoJoin] = false;
+
 	SetTimerEx("ClearWarRequest", 30000, false, "ii", playerid, target);
 	return 1;
 }
@@ -32999,6 +33093,9 @@ CMD:acceptwar(playerid, const params[])
 
 	PlayerInfo[playerid][Tokens] -= 250;
 	PlayerInfo[initiator][Tokens] -= 250;
+
+	PlayerInfo[playerid][AutoJoin] = false;
+	PlayerInfo[initiator][AutoJoin] = false;
 
 	ShowWarDialog(playerid);
 	ShowWarDialog(initiator);
@@ -33083,6 +33180,12 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 		ShowWarDialog(playerid);
 		return 1;
 	}
+	if(PlayerInfo[target][Jailed] > 0)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is in jail!");
+		ShowWarDialog(playerid);
+		return 1;
+	}		
 
 	Iter_Add(WarMembers, target);
 	if(PlayerInfo[target][ClanID] == WarClan[0]) 
@@ -33114,17 +33217,227 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 
 	if(WarMembers[0] == 3 && WarMembers[1] == 3)
 	{
-		SetTimerEx("StartClanWar", 5000, false, "ii", WarClan[0], WarClan[1]);
+		foreach(new w : WarMembers)
+		{
+			ForceToLobby(w);
+			PlayerInfo[w][AutoJoin] = false;
+			SetPlayerVirtualWorld(w, 10); // clan war VW
+			SendClientMessageEx(w, COLOR_ACMD, "[!]{ffffff} You were sent to the lobby since you're part of the clan war.");
+			SendClientMessageEx(w, COLOR_ACMD, "[!]{ffffff} The war will start in five seconds.");
+		}
+		SetTimer("StartClanWar", 5000, false);
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}Clan war between %s and %s starts in five seconds!", ClanData[WarClan[0]][Name], ClanData[WarClan[1]][Name]);
 	}
-
 	return 1;
 }
 
-forward StartClanWar(init, accept);
-public StartClanWar(init, accept)
+forward ClanWarHandler(init, accept);
+public ClanWarHandler(init, accept)
 {
-	// please send help
+	if(!ClanWarOn)
+	{
+		KillTimer(ClanTimer);
+		return 1;
+	}
+	new aliveMembers[2] = 0;
+	foreach(new w : WarMembers)
+	{
+		if(WarTeam[w] == 0 && diedInWar[w] == false) { aliveMembers[0]++; }
+		else if(WarTeam[w] == 1 && diedInWar[w] == false) { aliveMembers[1]++; }
+	}
+
+	if(aliveMembers[0] == 0) // initiating clan members are dead
+	{
+		WarRound++;
+		WarPoints[1]++;
+	}
+	else if(aliveMembers[1] == 0) // accepting clan members are dead
+	{
+		WarRound++;
+		WarPoints[0]++;
+	}
+	else return 1;
+
+	AdvanceWarRound();
+	return 1;
+}
+
+AdvanceWarRound()
+{
+	if(!ClanWarOn) return 0;
+
+	switch(WarRound)
+	{
+		case 0:
+		{
+			ClearClanWar(); // AdvanceWarRound is first called in second round - if it gets called in first round then there was most likely a bug and the clan war shall be stopped
+		}
+		case 1:
+		{
+			foreach(new w : WarMembers)
+			{
+				ResetPlayerWeapons(w);
+				SetPlayerInterior(w, 5);
+				SetPlayerVirtualWorld(w, 10);
+				TogglePlayerControllable(w, false);
+				SetTimerEx("Unfreeze", 2000, false, "i", w);
+				diedInWar[w] = false;
+
+				SetPlayerHealth(w, 100.0);
+				SetPlayerArmour(w, 100.0);
+
+				GivePlayerWeapon(w, 24, 25000);
+				GivePlayerWeapon(w, 25, 25000);
+
+				new loc = random(2);
+
+				if(WarTeam[w] == 0)
+				{
+					SetPlayerColor(w, 0xFFFF0000);
+
+					SetPlayerPos(w, WarLocs1[1][loc][0], WarLocs1[1][loc][1], WarLocs1[1][loc][2]);
+					SetPlayerFacingAngle(w, WarLocs1[1][loc][3]);
+				}
+				else if(WarTeam[w] == 1)
+				{
+					SetPlayerColor(w, 0xFF634700);
+
+					SetPlayerPos(w, WarLocs2[1][loc][0], WarLocs2[1][loc][1], WarLocs2[1][loc][2]);
+					SetPlayerFacingAngle(w, WarLocs2[1][loc][3]);
+				}
+			}
+		}
+		case 2:
+		{
+			foreach(new w : WarMembers)
+			{
+				ResetPlayerWeapons(w);
+				SetPlayerInterior(w, 1);
+				SetPlayerVirtualWorld(w, 10);
+				TogglePlayerControllable(w, false);
+				SetTimerEx("Unfreeze", 2000, false, "i", w);
+				diedInWar[w] = false;
+
+				SetPlayerHealth(w, 100.0);
+				SetPlayerArmour(w, 100.0);
+
+				GivePlayerWeapon(w, 24, 25000);
+				GivePlayerWeapon(w, 25, 25000);
+
+				new loc = random(2);
+
+				if(WarTeam[w] == 0)
+				{
+					SetPlayerColor(w, 0xFFFF0000);
+
+					SetPlayerPos(w, WarLocs1[2][loc][0], WarLocs1[2][loc][1], WarLocs1[2][loc][2]);
+					SetPlayerFacingAngle(w, WarLocs1[2][loc][3]);
+				}
+				else if(WarTeam[w] == 1)
+				{
+					SetPlayerColor(w, 0xFF634700);
+
+					SetPlayerPos(w, WarLocs2[2][loc][0], WarLocs2[2][loc][1], WarLocs2[2][loc][2]);
+					SetPlayerFacingAngle(w, WarLocs2[2][loc][3]);
+				}
+			}			
+		}
+		default: // war end
+		{
+			new init = WarClan[0];
+			new acc = WarClan[1];
+
+			if(WarPoints[0] > WarPoints[1])
+			{
+				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s won against %s with %s points!", ClanData[init][Name], ClanData[acc][Name], WarPoints[0]);
+				foreach(new w : WarMembers)
+				{
+					if(WarTeam[w] == 0)
+					{
+						PlayerInfo[w][Tokens] += 500;
+						SendClientMessageEx(w, COLOR_USAGE, "You received 500 tokens for winning the clan war.");
+					}
+				}
+			}
+			else if(WarPoints[0] < WarPoints[1])
+			{
+				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s won against %s with %s points!", ClanData[acc][Name], ClanData[init][Name], WarPoints[1]);
+				foreach(new w : WarMembers)
+				{
+					if(WarTeam[w] == 1)
+					{
+						PlayerInfo[w][Tokens] += 500;
+						SendClientMessageEx(w, COLOR_USAGE, "You received 500 tokens for winning the clan war.");
+					}
+				}
+			}
+			else
+			{
+				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s's war against  %s ended with a tie!", ClanData[acc][Name], ClanData[init][Name]);
+				foreach(new w : WarMembers)
+				{
+					if(WarTeam[w] == 1)
+					{
+						PlayerInfo[w][Tokens] += 100;
+						SendClientMessageEx(w, COLOR_USAGE, "You received 100 tokens for participating in the war.");
+					}
+				}
+			}
+			foreach(new w : WarMembers)
+			{
+				ForceToLobby(w);
+				ClearClanWar();
+			}
+		}
+	}
+	return 1;
+}
+
+forward StartClanWar();
+public StartClanWar()
+{
+	if(ClanWarOn == false) return 0;
+
+	WarRound = 0;
+	ClanTimer = SetTimerEx("ClanWarHandler", 15000, true, "ii", WarClan[0], WarClan[1]);
+	foreach(new w : WarMembers)
+	{
+		ResetPlayerWeapons(w);
+		SetPlayerInterior(w, 10);
+		SetPlayerVirtualWorld(w, 10);
+		TogglePlayerControllable(w, false);
+		SetTimerEx("Unfreeze", 2000, false, "i", w);
+		diedInWar[w] = false;
+
+		SetPlayerHealth(w, 100.0);
+		SetPlayerArmour(w, 100.0);
+
+		GivePlayerWeapon(w, 33, 25000);
+		GivePlayerWeapon(w, 31, 25000);
+		GivePlayerWeapon(w, 25, 25000);
+		GivePlayerWeapon(w, 24, 25000);
+
+		new loc = random(2);
+
+		if(WarTeam[w] == 0)
+		{
+			SetPlayerColor(w, 0xFFFF0000);
+
+			SetPlayerPos(w, WarLocs1[0][loc][0], WarLocs1[0][loc][1], WarLocs1[0][loc][2]);
+			SetPlayerFacingAngle(w, WarLocs1[0][loc][3]);
+
+			SetPlayerTeam(w, 69);
+		}
+		else if(WarTeam[w] == 1)
+		{
+			SetPlayerColor(w, 0xFF634700);
+
+			SetPlayerPos(w, WarLocs2[0][loc][0], WarLocs2[0][loc][1], WarLocs2[0][loc][2]);
+			SetPlayerFacingAngle(w, WarLocs2[0][loc][3]);
+			
+			SetPlayerTeam(w, 420);
+		}
+	}
 	return 1;
 }
 
