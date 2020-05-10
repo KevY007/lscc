@@ -361,7 +361,7 @@ AntiDeAMX()
 #define COLOR_FUGITIVE						0xE63030AA
 
 #define COLOR_GROVE							0x13BF00FF
-#define COLOR_VAGOS							0xE3D807FF
+#define COLOR_BALLAS						0xDB40DEFF
 
 #define COLOR_PRESIDENT						0xFFF8C2FF
 
@@ -4538,8 +4538,8 @@ new HoodDefenseState = 0;
 new HoodDefenseTimer;
 new HoodTakeoverTimer;
 
-new bool:VagosEnteredGrove[MAX_PLAYERS] = false;
-new VagosInGrove = 0;
+new bool:BallasEnteredGrove[MAX_PLAYERS] = false;
+new BallasInGrove = 0;
 
 new HoodDefenseTimeLeft = 110;
 
@@ -20735,7 +20735,7 @@ StopGame(reason)
 			}
 			else if(gameMap == 9)
 			{
-				SendClientMessageToAllEx(COLOR_GOLD, "All GSF members were killed, Vagos win.");
+				SendClientMessageToAllEx(COLOR_GOLD, "All GSF members were killed, Ballas win.");
 			}
 			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. All cops are dead.");
 
@@ -20811,7 +20811,7 @@ StopGame(reason)
 			}
 			else if(gameMap == 9)
 			{
-				SendClientMessageToAllEx(COLOR_GOLD, "Vagos didn't take over Grove Street in time. GSF wins.");
+				SendClientMessageToAllEx(COLOR_GOLD, "Ballas didn't take over Grove Street in time. GSF wins.");
 				foreach(new i : Cops)
 				{
 					PlayerInfo[i][Score] += 10;
@@ -20881,7 +20881,7 @@ StopGame(reason)
 			}
 			else if(gameMap == 9)
 			{
-				SendClientMessageToAllEx(COLOR_GOLD, "Vagos have successfully taken over the Grove Street Families' territory!");
+				SendClientMessageToAllEx(COLOR_GOLD, "Ballas have successfully taken over the Grove Street Families' territory!");
 				foreach(new i : Fugitives)
 				{
 				    PlayerInfo[i][Score] += 10;
@@ -20952,7 +20952,7 @@ StopGame(reason)
 			}
 			else if(gameMap == 9)
 			{
-				SendClientMessageToAllEx(COLOR_GOLD, "GSF has killed all the Vagos and has successfully defended their block.");
+				SendClientMessageToAllEx(COLOR_GOLD, "GSF has killed all the Ballas and has successfully defended their block.");
 				foreach(new i : Cops)
 				{
 					PlayerInfo[i][Score] += 10;
@@ -20972,7 +20972,7 @@ StopGame(reason)
 	KillTimer(HoodTakeoverTimer);
 	HoodDefenseState = 0;
 	HoodDefenseTimeLeft = 110;
-	VagosInGrove = 0;
+	BallasInGrove = 0;
 
 	KillTimer(HoodDefenseTimer);
 	KillTimer(HoodTakeoverTimer);
@@ -21005,7 +21005,7 @@ StopGame(reason)
 		isRobbingCar[i] = false;
 		PredictedTeam[i] = -1;
 		HasRequestedCar[i] = false;
-		VagosEnteredGrove[i] = false;
+		BallasEnteredGrove[i] = false;
 		IsOutOfTerritory[i] = false;
 		PlayerInfo[i][DefuseKits] = 0;
 		Jammer[i] = false;
@@ -23700,7 +23700,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 	HoodDefenseState = 0;
 	HoodDefenseTimeLeft = 110;
-	VagosInGrove = 0;
+	BallasInGrove = 0;
 
     dini_Remove("CrashedPlayers.ini");
 
@@ -23805,7 +23805,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			DisablePlayerCheckpoint(i);
 		    GPS[i] = false;
 		    SetPlayerSkillLevel(i, WEAPONSKILL_SHOTGUN, 999999);
-	 		VagosEnteredGrove[i] = false;
+	 		BallasEnteredGrove[i] = false;
 			IsOutOfTerritory[i] = false;
 			Jammer[i] = false;
 			ReviveStageCount[i] = -1;
@@ -24637,18 +24637,18 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			HoodDefenseState = 0;
 
 			// ATTACKER VEHICLES
-			Iter_Add(GameVehicles, CreateVehicle(566,2182.3809,-1003.2307,62.5880,80.3731,6, 6, 300)); 
-			Iter_Add(GameVehicles, CreateVehicle(566,2174.2695,-1001.8758,62.6653,79.1653,6, 6, 300)); 
-			Iter_Add(GameVehicles, CreateVehicle(413,2166.9924,-1000.5116,62.6563,79.1812,6, 6, 300)); 
-			Iter_Add(GameVehicles, CreateVehicle(445,2159.7192,-999.1536,62.6486,79.2736,6, 6, 300)); 
-			Iter_Add(GameVehicles, CreateVehicle(445,2179.0798,-1013.2540,62.5966,258.9194,6, 6, 300)); 
-			Iter_Add(GameVehicles, CreateVehicle(466,2186.5969,-1014.6471,62.4511,257.3483,6, 6, 300)); 
-			Iter_Add(GameVehicles, CreateVehicle(467,2193.5977,-1015.9723,62.0749,253.0021,6, 1, 300)); 
-			Iter_Add(GameVehicles, CreateVehicle(467,2201.4431,-1019.0262,61.3464,245.7986,6, 1, 300)); 
-			Iter_Add(GameVehicles, CreateVehicle(567,2209.9482,-1023.0226,60.5747,243.7227,6, 6, 300)); 
-			Iter_Add(GameVehicles, CreateVehicle(567,2223.3716,-1030.1949,59.1469,236.8338,6, 6, 300)); 
-			Iter_Add(GameVehicles, CreateVehicle(567,2200.5007,-1007.5148,61.7903,68.9544,6, 6, 300)); 
-			Iter_Add(GameVehicles, CreateVehicle(566,2210.7966,-1011.6178,60.8847,66.7779,6, 6, 300)); 	
+			Iter_Add(GameVehicles, CreateVehicle(566,2182.3809,-1003.2307,62.5880,80.3731,136, 136, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(566,2174.2695,-1001.8758,62.6653,79.1653,136, 136, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(413,2166.9924,-1000.5116,62.6563,79.1812,136, 136, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,2159.7192,-999.1536,62.6486,79.2736,136, 136, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,2179.0798,-1013.2540,62.5966,258.9194,136, 136, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(466,2186.5969,-1014.6471,62.4511,257.3483,136, 136, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(467,2193.5977,-1015.9723,62.0749,253.0021,136, 1, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(467,2201.4431,-1019.0262,61.3464,245.7986,136, 1, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(567,2209.9482,-1023.0226,60.5747,243.7227,136, 136, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(567,2223.3716,-1030.1949,59.1469,236.8338,136, 136, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(567,2200.5007,-1007.5148,61.7903,68.9544,136, 136, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(566,2210.7966,-1011.6178,60.8847,66.7779,136, 136, 300)); 	
 			foreach(new v : GameVehicles)
 			{
 				vehicleTeam[v] = 2; // setting them to the attackers team
@@ -24662,7 +24662,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 					TogglePlayerControllable(i, false);
 					if(PlayerInfo[i][currentTeam] == 2)
 					{				
-						SetPlayerSkin(i, randomEx(108, 110));
+						SetPlayerSkin(i, randomEx(102, 104));
 						pos = random(1);	
 						SetPlayerPos(i, mapFugitiveLocations[9][pos][0], mapFugitiveLocations[9][pos][1], mapFugitiveLocations[9][pos][2]);
 						SetPlayerFacingAngle(i, mapFugitiveLocations[9][pos][3]);
@@ -24670,8 +24670,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 						SetPlayerCameraLookAt(i, 2144.3101, -1000.4822, 67.6909);	
 						TogglePlayerControllable(i, false);	
 						for(new num = 0; num < 50; num++) SendClientMessageEx(i, -1, " ");	
-						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Boss: I think it's time to get rid of those gringos from Grove Street.");
-						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Boss: Grab a car, a gun, go to Grove Street, and kill those putos!");
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Boss: Yo' I think we're ready to blast those Grove Street fools.");
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Boss: Grab a car, a gun, go to Grove Street, and kill those wannabes!");
 						SendClientMessage(i, COLOR_GREEN, "MISSION:{ffffff} You must head to Grove Street with your fellow gang members.");
 						SendClientMessage(i, -1, "Plan your attack well, partner up, and head to Grove Street...");									
 					}
@@ -24685,9 +24685,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 						SetPlayerCameraLookAt(i, 2457.3135, -1651.6199, 12.8231);
 						TogglePlayerControllable(i, false);						
 						for(new num = 0; num < 50; num++) SendClientMessageEx(i, -1, " ");			
-						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:1337, S:1] Boss: Ay we heard some talk that those Vagos are gon' do a hit on us.");
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:1337, S:1] Boss: Ay we heard some talk that those Ballas are gon' do a hit on us.");
 						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:1337, S:1] Boss: We gon' have to defend our turf and show them that Grove is king!");
-						SendClientMessage(i, COLOR_GREEN, "MISSION:{ffffff} The {ffff00}Vagos{ffffff} will attempt a hit on Grove Street very soon.");
+						SendClientMessage(i, COLOR_GREEN, "MISSION:{ffffff} The {db40de}Ballas{ffffff} will attempt a hit on Grove Street very soon.");
 						SendClientMessage(i, -1, "Make sure that you defend it! You can {61e5ff}hide and ambush{ffffff} them when they come.");	
 					}
 				}
@@ -24814,7 +24814,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 		if(PlayerInfo[playa][currentTeam] == 2) 
 		{
 			SetPlayerColor(playa, COLOR_FUGITIVE); 
-			if(gameMap == 9) SetPlayerColor(playa, COLOR_VAGOS);
+			if(gameMap == 9) SetPlayerColor(playa, COLOR_BALLAS);
 
 			taken[playa] = -1;
 
@@ -24913,7 +24913,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			PlayerTextDrawShow(i, visibleText[i]);
 		}
 		SetPlayerColor(i, COLOR_FUGITIVE); 
-		if(gameMap == 9) SetPlayerColor(i, COLOR_VAGOS);
+		if(gameMap == 9) SetPlayerColor(i, COLOR_BALLAS);
 		ShowPlayerOnMap(i);
 	}
 
@@ -25123,7 +25123,7 @@ public HoodTakeover()
 		{
 			foreach(new i : Fugitives)
 			{
-				if(!IsPlayerInRangeOfPoint(i, 105.0, 2490.8967,-1668.5658,13.3438) && VagosEnteredGrove[i] == false)
+				if(!IsPlayerInRangeOfPoint(i, 105.0, 2490.8967,-1668.5658,13.3438) && BallasEnteredGrove[i] == false)
 				{
 					SetPlayerHealth(i, 0.0);
 					SendClientMessage(i, COLOR_RED, "You didn't reach Grove Street in time and have been killed!");
@@ -25177,7 +25177,7 @@ public HoodDefenseHandler()
 			}
 		}
 
-		if(PlayerInfo[check][currentTeam] == 2 && VagosEnteredGrove[check])
+		if(PlayerInfo[check][currentTeam] == 2 && BallasEnteredGrove[check])
 		{
 			if(!IsPlayerInRangeOfPoint(check, 100.0, 2490.8967,-1668.5658,13.3438))
 			{
@@ -25198,10 +25198,10 @@ public HoodDefenseHandler()
 		{
 			if(IsPlayerInRangeOfPoint(i, 100.0, 2490.8967,-1668.5658,13.3438))
 			{
-				if(!VagosEnteredGrove[i])
+				if(!BallasEnteredGrove[i])
 				{
-					VagosEnteredGrove[i] = true;
-					VagosInGrove++;
+					BallasEnteredGrove[i] = true;
+					BallasInGrove++;
 					SendClientMessage(i, COLOR_YELLOW, "You are now taking over Grove Street!");
 					SendClientMessageEx(i, -1, "Stay near Grove Street for {ffff00}%d{ffffff} more seconds in order to win!", HoodDefenseTimeLeft);
 				}				
@@ -25217,10 +25217,10 @@ public HoodDefenseHandler()
 			if(IsPlayerInRangeOfPoint(i, 100.0, 2490.8967,-1668.5658,13.3438))
 			{
 				isInGrove = true;
-				if(!VagosEnteredGrove[i])
+				if(!BallasEnteredGrove[i])
 				{
-					VagosEnteredGrove[i] = true;
-					VagosInGrove++;
+					BallasEnteredGrove[i] = true;
+					BallasInGrove++;
 					SendClientMessage(i, COLOR_YELLOW, "You are now taking over Grove Street!");
 					SendClientMessageEx(i, -1, "Stay near Grove Street for {ffff00}%d{ffffff} more seconds in order to win!", HoodDefenseTimeLeft);
 				}				
@@ -25239,7 +25239,7 @@ public HoodDefenseHandler()
 			{
 				SendClientMessage(i, COLOR_ACMD, ">>{ffffff} Grove Street is now being taken over! You must be there before the timer reaches 60 seconds, otherwise you'll die!");
 			}
-			SendClientMessageToAll(COLOR_GREEN, "Grove Street {ffffff}is now being taken over by the {ffff00}Vagos{ffffff}!");
+			SendClientMessageToAll(COLOR_GREEN, "Grove Street {ffffff}is now being taken over by the {db40de}Ballas{ffffff}!");
 		}
 	}
 	if(HoodDefenseState == 2)
@@ -25259,14 +25259,14 @@ public HoodDefenseHandler()
 
 			foreach(new i : Cops)
 			{
-				SendClientMessage(i, COLOR_RED, "[DEFENSE]{ffffff} The Vagos have entered the GSF territory! They could be in Grove Street any minute!");
-				SendClientMessage(i, COLOR_RED, "[DEFENSE]{ffffff} Once the Vagos are close enough, a timer will start.");
-				SendClientMessage(i, COLOR_RED, "[DEFENSE]{ffffff} You will have 100 seconds to make sure that all Vagos are dead.");
+				SendClientMessage(i, COLOR_RED, "[DEFENSE]{ffffff} The Ballas have entered the GSF territory! They could be in Grove Street any minute!");
+				SendClientMessage(i, COLOR_RED, "[DEFENSE]{ffffff} Once the Ballas are close enough, a timer will start.");
+				SendClientMessage(i, COLOR_RED, "[DEFENSE]{ffffff} You will have 100 seconds to make sure that all Ballas are dead.");
 			}
 			foreach(new i : Fugitives)
 			{
 				SendClientMessage(i, COLOR_GREEN, "[ATTACK]{ffffff} You are near Grove Street. Once you're close enough, a timer will start.");
-				SendClientMessage(i, COLOR_GREEN, "[ATTACK]{ffffff} At least one Vagos member must stay in Grove Street for 120 seconds for Vagos to win.");
+				SendClientMessage(i, COLOR_GREEN, "[ATTACK]{ffffff} At least one Ballas member must stay in Grove Street for 120 seconds for Ballas to win.");
 			}
 		}
 	}
@@ -28257,7 +28257,7 @@ public TimeUpdate()
 							PlayerTextDrawSetString(i, visibleText[i], "~r~Visible");
 							PlayerTextDrawShow(i, visibleText[i]);
 							SetPlayerColor(i, COLOR_FUGITIVE); 
-							if(gameMap == 9) SetPlayerColor(i, COLOR_VAGOS);
+							if(gameMap == 9) SetPlayerColor(i, COLOR_BALLAS);
 							ShowPlayerOnMap(i);
 						}
 					}
@@ -28270,7 +28270,7 @@ public TimeUpdate()
 						{
 							PlayerTextDrawHide(i, visibleText[i]);
 							SetPlayerColor(i, COLOR_FUGITIVE);
-							if(gameMap == 9) SetPlayerColor(i, COLOR_VAGOS);
+							if(gameMap == 9) SetPlayerColor(i, COLOR_BALLAS);
 							HidePlayerFromMap(i);
 						}
 					}
@@ -28309,13 +28309,13 @@ public OnPlayerStreamIn(playerid, forplayerid)
 	    if(fugitiveShown == true)
 	    {
 		    SetPlayerColor(playerid, COLOR_FUGITIVE);
-			if(gameMap == 9) SetPlayerColor(playerid, COLOR_VAGOS);
+			if(gameMap == 9) SetPlayerColor(playerid, COLOR_BALLAS);
 			ShowPlayerOnMap(playerid);
 		}
 		if(fugitiveShown == false)
 	    {
 		    SetPlayerColor(playerid, COLOR_FUGITIVE);
-			if(gameMap == 9) SetPlayerColor(playerid, COLOR_VAGOS);
+			if(gameMap == 9) SetPlayerColor(playerid, COLOR_BALLAS);
 			HidePlayerFromMap(playerid);
 		}
 	}
@@ -28354,13 +28354,13 @@ public OnPlayerStreamOut(playerid, forplayerid)
 	    if(fugitiveShown == true)
 	    {
 		    SetPlayerColor(playerid, COLOR_FUGITIVE);
-			if(gameMap == 9) SetPlayerColor(playerid, COLOR_VAGOS);
+			if(gameMap == 9) SetPlayerColor(playerid, COLOR_BALLAS);
 			ShowPlayerOnMap(playerid);
 		}
 		if(fugitiveShown == false)
 	    {
 		    SetPlayerColor(playerid, COLOR_FUGITIVE);
-			if(gameMap == 9) SetPlayerColor(playerid, COLOR_VAGOS);
+			if(gameMap == 9) SetPlayerColor(playerid, COLOR_BALLAS);
 			HidePlayerFromMap(playerid);
 		}
 	}
@@ -32433,12 +32433,8 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} A new {ffff00}bar interior{ffffff} was added! (by CodeName420)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/blindfold{ffffff} for screenshots.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Alias /sopt for /serveroptions.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Alias /piv for /putinveh.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Gold donators can now use {ffff00}/requestcar{ffffff} as fugitives.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] /roadblocks command is now part of /game command. (/game roadblocks)\n");
+	//strcat(update, "{00FF00}[+]{FFFFFF} A new {ffff00}bar interior{ffffff} was added! (by CodeName420)\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
@@ -34891,10 +34887,10 @@ CMD:mapinfo(playerid)
 	}
 	else if(gameMap == 9)
 	{
-		strcat(dick, "{13BF00}GROVE STREET:{FFFFFF} Vagos are on their way to Grove Street to do a hit on you in an attempt to take over your hood!\n");
+		strcat(dick, "{13BF00}GROVE STREET:{FFFFFF} Ballas are on their way to Grove Street to do a hit on you in an attempt to take over your hood!\n");
 		strcat(dick, "{FFFFFF}However, you will not let that happen - get to a good vantage point and ambush them when they arrive!\n");
-		strcat(dick, "{FFFFFF}Once they arrive, a timer of 130 seconds will start. You must eliminate all Vagos before the timer ends to protect your hood and win the game!\n\n");
-		strcat(dick, "{E3D807}VAGOS:{ffffff} Make your way to Grove Street which you're supposed to take over. Once you're near Grove Street, a timer will start.\n");
+		strcat(dick, "{FFFFFF}Once they arrive, a timer of 130 seconds will start. You must eliminate all Ballas before the timer ends to protect your hood and win the game!\n\n");
+		strcat(dick, "{db40de}Ballas:{ffffff} Make your way to Grove Street which you're supposed to take over. Once you're near Grove Street, a timer will start.\n");
 		strcat(dick, "{FFFFFF}Once the timer reaches zero, you will take over the territory and win the game.");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Hood Defense", dick, "OK", "");		
 	}
@@ -34950,10 +34946,10 @@ CMD:nextmap(playerid)
 	}
 	else if(nextGameMap == 9)
 	{
-		strcat(dick, "{13BF00}GROVE STREET:{FFFFFF} Vagos are on their way to Grove Street to do a hit on you in an attempt to take over your hood!\n");
+		strcat(dick, "{13BF00}GROVE STREET:{FFFFFF} Ballas are on their way to Grove Street to do a hit on you in an attempt to take over your hood!\n");
 		strcat(dick, "{FFFFFF}However, you will not let that happen - get to a good vantage point and ambush them when they arrive!\n");
-		strcat(dick, "{FFFFFF}Once they arrive, a timer of 130 seconds will start. You must eliminate all Vagos before the timer ends to protect your hood and win the game!\n\n");
-		strcat(dick, "{E3D807}VAGOS:{ffffff} Make your way to Grove Street which you're supposed to take over. Once you're near Grove Street, a timer will start.\n");
+		strcat(dick, "{FFFFFF}Once they arrive, a timer of 130 seconds will start. You must eliminate all Ballas before the timer ends to protect your hood and win the game!\n\n");
+		strcat(dick, "{db40de}Ballas:{ffffff} Make your way to Grove Street which you're supposed to take over. Once you're near Grove Street, a timer will start.\n");
 		strcat(dick, "{FFFFFF}Once the timer reaches zero, you will take over the territory and win the game.");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Hood Defense", dick, "OK", "");		
 	}
