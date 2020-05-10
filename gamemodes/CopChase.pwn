@@ -10607,6 +10607,7 @@ CMD:lobby(playerid, const params[])
 CMD:freeroam(playerid, const params[])
 {
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
+	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a clan war!!!");
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
     if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(PlayerInfo[playerid][InFreeroam] == true)
@@ -31623,7 +31624,7 @@ CMD:anonymous(playerid, const params[])
 
 CMD:autojoin(playerid, const params[])
 {
-//	if(WarTeam[playerid] != -1 || Iter_Contains(ClanWarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "You can't use this in a clan war!!!");
+	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a clan war!!!");
 
 	if(PlayerInfo[playerid][AutoJoin] == false)
 	{
@@ -32501,6 +32502,7 @@ CMD:derby(playerid)
 	if(Derby == false && PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Derby is temporarily locked due to crashes and instability.");
 	if(inDM[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
+	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a clan war!!!");
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
     if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(DerbyPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in Derby!");
@@ -33262,6 +33264,7 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 			SetPlayerVirtualWorld(w, 10); // clan war VW
 			SendClientMessageEx(w, COLOR_ACMD, "[!]{ffffff} You were sent to the lobby since you're part of the clan war.");
 			SendClientMessageEx(w, COLOR_ACMD, "[!]{ffffff} The war will start in five seconds.");
+			SendClientMessageEx(w, COLOR_GREEN, "TIP:{ffffff} Use {ffff00}/c {ffffff}to communicate!");
 		}
 		SetTimer("StartClanWar", 5000, false);
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}Clan war between %s and %s starts in five seconds!", ClanData[WarClan[0]][Name], ClanData[WarClan[1]][Name]);
