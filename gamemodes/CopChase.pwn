@@ -22360,7 +22360,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			damage = 0.0;
 			penetration = 0.0;
 		}
-/*		if(Iter_Contains(ClanWarMembers, playerid) && Iter_Contains(ClanWarMembers, damagedid))
+		if(Iter_Contains(WarMembers, playerid) && Iter_Contains(WarMembers, damagedid))
 		{
 			if(WarTeam[playerid] == WarTeam[damagedid])
 			{
@@ -22369,7 +22369,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				GameTextForPlayer(playerid, "~y~WATCH YOUR FIRE ~r~[NO TEAMKILL]", 3000, 4);	
 			}		
 		}
-*/
+
 		if(bodypart == 9) PlayerShotsHeads[playerid]++;
 		
 		if(PlayerInfo[damagedid][inGame] == true)
