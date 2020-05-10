@@ -317,7 +317,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.5.9-R9/6"
+#define SCRIPT_VERSION             			"5.6"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
