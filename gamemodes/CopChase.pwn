@@ -33050,6 +33050,7 @@ CMD:war(playerid, const params[])
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] war (ID of player whose clan you wish to battle with)");
 	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target not connected or logged in!");
 	if(PlayerInfo[target][inGame] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target is in copchase!");
+	if(target == playerid) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't go to war with yourself... or can you?");
 	if(PlayerInfo[target][ClanID] == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target isn't in any clan!");
 	if(PlayerInfo[target][ClanTier] > 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target must be tier 0 or 1!");
 	if(PlayerInfo[target][Tokens] < 500) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target doesn't have 500 tokens!");
