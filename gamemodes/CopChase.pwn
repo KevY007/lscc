@@ -15903,7 +15903,7 @@ public PlayerUpdateTimer(playerid)
 			{
 				if(!IsVehicleBoat(surfcar))
 				{
-					if(GetVehicleSpeed(surfcar) > 7.5)
+					if(GetVehicleSpeed(surfcar) > 25.0)
 					{
 						GameTextForPlayer(playerid, "~r~CARSURFING ~w~IS NOT ALLOWED!", 3000, 4);
 						new Float:pos[3];
@@ -32624,13 +32624,24 @@ CMD:bounties(playerid)
 	return 1;
 }
 
+CMD:warinfo(playerid)
+{
+	static tutStr[1975];
+    format(tutStr, 1975, "{FFD70F}Only tier 0 and tier 1 can invite a clan to a war.\n");
+    strcat(tutStr, "{FFD70F}The clan war initiator and acceptor will have to choose two members to bring to the war.\n");
+    strcat(tutStr, "{FFD70F}The clan war is played in three rounds, each in a different map with different weapons.\n");
+    strcat(tutStr, "{FFD70F}At the end of third round, clan with more points wins the war and the war members receive 500 tokens.\n");
+    strcat(tutStr, "{FFD70F}After being in a war, a clan has to wait 12 hours before it can participate in another one.\n");
+    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Clan War Help", tutStr, "Okay", "");		
+}
+
 CMD:update(playerid)
 {
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CLAN WARS{ffffff} have been added! Use {ffff00}/warinfo{ffffff} for more info!\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /kill can no longer be used when copchase is about to begin.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -33446,7 +33457,7 @@ AdvanceWarRound()
 
 			if(WarPoints[0] > WarPoints[1])
 			{
-				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s won against %s with %s points!", ClanData[GetClanBySQL(init)][Name], ClanData[GetClanBySQL(acc)][Name], WarPoints[0]);
+				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s won against %s with %d points!", ClanData[GetClanBySQL(init)][Name], ClanData[GetClanBySQL(acc)][Name], WarPoints[0]);
 				foreach(new w : WarMembers)
 				{
 					if(WarTeam[w] == 0)
@@ -33458,7 +33469,7 @@ AdvanceWarRound()
 			}
 			else if(WarPoints[0] < WarPoints[1])
 			{
-				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s won against %s with %s points!", ClanData[GetClanBySQL(acc)][Name], ClanData[GetClanBySQL(init)][Name], WarPoints[1]);
+				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s won against %s with %d points!", ClanData[GetClanBySQL(acc)][Name], ClanData[GetClanBySQL(init)][Name], WarPoints[1]);
 				foreach(new w : WarMembers)
 				{
 					if(WarTeam[w] == 1)
@@ -33907,7 +33918,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /tog hitsound /clearmychat /credits /update /autoooc /bounty /myweather /requestcar /lobby /derby");
 
-	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /tog pairing");
+	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /tog pairing /war /acceptwar");
 
 	strcat(cmdStr, "\n\n{F8EAAB}[CAR] /engine /lock /siren /elm /lights /setstation /cw");
 
