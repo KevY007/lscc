@@ -33324,6 +33324,7 @@ AdvanceWarRound()
 		{
 			foreach(new w : WarMembers)
 			{
+				GameTextForPlayer(w, "~y~~h~ROUND 2", 3000, 6);
 				ResetPlayerWeapons(w);
 				SetPlayerInterior(w, 5);
 				SetPlayerVirtualWorld(w, 10);
@@ -33359,6 +33360,7 @@ AdvanceWarRound()
 		{
 			foreach(new w : WarMembers)
 			{
+				GameTextForPlayer(w, "~y~~h~ROUND 3", 3000, 6);
 				ResetPlayerWeapons(w);
 				SetPlayerInterior(w, 1);
 				SetPlayerVirtualWorld(w, 10);
@@ -33453,6 +33455,7 @@ public StartClanWar()
 	ClanTimer = SetTimerEx("ClanWarHandler", 15000, true, "ii", WarClan[0], WarClan[1]);
 	foreach(new w : WarMembers)
 	{
+		GameTextForPlayer(w, "~y~~h~ROUND 1", 3000, 6);
 		ResetPlayerWeapons(w);
 		SetPlayerInterior(w, 10);
 		SetPlayerVirtualWorld(w, 10);
