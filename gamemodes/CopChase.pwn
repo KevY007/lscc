@@ -69,8 +69,6 @@
 #include <easyDialog>
 #include <linegen>
 
-#include <antisurf>
-
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
@@ -1294,6 +1292,8 @@ enum ePlayerData
 	VehicleOfferedModel,
 	VehicleOfferedWhen
 };
+
+new RoundKills[MAX_PLAYERS] = 0; // stores kills per round for the MVP system
 
 new bool:HiddenFromMap[MAX_PLAYERS];
 new PlayerInfo[MAX_PLAYERS + 100][ePlayerData];
@@ -9234,19 +9234,6 @@ public OnGameModeInit()
 	SetWeatherEx(0);
     SetWorldTimeEx(12);
 
-	for(new cars = 400 ; cars < 612 ; cars++) // setting all cars not to be surfable
-	{
-		SetVehicleSurfable(cars, false);
-	}
-	for(new boat = 0 ; boat < sizeof(Boat) ; boat++)
-	{
-		SetVehicleSurfable(boat, true);
-	}
-	for(new air = 0 ; air < sizeof(AirVeh) ; air++)
-	{
-		SetVehicleSurfable(air, true);
-	}
-
 	ClearClanWar();
 
     return 1;
@@ -12563,6 +12550,7 @@ public OnPlayerConnect(playerid)
 	DraggingPlayer[playerid] = -1;
 	DraggedPlayer[playerid] = -1;
 
+	RoundKills[playerid] = 0;
 	isRobbingTeleport[playerid] = -1;
 	wasRobbed[playerid] = false;
 	isRobbingPlayer[playerid] = -1;
@@ -15906,6 +15894,32 @@ public PlayerUpdateTimer(playerid)
 
 	if(PlayerInfo[playerid][inGame] == true)
 	{
+		if(AntiCarSurf == 1)
+		{
+			new surfcar = INVALID_VEHICLE_ID;
+			surfcar = GetPlayerSurfingVehicleID(playerid);
+
+			if(surfcar != INVALID_VEHICLE_ID)
+			{
+				if(!IsVehicleBoat(surfcar))
+				{
+					if(GetVehicleSpeed(surfcar) > 7.5)
+					{
+						GameTextForPlayer(playerid, "~r~CARSURFING ~w~IS NOT ALLOWED!", 3000, 4);
+						new Float:pos[3];
+						GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
+						SetPlayerPos(playerid, pos[0], pos[1], pos[2] + 1.0);
+
+						TogglePlayerControllable(playerid, false);
+						SetTimerEx("Unfreeze", 500, false, "d", playerid);
+						Action(playerid, "falls off the vehicle's roof.");
+						NearMessage(playerid,sprintf("%s says: Oh shit, I'm an idiot! Why was I standing on top of a moving vehicle?"\
+						,PlayerName(playerid, true)),COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+					}
+				}
+			}
+		}
+
 		if(DraggingPlayer[playerid] != -1)
 		{
 			if(playerWounded[playerid] > 0)
@@ -21110,8 +21124,23 @@ StopGame(reason)
 	KillTimer(HoodDefenseTimer);
 	KillTimer(HoodTakeoverTimer);
 
+	new MVP_id = INVALID_PLAYER_ID;
+	new MVP_kills = 0;
+
     foreach(new i : Player)
 	{
+		if(MVP_id == INVALID_PLAYER_ID) // if no one is picked as MVP yet set first player to be MVP
+		{
+			MVP_id = i;
+			MVP_kills = RoundKills[i];
+		}
+
+		if(RoundKills[i] > MVP_kills)
+		{
+			MVP_id = i;
+			MVP_kills = RoundKills[i];
+		}
+
 		if(PlayerInfo[i][Admin] < 3)
 		{
 			Masked[i] = false;
@@ -21131,6 +21160,7 @@ StopGame(reason)
 			}
 		}
 
+		RoundKills[i] = 0;
 		isRobbingTeleport[i] = -1;
 		KillTimer(killWoundedTimer[i]);
 		wasRobbed[i] = false;
@@ -21168,6 +21198,8 @@ StopGame(reason)
 
 	    IsRappelling[i] = 0;
 	    KillTimer(LandingChecker[i]);
+
+
  		if(PlayerInfo[i][LoggedIn] == true)
    		{
 			if(PlayerInfo[i][inGame] == true)
@@ -21202,9 +21234,20 @@ StopGame(reason)
 			}
 		}
 	}
+	foreach(new i : Player)
+	{
+		ShowMVP(i, MVP_id, MVP_kills, true);		
+	}
+
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "> Copchase has ended.");
 	#endif
+	return 1;
+}
+
+ShowMVP(playerid, mvp_id, mvp_kills, bool:play_music_kit = false)
+{
+	// some shit here, probably gonna make a textdraw later idk
 	return 1;
 }
 
@@ -22691,6 +22734,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				if(PlayerInfo[playerid][currentTeam] == 2)
 				{
 					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed Cop %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
+					RoundKills[playerid]++;
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);
 					SetWantedLevel(playerid, 6);
@@ -22702,6 +22746,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				if(PlayerInfo[playerid][currentTeam] == 1)
 				{
 					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has killed Fugitive %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
+					RoundKills[playerid]++;
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);
 					SetWantedLevel(damagedid, 0);
@@ -23926,6 +23971,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			if(lobbyNum > 0) SendClientMessageEx(i, COLOR_ACMD, "[!] {FFFFFF}You are in lobby #%d.", lobbyNum);
 		}
 
+		RoundKills[i] = 0;
 		PlayerTextDrawHide(i, StartingText[i]);
 		gameVehicle[i] = -1;
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true)
@@ -32583,12 +32629,12 @@ CMD:update(playerid)
 	new update[2500];
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	//strcat(update, "{00FF00}[+]{FFFFFF} A new {ffff00}bar interior{ffffff} was added! (by CodeName420)\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CLAN WARS{ffffff} have been added! Use {ffff00}/warinfo{ffffff} for more info!\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /kill can no longer be used when copchase is about to begin.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
 }
@@ -34198,32 +34244,6 @@ CMD:boot(playerid, const params[])
         cmd_me(playerid, sprintf("opens the trunk of the %s.", GetVehicleNameFromModelEx(GetVehicleModel(vid), vehicleTeam[vid])));
     }
     return 1;
-}
-
-public OnPlayerCarSurf(playerid, vehicleid)
-{
-	if(AntiCarSurf == 1)
-	{
-		if(PlayerInfo[playerid][inGame] == true)
-		{
-			if(PlayerInfo[playerid][Admin] < 2)
-			{
-				if(GetVehicleSpeed(vehicleid) > 7.5)
-				{
-					GameTextForPlayer(playerid, "~r~CARSURFING ~w~IS NOT ALLOWED!", 3000, 4);
-					new Float:pos[3];
-					GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
-					SetPlayerPos(playerid, pos[0], pos[1], pos[2] + 1.0);
-
-					TogglePlayerControllable(playerid, false);
-					SetTimerEx("Unfreeze", 500, false, "d", playerid);
-					Action(playerid, "falls off the vehicle's roof.");
-					NearMessage(playerid,sprintf("%s says: Oh shit, I'm an idiot! Why was I standing on top of a moving vehicle?", PlayerName(playerid, true)),COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
-				}
-			}
-		}
-	}
-	return 1;
 }
 
 public OnVehicleSpawn(vehicleid)
