@@ -1232,6 +1232,8 @@ enum ePlayerData
 	CarsUnlocked[1024],
 	SkinsUnlocked[1024],
 	ToysUnlocked[1024],
+	UnlockedCarEquipment[1024],
+	CarEquipment,
 	bool:hasShot,
 	Text3D:hasShotTag,
 	Donator,
@@ -1341,6 +1343,8 @@ new bool:isRobbingCar[MAX_PLAYERS];
 new isRobbingPlayer[MAX_PLAYERS] = -1;
 new isRobbingTeleport[MAX_PLAYERS] = -1;
 new bool:wasRobbed[MAX_PLAYERS];
+
+new bool:CarHasEquipment[MAX_VEHICLES] = false;
 
 new ProtectPresidentStage = 0;
 new ProtectPresidentTimer;
@@ -7170,6 +7174,26 @@ bool:HasUnlockedLoadout(playerid, loadout)
 	return toret;
 }
 
+bool:HasUnlockedCarEquipment(playerid, equip)
+{
+	if(equip == 0) return true;
+	new sploded[64][32];
+	strexplode(sploded, PlayerInfo[playerid][UnlockedCarEquipment], "|");
+	new bool:toret = false;
+	for(new n = 0; n < sizeof(sploded); n++)
+	{
+   		if(IsNumeric(sploded[n]))
+   		{
+   		    if(equip == strval(sploded[n]))
+   		    {
+				toret = true;
+				break;
+   		    }
+   		}
+	}
+	return toret;
+}
+
 bool:HasUnlockedSkin(playerid, model)
 {
 	new sploded[64][32];
@@ -7208,6 +7232,16 @@ bool:HasUnlockedToy(playerid, model)
    		}
 	}
 	return toret;
+}
+
+UnlockCarEquipmentForPlayer(playerid, equip)
+{
+	if(!IsPlayerConnected(playerid) || PlayerInfo[playerid][LoggedIn] == false) return 0;
+	new fmt[128];
+	format(fmt, 128, "%d|", equip);
+	strcat(PlayerInfo[playerid][UnlockedCarEquipment], fmt);
+    SavePlayer(playerid);
+	return 1;
 }
 
 UnlockSkinForPlayer(playerid, model)
@@ -7249,6 +7283,7 @@ UnlockLoadoutForPlayer(playerid, loadout)
     SavePlayer(playerid);
 	return 1;
 }
+
 
 RemoveLoadoutFromPlayer(playerid, loadout)
 {
@@ -8957,6 +8992,8 @@ public OnGameModeInit()
 				`FightingStyle` int(3) NOT NULL DEFAULT '4',\
 				`DiscordID` varchar(18) NOT NULL DEFAULT 'NaN',\
 				`Email` varchar(321) NOT NULL DEFAULT 'NaN',\
+				`CarEquipment` int(11) NOT NULL DEFAULT '0',\
+        		`UnlockedCarEquipment` varchar(1024) NOT NULL DEFAULT '0|', \
 				PRIMARY KEY (`ID`),UNIQUE KEY `Name` (`Name`))", false);
 
 		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `LoginHistory` ( \
@@ -14062,7 +14099,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							{
 								new Float:AR;
 								GetPlayerArmour(playerid, AR);
-								SetPlayerArmour(playerid, AR+50.0);
+								SetPlayerArmour(playerid, floatadd(AR, 50.0));
 								GetPlayerArmour(playerid, AR);
 								Action(playerid, sprintf("has found a kevlar vest in the %s's trunk.", GetVehicleNameFromModelEx((GetVehicleModel(target)), 1)));
 								SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You found a kevlar vest in the vehicle. You now have %.1f armour.", AR);
@@ -14679,7 +14716,6 @@ CMD:nitrous(playerid, const params[])
 		{
 			vehicleMaxNos[vehicleid] = 250; // 25 seconds of NOS usage.
 		}
-
 		
 		foreach(new p : Player)
 		{
@@ -16588,6 +16624,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][Tokens] = 500;
 	PlayerInfo[playerid][LobbySkin] = 0;
 	PlayerInfo[playerid][DJ] = 0;
+	PlayerInfo[playerid][CarEquipment] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
 	format(PlayerInfo[playerid][Email], 321, "N/A");
 	SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
@@ -25262,6 +25299,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 		TrackedCar[vehs] = false;
 		CarRadioOn[vehs] = false;
 		carWasRobbed[vehs] = false;
+		CarHasEquipment[vehs] = true;
 		if(vehicleTeam[vehs] == 1)
 		{
 			SetVehicleNumberPlate(vehs, sprintf("%s-%d", callsignUnits[random(sizeof(callsignUnits))], randomEx(20, 30)));
@@ -33996,6 +34034,165 @@ CMD:blindfold(playerid, const params[])
 	return 1;
 }
 
+CMD:cartake(playerid)
+{
+	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a cop to use this!");
+	if(playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are injured or dead!");
+	if(ActionTime[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are performing another action now!");
+	if(PlayerInfo[playerid][CarEquipment] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your car has no equipment! {c9c9c9}(/carequipment to buy/equip)");
+	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be on foot!");
+	new car = GetClosestVehicle(playerid, 6.5);
+	if(!IsValidVehicle(car)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You aren't near any vehicles!");	
+	if(gameVehicle[playerid] != car) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} That is not your car!");
+	if(!IsVehicleCar(car)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} That's not a car...");
+	if(CarHasEquipment[car] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You already took the equipment from this car!");
+	new Float:vPos[3];
+	GetPosBehindVehicle(car, vPos[0], vPos[1], vPos[2]);
+	if(!IsPlayerInRangeOfPoint(playerid, 2.0, vPos[0], vPos[1], vPos[2])) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be at the trunk to use this command!");
+    new engine, lights, alarm, doors, bonnet, boot, objective;
+   	GetVehicleParamsEx(car,engine,lights,alarm,doors,bonnet,boot,objective);
+	if(boot != 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} The trunk is closed! {c9c9c9}(/trunk)");
+
+	CarHasEquipment[car] = false;
+	switch(PlayerInfo[playerid][CarEquipment])
+	{
+		case 0:
+		{
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your car has no equipment! {c9c9c9}(/carequipment to buy/equip)");
+		}
+		case 1: // 50 kevlar
+		{
+			new Float:AR;
+			GetPlayerArmour(playerid, AR);
+			if(AR > 75.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have more than 75.0 armour and can't use this right now!");
+
+			SetPlayerArmour(playerid, floatadd(AR, 50.0));
+			Action(playerid, sprintf("grabs a kevlar vest from his %s's trunk and puts it on.", GetVehicleNameFromModelEx(GetVehicleModel(car), vehicleTeam[car])));
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You equipped a kevlar vest and were given +50 armour.");
+		}
+		case 2: // extra medkit
+		{
+			if(PlayerInfo[playerid][MedKit] >= 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You already have max medkits! [5/5]");
+
+			PlayerInfo[playerid][MedKit]++;
+			Action(playerid, sprintf("grabs a medkit from his %s's trunk.", GetVehicleNameFromModelEx(GetVehicleModel(car), vehicleTeam[car])));
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You grabbed a medkit from your car - you now have %d / 5 medkits.", PlayerInfo[playerid][MedKit]);
+		}
+		case 3: // extra beanbag rounds
+		{
+			if(tazerEquipped[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please holster your taser/beanbag first!");
+
+			BeanbagBullets[playerid] += 4;
+			Action(playerid, sprintf("grabs some beanbag bullets from his %s's trunk.", GetVehicleNameFromModelEx(GetVehicleModel(car), vehicleTeam[car])));
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You grabbed 4 extra beanbag bullets from your car.");
+		}
+		default:
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: Error code: SIKERIM_69 - contact the developers.");
+		}
+	}
+	return 1;
+}
+
+CMD:carequipment(playerid)
+{
+	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in copchase!");
+
+	Dialog_Show(playerid, CAREQUIPMENT, DIALOG_STYLE_TABLIST_HEADERS, "{8888ff}Cop Car Equipment",\
+	"ID\tEquipment\tTokens\n\
+	{ff6347}0\t{ffffff}None\tFree, great price!\n\
+	{ff6347}1\t{ffffff}Kevlar vest\t500 tokens\n\
+	{ff6347}2\t{ffffff}Extra medkit\t450 tokens\n\
+	{ff6347}3\t{ffffff}+4 beanbag rounds\t250 tokens", "Select", "Close");
+	return 1;
+}
+
+Dialog:CAREQUIPMENT(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+         return 1;
+
+	switch(listitem)
+	{
+		case 0:
+		{
+			PlayerInfo[playerid][CarEquipment] = 0;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You no longer have car equipment as cop.");
+		}
+		case 1:
+		{
+			if(!HasUnlockedCarEquipment(playerid, 1))
+			{	
+				if(PlayerInfo[playerid][Tokens] < 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have enough tokens!");
+				
+				selectionID[playerid] = 1;
+				Dialog_Show(playerid, BUYCAREQUIPMENT, DIALOG_STYLE_MSGBOX, sprintf("Car Equipment %d", 1), \
+				"{ffff00}Description:{ffffff} You'll be able to equip kevlar from your trunk for +50 armour.", "Buy", "Exit");				
+			}
+			else
+			{
+				PlayerInfo[playerid][CarEquipment] = 1;
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed car equipment to Kevlar vest!");
+			}
+		}
+		case 2:
+		{
+			if(!HasUnlockedCarEquipment(playerid, 2))
+			{	
+				if(PlayerInfo[playerid][Tokens] < 450) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have enough tokens!");
+				
+				selectionID[playerid] = 2;
+				Dialog_Show(playerid, BUYCAREQUIPMENT, DIALOG_STYLE_MSGBOX, sprintf("Car Equipment %d", 2), \
+				"{ffff00}Description:{ffffff} You'll be able to grab an extra medkit from your trunk.", "Buy", "Exit");				
+			}
+			else
+			{
+				PlayerInfo[playerid][CarEquipment] = 2;
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed car equipment to Extra medkit!");
+			}			
+		}
+		case 3:
+		{
+			if(!HasUnlockedCarEquipment(playerid, 3))
+			{	
+				if(PlayerInfo[playerid][Tokens] < 250) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have enough tokens!");
+				
+				selectionID[playerid] = 3;
+				Dialog_Show(playerid, BUYCAREQUIPMENT, DIALOG_STYLE_MSGBOX, sprintf("Car Equipment %d", 3), \
+				"{ffff00}Description:{ffffff} You'll be able to grab extra 4 beanbag rounds from your trunk.", "Buy", "Exit");				
+			}
+			else
+			{
+				PlayerInfo[playerid][CarEquipment] = 3;
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed car equipment to +4 beanbag rounds!");
+			}			
+		}
+	}
+	return 1;
+}
+Dialog:BUYCAREQUPIMENT(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	new price = 999999;
+	switch(selectionID[playerid])
+	{
+		case 1: price = 500;
+		case 2: price = 450;
+		case 3: price = 250;
+	}
+
+	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_RED, "This equipment costs atleast %d Tokens!", price);
+	if(HasUnlockedCarEquipment(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_RED, "You have already unlocked this car equipment!");
+	
+	PlayerInfo[playerid][Tokens] -= price;
+
+	UnlockCarEquipmentForPlayer(playerid, selectionID[playerid]);
+
+	SavePlayer(playerid);
+	SendClientMessageEx(playerid, COLOR_GREEN, "You have successfully unlocked this car equipment. Set it using /carequipment now.");
+	return 1;
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8220];
@@ -34005,11 +34202,11 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /low /admins /spec /medkit /toolkit /nitrous");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun /swapseats");
-	strcat(cmdStr, "\n{F4DCDC}[GAME] /hydraulics");
+	strcat(cmdStr, "\n{F4DCDC}[GAME] /hydraulics /carequipment");
 
 	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject /rob /robcar /steal");
 
-	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /placespike /placeroadblock /removeroadblock /r /m(egaphone) /tr(acker)");
+	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /cartake /placespike /placeroadblock /removeroadblock /r /m(egaphone) /tr(acker)");
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram /defusekit");
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
@@ -35503,6 +35700,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "CopCarColor2", PlayerInfo[playerid][CopCarCol][1]);
 		cache_get_value_name_int(0, "LoadoutFugitive", PlayerInfo[playerid][LoadoutFugitive]);
 		cache_get_value_name_int(0, "LoadoutCop", PlayerInfo[playerid][LoadoutCop]);
+		cache_get_value_name_int(0, "CarEquipment", PlayerInfo[playerid][CarEquipment]);
 		cache_get_value_name_int(0, "Muted", PlayerInfo[playerid][Muted]);
 		cache_get_value_name_int(0, "MuteTimeLeft", PlayerInfo[playerid][MuteTimeLeft]);
 		cache_get_value_name_int(0, "Warns", PlayerInfo[playerid][Warns]);
@@ -35551,6 +35749,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name(0, "CarsUnlocked", PlayerInfo[playerid][CarsUnlocked], 1024);
 		cache_get_value_name(0, "ToysUnlocked", PlayerInfo[playerid][ToysUnlocked], 1024);
 		cache_get_value_name(0, "LoadoutsUnlocked", PlayerInfo[playerid][LoadoutsUnlocked], 1024);
+		cache_get_value_name(0, "UnlockedCarEquipment", PlayerInfo[playerid][UnlockedCarEquipment], 1024);
 		cache_get_value_name(0, "ClanRank", PlayerInfo[playerid][ClanRank], 24);
 		cache_get_value_name(0, "AdminNotes", PlayerInfo[playerid][AdminNotes], 1560);
 
