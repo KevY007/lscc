@@ -21247,7 +21247,9 @@ StopGame(reason)
 
 ShowMVP(playerid, mvp_id, mvp_kills, bool:play_music_kit = false)
 {
-	// some shit here, probably gonna make a textdraw later idk
+	// only temporary so i dont get dumb "symbol never used" warnings
+	SendClientMessageEx(playerid, COLOR_YELLOW, "[MVP] {ffffff}This round's MVP was %s with %d kills!", PlayerName(mvp_id, true), mvp_kills);
+	if(play_music_kit) PlayAudioStreamForPlayer(playerid, "https://iradeo.com/stream/159756.pls");
 	return 1;
 }
 
@@ -33454,6 +33456,9 @@ AdvanceWarRound()
 		{
 			new init = WarClan[0];
 			new acc = WarClan[1];
+
+			ClanData[GetClanBySQL(init)][PeaceHours] = 12;
+			ClanData[GetClanBySQL(acc)][PeaceHours] = 12;
 
 			if(WarPoints[0] > WarPoints[1])
 			{
