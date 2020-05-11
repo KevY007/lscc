@@ -32633,7 +32633,7 @@ CMD:warinfo(playerid)
     strcat(tutStr, "{FFD70F}The clan war initiator and acceptor will have to choose two members to bring to the war.\n");
     strcat(tutStr, "{FFD70F}The clan war is played in three rounds, each in a different map with different weapons.\n");
     strcat(tutStr, "{FFD70F}At the end of third round, clan with more points wins the war and the war members receive 500 tokens.\n");
-    strcat(tutStr, "{FFD70F}After being in a war, a clan has to wait 12 hours before it can participate in another one.\n");
+    strcat(tutStr, "{FFD70F}After being in a war, a clan has to wait 3 hours before it can participate in another one.\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Clan War Help", tutStr, "Okay", "");		
 }
 
@@ -33457,8 +33457,8 @@ AdvanceWarRound()
 			new init = WarClan[0];
 			new acc = WarClan[1];
 
-			ClanData[GetClanBySQL(init)][PeaceHours] = 12;
-			ClanData[GetClanBySQL(acc)][PeaceHours] = 12;
+			ClanData[GetClanBySQL(init)][PeaceHours] = 3;
+			ClanData[GetClanBySQL(acc)][PeaceHours] = 3;
 
 			if(WarPoints[0] > WarPoints[1])
 			{
