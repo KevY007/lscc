@@ -12161,12 +12161,30 @@ CMD:streamforall(playerid, const params[])
 
 	new url[128];
 
-	if(sscanf(params, "s[128]", url)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] streamforall [url]");
+	if(sscanf(params, "s[128]", url)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] streamforall [url | enter 'server' for radio stations]");
     if(!strcmp(url, "dayumboy")) format(url, 128, "https://k003.kiwi6.com/hotlink/ph8juljwkm/extremefeaturedzombie-nightmare.mp3");
 	if(!strcmp(url, "lasagna")) format(url, 128, "https://iradeo.com/stream/159756.pls");
     if(!strcmp(url, "english")) format(url, 128, "http://k007.kiwi6.com/hotlink/sua1wdb0jw/English_motherfucker_Do_you_speak_it_.mp3");
     if(!strcmp(url, "uktop40")) format(url, 128, "http://relay2.181.fm:8070");
   	if(!strcmp(url, "uktop40ex")) format(url, 128, "http://relay.181.fm:8070");
+	if(!strcmp(url, "server"))
+	{
+		Dialog_Show(playerid, DJ_SETSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Server Stations",\
+		"Name\tGenre\n\
+		Faymus Radio\tRap, Hip Hop\n\
+		Radio Record\tRuski Hardbass\n\
+		MoveDaHouse\tHouse, Techno\n\
+		DLTR Radio\tHip Hop\n\
+		Istanbul FM\tTurkish radio\n\
+		COOL Radio\tSerbian Pop\n\
+		Smooth Jazz Global\tSmooth Jazz\n\
+		242 Radio Stream\tOldies, Rock\n\
+		Underground FM\tDrum & Bass\n\
+		Trap FM\tTrap\n\
+		Narodni FM\tCroatian radio\n\
+		Pigpen Radio\tHip Hop, Reggae, etc."\
+		,"Play", "Close");		
+	}
 
 	if(PlayerInfo[playerid][Anonymous] == false)
 	{
@@ -12175,6 +12193,28 @@ CMD:streamforall(playerid, const params[])
 	foreach(new p : Player) { PlayAudioStreamForPlayer(p, url); }
 
 	format(CurrentDJStream, 128, url);
+	return 1;
+}
+Dialog:DJ_SETSTATION(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 0;
+
+	switch(listitem)
+	{
+		case 0:	PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8078/listen.pls&t=.pls");
+		case 1: PlayAudioStreamForAll("http://air.radiorecord.ru:805/hbass_128");
+		case 2: PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls");
+		case 3: PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls");
+		case 4: PlayAudioStreamForAll("https://stream2.rtvtakip.com:7000");
+		case 5: PlayAudioStreamForAll("https://live.coolradio.rs/cool128");
+		case 6: PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls");
+		case 7: PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls");
+		case 8: PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls");
+		case 9: PlayAudioStreamForAll("http://radio.trap.fm/listen192.pls");
+		case 10: PlayAudioStreamForAll("http://live.narodni.hr:8063/stream");
+		case 11: PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk6.internet-radio.com:8213/listen.pls&t=.pls");
+	}
+	SendClientMessage(playerid, COLOR_LIGHTBLUE, "Station set! It should start playing in the next 2-3 seconds.");
 	return 1;
 }
 
@@ -32658,6 +32698,7 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CLAN WARS{ffffff} have been added! Use {ffff00}/warinfo{ffffff} for more info!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti car ram{ffffff} system has been added! {c9c9c9}(toggleable through /serveroptions)\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} DJs can now enter {ffff00}/streamforall server{ffffff} to play the server's radio stations.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /kill can no longer be used when copchase is about to begin.\n");
