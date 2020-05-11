@@ -27238,7 +27238,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 			{
 				foreach(new c : WarMembers)
 				{
-					SendClientMessageEx(c, COLOR_LIGHTYELLOW, "[%s] %s has killed %s [%s].", ClanData[PlayerInfo[killerid][ClanID]][Name], PlayerName(killerid, true), PlayerName(playerid, true), ClanData[PlayerInfo[playerid][ClanID]][Name]);				
+					SendClientMessageEx(c, COLOR_LIGHTYELLOW, "[%s] %s has killed %s [%s].", ClanData[GetClanBySQL(PlayerInfo[killerid][ClanID])][Name], PlayerName(killerid, true), PlayerName(playerid, true), ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][Name]);
 				}
 			}
 		}
@@ -33030,9 +33030,11 @@ CMD:war(playerid, const params[])
 	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are not in any clan!");
 	if(PlayerInfo[playerid][ClanTier] > 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Only tier 0 and 1 can initiate a clan war!");
 	if(PlayerInfo[playerid][Tokens] < 500) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must have 500 tokens to start a clan war!");
-	if(ClanData[PlayerInfo[playerid][ClanID]][PeaceHours] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your clan was recently in a war and can't be part of another for %d more hours!", ClanData[PlayerInfo[playerid][ClanID]][PeaceHours]);
+	if(ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][PeaceHours] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your clan was recently in a war and can't be part of another for %d more hours!", ClanData[PlayerInfo[playerid][ClanID]][PeaceHours]);
 	if(ClanWarOn) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} A clan war is already in progress, you can't start a clan war now!");	
-	if(GetPVarInt(playerid, "RequestingWarWith") != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You already requested a war with %d !", GetPVarInt(playerid, "RequestingWarWith"));
+	if(GetPVarInt(playerid, "RequestingWarWith") != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You already requested a war with %s !", PlayerName(GetPVarInt(playerid, "RequestingWarWith")));
+
+	if(GetClanBySQL(PlayerInfo[playerid][ClanID]) == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Your clan is invalid! Error 0xDE2");
 
 	new enoughMembers = 1; // counting the playerid
 	foreach(new i : Player)
@@ -33053,11 +33055,13 @@ CMD:war(playerid, const params[])
 	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target not connected or logged in!");
 	if(PlayerInfo[target][inGame] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target is in copchase!");
 	if(target == playerid) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't go to war with yourself... or can you?");
-	if(PlayerInfo[target][ClanID] == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target isn't in any clan!");
+	if(PlayerInfo[target][ClanID] == -1 || GetClanBySQL(PlayerInfo[target][ClanID]) == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target isn't in any clan!");
 	if(PlayerInfo[target][ClanTier] > 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target must be tier 0 or 1!");
 	if(PlayerInfo[target][Tokens] < 500) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target doesn't have 500 tokens!");
 	new targetClan = PlayerInfo[target][ClanID];
-	if(ClanData[targetClan][PeaceHours] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target's clan was recently in a war and can't be part of another for %d more hours.", ClanData[targetClan][PeaceHours]);
+	new targetClanIter = GetClanBySQL(PlayerInfo[target][ClanID]);
+
+	if(ClanData[targetClanIter][PeaceHours] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target's clan was recently in a war and can't be part of another for %d more hours.", ClanData[targetClan][PeaceHours]);
 	if(GetPVarInt(target, "RequestingWarWith") != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target already requested clan war with someone!");
 	
 	enoughMembers = 1; // counting the target
@@ -33098,10 +33102,10 @@ public ClearWarRequest(pID, tID)
 CMD:acceptwar(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't do this in copchase!");
-	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are not in any clan!");
+	if(PlayerInfo[playerid][ClanID] == -1 || GetClanBySQL(PlayerInfo[playerid][ClanID]) == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are not in any clan!");
 	if(PlayerInfo[playerid][ClanTier] > 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Only tier 0 and 1 can accept a clan war!");
 	if(PlayerInfo[playerid][Tokens] < 500) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must have 500 tokens to start a clan war!");
-	if(ClanData[PlayerInfo[playerid][ClanID]][PeaceHours] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your clan was recently in a war and can't be part of another for %d more hours!", ClanData[PlayerInfo[playerid][ClanID]][PeaceHours]);
+	if(ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][PeaceHours] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your clan was recently in a war and can't be part of another for %d more hours!", ClanData[PlayerInfo[playerid][ClanID]][PeaceHours]);
 	if(ClanWarOn) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Too late! A clan war is already in progress.");
 
 	new initiator = INVALID_PLAYER_ID;
@@ -33109,6 +33113,8 @@ CMD:acceptwar(playerid, const params[])
 	if(!IsPlayerConnected(initiator) || PlayerInfo[initiator][LoggedIn] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target not connected or logged in!");
 
 	if(GetPVarInt(initiator, "RequestingWarWith") != playerid) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target didn't request a war with you! {c9c9c9}kinda sad ngl...");
+
+	if(PlayerInfo[initiator][ClanID] == -1 || GetClanBySQL(PlayerInfo[initiator][ClanID]) == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Target's clan is invalid!");
 
 	ClanWarOn = true;
 
@@ -33179,6 +33185,7 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 		ClearClanWar();
 		return 1;
 	}
+
 	new target;
 	if(sscanf(inputtext, "u", target))
 	{
@@ -33233,14 +33240,14 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 
 	foreach(new w : WarMembers)
 	{
-		SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s has added %s to the war!");
+		SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s has added %s to the war!", PlayerName(playerid, true), PlayerName(target, true));
 	}
 
 	if(WarMembers[WarTeam[playerid]] >= 3)
 	{
 		foreach(new w : WarMembers)
 		{
-			SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} Clan %s now has 3/3 members and is ready to start!", ClanData[WarClan[WarTeam[playerid]]][Name]);
+			SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} Clan %s now has 3/3 members and is ready to start!", ClanData[GetClanBySQL(WarClan[WarTeam[playerid]])][Name]);
 		}		
 	}
 	else ShowWarDialog(playerid);
@@ -33267,7 +33274,7 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 			SendClientMessageEx(w, COLOR_GREEN, "TIP:{ffffff} Use {ffff00}/c {ffffff}to communicate!");
 		}
 		SetTimer("StartClanWar", 5000, false);
-		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}Clan war between %s and %s starts in five seconds!", ClanData[WarClan[0]][Name], ClanData[WarClan[1]][Name]);
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}Clan war between %s and %s starts in five seconds!", ClanData[GetClanBySQL(WarClan[0])][Name], ClanData[GetClanBySQL(WarClan[1])][Name]);
 	}
 	return 1;
 }
@@ -33391,7 +33398,7 @@ AdvanceWarRound()
 
 			if(WarPoints[0] > WarPoints[1])
 			{
-				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s won against %s with %s points!", ClanData[init][Name], ClanData[acc][Name], WarPoints[0]);
+				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s won against %s with %s points!", ClanData[GetClanBySQL(init)][Name], ClanData[GetClanBySQL(acc)][Name], WarPoints[0]);
 				foreach(new w : WarMembers)
 				{
 					if(WarTeam[w] == 0)
@@ -33403,7 +33410,7 @@ AdvanceWarRound()
 			}
 			else if(WarPoints[0] < WarPoints[1])
 			{
-				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s won against %s with %s points!", ClanData[acc][Name], ClanData[init][Name], WarPoints[1]);
+				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s won against %s with %s points!", ClanData[GetClanBySQL(acc)][Name], ClanData[GetClanBySQL(init)][Name], WarPoints[1]);
 				foreach(new w : WarMembers)
 				{
 					if(WarTeam[w] == 1)
@@ -33415,7 +33422,7 @@ AdvanceWarRound()
 			}
 			else
 			{
-				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s's war against  %s ended with a tie!", ClanData[acc][Name], ClanData[init][Name]);
+				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s's war against %s ended with a tie!", ClanData[GetClanBySQL(acc)][Name], ClanData[GetClanBySQL(init)][Name]);
 				foreach(new w : WarMembers)
 				{
 					if(WarTeam[w] == 1)
@@ -33440,7 +33447,7 @@ public StartClanWar()
 {
 	if(ClanWarOn == false) return 0;
 
-	printf("[CLAN WAR] Clan war between %s and %s starting...", ClanData[WarClan[0]][Name], ClanData[WarClan[1]][Name]);
+	printf("[CLAN WAR] Clan war between %s and %s starting...", ClanData[GetClanBySQL(WarClan[0])][Name], ClanData[GetClanBySQL(WarClan[1])][Name]);
 
 	WarRound = 0;
 	ClanTimer = SetTimerEx("ClanWarHandler", 15000, true, "ii", WarClan[0], WarClan[1]);
