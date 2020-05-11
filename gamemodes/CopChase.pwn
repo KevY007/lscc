@@ -72,7 +72,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -12572,6 +12572,8 @@ CMD:iamabot(playerid, const params[])
 	return 0;
 }
 
+new bool:ramWarnSent[MAX_PLAYERS];
+
 public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
@@ -12585,7 +12587,7 @@ public OnPlayerConnect(playerid)
 	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 
 	botOOCMsg[playerid] = false;
-
+	ramWarnSent[playerid] = false;
 	cancelledAction[playerid] = false;
 	SwappingWith[playerid] = -1;
 	lastSwapTime[playerid] = gettime();
@@ -16960,6 +16962,10 @@ CMD:parkour1(playerid, const params[])
 	SetPlayerInterior(playerid, 0);
 	SetPlayerHealth(playerid, 100.0);
 	SetPlayerArmour(playerid, 100.0);
+
+	TogglePlayerControllable(playerid, false);
+	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
+
 	PlayerInfo[playerid][AutoJoin] = false;
 	PlayerInfo[playerid][InParkour] = true;
 	return 1;
@@ -16990,6 +16996,10 @@ CMD:parkour2(playerid, const params[])
 	SetPlayerInterior(playerid, 0);
 	SetPlayerHealth(playerid, 100.0);
 	SetPlayerArmour(playerid, 100.0);	
+	
+	TogglePlayerControllable(playerid, false);
+	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
+
 	PlayerInfo[playerid][AutoJoin] = false;
 	PlayerInfo[playerid][InParkour] = true;
 	return 1;
@@ -17012,6 +17022,10 @@ CMD:parkour3(playerid, const params[])
 	SetPlayerInterior(playerid, 0);
 	SetPlayerHealth(playerid, 100.0);
 	SetPlayerArmour(playerid, 100.0);	
+	
+	TogglePlayerControllable(playerid, false);
+	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
+
 	PlayerInfo[playerid][AutoJoin] = false;
 	PlayerInfo[playerid][InParkour] = true;
 	return 1;
@@ -17034,6 +17048,10 @@ CMD:parkour4(playerid, const params[])
 	SetPlayerInterior(playerid, 0);
 	SetPlayerHealth(playerid, 100.0);
 	SetPlayerArmour(playerid, 100.0);	
+	
+	TogglePlayerControllable(playerid, false);
+	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
+
 	PlayerInfo[playerid][AutoJoin] = false;
 	PlayerInfo[playerid][InParkour] = true;
 	return 1;
@@ -21978,6 +21996,13 @@ public OnVehicleModEx(playerid, vehicleid, componentid, illegal)
 
 #endif
 
+forward resetRamWarn(playerid);
+public resetRamWarn(playerid)
+{
+	ramWarnSent[playerid] = false;
+	return 1;
+}
+
 public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 {
     if(issuerid != INVALID_PLAYER_ID && PlayerInfo[playerid][inGame] && PlayerInfo[issuerid][inGame])
@@ -21986,11 +22011,27 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 		{
 			if(weaponid == 49 && GetPlayerVehicleID(issuerid) != INVALID_VEHICLE_ID) // if hit by car
 			{
-				SetVehicleVelocity(GetPlayerVehicleID(issuerid), 0.0, 0.0, 0.0); // this should stop the car?	
+				new Float:vel[3];
+				GetVehicleVelocity(GetPlayerVehicleID(issuerid), vel[0], vel[1], vel[2]);
+				SetVehicleVelocity(GetPlayerVehicleID(issuerid), (vel[0] * -1)/2, (vel[1] * -1)/2, (vel[2] * -1)/2);
+
+				TogglePlayerControllable(issuerid, false);
+				SetTimerEx("Unfreeze", 1000, false, "i", issuerid);
+
 				GameTextForPlayer(issuerid, "~r~No ramming!", 2000, 6);
 				TogglePlayerControllable(playerid, true);
 				ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-				SendAdminMessage(sprintf("Player %s (%d) possibly car-rammed player %s (%d).", PlayerName(issuerid, true), issuerid, PlayerName(playerid, true), playerid));
+
+				if(ramWarnSent[issuerid] == false) // to prevent spam, probably could make this in a better way but fcuk it
+				{
+					SendAdminMessage(sprintf("Player %s (%d) possibly car-rammed player %s (%d).", PlayerName(issuerid, true), issuerid, PlayerName(playerid, true), playerid));
+					ramWarnSent[issuerid] = true;
+					SetTimerEx("resetRamWarn", 10000, false, "i", issuerid);
+				}
+
+				new Float:HP;
+				GetPlayerHealth(playerid, HP);
+				SetPlayerHealth(playerid, HP+5.0);
 			}
 		}
 
@@ -32701,6 +32742,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} DJs can now enter {ffff00}/streamforall server{ffffff} to play the server's radio stations.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players will now be frozen upon joining parkour to prevent falling through the map.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /kill can no longer be used when copchase is about to begin.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
