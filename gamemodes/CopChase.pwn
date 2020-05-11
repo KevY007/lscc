@@ -1488,6 +1488,7 @@ new ProxyCheck = 65535;
 new AntiBH = 65535;
 new AntiCBug = 65535;
 new AntiCarSurf = 65535;
+new AntiRam = 65535;
 new SlowOOC = 65535;
 new MinSpecialMapPlayers = 65535;
 new IPSTACK_ACCESSKEY[48] = "NaN";
@@ -6119,6 +6120,7 @@ ReloadServerOptions()
 		dini_IntSet("Server.ini", "AntiBH", 1);
 		dini_IntSet("Server.ini", "AntiCBug", 1);
 		dini_IntSet("Server.ini", "AntiCarSurf", 1);
+		dini_IntSet("Server.ini", "AntiRam", 1);
 		dini_IntSet("Server.ini", "LastLogClear", gettime());
 		//dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 		dini_Set("Server.ini", "IpStackAPIKey", "NaN");
@@ -6141,6 +6143,9 @@ ReloadServerOptions()
 
 	if(AntiCarSurf != 65535) dini_IntSet("Server.ini", "AntiCarSurf", AntiCarSurf);
 	else AntiCarSurf = dini_Int("Server.ini", "AntiCarSurf");
+
+	if(AntiRam != 65535) dini_IntSet("Server.ini", "AntiRam", AntiRam);
+	else AntiRam = dini_Int("Server.ini", "AntiRam");
 
     if(MinSpecialMapPlayers != 65535) dini_IntSet("Server.ini", "MinSpecialMapPlayers", MinSpecialMapPlayers);
     else MinSpecialMapPlayers = dini_Int("Server.ini", "MinSpecialMapPlayers");
@@ -21937,6 +21942,18 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 {
     if(issuerid != INVALID_PLAYER_ID && PlayerInfo[playerid][inGame] && PlayerInfo[issuerid][inGame])
     {
+		if(AntiRam == 1)
+		{
+			if(weaponid == 49 && GetPlayerVehicleID(issuerid) != INVALID_VEHICLE_ID) // if hit by car
+			{
+				SetVehicleVelocity(GetPlayerVehicleID(issuerid), 0.0, 0.0, 0.0); // this should stop the car?	
+				GameTextForPlayer(issuerid, "~r~No ramming!", 2000, 6);
+				TogglePlayerControllable(playerid, true);
+				ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+				SendAdminMessage(sprintf("Player %s (%d) possibly car-rammed player %s (%d).", PlayerName(issuerid, true), issuerid, PlayerName(playerid, true), playerid));
+			}
+		}
+
 		if(PlayerInfo[issuerid][currentTeam] == 1 && PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot]
 		&& gameMap != 5 && gameMap != 6 && tazerEquipped[issuerid] == false)
 		{
@@ -30539,6 +30556,22 @@ CMD:serveroptions(playerid, const params[])
 	    }
 	    ReloadServerOptions();
 	}
+	else if(!strcmp(option, "antiram"))
+	{
+	    if(AntiRam == 0)
+	    {
+	    	AntiRam = 1;
+	    	SendAdminMessage(sprintf("Anti Car Surf has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Anti Car Ram enabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	    }
+	    else
+	    {
+	    	AntiRam = 0;
+	    	SendAdminMessage(sprintf("Anti Car Surf has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+			LogInstant("Server Options", "Server", "%s Anti Car Ram disabled by %s.", TimeDate(), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	    }
+	    ReloadServerOptions();
+	}
 	else if(!strcmp(option, "specialmapplayers"))
 	{
 		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <specialmapplayers> <minimum players>");
@@ -30639,7 +30672,7 @@ CMD:serveroptions(playerid, const params[])
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
 		SendClientMessageEx(playerid, COLOR_GREY, "[gpcibancheck, proxycheck, specialmapplayers, slowooc, experimentalfeatures, antibh, ipkey, proxykey, anticbug, anticarsurf]");
-		SendClientMessageEx(playerid, COLOR_GREY, "[teambalance <event/copchase>]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[teambalance <event/copchase>, antiram]");
 	}
 	return 1;
 }
@@ -32098,25 +32131,6 @@ CMD:p2p(playerid, const params[])
 	return 1;
 }
 
-CMD:debug_anticarsurf(playerid)
-{
-	if(PlayerInfo[playerid][Admin] < 6) return 0;
-	
-	if(AntiCarSurf == 0)
-	{
-	  	AntiCarSurf = 1;
-	   	SendAdminMessage(sprintf("Anti Car Surf has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This is debug-only command for developers!");
-	}
-	else
-	{
-	   	AntiCarSurf = 0;
-	   	SendAdminMessage(sprintf("Anti Car Surf has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This is debug-only command for developers!");
-	}
-	return 1;
-}
-
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -32643,6 +32657,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CLAN WARS{ffffff} have been added! Use {ffff00}/warinfo{ffffff} for more info!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti car ram{ffffff} system has been added! {c9c9c9}(toggleable through /serveroptions)\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /kill can no longer be used when copchase is about to begin.\n");
