@@ -10736,11 +10736,18 @@ CMD:beanbag(playerid)
 		SetPlayerChatBubble(playerid, sprintf("* is deploying a beanbag *"), COLOR_ME2, 25.0, 700);
 		CanUseTaser[playerid] = false;
 
-		SendClientMessageEx(playerid, COLOR_ACMD, "[#] {FFFFFF}Beanbag will deploy in %d seconds...",  \
-		(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 1) ? "1" : "4");
+		if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 1)
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[#] {FFFFFF}Beanbag will deploy in 1 second.. (loadout perk)");
 
-		SetTimerEx("DeployTaserBeanbag", 1, false, "ddd", playerid, \
-		(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 1) ? 2 : 0, 1);
+			SetTimerEx("DeployTaserBeanbag", 1, false, "ddd", playerid, 2, 1);
+		}
+		else
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[#] {FFFFFF}Beanbag will deploy in 4 seconds...");
+
+			SetTimerEx("DeployTaserBeanbag", 1, false, "ddd", playerid, 0, 1);
+		}
 	}
 	else
 	{
