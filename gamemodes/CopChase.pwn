@@ -27316,7 +27316,7 @@ Dialog:SELLLOADOUT(playerid, response, listitem, inputtext[])
 }
 
 
-Dialog:LOADOUT_FUGI_HANDGUN(playerid, response, listitem, inputtext[])
+Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
 
@@ -27709,52 +27709,79 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
 
+	new availCol[12] = "{00FF33}";
+	new unavailCol[12] = "{FF0000}";
+
+	new eDialogStr[1024];
+	format(eDialogStr, sizeof eDialogStr, "");
+
 	SetPVarInt(playerid, "EditLoadoutTeam", 0);
 	SetPVarInt(playerid, "EditLoadoutSection", listitem);
 	switch(listitem)
 	{
 		case 0: 
 		{
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Handgun", \
-				"None\tN/A\n\
-				Desert Eagle\tFree\n\
-				Colt .45\t100 Score\n\
-				SDPistol\t150 Kills\n\
-				Tec9\t1000 Score\n\
-				Uzi\t500 Kills\n", "Select", "Exit");
+			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
+				Desert Eagle\t{FFFFFF}Free\r\n\
+				Colt .45\t%s100 Score\r\n\
+				SDPistol\t%s150 Kills\r\n\
+				Tec9\t%s1000 Score\r\n\
+				Uzi\t%s500 Kills\r\n", PlayerInfo[playerid][Score] >= 100 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Kills] >= 150 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Kills] >= 500 ? availCol : unavailCol);
+
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Handgun", eDialogStr, "Select", "Exit");
 		}
 		case 1:
 		{
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", \
-				"None\tN/A\n\
-				Shotgun\tFree\n\
-				AK47\t300 Kills\n\
-				M4\t500 Kills\n\
-				MP5\t1000 Kills\n\
-				SPAS-12\t2500 Score\n\
-				Sawed Off\t5000 Kills\n", "Select", "Exit");
+			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
+				Shotgun\t{FFFFFF}Free\r\n\
+				AK47\t%s300 Kills\r\n\
+				M4\t%s500 Kills\r\n\
+				MP5\t%s1000 Kills\r\n\
+				SPAS-12\t%s2500 Score\r\n\
+				Sawed Off\t%s5000 Kills\r\n", PlayerInfo[playerid][Kills] >= 300 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Kills] >= 500 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Kills] >= 1000 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Score] >= 2500 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Kills] >= 5000 ? availCol : unavailCol);
+
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", eDialogStr, "Select", "Exit");
 		}
 		case 2:
 		{
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Heavy/Perk 1", \
-				"None\tN/A\n\
-				County Rifle\t1250 Kills\n\
-				Sniper Rifle\t2000 Kills\n\
-				+1 Grenade\t750 Score\n\
-				+1 Molotov\t1000 Score\n\
-				+1 Car Bomb\t2000 Score\n\
-				+1 Jammer Level (+60 seconds)\t2500 Score\n", "Select", "Exit");
+			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
+				County Rifle\t%s1250 Kills\r\n\
+				Sniper Rifle\t%s2000 Kills\r\n\
+				+1 Grenade\t%s750 Score\r\n\
+				+1 Molotov\t%s1000 Score\r\n\
+				+1 Car Bomb\t%s2000 Score\r\n\
+				+1 Jammer Level (+60 seconds)\t%s2500 Score\r\n", PlayerInfo[playerid][Kills] >= 1250 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Kills] >= 2000 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Score] >= 750 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Score] >= 2000 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Score] >= 2500 ? availCol : unavailCol);
+
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Heavy/Perk 1", eDialogStr, "Select", "Exit");
 		}
 		case 3:
 		{
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", \
-				"None\tN/A\n\
-				+1 Grenade\t750 Score\n\
-				+1 Molotov\t1000 Score\n\
-				+1 Car Bomb\t20 Escapes\n\
-				+1 Jammer Level (+60 seconds)\t35 Escapes\n\
-				1x Explosive Bullet\t7500 Kills\n\
-				Heavy Armour (250 AR)\t50 Escapes\n", "Select", "Exit");
+			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
+				+1 Grenade\t%s750 Score\r\n\
+				+1 Molotov\t%s1000 Score\r\n\
+				+1 Car Bomb\t%s20 Escapes\r\n\
+				+1 Jammer Level (+60 seconds)\t%s35 Escapes\r\n\
+				1x Explosive Bullet\t%s7500 Kills\r\n\
+				Heavy Armour (250 AR)\t%s50 Escapes\r\n", PlayerInfo[playerid][Score] >= 750 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Escapes] >= 20 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Escapes] >= 35 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Kills] >= 7500 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Escapes] >= 50 ? availCol : unavailCol);
+
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", eDialogStr, "Select", "Exit");
 		}
 	}
 	return 1;
@@ -27764,46 +27791,66 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
 
+	new availCol[12] = "{00FF33}";
+	new unavailCol[12] = "{FF0000}";
+
+	new eDialogStr[1024];
+
 	SetPVarInt(playerid, "EditLoadoutTeam", 1);
 	SetPVarInt(playerid, "EditLoadoutSection", listitem);
 	switch(listitem)
 	{
 		case 0: 
 		{
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Handgun", \
-				"None\tN/A\n\
-				Desert Eagle\tFree\n\
-				SDPistol\t150 Kills\n\
-				Tec9\t10 Arrests\n\
-				Uzi\t20 Arrests\n", "Select", "Exit");
+			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
+				Desert Eagle\t{FFFFFF}Free\r\n\
+				SDPistol\t%s150 Kills\r\n\
+				Tec9\t%s10 Arrests\r\n\
+				Uzi\t%s20 Arrests\r\n", PlayerInfo[playerid][Kills] >= 150 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Arrests] >= 10 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Arrests] >= 20 ? availCol : unavailCol);
+
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Handgun", eDialogStr, "Select", "Exit");
 		}
 		case 1:
 		{
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", \
-				"None\tN/A\n\
-				Shotgun\tFree\n\
-				M4\t200 Score\n\
-				AK47\t300 Kills\n\
-				MP5\t500 Kills\n\
-				SPAS-12\t100 Arrests\n\
-				Sawed Off\t250 Arrests\n", "Select", "Exit");
+			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
+				Shotgun\t{FFFFFF}Free\r\n\
+				M4\t%s200 Score\r\n\
+				AK47\t%s300 Kills\r\n\
+				MP5\t%s500 Kills\r\n\
+				SPAS-12\t%s100 Arrests\r\n\
+				Sawed Off\t%s250 Arrests\r\n", PlayerInfo[playerid][Score] >= 200 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Kills] >= 300 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Kills] >= 500 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Arrests] >= 100 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Arrests] >= 250 ? availCol : unavailCol);
+
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", eDialogStr, "Select", "Exit");
 		}
 		case 2:
 		{
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Heavy/Perk 1", \
-				"None\tN/A\n\
-				County Rifle\t750 Kills\n\
-				Sniper Rifle\t1000 Kills\n\
-				+3 Beanbag Rounds\t1000 Score\n\
-				+10m Beanbag Range\t2000 Kills\n", "Select", "Exit");
+			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
+				County Rifle\t%s750 Kills\r\n\
+				Sniper Rifle\t%s1000 Kills\r\n\
+				+3 Beanbag Rounds\t%s1000 Score\r\n\
+				+10m Beanbag Range\t%s2000 Kills\r\n", PlayerInfo[playerid][Kills] >= 750 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Kills] >= 1000 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol,
+				PlayerInfo[playerid][Kills] >= 2000 ? availCol : unavailCol);
+
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Heavy/Perk 1", eDialogStr, "Select", "Exit");
 		}
 		case 3:
 		{
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", \
-				"None\tN/A\n\
-				1s to deploy beanbag\t100 Arrests\n\
-				+10m Beanbag Range\t150 Arrests\n\
-				Heavy Armour (300 AR) & Bomb Suit\t200 Arrests\n", "Select", "Exit");
+			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
+				1s to deploy beanbag\t%s100 Arrests\r\n\
+				+10m Beanbag Range\t%s150 Arrests\r\n\
+				Heavy Armour (300 AR) & Bomb Suit\t%s200 Arrests\r\n", PlayerInfo[playerid][Arrests] >= 100 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Arrests] >= 150 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Arrests] >= 200 ? availCol : unavailCol);
+
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", eDialogStr, "Select", "Exit");
 		}
 	}
 	return 1;
