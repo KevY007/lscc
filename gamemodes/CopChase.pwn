@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -1154,6 +1154,10 @@ new Interiors[][E_INTERIOR_DATA] =
 	{"Police Department 3", 0, 1554.4457, -1671.8848, -40.5941},
 	{"Small House", 0, 669.4931, -1691.1508, -25.7441}
 };
+
+new LobbyScoreboard[4]; // self explanatory
+new LobbyAdminMSG; // blackboard in lobby where senior+ can set custom messages
+new Text3D:LobbyMVPLabel;
 
 new bool:BarricadedDoor[] = false; 
 new bool:DoorBeingRammed[] = false;
@@ -3282,11 +3286,11 @@ new Float:ConnectCameras[][][] =
 		{1499.772827, -1583.301269, 68.992271},
 		{1515.130371, -1675.640502, 30.957967}
 	}*/
-	{ // LSCC 5.4.4-R1 Lobby
-		{1210.0409, 1333.1537, 3011.6294},
-		{1215.9269, 1351.4452, 3011.6697},
-		{1196.4541, 1366.3542, 3012.1426},
-		{1197.1897, 1369.9054, 3014.4390}
+	{ // LSCC 5.6 lobby
+		{1498.7853, -1057.7814, 154.5807},
+		{1512.2299, -1057.9015, 154.5807},
+		{1498.7706, -1058.7867, 154.4906},
+		{1512.2134, -1058.9066, 154.4855}
 	}
 };
 
@@ -9091,6 +9095,7 @@ ClearVotes(reason)
 forward HourUpdateTimer();
 public HourUpdateTimer()
 {
+	UpdateLobbyLeaderboard();
 	foreach(new i : Clans)
 	{
 		if(ClanData[i][PeaceHours] > 0)
@@ -9442,15 +9447,17 @@ public OnGameModeInit()
     Create3DTextLabel("Vinewood Bank\n/exit or press [H]", COLOR_GOLD, 1416.3000, -1023.3600, 1001.5, 40.0, 23, 1);
     CreatePickup(1274, 23, 1416.3000, -1023.3600, 1001.5, 23);
 
-	new sheriff = CreateActor(283, 2019.0785, -2085.7229, 4421.7837, 358.1710); // Crossarms Sheriff.
-	SetActorVirtualWorld(sheriff, 1);
-	ApplyActorAnimation(sheriff, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0);
-	ApplyActorAnimation(sheriff, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0);
+	new fbitalker = CreateActor(286, 1497.1124,-1065.7664,153.1653,269.8350); // FBI agent talking on the microphone
+	SetActorVirtualWorld(fbitalker, 1);
+	ApplyActorAnimation(fbitalker, "MISC", "Idle_Chat_02", 4.1, 0, 0, 0, 1, 0);
+	ApplyActorAnimation(fbitalker, "MISC", "Idle_Chat_02", 4.1, 0, 0, 0, 1, 0);
 
-	new writingcop = CreateActor(280, 2016.4163, -2084.9280, 4421.7930, 131.7567); // Writing/spraying cop.
-	SetActorVirtualWorld(writingcop, 1);
-	ApplyActorAnimation(writingcop, "SPRAYCAN", "spraycan_full", 4.1, 1, 0, 0, 1, 0);
-	ApplyActorAnimation(writingcop, "SPRAYCAN", "spraycan_full", 4.1, 1, 0, 0, 1, 0);
+	new mvpdude = CreateActor(164, 1509.1080,-1072.2070,153.1653,359.4649); // Simply has a label above his head displaying the last round MVP's name
+	SetActorVirtualWorld(mvpdude, 1);
+	ApplyActorAnimation(mvpdude, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0); // he do be kinda vibin doe
+	ApplyActorAnimation(mvpdude, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0);
+
+	LobbyMVPLabel = Create3DTextLabel("{f200e6}LAST ROUND'S MVP:\n{ffffff}No one yet!\n{ffff00}69420 kills", COLOR_ME2, 1509.1080,-1072.2070,153.1753, 12.0, 1, 1);
 
 	Create3DTextLabel("Board reads: /rules", COLOR_ME2, 2015.2516, -2084.5352, 4422.7, 12.0, 1, 1);
 
@@ -9458,8 +9465,14 @@ public OnGameModeInit()
     Create3DTextLabel("{FFA500}Help\n{AFAFAF}/cmds\n/tutorial\n/rewards\n", COLOR_GOLD, 2013.6339,-2042.7061,4421.7646,10.0, 1, 0);
     CreatePickup(1239, 23, 2013.6339,-2042.7061,4421.7646, 1);
 
-    Create3DTextLabel("{FFA500}Parkour\n{AFAFAF}/parkour1\n/parkour2\n/parkour3\n/parkour4\n", COLOR_GOLD, 1221.7253,1346.5873,3011.0005,7.0, 1, 0);
-    CreatePickup(1239, 23, 1221.7253,1346.5873,3011.0005, 1);
+    Create3DTextLabel("{FFA500}Parkour\n{AFAFAF}/parkour1\n/parkour2\n/parkour3\n/parkour4\n", COLOR_GOLD, 1509.0425,-1082.0992,152.9954,7.0, 1, 0);
+    CreatePickup(1239, 23, 1509.0425,-1082.0992,152.9954, 1);
+	
+    Create3DTextLabel("{FFA500}Lockers\n{AFAFAF}/loadout\n/tools\n/carequipment\n", COLOR_GOLD, 1519.6029,-1081.9900,152.9954,7.0, 1, 0);
+    CreatePickup(1239, 23, 1519.6029,-1081.9900,152.9954, 1);
+	
+    Create3DTextLabel("{FFA500}Shooting Range\n{AFAFAF}/dm\n/duel\n", COLOR_GOLD, 1500.2802,-1081.9712,152.9954,7.0, 1, 0);
+    CreatePickup(1239, 23, 1500.2802,-1081.9712,152.9954, 1);
 
 	// Prison
 
@@ -9510,6 +9523,19 @@ public OnGameModeInit()
 		CreateDynamic3DTextLabel("Pay N Spray\n/enter\nCost: "COLOR_ADMINCOMMAND"100 Tokens", 0x2DCD0AFF, 
 			PayNSprays[id][eX], PayNSprays[id][eY], PayNSprays[id][eZ] - 1.0, 80.0);
 	}
+
+	// Lobby blackboards with dynamic texts
+	LobbyAdminMSG = CreateDynamicObject(19482,1495.364,-1071.268,154.335,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
+	SetDynamicObjectMaterialText(LobbyAdminMSG, 0, "{ffff33}MESSAGE FROM ADMIN:{ffffff}\n\nSenior admin or higher will be\nable to enter a message to be\nwritten here. Cool!", 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
+
+	LobbyScoreboard[0] = CreateDynamicObject(19482,1495.352,-1060.899,154.715,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
+	SetDynamicObjectMaterialText(LobbyScoreboard[0], 0, "{FFFF00}MOST ESCAPES:{ffffff} 999999\nLOADING...", 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
+	LobbyScoreboard[1] = CreateDynamicObject(19482,1495.352,-1060.899,154.185,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
+	SetDynamicObjectMaterialText(LobbyScoreboard[1], 0, "{ff8888}MOST KILLS:{ffffff} 999999\nLOADING...", 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
+	LobbyScoreboard[2] = CreateDynamicObject(19482,1495.352,-1060.899,153.665,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
+	SetDynamicObjectMaterialText(LobbyScoreboard[2], 0, "{00FF00}HIGHEST SCORE:{ffffff} 999999\nLOADING...", 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
+	LobbyScoreboard[3] = CreateDynamicObject(19482,1495.352,-1060.899,153.175,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
+	SetDynamicObjectMaterialText(LobbyScoreboard[3], 0, "{9999ff}MOST ARRESTS:{ffffff} 999999\nLOADING...", 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);	
 
 	blindfoldTD = TextDrawCreate(641.199951, 1.500000, "anything");
 	TextDrawLetterSize(blindfoldTD, 0.000000, 49.378147);
@@ -9593,8 +9619,56 @@ public OnGameModeInit()
     SetWorldTimeEx(12);
 
 	ClearClanWar();
+	UpdateLobbyLeaderboard();
 
     return 1;
+}
+
+UpdateLobbyLeaderboard()
+{
+	new LeaderName[MAX_PLAYER_NAME], LeaderStats;
+
+	new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Accounts`.`Escapes` DESC LIMIT 1", true);
+	if(cache_num_rows() > 0)
+	{
+		cache_get_value_name(0, "Name", LeaderName);
+		cache_get_value_name_int(0, "Escapes", LeaderStats);
+		
+		SetDynamicObjectMaterialText(LobbyScoreboard[0], 0, sprintf("{FFFF00}MOST ESCAPES:{ffffff} %d\n%s", LeaderStats, LeaderName), 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
+	}
+	cache_delete(lbcache);
+
+	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Accounts`.`Kills` DESC LIMIT 1", true);
+	if(cache_num_rows() > 0)
+	{
+		cache_get_value_name(0, "Name", LeaderName);
+		cache_get_value_name_int(0, "Kills", LeaderStats);
+		
+		SetDynamicObjectMaterialText(LobbyScoreboard[1], 0, sprintf( "{ff8888}MOST KILLS:{ffffff} %d\n%s", LeaderStats, LeaderName), 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
+	}
+	cache_delete(lbcache);
+
+	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Accounts`.`Score` DESC LIMIT 1", true);
+	if(cache_num_rows() > 0)
+	{
+		cache_get_value_name(0, "Name", LeaderName);
+		cache_get_value_name_int(0, "Score", LeaderStats);	
+
+		SetDynamicObjectMaterialText(LobbyScoreboard[2], 0, sprintf("{00FF00}HIGHEST SCORE:{ffffff} %d\n%s", LeaderStats, LeaderName), 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);	
+	}
+	cache_delete(lbcache);
+	
+	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Accounts`.`Arrests` DESC LIMIT 1", true);
+	if(cache_num_rows() > 0)
+	{
+		cache_get_value_name(0, "Name", LeaderName);
+		cache_get_value_name_int(0, "Arrests", LeaderStats);	
+
+		SetDynamicObjectMaterialText(LobbyScoreboard[3], 0, sprintf("{9999ff}MOST ARRESTS:{ffffff} %d\n%s", LeaderStats, LeaderName), 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);	
+	}
+	cache_delete(lbcache);
+	printf("[LEADERBOARD] Lobby leaderboard has been updated.");
+	return 1;
 }
 
 forward public ExitGamemode();
@@ -17324,7 +17398,7 @@ CMD:parkour1(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1221.7253,1346.5873,3011.0005)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, -3404.9995, 1569.8923, 18.5673);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -17358,7 +17432,7 @@ CMD:parkour2(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1221.7253,1346.5873,3011.0005)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, -812.9838, -2149.4014, 152.2032);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -17384,7 +17458,7 @@ CMD:parkour3(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1221.7253,1346.5873,3011.0005)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, 1475.7789, -1346.7761, 164.0319);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -17410,7 +17484,7 @@ CMD:parkour4(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1221.7253,1346.5873,3011.0005)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, -4432.8271, 1437.2273, 130.4577);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -21674,8 +21748,9 @@ StopGame(reason)
 	}
 	foreach(new i : Player)
 	{
-		ShowMVP(i, MVP_id, MVP_kills, true);		
+		ShowMVP(i, MVP_id, MVP_kills);		
 	}
+	Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
 
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "> Copchase has ended.");
@@ -21683,11 +21758,18 @@ StopGame(reason)
 	return 1;
 }
 
-ShowMVP(playerid, mvp_id, mvp_kills, bool:play_music_kit = false)
+ShowMVP(playerid, mvp_id, mvp_kills)
 {
-	// only temporary so i dont get dumb "symbol never used" warnings
-	SendClientMessageEx(playerid, COLOR_YELLOW, "[MVP] {ffffff}This round's MVP was %s with %d kills!", PlayerName(mvp_id, true), mvp_kills);
-	if(play_music_kit) PlayAudioStreamForPlayer(playerid, "https://iradeo.com/stream/159756.pls");
+	if(mvp_kills > 0)
+	{
+		// only temporary so i dont get dumb "symbol never used" warnings
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[MVP] {ffffff}This round's MVP was %s with %d kills!", PlayerName(mvp_id, true), mvp_kills);
+		PlayAudioStreamForPlayer(playerid, "https://iradeo.com/stream/159756.pls");
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[MVP] {ffffff}No one had any kills this round, therefore no MVP could be picked.");
+	}
 	return 1;
 }
 
@@ -33362,7 +33444,7 @@ CMD:acmds(playerid)
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /happyhours /setscore /setname /setwarns /serveroptions", AdminLevelNameEx(4, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /happyhours /setscore /setname /setwarns /serveroptions /boardmsg", AdminLevelNameEx(4, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /bannedgpcis /createtp", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setkills /settag /monstermode /setdeaths /settp /deletetp /fakejoin", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask /hidesb /fakeleave /fakename", AdminLevelNameEx(4, true)));
@@ -33383,6 +33465,30 @@ CMD:acmds(playerid)
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:boardmsg(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command!");
+	
+	Dialog_Show(playerid, LOBBY_BOARD_MSG, DIALOG_STYLE_INPUT, "{9999ff}Enter message:",\
+	"{ffffff}This will change the message displayed on the blackboard in the lobby.\n\
+	{ffffff}Please try to use less than {ff6347}128 characters{ffffff} in your message.\n\
+	{00ff00}TIP:{ffffff} You can use {ffff00}\\n {ffffff}to enter new line.", "Set", "Cancel");
+	
+	return 1;	
+}
+
+Dialog:LOBBY_BOARD_MSG(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;	
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this!");
+	if(strlen(inputtext) > 128) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Message is too long! {c9c9c9}(use less than 128 chars)");	
+	if(strlen(inputtext) < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Message is too short! {c9c9c9}(use at least 2 chars)");	
+
+	SetDynamicObjectMaterialText(LobbyAdminMSG, 0, sprintf("{ffff33}MESSAGE FROM ADMIN:{ffffff}\n\n%s", inputtext), 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have changed the lobby blackboard message!");
 	return 1;
 }
 
@@ -33849,10 +33955,14 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CLAN WARS{ffffff} have been added! Use {ffff00}/warinfo{ffffff} for more info!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti car ram{ffffff} system has been added! {c9c9c9}(toggleable through /serveroptions)\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CORPSE SYSTEM{ffffff} was added - when dead players respawn, a corpse will spawn which you can rob.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CUSTOMIZABLE LOADOUTS{ffffff} system was added - you can now customize and make your own loadouts!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MVP{ffffff} system was added - player with most kills last round will be displayed on round and and in lobby.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti car ram{ffffff} system has been added! {c9c9c9}(toggleable through /serveroptions)\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A new lobby was added with some {ffff00}dynamic features{ffffff} - leaderboard, last round MVP, etc.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} DJs can now enter {ffff00}/streamforall server{ffffff} to play the server's radio stations.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A ton of new mapping was added throughout San Andreas.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/boardmsg{ffffff} for Senior Admin+ to change message displayed on blackboard in lobby.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players will now be frozen upon joining parkour to prevent falling through the map.\n");
@@ -35255,7 +35365,7 @@ Dialog:CAREQUIPMENT(playerid, response, listitem, inputtext[])
 	}
 	return 1;
 }
-Dialog:BUYCAREQUPIMENT(playerid, response, listitem, inputtext[])
+Dialog:BUYCAREQUIPMENT(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
 	new price = 999999;
