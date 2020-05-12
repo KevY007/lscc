@@ -1221,6 +1221,8 @@ enum ePlayerData
 	LoadoutsUnlocked[1024],
 	CustomLoadoutFugi[4],
 	CustomLoadoutCop[4],
+	ExplosiveBullets,
+	bool: UsingExplosiveBullets,
 	AdminNotes[1560],
 	Muted,
 	MuteTimeLeft,
@@ -6316,7 +6318,7 @@ VehiclePrice(modelid)
 }
 
 IsBulletWeapon(weaponid)
-    return (25 <= weaponid <= 34);
+    return (22 <= weaponid <= 34);
 
 forward public KickPlayerEx(banned);
 public KickPlayerEx(banned)
@@ -8083,7 +8085,8 @@ CMD:carbomb(playerid, const params[])
 					else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) damage[pl] = 30.5;
 					else if(IsPlayerInRangeOfPoint(pl, 15.0, vX, vY, vZ)) damage[pl] = 16.5;
 
-					if(PlayerInfo[pl][LoadoutCop] == 12 && PlayerInfo[pl][currentTeam] == 1) damage[pl] = 12.0;
+					if(((PlayerInfo[pl][LoadoutCop] == -1 && PlayerInfo[pl][CustomLoadoutCop][3] == 3) || 
+					PlayerInfo[pl][LoadoutCop] == 12) && PlayerInfo[pl][currentTeam] == 1) damage[pl] = 12.0;
 
 					if(PlayerInfo[pl][currentTeam] != 2) SetPlayerHealth(pl, HP - damage[pl]);
 				}
@@ -8098,7 +8101,7 @@ CMD:carbomb(playerid, const params[])
 
 			cmd_me(playerid, "takes out their remote and presses a button.");
 
-			SetPlayerShot(playerid, "Car Bombing");
+			SetPlayerShot(playerid, "Terrorist Activity (Rigging Vehicles)");
 		}
 		else return 1;
 	}
@@ -8812,8 +8815,8 @@ CMD:buyammo(playerid, const params[])
 {
 	static dialogString[1024];
 	format(dialogString, 1024, "Ammo Type\tAmount\tPrice\n");
-	strcat(dialogString, "Assault Rifle Ammo\t20\t4000 Tokens\n");
-	strcat(dialogString, "Deagle & Shotgun Ammo\t10\t2000 Tokens\n");
+	strcat(dialogString, "Secondary & Assault Rifle Ammo\t20\t4000 Tokens\n");
+	strcat(dialogString, "Handgun & Shotgun Ammo\t10\t2000 Tokens\n");
 	Dialog_Show(playerid, BUYAMMO, DIALOG_STYLE_TABLIST_HEADERS, "Buy Permanent Weapon Ammo", dialogString, "Buy", "Cancel");
 	return 1;
 }
@@ -9481,7 +9484,7 @@ public OnGameModeInit()
 	// Prison Island end
 
 	// Prison Break /locker point
-	//Create3DTextLabel("{5555FF}SWAT LOCKER\n{ffffff}(( /locker ))", COLOR_GOLD, 281.8935,-1608.0537,17.8593, 50.0, 0, 1);
+	Create3DTextLabel("{5555FF}SWAT LOCKER\n{ffffff}(( /locker ))", COLOR_GOLD, 281.8935,-1608.0537,17.8593, 50.0, 0, 1);
 	// end
 
 	// Protect The President GANG ZONE
@@ -10597,17 +10600,17 @@ public DeployTaserBeanbag(playerid, stage, beanbag)
 			case 0:
 			{
 				SetPlayerChatBubble(playerid, sprintf("* is deploying a beanbag. *"), COLOR_ME2, 25.0, 700);
-				SetTimerEx("DeployTaserBeanbag", 1250, false, "ddd", playerid, 1, 1);
+				SetTimerEx("DeployTaserBeanbag", 1000, false, "ddd", playerid, 1, 1);
 			}
 			case 1:
 			{
 				SetPlayerChatBubble(playerid, sprintf("* is deploying a beanbag.. *"), COLOR_ME2, 25.0, 700);
-				SetTimerEx("DeployTaserBeanbag", 1250, false, "ddd", playerid, 2, 1);
+				SetTimerEx("DeployTaserBeanbag", 1000, false, "ddd", playerid, 2, 1);
 			}
 			case 2:
 			{
 				SetPlayerChatBubble(playerid, sprintf("* is deploying a beanbag... *"), COLOR_ME2, 25.0, 700);
-				SetTimerEx("DeployTaserBeanbag", 1250, false, "ddd", playerid, 3, 1);
+				SetTimerEx("DeployTaserBeanbag", 1000, false, "ddd", playerid, 3, 1);
 			}
 			case 3:
 			{
@@ -10731,10 +10734,13 @@ CMD:beanbag(playerid)
 	    //if(GetPlayerWeapon(playerid) != 24) return SendClientMessageEx(playerid, COLOR_RED, "You must be holding your deagle!");
 
 		SetPlayerChatBubble(playerid, sprintf("* is deploying a beanbag *"), COLOR_ME2, 25.0, 700);
-		SendClientMessageEx(playerid, COLOR_ACMD, "[#] {FFFFFF}Beanbag will deploy in 4 seconds...");
 		CanUseTaser[playerid] = false;
 
-		SetTimerEx("DeployTaserBeanbag", 250, false, "ddd", playerid, 0, 1);
+		SendClientMessageEx(playerid, COLOR_ACMD, "[#] {FFFFFF}Beanbag will deploy in %d seconds...",  \
+		(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 1) ? "1" : "4");
+
+		SetTimerEx("DeployTaserBeanbag", 1, false, "ddd", playerid, \
+		(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 1) ? 2 : 0, 1);
 	}
 	else
 	{
@@ -15542,6 +15548,8 @@ CMD:joincopchase(playerid)
 	PlayerInfo[playerid][ReviveCount] = 0;
 	PlayerInfo[playerid][ToolKit] = 0;
 	PlayerInfo[playerid][CarBomb] = 0;
+	PlayerInfo[playerid][ExplosiveBullets] = 0;
+	PlayerInfo[playerid][UsingExplosiveBullets] = false;
 	PlayerInfo[playerid][CarBombOn] = -1;
 	PlayerInfo[playerid][ToolKitBuy] = 0;
 	PlayerInfo[playerid][TireKits] = 0;
@@ -15629,6 +15637,8 @@ CMD:setteam(playerid, const params[])
 	PlayerInfo[target][ReviveCount] = 0;
 	PlayerInfo[target][ToolKit] = 0;
 	PlayerInfo[target][CarBomb] = 0;
+	PlayerInfo[target][ExplosiveBullets] = 0;
+	PlayerInfo[target][UsingExplosiveBullets] = false;
 	PlayerInfo[target][CarBombOn] = -1;
 	PlayerInfo[target][ToolKitBuy] = 0;
 	PlayerInfo[target][TireKits] = 0;
@@ -15882,6 +15892,7 @@ public CrashCheck(playerid)
 
 public OnPlayerSpawn(playerid)
 {
+	PlayerInfo[playerid][UsingExplosiveBullets] = false;
 	PlayerInfo[playerid][TookItemsFromCorpse] = 0;
 	PlayerInfo[playerid][AtCorpse] = -1;
 
@@ -19506,7 +19517,7 @@ CMD:tracker(playerid)
 		Tracker[playerid] = true;
 		GivePlayerWeapon(playerid, 33, 1 + PlayerInfo[playerid][Donator]);
 		SendClientMessage(playerid, COLOR_POWDERBLUE, ">>{ffffff} You have loaded a tracker bullet. Shoot at the vehicle you wish to track!");
-		Action(playerid, "loads a tracker bullet into their rifle.");
+		Action(playerid, "takes out their magazine and loads their weapon with a special bullet.");
 		return 1;
 	}
 	else if(Tracker[playerid] == true)
@@ -19522,7 +19533,7 @@ CMD:tracker(playerid)
 		}
 		Tracker[playerid] = false;
 		SendClientMessage(playerid, COLOR_POWDERBLUE, ">>{ffffff} You have unloaded tracker bullets.");
-		Action(playerid, "unloads their tracker bullets.");
+		Action(playerid, "loads their weapon back with standard bullets.");
 
 		return 1;
 	}
@@ -22471,7 +22482,12 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					switch(weaponid)
 					{
 						case 23: dist = 10.5;
-						case 25: dist = 16.5;
+						case 25: 
+						{
+							dist = 16.5;
+							if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 10.0;
+							if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 10.0;
+						}
 					}
 
 					if(PlayerInfo[playerid][Donator] > 0) dist += (3.0 * PlayerInfo[playerid][Donator]);
@@ -22640,8 +22656,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 22:
 			{
-				damage = 20.5;
-				penetration = 40.0;
+				damage = 30.5;
+				penetration = 0.0;
 				if(bodypart == 9) damage += 20.6;
 			}
 			case 23:
@@ -23615,7 +23631,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		(GetPlayerWeapon(playerid) == 16 || GetPlayerWeapon(playerid) == 18) && PlayerInfo[playerid][currentTeam] == 2 &&
 		PlayerInfo[playerid][hasShot] != true)
 		{
-			SetPlayerShot(playerid, "Terrorism Attack (Bomb)");
+			SetPlayerShot(playerid, "Terrorist Attack (Grenade)");
 		}
 
 		if(PRESSED(KEY_FIRE) && PlayerInfo[playerid][inGame] == true && GetPlayerWeapon(playerid) == 0 && tackleMode[playerid] == true 
@@ -23693,7 +23709,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				for(new i = weapSlot + 1; i <= 7; i++)
 				{
 					GetPlayerWeaponData(playerid, i, weapID, weapAmmo);
-					if(IsBulletWeapon(weapID) && weapID != curWeap)
+					if(IsBulletWeapon(weapID) && weapID != curWeap && weapID != 24)
 					{
 						SetPlayerArmedWeaponEx(playerid, weapID);
 						break;
@@ -23709,7 +23725,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				for(new i = weapSlot - 1; i >= 2; i--)
 				{
 					GetPlayerWeaponData(playerid, i, weapID, weapAmmo);
-					if(IsBulletWeapon(weapID) && weapID != curWeap)
+					if(IsBulletWeapon(weapID) && weapID != curWeap && weapID != 24)
 					{
 						SetPlayerArmedWeaponEx(playerid, weapID);
 						break;
@@ -23910,6 +23926,32 @@ public removeHitmarker(playerid){
 public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ)
 {
 	if(PlayerInfo[playerid][LoggedIn] == false || weaponid == 0) return Kick(playerid);
+
+	if(PlayerInfo[playerid][UsingExplosiveBullets] && PlayerInfo[playerid][ExplosiveBullets] > 0)
+	{
+		new Float: explosionX, Float: explosionY, Float: explosionZ;
+		explosionX = fX, explosionY = fY, explosionZ = fZ;
+		if(hittype == BULLET_HIT_TYPE_NONE && fX == 0.0 && fY == 0.0 && fZ == 0.0)
+		{
+			GivePlayerWeapon(playerid, weaponid, 1); // Give ammo back
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Your explosive shot got bugged (no target, samp bug), try again.");
+			return 0;
+		}
+
+		switch(hittype)
+		{
+			case BULLET_HIT_TYPE_OBJECT: GetObjectPos(hitid, explosionX, explosionY, explosionZ);
+			case BULLET_HIT_TYPE_PLAYER: if(IsPlayerConnected(hitid)) GetPlayerPos(hitid, explosionX, explosionY, explosionZ);
+			case BULLET_HIT_TYPE_VEHICLE: GetVehiclePos(hitid, explosionX, explosionY, explosionZ);
+		}
+
+		CreateExplosion(explosionX, explosionY, explosionZ, 11, 10.0);
+
+		SetPlayerShot(playerid, "Terrorist Attack (Explosive Bullet)");
+
+		PlayerInfo[playerid][ExplosiveBullets]--;
+		if(PlayerInfo[playerid][ExplosiveBullets] < 1) cmd_reload(playerid, "");
+	}
 
 	if(weaponid < 46 && weaponid > 0)
 	{
@@ -24534,6 +24576,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			PlayerInfo[i][ReviveCount] = 0;
    		    PlayerInfo[i][ToolKit] = 0;
 			PlayerInfo[i][CarBomb] = 0;
+			PlayerInfo[i][ExplosiveBullets] = 0;
+			PlayerInfo[i][UsingExplosiveBullets] = false;
 			PlayerInfo[i][PlacedBlockades] = 0;
 			PlayerInfo[i][CarBombOn] = -1;
 			PlayerInfo[i][FixFlipCooldown] = 0;
@@ -27271,16 +27315,510 @@ Dialog:SELLLOADOUT(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+
+Dialog:LOADOUT_FUGI_HANDGUN(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	new ld_team = GetPVarInt(playerid, "EditLoadoutTeam");
+	new ld_section = GetPVarInt(playerid, "EditLoadoutSection");
+
+	/*                  FUGITIVE CUSTOM LOADOUT EDITING                      */
+
+	if(ld_team == 0)
+	{
+		switch(ld_section)
+		{
+			case 0: // Handgun Section
+			{
+				switch(listitem)
+				{
+					case 0: // None/Reset
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = 0;
+					}
+					case 1: // Desert Eagle
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout handgun set to {FFFFFF}Deagle.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 2: // Colt .45
+					{
+						if(PlayerInfo[playerid][Score] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout handgun set to {FFFFFF}Colt .45.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 3: // SDPistol
+					{
+						if(PlayerInfo[playerid][Kills] < 150) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout handgun set to {FFFFFF}SD Pistol.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 4: // Tec9
+					{
+						if(PlayerInfo[playerid][Score] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout handgun set to {FFFFFF}Tec9.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 5: // Uzi
+					{
+						if(PlayerInfo[playerid][Kills] < 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout handgun set to {FFFFFF}UZI.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+				}
+			}
+			case 1: // Secondary Section
+			{
+				switch(listitem)
+				{
+					case 0: // None/Reset
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = 0;
+					}
+					case 1: // Shotgun
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}Shotgun.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 2: // AK47
+					{
+						if(PlayerInfo[playerid][Kills] < 300) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}AK47.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 3: // M4
+					{
+						if(PlayerInfo[playerid][Kills] < 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}M4.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 4: // MP5
+					{
+						if(PlayerInfo[playerid][Kills] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}MP5.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 5: // SPAS12
+					{
+						if(PlayerInfo[playerid][Score] < 2500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}SPAS12.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 6: // Sawed-off
+					{
+						if(PlayerInfo[playerid][Kills] < 5000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}Sawed Off.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+				}
+			}
+			case 2: // Perk One/Heavy
+			{
+				switch(listitem)
+				{
+					case 0: // None/Reset
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = 0;
+					}
+					case 1: // County Rifle
+					{
+						if(PlayerInfo[playerid][Kills] < 1250) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}County Rifle.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 2: // Sniper Rifle
+					{
+						if(PlayerInfo[playerid][Kills] < 2000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}Sniper Rifle.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 3: // +1 Grenade
+					{
+						if(PlayerInfo[playerid][Score] < 750) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}+1 Grenade.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 4: // +1 Molotov
+					{
+						if(PlayerInfo[playerid][Score] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}+1 Molotov.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 5: // +1 CarBomb
+					{
+						if(PlayerInfo[playerid][Score] < 2000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}+1 CarBomb.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 6: // +1 Jammer Level
+					{
+						if(PlayerInfo[playerid][Score] < 2500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}+1 Jammer Level.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+				}
+			}
+			case 3: // Perk Two
+			{
+				switch(listitem)
+				{
+					case 0: // None/Reset
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = 0;
+					}
+					case 1: // +1 Grenade
+					{
+						if(PlayerInfo[playerid][Score] < 750) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}+1 Grenade.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 2: // +1 Molotov
+					{
+						if(PlayerInfo[playerid][Score] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}+1 Molotov.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 3: // +1 CarBomb
+					{
+						if(PlayerInfo[playerid][Escapes] < 20) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}+1 CarBomb.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 4: // +1 Jammer Level
+					{
+						if(PlayerInfo[playerid][Escapes] < 35) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}+1 Jammer Level.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 5: // 1x Explosive Bullet
+					{
+						if(PlayerInfo[playerid][Kills] < 7500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}1x Explosive Bullet.");
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}This item can be used by /reload.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+					case 6: // 250 AR
+					{
+						if(PlayerInfo[playerid][Escapes] < 50) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}250 AR.");
+						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+					}
+				}
+			}
+		}
+	}
+
+	/*            COP CUSTOM LOADOUT EDITING                          */
+
+	if(ld_team == 1)
+	{
+		switch(ld_section)
+		{
+			case 0: // Handgun Section
+			{
+				switch(listitem)
+				{
+					case 0: // None/Reset
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = 0;
+					}
+					case 1: // Desert Eagle
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout handgun set to {FFFFFF}Deagle.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 2: // SDPistol
+					{
+						if(PlayerInfo[playerid][Kills] < 150) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout handgun set to {FFFFFF}SDPistol.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 3: // Tec9
+					{
+						if(PlayerInfo[playerid][Arrests] < 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout handgun set to {FFFFFF}Tec9.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 4: // Uzi
+					{
+						if(PlayerInfo[playerid][Arrests] < 20) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout handgun set to {FFFFFF}Uzi.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+				}
+			}
+			case 1: // Secondary Section
+			{
+				switch(listitem)
+				{
+					case 0: // None/Reset
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = 0;
+					}
+					case 1: // Shotgun
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}Shotgun.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 2: // M4
+					{
+						if(PlayerInfo[playerid][Score] < 200) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}M4.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 3: // AK47
+					{
+						if(PlayerInfo[playerid][Kills] < 300) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}AK47.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 4: // MP5
+					{
+						if(PlayerInfo[playerid][Kills] < 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}MP5.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 5: // SPAS12
+					{
+						if(PlayerInfo[playerid][Arrests] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}SPAS12.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 6: // Sawed-off
+					{
+						if(PlayerInfo[playerid][Arrests] < 250) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}Sawed Off.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+				}
+			}
+			case 2: // Perk One/Heavy
+			{
+				switch(listitem)
+				{
+					case 0: // None/Reset
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = 0;
+					}
+					case 1: // County Rifle
+					{
+						if(PlayerInfo[playerid][Kills] < 750) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}County Rifle.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 2: // Sniper Rifle
+					{
+						if(PlayerInfo[playerid][Kills] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}Sniper Rifle.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 3: // +3 Beanbag Rounds
+					{
+						if(PlayerInfo[playerid][Score] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+3 Beanbag Rounds.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 4: // +10m Beanbag Range
+					{
+						if(PlayerInfo[playerid][Kills] < 2000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+10m Beanbag Range.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+				}
+			}
+			case 3: // Perk Two
+			{
+				switch(listitem)
+				{
+					case 0: // None/Reset
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = 0;
+					}
+					case 1: // Only 1s to deploy beanbag
+					{
+						if(PlayerInfo[playerid][Arrests] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}1s beanbag deploy time.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 2: // +10m Beanbag Range
+					{
+						if(PlayerInfo[playerid][Arrests] < 150) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}+10m beanbag range.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 3: // Heavy Armour & Bomb Suit
+					{
+						if(PlayerInfo[playerid][Arrests] < 200) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}Bomb Suit + Heavy AR.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+				}
+			}
+		}
+	}
+	
+	return 1;
+}
+
+Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	SetPVarInt(playerid, "EditLoadoutTeam", 0);
+	SetPVarInt(playerid, "EditLoadoutSection", listitem);
+	switch(listitem)
+	{
+		case 0: 
+		{
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Handgun", \
+				"None\tN/A\n\
+				Desert Eagle\tFree\n\
+				Colt .45\t100 Score\n\
+				SDPistol\t150 Kills\n\
+				Tec9\t1000 Score\n\
+				Uzi\t500 Kills\n", "Select", "Exit");
+		}
+		case 1:
+		{
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", \
+				"None\tN/A\n\
+				Shotgun\tFree\n\
+				AK47\t300 Kills\n\
+				M4\t500 Kills\n\
+				MP5\t1000 Kills\n\
+				SPAS-12\t2500 Score\n\
+				Sawed Off\t5000 Kills\n", "Select", "Exit");
+		}
+		case 2:
+		{
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Heavy/Perk 1", \
+				"None\tN/A\n\
+				County Rifle\t1250 Kills\n\
+				Sniper Rifle\t2000 Kills\n\
+				+1 Grenade\t750 Score\n\
+				+1 Molotov\t1000 Score\n\
+				+1 Car Bomb\t2000 Score\n\
+				+1 Jammer Level (+60 seconds)\t2500 Score\n", "Select", "Exit");
+		}
+		case 3:
+		{
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", \
+				"None\tN/A\n\
+				+1 Grenade\t750 Score\n\
+				+1 Molotov\t1000 Score\n\
+				+1 Car Bomb\t20 Escapes\n\
+				+1 Jammer Level (+60 seconds)\t35 Escapes\n\
+				1x Explosive Bullet\t7500 Kills\n\
+				Heavy Armour (250 AR)\t50 Escapes\n", "Select", "Exit");
+		}
+	}
+	return 1;
+}
+
+Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	SetPVarInt(playerid, "EditLoadoutTeam", 1);
+	SetPVarInt(playerid, "EditLoadoutSection", listitem);
+	switch(listitem)
+	{
+		case 0: 
+		{
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Handgun", \
+				"None\tN/A\n\
+				Desert Eagle\tFree\n\
+				SDPistol\t150 Kills\n\
+				Tec9\t10 Arrests\n\
+				Uzi\t20 Arrests\n", "Select", "Exit");
+		}
+		case 1:
+		{
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", \
+				"None\tN/A\n\
+				Shotgun\tFree\n\
+				M4\t200 Score\n\
+				AK47\t300 Kills\n\
+				MP5\t500 Kills\n\
+				SPAS-12\t100 Arrests\n\
+				Sawed Off\t250 Arrests\n", "Select", "Exit");
+		}
+		case 2:
+		{
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Heavy/Perk 1", \
+				"None\tN/A\n\
+				County Rifle\t750 Kills\n\
+				Sniper Rifle\t1000 Kills\n\
+				+3 Beanbag Rounds\t1000 Score\n\
+				+10m Beanbag Range\t2000 Kills\n", "Select", "Exit");
+		}
+		case 3:
+		{
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", \
+				"None\tN/A\n\
+				1s to deploy beanbag\t100 Arrests\n\
+				+10m Beanbag Range\t150 Arrests\n\
+				Heavy Armour (300 AR) & Bomb Suit\t200 Arrests\n", "Select", "Exit");
+		}
+	}
+	return 1;
+}
+
 CMD:loadout(playerid, const params[])
 {
 	new option[128], team[64];
-	if(sscanf(params, "s[256]S(N/A)[64]", option, team)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout <cop/fugitive/sell>");
+	if(sscanf(params, "s[256]S(N/A)[64]", option, team)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout <cop/fugitive/sell/customize>");
 	if(!strcmp(option, "cop"))
 	{
 		Dialog_Show(playerid, LOADOUT_COP, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
 			"ID\tItems\tRequirements\n\
 			0\tM4, Shotgun, Deagle\tDefault/Free\n\
-			-1\tCustom Loadout Items\tFree/Progression\n\
+			-1\tUser Defined\tFree/Progression\n\
 			4\tShotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
 			5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
 			6\tSilenced 9MM, Sniper, Shotgun\t12,500 Tokens & 2500 Score\n\
@@ -27293,12 +27831,12 @@ CMD:loadout(playerid, const params[])
 		Dialog_Show(playerid, LOADOUT_FUGI, DIALOG_STYLE_TABLIST_HEADERS, "Fugitive Loadout", \
 			"ID\tItems\tRequirements\n\
 			0\tAK, Shotgun, Deagle\tDefault/Free\n\
-			-1\tCustom Loadout Items\tFree/Progression\n\
+			-1\tUser Defined\tFree/Progression\n\
 			1\tShotgun, Deagle, Bat, 1 Molotov\t2,500 Tokens & 500 Score\n\
 			2\tAK, Deagle, Rifle, Bat, 1 Molotov\t5,000 Tokens & 1000 Score\n\
 			3\tTec9, Silenced 9MM, Sniper, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
 			8\tAK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
-			{C0C0C0}9\tUZI, Shotgun, M4, 1x Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
+			{C0C0C0}9\tUZI, Shotgun, M4, 1 Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
 			11\tExtra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");
 	}
 	else if(!strcmp(option, "sell"))
@@ -27337,14 +27875,15 @@ CMD:loadout(playerid, const params[])
 			Dialog_Show(playerid, LOADOUT_FUGI_CUSTOM, DIALOG_STYLE_LIST, "Custom Fugitive Loadout", \
 				"Handgun Slot\n\
 				Secondary Slot\n\
-				Heavy/Perk", ">>", "Exit");		
+				Heavy/Perk One\n\
+				Perk Two", ">>", "Exit");		
 		}
 		else if(!strcmp(team, "cop"))
 		{
 			Dialog_Show(playerid, LOADOUT_COP_CUSTOM, DIALOG_STYLE_LIST, "Custom Cop Loadout", \
 				"Handgun Slot\n\
 				Secondary Slot\n\
-				Perk One\n\
+				Heavy/Perk One\n\
 				Perk Two", ">>", "Exit");		
 		}
 		else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout customize <cop/fugitive>");
@@ -27401,6 +27940,57 @@ GiveFugitiveWeapons(f)
 		if(!HasUnlockedLoadout(f, PlayerInfo[f][LoadoutFugitive])) PlayerInfo[f][LoadoutFugitive] = 0;
 		switch(PlayerInfo[f][LoadoutFugitive])
 		{
+			case -1:
+			{
+				switch(PlayerInfo[f][CustomLoadoutFugi][0])
+				{
+					case 1: GivePlayerWeapon(f, 24, 25 + extraDglShotAmmo);
+					case 2: GivePlayerWeapon(f, 22, 60 + extraDglShotAmmo);
+					case 3: GivePlayerWeapon(f, 23, 40 + extraDglShotAmmo);
+					case 4: GivePlayerWeapon(f, 32, 60 + extraDglShotAmmo);
+					case 5: GivePlayerWeapon(f, 28, 70 + extraDglShotAmmo);
+				}
+				switch(PlayerInfo[f][CustomLoadoutFugi][1])
+				{
+					case 1: GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
+					case 2: GivePlayerWeapon(f, 30, 70 + extraRifleAmmo);
+					case 3: GivePlayerWeapon(f, 31, 70 + extraRifleAmmo);
+					case 4: GivePlayerWeapon(f, 29, 60 + extraRifleAmmo);
+					case 5: GivePlayerWeapon(f, 27, 80 + (extraDglShotAmmo / 2));
+					case 6: GivePlayerWeapon(f, 26, 35 + (extraDglShotAmmo / 2));
+				}
+				switch(PlayerInfo[f][CustomLoadoutFugi][2])
+				{
+					case 1: GivePlayerWeapon(f, 33, 10 + extraSniperAmmo);
+					case 2: GivePlayerWeapon(f, 34, 10 + extraSniperAmmo);
+					case 3: GivePlayerWeapon(f, 16, 1);
+					case 4: GivePlayerWeapon(f, 18, 1);
+					case 5: 
+					{
+						PlayerInfo[f][CarBomb]++;
+						PlayerInfo[f][CarBombOn] = -1;
+					}
+				}
+				switch(PlayerInfo[f][CustomLoadoutFugi][3])
+				{
+					case 1: GivePlayerWeapon(f, 16, 1);
+					case 2: GivePlayerWeapon(f, 18, 1);
+					case 3: 
+					{
+						PlayerInfo[f][CarBomb]++;
+						PlayerInfo[f][CarBombOn] = -1;
+					}
+					case 5: 
+					{
+						PlayerInfo[f][ExplosiveBullets]++;
+						PlayerInfo[f][UsingExplosiveBullets] = false;
+					}
+					case 6: 
+					{
+						SetPlayerArmour(f, 250.0);
+					}
+				}
+			}
 			case 1:
 			{
 				GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
@@ -27534,6 +28124,39 @@ GiveCopWeapons(c)
 			//GivePlayerWeapon(c, 42, 500);
 			switch(PlayerInfo[c][LoadoutCop])
 			{
+				case -1:
+				{
+					switch(PlayerInfo[c][CustomLoadoutCop][0])
+					{
+						case 1: GivePlayerWeapon(c, 24, 25 + extraDglShotAmmo);
+						case 2: GivePlayerWeapon(c, 23, 99 + extraDglShotAmmo);
+						case 3: GivePlayerWeapon(c, 32, 99 + extraDglShotAmmo);
+						case 4: GivePlayerWeapon(c, 28, 99 + extraDglShotAmmo);
+					}
+					switch(PlayerInfo[c][CustomLoadoutCop][1])
+					{
+						case 1: GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+						case 2: GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
+						case 3: GivePlayerWeapon(c, 30, 60 + extraRifleAmmo);
+						case 4: GivePlayerWeapon(c, 29, 60 + extraRifleAmmo);
+						case 5: GivePlayerWeapon(c, 27, 80 + (extraDglShotAmmo / 2));
+						case 6: GivePlayerWeapon(c, 26, 35 + (extraDglShotAmmo / 2));
+					}
+					switch(PlayerInfo[c][CustomLoadoutCop][2])
+					{
+						case 1: GivePlayerWeapon(c, 33, 10 + extraSniperAmmo);
+						case 2: GivePlayerWeapon(c, 34, 10 + extraSniperAmmo);
+						case 3: 
+						{
+							BeanbagBullets[c] += 3;
+							ShowInfoBox(c, "Custom Loadout", "You have received +3 beanbag bullets.", 2);
+						}
+					}
+					switch(PlayerInfo[c][CustomLoadoutCop][3])
+					{
+						case 3: SetPlayerArmour(c, 300.0);
+					}
+				}
 				case 4:
 				{
 					GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
@@ -33637,7 +34260,16 @@ CMD:jammer(playerid)
 	PlayerInfo[playerid][Tokens] -= 250;
 	Jammer[playerid] = true;
 	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You have activated a jammer for 250 tokens! Cops will not be able to see you on the map for 60 seconds!");
-	JammerTimer[playerid] = SetTimerEx("JammerOff", 60000, false, "i", playerid);
+	
+	new jammerLevel = 1;
+	if(PlayerInfo[playerid][LoadoutFugitive] == -1)
+	{
+		if(PlayerInfo[playerid][CustomLoadoutFugi][2] == 6) jammerLevel++;
+		if(PlayerInfo[playerid][CustomLoadoutFugi][3] == 4) jammerLevel++;
+		
+		if(jammerLevel >= 2) SendClientMessageEx(playerid, COLOR_ACMD, "[Custom Loadout] {FFFFFF}Your jammer is active for %d seconds.", (jammerLevel * 60000) / 10000);
+	}
+	JammerTimer[playerid] = SetTimerEx("JammerOff", jammerLevel * 60000, false, "i", playerid);
 
 	if(IsPlayerInAnyVehicle(playerid))
 	{
@@ -36222,16 +36854,6 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		PlayerInfo[playerid][CustomLoadoutCop][3] = strval(loadoutVals[3]);
 
 
-		//printf("Loadout Fugi - %d hangun, %d secondary, %d perk/heavy, %d perk two",  \
-		PlayerInfo[playerid][CustomLoadoutFugi][0], PlayerInfo[playerid][CustomLoadoutFugi][1], PlayerInfo[playerid][CustomLoadoutFugi][2], \
-		PlayerInfo[playerid][CustomLoadoutFugi][3]);
-
-
-		//printf("Loadout Cop - %d hangun, %d secondary, %d perk/heavy, %d perk two",  \
-		PlayerInfo[playerid][CustomLoadoutCop][0], PlayerInfo[playerid][CustomLoadoutCop][1], PlayerInfo[playerid][CustomLoadoutCop][2], \
-		PlayerInfo[playerid][CustomLoadoutCop][3]);
-
-
 		cache_get_value_name(0, "UnlockedCarEquipment", PlayerInfo[playerid][UnlockedCarEquipment], 1024);
 		cache_get_value_name(0, "ClanRank", PlayerInfo[playerid][ClanRank], 24);
 		cache_get_value_name(0, "AdminNotes", PlayerInfo[playerid][AdminNotes], 1560);
@@ -37194,27 +37816,37 @@ CMD:basket(playerid, const params[]) //87
 
 CMD:reload(playerid, const params[]) //88
 {
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	new result[128];
-	if(sscanf(params, "s[24]", result)) return SendClientMessage(playerid,COLOR_USAGE,"[USAGE] reload [deagle/smg/ak/m4]");
-    if(strcmp(result,"deagle", true) == 0)
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+
+	new weaponid = GetPlayerWeapon(playerid);
+
+	switch(weaponid)
 	{
-		ApplyAnimation(playerid,"COLT45","colt45_reload",4.1, 1, 1, 1, 1, 1, 1);
-    }
-    else if(strcmp(result,"smg", true) == 0)
-    {
-		ApplyAnimation(playerid,"UZI","UZI_reload",4.1, 1, 1, 1, 1, 1, 1);
-    }
-	else if(strcmp(result,"ak", true) == 0)
+		case 22..24: 
+		{
+			ApplyAnimation(playerid, "COLT45", "colt45_reload", 4.1, 0, 0, 0, 0, 0, 1);
+		}
+		case 28, 29, 32, 30, 31:
+		{
+			ApplyAnimation(playerid, "UZI", "UZI_reload", 4.1, 0, 0, 0, 0, 0, 1);
+		}
+		default:
+		{
+			if(!PlayerInfo[playerid][UsingExplosiveBullets]) 
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot reload this weapon!");
+		}
+	}
+
+	if(PlayerInfo[playerid][UsingExplosiveBullets])
 	{
-		ApplyAnimation(playerid,"UZI","UZI_reload",4.1, 1, 1, 1, 1, 1, 1);
-    }
-	else if(strcmp(result,"m4", true) == 0)
+		PlayerInfo[playerid][UsingExplosiveBullets] = false;
+		Action(playerid, "loads their weapon back with standard bullets.");
+	}
+	else if(PlayerInfo[playerid][ExplosiveBullets] > 0)
 	{
-		ApplyAnimation(playerid,"UZI","UZI_reload",4.1, 1, 1, 1, 1, 1, 1);
-    }
-   	else { SendClientMessage(playerid,COLOR_USAGE,"[USAGE] /reload [deagle/smg/ak/m4]"); }
+		PlayerInfo[playerid][UsingExplosiveBullets] = true;
+		Action(playerid, "takes out their magazine and loads their weapon with a special bullet.");
+	}
    	return 1;
 }
 
