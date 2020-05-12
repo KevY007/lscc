@@ -105,6 +105,7 @@
 #include "mapping\5.5.9-mappings.pwn"
 #include "mapping\5.6-mappings.pwn"
 #include "mapping\gnaghouse.pwn"
+#include "mapping\sapplobby.pwn"
 
 #define RPC_ServerJoin (137)
 #define RPC_ServerQuit (138)
@@ -221,6 +222,7 @@ CreateMappings()
 	CreateV559Mapping();
 	CreateV56Mapping();
 	CreateGNAGHouseMapping();
+	CreateSAPPLobbyMapping();
 
 	printf("\n       > Created %d objects in mappings.\n", GetObjectCount());
     return 1;
@@ -259,6 +261,7 @@ InitMappings(playerid)
 	InitV559Mapping(playerid);
 	InitV56Mapping(playerid);
 	InitGNAGHouseMapping(playerid);
+	InitSAPPLobbyMapping(playerid);
 
 	return 1;
 }
@@ -5007,7 +5010,8 @@ UpdateSpecStatTD(playerid)
 	return 1;
 }
 
-TextdrawStatusHandler(playerid)
+forward public TextdrawStatusHandler(playerid);
+public TextdrawStatusHandler(playerid)
 {
 	if(HUDStatus[playerid] && PlayerInfo[playerid][LoggedIn])
 	{
