@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -367,6 +367,7 @@ AntiDeAMX()
 #define MAX_ROADBLOCKS						50
 #define MAX_TELEPORTS						200
 #define MAX_CLANS							200
+#define MAX_CORPSES							200
 
 #define	MAX_DAMAGES							25
 
@@ -1286,6 +1287,12 @@ enum ePlayerData
 	NameBeforeHide[MAX_PLAYER_NAME],
 	ScoreBeforeHide,
 
+	WeaponsAtDeath[13],
+	WeaponsAmmoAtDeath[13],
+
+	AtCorpse,
+	TookItemsFromCorpse,
+
 	NOSTimer,
 	bool: NOSTimerActive,
 
@@ -1550,6 +1557,51 @@ new bool:CanUseTaser[MAX_PLAYERS];
 new bool:HUDStatus[MAX_PLAYERS];
 
 new bool:canPlayaGetFinished[MAX_PLAYERS] = false;
+
+enum {
+	BODY_PART_TORSO = 3,
+	BODY_PART_GROIN,
+	BODY_PART_RIGHT_ARM,
+	BODY_PART_LEFT_ARM,
+	BODY_PART_RIGHT_LEG,
+	BODY_PART_LEFT_LEG,
+	BODY_PART_HEAD
+}
+
+enum dmgInfo
+{
+	dmgDamage,
+	dmgWeapon,
+	dmgBodypart,
+	dmgKevlarhit,
+	dmgSeconds,
+}
+new DamageInfo[MAX_PLAYERS][MAX_DAMAGES][dmgInfo];
+
+enum E_CORPSE
+{
+	Float: cX,
+	Float: cY, 
+	Float: cZ,
+	Float: cA,
+	cVw,
+
+	Contents,
+	BodyName[24],
+	
+	WeaponSlots[13],
+	WeaponSlotsAmmo[13],
+	CarBombs,
+	BulletAmount,
+	bool: Destroyed,
+
+	ActorID,
+	Text3D: Label,
+	DestroyedObject
+};
+
+new CorpseData[MAX_CORPSES][E_CORPSE];
+new Iterator:Corpses<MAX_CORPSES>;
 
 #define	MAX_SONG_REQUESTS 50
 
@@ -2041,6 +2093,16 @@ ResetRoadblocks()
     return 1;
 }
 
+ResetCorpses()
+{
+    for(new rb = 0 ; rb < MAX_CORPSES ; rb++)
+    {
+    	RemoveCorpse(rb);
+    }
+    Iter_Clear(Corpses);
+    return 1;
+}
+
 PopPlayerTires(playerid)
 {
 	if(!IsPlayerInAnyVehicle(playerid)) return 0;
@@ -2109,6 +2171,244 @@ CreateRoadblock(Float:X, Float:Y, Float:Z, Float:A)
     return rbid;
 }
 
+UpdateCorpse(eCID)
+{
+	if(!Iter_Contains(Corpses, eCID)) return 0;
+
+	new eLabelStr[128];
+
+	format(eLabelStr, sizeof eLabelStr, "%s's dead body.", CorpseData[eCID][BodyName]);
+
+	if(CorpseData[eCID][BulletAmount] < 50 && !CorpseData[eCID][Destroyed])
+	{
+		switch(CorpseData[eCID][BulletAmount])
+		{
+			case 0: strcat(eLabelStr, "\nHeavily bruised.");
+			case 1..10: strcat(eLabelStr, "\nSeveral bullet holes throughout the body.");
+			default: strcat(eLabelStr, "\nRiddled with bullet holes.");
+		}
+		if(CorpseData[eCID][Contents] > 0)
+			strcat(eLabelStr, sprintf("\n{BD6E00}Crouch here to view %d contents.", CorpseData[eCID][Contents]));
+		else 
+			strcat(eLabelStr, "\n{BD6E00}No contents.");
+	}
+
+	if(CorpseData[eCID][BulletAmount] >= 50 && !CorpseData[eCID][Destroyed])
+	{
+		CorpseData[eCID][DestroyedObject] = CreateDynamicObject(2907, CorpseData[eCID][cX], CorpseData[eCID][cY], CorpseData[eCID][cZ] - 1.0, 0.0, 0.0, 0.0, CorpseData[eCID][cVw]);
+		CorpseData[eCID][Destroyed] = true;
+
+		SetDynamicActorVirtualWorld(CorpseData[eCID][ActorID], 9822); // Destroyed actor world.
+	}
+
+	if(CorpseData[eCID][Destroyed])
+	{
+		strcat(eLabelStr, sprintf("\n{BD6E00}Completely disposed of, no contents."));
+	}
+
+	UpdateDynamic3DTextLabelText(CorpseData[eCID][Label], COLOR_ACMD, eLabelStr);
+	
+	return 1;
+}
+
+CreateCorpse(playerid)
+{
+	if(!IsPlayerConnected(playerid)) return -1;
+	if(Iter_Count(Corpses) >= MAX_CORPSES) return -1;
+
+	new eCID = Iter_Free(Corpses);
+	if(eCID == -1) return -1;
+
+	GetPlayerPos(playerid, CorpseData[eCID][cX], CorpseData[eCID][cY], CorpseData[eCID][cZ]);
+	GetPlayerFacingAngle(playerid, CorpseData[eCID][cA]);
+	CorpseData[eCID][cVw] = GetPlayerVirtualWorld(playerid);
+
+	CorpseData[eCID][BulletAmount] = 0;
+	CorpseData[eCID][Contents] = 0;
+
+	for (new c = 0; c < 13; c++)
+	{
+		CorpseData[eCID][WeaponSlots][c] = PlayerInfo[playerid][WeaponsAtDeath][c];
+		CorpseData[eCID][WeaponSlotsAmmo][c] = PlayerInfo[playerid][WeaponsAmmoAtDeath][c];
+		if(CorpseData[eCID][WeaponSlots][c] > 0) CorpseData[eCID][Contents]++;
+
+		PlayerInfo[playerid][WeaponsAtDeath][c] = 0;
+		PlayerInfo[playerid][WeaponsAmmoAtDeath][c] = 0;
+	}
+
+	CorpseData[eCID][CarBombs] = PlayerInfo[playerid][CarBomb]; // CarBomb on playerid is never reset unless he uses them or a new game starts,
+	// they are retained even after death so you can just use this instead of saving unlike Weapons.
+
+	CorpseData[eCID][Contents] += CorpseData[eCID][CarBombs]; // The more carbombs, the more contents.
+
+	for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
+	{
+		if(DamageInfo[playerid][dmgid][dmgDamage] != 0 && DamageInfo[playerid][dmgid][dmgWeapon] >= 22) CorpseData[eCID][BulletAmount]++;
+	}
+
+	GetPlayerName(playerid, CorpseData[eCID][BodyName], MAX_PLAYER_NAME);
+	ReplaceUnderscores(CorpseData[eCID][BodyName]);
+	
+	new eSkinID = GetPlayerCustomSkin(playerid);
+	if(eSkinID <= 0) eSkinID = GetPlayerSkin(playerid);
+
+	CorpseData[eCID][ActorID] = CreateDynamicActor(eSkinID, CorpseData[eCID][cX], CorpseData[eCID][cY], \
+	 		CorpseData[eCID][cZ], CorpseData[eCID][cA], 0, 100.0, CorpseData[eCID][cVw]);
+
+	CorpseData[eCID][Label] = CreateDynamic3DTextLabel(" ", COLOR_ACMD, CorpseData[eCID][cX], CorpseData[eCID][cY], \
+	 		CorpseData[eCID][cZ] - 0.30, 17.5, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, CorpseData[eCID][cVw]);
+			
+	ApplyDynamicActorAnimation(CorpseData[eCID][ActorID], "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0);
+
+	Iter_Add(Corpses, eCID);
+
+	UpdateCorpse(eCID);
+    return eCID;
+}
+
+public OnPlayerGiveDamageDynamicActor(playerid, actorid, Float:amount, weaponid, bodypart)
+{
+	if(weaponid >= 22)
+	{
+		foreach(new eCID : Corpses)
+		{
+			if(CorpseData[eCID][ActorID] == actorid && !CorpseData[eCID][Destroyed])
+			{
+				CorpseData[eCID][BulletAmount]++;
+
+				UpdateCorpse(eCID);
+
+				if(CorpseData[eCID][Destroyed]) Streamer_Update(playerid, -1);
+			}
+		}
+	}
+	return 1;
+}
+
+CanAccessCorpse(playerid, corpseid) {
+
+	if(!Iter_Contains(Corpses, corpseid)) return 0;
+
+	if(!IsPlayerInRangeOfPoint(playerid, 2.0, CorpseData[corpseid][cX], CorpseData[corpseid][cY], CorpseData[corpseid][cZ]) \
+				&& GetPlayerVirtualWorld(playerid) != CorpseData[corpseid][cVw]) return 0;
+
+	if(CorpseData[corpseid][Contents] == 0) return 0;
+
+	if(CorpseData[corpseid][Destroyed]) return 0;
+	return 1;
+}
+
+ShowPlayerCorpseInventory(playerid, c)
+{
+	if(!Iter_Contains(Corpses, c)) return 1;
+	if(CorpseData[c][Contents] < 1)
+	{
+		if(PlayerInfo[playerid][TookItemsFromCorpse] >= 1)
+		{
+			Action(playerid, "grabs some items from the corpse.");
+			PlayerInfo[playerid][TookItemsFromCorpse] = 0;
+		}
+		return 1;
+	}
+	if(!CanAccessCorpse(playerid, c)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot access this corpse.");
+
+
+	SetPlayerChatBubble(playerid, "* is accessing the corpse.", COLOR_DARKGREENLSRP, 17.5, 1000);
+
+	PlayerInfo[playerid][AtCorpse] = c;
+
+	new eDialogStr[1024], gunPrefixCol[16];
+	format(eDialogStr, sizeof eDialogStr, "Item\tAmount\n");
+
+	for(new i = 0; i < 13; i++)
+	{
+		if(CorpseData[c][WeaponSlots][i] != 0)
+		{
+			if(CorpseData[c][WeaponSlotsAmmo][i] == 0) CorpseData[c][WeaponSlotsAmmo][i] = 1;
+
+			format(gunPrefixCol, sizeof gunPrefixCol, "");
+			switch(CorpseData[c][WeaponSlots][i])
+			{
+				case 26, 27, 33, 34: format(gunPrefixCol, sizeof gunPrefixCol, COLOR_ADMINCOMMAND);
+			}
+
+			format(eDialogStr, sizeof eDialogStr, "%s%s%s\t%d\n", eDialogStr, gunPrefixCol, GetWeaponNameFromID(CorpseData[c][WeaponSlots][i]), \
+					CorpseData[c][WeaponSlotsAmmo][i]);
+		}
+	}
+	if(CorpseData[c][CarBombs] != 0) format(eDialogStr, sizeof eDialogStr, "%s%sCar Bomb\r\t%d\n", eDialogStr, COLOR_ADMINCOMMAND, \
+			CorpseData[c][CarBombs]);
+
+	Dialog_Show(playerid, CORPSETAKE, DIALOG_STYLE_TABLIST_HEADERS, sprintf("Accessing %s's Corpse", CorpseData[c][BodyName]), eDialogStr, "Take", "Exit");
+	return 1;
+}
+
+Dialog:CORPSETAKE(playerid, response, listitem, inputtext[]) 
+{
+	if(!response)
+	{
+		if(PlayerInfo[playerid][TookItemsFromCorpse] >= 1)
+		{
+			Action(playerid, "grabs some items from the corpse.");
+			PlayerInfo[playerid][TookItemsFromCorpse] = 0;
+		}
+		return 1;
+	}
+	if(!PlayerInfo[playerid][LoggedIn]) return 1;
+
+	new c = PlayerInfo[playerid][AtCorpse];
+	if(!CanAccessCorpse(playerid, c)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot access this corpse anymore.");
+
+	new curPointer = 0;
+	for(new i = 0; i < 13; i++)
+	{
+		if(CorpseData[c][WeaponSlots][i] != 0)
+		{
+			if(listitem == curPointer)
+			{
+				PlayerInfo[playerid][TookItemsFromCorpse]++;
+				SendClientMessageEx(playerid, COLOR_ACMD, ">> You have retrieved {FFFFFF}%dx %s %sfrom the corpse.", 
+						CorpseData[c][WeaponSlotsAmmo][i], GetWeaponNameFromID(CorpseData[c][WeaponSlots][i]), COLOR_ADMINCOMMAND);
+
+				SetPlayerChatBubble(playerid, sprintf("* took a %s from the corpse.", GetWeaponNameFromID(CorpseData[c][WeaponSlots][i])), COLOR_DARKGREENLSRP, 17.5, 1000);
+
+				GivePlayerWeapon(playerid, CorpseData[c][WeaponSlots][i], CorpseData[c][WeaponSlotsAmmo][i]);
+
+				CorpseData[c][WeaponSlots][i] = 0;
+				CorpseData[c][WeaponSlotsAmmo][i] = 0;
+				CorpseData[c][Contents]--;
+
+				UpdateCorpse(c);
+			}
+
+			curPointer++;
+		}
+	}
+
+	if(CorpseData[c][CarBombs] != 0) 
+	{
+		if(listitem == curPointer)
+		{
+			PlayerInfo[playerid][TookItemsFromCorpse] += CorpseData[c][CarBombs];
+
+			SendClientMessageEx(playerid, COLOR_ACMD, ">> You have retrieved {FFFFFF}%dx {FFFF00}CarBomb(s) %sfrom the corpse.", 
+					CorpseData[c][CarBombs], COLOR_ADMINCOMMAND);
+
+			SetPlayerChatBubble(playerid, "* took a carbomb from the corpse.", COLOR_DARKGREENLSRP, 17.5, 1000);
+
+			PlayerInfo[playerid][CarBomb] += CorpseData[c][CarBombs];
+			CorpseData[c][Contents] -= CorpseData[c][CarBombs];
+			CorpseData[c][CarBombs] = 0;
+
+			UpdateCorpse(c);
+		}
+		curPointer++;
+	}
+
+	ShowPlayerCorpseInventory(playerid, c);
+	return 1;
+}
+
 GetPlayerMaxToys(playerid) // donator shit here
 {
 	if(PlayerInfo[playerid][Donator] > 0) return MAX_DONATOR_TOY_SLOTS;
@@ -2120,7 +2420,6 @@ GetPlayerMaxBeanbag(playerid)
 	if(PlayerInfo[playerid][Donator] > 0) return MAX_DONATOR_BEANBAG_SHELLS;
 	return MAX_NORMAL_BEANBAG_SHELLS;
 }
-
 
 // DAKAR SCRIPT AS-IS
 
@@ -2668,6 +2967,22 @@ RemoveRoadblock(i)
  	return 1;
 }
 
+RemoveCorpse(i)
+{
+	if(!Iter_Contains(Corpses, i)) return 0;
+
+	DestroyDynamicActor(CorpseData[i][ActorID]);
+	DestroyDynamic3DTextLabel(CorpseData[i][Label]);
+
+	if(CorpseData[i][Destroyed])
+	{
+		DestroyDynamicObject(CorpseData[i][DestroyedObject]);
+		CorpseData[i][Destroyed] = false;
+	}
+ 	Iter_Remove(Corpses, i);
+ 	return 1;
+}
+
 RemoveSpike(i)
 {
 	if(!Iter_Contains(Spikes, i)) return 0;
@@ -2829,26 +3144,6 @@ PreloadAnimLib(playerid, const animlib[])
 {
 	ApplyAnimation(playerid,animlib,"null",0.0,0,0,0,0,0,1);
 }
-
-enum {
-	BODY_PART_TORSO = 3,
-	BODY_PART_GROIN,
-	BODY_PART_RIGHT_ARM,
-	BODY_PART_LEFT_ARM,
-	BODY_PART_RIGHT_LEG,
-	BODY_PART_LEFT_LEG,
-	BODY_PART_HEAD
-}
-
-enum dmgInfo
-{
-	dmgDamage,
-	dmgWeapon,
-	dmgBodypart,
-	dmgKevlarhit,
-	dmgSeconds,
-}
-new DamageInfo[MAX_PLAYERS][MAX_DAMAGES][dmgInfo];
 
 
 enum DMSpawnInfo
@@ -5430,10 +5725,8 @@ public OnLoadClans()
 		Iter_Add(Clans, id);
     }
 
-	foreach(new i : Clans)
-	{
-		WarPoints[i] = 0;
-	}
+	WarPoints[0] = 0;
+	WarPoints[1] = 0;
 
 	printf("[LS:CC] %d Clans Loaded.", Iter_Count(Clans));
 	return 1;
@@ -7586,6 +7879,8 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
 	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, PlayerInfo[playerid][Bounty]);
 
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `CarEquipment` = %d, `UnlockedCarEquipment` = '%e'", DB_Query, PlayerInfo[playerid][CarEquipment], PlayerInfo[playerid][UnlockedCarEquipment]);
+
 	if(disconnect == true)
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
 		PlayerInfo[playerid][Warns], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][ID]);
@@ -7766,10 +8061,10 @@ CMD:carbomb(playerid, const params[])
 					damage[pl] = 0;
 					GetPlayerHealth(pl, HP);
 					if(IsPlayerInVehicle(pl, PlayerInfo[playerid][CarBombOn])) damage[pl] = 1000.0;
-					else if(IsPlayerInRangeOfPoint(pl, 2.0, vX, vY, vZ)) damage[pl] = 500.0;
-					else if(IsPlayerInRangeOfPoint(pl, 5.0, vX, vY, vZ)) damage[pl] = 40.0;
-					else if(IsPlayerInRangeOfPoint(pl, 7.5, vX, vY, vZ)) damage[pl] = 30.5;
-					else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) damage[pl] = 16.5;
+					else if(IsPlayerInRangeOfPoint(pl, 4.0, vX, vY, vZ)) damage[pl] = 500.0;
+					else if(IsPlayerInRangeOfPoint(pl, 8.0, vX, vY, vZ)) damage[pl] = 80.0;
+					else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) damage[pl] = 30.5;
+					else if(IsPlayerInRangeOfPoint(pl, 15.0, vX, vY, vZ)) damage[pl] = 16.5;
 
 					if(PlayerInfo[pl][LoadoutCop] == 12 && PlayerInfo[pl][currentTeam] == 1) damage[pl] = 12.0;
 
@@ -10568,6 +10863,10 @@ CMD:lobby(playerid, const params[])
 			if(Iter_Contains(GameVehicles, vehicleid)) Iter_Remove(GameVehicles, vehicleid);
 			if(Iter_Contains(Rentals, vehicleid)) Iter_Remove(Rentals, vehicleid);
 		}
+	}
+	if(PlayerInfo[playerid][inGame] == true)
+	{
+		SetPlayerHealth(playerid, 0.0);
 	}
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Lobby");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sending you to the Lobby! ");
@@ -15559,6 +15858,9 @@ public CrashCheck(playerid)
 
 public OnPlayerSpawn(playerid)
 {
+	PlayerInfo[playerid][TookItemsFromCorpse] = 0;
+	PlayerInfo[playerid][AtCorpse] = -1;
+
 	DisableRemoteVehicleCollisions(playerid, 0);
 	
 	DraggingPlayer[playerid] = -1;
@@ -20937,6 +21239,7 @@ StopGame(reason)
 	escapeValue = 0.0;
 	ResetSpikes();
 	ResetRoadblocks();
+	ResetCorpses();
 	foreach(new vehicleid : GameVehicles)
 	{
  		if(IsValidVehicle(vehicleid))
@@ -22776,6 +23079,19 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			Attach3DTextLabelToPlayer(PlayerInfo[damagedid][hasShotTag], damagedid, 0.0, 0.0, 0.55);
 
+			new tammo = 0, tweaponid = 0;
+			for (new c = 0; c < 13; c++)
+			{
+				PlayerInfo[playerid][WeaponsAtDeath][c] = 0;
+				PlayerInfo[playerid][WeaponsAmmoAtDeath][c] = 0;
+				GetPlayerWeaponData(playerid, c, tweaponid, tammo);
+				if (tweaponid != 0)
+				{
+					PlayerInfo[playerid][WeaponsAtDeath][c] = tweaponid;
+					PlayerInfo[playerid][WeaponsAmmoAtDeath][c] = tammo;
+				}
+			}
+
 			hp = 40.0;
 			playerWounded[damagedid] = 2;
 			playerTazed[damagedid] = false;
@@ -22792,6 +23108,19 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		}
 		if(hp <= 30 && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true)
 		{
+			if(tazerEquipped[playerid] == true)
+			{
+				for (new c = 0; c < 13; c++)
+				{
+					if (weaponInSlot[playerid][c] != 0 && weaponAmmo[playerid][c] >= 1)
+					{
+						GivePlayerWeapon(playerid, weaponInSlot[playerid][c], weaponAmmo[playerid][c]);
+						SetPlayerArmedWeapon(playerid, weaponInSlot[playerid][c]);
+					}
+				}
+				tazerEquipped[playerid] = false;
+			}
+
 			TogglePlayerControllable(damagedid, false);
 			canPlayaGetFinished[damagedid] = false;
 			
@@ -23191,10 +23520,53 @@ public PlayerNOSTimer(playerid)
 	return 1;
 }
 
+forward public PlayerCorpseCrouch(playerid, corpseid);
+public PlayerCorpseCrouch(playerid, corpseid)
+{
+	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return 1;
+
+	if(!CanAccessCorpse(playerid, corpseid)) return 1;
+
+	SetPlayerChatBubble(playerid, "* is accessing the corpse.", COLOR_DARKGREENLSRP, 17.5, 1000);
+	ShowPlayerCorpseInventory(playerid, corpseid);
+	return 1;
+}
+
 public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 {
 	if(IsPlayerSpawned(playerid))
 	{
+		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_CROUCH) && PlayerInfo[playerid][inGame])
+		{
+			foreach(new c : Corpses)
+			{
+				if(IsPlayerInRangeOfPoint(playerid, 2.0, CorpseData[c][cX], CorpseData[c][cY], CorpseData[c][cZ])
+				&& GetPlayerVirtualWorld(playerid) == CorpseData[c][cVw] && !CorpseData[c][Destroyed])
+				{
+					if(CorpseData[c][Destroyed])
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}This corpse is completely disposed and empty.");
+						break;
+					}
+
+					if(CorpseData[c][Contents] == 0)
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}This corpse is empty.");
+						break;
+					}
+					
+
+					if(!CanAccessCorpse(playerid, c))
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}You may not access this corpse.");
+						break;
+					}
+
+					SetTimerEx("PlayerCorpseCrouch", 500, false, "dd", playerid, c);
+					break;
+				}
+			}
+		}
 
 		/*
 		if(AntiCBug && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && 
@@ -24007,6 +24379,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
     KillTimer(robberyTimer);
     ResetSpikes();
     ResetRoadblocks();
+	ResetCorpses();
 	ResetSFGates();
 
 	PTP_currentDest = -1;
@@ -27350,6 +27723,21 @@ CMD:s(playerid, const params[])
 
 public OnPlayerDeath(playerid, killerid, reason)
 {
+	if(PlayerInfo[playerid][inGame] == true)
+	{
+		new tammo = 0, tweaponid = 0;
+		for (new c = 0; c < 13; c++)
+		{
+			GetPlayerWeaponData(playerid, c, tweaponid, tammo);
+	
+			if (tweaponid != 0)
+			{
+				PlayerInfo[playerid][WeaponsAtDeath][c] = tweaponid;
+				PlayerInfo[playerid][WeaponsAmmoAtDeath][c] = tammo;
+			}
+		}
+		CreateCorpse(playerid);
+	}
 	PlayerInfo[playerid][CarBombOn] = -1;
 	playerWounded[playerid] = 0;
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
@@ -27690,6 +28078,13 @@ CMD:aremoveroadblocks(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a admin!");
 	ResetRoadblocks();
+	return 1;
+}
+
+CMD:removecorpses(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a admin!");
+	ResetCorpses();
 	return 1;
 }
 
@@ -32270,7 +32665,7 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr)", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr) /removecorpses", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
