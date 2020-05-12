@@ -72,7 +72,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -103,6 +103,7 @@
 #include "mapping\5.5.4-mappings.pwn"
 #include "mapping\5.5.7-mappings.pwn"
 #include "mapping\5.5.9-mappings.pwn"
+#include "mapping\5.6-mappings.pwn"
 #include "mapping\gnaghouse.pwn"
 
 #define RPC_ServerJoin (137)
@@ -218,6 +219,7 @@ CreateMappings()
 	CreateV554Mapping();
 	CreateV557Mapping();
 	CreateV559Mapping();
+	CreateV56Mapping();
 	CreateGNAGHouseMapping();
 
 	printf("\n       > Created %d objects in mappings.\n", GetObjectCount());
@@ -255,6 +257,7 @@ InitMappings(playerid)
 	InitV554Mapping(playerid);
 	InitV557Mapping(playerid);
 	InitV559Mapping(playerid);
+	InitV56Mapping(playerid);
 	InitGNAGHouseMapping(playerid);
 
 	return 1;
