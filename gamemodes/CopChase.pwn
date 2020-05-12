@@ -1219,6 +1219,8 @@ enum ePlayerData
 	LoadoutFugitive,
 	LoadoutCop,
 	LoadoutsUnlocked[1024],
+	CustomLoadoutFugi[4],
+	CustomLoadoutCop[4],
 	AdminNotes[1560],
 	Muted,
 	MuteTimeLeft,
@@ -7456,7 +7458,7 @@ bool:HasUnlockedCar(playerid, model)
 
 bool:HasUnlockedLoadout(playerid, loadout)
 {
-	if(loadout == 0) return true;
+	if(loadout <= 0) return true;
 	new sploded[64][32];
 	strexplode(sploded, PlayerInfo[playerid][LoadoutsUnlocked], "|");
 	new bool:toret = false;
@@ -7886,7 +7888,15 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
 	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, PlayerInfo[playerid][Bounty]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `CarEquipment` = %d, `UnlockedCarEquipment` = '%e'", DB_Query, PlayerInfo[playerid][CarEquipment], PlayerInfo[playerid][UnlockedCarEquipment]);
+	new eCustomLoadoutStr[128];
+	format(eCustomLoadoutStr, sizeof eCustomLoadoutStr, 
+	"%d/%d/%d/%d|%d/%d/%d/%d|", PlayerInfo[playerid][CustomLoadoutFugi][0], PlayerInfo[playerid][CustomLoadoutFugi][1], 
+	PlayerInfo[playerid][CustomLoadoutFugi][2], PlayerInfo[playerid][CustomLoadoutFugi][3], \
+	PlayerInfo[playerid][CustomLoadoutCop][0], PlayerInfo[playerid][CustomLoadoutCop][1], PlayerInfo[playerid][CustomLoadoutCop][2], \
+	PlayerInfo[playerid][CustomLoadoutCop][3]);
+
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `CarEquipment` = %d, `UnlockedCarEquipment` = '%e', `CustomLoadout` = '%e'", DB_Query, PlayerInfo[playerid][CarEquipment], PlayerInfo[playerid][UnlockedCarEquipment], \
+	eCustomLoadoutStr);
 
 	if(disconnect == true)
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
@@ -9296,6 +9306,7 @@ public OnGameModeInit()
 				`Email` varchar(321) NOT NULL DEFAULT 'NaN',\
 				`CarEquipment` int(11) NOT NULL DEFAULT '0',\
         		`UnlockedCarEquipment` varchar(1024) NOT NULL DEFAULT '0|', \
+				`CustomLoadout` varchar(128) NOT NULL DEFAULT '0/0/0/0|0/0/0/0|', \
 				PRIMARY KEY (`ID`),UNIQUE KEY `Name` (`Name`))", false);
 
 		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `LoginHistory` ( \
@@ -9767,23 +9778,19 @@ CMD:pulsate(playerid, const params[])
 }
 CMD:givegun(playerid, const params[])
 {
-    if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+    if(PlayerInfo[playerid][Admin] < 3) 
+	{
+		if(PlayerInfo[playerid][inGame] == true)
+		{
+			return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} I think you're looking for {ffff00}/loadout.");
+		}
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	}
 	new player, ammo, wep[32];
 	if(sscanf(params, "uds[32]", player, ammo, wep)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] givegun [player] [ammo] [weapon name/id]");
 	if(!IsPlayerConnected(player)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target player does not exist.");
 	if(PlayerInfo[player][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "Target player is not logged in");
 	if(!IsPlayerSpawned(player)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not spawned!");
-
-	if(player == playerid)
-	{
-		if(PlayerInfo[playerid][Admin] < 3)
-		{
-			if(PlayerInfo[playerid][inGame] == true)
-			{
-				return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} I think you're looking for {ffff00}/loadout.");
-			}
-		}
-	}
 
 	new weaponid = -1;
 
@@ -13264,6 +13271,16 @@ public OnPlayerConnect(playerid)
 
     Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 	Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, " ");
+
+	PlayerInfo[playerid][CustomLoadoutFugi][0] = 0;
+	PlayerInfo[playerid][CustomLoadoutFugi][1] = 0;
+	PlayerInfo[playerid][CustomLoadoutFugi][2] = 0;
+	PlayerInfo[playerid][CustomLoadoutFugi][3] = 0;
+	PlayerInfo[playerid][CustomLoadoutCop][0] = 0;
+	PlayerInfo[playerid][CustomLoadoutCop][1] = 0;
+	PlayerInfo[playerid][CustomLoadoutCop][2] = 0;
+	PlayerInfo[playerid][CustomLoadoutCop][3] = 0;
+
 
     PlayerInfo[playerid][hasShot] = false;
 	PlayerWeather[playerid] = 0;
@@ -26814,6 +26831,11 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 		}
 		case 1:
 		{
+			PlayerInfo[playerid][LoadoutCop] = -1;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are on your custom loadout, use /loadout customize cop to edit it.");
+		}
+		case 2:
+		{
 			if(!HasUnlockedLoadout(playerid, 4))
 			{	
 				if(PlayerInfo[playerid][Score] < 1500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 500 score to buy this loadout!");
@@ -26828,7 +26850,7 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed cop loadout to Shotgun, Deagle, Rifle.");
 			}
 		}
-		case 2:
+		case 3:
 		{
 			if(!HasUnlockedLoadout(playerid, 5))
 			{	
@@ -26844,7 +26866,7 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed cop loadout to Deagle, SPAS-12.");
 			}
 		}
-		case 3:
+		case 4:
 		{
 			if(!HasUnlockedLoadout(playerid, 6))
 			{	
@@ -26860,7 +26882,7 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed cop loadout to Silenced 9MM, Sniper, Shotgun.");
 			}
 		}
-		case 4:
+		case 5:
 		{
 			if(!HasUnlockedLoadout(playerid, 7))
 			{	
@@ -26876,7 +26898,7 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed cop loadout to Shotgun, MP5, Deagle.");
 			}
 		}
-		case 5:
+		case 6:
 		{
 			if(!HasUnlockedLoadout(playerid, 10))
 			{
@@ -26892,7 +26914,7 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed cop loadout to SWAT Armour, Shotgun, Deagle.");				
 			}
 		}
-		case 6:
+		case 7:
 		{
 			if(!HasUnlockedLoadout(playerid, 12))
 			{
@@ -26926,6 +26948,11 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 		}
 		case 1:
 		{
+			PlayerInfo[playerid][LoadoutFugitive] = -1;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are on your custom loadout, use /loadout customize fugitive to edit it.");
+		}
+		case 2:
+		{
 			if(!HasUnlockedLoadout(playerid, 1))
 			{	
 				if(PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 500 score to buy this loadout!");
@@ -26940,7 +26967,7 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed fugitive loadout to Shotgun, Deagle, Bat and 1 Molotov.");
 			}
 		}
-		case 2:
+		case 3:
 		{
 			if(!HasUnlockedLoadout(playerid, 2))
 			{	
@@ -26956,7 +26983,7 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed fugitive loadout to AK, Deagle, Rifle, Bat, 1 Molotov.");
 			}
 		}
-		case 3:
+		case 4:
 		{
 			if(!HasUnlockedLoadout(playerid, 3))
 			{	
@@ -26972,7 +26999,7 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed fugitive loadout to Tec9, Silenced 9MM, Sniper, Bat, 1 Grenade.");
 			}
 		}
-		case 4:
+		case 5:
 		{
 			if(!HasUnlockedLoadout(playerid, 8))
 			{	
@@ -26988,7 +27015,7 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed fugitive loadout to AK47, Shotgun, SDPistol, 1x Car Bomb.");
 			}
 		}
-		case 5:
+		case 6:
 		{
 			if(!HasUnlockedLoadout(playerid, 9))
 			{	
@@ -27005,7 +27032,7 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed fugitive loadout to UZI, Shotgun, M4, 1x Carbomb.");
 			}
 		}
-		case 6:
+		case 7:
 		{
 			if(!HasUnlockedLoadout(playerid, 11))
 			{
@@ -27253,6 +27280,7 @@ CMD:loadout(playerid, const params[])
 		Dialog_Show(playerid, LOADOUT_COP, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
 			"ID\tItems\tRequirements\n\
 			0\tM4, Shotgun, Deagle\tDefault/Free\n\
+			-1\tCustom Loadout Items\tFree/Progression\n\
 			4\tShotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
 			5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
 			6\tSilenced 9MM, Sniper, Shotgun\t12,500 Tokens & 2500 Score\n\
@@ -27265,6 +27293,7 @@ CMD:loadout(playerid, const params[])
 		Dialog_Show(playerid, LOADOUT_FUGI, DIALOG_STYLE_TABLIST_HEADERS, "Fugitive Loadout", \
 			"ID\tItems\tRequirements\n\
 			0\tAK, Shotgun, Deagle\tDefault/Free\n\
+			-1\tCustom Loadout Items\tFree/Progression\n\
 			1\tShotgun, Deagle, Bat, 1 Molotov\t2,500 Tokens & 500 Score\n\
 			2\tAK, Deagle, Rifle, Bat, 1 Molotov\t5,000 Tokens & 1000 Score\n\
 			3\tTec9, Silenced 9MM, Sniper, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
@@ -27301,9 +27330,28 @@ CMD:loadout(playerid, const params[])
 		}
 		else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout sell <cop/fugitive>");
 	}
+	else if(!strcmp(option, "customize"))
+	{
+		if(!strcmp(team, "fugitive"))
+		{
+			Dialog_Show(playerid, LOADOUT_FUGI_CUSTOM, DIALOG_STYLE_LIST, "Custom Fugitive Loadout", \
+				"Handgun Slot\n\
+				Secondary Slot\n\
+				Heavy/Perk", ">>", "Exit");		
+		}
+		else if(!strcmp(team, "cop"))
+		{
+			Dialog_Show(playerid, LOADOUT_COP_CUSTOM, DIALOG_STYLE_LIST, "Custom Cop Loadout", \
+				"Handgun Slot\n\
+				Secondary Slot\n\
+				Perk One\n\
+				Perk Two", ">>", "Exit");		
+		}
+		else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout customize <cop/fugitive>");
+	}
 	else
 	{
-	    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout <cop/fugitive/sell>");
+	    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout <cop/fugitive/sell/customize>");
 	}
 	
 	return 1;
@@ -36151,6 +36199,36 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name(0, "CarsUnlocked", PlayerInfo[playerid][CarsUnlocked], 1024);
 		cache_get_value_name(0, "ToysUnlocked", PlayerInfo[playerid][ToysUnlocked], 1024);
 		cache_get_value_name(0, "LoadoutsUnlocked", PlayerInfo[playerid][LoadoutsUnlocked], 1024);
+
+		new customLoadoutStr[128];
+		cache_get_value_name(0, "CustomLoadout", customLoadoutStr, 128);
+
+		new loadoutSep[2][64], loadoutVals[4][4];
+        strexplode(loadoutSep, customLoadoutStr, "|");
+
+        strexplode(loadoutVals, loadoutSep[0], "/");
+		PlayerInfo[playerid][CustomLoadoutFugi][0] = strval(loadoutVals[0]);
+		PlayerInfo[playerid][CustomLoadoutFugi][1] = strval(loadoutVals[1]);
+		PlayerInfo[playerid][CustomLoadoutFugi][2] = strval(loadoutVals[2]);
+		PlayerInfo[playerid][CustomLoadoutFugi][3] = strval(loadoutVals[3]);
+
+		strexplode(loadoutVals, loadoutSep[1], "/");
+		PlayerInfo[playerid][CustomLoadoutCop][0] = strval(loadoutVals[0]);
+		PlayerInfo[playerid][CustomLoadoutCop][1] = strval(loadoutVals[1]);
+		PlayerInfo[playerid][CustomLoadoutCop][2] = strval(loadoutVals[2]);
+		PlayerInfo[playerid][CustomLoadoutCop][3] = strval(loadoutVals[3]);
+
+
+		//printf("Loadout Fugi - %d hangun, %d secondary, %d perk/heavy, %d perk two",  \
+		PlayerInfo[playerid][CustomLoadoutFugi][0], PlayerInfo[playerid][CustomLoadoutFugi][1], PlayerInfo[playerid][CustomLoadoutFugi][2], \
+		PlayerInfo[playerid][CustomLoadoutFugi][3]);
+
+
+		//printf("Loadout Cop - %d hangun, %d secondary, %d perk/heavy, %d perk two",  \
+		PlayerInfo[playerid][CustomLoadoutCop][0], PlayerInfo[playerid][CustomLoadoutCop][1], PlayerInfo[playerid][CustomLoadoutCop][2], \
+		PlayerInfo[playerid][CustomLoadoutCop][3]);
+
+
 		cache_get_value_name(0, "UnlockedCarEquipment", PlayerInfo[playerid][UnlockedCarEquipment], 1024);
 		cache_get_value_name(0, "ClanRank", PlayerInfo[playerid][ClanRank], 24);
 		cache_get_value_name(0, "AdminNotes", PlayerInfo[playerid][AdminNotes], 1560);
