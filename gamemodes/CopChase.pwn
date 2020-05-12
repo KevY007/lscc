@@ -9449,15 +9449,15 @@ public OnGameModeInit()
 
 	new fbitalker = CreateActor(286, 1497.1124,-1065.7664,153.1653,269.8350); // FBI agent talking on the microphone
 	SetActorVirtualWorld(fbitalker, 1);
-	ApplyActorAnimation(fbitalker, "MISC", "Idle_Chat_02", 4.1, 0, 0, 0, 1, 0);
-	ApplyActorAnimation(fbitalker, "MISC", "Idle_Chat_02", 4.1, 0, 0, 0, 1, 0);
+	ApplyActorAnimation(fbitalker, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0);
+	ApplyActorAnimation(fbitalker, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0);
 
 	new mvpdude = CreateActor(164, 1509.1080,-1072.2070,153.1653,359.4649); // Simply has a label above his head displaying the last round MVP's name
 	SetActorVirtualWorld(mvpdude, 1);
 	ApplyActorAnimation(mvpdude, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0); // he do be kinda vibin doe
 	ApplyActorAnimation(mvpdude, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0);
 
-	LobbyMVPLabel = Create3DTextLabel("{f200e6}LAST ROUND'S MVP:\n{ffffff}No one yet!\n{ffff00}69420 kills", COLOR_ME2, 1509.1080,-1072.2070,153.1753, 12.0, 1, 1);
+	LobbyMVPLabel = Create3DTextLabel("{f200e6}LAST ROUND'S MVP:\n{ffffff}No one yet!\n{ffff00}69420 kills", COLOR_ME2, 1509.1080,-1072.2070,154.1753, 13.0, 1, 1);
 
 	Create3DTextLabel("Board reads: /rules", COLOR_ME2, 2015.2516, -2084.5352, 4422.7, 12.0, 1, 1);
 
