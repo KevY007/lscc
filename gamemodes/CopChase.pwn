@@ -9447,6 +9447,8 @@ public OnGameModeInit()
     Create3DTextLabel("Vinewood Bank\n/exit or press [H]", COLOR_GOLD, 1416.3000, -1023.3600, 1001.5, 40.0, 23, 1);
     CreatePickup(1274, 23, 1416.3000, -1023.3600, 1001.5, 23);
 
+	// NEW LOBBY SHIT
+
 	new fbitalker = CreateActor(286, 1497.1124,-1065.7664,153.1653,269.8350); // FBI agent talking on the microphone
 	SetActorVirtualWorld(fbitalker, 1);
 	ApplyActorAnimation(fbitalker, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0);
@@ -9454,13 +9456,22 @@ public OnGameModeInit()
 
 	new mvpdude = CreateActor(164, 1509.1080,-1072.2070,153.1653,359.4649); // Simply has a label above his head displaying the last round MVP's name
 	SetActorVirtualWorld(mvpdude, 1);
-	ApplyActorAnimation(mvpdude, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0); // he do be kinda vibin doe
-	ApplyActorAnimation(mvpdude, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0);
+	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1); // he do be kinda vibin doe
+	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1);
 
-	LobbyMVPLabel = Create3DTextLabel("{f200e6}LAST ROUND'S MVP:\n{ffffff}No one yet!\n{ffff00}69420 kills", COLOR_ME2, 1509.1080,-1072.2070,154.1753, 13.0, 1, 1);
+	LobbyMVPLabel = Create3DTextLabel("{f200e6}LAST ROUND'S MVP:\n{ffffff}No one yet!\n{ffff00}69420 kills", COLOR_ME2, 1509.1080,-1072.2070,154.2253, 13.0, 1, 1);
 
-	Create3DTextLabel("Board reads: /rules", COLOR_ME2, 2015.2516, -2084.5352, 4422.7, 12.0, 1, 1);
+	new lscc_lobby_fix;
+	lscc_lobby_fix = CreateObject(18763,1496.334,-1067.264,149.665,0.000,0.000,0.000, 0.0); // these objects aren't dynamic
+	SetObjectMaterial(lscc_lobby_fix, 0, 14581, "ab_mafiasuitea", "cof_wood2", 0x00000000); // because actors spawn on them
+	lscc_lobby_fix = CreateObject(18763,1496.334,-1064.263,149.665,0.000,0.000,0.000, 0.0); // and if they wouldn't load in time
+	SetObjectMaterial(lscc_lobby_fix, 0, 14581, "ab_mafiasuitea", "cof_wood2", 0x00000000); // for players with high ping, the actors
+	lscc_lobby_fix = CreateObject(18763,1509.165,-1072.515,149.665,0.000,0.000,0.000, 0.0); // would fall through, so, yeah
+	SetObjectMaterial(lscc_lobby_fix, 0, 14581, "ab_mafiasuitea", "cof_wood2", 0x00000000); // hopefully this shit fixes it
 
+	// END
+
+	//Create3DTextLabel("Board reads: /rules", COLOR_ME2, 2015.2516, -2084.5352, 4422.7, 12.0, 1, 1);
 
     Create3DTextLabel("{FFA500}Help\n{AFAFAF}/cmds\n/tutorial\n/rewards\n", COLOR_GOLD, 2013.6339,-2042.7061,4421.7646,10.0, 1, 0);
     CreatePickup(1239, 23, 2013.6339,-2042.7061,4421.7646, 1);
@@ -21757,7 +21768,10 @@ StopGame(reason)
 	{
 		ShowMVP(i, MVP_id, MVP_kills);		
 	}
-	Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
+	if(MVP_kills > 0) 
+	{
+		Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
+	}
 
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "> Copchase has ended.");
@@ -33529,8 +33543,8 @@ CMD:boardmsg(playerid, const params[])
 	Dialog_Show(playerid, LOBBY_BOARD_MSG, DIALOG_STYLE_INPUT, "{9999ff}Enter message:",\
 	"{ffffff}This will change the message displayed on the blackboard in the lobby.\n\
 	{ffffff}Please try to use less than {ff6347}128 characters{ffffff} in your message.\n\
-	{00ff00}TIP:{ffffff} You can use {ffff00}\\n {ffffff}to enter new line.", "Set", "Cancel");
-	
+	{00ff00}TIP:{ffffff} You can enter {ffff00}~n~ {ffffff}to enter new line.\n\
+	{00ff00}TIP 2:{ffffff} Keep each line under 19 chars long to prevent \"floating text\".", "Set", "Cancel");
 	return 1;	
 }
 
@@ -33541,7 +33555,11 @@ Dialog:LOBBY_BOARD_MSG(playerid, response, listitem, inputtext[])
 	if(strlen(inputtext) > 128) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Message is too long! {c9c9c9}(use less than 128 chars)");	
 	if(strlen(inputtext) < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Message is too short! {c9c9c9}(use at least 2 chars)");	
 
-	SetDynamicObjectMaterialText(LobbyAdminMSG, 0, sprintf("{ffff33}MESSAGE FROM ADMIN:{ffffff}\n\n%s", inputtext), 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
+	new fullMsg[128];	
+	format(fullMsg, 128, "{ffff33}MESSAGE FROM ADMIN:{ffffff}\n\n%s", inputtext);
+	strreplace(fullMsg, "~n~", "\n");
+
+	SetDynamicObjectMaterialText(LobbyAdminMSG, 0, fullMsg, 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have changed the lobby blackboard message!");
 	return 1;
 }
