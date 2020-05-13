@@ -14198,9 +14198,10 @@ CMD:requestcar(playerid)
  	GetPlayerFacingAngle(playerid, pFace);
 	new vVar = CreateVehicle(carToSpawn, playX, playY, playZ, pFace, random(254), random(254), -1, 0, false);
 	vehicleTeam[vVar] = PlayerInfo[playerid][currentTeam];
+	gameVehicle[playerid] = vVar;
 	Iter_Add(GameVehicles, vVar);
 
-	SetPlayerPos(playerid, playX, playY, playZ + 1.0);
+	SetPlayerPos(playerid, playX, playY, playZ + 2.0);
 
 	if(PlayerInfo[playerid][currentTeam] == 2) SendClientMessage(playerid, COLOR_YELLOW, "Anonymous (phone): For sure my nigga, your ride will be there in a second.");
 	else SendClientMessage(playerid, COLOR_YELLOW, "Mechanic (phone): Your vehicle will be delivered to you in less than a second!");
@@ -14214,6 +14215,7 @@ CMD:requestcar(playerid)
 			if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame]) 
 			{
 				SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] Dispatch: Someone has delivered a vehicle to %s, don't let them get away!", PlayerName(playerid, true));
+				SetPlayerCheckpoint(p, playX, playY, playZ, 5.0);
 			}
 		}
 	}
@@ -34113,6 +34115,8 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players will now be frozen upon joining parkour to prevent falling through the map.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /kill can no longer be used when copchase is about to begin.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with /requestcar not letting you unlock your own vehicle.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} When fugitives use /requestcar, a checkpoint will be set for the cops on the radar.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed the unnecessary fences on Main Street.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
