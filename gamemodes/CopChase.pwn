@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -1320,6 +1320,8 @@ new RoundKills[MAX_PLAYERS] = 0; // stores kills per round for the MVP system
 
 new bool:HiddenFromMap[MAX_PLAYERS];
 new PlayerInfo[MAX_PLAYERS + 100][ePlayerData];
+
+new Iterator: VehicleKeys[MAX_PLAYERS]<MAX_VEHICLES>;
 new bool:acBypass[MAX_PLAYERS];
 new bool:playerBypassMute[MAX_PLAYERS];
 
@@ -1606,6 +1608,7 @@ enum E_CORPSE
 	WeaponSlots[13],
 	WeaponSlotsAmmo[13],
 	CarBombs,
+
 	BulletAmount,
 	bool: Destroyed,
 
@@ -1615,6 +1618,7 @@ enum E_CORPSE
 };
 
 new CorpseData[MAX_CORPSES][E_CORPSE];
+new Iterator:CorpseKeys[MAX_CORPSES]<MAX_VEHICLES>;
 new Iterator:Corpses<MAX_CORPSES>;
 
 #define	MAX_SONG_REQUESTS 50
@@ -1961,6 +1965,7 @@ realSetPlayerName(playerid, const name[])
 realCreateVehicle(modelid, Float:x, Float:y, Float:z, Float:angle, color1, color2, respawn_delay, addsiren=0, bool: attachattachments=true) // Hook for OnVehicleSpawn
 {
     new vehicleid = CreateVehicle(modelid, Float:x, Float:y, Float:z, Float:angle, color1, color2, respawn_delay, addsiren);
+
     _VehicleDied[vehicleid] = false;
 	lastInCar[vehicleid] = -1;
 	vehicleNos[vehicleid] = -1;
@@ -1970,6 +1975,7 @@ realCreateVehicle(modelid, Float:x, Float:y, Float:z, Float:angle, color1, color
     new randnumb = 1000 + random(8999);
     format(string, sizeof(string),"LS - %d",randnumb);
     SetVehicleNumberPlate(vehicleid, string);
+
     OnVehicleSpawn(vehicleid);
     return vehicleid;
 }
@@ -2240,6 +2246,17 @@ CreateCorpse(playerid)
 	CorpseData[eCID][BulletAmount] = 0;
 	CorpseData[eCID][Contents] = 0;
 
+	Iter_Clear(CorpseKeys[eCID]);
+
+	foreach(new i : VehicleKeys[playerid])
+	{
+		if(IsValidVehicle(i))
+		{
+			Iter_Add(CorpseKeys[eCID], i);
+			CorpseData[eCID][Contents]++;
+		}
+	}
+
 	for (new c = 0; c < 13; c++)
 	{
 		CorpseData[eCID][WeaponSlots][c] = PlayerInfo[playerid][WeaponsAtDeath][c];
@@ -2331,7 +2348,7 @@ ShowPlayerCorpseInventory(playerid, c)
 
 	PlayerInfo[playerid][AtCorpse] = c;
 
-	new eDialogStr[1024], gunPrefixCol[16];
+	new eDialogStr[2048], gunPrefixCol[16];
 	format(eDialogStr, sizeof eDialogStr, "Item\tAmount\n");
 
 	for(new i = 0; i < 13; i++)
@@ -2352,6 +2369,18 @@ ShowPlayerCorpseInventory(playerid, c)
 	}
 	if(CorpseData[c][CarBombs] != 0) format(eDialogStr, sizeof eDialogStr, "%s%sCar Bomb\r\t%d\n", eDialogStr, COLOR_ADMINCOMMAND, \
 			CorpseData[c][CarBombs]);
+
+	foreach(new i : CorpseKeys[c])
+	{
+		if(!IsValidVehicle(i)) 
+		{
+			Iter_SafeRemove(CorpseKeys[c], i, i);
+			CorpseData[c][Contents]--;
+			continue;
+		}
+
+		format(eDialogStr, sizeof eDialogStr, "%s%s's Keys\r\t1\n", eDialogStr, GetVehicleNameFromModelEx(GetVehicleModel(i), vehicleTeam[i]));
+	}
 
 	Dialog_Show(playerid, CORPSETAKE, DIALOG_STYLE_TABLIST_HEADERS, sprintf("Accessing %s's Corpse", CorpseData[c][BodyName]), eDialogStr, "Take", "Exit");
 	return 1;
@@ -2416,6 +2445,27 @@ Dialog:CORPSETAKE(playerid, response, listitem, inputtext[])
 
 			UpdateCorpse(c);
 		}
+		curPointer++;
+	}
+
+	foreach(new i : CorpseKeys[c])
+	{
+		if(listitem == curPointer)
+		{
+			PlayerInfo[playerid][TookItemsFromCorpse] += 1;
+
+			SendClientMessageEx(playerid, COLOR_ACMD, ">> You have retrieved a {FFFFFF}%s key (ID: %d) %sfrom the corpse.", 
+					GetVehicleNameFromModelEx(GetVehicleModel(i), vehicleTeam[i]), i, COLOR_ADMINCOMMAND);
+
+			SetPlayerChatBubble(playerid, sprintf("* took %s's keys from the corpse.", GetVehicleNameFromModelEx(GetVehicleModel(i), vehicleTeam[i])), COLOR_DARKGREENLSRP, 17.5, 1000);
+
+			Iter_Add(VehicleKeys[playerid], i);
+			CorpseData[c][Contents] -= 1;
+			Iter_SafeRemove(CorpseKeys[c], i, i);
+
+			UpdateCorpse(c);
+		}
+
 		curPointer++;
 	}
 
@@ -15046,7 +15096,7 @@ CMD:hotwire(playerid)
 
 	if(PlayerInfo[playerid][Donator] < 3)
 	{
-		if(vehicleTeam[vid] == 1)ActionTime[playerid] = 18;
+		if(vehicleTeam[vid] == 1) ActionTime[playerid] = 18;
 		else ActionTime[playerid] = 12;
 	}
 	else ActionTime[playerid] = 6;
@@ -15427,6 +15477,7 @@ CMD:v(playerid, const params[])
     if(PlayerInfo[playerid][InFreeroam] == false) return SendClientMessageEx(playerid, COLOR_RED, "You can only use this in freeroam!");
     if(GetPlayerVirtualWorld(playerid) < 256 || GetPlayerVirtualWorld(playerid) > 512) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in freeroam world!");
     if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
+
 	new veh[32];
 	if(sscanf(params, "s[32]", veh)) 
 	{
@@ -15479,7 +15530,7 @@ CMD:v(playerid, const params[])
 		if(Iter_Contains(DerbyVehicles, vVar)) Iter_Remove(DerbyVehicles, vVar);
 		if(Iter_Contains(AdminVehicles, vVar)) Iter_Remove(AdminVehicles, vVar);
 		if(Iter_Contains(GameVehicles, vVar)) Iter_Remove(GameVehicles, vVar);
-		
+
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have spawned a %s. [Model: %d] (ID: %d)", GetVehicleNameFromModel(model), model, vVar);
 	}
 	return 1;
@@ -15973,6 +16024,8 @@ public CrashCheck(playerid)
 
 public OnPlayerSpawn(playerid)
 {
+	Iter_Clear(VehicleKeys[playerid]);
+
 	PlayerInfo[playerid][UsingExplosiveBullets] = false;
 	PlayerInfo[playerid][TookItemsFromCorpse] = 0;
 	PlayerInfo[playerid][AtCorpse] = -1;
@@ -23501,6 +23554,15 @@ public BunnyHopWork(playerid)
 	return 1;
 }
 
+ResetPlayerShot(playerid)
+{
+	PlayerInfo[playerid][hasShot] = false;
+
+	SetWantedLevel(playerid, 0);
+
+	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
+}
+
 SetPlayerShot(playerid, typeOrWeapon[])
 {
 	if(PlayerInfo[playerid][hasShot] == false)
@@ -24636,6 +24698,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			if(lobbyNum > 0) SendClientMessageEx(i, COLOR_ACMD, "[!] {FFFFFF}You are in lobby #%d.", lobbyNum);
 		}
 
+		Iter_Clear(VehicleKeys[i]);
+
 		RoundKills[i] = 0;
 		PlayerTextDrawHide(i, StartingText[i]);
 		gameVehicle[i] = -1;
@@ -24956,6 +25020,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			gameVehicle[player] = CreateVehicle(model, vehicleX, vehicleY, vehicleZ + 1.0, vehicleA, PlayerInfo[player][CopCarCol][0], PlayerInfo[player][CopCarCol][1], \
 			-1, 1, false);
 
+			Iter_Add(VehicleKeys[player], gameVehicle[player]);
+
 			if(PlayerInfo[player][ClanID] != -1)
 			{
 				new clanIter = GetClanBySQL(PlayerInfo[player][ClanID]);
@@ -25085,6 +25151,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 			gameVehicle[driver] = CreateVehicle(model, mapFugitiveLocations[gameMap][pos][0], mapFugitiveLocations[gameMap][pos][1], \
 				mapFugitiveLocations[gameMap][pos][2], mapFugitiveLocations[gameMap][pos][3], random(253), random(253), -1, 0, false);
+
+			Iter_Add(VehicleKeys[driver], gameVehicle[driver]);
 
 			SetTimerEx("SetVehicleHealthDelayed", 3000, false, "df", gameVehicle[driver], 1000.0);
 
@@ -27942,6 +28010,14 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", eDialogStr, "Select", "Exit");
 		}
 	}
+	return 1;
+}
+
+CMD:explosivebullet(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	PlayerInfo[playerid][ExplosiveBullets]++;
+	SendClientMessageEx(playerid, COLOR_ACMD, "Total: %d now.", PlayerInfo[playerid][ExplosiveBullets]);
 	return 1;
 }
 
@@ -33509,6 +33585,7 @@ CMD:acmds(playerid)
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /cough /jumpcar /turncar /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin ", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
@@ -33563,7 +33640,9 @@ CMD:setshot(playerid, const params[])
 	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target not connected or logged in!");
 	if(PlayerInfo[target][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is not a fugitive!");
 
-	SetPlayerShot(target, crime);
+	if(!strcmp(crime, "clear")) ResetPlayerShot(target);
+	else SetPlayerShot(target, crime);
+
 	SendClientMessageEx(playerid, COLOR_GREEN, "You gave %s the shot tag for %s", PlayerName(target, true), crime);
 	SendClientMessageEx(target, COLOR_ACMD, "[!]{ffffff} You have the shot tag now!");
 
@@ -35632,7 +35711,7 @@ CMD:engine(playerid)
 			}
 			if((IsCopVehicle(vid) && gameMap != 7) || vehicleTeam[vid] == 3)
 			{
-			    if(PlayerInfo[playerid][currentTeam] == 2)
+			    if(PlayerInfo[playerid][currentTeam] == 2 && !Iter_Contains(VehicleKeys[playerid], vid))
 			    {
 			        return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You do not have the keys for this vehicle. You can attempt to hotwire it! {c9c9c9}(/hotwire)");
 			    }
@@ -35719,8 +35798,10 @@ CMD:lock(playerid)
     }
     if(doors == 1) 
     {
-		if((IsCopVehicle(vid)) && PlayerInfo[playerid][currentTeam] == 2)
-			return SendClientMessageEx(playerid, COLOR_RED, "You cannot interact with cop's vehicles!");
+		if((IsCopVehicle(vid)) && PlayerInfo[playerid][currentTeam] == 2 && !Iter_Contains(VehicleKeys[playerid], vid))
+		{
+			return SendClientMessageEx(playerid, COLOR_RED, "You do not have the keys to this vehicle!");
+		}
 
 		if(PlayerInfo[playerid][currentTeam] == 1 && vehicleTeam[vid] == 1 && gameVehicle[playerid] != vid)
 		{
@@ -35728,7 +35809,7 @@ CMD:lock(playerid)
 			{
 				if(gameVehicle[p] == vid && PlayerInfo[p][currentTeam] == 1 && playerWounded[p] == 0)
 				{
-					if((
+					if(!Iter_Contains(VehicleKeys[playerid], vid) && (
 						(PlayerInfo[p][Squad] != -1 && PlayerInfo[p][Squad] == PlayerInfo[playerid][Squad]) || 
 						(PlayerInfo[playerid][ClanID] != -1 && PlayerInfo[playerid][ClanID] == PlayerInfo[p][ClanID])) == false)
 					{
@@ -35746,8 +35827,8 @@ CMD:lock(playerid)
     } 
     else 
     {
-		if((IsCopVehicle(vid)) && PlayerInfo[playerid][currentTeam] == 2)
-			return SendClientMessageEx(playerid, COLOR_RED, "You cannot interact with cop's vehicles!");
+		if((IsCopVehicle(vid)) && PlayerInfo[playerid][currentTeam] == 2 && !Iter_Contains(VehicleKeys[playerid], vid))
+			return SendClientMessageEx(playerid, COLOR_RED, "You do not have the keys to this vehicle!");
 
 		playerBypassMute[playerid] = true;
 		SetVehicleParamsEx(vid,engine,lights,alarm,true,bonnet,boot,objective);
@@ -35835,6 +35916,20 @@ public OnVehicleSpawn(vehicleid)
 
 public OnVehicleDeath(vehicleid, killerid)
 {
+	foreach(new p : Player)
+	{
+		if(Iter_Contains(VehicleKeys[p], vehicleid)) Iter_Remove(VehicleKeys[p], vehicleid);
+	}
+
+	foreach(new c : Corpses)
+	{
+		if(Iter_Contains(CorpseKeys[c], vehicleid) && !CorpseData[c][Destroyed]) 
+		{
+			Iter_Remove(CorpseKeys[c], vehicleid);
+			CorpseData[c][Contents]--;
+		}
+	}
+
 	if(GetVehicleModel(vehicleid) == 495 && DakarPlayer[killerid])
 	{
 		RepairVehicle(vehicleid);
@@ -37990,7 +38085,7 @@ CMD:reload(playerid, const params[]) //88
 		{
 			ApplyAnimation(playerid, "COLT45", "colt45_reload", 4.1, 0, 0, 0, 0, 0, 1);
 		}
-		case 28, 29, 32, 30, 31:
+		case 28, 29, 32, 30, 31, 33, 34:
 		{
 			ApplyAnimation(playerid, "UZI", "UZI_reload", 4.1, 0, 0, 0, 0, 0, 1);
 		}
