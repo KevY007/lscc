@@ -21309,7 +21309,7 @@ RewardBestClan()
 			SendClientMessageEx(i, COLOR_YELLOW, "You have received %d tokens as a reward for being part of the best clan this week.", prize);
 		}
 	}
-	SendAdminMessage(sprintf("Clan '%s' (%d) members received %d tokens as reward for being clan of the week.", ClanData[cID][Name], cID, prize), 5);
+	SendAdminMessage(sprintf("Clan '%s' (%d) members received %d tokens as reward for being clan of the week.", ClanData[GetClanBySQL(cID)][Name], cID, prize), 5);
 	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 	return 1;
 }
@@ -33512,7 +33512,7 @@ CMD:acmds(playerid)
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /happyhours /setscore /setname /setwarns /serveroptions /boardmsg", AdminLevelNameEx(4, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /changeskin /happyhours /setscore /setname /setwarns /serveroptions /boardmsg", AdminLevelNameEx(4, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /bannedgpcis /createtp", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setkills /settag /monstermode /setdeaths /settp /deletetp /fakejoin", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask /hidesb /fakeleave /fakename", AdminLevelNameEx(4, true)));
@@ -34035,6 +34035,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} DJs can now enter {ffff00}/streamforall server{ffffff} to play the server's radio stations.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A ton of new mapping was added throughout San Andreas.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/boardmsg{ffffff} for Senior Admin+ to change message displayed on blackboard in lobby.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/changeskin{ffffff} - Senior Admin+ can use this to set someone fugitive/cop skin.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players will now be frozen upon joining parkour to prevent falling through the map.\n");
@@ -34043,6 +34044,29 @@ CMD:update(playerid)
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
+	return 1;
+}
+
+CMD:changeskin(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command!");
+	new target, team[16], skin;
+	if(sscanf(params, "us[16]i", target, team, skin)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] changegkin (ID/PartOfName)(fugitive/cop)(Skin ID)");
+
+	if(!strcmp(team, "cop"))
+	{
+		PlayerInfo[target][CopSkin] = skin;
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's cop skin to %d!", PlayerName(target, true), skin);
+		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your cop skin to %d!", PlayerName(playerid, true), skin);
+	}
+	else if(!strcmp(team, "fugitive"))
+	{
+		PlayerInfo[target][FugitiveSkin] = skin;
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's fugitive skin to %d!", PlayerName(target, true), skin);
+		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your fugitive skin to %d!", PlayerName(playerid, true), skin);
+	}
+	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] changegkin (ID/PartOfName)(fugitive/cop)(Skin ID)");
+
 	return 1;
 }
 
