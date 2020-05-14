@@ -10835,6 +10835,7 @@ CMD:taser(playerid)
 	if(CanUseTaser[playerid] == false) return SendClientMessageEx(playerid, COLOR_RED, "You cannot do this right now!");
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
 	if(Tracker[playerid] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a taser while having a tracker deployed!");
+	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a taser while having a STIM pistol deployed!");
 	if(tazerEquipped[playerid] == false)
 	{
 		if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in a vehicle!");
@@ -10873,7 +10874,8 @@ CMD:beanbag(playerid)
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	if(CanUseTaser[playerid] == false) return SendClientMessageEx(playerid, COLOR_RED, "You cannot do this right now!");
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
-	if(Tracker[playerid] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a taser while having a tracker deployed!");
+	if(Tracker[playerid] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a beanbag while having a tracker deployed!");
+	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a beanbag while having a STIM pistol deployed!");
 
 	if(tazerEquipped[playerid] == false)
 	{
@@ -19690,6 +19692,7 @@ CMD:tracker(playerid)
 	if(PlayerInfo[playerid][currentTeam] != 1 ) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be a cop to use this!");
 	if(TrackerBullets[playerid] <= 0 && Tracker[playerid] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any tracker bullets left!");
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
+	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a tracker while having a STIM pistol deployed!");
 	if(tazerEquipped[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must holster your taser/beanbag first!");
 
 	if(Tracker[playerid] == false)
@@ -22858,10 +22861,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 23:
 			{
-				damage = 40.5;
+				damage = 30.5;
 				penetration = 0.0;
 				if(tazerEquipped[playerid]) { damage = 0; penetration = 0; }
-				if(bodypart == 9) damage += 20.6;
+				if(bodypart == 9) damage += 15.6;
 			}
 			case 25:
 			{
@@ -23080,6 +23083,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			damage = 0.0;
 			penetration = 0.0;
 		}
+
+		if(playerWounded[damagedid] == 2) { damage = 0.0; penetration = 0.0; }
+		if(PlayerInfo[playerid][UsingSTIMBullets] == true) { damage = 0.0; penetration = 0.0; }
+
 		if(Iter_Contains(WarMembers, playerid) && Iter_Contains(WarMembers, damagedid))
 		{
 			if(WarTeam[playerid] == WarTeam[damagedid])
@@ -23119,9 +23126,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			if(leg){ if(PlayerInfo[playerid][Donator] < 3){ SendClientMessage(damagedid, COLOR_ACMD, "-> You've been hit in the leg, you're gonna struggle with running and jumping."); }}
 		}
-
-		if(playerWounded[damagedid] == 2) { damage = 0; penetration = 0; }
-		if(PlayerInfo[playerid][UsingSTIMBullets] == true) { damage = 0; penetration = 0; }
 
 		if(IsPlayerInAnyVehicle(damagedid))
 		{
@@ -24164,58 +24168,62 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	}
 	if(PlayerInfo[playerid][UsingSTIMBullets] && PlayerInfo[playerid][STIMBullets] > 0)
 	{
-		if(hittype == BULLET_HIT_TYPE_PLAYER)
+		if(GetPlayerWeapon(playerid) == 23)
 		{
-			if(IsPlayerConnected(hitid))
+			if(hittype == BULLET_HIT_TYPE_PLAYER)
 			{
-				if(playerWounded[hitid] == 0)
+				if(IsPlayerConnected(hitid))
 				{
-					new Float:HP;
-					if(PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam])
+					if(playerWounded[hitid] == 0)
 					{
-						SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} Your teammate %s healed you with a STIM shot.", PlayerName(playerid, true, true));
-						SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You healed your teammate %s with a STIM shot and received 25 tokens.", PlayerName(hitid, true, true));
-						GivePlayerTokens(playerid, 25);
-						GetPlayerHealth(hitid, HP);
-						SetPlayerHealth(hitid, HP+50.0);
+						new Float:HP;
+						if(PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam])
+						{
+							SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} Your teammate %s healed you with a STIM shot.", PlayerName(playerid, true, true));
+							SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You healed your teammate %s with a STIM shot and received 25 tokens.", PlayerName(hitid, true, true));
+							GivePlayerTokens(playerid, 25);
+							GetPlayerHealth(hitid, HP);
+							SetPlayerHealth(hitid, HP+50.0);
+						}
+						else
+						{
+							SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} You were hit by %s's STIM shot and received 50 HP.", PlayerName(playerid, true, true));
+							SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} Good job genius! You healed your enemy, %s, with a STIM shot.", PlayerName(hitid, true, true));	
+							GetPlayerHealth(hitid, HP);
+							SetPlayerHealth(hitid, HP+65.0); // let's punish them hehehe				
+						}
+						Action(playerid, sprintf("hits %s with a STIM shot and heals them.", PlayerName(hitid, true, true)));
+					}
+					else if(playerWounded[hitid] == 1)
+					{
+						if(PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam])
+						{
+							SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} Your teammate %s shot you with a STIM shot, you are being revived...", PlayerName(playerid, true, true));
+							SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Your teammate %s is now being revived with the STIM shot.", PlayerName(hitid, true, true));
+							GivePlayerTokens(playerid, 35);
+						}
+						else
+						{
+							SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} You were hit by %s's STIM shot and are being revived now...", PlayerName(playerid, true, true));
+							SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} Good job genius! You started reviving your enemy, %s, with a STIM shot!", PlayerName(hitid, true, true));						
+						}
+						Action(playerid, sprintf("hits %s with a STIM shot and is reviving them...", PlayerName(hitid, true, true)));
+						SetTimerEx("StimShotRevive", 3000, false, "i", hitid);
 					}
 					else
 					{
-						SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} You were hit by %s's STIM shot and received 50 HP.", PlayerName(playerid, true, true));
-						SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} Good job genius! You healed your enemy, %s, with a STIM shot.", PlayerName(hitid, true, true));	
-						GetPlayerHealth(hitid, HP);
-						SetPlayerHealth(hitid, HP+65.0); // let's punish them hehehe				
+						SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You hit a corpse with a STIM shot - nothing happened.");
 					}
-					Action(playerid, sprintf("hits %s with a STIM shot and heals them.", PlayerName(hitid, true, true)));
-				}
-				else if(playerWounded[hitid] == 1)
-				{
-					if(PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam])
-					{
-						SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} Your teammate %s shot you with a STIM shot, you are being revived...", PlayerName(playerid, true, true));
-						SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Your teammate %s is now being revived with the STIM shot.", PlayerName(hitid, true, true));
-						GivePlayerTokens(playerid, 35);
-					}
-					else
-					{
-						SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} You were hit by %s's STIM shot and are being revived now...", PlayerName(playerid, true, true));
-						SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} Good job genius! You started reviving your enemy, %s, with a STIM shot!", PlayerName(hitid, true, true));						
-					}
-					Action(playerid, sprintf("hits %s with a STIM shot and is reviving them...", PlayerName(hitid, true, true)));
-					SetTimerEx("StimShotRevive", 3000, false, "i", hitid);
-				}
-				else
-				{
-					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You hit a corpse with a STIM shot - nothing happened.");
 				}
 			}
+			else
+			{
+				GivePlayerWeapon(playerid, weaponid, 1);
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must hit a player with the STIM bullet!");
+				return 0;			
+			}
 		}
-		else
-		{
-			GivePlayerWeapon(playerid, weaponid, 1);
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must hit a player with the STIM bullet!");
-			return 0;			
-		}
+		else return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must have the STIM pistol {c9c9c9}(( silenced pistol )){ffffff} in your hand!");
 
 		PlayerInfo[playerid][STIMBullets]--;
 		if(PlayerInfo[playerid][STIMBullets] < 1) cmd_reload(playerid, "");
@@ -34331,6 +34339,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players will now be frozen upon joining parkour to prevent falling through the map.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /kill can no longer be used when copchase is about to begin.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Some weapons' damages have been adjusted a bit.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with /requestcar not letting you unlock your own vehicle.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} When fugitives use /requestcar, a checkpoint will be set for the cops on the radar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the 'you are already robbing a car/player/interior' bug.\n");
@@ -38266,13 +38275,43 @@ CMD:reload(playerid, const params[]) //88
 		if(PlayerInfo[playerid][UsingSTIMBullets])
 		{
 			PlayerInfo[playerid][UsingSTIMBullets] = false;
-			Action(playerid, "loads their weapon back with standard bullets.");
+			Action(playerid, "holsters their STIM pistol.");
+
+			SetPlayerSkillLevel(playerid, WEAPONSKILL_SHOTGUN, 9999);
+			SetPlayerSkillLevel(playerid, WEAPONSKILL_PISTOL_SILENCED, 9999);
+			ResetPlayerWeapons(playerid);
+			for (new c = 0; c < 13; c++)
+			{
+				if (weaponInSlot[playerid][c] != 0 && weaponAmmo[playerid][c] >= 1)
+				{
+					GivePlayerWeapon(playerid, weaponInSlot[playerid][c], weaponAmmo[playerid][c]);
+					SetPlayerArmedWeapon(playerid, weaponInSlot[playerid][c]);
+				}
+			}			
 		}
 		else if(PlayerInfo[playerid][STIMBullets] > 0)
 		{
 			PlayerInfo[playerid][UsingSTIMBullets] = true;
-			Action(playerid, "takes out their magazine and loads their weapon with a STIM bullet.");
+			Action(playerid, "takes out a STIM pistol and loads it.");
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Shoot this at your teammates to heal or revive them!");
+
+			new ammo = 0, weaponidd = 0;
+			for (new c = 0; c < 13; c++)
+			{
+				weaponAmmo[playerid][c] = 0;
+				weaponInSlot[playerid][c] = 0;
+				GetPlayerWeaponData(playerid, c, weaponidd, ammo);
+				if (weaponidd != 0 && ammo != 0)
+				{
+					weaponAmmo[playerid][c] = ammo;
+					weaponInSlot[playerid][c] = weaponidd;
+				}
+			}
+			ResetPlayerWeapons(playerid);
+			SetPlayerSkillLevel(playerid, WEAPONSKILL_SHOTGUN, 9999);
+			SetPlayerSkillLevel(playerid, WEAPONSKILL_PISTOL_SILENCED, 1);
+			GivePlayerWeapon(playerid, 23, PlayerInfo[playerid][STIMBullets]);
+			SetPlayerArmedWeapon(playerid, 23);
 		}
 	}
 	else if(PlayerInfo[playerid][currentTeam] == 2)
