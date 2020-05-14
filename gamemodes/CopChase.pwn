@@ -22488,7 +22488,7 @@ public AntiCheatTakeAction(playerid, bool: specifics)
 	if(specifics)
 	{
 		new surf = GetPlayerSurfingVehicleID(playerid);
-		new object = GetPlayerSurfingObjectID(playerid);
+//		new object = GetPlayerSurfingObjectID(playerid); // to-do; surfing object ID check for maverick pads etc if re-adding
 
 		if(surf != INVALID_VEHICLE_ID)
 		{	
@@ -37465,6 +37465,7 @@ Dialog:ADMINVERIFY(playerid, response, listitem, inputtext[])
     return 1; 
 }
 
+
 //////////////////////// ANIMATIONS //////////////////////////////////////////////////
 CMD:surrender(playerid, const params[])
 {
@@ -37478,26 +37479,6 @@ CMD:surrender(playerid, const params[])
 	return 1;
 }
 
-
-CMD:sit(playerid, const params[])
-{
-	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
- 	new anim;
-
-	if(sscanf(params, "d", anim)) return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] sit [1-5]");
- 	switch(anim)
-	{
-		case 1: ApplyAnimation(playerid,"BEACH","bather",4.1, 1, 1, 1, 1, 1, 1);
-		case 2: ApplyAnimation(playerid,"BEACH","Lay_Bac_Loop",4.1, 1, 1, 1, 1, 1, 1);
-		case 3: ApplyAnimation(playerid,"BEACH","ParkSit_W_loop",4.1, 1, 1, 1, 1, 1, 1);
-		case 4: ApplyAnimation(playerid,"BEACH","SitnWait_loop_W",4.1, 1, 1, 1, 1, 1, 1);
-		case 5: ApplyAnimation(playerid,"BEACH","SitnWait_loop_W",4.1, 1, 1, 1, 1, 1, 1);
-		case 6: ApplyAnimation(playerid,"BEACH", "ParkSit_M_loop", 4.1, 1, 1, 1, 1, 1, 1);
-		default: return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] sit [1-5]");
-	}
-	return 1;
-}
-
 CMD:sleep(playerid, const params[])
 {
 	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
@@ -37506,8 +37487,8 @@ CMD:sleep(playerid, const params[])
 	if(sscanf(params, "d", anim)) return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] sleep [1-2]");
 	switch(anim)
 	{
-		case 1: ApplyAnimation(playerid,"CRACK","crckdeth4",4.1, 1, 1, 1, 1, 1, 1);
-		case 2: ApplyAnimation(playerid,"CRACK","crckidle2",4.1, 1, 1, 1, 1, 1, 1);
+		case 1: ApplyAnimation(playerid,"CRACK","crckdeth4",4.1, 0, 1, 1, 1, 1, 1);
+		case 2: ApplyAnimation(playerid,"CRACK","crckidle2",4.1, 0, 1, 1, 1, 1, 1);
 	}
 	return 1;
 }
@@ -37520,14 +37501,14 @@ CMD:cheer(playerid, const params[])
 	if(sscanf(params, "d", anim)) return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] cheer [1-8]");
 	switch(anim)
 	{
-		case 1: ApplyAnimation(playerid,"ON_LOOKERS","shout_01",4.1, 1, 1, 1, 1, 1, 1);
-		case 2: ApplyAnimation(playerid,"ON_LOOKERS","shout_02",4.1, 1, 1, 1, 1, 1, 1);
-		case 3: ApplyAnimation(playerid,"ON_LOOKERS","shout_in",4.1, 1, 1, 1, 1, 1, 1);
-		case 4: ApplyAnimation(playerid,"RIOT","RIOT_ANGRY_B",4.1, 1, 1, 1, 1, 1, 1);
-		case 5: ApplyAnimation(playerid,"RIOT","RIOT_CHANT",4.1, 1, 1, 1, 1, 1, 1);
-		case 6: ApplyAnimation(playerid,"RIOT","RIOT_shout",4.1, 1, 1, 1, 1, 1, 1);
-		case 7: ApplyAnimation(playerid,"STRIP","PUN_HOLLER",4.1, 1, 1, 1, 1, 1, 1);
-		case 8: ApplyAnimation(playerid,"OTB","wtchrace_win",4.1, 1, 1, 1, 1, 1, 1);
+		case 1: ApplyAnimation(playerid,"ON_LOOKERS","shout_01",4.1, 0, 1, 1, 1, 1, 1);
+		case 2: ApplyAnimation(playerid,"ON_LOOKERS","shout_02",4.1, 0, 1, 1, 1, 1, 1);
+		case 3: ApplyAnimation(playerid,"ON_LOOKERS","shout_in",4.1, 0, 1, 1, 1, 1, 1);
+		case 4: ApplyAnimation(playerid,"RIOT","RIOT_ANGRY_B",4.1, 0, 1, 1, 1, 1, 1);
+		case 5: ApplyAnimation(playerid,"RIOT","RIOT_CHANT",4.1, 0, 1, 1, 1, 1, 1);
+		case 6: ApplyAnimation(playerid,"RIOT","RIOT_shout",4.1, 0, 1, 1, 1, 1, 1);
+		case 7: ApplyAnimation(playerid,"STRIP","PUN_HOLLER",4.1, 0, 1, 1, 1, 1, 1);
+		case 8: ApplyAnimation(playerid,"OTB","wtchrace_win",4.1, 0, 1, 1, 1, 1, 1);
 	}
 	return 1;
 }
@@ -37548,10 +37529,10 @@ CMD:dj(playerid, const params[])
 	if(sscanf(params, "d", anim)) return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] dj [1-4]");
  	switch(anim)
  	{
-		case 1: ApplyAnimation(playerid,"SCRATCHING","scdldlp",4.1, 1, 1, 1, 1, 1, 1);
-		case 2: ApplyAnimation(playerid,"SCRATCHING","scdlulp",4.1, 1, 1, 1, 1, 1, 1);
-		case 3: ApplyAnimation(playerid,"SCRATCHING","scdrdlp",4.1, 1, 1, 1, 1, 1, 1);
-		case 4: ApplyAnimation(playerid,"SCRATCHING","scdrulp",4.1, 1, 1, 1, 1, 1, 1);
+		case 1: ApplyAnimation(playerid,"SCRATCHING","scdldlp",4.1, 0, 1, 1, 1, 1, 1);
+		case 2: ApplyAnimation(playerid,"SCRATCHING","scdlulp",4.1, 0, 1, 1, 1, 1, 1);
+		case 3: ApplyAnimation(playerid,"SCRATCHING","scdrdlp",4.1, 0, 1, 1, 1, 1, 1);
+		case 4: ApplyAnimation(playerid,"SCRATCHING","scdrulp",4.1, 0, 1, 1, 1, 1, 1);
  		default: return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] dj [1-4]");
 	}
 	return 1;
@@ -37565,8 +37546,8 @@ CMD:breathless(playerid, const params[])
 	if(sscanf(params, "d", anim)) return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] breathless [1-2]");
  	switch(anim)
  	{
-		case 1: ApplyAnimation(playerid,"PED","IDLE_tired",4.1, 1, 1, 1, 1, 1, 1);
-		case 2: ApplyAnimation(playerid,"FAT","IDLE_tired",4.1, 1, 1, 1, 1, 1, 1);
+		case 1: ApplyAnimation(playerid,"PED","IDLE_tired",4.1, 0, 1, 1, 1, 1, 1);
+		case 2: ApplyAnimation(playerid,"FAT","IDLE_tired",4.1, 0, 1, 1, 1, 1, 1);
   		default: return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] breathless [1-2]");
 	}
 	return 1;
@@ -37580,29 +37561,9 @@ CMD:poli(playerid, const params[])
 	if(sscanf(params, "d", anim)) return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] poli [1-2]");
 	switch(anim)
 	{
-		case 1:ApplyAnimation(playerid,"POLICE","CopTraf_Come",4.1, 1, 1, 1, 1, 1, 1);
-		case 2:ApplyAnimation(playerid,"POLICE","CopTraf_Stop",4.1, 1, 1, 1, 1, 1, 1);
+		case 1:ApplyAnimation(playerid,"POLICE","CopTraf_Come",4.1, 0, 1, 1, 1, 1, 1);
+		case 2:ApplyAnimation(playerid,"POLICE","CopTraf_Stop",4.1, 0, 1, 1, 1, 1, 1);
 		default: return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] poli [1-2]");
-	}
-	return 1;
-}
-
-CMD:seat(playerid, const params[])
-{
-	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
- 	new anim;
-
-	if(sscanf(params, "d", anim)) return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] seat [1-7]");
-	if(anim < 1 || anim > 7) return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] seat [1-7]");
-	switch(anim)
-	{
-		case 1: ApplyAnimation(playerid,"Attractors","Stepsit_in",4.1, 1, 1, 1, 1, 1, 1);// Not looping
-		case 2: ApplyAnimation(playerid,"CRIB","PED_Console_Loop",4.1, 1, 1, 1, 1, 1, 1);
-		case 3: ApplyAnimation(playerid,"INT_HOUSE","LOU_In",4.1, 1, 1, 1, 1, 1); // Not looping
-		case 4: ApplyAnimation(playerid,"MISC","SEAT_LR",4.1, 1, 1, 1, 1, 1, 1);
-		case 5: ApplyAnimation(playerid,"MISC","Seat_talk_01",4.1, 1, 1, 1, 1, 1, 1);
-		case 6: ApplyAnimation(playerid,"MISC","Seat_talk_02",4.1, 1, 1, 1, 1, 1, 1);
-		case 7: ApplyAnimation(playerid,"ped","SEAT_down",4.1, 1, 1, 1, 1, 1, 1); // Not looping
 	}
 	return 1;
 }
@@ -37630,11 +37591,11 @@ CMD:cross(playerid, const params[])
 
 	switch(anim)
 	{
-		case 1: ApplyAnimation(playerid, "COP_AMBIENT", "Coplook_loop", 4.1, 1, 1, 1, 1, 1, 1);
-		case 2: ApplyAnimation(playerid, "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1, 1);
-		case 3: ApplyAnimation(playerid, "DEALER", "DEALER_IDLE_01", 4.1, 1, 1, 1, 1, 1, 1);
-		case 4: ApplyAnimation(playerid,"GRAVEYARD","mrnM_loop",4.1, 1, 1, 1, 1, 1, 1);
-		case 5: ApplyAnimation(playerid,"GRAVEYARD","prst_loopa",4.1, 1, 1, 1, 1, 1, 1);
+		case 1: ApplyAnimation(playerid, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 1, 1, 1, 1, 1);
+		case 2: ApplyAnimation(playerid, "DEALER", "DEALER_IDLE", 4.1, 0, 1, 1, 1, 1, 1);
+		case 3: ApplyAnimation(playerid, "DEALER", "DEALER_IDLE_01", 4.1, 0, 1, 1, 1, 1, 1);
+		case 4: ApplyAnimation(playerid,"GRAVEYARD","mrnM_loop",4.1, 0, 1, 1, 1, 1, 1);
+		case 5: ApplyAnimation(playerid,"GRAVEYARD","prst_loopa",4.1, 0, 1, 1, 1, 1, 1);
 		default: return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] cross [1-5]");
 	}
 	return 1;
@@ -37647,16 +37608,16 @@ CMD:jiggy(playerid, const params[])
  	if(sscanf(params, "d", anim)) return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] jiggy [1-10]");
 	switch(anim)
 	{
-		case 1: ApplyAnimation(playerid,"DANCING","DAN_Down_A",4.1, 1, 1, 1, 1, 1, 1);
-		case 2: ApplyAnimation(playerid,"DANCING","DAN_Left_A",4.1, 1, 1, 1, 1, 1, 1);
-		case 3: ApplyAnimation(playerid,"DANCING","DAN_Loop_A",4.1, 1, 1, 1, 1, 1, 1);
-		case 4: ApplyAnimation(playerid,"DANCING","DAN_Right_A",4.1, 1, 1, 1, 1, 1, 1);
-		case 5: ApplyAnimation(playerid,"DANCING","DAN_Up_A",4.1, 1, 1, 1, 1, 1, 1);
-		case 6: ApplyAnimation(playerid,"DANCING","dnce_M_a",4.1, 1, 1, 1, 1, 1, 1);
-		case 7: ApplyAnimation(playerid,"DANCING","dnce_M_b",4.1, 1, 1, 1, 1, 1, 1);
-		case 8: ApplyAnimation(playerid,"DANCING","dnce_M_c",4.1, 1, 1, 1, 1, 1, 1);
-		case 9: ApplyAnimation(playerid,"DANCING","dnce_M_c",4.1, 1, 1, 1, 1, 1, 1);
-		case 10: ApplyAnimation(playerid,"DANCING","dnce_M_d",4.1, 1, 1, 1, 1, 1, 1);
+		case 1: ApplyAnimation(playerid,"DANCING","DAN_Down_A",4.1, 0, 1, 1, 1, 1, 1);
+		case 2: ApplyAnimation(playerid,"DANCING","DAN_Left_A",4.1, 0, 1, 1, 1, 1, 1);
+		case 3: ApplyAnimation(playerid,"DANCING","DAN_Loop_A",4.1, 0, 1, 1, 1, 1, 1);
+		case 4: ApplyAnimation(playerid,"DANCING","DAN_Right_A",4.1, 0, 1, 1, 1, 1, 1);
+		case 5: ApplyAnimation(playerid,"DANCING","DAN_Up_A",4.1, 0, 1, 1, 1, 1, 1);
+		case 6: ApplyAnimation(playerid,"DANCING","dnce_M_a",4.1, 0, 1, 1, 1, 1, 1);
+		case 7: ApplyAnimation(playerid,"DANCING","dnce_M_b",4.1, 0, 1, 1, 1, 1, 1);
+		case 8: ApplyAnimation(playerid,"DANCING","dnce_M_c",4.1, 0, 1, 1, 1, 1, 1);
+		case 9: ApplyAnimation(playerid,"DANCING","dnce_M_c",4.1, 0, 1, 1, 1, 1, 1);
+		case 10: ApplyAnimation(playerid,"DANCING","dnce_M_d",4.1, 0, 1, 1, 1, 1, 1);
 		default: return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] jiggy [1-10]");
 	}
 	return 1;
@@ -37669,32 +37630,32 @@ CMD:ped(playerid, const params[])
     if(sscanf(params, "d", anim)) return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] ped [1-26]");
 	switch(anim)
 	{
-		case 1: ApplyAnimation(playerid,"PED","JOG_femaleA",4.1, 1, 1, 1, 1, 1, 1);
-		case 2: ApplyAnimation(playerid,"PED","JOG_maleA",4.1, 1, 1, 1, 1, 1, 1);
-		case 3: ApplyAnimation(playerid,"PED","WOMAN_walkfatold",4.1, 1, 1, 1, 1, 1, 1);
-		case 4: ApplyAnimation(playerid,"PED","run_fat",4.1, 1, 1, 1, 1, 1, 1);
-		case 5: ApplyAnimation(playerid,"PED","run_fatold",4.1, 1, 1, 1, 1, 1, 1);
-		case 6: ApplyAnimation(playerid,"PED","run_old",4.1, 1, 1, 1, 1, 1, 1);
-		case 7: ApplyAnimation(playerid,"PED","Run_Wuzi",4.1, 1, 1, 1, 1, 1, 1);
-		case 8: ApplyAnimation(playerid,"PED","swat_run",4.1, 1, 1, 1, 1, 1, 1);
-		case 9: ApplyAnimation(playerid,"PED","WALK_fat",4.1, 1, 1, 1, 1, 1, 1);
-		case 10: ApplyAnimation(playerid,"PED","WALK_fatold",4.1, 1, 1, 1, 1, 1, 1);
-		case 11: ApplyAnimation(playerid,"PED","WALK_gang1",4.1, 1, 1, 1, 1, 1, 1);
-		case 12: ApplyAnimation(playerid,"PED","WALK_gang2",4.1, 1, 1, 1, 1, 1, 1);
-		case 13: ApplyAnimation(playerid,"PED","WALK_old",4.1, 1, 1, 1, 1, 1, 1);
-		case 14: ApplyAnimation(playerid,"PED","WALK_shuffle",4.1, 1, 1, 1, 1, 1, 1);
-		case 15: ApplyAnimation(playerid,"PED","woman_run",4.1, 1, 1, 1, 1, 1, 1);
-		case 16: ApplyAnimation(playerid,"PED","WOMAN_runbusy",4.1, 1, 1, 1, 1, 1, 1);
-		case 17: ApplyAnimation(playerid,"PED","WOMAN_runfatold",4.1, 1, 1, 1, 1, 1, 1);
-		case 18: ApplyAnimation(playerid,"PED","woman_runpanic",4.1, 1, 1, 1, 1, 1, 1);
-		case 19: ApplyAnimation(playerid,"PED","WOMAN_runsexy",4.1, 1, 1, 1, 1, 1, 1);
-		case 20: ApplyAnimation(playerid,"PED","WOMAN_walkbusy",4.1, 1, 1, 1, 1, 1, 1);
-		case 21: ApplyAnimation(playerid,"PED","WOMAN_walkfatold",4.1, 1, 1, 1, 1, 1, 1);
-		case 22: ApplyAnimation(playerid,"PED","WOMAN_walknorm",4.1, 1, 1, 1, 1, 1, 1);
-		case 23: ApplyAnimation(playerid,"PED","WOMAN_walkold",4.1, 1, 1, 1, 1, 1, 1);
-		case 24: ApplyAnimation(playerid,"PED","WOMAN_walkpro",4.1, 1, 1, 1, 1, 1, 1);
-		case 25: ApplyAnimation(playerid,"PED","WOMAN_walksexy",4.1, 1, 1, 1, 1, 1, 1);
-		case 26: ApplyAnimation(playerid,"PED","WOMAN_walkshop",4.1, 1, 1, 1, 1, 1, 1);
+		case 1: ApplyAnimation(playerid,"PED","JOG_femaleA",4.1, 0, 1, 1, 1, 1, 1);
+		case 2: ApplyAnimation(playerid,"PED","JOG_maleA",4.1, 0, 1, 1, 1, 1, 1);
+		case 3: ApplyAnimation(playerid,"PED","WOMAN_walkfatold",4.1, 0, 1, 1, 1, 1, 1);
+		case 4: ApplyAnimation(playerid,"PED","run_fat",4.1, 0, 1, 1, 1, 1, 1);
+		case 5: ApplyAnimation(playerid,"PED","run_fatold",4.1, 0, 1, 1, 1, 1, 1);
+		case 6: ApplyAnimation(playerid,"PED","run_old",4.1, 0, 1, 1, 1, 1, 1);
+		case 7: ApplyAnimation(playerid,"PED","Run_Wuzi",4.1, 0, 1, 1, 1, 1, 1);
+		case 8: ApplyAnimation(playerid,"PED","swat_run",4.1, 0, 1, 1, 1, 1, 1);
+		case 9: ApplyAnimation(playerid,"PED","WALK_fat",4.1, 0, 1, 1, 1, 1, 1);
+		case 10: ApplyAnimation(playerid,"PED","WALK_fatold",4.1, 0, 1, 1, 1, 1, 1);
+		case 11: ApplyAnimation(playerid,"PED","WALK_gang1",4.1, 0, 1, 1, 1, 1, 1);
+		case 12: ApplyAnimation(playerid,"PED","WALK_gang2",4.1, 0, 1, 1, 1, 1, 1);
+		case 13: ApplyAnimation(playerid,"PED","WALK_old",4.1, 0, 1, 1, 1, 1, 1);
+		case 14: ApplyAnimation(playerid,"PED","WALK_shuffle",4.1, 0, 1, 1, 1, 1, 1);
+		case 15: ApplyAnimation(playerid,"PED","woman_run",4.1, 0, 1, 1, 1, 1, 1);
+		case 16: ApplyAnimation(playerid,"PED","WOMAN_runbusy",4.1, 0, 1, 1, 1, 1, 1);
+		case 17: ApplyAnimation(playerid,"PED","WOMAN_runfatold",4.1, 0, 1, 1, 1, 1, 1);
+		case 18: ApplyAnimation(playerid,"PED","woman_runpanic",4.1, 0, 1, 1, 1, 1, 1);
+		case 19: ApplyAnimation(playerid,"PED","WOMAN_runsexy",4.1, 0, 1, 1, 1, 1, 1);
+		case 20: ApplyAnimation(playerid,"PED","WOMAN_walkbusy",4.1, 0, 1, 1, 1, 1, 1);
+		case 21: ApplyAnimation(playerid,"PED","WOMAN_walkfatold",4.1, 0, 1, 1, 1, 1, 1);
+		case 22: ApplyAnimation(playerid,"PED","WOMAN_walknorm",4.1, 0, 1, 1, 1, 1, 1);
+		case 23: ApplyAnimation(playerid,"PED","WOMAN_walkold",4.1, 0, 1, 1, 1, 1, 1);
+		case 24: ApplyAnimation(playerid,"PED","WOMAN_walkpro",4.1, 0, 1, 1, 1, 1, 1);
+		case 25: ApplyAnimation(playerid,"PED","WOMAN_walksexy",4.1, 0, 1, 1, 1, 1, 1);
+		case 26: ApplyAnimation(playerid,"PED","WOMAN_walkshop",4.1, 0, 1, 1, 1, 1, 1);
 		default: return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] ped [1-26]");
 	}
 	return 1;
@@ -37707,9 +37668,9 @@ CMD:rap(playerid, const params[])
     if(sscanf(params, "d", rapstyle)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] rap [1-3]");
 	switch(rapstyle)
 	{
-		case 1: ApplyAnimation(playerid,"RAPPING","RAP_A_Loop",4.1, 1, 1, 1, 1, 1, 1);
-		case 2: ApplyAnimation(playerid,"RAPPING","RAP_B_Loop",4.1, 1, 1, 1, 1, 1, 1);
-		case 3: ApplyAnimation(playerid,"RAPPING","RAP_C_Loop",4.1, 1, 1, 1, 1, 1, 1);
+		case 1: ApplyAnimation(playerid,"RAPPING","RAP_A_Loop",4.1, 0, 1, 1, 1, 1, 1);
+		case 2: ApplyAnimation(playerid,"RAPPING","RAP_B_Loop",4.1, 0, 1, 1, 1, 1, 1);
+		case 3: ApplyAnimation(playerid,"RAPPING","RAP_C_Loop",4.1, 0, 1, 1, 1, 1, 1);
 		default: return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] rap [1-3]");
 	}
 	return 1;
@@ -37722,21 +37683,21 @@ CMD:gesture(playerid, const params[])
     if(sscanf(params, "d", gesture)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] gesture [1-15]");
 	switch(gesture)
  	{
-		case 1: ApplyAnimation(playerid,"GHANDS","gsign1",4.1, 1, 1, 1, 1, 1, 1);
-		case 2: ApplyAnimation(playerid,"GHANDS","gsign1LH",4.1, 1, 1, 1, 1, 1, 1);
-		case 3: ApplyAnimation(playerid,"GHANDS","gsign2",4.1, 1, 1, 1, 1, 1, 1);
-		case 4: ApplyAnimation(playerid,"GHANDS","gsign2LH",4.1, 1, 1, 1, 1, 1, 1);
-		case 5: ApplyAnimation(playerid,"GHANDS","gsign3",4.1, 1, 1, 1, 1, 1, 1);
-		case 6: ApplyAnimation(playerid,"GHANDS","gsign3LH",4.1, 1, 1, 1, 1, 1, 1);
-		case 7: ApplyAnimation(playerid,"GHANDS","gsign4",4.1, 1, 1, 1, 1, 1, 1);
-		case 8: ApplyAnimation(playerid,"GHANDS","gsign4LH",4.1, 1, 1, 1, 1, 1, 1);
-		case 9: ApplyAnimation(playerid,"GHANDS","gsign5",4.1, 1, 1, 1, 1, 1, 1);
-		case 10: ApplyAnimation(playerid,"GHANDS","gsign5",4.1, 1, 1, 1, 1, 1, 1);
-		case 11: ApplyAnimation(playerid,"GHANDS","gsign5LH",4.1, 1, 1, 1, 1, 1, 1);
-		case 12: ApplyAnimation(playerid,"GANGS","Invite_No",4.1, 1, 1, 1, 1, 1, 1);
-		case 13: ApplyAnimation(playerid,"GANGS","Invite_Yes",4.1, 1, 1, 1, 1, 1, 1);
-		case 14: ApplyAnimation(playerid,"GANGS","prtial_gngtlkD",4.1, 1, 1, 1, 1, 1, 1);
-		case 15: ApplyAnimation(playerid,"GANGS","smkcig_prtl",4.1, 1, 1, 1, 1, 1, 1);
+		case 1: ApplyAnimation(playerid,"GHANDS","gsign1",4.1, 0, 1, 1, 1, 1, 1);
+		case 2: ApplyAnimation(playerid,"GHANDS","gsign1LH",4.1, 0, 1, 1, 1, 1, 1);
+		case 3: ApplyAnimation(playerid,"GHANDS","gsign2",4.1, 0, 1, 1, 1, 1, 1);
+		case 4: ApplyAnimation(playerid,"GHANDS","gsign2LH",4.1, 0, 1, 1, 1, 1, 1);
+		case 5: ApplyAnimation(playerid,"GHANDS","gsign3",4.1, 0, 1, 1, 1, 1, 1);
+		case 6: ApplyAnimation(playerid,"GHANDS","gsign3LH",4.1, 0, 1, 1, 1, 1, 1);
+		case 7: ApplyAnimation(playerid,"GHANDS","gsign4",4.1, 0, 1, 1, 1, 1, 1);
+		case 8: ApplyAnimation(playerid,"GHANDS","gsign4LH",4.1, 0, 1, 1, 1, 1, 1);
+		case 9: ApplyAnimation(playerid,"GHANDS","gsign5",4.1, 0, 1, 1, 1, 1, 1);
+		case 10: ApplyAnimation(playerid,"GHANDS","gsign5",4.1, 0, 1, 1, 1, 1, 1);
+		case 11: ApplyAnimation(playerid,"GHANDS","gsign5LH",4.1, 0, 1, 1, 1, 1, 1);
+		case 12: ApplyAnimation(playerid,"GANGS","Invite_No",4.1, 0, 1, 1, 1, 1, 1);
+		case 13: ApplyAnimation(playerid,"GANGS","Invite_Yes",4.1, 0, 1, 1, 1, 1, 1);
+		case 14: ApplyAnimation(playerid,"GANGS","prtial_gngtlkD",4.1, 0, 1, 1, 1, 1, 1);
+		case 15: ApplyAnimation(playerid,"GANGS","smkcig_prtl",4.1, 0, 1, 1, 1, 1, 1);
 		default: return SendClientMessage(playerid,COLOR_USAGE, "[USAGE] gesture [1-15]");
 	}
 	return 1;
@@ -37800,60 +37761,44 @@ CMD:query(playerid, const params[])
 	return 1;
 }
 
-CMD:smoke(playerid, const params[])
-{
-	new gesture;
-
-	if(sscanf(params, "d", gesture)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] smoke [1-2]");
-	switch(gesture)
-	{
-		case 1: ApplyAnimation(playerid,"SMOKING","M_smk_in",4.1, 1, 1, 1, 1, 1, 1);
-		case 2: ApplyAnimation(playerid,"SMOKING","M_smklean_loop",4.1, 1, 1, 1, 1, 1, 1);
-		default: return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] smoke [1-2]");
-	}
-	return 1;
-}
-
-CMD:chora(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "COP_AMBIENT", "Coplook_watch",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:relax(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "CRACK", "crckidle1",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:crabs(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"MISC","Scratchballs_01",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:greeting(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"ON_LOOKERS","Pointup_loop",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:stop(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"PED","endchat_01",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:wash(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"BD_FIRE","wash_up",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:mourn(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"GRAVEYARD","mrnF_loop",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:followme(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"WUZI","Wuzi_follow",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:still(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"WUZI","Wuzi_stand_loop", 4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:hitch(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"MISC","Hiker_Pose", 4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:palmbitch(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"MISC","bitchslap",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:cpranim(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"MEDIC","CPR",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:giftgiving(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"KISSING","gift_give",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:slap2(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"SWEET","sweet_ass_slap",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:drunk(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"PED","WALK_DRUNK",4.1, 1, 1, 1, 1, 1, 1); return 1; }
+CMD:chora(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "COP_AMBIENT", "Coplook_watch",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:relax(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "CRACK", "crckidle1",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:crabs(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"MISC","Scratchballs_01",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:greeting(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"ON_LOOKERS","Pointup_loop",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:stop(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"PED","endchat_01",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:wash(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"BD_FIRE","wash_up",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:followme(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"WUZI","Wuzi_follow",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:still(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"WUZI","Wuzi_stand_loop", 4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:hitch(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"MISC","Hiker_Pose", 4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:palmbitch(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"MISC","bitchslap",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:cpranim(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"MEDIC","CPR",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:giftgiving(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"KISSING","gift_give",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:slap2(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"SWEET","sweet_ass_slap",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:drunk(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"PED","WALK_DRUNK",4.1, 0, 1, 1, 1, 1, 1); return 1; }
 CMD:pump(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "BOMBER", "BOM_Plant", 0.1, 0, 0, 0, 0, 0, 0); return 1; }
-CMD:tosteal(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"ped", "ARRESTgun", 4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:laugh(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "RAPPING", "Laugh_01", 4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:lookout(playerid, const params[])   { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "SHOP", "ROB_Shifty", 4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:robman(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "SHOP", "ROB_Loop_Threat", 4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:hide(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "ped", "cower",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:vomit(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "FOOD", "EAT_Vomit_P", 4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:eat(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "FOOD", "EAT_Burger", 4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:crack(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "CRACK", "crckdeth2", 4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:fuck(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"PED","fucku",4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:taichi(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"PARK","Tai_Chi_Loop", 4.1, 1, 1, 1, 1, 1, 1); return 1; }
-CMD:entrenar(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"PARK","Tai_Chi_Loop", 4.1, 1, 1, 1, 1, 1, 1); return 1; } // amin para magos
+CMD:tosteal(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"ped", "ARRESTgun", 4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:lookout(playerid, const params[])   { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "SHOP", "ROB_Shifty", 4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:robman(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "SHOP", "ROB_Loop_Threat", 4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:hide(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "ped", "cower",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:vomit(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "FOOD", "EAT_Vomit_P", 4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:eat(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "FOOD", "EAT_Burger", 4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:crack(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid, "CRACK", "crckdeth2", 4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:fuck(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"PED","fucku",4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:taichi(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"PARK","Tai_Chi_Loop", 4.1, 0, 1, 1, 1, 1, 1); return 1; }
+CMD:entrenar(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"PARK","Tai_Chi_Loop", 4.1, 0, 1, 1, 1, 1, 1); return 1; } // amin para magos
 CMD:kiss(playerid, const params[])  { if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!"); ApplyAnimation(playerid,"KISSING", "Grlfrd_Kiss_02", 1.800001, 1, 0, 0, 1, 600); return 1; }
 CMD:carjacked1(playerid, const params[]) //17, 12:58pm, 4/27/2012
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","CAR_jackedLHS",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","CAR_jackedLHS",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 CMD:carjacked2(playerid, const params[]) //18, 12:59pm, 4/27/2012
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
 	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
- 	ApplyAnimation(playerid,"PED","CAR_jackedRHS",4.1, 1, 1, 1, 1, 1, 1);
+ 	ApplyAnimation(playerid,"PED","CAR_jackedRHS",4.1, 0, 1, 1, 1, 1, 1);
   	return 1;
 }
 CMD:handsup(playerid, const params[]) //19 1:00 pm , 4/27/2012
@@ -37861,7 +37806,7 @@ CMD:handsup(playerid, const params[]) //19 1:00 pm , 4/27/2012
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
 	SetPlayerSpecialAction(playerid,SPECIAL_ACTION_HANDSUP);
-	ApplyAnimation(playerid, "ROB_BANK","SHP_HandsUp_Scr",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid, "ROB_BANK","SHP_HandsUp_Scr",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 CMD:bomb(playerid, const params[]) //23 4/27/2012
@@ -37869,21 +37814,14 @@ CMD:bomb(playerid, const params[]) //23 4/27/2012
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
 	ClearAnimations(playerid);
-	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop",4.1, 1, 1, 1, 1, 1, 1); // Place Bomb
+	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop",4.1, 0, 1, 1, 1, 1, 1); // Place Bomb
 	return 1;
 }
 CMD:getarrested(playerid, const params[]) //24 4/27/2012
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"ped", "ARRESTgun", 4.1, 1, 1, 1, 1, 1, 1); // Gun Arrest
-	return 1;
-}
-CMD:crossarms(playerid, const params[]) //28
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "COP_AMBIENT", "Coplook_loop", 4.1, 1, 1, 1, 1, 1, 1); // Arms crossed
+	ApplyAnimation(playerid,"ped", "ARRESTgun", 4.1, 0, 1, 1, 1, 1, 1); // Gun Arrest
 	return 1;
 }
 
@@ -37891,7 +37829,7 @@ CMD:lay(playerid, const params[]) //29
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"BEACH", "bather",4.1, 1, 1, 1, 1, 1, 1); // Lay down
+	ApplyAnimation(playerid,"BEACH", "bather",4.1, 0, 1, 1, 1, 1, 1); // Lay down
 	return 1;
 }
 
@@ -37899,15 +37837,7 @@ CMD:foodeat(playerid, const params[]) //32
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "FOOD", "EAT_Burger", 4.1, 1, 1, 1, 1, 1, 1); // Eat Burger
-	return 1;
-}
-
-CMD:wave(playerid, const params[]) //33
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "ON_LOOKERS", "wave_loop", 4.1, 1, 1, 1, 1, 1, 1); // Wave
+	ApplyAnimation(playerid, "FOOD", "EAT_Burger", 4.1, 0, 1, 1, 1, 1, 1); // Eat Burger
 	return 1;
 }
 
@@ -37915,7 +37845,7 @@ CMD:slapass(playerid, const params[]) //34
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "SWEET", "sweet_ass_slap", 4.1, 1, 1, 1, 1, 1, 1); // Ass Slapping
+	ApplyAnimation(playerid, "SWEET", "sweet_ass_slap", 4.1, 0, 1, 1, 1, 1, 1); // Ass Slapping
  	return 1;
 }
 
@@ -37923,7 +37853,7 @@ CMD:dealer(playerid, const params[]) //35
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "DEALER", "DEALER_DEAL", 4.1, 1, 1, 1, 1, 1, 1); // Deal Drugs
+	ApplyAnimation(playerid, "DEALER", "DEALER_DEAL", 4.1, 0, 1, 1, 1, 1, 1); // Deal Drugs
 	return 1;
 }
 
@@ -37931,7 +37861,7 @@ CMD:groundsit(playerid, const params[]) //38
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"BEACH", "ParkSit_M_loop", 4.1, 1, 1, 1, 1, 1, 1); // Sit
+	ApplyAnimation(playerid,"BEACH", "ParkSit_M_loop", 4.1, 0, 1, 1, 1, 1, 1); // Sit
 	return 1;
 }
 
@@ -37942,16 +37872,8 @@ CMD:chat(playerid, const params[]) //39
 	new num;
 	if(sscanf(params, "i", num)) return SendClientMessage(playerid, COLOR_USAGE, " [USAGE] /chat [1-2]");
 	if(num > 2 || num < 1) { SendClientMessage(playerid, COLOR_USAGE, " [USAGE] /chat [1-2]"); }
-	if(num == 1) { ApplyAnimation(playerid,"PED","IDLE_CHAT",4.1, 1, 1, 1, 1, 1, 1); }
-	if(num == 2) { ApplyAnimation(playerid,"MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1, 1); }
-    return 1;
-}
-
-CMD:fucku(playerid, const params[]) //40
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","fucku",4.1, 1, 1, 1, 1, 1, 1);
+	if(num == 1) { ApplyAnimation(playerid,"PED","IDLE_CHAT",4.1, 0, 1, 1, 1, 1, 1); }
+	if(num == 2) { ApplyAnimation(playerid,"MISC","Idle_Chat_02",4.1, 0, 1, 1, 1, 1, 1); }
     return 1;
 }
 
@@ -37959,15 +37881,7 @@ CMD:chairsit(playerid, const params[]) //42
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","SEAT_idle",4.1, 1, 1, 1, 1, 1, 1);
-    return 1;
-}
-
-CMD:fall(playerid, const params[]) //43
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","KO_skid_front",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","SEAT_idle",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -37975,15 +37889,7 @@ CMD:fallback(playerid, const params[]) //44
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "PED","FLOOR_hit_f", 4.1, 1, 1, 1, 1, 1, 1);
-    return 1;
-}
-
-CMD:injured(playerid, const params[]) //46
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "SWEET", "Sweet_injuredloop", 4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid, "PED","FLOOR_hit_f", 4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -37994,9 +37900,9 @@ CMD:sup(playerid, const params[]) //47
 	new number;
 	if(sscanf(params, "i", number)) return SendClientMessage(playerid,COLOR_USAGE,"[USAGE] sup [1-3]");
 	if(number < 1 || number > 3) { SendClientMessage(playerid,COLOR_USAGE,"[USAGE] sup [1-3]"); }
-	if(number == 1) { ApplyAnimation(playerid,"GANGS","hndshkba",4.1, 1, 1, 1, 1, 1, 1); }
-	if(number == 2) { ApplyAnimation(playerid,"GANGS","hndshkda",4.1, 1, 1, 1, 1, 1, 1); }
-    if(number == 3) { ApplyAnimation(playerid,"GANGS","hndshkfa_swt",4.1, 1, 1, 1, 1, 1, 1); }
+	if(number == 1) { ApplyAnimation(playerid,"GANGS","hndshkba",4.1, 0, 1, 1, 1, 1, 1); }
+	if(number == 2) { ApplyAnimation(playerid,"GANGS","hndshkda",4.1, 0, 1, 1, 1, 1, 1); }
+    if(number == 3) { ApplyAnimation(playerid,"GANGS","hndshkfa_swt",4.1, 0, 1, 1, 1, 1, 1); }
    	return 1;
 }
 
@@ -38004,7 +37910,7 @@ CMD:push(playerid, const params[]) // 49
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"GANGS","shake_cara",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"GANGS","shake_cara",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38012,7 +37918,7 @@ CMD:akick(playerid, params)// 50
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"POLICE","Door_Kick",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"POLICE","Door_Kick",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38020,7 +37926,7 @@ CMD:lowbodypush(playerid, const params[]) // 51
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"GANGS","shake_carSH",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"GANGS","shake_carSH",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38028,7 +37934,7 @@ CMD:spray(playerid, const params[]) // 52
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"SPRAYCAN","spraycan_full",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"SPRAYCAN","spraycan_full",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38036,7 +37942,7 @@ CMD:headbutt(playerid, const params[]) //53
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"WAYFARER","WF_Fwd",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"WAYFARER","WF_Fwd",4.1, 0, 1, 1, 1, 1, 1);
 	return 1;
 }
 
@@ -38044,7 +37950,7 @@ CMD:medic(playerid, const params[]) //54
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"MEDIC","CPR",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"MEDIC","CPR",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38052,7 +37958,7 @@ CMD:koface(playerid, const params[]) //55
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","KO_shot_face",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","KO_shot_face",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38060,7 +37966,7 @@ CMD:kostomach(playerid, const params[]) //56
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","KO_shot_stom",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","KO_shot_stom",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38068,7 +37974,7 @@ CMD:lifejump(playerid, const params[]) //57
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","EV_dive",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","EV_dive",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38076,7 +37982,7 @@ CMD:exhaust(playerid, const params[]) //58
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","IDLE_tired",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","IDLE_tired",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38084,7 +37990,7 @@ CMD:leftslap(playerid, const params[]) //59
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","BIKE_elbowL",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","BIKE_elbowL",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38092,7 +37998,7 @@ CMD:rollfall(playerid, const params[]) //60
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","BIKE_fallR",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","BIKE_fallR",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38100,7 +38006,7 @@ CMD:carlock(playerid, const params[]) //61
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","CAR_doorlocked_LHS",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","CAR_doorlocked_LHS",4.1, 0, 1, 1, 1, 1, 1);
 	return 1;
 }
 
@@ -38108,7 +38014,7 @@ CMD:rcarjack1(playerid, const params[]) //62
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","CAR_pulloutL_LHS",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","CAR_pulloutL_LHS",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38116,14 +38022,14 @@ CMD:lcarjack1(playerid, const params[]) //63
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","CAR_pulloutL_RHS",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","CAR_pulloutL_RHS",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 CMD:rcarjack2(playerid, const params[]) //64
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
 	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","CAR_pullout_LHS",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","CAR_pullout_LHS",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38131,7 +38037,7 @@ CMD:lcarjack2(playerid, const params[]) //65
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","CAR_pullout_RHS",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","CAR_pullout_RHS",4.1, 0, 1, 1, 1, 1, 1);
 	return 1;
 }
 
@@ -38139,7 +38045,7 @@ CMD:hoodfrisked(playerid, const params[]) //66
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"POLICE","crm_drgbst_01",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"POLICE","crm_drgbst_01",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38147,7 +38053,7 @@ CMD:lightcig(playerid, const params[]) //67
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"SMOKING","M_smk_in",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"SMOKING","M_smk_in",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38155,7 +38061,7 @@ CMD:tapcig(playerid, const params[]) //68
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"SMOKING","M_smk_tap",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"SMOKING","M_smk_tap",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38163,7 +38069,7 @@ CMD:bat(playerid, const params[]) //69
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"BASEBALL","Bat_IDLE",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"BASEBALL","Bat_IDLE",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38171,7 +38077,7 @@ CMD:box(playerid, const params[]) //70
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"GYMNASIUM","GYMshadowbox",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"GYMNASIUM","GYMshadowbox",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38179,7 +38085,7 @@ CMD:lay2(playerid, const params[]) //71
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"SUNBATHE","Lay_Bac_in",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"SUNBATHE","Lay_Bac_in",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38187,7 +38093,7 @@ CMD:chant(playerid, const params[]) //72
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"RIOT","RIOT_CHANT",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"RIOT","RIOT_CHANT",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38195,7 +38101,7 @@ CMD:finger(playerid, const params[]) //73
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"RIOT","RIOT_FUKU",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"RIOT","RIOT_FUKU",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38203,7 +38109,7 @@ CMD:shouting(playerid, const params[]) //74
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"RIOT","RIOT_shout",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"RIOT","RIOT_shout",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38211,7 +38117,7 @@ CMD:cop(playerid, const params[]) //75
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"SWORD","sword_block",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"SWORD","sword_block",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38219,7 +38125,7 @@ CMD:elbow(playerid, const params[]) //76
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"FIGHT_D","FightD_3",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"FIGHT_D","FightD_3",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38227,7 +38133,7 @@ CMD:kneekick(playerid, const params[]) //77
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"FIGHT_D","FightD_2",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"FIGHT_D","FightD_2",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38235,7 +38141,7 @@ CMD:fstance(playerid, const params[]) //78
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"FIGHT_D","FightD_IDLE",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"FIGHT_D","FightD_IDLE",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38243,7 +38149,7 @@ CMD:gpunch(playerid, const params[]) //79
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"FIGHT_B","FightB_G",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"FIGHT_B","FightB_G",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38251,7 +38157,7 @@ CMD:airkick(playerid, const params[]) //80
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"FIGHT_C","FightC_M",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"FIGHT_C","FightC_M",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38259,7 +38165,7 @@ CMD:gkick(playerid, const params[]) //81
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"FIGHT_D","FightD_G",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"FIGHT_D","FightD_G",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38267,7 +38173,7 @@ CMD:lowthrow(playerid, const params[]) //82
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"GRENADE","WEAPON_throwu",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"GRENADE","WEAPON_throwu",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38275,7 +38181,7 @@ CMD:highthrow(playerid, const params[]) //83
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"GRENADE","WEAPON_throw",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"GRENADE","WEAPON_throw",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38283,7 +38189,7 @@ CMD:dealstance(playerid, const params[]) //84
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"DEALER","DEALER_IDLE",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"DEALER","DEALER_IDLE",4.1, 0, 1, 1, 1, 1, 1);
     return 1;
 }
 
@@ -38305,10 +38211,10 @@ CMD:knife(playerid, const params[]) //86
     if(nbr < 1 || nbr > 4) return SendClientMessage(playerid,COLOR_USAGE,"[USAGE] knife [1-4]");
 	switch(nbr)
 	{
-		case 1: { ApplyAnimation(playerid,"KNIFE","KILL_Knife_Ped_Damage",4.1, 1, 1, 1, 1, 1, 1); }
-		case 2: { ApplyAnimation(playerid,"KNIFE","KILL_Knife_Ped_Die",4.1, 1, 1, 1, 1, 1, 1); }
-		case 3: { ApplyAnimation(playerid,"KNIFE","KILL_Knife_Player",4.1, 1, 1, 1, 1, 1, 1); }
-		case 4: { ApplyAnimation(playerid,"KNIFE","KILL_Partial",4.1, 1, 1, 1, 1, 1, 1); }
+		case 1: { ApplyAnimation(playerid,"KNIFE","KILL_Knife_Ped_Damage",4.1, 0, 1, 1, 1, 1, 1); }
+		case 2: { ApplyAnimation(playerid,"KNIFE","KILL_Knife_Ped_Die",4.1, 0, 1, 1, 1, 1, 1); }
+		case 3: { ApplyAnimation(playerid,"KNIFE","KILL_Knife_Player",4.1, 0, 1, 1, 1, 1, 1); }
+		case 4: { ApplyAnimation(playerid,"KNIFE","KILL_Partial",4.1, 0, 1, 1, 1, 1, 1); }
 	}
 	return 1;
 }
@@ -38322,12 +38228,12 @@ CMD:basket(playerid, const params[]) //87
     if(ddr < 1 || ddr > 6) return SendClientMessage(playerid,COLOR_USAGE,"[USAGE] basket [1-6]");
     switch(ddr)
 	{
-		case 1: { ApplyAnimation(playerid,"BSKTBALL","BBALL_idleloop",4.1, 1, 1, 1, 1, 1, 1); }
-		case 2: { ApplyAnimation(playerid,"BSKTBALL","BBALL_Jump_Shot",4.1, 1, 1, 1, 1, 1, 1); }
-		case 3: { ApplyAnimation(playerid,"BSKTBALL","BBALL_pickup",4.1, 1, 1, 1, 1, 1, 1); }
-		case 4: { ApplyAnimation(playerid,"BSKTBALL","BBALL_run",4.1, 1, 1, 1, 1, 1, 1); }
-		case 5: { ApplyAnimation(playerid,"BSKTBALL","BBALL_def_loop",4.1, 1, 1, 1, 1, 1, 1); }
-		case 6: { ApplyAnimation(playerid,"BSKTBALL","BBALL_Dnk",4.1, 1, 1, 1, 1, 1, 1); }
+		case 1: { ApplyAnimation(playerid,"BSKTBALL","BBALL_idleloop",4.1, 0, 1, 1, 1, 1, 1); }
+		case 2: { ApplyAnimation(playerid,"BSKTBALL","BBALL_Jump_Shot",4.1, 0, 1, 1, 1, 1, 1); }
+		case 3: { ApplyAnimation(playerid,"BSKTBALL","BBALL_pickup",4.1, 0, 1, 1, 1, 1, 1); }
+		case 4: { ApplyAnimation(playerid,"BSKTBALL","BBALL_run",4.1, 0, 1, 1, 1, 1, 1); }
+		case 5: { ApplyAnimation(playerid,"BSKTBALL","BBALL_def_loop",4.1, 0, 1, 1, 1, 1, 1); }
+		case 6: { ApplyAnimation(playerid,"BSKTBALL","BBALL_Dnk",4.1, 0, 1, 1, 1, 1, 1); }
 	}
    	return 1;
 }
@@ -38392,8 +38298,8 @@ CMD:gwalk(playerid, const params[]) //89
 	new ssr;
 	if(sscanf(params, "i", ssr)) return SendClientMessage(playerid,COLOR_USAGE,"[USAGE] gwalk [1/2]");
 	if(ssr < 1 || ssr > 2) { SendClientMessage(playerid,COLOR_USAGE,"[USAGE] gwalk [1/2]"); }
-	if (ssr == 1) { ApplyAnimation(playerid,"PED","WALK_gang1",4.1, 1, 1, 1, 1, 1, 1); }
- 	if (ssr == 2) { ApplyAnimation(playerid,"PED","WALK_gang2",4.1, 1, 1, 1, 1, 1, 1); }
+	if (ssr == 1) { ApplyAnimation(playerid,"PED","WALK_gang1",4.1, 0, 1, 1, 1, 1, 1); }
+ 	if (ssr == 2) { ApplyAnimation(playerid,"PED","WALK_gang2",4.1, 0, 1, 1, 1, 1, 1); }
    	return 1;
 }
 
@@ -38404,7 +38310,7 @@ CMD:aim(playerid, const params[]) //90
 	new lmb;
 	if(sscanf(params, "i", lmb)) return SendClientMessage(playerid,COLOR_USAGE,"[USAGE] aim [1-3]");
 	if(lmb == 1) { ApplyAnimation(playerid,"PED","gang_gunstand",4.1, 0, 1, 1, 1, 1, 0); }
-    if(lmb == 2) { ApplyAnimation(playerid,"PED","Driveby_L",4.1, 1, 1, 1, 1, 1, 0); }
+    if(lmb == 2) { ApplyAnimation(playerid,"PED","Driveby_L",4.1, 0, 1, 1, 1, 1, 0); }
     if(lmb == 3) { ApplyAnimation(playerid,"PED","Driveby_R",4.1, 0, 0, 1, 1, 1, 0); }
     else { SendClientMessage(playerid,COLOR_USAGE,"[USAGE] aim [1-3]"); }
     return 1;
@@ -38465,13 +38371,13 @@ CMD:strip(playerid, const params[]) //93
 	new kj;
     if(sscanf(params, "i", kj)) return SendClientMessage(playerid,COLOR_USAGE,"[USAGE] strip [1-7]");
 	if(kj < 1 || kj > 7) { SendClientMessage(playerid,COLOR_USAGE,"[USAGE] strip [1-7]"); }
-	if(kj == 1) { ApplyAnimation(playerid,"STRIP", "strip_A", 4.1, 1, 1, 1, 1, 1, 1 ); }
-	if(kj == 2) { ApplyAnimation(playerid,"STRIP", "strip_B", 4.1, 1, 1, 1, 1, 1, 1 ); }
-    if(kj == 3) { ApplyAnimation(playerid,"STRIP", "strip_C", 4.1, 1, 1, 1, 1, 1, 1 ); }
-    if(kj == 4) { ApplyAnimation(playerid,"STRIP", "strip_D", 4.1, 1, 1, 1, 1, 1, 1 ); }
-    if(kj == 5) { ApplyAnimation(playerid,"STRIP", "strip_E", 4.1, 1, 1, 1, 1, 1, 1 ); }
-    if(kj == 6) { ApplyAnimation(playerid,"STRIP", "strip_F", 4.1, 1, 1, 1, 1, 1, 1 ); }
-    if(kj == 7) { ApplyAnimation(playerid,"STRIP", "strip_G", 4.1, 1, 1, 1, 1, 1, 1 ); }
+	if(kj == 1) { ApplyAnimation(playerid,"STRIP", "strip_A", 4.1, 0, 1, 1, 1, 1, 1 ); }
+	if(kj == 2) { ApplyAnimation(playerid,"STRIP", "strip_B", 4.1, 0, 1, 1, 1, 1, 1 ); }
+    if(kj == 3) { ApplyAnimation(playerid,"STRIP", "strip_C", 4.1, 0, 1, 1, 1, 1, 1 ); }
+    if(kj == 4) { ApplyAnimation(playerid,"STRIP", "strip_D", 4.1, 0, 1, 1, 1, 1, 1 ); }
+    if(kj == 5) { ApplyAnimation(playerid,"STRIP", "strip_E", 4.1, 0, 1, 1, 1, 1, 1 ); }
+    if(kj == 6) { ApplyAnimation(playerid,"STRIP", "strip_F", 4.1, 0, 1, 1, 1, 1, 1 ); }
+    if(kj == 7) { ApplyAnimation(playerid,"STRIP", "strip_G", 4.1, 0, 1, 1, 1, 1, 1 ); }
  	return 1;
 }
 
@@ -38487,12 +38393,12 @@ CMD:wank(playerid, const params[])
 	}
 	if(strcmp(choice, "1", true) == 0)
 	{
-		ApplyAnimation(playerid,"PAULNMAC","wank_in",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"PAULNMAC","wank_in",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "2", true) == 0)
 	{
-		ApplyAnimation(playerid,"PAULNMAC","wank_loop",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"PAULNMAC","wank_loop",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	return 1;
@@ -38509,42 +38415,42 @@ CMD:sexy(playerid, const params[])
 	}
 	if(strcmp(choice, "1", true) == 0)
 	{
-		ApplyAnimation(playerid,"SNM","SPANKING_IDLEW",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"SNM","SPANKING_IDLEW",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "2", true) == 0)
 	{
-		ApplyAnimation(playerid,"SNM","SPANKING_IDLEP",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"SNM","SPANKING_IDLEP",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "3", true) == 0)
 	{
-		ApplyAnimation(playerid,"SNM","SPANKINGW",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"SNM","SPANKINGW",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "4", true) == 0)
 	{
-		ApplyAnimation(playerid,"SNM","SPANKINGP",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"SNM","SPANKINGP",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "5", true) == 0)
 	{
-		ApplyAnimation(playerid,"SNM","SPANKEDW",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"SNM","SPANKEDW",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "6", true) == 0)
 	{
-		ApplyAnimation(playerid,"SNM","SPANKEDP",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"SNM","SPANKEDP",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "7", true) == 0)
 	{
-		ApplyAnimation(playerid,"SNM","SPANKING_ENDW",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"SNM","SPANKING_ENDW",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "8", true) == 0)
 	{
-		ApplyAnimation(playerid,"SNM","SPANKING_ENDP",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"SNM","SPANKING_ENDP",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	return 1;
@@ -38562,22 +38468,22 @@ CMD:bj(playerid, const params[])
 	}
 	if(strcmp(choice, "1", true) == 0)
 	{
-		ApplyAnimation(playerid,"BLOWJOBZ","BJ_COUCH_START_P",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"BLOWJOBZ","BJ_COUCH_START_P",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "2", true) == 0)
 	{
-		ApplyAnimation(playerid,"BLOWJOBZ","BJ_COUCH_START_W",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"BLOWJOBZ","BJ_COUCH_START_W",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "3", true) == 0)
 	{
-		ApplyAnimation(playerid,"BLOWJOBZ","BJ_COUCH_LOOP_P",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"BLOWJOBZ","BJ_COUCH_LOOP_P",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "4", true) == 0)
 	{
-		ApplyAnimation(playerid,"BLOWJOBZ","BJ_COUCH_LOOP_W",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"BLOWJOBZ","BJ_COUCH_LOOP_W",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	return 1;
@@ -38587,7 +38493,7 @@ CMD:stand(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"WUZI","Wuzi_stand_loop", 4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"WUZI","Wuzi_stand_loop", 4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38596,7 +38502,7 @@ CMD:follow(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"WUZI","Wuzi_follow",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"WUZI","Wuzi_follow",4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
     return 1;
 }
@@ -38605,7 +38511,7 @@ CMD:getup(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","getup",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","getup",4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38613,7 +38519,7 @@ CMD:slapped(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"SWEET","ho_ass_slapped",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"SWEET","ho_ass_slapped",4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
     return 1;
 }
@@ -38630,12 +38536,12 @@ CMD:win(playerid, const params[])
 	}
 	if(strcmp(choice, "1", true) == 0)
 	{
-		ApplyAnimation(playerid,"CASINO","cards_win", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"CASINO","cards_win", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "2", true) == 0)
 	{
-		ApplyAnimation(playerid,"CASINO","Roulette_win", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"CASINO","Roulette_win", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	return 1;
@@ -38653,12 +38559,12 @@ CMD:celebrate(playerid, const params[])
 	}
 	if(strcmp(choice, "1", true) == 0)
 	{
-		ApplyAnimation(playerid,"benchpress","gym_bp_celebrate", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"benchpress","gym_bp_celebrate", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "2", true) == 0)
 	{
-		ApplyAnimation(playerid,"GYMNASIUM","gym_tread_celebrate", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"GYMNASIUM","gym_tread_celebrate", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	return 1;
@@ -38668,7 +38574,7 @@ CMD:yes(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"CLOTHES","CLO_Buy", 4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"CLOTHES","CLO_Buy", 4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38685,12 +38591,12 @@ CMD:deal(playerid, const params[])
 	}
 	if(strcmp(choice, "1", true) == 0)
 	{
-		ApplyAnimation(playerid, "DEALER", "DEALER_DEAL", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid, "DEALER", "DEALER_DEAL", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "2", true) == 0)
 	{
-		ApplyAnimation(playerid,"DEALER","DRUGS_BUY", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"DEALER","DRUGS_BUY", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	return 1;
@@ -38700,7 +38606,7 @@ CMD:thankyou(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"FOOD","SHP_Thank", 4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"FOOD","SHP_Thank", 4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38717,12 +38623,12 @@ CMD:invite1(playerid, const params[])
 	}
 	if(strcmp(choice, "1", true) == 0)
 	{
-		ApplyAnimation(playerid,"GANGS","Invite_Yes",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"GANGS","Invite_Yes",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "2", true) == 0)
 	{
-		ApplyAnimation(playerid,"GANGS","Invite_No",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"GANGS","Invite_No",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	return 1;
@@ -38732,7 +38638,7 @@ CMD:scratch(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"MISC","Scratchballs_01", 4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"MISC","Scratchballs_01", 4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
     return 1;
 }
@@ -38740,7 +38646,7 @@ CMD:checkout(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "GRAFFITI", "graffiti_Chkout", 4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid, "GRAFFITI", "graffiti_Chkout", 4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38748,32 +38654,11 @@ CMD:nod(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"COP_AMBIENT","Coplook_nod",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"COP_AMBIENT","Coplook_nod",4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
-CMD:cry(playerid, const params[])
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	new choice[32];
-	if(sscanf(params, "s[32]", choice))
-	{
-		SendClientMessage(playerid, COLOR_WHITE, "[USAGE] cry [1-2]");
-		return 1;
-	}
-	if(strcmp(choice, "1", true) == 0)
-	{
-		ApplyAnimation(playerid,"GRAVEYARD","mrnF_loop", 4.1, 1, 1, 1, 1, 1, 1);
-		SetPVarInt(playerid, "UsingAnim", 1);
-	}
-	if(strcmp(choice, "2", true) == 0)
-	{
-		ApplyAnimation(playerid,"GRAVEYARD","mrnM_loop", 4.1, 1, 1, 1, 1, 1, 1);
-		SetPVarInt(playerid, "UsingAnim", 1);
-	}
-	return 1;
-}
+
 CMD:bed(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
@@ -38786,22 +38671,22 @@ CMD:bed(playerid, const params[])
 	}
 	if(strcmp(choice, "1", true) == 0)
 	{
-		ApplyAnimation(playerid,"INT_HOUSE","BED_In_L",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"INT_HOUSE","BED_In_L",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "2", true) == 0)
 	{
-		ApplyAnimation(playerid,"INT_HOUSE","BED_In_R",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"INT_HOUSE","BED_In_R",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "3", true) == 0)
 	{
-		ApplyAnimation(playerid,"INT_HOUSE","BED_Loop_L", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"INT_HOUSE","BED_Loop_L", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "4", true) == 0)
 	{
-		ApplyAnimation(playerid,"INT_HOUSE","BED_Loop_R", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"INT_HOUSE","BED_Loop_R", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	return 1;
@@ -38810,7 +38695,7 @@ CMD:carsmoke(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"PED","Smoke_in_car", 4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"PED","Smoke_in_car", 4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38819,7 +38704,7 @@ CMD:angry(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"RIOT","RIOT_ANGRY",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"RIOT","RIOT_ANGRY",4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38827,7 +38712,7 @@ CMD:benddown(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "BAR", "Barserve_bottle", 4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid, "BAR", "Barserve_bottle", 4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38835,7 +38720,7 @@ CMD:shakehead(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "MISC", "plyr_shkhead", 4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid, "MISC", "plyr_shkhead", 4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38843,7 +38728,7 @@ CMD:cockgun(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "SILENCED", "Silence_reload", 4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid, "SILENCED", "Silence_reload", 4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38859,27 +38744,27 @@ CMD:bar(playerid, const params[])
 	}
 	if(strcmp(choice, "1", true) == 0)
 	{
-		ApplyAnimation(playerid, "BAR", "Barcustom_get", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid, "BAR", "Barcustom_get", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "2", true) == 0)
 	{
-		ApplyAnimation(playerid,"GHANDS","gsign2LH",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"GHANDS","gsign2LH",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "2", true) == 0)
 	{
-		ApplyAnimation(playerid, "BAR", "Barcustom_order", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid, "BAR", "Barcustom_order", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "3", true) == 0)
 	{
-		ApplyAnimation(playerid, "BAR", "Barserve_give", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid, "BAR", "Barserve_give", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "4", true) == 0)
 	{
-		ApplyAnimation(playerid, "BAR", "Barserve_glass", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid, "BAR", "Barserve_glass", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	return 1;
@@ -38888,7 +38773,7 @@ CMD:liftup(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "CARRY", "liftup", 4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid, "CARRY", "liftup", 4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38897,7 +38782,7 @@ CMD:putdown(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid, "CARRY", "putdwn", 4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid, "CARRY", "putdwn", 4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38906,7 +38791,7 @@ CMD:joint(playerid, const params[])
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ApplyAnimation(playerid,"GANGS","smkcig_prtl",4.1, 1, 1, 1, 1, 1, 1);
+	ApplyAnimation(playerid,"GANGS","smkcig_prtl",4.1, 0, 1, 1, 1, 1, 1);
 	SetPVarInt(playerid, "UsingAnim", 1);
 	return 1;
 }
@@ -38922,77 +38807,14 @@ CMD:die(playerid, const params[])
 	}
 	if(strcmp(choice, "1", true) == 0)
 	{
-		ApplyAnimation(playerid,"KNIFE","KILL_Knife_Ped_Die",4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid,"KNIFE","KILL_Knife_Ped_Die",4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
 	if(strcmp(choice, "2", true) == 0)
 	{
-		ApplyAnimation(playerid, "PARACHUTE", "FALL_skyDive_DIE", 4.1, 1, 1, 1, 1, 1, 1);
+		ApplyAnimation(playerid, "PARACHUTE", "FALL_skyDive_DIE", 4.1, 0, 1, 1, 1, 1, 1);
 		SetPVarInt(playerid, "UsingAnim", 1);
 	}
-	return 1;
-}
-
-CMD:gsign1(playerid, const params[])
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-	ApplyAnimation(playerid, "GHANDS", "GSIGN1", 4.1, 0, 0, 0, 0, 0, 1);
-	return 1;
-}
-
-CMD:gsign2(playerid, const params[])
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-	ApplyAnimation(playerid, "GHANDS", "GSIGN1LH", 4.1, 0, 0, 0, 0, 0, 1);
-	return 1;
-}
-
-CMD:gsign3(playerid, const params[])
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-	ApplyAnimation(playerid, "GHANDS", "GSIGN2", 4.1, 0, 0, 0, 0, 0, 1);
-	return 1;
-}
-
-CMD:gsign4(playerid, const params[])
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-	ApplyAnimation(playerid, "GHANDS", "GSIGN2LH", 4.1, 0, 0, 0, 0, 0, 1);
-	return 1;
-}
-
-CMD:gsign5(playerid, const params[])
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-	ApplyAnimation(playerid, "GHANDS", "GSIGN3", 4.1, 0, 0, 0, 0, 0, 1);
-	return 1;
-}
-
-CMD:gsign6(playerid, const params[])
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-	ApplyAnimation(playerid, "GHANDS", "GSIGN3LH", 4.1, 0, 0, 0, 0, 0, 1);
-	return 1;
-}
-
-CMD:gsign7(playerid, const params[])
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-	ApplyAnimation(playerid, "GHANDS", "GSIGN4", 4.1, 0, 0, 0, 0, 0, 1);
-	return 1;
-}
-
-CMD:gsign8(playerid, const params[])
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-	ApplyAnimation(playerid, "GHANDS", "GSIGN4LH", 4.1, 0, 0, 0, 1, 0, 1);
-	return 1;
-}
-
-CMD:gsign9(playerid, const params[])
-{
-	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
-	ApplyAnimation(playerid, "GHANDS", "GSIGN5", 4.1, 0, 0, 0, 0, 0, 1);
 	return 1;
 }
 
@@ -39170,4 +38992,453 @@ CMD:lranim(playerid, const params[])
 		SendClientMessage(playerid, COLOR_RED, "  You must be in a compatible lowrider to use this command!");
 	}
 	return 1;
+}
+
+CMD:carry(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    SetPlayerSpecialAction(playerid, SPECIAL_ACTION_CARRY);
+    return 1;
+}
+ 
+
+CMD:fall(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "parachute", "FALL_skyDive_DIE", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:frontfall(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "PED", "FLOOR_HIT_F", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:kickdoor(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "POLICE", "DOOR_KICK", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:injured(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "CRACK", "crckidle1", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:cpr(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "MEDIC", "CPR", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:fastaim(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "SNIPER", "WEAPON_SNIPER", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:copaim(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "PED", "ARRESTGUN", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:washhands(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "INT_HOUSE", "WASH_UP", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:shadowbox(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GYMNASIUM", "GYMSHADOWBOX", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:sit(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "BEACH", "PARKSIT_M_LOOP", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:seat(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "PED", "SEAT_DOWN", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:forwardlook(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "BD_FIRE", "BD_PANIC_02", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:forwardpanic(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "BD_FIRE", "BD_PANIC_03", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:forwardwave(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "BD_FIRE", "BD_PANIC_01", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:camera1(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "CAMERA", "CAMCRCH_CMON", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:camera2(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "CAMERA", "CAMCRCH_IDLELOOP", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:camera3(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "CAMERA", "CAMSTND_TO_CAMCRCH", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:tired(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "FAT", "IDLE_TIRED", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:gsign1(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GHANDS", "GSIGN1", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:gsign2(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GHANDS", "GSIGN1LH", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:gsign3(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GHANDS", "GSIGN2", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:gsign4(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GHANDS", "GSIGN2LH", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:gsign5(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GHANDS", "GSIGN3", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:gsign6(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GHANDS", "GSIGN3LH", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:gsign7(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GHANDS", "GSIGN4", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:gsign8(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GHANDS", "GSIGN4LH", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:gsign9(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GHANDS", "GSIGN5", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:salute(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GHANDS", "GSIGN5LH", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:traffic1(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "POLICE", "COPTRAF_AWAY", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:traffic2(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "POLICE", "COPTRAF_COME", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:traffic3(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "POLICE", "COPTRAF_LEFT", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:traffic4(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "POLICE", "COPTRAF_STOP", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:crouchshoot(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "PYTHON", "PYTHON_CROUCHFIRE", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:crouchreload(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "PYTHON", "PYTHON_CROUCHRELOAD", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:wave(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "PED", "ENDCHAT_03", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:crossarms(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "OTB", "WTCHRACE_IN", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:crossarms2(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "OTB", "WTCHRACE_LOOP", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:point(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "ON_LOOKERS", "POINT_LOOP", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:scratchballs(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "MISC", "SCRATCHBALLS_01", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:caranim(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+
+    new anim[40];
+   
+    if(sscanf(params, "s[40]", anim))
+        return SendClientMessage(playerid, COLOR_ACMD, "USAGE:{FFFFFF} /caranim [relax / tap]");
+       
+    if(!strcmp(anim, "relax")) {
+        ApplyAnimation(playerid, "LOWRIDER", "SIT_RELAXED", 4.1, 0, 0, 0, 1, 0, 1);
+    }
+    else if(!strcmp(anim, "tap")) {
+        ApplyAnimation(playerid, "LOWRIDER", "TAP_HAND", 4.1, 0, 0, 0, 1, 0, 1);
+    }
+    else return SendClientMessage(playerid, COLOR_ACMD, "You specified an invalid animation.");
+
+    return 1;
+}
+ 
+CMD:cry(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GRAVEYARD", "MRNF_LOOP", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:mourn(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GRAVEYARD", "MRNM_LOOP", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:pray(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "GRAVEYARD", "PRST_LOOPA", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:provoke(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "RIOT", "RIOT_CHALLENGE", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:riot(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "RIOT", "RIOT_ANGRY_B", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:fucku(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "RIOT", "RIOT_FUKU", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:rap1(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "RAPPING", "RAP_A_LOOP", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:rap2(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "RAPPING", "RAP_B_LOOP", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:rap3(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "RAPPING", "RAP_C_LOOP", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:lean1(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "SMOKING", "F_SMKLEAN_LOOP", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:lean2(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "SMOKING", "M_SMKLEAN_LOOP", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:smoke(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "SMOKING", "M_SMK_DRAG", 4.1, 0, 0, 0, 0, 0, 1);
+    return 1;
+}
+ 
+CMD:comecross(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "OTB", "WTCHRACE_CMON", 4.1, 0, 0, 0, 1, 0, 1);
+    return 1;
+}
+ 
+CMD:no2(playerid, params[])
+{
+	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+	ApplyAnimation(playerid, "PED", "ENDCHAT_02", 4.1, 0, 0, 0, 0, 0, 1);
+	return 1;
+}
+ 
+CMD:wave2(playerid, params[])
+{
+	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+	ApplyAnimation(playerid, "PED", "ENDCHAT_01", 4.1, 0, 0, 0, 0, 0, 1);
+	return 1;
+}
+ 
+CMD:stomp(playerid, params[])
+{
+	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+	ApplyAnimation(playerid, "PED", "FIGHTA_G", 4.1, 0, 0, 0, 0, 0, 1);
+	return 1;
+}
+ 
+CMD:riflestance(playerid, params[])
+{
+	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+	ApplyAnimation(playerid, "PED", "IDLE_ARMED", 4.1, 0, 0, 0, 0, 0, 1);
+	return 1;
+}
+ 
+CMD:aimwalk(playerid, params[])
+{
+	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+	ApplyAnimation(playerid, "POLICE", "COP_MOVE_FWD", 4.1, 0, 1, 1, 0, 0, 1);
+	return 1;
+}
+ 
+CMD:sipdrink(playerid, params[])
+{
+	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+	ApplyAnimation(playerid, "BAR", "DNK_STNDM_LOOP", 4.1, 0, 0, 0, 0, 0, 1);
+	return 1;
+}
+ 
+CMD:laugh(playerid, params[])
+{
+	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+	ApplyAnimation(playerid, "RAPPING", "Laugh_01", 4.1, 0, 0, 0, 0, 0, 1);
+	return 1;
+}
+ 
+CMD:servedrink(playerid, params[])
+{
+    if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+    ApplyAnimation(playerid, "RAPPING", "VEND_Drink2_P", 4.1, 0, 0, 0, 0, 0, 1);
+
+    return 1;
 }
