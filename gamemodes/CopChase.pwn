@@ -1350,7 +1350,7 @@ new PrisonBreakActor = -1;
 new PrisonBreakStage = 0;
 new gameMap = 0;
 new bool:fugitiveShown = false;
-new bool:seeCmds[MAX_PLAYERS];
+new seeCmds[MAX_PLAYERS];
 new fugitiveShownCount = 0;
 new fugitiveShownTick = 0;
 new gameStartTick = 0;
@@ -8924,7 +8924,7 @@ CMD:savestatsall(playerid, const params[])
 	return 1;
 }
 
-SendAdminMessage(msg[], level = 1, bool: pm = false)
+SendAdminMessage(msg[], level = 1)
 {
 	foreach(new i : Player)
 	{
@@ -8932,7 +8932,6 @@ SendAdminMessage(msg[], level = 1, bool: pm = false)
 	    {
 	        if(PlayerInfo[i][Admin] >= level && PlayerInfo[i][StreamerMode] == false)
 	        {
-				if(pm == true && seeCmds[i] == false) continue;
 	            SendClientMessageEx(i, COLOR_ACMD, "AdmWarn: %s", msg);
 	        }
 	    }
@@ -12410,8 +12409,6 @@ CMD:pm(playerid, const params[])
    	SendClientMessageEx(iPlayer, COLOR_GOLD, "(( %s(%d): %s ))", PlayerName(playerid, true), playerid, iText);
   	SendClientMessageEx(playerid, COLOR_GOLD, "(( PM to %s(%d): %s ))", PlayerName(iPlayer, true), iPlayer, iText);
 
-  	SendAdminMessage(sprintf("%s to %s (PM): %s", PlayerName(playerid, true), PlayerName(iPlayer, true), iText), 5, true);
-
 	PlayerPlaySound(playerid, 1085, 0.0, 0.0, 0.0);
 	PlayerPlaySound(iPlayer, 1085, 0.0, 0.0, 0.0);
   
@@ -12422,6 +12419,17 @@ CMD:pm(playerid, const params[])
 	{
 		Log("PM", PlayerInfo[playerid][NameBeforeHide], "%s PM to %s: %s", TimeDate(), PlayerName(iPlayer), iText);
 		Log("PM", PlayerInfo[iPlayer][NameBeforeHide], "%s PM from %s: %s", TimeDate(), PlayerName(playerid), iText);
+
+		foreach(new z : Player)
+		{
+		    if(PlayerInfo[z][LoggedIn] == true)
+		    {
+		        if(PlayerInfo[z][Admin] >= 5 && seeCmds[z] == playerid)
+		        {
+		            if(PlayerInfo[playerid][Admin] < 5) SendClientMessageEx(z, COLOR_BROWN, "[SEECMDS] %s PM'ed %s: %s", PlayerName(playerid), PlayerName(iPlayer), iText);
+		        }
+		    }
+		}
 	}
 	else
 	{
@@ -13092,6 +13100,7 @@ public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
+	seeCmds[playerid] = -1; 
 	botMessageTimer[playerid] = 0;
 	Iter_Remove(Bots, playerid);
 
@@ -13466,7 +13475,7 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][Squad] = -1;
 	gameVehicle[playerid] = -1;
 	acBypass[playerid] = false;
-	seeCmds[playerid] = false;
+	seeCmds[playerid] = -1;
 	lastHit[playerid] = INVALID_PLAYER_ID;
 	lastHitTick[playerid] = 0;
 	lastHitWeapon[playerid] = 0;
@@ -16628,7 +16637,7 @@ public PlayerUpdateTimer(playerid)
 		{
 			Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Used a illegal weapon hack [%s]", TimeDate(), GetWeaponNameFromID(GetPlayerWeapon(playerid)));
 
-			SendAdminMessage(sprintf("[AC] %s is using a illegal weapon hack. [%s]", PlayerName(playerid, true), GetWeaponNameFromID(GetPlayerWeapon(playerid))), 1, false);
+			SendAdminMessage(sprintf("[AC] %s is using a illegal weapon hack. [%s]", PlayerName(playerid, true), GetWeaponNameFromID(GetPlayerWeapon(playerid))), 1);
 
 			if(GetAdminCount(true, 2) == 0) 
 			{
@@ -16831,7 +16840,7 @@ public PlayerUpdateTimer(playerid)
 						GetVehicleMaxSpeed(GetVehicleModel(vehicleid)));
 
 					SendAdminMessage(sprintf("[AC] %s (%d) has possible speed hacks! (%s: %d/%d km/h)", PlayerName(playerid, true), playerid, \
-					GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), GetVehicleMaxSpeed(GetVehicleModel(vehicleid))), 1, false);
+					GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), GetVehicleMaxSpeed(GetVehicleModel(vehicleid))), 1);
 			
 					if(GetAdminCount(true, 2) == 0) 
 					{
@@ -17203,12 +17212,14 @@ public OnPlayerCommandPerformed(playerid,cmdtext[], success)
 		{
 		    if(PlayerInfo[z][LoggedIn] == true)
 		    {
-		        if(PlayerInfo[z][Admin] >= 5 && seeCmds[z] == true)
+		        if(PlayerInfo[z][Admin] >= 5 && seeCmds[z] == playerid)
 		        {
 		            if(PlayerInfo[playerid][Admin] < 5) SendClientMessageEx(z, COLOR_BROWN, "[SEECMDS] %s used command %s", PlayerName(playerid, true), cmdtext);
 		        }
 		    }
 		}
+
+
 	}
 	
 	if(!success)
@@ -22056,7 +22067,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
      	{
 			if(AntiCheatTakeAction(playerid, false))
 			{
-				SendAdminMessage(sprintf("[AC] %s is using a possible vehicle hack! %d vehicles/2sec", PlayerName(playerid), vehicleEnters[playerid]), 1, false);
+				SendAdminMessage(sprintf("[AC] %s is using a possible vehicle hack! %d vehicles/2sec", PlayerName(playerid), vehicleEnters[playerid]), 1);
 				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Using vehicle hack. Entered %d vehs in 2 sec.", TimeDate(), vehicleEnters[playerid]);
 				if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for spamming vehicles/enter cheat!");
 			}
@@ -22332,7 +22343,7 @@ public OnPlayerJetpackCheat(playerid)
 {
 	if(AntiCheatTakeAction(playerid, false))
 	{
-		SendAdminMessage(sprintf("[AC] %s (%d) is using jetpack cheat.", PlayerName(playerid), playerid), 1, false);
+		SendAdminMessage(sprintf("[AC] %s (%d) is using jetpack cheat.", PlayerName(playerid), playerid), 1);
 		Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Using jetpack cheat.", TimeDate());
 		if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for jetpack cheats!");
 		return 1;
@@ -22344,7 +22355,7 @@ public OnPlayerSpeedCheat(playerid, speedtype)
 {
 	if(AntiCheatTakeAction(playerid, true))
 	{
-		SendAdminMessage(sprintf("[AC] %s (%d) is using speed cheats.", PlayerName(playerid), playerid), 1, false);
+		SendAdminMessage(sprintf("[AC] %s (%d) is using speed cheats.", PlayerName(playerid), playerid), 1);
 		Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Using speed cheats type %d.", TimeDate(), speedtype);
 		if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for speed hacks!");
 		
@@ -22436,7 +22447,7 @@ public OnPlayerBreakAir(playerid, breaktype)
 			GetPlayerPos(playerid, pX, pY, pZ);
 			SetPlayerPos(playerid, pX, pY, pZ);
 
-			SendAdminMessage(sprintf("[AC] %s is using airbreak/tp cheat.", PlayerName(playerid)), 1, false);
+			SendAdminMessage(sprintf("[AC] %s is using airbreak/tp cheat.", PlayerName(playerid)), 1);
 			Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Using airbreak/tp cheat.", TimeDate());
 
 			if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for air break!");
@@ -22454,7 +22465,7 @@ public OnPlayerSpamCars(playerid, number)
 	{
 		if(AntiCheatTakeAction(playerid, false))
 		{
-			SendAdminMessage(sprintf("[AC] %s used spammed vehicle cheat. (Spammed: %d)", PlayerName(playerid), number), 1, false);
+			SendAdminMessage(sprintf("[AC] %s used spammed vehicle cheat. (Spammed: %d)", PlayerName(playerid), number), 1);
 			Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Spamming vehicles. %d spammed.", TimeDate(), number);
 			if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for spamming vehicle cheat!");
 			return 1;
@@ -22513,7 +22524,7 @@ public OnPlayerCarTroll(playerid, vehicleid, trolledid, trolltype)
 		{
 			if(AntiCheatTakeAction(playerid, true))
 			{
-				SendAdminMessage(sprintf("[AC] %s is using car troll hack.", PlayerName(playerid)), 1, false);
+				SendAdminMessage(sprintf("[AC] %s is using car troll hack.", PlayerName(playerid)), 1);
 				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Using car troll type %d.", TimeDate(), trolltype);
 				if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for car troll!");
 				return 1;
@@ -22523,7 +22534,7 @@ public OnPlayerCarTroll(playerid, vehicleid, trolledid, trolltype)
 		{
 			if(AntiCheatTakeAction(playerid, true))
 			{
-				SendAdminMessage(sprintf("[AC] %s is using car troll hack on %s.", PlayerName(playerid), PlayerName(trolledid)), 1, false);
+				SendAdminMessage(sprintf("[AC] %s is using car troll hack on %s.", PlayerName(playerid), PlayerName(trolledid)), 1);
 				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Using car troll hack on %s.", TimeDate(), PlayerName(trolledid));
 				if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for car troll!");
 				return 1;
@@ -22537,7 +22548,7 @@ public OnPlayerCarSwing(playerid, vehicleid)
 {
 	if(AntiCheatTakeAction(playerid, true))
 	{
-		SendAdminMessage(sprintf("[AC] %s is using car swing cheat.", PlayerName(playerid)), 1, false);
+		SendAdminMessage(sprintf("[AC] %s is using car swing cheat.", PlayerName(playerid)), 1);
 		Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Using car swing cheat.", TimeDate());
 		if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for car swing cheat!");
 		return 1;
@@ -22551,7 +22562,7 @@ public OnVehicleModEx(playerid, vehicleid, componentid, illegal)
 	{
 		if(AntiCheatTakeAction(playerid, false))
 		{
-			SendAdminMessage(sprintf("[AC] %s is using vehicle modding cheats.", PlayerName(playerid)), 1, false);
+			SendAdminMessage(sprintf("[AC] %s is using vehicle modding cheats.", PlayerName(playerid)), 1);
 			Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Using vehicle modding cheats.", TimeDate());
 			if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for vehicle modding hacks!");
 			return 1;
@@ -25143,42 +25154,40 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 		if(gameMap != 6 && gameMap != 7 && gameMap != 8 && gameMap != 9)
 		{
-			gameVehicle[player] = CreateVehicle(model, vehicleX, vehicleY, vehicleZ + 1.0, vehicleA, PlayerInfo[player][CopCarCol][0], PlayerInfo[player][CopCarCol][1], \
-			-1, 1, false);
-
-			Iter_Add(VehicleKeys[player], gameVehicle[player]);
-
-			if(PlayerInfo[player][ClanID] != -1)
-			{
-				new clanIter = GetClanBySQL(PlayerInfo[player][ClanID]);
-
-				if(clanIter != -1)
-				{ 
-					if(veicolo_callsign_status[gameVehicle[player]])
-					{
-						Delete3DTextLabel(veicolo_callsign_testo[gameVehicle[player]]);
-						veicolo_callsign_status[gameVehicle[player]] = 0;
-					}
-
-					veicolo_callsign_testo[gameVehicle[player]] = Create3DTextLabel(ClanData[clanIter][Name], 0x189A0EFF, 0.0, 0.0, 900.0, 50.0, 0, 1);
-					Attach3DTextLabelToVehicle( veicolo_callsign_testo[gameVehicle[player]], gameVehicle[player], -0.7, -1.9, -0.3);
-	    			veicolo_callsign_status[gameVehicle[player]] = 1;
-				}
-			}
-
-			Iter_Add(GameVehicles, gameVehicle[player]);
-			vehicleTeam[gameVehicle[player]] = 1;
-
-			if(PlayerInfo[player][Donator] && IsVehicleCar(gameVehicle[player])) AddVehicleComponent(gameVehicle[player], 1025);
-			
-			new engine, lights, alarm, doors, bonnet, boot, objective;
-			GetVehicleParamsEx(gameVehicle[player],engine,lights,alarm,doors,bonnet,boot,objective);
-			SetVehicleParamsEx(gameVehicle[player],false,true,alarm,true,false,boot,objective);
-
 			if(vehicleToBeIn[player] == -1)
 			{
+				gameVehicle[player] = CreateVehicle(model, vehicleX, vehicleY, vehicleZ + 1.0, vehicleA, PlayerInfo[player][CopCarCol][0], PlayerInfo[player][CopCarCol][1], \
+					-1, 1, false);
+
+				if(PlayerInfo[player][ClanID] != -1)
+				{
+					new clanIter = GetClanBySQL(PlayerInfo[player][ClanID]);
+
+					if(clanIter != -1)
+					{ 
+						if(veicolo_callsign_status[gameVehicle[player]])
+						{
+							Delete3DTextLabel(veicolo_callsign_testo[gameVehicle[player]]);
+							veicolo_callsign_status[gameVehicle[player]] = 0;
+						}
+
+						veicolo_callsign_testo[gameVehicle[player]] = Create3DTextLabel(ClanData[clanIter][Name], 0x189A0EFF, 0.0, 0.0, 900.0, 50.0, 0, 1);
+						Attach3DTextLabelToVehicle( veicolo_callsign_testo[gameVehicle[player]], gameVehicle[player], -0.7, -1.9, -0.3);
+						veicolo_callsign_status[gameVehicle[player]] = 1;
+					}
+				}
+
+				Iter_Add(GameVehicles, gameVehicle[player]);
+				vehicleTeam[gameVehicle[player]] = 1;
+
 				vehicleToBeIn[player] = gameVehicle[player];
 				vehicleSeat[player] = 0;
+
+				if(PlayerInfo[player][Donator] && IsVehicleCar(gameVehicle[player])) AddVehicleComponent(gameVehicle[player], 1025);
+			
+				new engine, lights, alarm, doors, bonnet, boot, objective;
+				GetVehicleParamsEx(gameVehicle[player],engine,lights,alarm,doors,bonnet,boot,objective);
+				SetVehicleParamsEx(gameVehicle[player],false,true,alarm,true,false,boot,objective);
 
 				new vSeats = GetVehicleSeats(model);
 				if(pairingOn[player] == true)
@@ -25189,11 +25198,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 						foreach(new p : Cops)
 						{
-							if(
+							if( 
 								((PlayerInfo[p][Squad] == PlayerInfo[player][Squad] && PlayerInfo[p][Squad] != -1) || 
 							(PlayerInfo[p][ClanID] == PlayerInfo[player][ClanID] && PlayerInfo[p][ClanID] != -1)) && PlayerInfo[p][LoggedIn] && p != player && pairingOn[p] == true)
 							{
-								Iter_Add(SquadMen, p);
+								if(vehicleToBeIn[p] == -1) Iter_Add(SquadMen, p);
 							}
 						}
 						for(new seat = 1; seat < vSeats; seat++)
@@ -25204,12 +25213,15 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 							{
 								vehicleSeat[squadboy] = seat;
 								vehicleToBeIn[squadboy] = gameVehicle[player];
+								gameVehicle[squadboy] = gameVehicle[player];
 								SendClientMessageEx(squadboy, COLOR_AQUA, "[TEAMING] You have been automatically paired with %s.", PlayerName(player, true));
 							}
 						}
 					}
 				}
 			}
+
+			Iter_Add(VehicleKeys[player], gameVehicle[player]);
 		}
 	}
 
@@ -25239,39 +25251,30 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			takenF[driver] = 1;
 
 			new model, minseats;
+
 			if(FugitivesCount >= 2) 
 			{
 				model = FourFugitiveVehicle(hsiuVehs);
+				minseats = 4;
 
 				if(PlayerInfo[driver][FugitiveCar] != 0 && HasUnlockedCar(driver, PlayerInfo[driver][FugitiveCar]))
 				{
-					if(GetVehicleSeats(PlayerInfo[driver][FugitiveCar]) >= 3)
-					{
-						model = PlayerInfo[driver][FugitiveCar];
-					}
-					else
-					{
-						SendClientMessageEx(driver, COLOR_ACMD, "[!] {FFFFFF}Your selected vehicle does not have enough seats, spawning a random vehicle.");
-					}
+					minseats = GetVehicleSeats(PlayerInfo[driver][FugitiveCar]);
+	
+					model = PlayerInfo[driver][FugitiveCar];				
 				}
-				minseats = 4;
 			}
 			else 
 			{
 				model = TwoFugitiveVehicle(hsiuVehs);
+				minseats = 2;
 
 				if(PlayerInfo[driver][FugitiveCar] != 0 && HasUnlockedCar(driver, PlayerInfo[driver][FugitiveCar]))
 				{
-					if(GetVehicleSeats(PlayerInfo[driver][FugitiveCar]) >= 2)
-					{
-						model = PlayerInfo[driver][FugitiveCar];
-					}
-					else
-					{
-						SendClientMessageEx(driver, COLOR_ACMD, "[!] {FFFFFF}Your selected vehicle does not have enough seats, spawning a random vehicle.");
-					}
+					minseats = GetVehicleSeats(PlayerInfo[driver][FugitiveCar]);
+
+					model = PlayerInfo[driver][FugitiveCar];
 				}
-				minseats = 2;
 			}
 			
 
@@ -30437,7 +30440,7 @@ CMD:report(playerid, const params[])
 
 	new msgFrmt[512];
 	format(msgFrmt, 512, "{FFD70F}%s(%d)'s report on %s(%d): %s {9c9c9c}(/reports, RID:%d)", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason, playerid);
-	SendAdminMessage(msgFrmt, 1, false);
+	SendAdminMessage(msgFrmt, 1);
 	SendClientMessageEx(playerid, 0x7EA8DEFF, "Thank you for your report. Your repord ID is %d", NumberOfReports);
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, ":bangbang: **%s (%d) reported %s (%d): %s**", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason);
@@ -33298,15 +33301,20 @@ CMD:autojoin(playerid, const params[])
 CMD:seecmds(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
-	if(seeCmds[playerid] == false)
+
+	new iTarget;
+
+	if(sscanf(params, "u", iTarget)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] seecmds (target)");
+
+	if(seeCmds[playerid] != -1)
 	{
-	    seeCmds[playerid] = true;
-	    SendClientMessageEx(playerid, COLOR_ACMD, "[!] See Commands {33AA33}ENABLED");
+	    seeCmds[playerid] = -1;
+	    SendClientMessageEx(playerid, COLOR_ACMD, "[!] See Commands DISABLED.");
 	}
 	else
 	{
-	    seeCmds[playerid] = false;
-	    SendClientMessageEx(playerid, COLOR_ACMD, "[!] See Commands DISABLED");
+	    seeCmds[playerid] = iTarget;
+	    SendClientMessageEx(playerid, COLOR_ACMD, "[!] See Commands ENABLED.");
 	}
 	return 1;
 }
