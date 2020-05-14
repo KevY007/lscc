@@ -22611,7 +22611,7 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 			SetPlayerHealth(playerid, hp);
 			SetPlayerArmour(playerid, ar);
 
-			if(tackleMode[issuerid] != true && weaponid != 0) GameTextForPlayer(issuerid, "~r~ No deathmatching!", 1500, 6);
+			if(tackleMode[issuerid] != true && weaponid != 0 && PlayerInfo[issuerid][UsingSTIMBullets] == false) GameTextForPlayer(issuerid, "~r~ No deathmatching!", 1500, 6);
 			return 1;
 		}
     }
@@ -22787,13 +22787,13 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			if(PlayerInfo[playerid][currentTeam] == PlayerInfo[damagedid][currentTeam] && PlayerInfo[playerid][currentTeam] > 0 && PlayerInfo[playerid][currentTeam] != 255)
 			{
-				GameTextForPlayer(playerid, "~r~No teamkilling! [3]", 1500, 6);
+				if(PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No teamkilling! [3]", 1500, 6);
 				return 0;
 			}
 
 			if((gameMap != 5 && gameMap != 6) && PlayerInfo[damagedid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[damagedid][hasShot] && !tazerEquipped[playerid])
 			{
-				if(tackleMode[playerid] != true && weaponid != 0) GameTextForPlayer(playerid, "~r~No deathmatching! [2]", 1500, 6);
+				if(tackleMode[playerid] != true && weaponid != 0 && PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No deathmatching! [2]", 1500, 6);
 				return 0;
 			}
 		}
@@ -23116,6 +23116,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		}
 
 		if(playerWounded[damagedid] == 2) { damage = 0; penetration = 0; }
+		if(PlayerInfo[playerid][UsingSTIMBullets] == true) { damage = 0; penetration = 0; }
 
 		if(IsPlayerInAnyVehicle(damagedid))
 		{
@@ -23295,7 +23296,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			PlayerTextDrawSetString(damagedid, Indicator[damagedid], sprintf("GET: %d hit(s) %.0f dmg", IndicatorTake[damagedid], IndicatorTaken[damagedid]));
 		}
 
-		if(playerWounded[damagedid] == 1 && canPlayaGetFinished[damagedid] == true && (PlayerInfo[damagedid][currentTeam] != PlayerInfo[playerid][currentTeam]))
+		if(playerWounded[damagedid] == 1 && canPlayaGetFinished[damagedid] == true && (PlayerInfo[damagedid][currentTeam] != PlayerInfo[playerid][currentTeam]) && PlayerInfo[playerid][UsingSTIMBullets] == false)
 		{
 			new count = 0;
 			for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
@@ -23337,7 +23338,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
-		if(hp <= 30 && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true)
+		if(hp <= 30 && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && PlayerInfo[playerid][UsingSTIMBullets] == false)
 		{
 			if(tazerEquipped[playerid] == true)
 			{
@@ -24362,7 +24363,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			&& PlayerInfo[target][currentTeam] != 0
             && PlayerInfo[playerid][currentTeam] == PlayerInfo[target][currentTeam])
         {
-            GameTextForPlayer(playerid, "~r~No teamkilling! [1]", 1500, 6);
+            if(PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No teamkilling! [1]", 1500, 6);
             return 0;
         }
 
@@ -24465,12 +24466,12 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 	        	if(PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam] && PlayerInfo[playerid][currentTeam] > 0)
 	        	{
-		            GameTextForPlayer(playerid, "~r~No teamkilling! [2]", 1500, 6);
+		            if(PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No teamkilling! [2]", 1500, 6);
 		            return 0;
 				}
 				if((gameMap != 5 && gameMap != 6) && PlayerInfo[hitid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[hitid][hasShot] && !tazerEquipped[playerid])
 				{
-					if(tackleMode[playerid] != true && weaponid != 0) GameTextForPlayer(playerid, "~r~No deathmatching! [1]", 1500, 6);
+					if(tackleMode[playerid] != true && weaponid != 0 && PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No deathmatching! [1]", 1500, 6);
 					return 0;
 				}
 	        }
@@ -34472,7 +34473,7 @@ CMD:settag(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
 	new tag[30], target;
-	if(sscanf(params, "us[30]", target, tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /tag <target> <tag name | 'null' to disable>");
+	if(sscanf(params, "us[30]", target, tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /settag <target> <tag name | 'null' to disable>");
 
 	format(CustomDonorTag[target], 30, "%s", tag);
 	if(!strcmp(tag, "null")) 
@@ -37159,6 +37160,7 @@ Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 	if(!response) return 1;
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
     if(listitem > sizeof(mapLocations) || listitem < 0) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
+	if(EnabledMap[listitem] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This map is currently disabled!");
 	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	nextGameMap = listitem;
 	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", TimeDate(), mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
