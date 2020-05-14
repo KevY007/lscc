@@ -6,12 +6,13 @@ new Float:LobbySpawns[][4] =
 
 CreateV56Mapping()
 {
-	// NEW LOBBY - 5.6 - BY CODENAME420 (& some texture changes by einmalig the racist)
-	//Map Exported with Texture Studio By: [uL]Pottus////////////////////////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// Fences to prevent fugitives getting on top of garage in LV which was too OP and cops had no chance of winning
+	new GarageFencesShit;
+	GarageFencesShit = CreateDynamicObjectEx(4100,2084.577,2437.652,51.163,0.000,0.000,-39.899,300.000,300.000);
+	SetDynamicObjectMaterial(GarageFencesShit, 0, 16322, "a51_stores", "fence_64", 0x00000000);
+	GarageFencesShit = CreateDynamicObjectEx(971,2073.033,2437.633,51.443,0.000,0.000,360.000,300.000,300.000);
 
-//Objects////////////////////////////////////////////////////////////////////////////////////////////////////////
+	// NEW LOBBY - 5.6 - BY CODENAME420 (& some texture changes by einmalig the racist)
 	new LOBBY_56;
 	LOBBY_56 = CreateDynamicObject(18769,1504.668,-1065.521,151.331,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, 14581, "ab_mafiasuitea", "cof_wood2", 0xFFFFFFFF);
