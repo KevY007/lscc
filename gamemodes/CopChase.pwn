@@ -24329,7 +24329,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		PlayerInfo[playerid][WeaponShotTick][weaponid] = GetTickCount();
 	}
 
-	if(hittype == BULLET_HIT_TYPE_PLAYER && playerWounded[hitid] == 1 && canPlayaGetFinished[hitid] == true && (PlayerInfo[hitid][currentTeam] != PlayerInfo[playerid][currentTeam]))
+	if(hittype == BULLET_HIT_TYPE_PLAYER && playerWounded[hitid] == 1 && canPlayaGetFinished[hitid] == true && (PlayerInfo[hitid][currentTeam] != PlayerInfo[playerid][currentTeam]) && PlayerInfo[playerid][UsingSTIMBullets] == false)
 	{
 		new count = 0;
 		for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
