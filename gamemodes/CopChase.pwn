@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -49,7 +49,6 @@
 
 #if defined ANTICHEAT
 #include <Anti_cheat_pack>
-//#include <sAwh> // Using rAgc instead for test
 #endif
 
 #include <sscanf2>
@@ -2108,12 +2107,13 @@ stock SetPlayerWeaponEx(playerid, weaponid, ammo)
 
 	PlayerInfo[playerid][PauseWeaponAC] = gettime();
 
+	new slot = GetWeaponSlot(weaponid);
+
 	PlayerInfo[playerid][WeaponSlot][slot] = 0;
 	PlayerInfo[playerid][WeaponAmmo][slot] = 0;
 
 	ResetPlayerWeapons(playerid);
 
-	new slot = GetWeaponSlot(weaponid);
 	PlayerInfo[playerid][WeaponSlot][slot] = weaponid;
 	PlayerInfo[playerid][WeaponAmmo][slot] = ammo;
 
@@ -2153,7 +2153,7 @@ stock ResetPlayerWeaponsEx(playerid)
     #define _ALS_ResetPlayerWeapons
 #endif
 #define ResetPlayerWeapons ResetPlayerWeaponsEx
-
+#define SetPlayerWeapon SetPlayerWeaponEx
 #define RemovePlayerWeapon RemovePlayerWeaponEx
 
 enum ePlayerToyData
@@ -10590,16 +10590,16 @@ CMD:checkweapons(playerid, const params[])
 					if (weaponid != 0 && ammo != 0)
 					{
 						GetWeaponName(weaponid, weapon, 24);
-						format(string, sizeof(string), "Weapons: %s - Ammo: %d (%d)", weapon, ammo, \
+						format(string, sizeof(string), "Weapons: %s | Ammo: %d (Scriptly: %d)", weapon, ammo, \
 						PlayerInfo[id][WeaponAmmo][GetWeaponSlot(weaponid)]);
 						
 						if(PlayerHasWeapon(id, weaponid)) 
 						{
-							format(string, sizeof string, "%s {00FF33}LEGIT WEAPON", string);
+							format(string, sizeof string, "%s | {00FF33}LEGIT WEAPON", string);
 						}
 						else
 						{
-							format(string, sizeof string, "%s {FF0000}HACKED WEAPON", string);
+							format(string, sizeof string, "%s | {FF0000}HACKED WEAPON", string);
 						}
 						SendClientMessage(playerid, COLOR_GREEN, string);
 					}
@@ -16187,6 +16187,8 @@ public CrashCheck(playerid)
 
 public OnPlayerSpawn(playerid)
 {
+	ResetPlayerWeapons(playerid);
+
 	Iter_Clear(VehicleKeys[playerid]);
 
 	PlayerInfo[playerid][UsingExplosiveBullets] = false;
@@ -16523,10 +16525,7 @@ public WeaponHacksCheck(playerid)
 	#if defined ANTICHEAT
 	if(!IsPlayerConnected(playerid)) return 1;
 
-	if(!PlayerInfo[playerid][LoggedIn] || !AntiCheatTakeAction(playerid, false)) return 1;
-
-	if(NetStats_GetConnectedTime(playerid) - PlayerInfo[playerid][LoginTick] < 300)
-		return 1;
+	if(!AntiCheatTakeAction(playerid, false)) return 1;
                
 	if(gettime() - PlayerInfo[playerid][PauseWeaponAC] < 4 && PlayerInfo[playerid][PauseWeaponAC] != 0)
 		return 1;
@@ -16546,7 +16545,7 @@ public WeaponHacksCheck(playerid)
 				eHackDetected = 1;
 				eHackType = 1;
 				eHackValue = weapon_id;
-				eHackAmmo = PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(weapon_id)];
+				eHackAmmo = ammo;
 				break;
 			}
 
@@ -16563,12 +16562,12 @@ public WeaponHacksCheck(playerid)
 
 	if(eHackDetected)
 	{
-		if(IsPlayerDesynced(playerid) || IsPlayerLagging(playerid))
+		if(IsPlayerDesynced(playerid) && !isPlayerAFK(playerid))
 		{
 			SetPVarInt(playerid, "WeaponHackLagWarns", GetPVarInt(playerid, "WeaponHackLagWarns") + 1);
 			if(GetPVarInt(playerid, "WeaponHackLagWarns") >= 8)
 			{
-				SendAdminMessage(sprintf("[AC/WEAPON] %s seems to be lagging (real time) and cause false positives.", PlayerInfo[playerid][Name]), 1);
+				SendAdminMessage(sprintf("[AC/WEAPON] %s seems to be desynced and cause false positives.", PlayerInfo[playerid][Name]), 1);
 				SetPVarInt(playerid, "WeaponHackLagWarns", 0);
 			}
 
@@ -16576,9 +16575,9 @@ public WeaponHacksCheck(playerid)
 			{
 				SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Hey you! You seem to have a bad network, possibly disturb the gameplay. Please fix your connection.");
 
-				SetPVarInt(playerid, "WeaponHackWarns", GetPVarInt(playerid, "WeaponHackWarns") + 1);
+				SetPVarInt(playerid, "WeaponLagHackWarns", GetPVarInt(playerid, "WeaponLagHackWarns") + 1);
 
-				if(GetPVarInt(playerid, "WeaponHackWarns") >= 5)
+				if(GetPVarInt(playerid, "WeaponLagHackWarns") >= 8)
 				{
 					SendAdminMessage(sprintf("[AC/WEAPON] %s has been kicked for lagging and possibly trigger false warns.", PlayerInfo[playerid][Name]), 1);
 
@@ -16595,15 +16594,21 @@ public WeaponHacksCheck(playerid)
 			{
 				SetPVarInt(playerid, "WeaponHackWarns", GetPVarInt(playerid, "WeaponHackWarns") + 1);
 
+				SendAdminMessage(sprintf("[AC/WEAPON] %s is detected to have spawned a %s with %d ammo. (%d/3 checks)", PlayerInfo[playerid][Name], \
+					GetWeaponNameFromID(eHackValue), eHackAmmo, GetPVarInt(playerid, "WeaponHackWarns")), 1);
+
+				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Used a weapon hack [%s/%d]", TimeDate(), GetWeaponNameFromID(eHackValue), eHackAmmo);
+
+				if(GetPVarInt(playerid, "WeaponHackWarns") >= 2)
+				{
+					RemovePlayerWeapon(playerid, eHackValue);
+				}
+
 				if(GetPVarInt(playerid, "WeaponHackWarns") >= 3)
 				{
-					SendAdminMessage(sprintf("[AC/WEAPON] %s is detected to have spawned a %s with %d ammo. (%d/3 checks)", PlayerInfo[playerid][Name], \
-						GetWeaponNameFromID(eHackValue), eHackAmmo, GetPVarInt(playerid, "WeaponHackWarns")), 1);
+					SetPVarInt(playerid, "WeaponHackWarns", 0);
 
-					Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Used a weapon hack [%s/%d]", TimeDate(), GetWeaponNameFromID(eHackValue), eHackAmmo);
-
-					if(GetPVarInt(playerid, "WeaponHackWarns") >= 10) SetPVarInt(playerid, "WeaponHackWarns", 0);
-
+					RemovePlayerWeapon(playerid, eHackValue);
 					if(GetAdminCount(true, 2) == 0)
 					{
 						SendAdminMessage(sprintf("[AC/WEAPON] %s has been kicked for spawning weapons.", PlayerInfo[playerid][Name]), 1);
@@ -16619,16 +16624,22 @@ public WeaponHacksCheck(playerid)
 			{
 				SetPVarInt(playerid, "WeaponAmHackWarns", GetPVarInt(playerid, "WeaponAmHackWarns") + 1);
 
+				SendAdminMessage(sprintf("[AC/AMMO] %s is detected to have spawned AMMUNATION on %s. (%d/%d ammo) (%d/5 checks)", PlayerInfo[playerid][Name], \
+					GetWeaponNameFromID(eHackValue), eHackAmmo, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)], GetPVarInt(playerid, "WeaponAmHackWarns")), 1);
+
+				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Used a ammo hack [%s/%d/%d]", TimeDate(), GetWeaponNameFromID(eHackValue), eHackAmmo, \
+					PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
+
+				if(GetPVarInt(playerid, "WeaponAmHackWarns") >= 2)
+				{
+					SetPlayerWeapon(playerid, eHackValue, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
+				}
+
 				if(GetPVarInt(playerid, "WeaponAmHackWarns") >= 5)
 				{
-					SendAdminMessage(sprintf("[AC/AMMO] %s is detected to have spawned AMMUNATION on %s. (%d/%d ammo) (%d/5 checks)", PlayerInfo[playerid][Name], \
-						GetWeaponNameFromID(eHackValue), eHackAmmo, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)], GetPVarInt(playerid, "WeaponHackWarns")), 1);
+					SetPVarInt(playerid, "WeaponAmHackWarns", 0);
 
-					Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Used a ammo hack [%s/%d/%d]", TimeDate(), GetWeaponNameFromID(eHackValue), eHackAmmo, \
-						PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
-
-					if(GetPVarInt(playerid, "WeaponAmHackWarns") >= 15) SetPVarInt(playerid, "WeaponAmHackWarns", 0);
-
+					SetPlayerWeapon(playerid, eHackValue, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
 					if(GetAdminCount(true, 2) == 0)
 					{
 						SendAdminMessage(sprintf("[AC/AMMO] %s has been kicked for spawning ammo.", PlayerInfo[playerid][Name]), 1);
@@ -16651,6 +16662,9 @@ forward public PlayerUpdateTimer(playerid);
 public PlayerUpdateTimer(playerid)
 {
 	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 4) HidePlayerFromMap(playerid);
+	
+	WeaponHacksCheck(playerid);
+
 
 	if(Iter_Contains(Bots, playerid))
 	{
@@ -17096,8 +17110,6 @@ public PlayerUpdateTimer(playerid)
 			SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid], vehicleMaxNos[vid]));
 		}
 	}
-
-	WeaponHacksCheck(playerid);
 
 	return 1;
 }
@@ -24275,10 +24287,14 @@ public removeHitmarker(playerid){
 
 public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ)
 {
-	if(GetWeaponSlot(weaponid) >= 0 && GetWeaponSlot(weaponid) <= 13)
-	{
-		PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(weaponid)]--;
-	}
+	if(weaponid < 22 || weaponid > 38) return 0;
+
+	if(!PlayerHasWeapon(playerid, weaponid) && 
+		!(gettime() - PlayerInfo[playerid][PauseWeaponAC] < 4 && PlayerInfo[playerid][PauseWeaponAC] != 0) && 
+		AntiCheatTakeAction(playerid, false)) return 0;
+
+	if(GetWeaponSlot(weaponid) != -1) PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(weaponid)] -= 1;
+	
 
 	if(PlayerInfo[playerid][LoggedIn] == false || weaponid == 0) return Kick(playerid);
 
@@ -28946,6 +28962,9 @@ public OnPlayerDeath(playerid, killerid, reason)
 		}
 		CreateCorpse(playerid);
 	}
+
+	ResetPlayerWeapons(playerid);
+
 	PlayerInfo[playerid][CarBombOn] = -1;
 	playerWounded[playerid] = 0;
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");

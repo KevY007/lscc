@@ -1,5 +1,4 @@
 #include <FLaggers>//Lag spike\desnyc detector- Rogue
-//#include <rAgc> // anti gun cheat
 #include <Opba>//Anti airbreak\teleport - Rogue
 #include <rAct>//Anti car trolls - Rogue
 #include <AntiJC>//Anti jetpack cheats- Rogue
