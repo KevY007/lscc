@@ -19692,7 +19692,7 @@ CMD:tracker(playerid)
 	if(PlayerInfo[playerid][currentTeam] != 1 ) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be a cop to use this!");
 	if(TrackerBullets[playerid] <= 0 && Tracker[playerid] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any tracker bullets left!");
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
-	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a taser while having a tracker deployed!");
+	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a tracker while having a STIM pistol deployed!");
 	if(tazerEquipped[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must holster your taser/beanbag first!");
 
 	if(Tracker[playerid] == false)
