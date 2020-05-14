@@ -267,6 +267,8 @@ InitMappings(playerid)
 
 new AreRoadblocksOn;
 new admin_picked_RB;
+
+new bool:RandomHostnamesEnabled = true;
  
 #pragma unused GetCoord3DZone
 #pragma unused IsVehicleCar
@@ -5103,6 +5105,14 @@ new RandomMSG[][] =
 	"You can easily swap seats with another player using the (/swapseats) command."
 };
 
+new RandomHostnames[][] =
+{
+	"[0.3.DL] Los Santos Copchase - BIG UPDATE LIVE",
+	"[0.3.DL] Los Santos Copchase - CLAN WARS ADDED",
+	"[0.3.DL] Los Santos Copchase - UPDATE 5.6 LIVE",
+	"[0.3.DL] Los Santos Copchase - CUSTOMIZABLE LOADOUTS ADDED"
+};
+
 AdminMsgToAll(msg[])
 {
 	new strN[256];
@@ -9343,11 +9353,13 @@ public OnGameModeInit()
 	SetTimer("HourUpdateTimer", 360000, true);
 	ClanWarOn = false;
 
+	RandomHostnamesEnabled = true;
+
 	canPrisonersExit = false;
 	MonsterMode = false;
 	longerCopChase = false;
 
-	SetTimer("UpdateTimeTD", 60000, true);
+	SetTimer("MinuteUpdateTimer", 60000, true);
 
 	SetTimer("LotteryTimer", 300000, true);
 	LotteryNumber = -1;
@@ -16494,9 +16506,10 @@ AFKCheck(playerid)
 	return 1;
 }
 
-forward UpdateTimeTD();
-public UpdateTimeTD()
+forward MinuteUpdateTimer();
+public MinuteUpdateTimer()
 {
+	// UPDATING TIME TEXTDRAWS
 	new date[3], time[3];
 	gettime(time[0], time[1], time[2]);
 	getdate(date[0], date[1], date[2]);
@@ -16514,6 +16527,13 @@ public UpdateTimeTD()
 	{
 		TextDrawShowForPlayer(i, DateTimeTD[0]);
 		TextDrawShowForPlayer(i, DateTimeTD[1]);
+	}
+
+	// CHANGING THE HOSTNAME TO RANDOM MESSAGE
+	if(RandomHostnamesEnabled)
+	{
+		new hname = random(sizeof(RandomHostnames));
+		SendRconCommand(sprintf("hostname %s", RandomHostnames[hname]));
 	}
 
 	return 1;
@@ -33930,7 +33950,7 @@ CMD:acmds(playerid)
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /cough /jumpcar /turncar /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin ", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /changemapstatus (/cms)", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
@@ -33941,6 +33961,21 @@ CMD:acmds(playerid)
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:randomhostname(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+
+	RandomHostnamesEnabled = !RandomHostnamesEnabled;
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have %s random hostnames every minute!", RandomHostnamesEnabled == true ? "enabled" : "disabled");
+
+	if(!RandomHostnamesEnabled)
+	{
+		if(!HappyHours) SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
+		else SendRconCommand("hostname [0.3.DL] Los Santos Copchase - DOUBLE TOKENS!");
+	}
 	return 1;
 }
 
@@ -34498,6 +34533,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}LOADOUT PERKS{ffffff} - with custom loadouts, we also added some cool perks to use.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MVP{ffffff} system was added - player with most kills last round will be displayed on round end and in lobby.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti car ram{ffffff} system has been added! {c9c9c9}(toggleable through /serveroptions)\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Weapon spawn & ammo anticheat{ffffff} was re-added with some major improvements!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A new lobby was added with some {ffff00}dynamic features{ffffff} - leaderboard, last round MVP, etc.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} DJs can now enter {ffff00}/streamforall server{ffffff} to play the server's radio stations.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A ton of new mapping was added throughout San Andreas.\n");
