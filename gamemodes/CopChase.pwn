@@ -9531,8 +9531,7 @@ public OnGameModeInit()
 	lscc_lobby_fix = CreateObject(18763,1509.165,-1072.515,149.665,0.000,0.000,0.000, 0.0); // would fall through, so, yeah
 	SetObjectMaterial(lscc_lobby_fix, 0, 14581, "ab_mafiasuitea", "cof_wood2", 0x00000000); // hopefully this shit fixes it
 
-	Create3DTextLabel("Board reads: /rules", COLOR_ME2, 2015.2516, -2084.5352, 4422.7, 12.0, 1, 1);
-
+	//Create3DTextLabel("Board reads: /rules", COLOR_ME2, 2015.2516, -2084.5352, 4422.7, 12.0, 1, 1);
 
     Create3DTextLabel("{FFA500}Help\n{AFAFAF}/cmds\n/tutorial\n/rewards\n", COLOR_GOLD, 2013.6339,-2042.7061,4421.7646,10.0, 1, 0);
     CreatePickup(1239, 23, 2013.6339,-2042.7061,4421.7646, 1);
@@ -21859,7 +21858,10 @@ StopGame(reason)
 	{
 		ShowMVP(i, MVP_id, MVP_kills);		
 	}
-	Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
+	if(MVP_kills > 0) 
+	{
+		Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
+	}
 
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "> Copchase has ended.");
@@ -24166,19 +24168,20 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 				if(playerWounded[hitid] == 0)
 				{
 					new Float:HP;
-					GetPlayerHealth(hitid, HP);
-					SetPlayerHealth(hitid, floatadd(HP, 50.0));
-
 					if(PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam])
 					{
 						SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} Your teammate %s healed you with a STIM shot.", PlayerName(playerid, true, true));
 						SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You healed your teammate %s with a STIM shot and received 25 tokens.", PlayerName(hitid, true, true));
 						GivePlayerTokens(playerid, 25);
+						GetPlayerHealth(hitid, HP);
+						SetPlayerHealth(hitid, HP+50.0);
 					}
 					else
 					{
 						SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} You were hit by %s's STIM shot and received 50 HP.", PlayerName(playerid, true, true));
-						SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} Good job genius! You healed your enemy, %s, with a STIM shot.", PlayerName(hitid, true, true));						
+						SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} Good job genius! You healed your enemy, %s, with a STIM shot.", PlayerName(hitid, true, true));	
+						GetPlayerHealth(hitid, HP);
+						SetPlayerHealth(hitid, HP+65.0); // let's punish them hehehe				
 					}
 					Action(playerid, sprintf("hits %s with a STIM shot and heals them.", PlayerName(hitid, true, true)));
 				}
@@ -26704,11 +26707,11 @@ CMD:firstshooter(playerid)
 	return 1;
 }
 
-forward StimShotRevive(playerid, hitid);
-public StimShotRevive(playerid, hitid)
+forward StimShotRevive(hitid);
+public StimShotRevive(hitid)
 {
 	if(PlayerInfo[hitid][inGame] == false) return SendClientMessageEx(hitid, COLOR_ACMD, "[!]{ffffff} You are no longer in cop chase and couldn't be revived!");
-	if(playerWounded[hitid] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are no longer wounded and can't be revived!");
+	if(playerWounded[hitid] != 1) return SendClientMessageEx(hitid, COLOR_ACMD, "[!]{ffffff} You are no longer wounded and can't be revived!");
 
 	selfRevive(hitid, false);
 	return 1;
@@ -33828,9 +33831,8 @@ CMD:boardmsg(playerid, const params[])
 	
 	Dialog_Show(playerid, LOBBY_BOARD_MSG, DIALOG_STYLE_INPUT, "{9999ff}Enter message:",\
 	"{ffffff}This will change the message displayed on the blackboard in the lobby.\n\
-	{ffffff}Please try to use less than {ff6347}128 characters{ffffff} in your message.\n\
-	{00ff00}TIP:{ffffff} You can use {ffff00}\\n {ffffff}to enter new line.", "Set", "Cancel");
-	
+	{00ff00}TIP:{ffffff} You can enter {ffff00}~n~ {ffffff}to enter new line.\n\
+	{00ff00}TIP 2:{ffffff} Keep each line under 19 chars long to prevent \"floating text\".", "Set", "Cancel");
 	return 1;	
 }
 
@@ -33840,8 +33842,12 @@ Dialog:LOBBY_BOARD_MSG(playerid, response, listitem, inputtext[])
 	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this!");
 	if(strlen(inputtext) > 128) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Message is too long! {c9c9c9}(use less than 128 chars)");	
 	if(strlen(inputtext) < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Message is too short! {c9c9c9}(use at least 2 chars)");	
+	
+	new fullMsg[128];	
+	format(fullMsg, 128, "{ffff33}MESSAGE FROM ADMIN:{ffffff}\n\n%s", inputtext);
+	strreplace(fullMsg, "~n~", "\n");
 
-	SetDynamicObjectMaterialText(LobbyAdminMSG, 0, sprintf("{ffff33}MESSAGE FROM ADMIN:{ffffff}\n\n%s", inputtext), 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
+	SetDynamicObjectMaterialText(LobbyAdminMSG, 0, fullMsg, 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have changed the lobby blackboard message!");
 	return 1;
 }
