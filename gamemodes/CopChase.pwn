@@ -2337,6 +2337,10 @@ ShowPlayerCorpseInventory(playerid, c)
 		if(PlayerInfo[playerid][TookItemsFromCorpse] >= 1)
 		{
 			Action(playerid, "grabs some items from the corpse.");
+			if(!playerWounded[playerid]) 
+			{
+				ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+			}
 			PlayerInfo[playerid][TookItemsFromCorpse] = 0;
 		}
 		return 1;
@@ -2393,6 +2397,10 @@ Dialog:CORPSETAKE(playerid, response, listitem, inputtext[])
 		if(PlayerInfo[playerid][TookItemsFromCorpse] >= 1)
 		{
 			Action(playerid, "grabs some items from the corpse.");
+			if(!playerWounded[playerid]) 
+			{
+				ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+			}
 			PlayerInfo[playerid][TookItemsFromCorpse] = 0;
 		}
 		return 1;
@@ -2468,6 +2476,8 @@ Dialog:CORPSETAKE(playerid, response, listitem, inputtext[])
 
 		curPointer++;
 	}
+
+	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop", 4.1, 0, 1, 1, 1, 0, 1);
 
 	ShowPlayerCorpseInventory(playerid, c);
 	return 1;
@@ -14345,6 +14355,7 @@ public PlayerActionTimer(playerid, action_type, target)
 		{
 			ClearAnimations(playerid);
 			TogglePlayerControllable(playerid, true);
+
 			switch(action_type)
 			{
 				case 0:
@@ -14910,6 +14921,20 @@ public PlayerActionTimer(playerid, action_type, target)
 							return SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: An error was detected (0x69FCUK) - contact the developers.");
 						}
 					}
+				}
+				case 10:
+				{
+					if(playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Action failed, you are injured.");
+					
+					if(!CanAccessCorpse(playerid, target)) 
+					{
+						ClearAnimations(playerid);
+						TogglePlayerControllable(playerid, true);
+						return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot access that corpse. (Not in range or no contents / destroyed)");
+					}
+					
+					ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop", 4.1, 0, 1, 1, 1, 0, 1);
+					ShowPlayerCorpseInventory(playerid, target);
 				}
 			}
 		}
@@ -23716,10 +23741,33 @@ public PlayerCorpseCrouch(playerid, corpseid)
 {
 	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return 1;
 
-	if(!CanAccessCorpse(playerid, corpseid)) return 1;
+	if(CorpseData[corpseid][Destroyed])
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}This corpse is completely disposed and empty.");
+		return 1;
+	}
 
-	SetPlayerChatBubble(playerid, "* is accessing the corpse.", COLOR_DARKGREENLSRP, 17.5, 1000);
-	ShowPlayerCorpseInventory(playerid, corpseid);
+	if(CorpseData[corpseid][Contents] == 0)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}This corpse is empty.");
+		return 1;
+	}
+
+	if(!CanAccessCorpse(playerid, corpseid))
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}You may not access this corpse.");
+		return 1;
+	}
+
+	SetPlayerChatBubble(playerid, "* is accessing the corpse.", COLOR_DARKGREENLSRP, 17.5, 3000);
+
+	ActionTime[playerid] = 3;
+	cancelledAction[playerid] = false;
+	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop", 4.1, 0, 1, 1, 1, 0, 1);
+	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 10, corpseid);
+	Action(playerid, sprintf("bends his back, crouching down as they pat down the corpse."));
+
+	ShowInfoBox(playerid, "~y~Accessing Corpse", "~w~Do not ~r~move around or the operation will ~r~fail~w~.", 3);
 	return 1;
 }
 
@@ -23727,33 +23775,14 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 {
 	if(IsPlayerSpawned(playerid))
 	{
-		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_CROUCH) && PlayerInfo[playerid][inGame])
+		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_CROUCH) && PlayerInfo[playerid][inGame] && !playerWounded[playerid])
 		{
 			foreach(new c : Corpses)
 			{
 				if(IsPlayerInRangeOfPoint(playerid, 2.0, CorpseData[c][cX], CorpseData[c][cY], CorpseData[c][cZ])
 				&& GetPlayerVirtualWorld(playerid) == CorpseData[c][cVw] && !CorpseData[c][Destroyed])
 				{
-					if(CorpseData[c][Destroyed])
-					{
-						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}This corpse is completely disposed and empty.");
-						break;
-					}
-
-					if(CorpseData[c][Contents] == 0)
-					{
-						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}This corpse is empty.");
-						break;
-					}
-					
-
-					if(!CanAccessCorpse(playerid, c))
-					{
-						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}You may not access this corpse.");
-						break;
-					}
-
-					SetTimerEx("PlayerCorpseCrouch", 500, false, "dd", playerid, c);
+					SetTimerEx("PlayerCorpseCrouch", 300, false, "dd", playerid, c);
 					break;
 				}
 			}
