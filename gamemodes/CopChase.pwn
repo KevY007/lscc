@@ -14396,7 +14396,7 @@ CMD:requestcar(playerid)
  	GetPlayerFacingAngle(playerid, pFace);
 	new vVar = CreateVehicle(carToSpawn, playX, playY, playZ, pFace, random(254), random(254), -1, 0, false);
 	vehicleTeam[vVar] = PlayerInfo[playerid][currentTeam];
-	gameVehicle[playerid] = vVar;
+	Iter_Add(VehicleKeys[playerid], vVar); // better than changing gameVehicle[] or else u would loose access to the last vehicle.
 	Iter_Add(GameVehicles, vVar);
 
 	SetPlayerPos(playerid, playX, playY, playZ + 2.0);
@@ -34548,6 +34548,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} A ton of new mapping was added throughout San Andreas.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/boardmsg{ffffff} for Senior Admin+ to change message displayed on blackboard in lobby.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/changeskin{ffffff} - Senior Admin+ can use this to set someone fugitive/cop skin.\n");
+	strcat(update, "{FF6347}[GOAT+]{FFFFFF} Fugitives will now spawn with their selected vehicle regardless of seat issue or not.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players will now be frozen upon joining parkour to prevent falling through the map.\n");
