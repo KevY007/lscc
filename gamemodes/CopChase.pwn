@@ -1323,7 +1323,7 @@ enum ePlayerData
 	VehicleOfferedWhen
 };
 
-new RoundKills[MAX_PLAYERS] = 0; // stores kills per round for the MVP system
+new RoundKills[MAX_PLAYERS][36]; // stores kills per round for the MVP system for each gun ; ID 35 - total kills
 
 new bool:HiddenFromMap[MAX_PLAYERS];
 new PlayerInfo[MAX_PLAYERS + 100][ePlayerData];
@@ -1651,6 +1651,8 @@ new Text:LogoText;
 new Text:LSCCGameTD[6];
 
 new Text:blindfoldTD;
+
+new Text:MVP_TD[4];
 
 
 new SpikeData[MAX_SPIKES][5];
@@ -9612,6 +9614,57 @@ public OnGameModeInit()
  	SetTimer("TimeUpdate", 15000, true);
  	SetTimer("SendMSG", 240000, true);
 
+	// MVP TEXTDRAWS
+	MVP_TD[0] = TextDrawCreate(313.333282, 17.337039, "THIS ROUND'S MVP:");
+	TextDrawLetterSize(MVP_TD[0], 0.400000, 1.600000);
+	TextDrawTextSize(MVP_TD[0], 0.000000, 190.000000);
+	TextDrawAlignment(MVP_TD[0], 2);
+	TextDrawColor(MVP_TD[0], -858980353);
+	TextDrawUseBox(MVP_TD[0], 1);
+	TextDrawBoxColor(MVP_TD[0], 187);
+	TextDrawSetShadow(MVP_TD[0], 0);
+	TextDrawSetOutline(MVP_TD[0], 1);
+	TextDrawBackgroundColor(MVP_TD[0], 255);
+	TextDrawFont(MVP_TD[0], 2);
+	TextDrawSetProportional(MVP_TD[0], 1);
+
+	MVP_TD[1] = TextDrawCreate(313.333282, 35.037048, "CodeName420");
+	TextDrawLetterSize(MVP_TD[1], 0.400000, 1.600000);
+	TextDrawTextSize(MVP_TD[1], 0.000000, 190.000000);
+	TextDrawAlignment(MVP_TD[1], 2);
+	TextDrawColor(MVP_TD[1], -1);
+	TextDrawUseBox(MVP_TD[1], 1);
+	TextDrawBoxColor(MVP_TD[1], 187);
+	TextDrawSetShadow(MVP_TD[1], 0);
+	TextDrawSetOutline(MVP_TD[1], 1);
+	TextDrawBackgroundColor(MVP_TD[1], 255);
+	TextDrawFont(MVP_TD[1], 1);
+	TextDrawSetProportional(MVP_TD[1], 1);
+
+	MVP_TD[2] = TextDrawCreate(216.966781, 51.203598, "");
+	TextDrawTextSize(MVP_TD[2], 90.000000, 90.000000);
+	TextDrawAlignment(MVP_TD[2], 1);
+	TextDrawColor(MVP_TD[2], -1);
+	TextDrawSetShadow(MVP_TD[2], 0);
+	TextDrawBackgroundColor(MVP_TD[2], 136);
+	TextDrawFont(MVP_TD[2], 5);
+	TextDrawSetProportional(MVP_TD[2], 0);
+	TextDrawSetPreviewModel(MVP_TD[2], 0);
+	TextDrawSetPreviewRot(MVP_TD[2], 0.000000, 0.000000, 0.000000, 1.000000);
+
+	MVP_TD[3] = TextDrawCreate(308.300079, 52.840770, "Pistol Kills: 99~n~SMG Kills: 99~n~Shotgun Kills: 99~n~AR Kills: 99~n~Rifle Kills: 99~n~~y~~h~Total Kills: 666");
+	TextDrawLetterSize(MVP_TD[3], 0.300000, 1.609999);
+	TextDrawTextSize(MVP_TD[3], 408.200195, -0.109999);
+	TextDrawAlignment(MVP_TD[3], 1);
+	TextDrawColor(MVP_TD[3], -1);
+	TextDrawUseBox(MVP_TD[3], 1);
+	TextDrawBoxColor(MVP_TD[3], 136);
+	TextDrawSetShadow(MVP_TD[3], 0);
+	TextDrawSetOutline(MVP_TD[3], 1);
+	TextDrawBackgroundColor(MVP_TD[3], 255);
+	TextDrawFont(MVP_TD[3], 1);
+	TextDrawSetProportional(MVP_TD[3], 1);
+
  	txtAnimTester = TextDrawCreate(630.0, 420.0, "~r~~k~~PED_SPRINT~ ~w~to stop the animation");
 	TextDrawUseBox(txtAnimTester, 0);
 	TextDrawFont(txtAnimTester, 2);
@@ -13247,7 +13300,10 @@ public OnPlayerConnect(playerid)
 	DraggingPlayer[playerid] = -1;
 	DraggedPlayer[playerid] = -1;
 
-	RoundKills[playerid] = 0;
+	for(new i = 0 ; i < 36 ; i++)
+	{
+		RoundKills[playerid][i] = 0;
+	}
 	isRobbingTeleport[playerid] = -1;
 	wasRobbed[playerid] = false;
 	isRobbingPlayer[playerid] = -1;
@@ -22004,6 +22060,7 @@ StopGame(reason)
 	KillTimer(HoodTakeoverTimer);
 
 	new MVP_id = INVALID_PLAYER_ID;
+	new MVP_team;
 	new MVP_kills = 0;
 
     foreach(new i : Player)
@@ -22011,13 +22068,15 @@ StopGame(reason)
 		if(MVP_id == INVALID_PLAYER_ID) // if no one is picked as MVP yet set first player to be MVP
 		{
 			MVP_id = i;
-			MVP_kills = RoundKills[i];
+			MVP_kills = RoundKills[i][35];
+			MVP_team = PlayerInfo[MVP_id][currentTeam];
 		}
 
-		if(RoundKills[i] > MVP_kills)
+		if(RoundKills[i][35] > MVP_kills)
 		{
 			MVP_id = i;
-			MVP_kills = RoundKills[i];
+			MVP_kills = RoundKills[i][35];
+			MVP_team = PlayerInfo[MVP_id][currentTeam];
 		}
 
 		if(PlayerInfo[i][Admin] < 3)
@@ -22038,8 +22097,6 @@ StopGame(reason)
 				StopAudioStreamForPlayer(i);
 			}
 		}
-
-		RoundKills[i] = 0;
 		isRobbingTeleport[i] = -1;
 		KillTimer(killWoundedTimer[i]);
 		wasRobbed[i] = false;
@@ -22113,13 +22170,31 @@ StopGame(reason)
 			}
 		}
 	}
+
+	new MVP_detailed_kills[6];
+
+	MVP_detailed_kills[0] = MVP_kills; // total
+	MVP_detailed_kills[1] = RoundKills[MVP_id][22] + RoundKills[MVP_id][23] + RoundKills[MVP_id][24]; // pistol
+	MVP_detailed_kills[2] = RoundKills[MVP_id][28] + RoundKills[MVP_id][29] + RoundKills[MVP_id][32]; // smg
+	MVP_detailed_kills[3] = RoundKills[MVP_id][25] + RoundKills[MVP_id][26] + RoundKills[MVP_id][27]; // shotgun
+	MVP_detailed_kills[4] = RoundKills[MVP_id][30] + RoundKills[MVP_id][31]; // AR
+	MVP_detailed_kills[5] = RoundKills[MVP_id][33] + RoundKills[MVP_id][34]; // Rifle
+
 	foreach(new i : Player)
 	{
-		ShowMVP(i, MVP_id, MVP_kills);		
+		if(MVP_kills > 0)
+		{
+			ShowMVP(i, MVP_id, MVP_team, MVP_detailed_kills[0], MVP_detailed_kills[1], MVP_detailed_kills[2], MVP_detailed_kills[3], MVP_detailed_kills[4], MVP_detailed_kills[5]);		
+		}
+		for(new wep = 0 ; wep < 36 ; wep++)
+		{
+			RoundKills[i][wep] = 0;
+		}
 	}
 	if(MVP_kills > 0) 
 	{
 		Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
+		SetTimer("ClearMVPTextdraws", 6000, false);
 	}
 
 	#if defined dcconnector_included
@@ -22128,17 +22203,28 @@ StopGame(reason)
 	return 1;
 }
 
-ShowMVP(playerid, mvp_id, mvp_kills)
+forward ClearMVPTextdraws();
+public ClearMVPTextdraws()
 {
-	if(mvp_kills > 0)
+	foreach(new i : Player)
 	{
-		// only temporary so i dont get dumb "symbol never used" warnings
-		SendClientMessageEx(playerid, COLOR_YELLOW, "[MVP] {ffffff}This round's MVP was %s with %d kills!", PlayerName(mvp_id, true), mvp_kills);
-		PlayAudioStreamForPlayer(playerid, "https://iradeo.com/stream/159756.pls");
+		for(new td = 0 ; td < 4 ; td++)
+		{
+			TextDrawHideForPlayer(i, MVP_TD[td]);
+		}		
 	}
-	else
+	return 1;
+}
+
+ShowMVP(playerid, mvp_id, mvp_team, totalkills, pistolkills, smgkills, shotgunkills, assaultkills, riflekills)
+{
+	TextDrawSetPreviewModel(MVP_TD[2], PlayerInfo[mvp_id][mvp_team == 1 ? CopSkin : FugitiveSkin]);
+	TextDrawSetString(MVP_TD[1], PlayerName(mvp_id));
+	TextDrawSetString(MVP_TD[3], sprintf("Pistol Kills: %d~n~SMG Kills: %d~n~Shotgun Kills: %d~n~AR Kills: %d~n~Rifle Kills: %d~n~~y~~h~Total Kills: %d",\
+	pistolkills, smgkills, shotgunkills, assaultkills, riflekills, totalkills));
+	for(new td = 0 ; td < 4 ; td++)
 	{
-		SendClientMessageEx(playerid, COLOR_YELLOW, "[MVP] {ffffff}No one had any kills this round, therefore no MVP could be picked.");
+		TextDrawShowForPlayer(playerid, MVP_TD[td]);
 	}
 	return 1;
 }
@@ -23619,7 +23705,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				if(PlayerInfo[playerid][currentTeam] == 2)
 				{
 					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed Cop %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
-					RoundKills[playerid]++;
+					RoundKills[playerid][weaponid]++;
+					RoundKills[playerid][35]++;
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);
 					SetWantedLevel(playerid, 6);
@@ -23631,7 +23718,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				if(PlayerInfo[playerid][currentTeam] == 1)
 				{
 					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has killed Fugitive %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
-					RoundKills[playerid]++;
+					RoundKills[playerid][weaponid]++;
+					RoundKills[playerid][35]++;
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);
 					SetWantedLevel(damagedid, 0);
@@ -25023,9 +25111,13 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			if(lobbyNum > 0) SendClientMessageEx(i, COLOR_ACMD, "[!] {FFFFFF}You are in lobby #%d.", lobbyNum);
 		}
 
+		for(new wep = 0 ; wep < 36 ; wep++)
+		{
+			RoundKills[i][wep] = 0;
+		}
+
 		Iter_Clear(VehicleKeys[i]);
 
-		RoundKills[i] = 0;
 		PlayerTextDrawHide(i, StartingText[i]);
 		gameVehicle[i] = -1;
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true)
