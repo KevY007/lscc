@@ -14557,6 +14557,7 @@ public PlayerActionTimer(playerid, action_type, target)
 				}
 				case 7: // robbing car
 				{
+					isRobbingCar[playerid] = false;
 					if(!IsValidVehicle(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - that vehicle is history!");
 					new Float:vPos[3];
 					GetVehiclePos(target, vPos[0], vPos[1], vPos[2]);
@@ -14566,7 +14567,6 @@ public PlayerActionTimer(playerid, action_type, target)
 					if(carWasRobbed[target] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Failed to rob vehicle - vehicle was already robbed!");
 
 					carWasRobbed[target] = true;
-					isRobbingCar[playerid] = false;
 					ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 					TogglePlayerControllable(playerid, true);
 					SetPlayerShot(playerid, "Police cruiser robbery");
@@ -14819,14 +14819,14 @@ public PlayerActionTimer(playerid, action_type, target)
 				}
 				case 9: // interior robbery
 				{
+					isRobbingTeleport[playerid] = -1;
 					if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - you are no longer a fugitive!");
 					if(playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - You are injured or dead!");
 					if(PlayerInfo[playerid][InsideTp] != target) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - You are not inside the interior!");
 					if(playerTazed[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - You are tazed/beanbagged!");
 					if(isTeleportRobbed[target] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Robbery failed - Interior was already robbed!");
-
+					
 					ClearAnimations(playerid);
-					isRobbingTeleport[playerid] = -1;
 					isTeleportRobbed[target] = true;
 					switch(TeleportInfo[target][TeleportType])
 					{
@@ -34214,6 +34214,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} /kill can no longer be used when copchase is about to begin.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with /requestcar not letting you unlock your own vehicle.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} When fugitives use /requestcar, a checkpoint will be set for the cops on the radar.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the 'you are already robbing a car/player/interior' bug.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed the unnecessary fences on Main Street.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
