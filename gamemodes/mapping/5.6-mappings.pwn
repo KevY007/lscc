@@ -283,8 +283,6 @@ CreateV56Mapping()
 	SetDynamicObjectMaterial(LOBBY_56, 0, -1, "none", "none", 0xFFFFFFFF);
 	LOBBY_56 = CreateDynamicObject(1300,1514.138,-1063.394,152.388,0.000,0.000,270.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, 12944, "ce_bankalley2", "sw_brick04", 0x00000000);
-	LOBBY_56 = CreateDynamicObject(18763,1509.165,-1072.515,149.665,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
-	SetDynamicObjectMaterial(LOBBY_56, 0, 14581, "ab_mafiasuitea", "cof_wood2", 0x00000000);
 	LOBBY_56 = CreateDynamicObject(2165,1508.619,-1071.565,152.155,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, -1, "none", "none", 0xFFFFFFFF);
 	LOBBY_56 = CreateDynamicObject(2961,1507.172,-1074.913,153.755,0.000,0.000,540.000,1,-1,-1,300.000,300.000);
@@ -316,11 +314,7 @@ CreateV56Mapping()
 	LOBBY_56 = CreateDynamicObject(2509,1498.376,-1082.490,153.525,0.000,0.000,180.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, -1, "none", "none", 0xFFFFFFFF);
 	LOBBY_56 = CreateDynamicObject(19370,1494.610,-1065.777,154.445,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
-	SetDynamicObjectMaterial(LOBBY_56, 0, 19165, "gtamap", "metal1-128x128", 0xFFFFFFFF);
-	LOBBY_56 = CreateDynamicObject(18763,1496.334,-1067.264,149.665,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
-	SetDynamicObjectMaterial(LOBBY_56, 0, 14581, "ab_mafiasuitea", "cof_wood2", 0x00000000);
-	LOBBY_56 = CreateDynamicObject(18763,1496.334,-1064.263,149.665,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
-	SetDynamicObjectMaterial(LOBBY_56, 0, 14581, "ab_mafiasuitea", "cof_wood2", 0x00000000);
+	SetDynamicObjectMaterial(LOBBY_56, 0, 16644, "a51_detailstuff", "a51_map", 0xFFFFFFFF); // MAP BEHIND THE TALKING COP
 	LOBBY_56 = CreateDynamicObject(2773,1497.486,-1067.500,152.665,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, -1, "none", "none", 0xFFFFFFFF);
 	LOBBY_56 = CreateDynamicObject(2773,1497.486,-1064.057,152.665,0.000,0.000,0.000,1,-1,-1,300.000,300.000);

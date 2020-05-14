@@ -4526,6 +4526,8 @@ new Float:mapHeliLocations[][2][4] =
 	}
 };
 
+new bool:EnabledMap[sizeof(mapLocations)];
+
 new mapNames[][] =
 {
 	"Grove Street",
@@ -9514,10 +9516,18 @@ public OnGameModeInit()
 
 	new mvpdude = CreateActor(164, 1509.1080,-1072.2070,153.1653,359.4649); // Simply has a label above his head displaying the last round MVP's name
 	SetActorVirtualWorld(mvpdude, 1);
-	ApplyActorAnimation(mvpdude, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0); // he do be kinda vibin doe
-	ApplyActorAnimation(mvpdude, "COP_AMBIENT", "Coplook_loop", 4.1, 0, 0, 0, 1, 0);
+	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1); // he do be kinda vibin doe
+	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1);
 
 	LobbyMVPLabel = Create3DTextLabel("{f200e6}LAST ROUND'S MVP:\n{ffffff}No one yet!\n{ffff00}69420 kills", COLOR_ME2, 1509.1080,-1072.2070,153.1753, 12.0, 1, 1);
+
+	new lscc_lobby_fix;
+	lscc_lobby_fix = CreateObject(18763,1496.334,-1067.264,149.665,0.000,0.000,0.000, 0.0); // these objects aren't dynamic
+	SetObjectMaterial(lscc_lobby_fix, 0, 14581, "ab_mafiasuitea", "cof_wood2", 0x00000000); // because actors spawn on them
+	lscc_lobby_fix = CreateObject(18763,1496.334,-1064.263,149.665,0.000,0.000,0.000, 0.0); // and if they wouldn't load in time
+	SetObjectMaterial(lscc_lobby_fix, 0, 14581, "ab_mafiasuitea", "cof_wood2", 0x00000000); // for players with high ping, the actors
+	lscc_lobby_fix = CreateObject(18763,1509.165,-1072.515,149.665,0.000,0.000,0.000, 0.0); // would fall through, so, yeah
+	SetObjectMaterial(lscc_lobby_fix, 0, 14581, "ab_mafiasuitea", "cof_wood2", 0x00000000); // hopefully this shit fixes it
 
 	Create3DTextLabel("Board reads: /rules", COLOR_ME2, 2015.2516, -2084.5352, 4422.7, 12.0, 1, 1);
 
@@ -9582,6 +9592,11 @@ public OnGameModeInit()
 	{
 		CreateDynamic3DTextLabel("Pay N Spray\n/enter\nCost: "COLOR_ADMINCOMMAND"100 Tokens", 0x2DCD0AFF, 
 			PayNSprays[id][eX], PayNSprays[id][eY], PayNSprays[id][eZ] - 1.0, 80.0);
+	}
+
+	for(new id = 0 ; id < sizeof(mapLocations) ; id++)
+	{
+		EnabledMap[id] = true;
 	}
 
 	// Lobby blackboards with dynamic texts
@@ -14240,9 +14255,10 @@ CMD:requestcar(playerid)
  	GetPlayerFacingAngle(playerid, pFace);
 	new vVar = CreateVehicle(carToSpawn, playX, playY, playZ, pFace, random(254), random(254), -1, 0, false);
 	vehicleTeam[vVar] = PlayerInfo[playerid][currentTeam];
+	gameVehicle[playerid] = vVar;
 	Iter_Add(GameVehicles, vVar);
 
-	SetPlayerPos(playerid, playX, playY, playZ + 1.0);
+	SetPlayerPos(playerid, playX, playY, playZ + 2.0);
 
 	if(PlayerInfo[playerid][currentTeam] == 2) SendClientMessage(playerid, COLOR_YELLOW, "Anonymous (phone): For sure my nigga, your ride will be there in a second.");
 	else SendClientMessage(playerid, COLOR_YELLOW, "Mechanic (phone): Your vehicle will be delivered to you in less than a second!");
@@ -14256,6 +14272,7 @@ CMD:requestcar(playerid)
 			if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame]) 
 			{
 				SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] Dispatch: Someone has delivered a vehicle to %s, don't let them get away!", PlayerName(playerid, true));
+				SetPlayerCheckpoint(p, playX, playY, playZ, 5.0);
 			}
 		}
 	}
@@ -21376,7 +21393,7 @@ RewardBestClan()
 			SendClientMessageEx(i, COLOR_YELLOW, "You have received %d tokens as a reward for being part of the best clan this week.", prize);
 		}
 	}
-	SendAdminMessage(sprintf("Clan '%s' (%d) members received %d tokens as reward for being clan of the week.", ClanData[cID][Name], cID, prize), 5);
+	SendAdminMessage(sprintf("Clan '%s' (%d) members received %d tokens as reward for being clan of the week.", ClanData[GetClanBySQL(cID)][Name], cID, prize), 5);
 	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 	return 1;
 }
@@ -24676,7 +24693,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 	if(normalRounds < 7)
 	{
-		gameMap = random(sizeof(mapLocations));
+		do
+		{
+			gameMap = random(sizeof(mapLocations));
+		} while(EnabledMap[gameMap] == false);
+
 		if(nextGameMap != -1)
 		{
 			gameMap = nextGameMap;
@@ -24688,10 +24709,19 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 		if(nextGameMap == -1)
 		{
 			new counter = 0;
+			new AntiCrashCounter = 0;
 			foreach(new i : Player) {counter++;}
 			if(counter < 3) {normalRounds = 0;}
 			else if(counter >= 3) {
-				gameMap = randomEx(5, 9);
+				do
+				{
+					gameMap = randomEx(5, 9);
+					AntiCrashCounter++;
+					if(AntiCrashCounter >= 10) // to prevent infinite loop in case all events are disabled
+					{
+						gameMap = random(sizeof(mapLocations));
+					}
+				} while(EnabledMap[gameMap] == false);
 				normalRounds = 0;
 			}
 		}
@@ -31704,12 +31734,12 @@ CMD:selectnextmap(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
 	static strDlg[6144];
-	format(strDlg, 6144, "{FFFFFF}Map ID\t{FFFFFF}Map Name\n");
+	format(strDlg, 6144, "{FFFFFF}Map ID\t{FFFFFF}Map Name\tStatus\n");
 	new count = 0;
 	new addStr[256];
 	for(new index = 0; index < sizeof(mapLocations); index++)
 	{
-	    format(addStr, 256, "{FFFFFF}%d\t{FFFFFF}%s\n", index, mapNames[index]);
+	    format(addStr, 256, "{FFFFFF}%d\t{FFFFFF}%s\t%s\n", index, mapNames[index], EnabledMap[index] == true ? "{00ff00}ENABLED" : "{ff0000}DISABLED");
 	    strcat(strDlg, addStr);
 	    count++;
 	}
@@ -33603,7 +33633,7 @@ CMD:acmds(playerid)
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /happyhours /setscore /setname /setwarns /serveroptions /boardmsg", AdminLevelNameEx(4, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /changeskin /happyhours /setscore /setname /setwarns /serveroptions /boardmsg", AdminLevelNameEx(4, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /bannedgpcis /createtp", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setkills /settag /monstermode /setdeaths /settp /deletetp /fakejoin", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask /hidesb /fakeleave /fakename", AdminLevelNameEx(4, true)));
@@ -33613,7 +33643,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only)", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /cough /jumpcar /turncar /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin ", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /changemapstatus (/cms)", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
@@ -33625,6 +33655,58 @@ CMD:acmds(playerid)
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:changemapstatus(playerid) return cmd_cms(playerid);
+CMD:cms(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command!");
+	
+	static strDlg[6144];
+	format(strDlg, 6144, "{FFFFFF}Map ID\t{FFFFFF}Map Name\tStatus\n");
+	new count = 0;
+	new addStr[256];
+	for(new index = 0; index < sizeof(mapLocations); index++)
+	{
+	    format(addStr, 256, "{FFFFFF}%d\t{FFFFFF}%s\t%s\n", index, mapNames[index], EnabledMap[index] == true ? "{00ff00}ENABLED" : "{ff0000}DISABLED");
+	    strcat(strDlg, addStr);
+	    count++;
+	}
+	if(count == 0) format(strDlg, 1024, "{FF0000}No maps have yet been added!");
+	if(count > 0) Dialog_Show(playerid, CHANGEMAPSTATUS, DIALOG_STYLE_TABLIST_HEADERS, "{FF6347}Change Map Status", strDlg, "Change", "Cancel");
+	return 1;
+}
+Dialog:CHANGEMAPSTATUS(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+    if(listitem > sizeof(mapLocations) || listitem < 0) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
+	
+	if(EnabledMap[listitem] == true) // basically, if he tries to disable a map
+	{
+		new cnt = 0;
+		for(new id = 0 ; id < sizeof(mapLocations) ; id++) // gotta make sure they cant disable all maps
+		{
+			if(id != listitem)
+			{
+				if(EnabledMap[id] == false)
+				{
+					cnt++;
+				}
+			}
+		}
+		if(cnt >= sizeof(mapLocations)-1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't disable ALL maps! Please enable another map before disabling this one.");
+	}
+
+	EnabledMap[listitem] = !EnabledMap[listitem];
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have %s map %s!", EnabledMap[listitem] == true ? "enabled" : "disabled", mapNames[listitem]);
+
+	if(PlayerInfo[playerid][Anonymous] == false)
+	{
+		foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Map %s has been %s by %s.", mapNames[listitem], EnabledMap[listitem] == true ? "enabled" : "disabled", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	}
+	LogInstant("Map Status", "Server", "%s Map %s was %s by %s.", TimeDate(), mapNames[listitem], EnabledMap[listitem] == true ? "enabled" : "disabled", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	return 1;
 }
 
@@ -34125,14 +34207,40 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} DJs can now enter {ffff00}/streamforall server{ffffff} to play the server's radio stations.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A ton of new mapping was added throughout San Andreas.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/boardmsg{ffffff} for Senior Admin+ to change message displayed on blackboard in lobby.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/changeskin{ffffff} - Senior Admin+ can use this to set someone fugitive/cop skin.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players will now be frozen upon joining parkour to prevent falling through the map.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /kill can no longer be used when copchase is about to begin.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with /requestcar not letting you unlock your own vehicle.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} When fugitives use /requestcar, a checkpoint will be set for the cops on the radar.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed the unnecessary fences on Main Street.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
+	return 1;
+}
+
+CMD:changeskin(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command!");
+	new target, team[16], skin;
+	if(sscanf(params, "us[16]i", target, team, skin)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] changegkin (ID/PartOfName)(fugitive/cop)(Skin ID)");
+
+	if(!strcmp(team, "cop"))
+	{
+		PlayerInfo[target][CopSkin] = skin;
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's cop skin to %d!", PlayerName(target, true), skin);
+		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your cop skin to %d!", PlayerName(playerid, true), skin);
+	}
+	else if(!strcmp(team, "fugitive"))
+	{
+		PlayerInfo[target][FugitiveSkin] = skin;
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's fugitive skin to %d!", PlayerName(target, true), skin);
+		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your fugitive skin to %d!", PlayerName(playerid, true), skin);
+	}
+	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] changegkin (ID/PartOfName)(fugitive/cop)(Skin ID)");
+
 	return 1;
 }
 
