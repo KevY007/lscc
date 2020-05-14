@@ -22996,8 +22996,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				damage = 30.5;
 				penetration = 0.0;
-				if(tazerEquipped[playerid]) { damage = 0; penetration = 0; }
 				if(bodypart == 9) damage += 15.6;
+				if(tazerEquipped[playerid] || PlayerInfo[playerid][UsingSTIMBullets]) { damage = 0; penetration = 0; }
 			}
 			case 25:
 			{
