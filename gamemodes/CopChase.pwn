@@ -22488,23 +22488,15 @@ public AntiCheatTakeAction(playerid, bool: specifics)
 	if(specifics)
 	{
 		new surf = GetPlayerSurfingVehicleID(playerid);
-		if(surf == INVALID_VEHICLE_ID)
-		{
-			new Float: vX, Float: vY, Float: vZ;
-			foreach(new v : Vehicle)
+		new object = GetPlayerSurfingObjectID(playerid);
+
+		if(surf != INVALID_VEHICLE_ID)
+		{	
+			if(GetVehicleModel(surf) == 497 || GetVehicleModel(surf) == 528) 
 			{
-				if(GetVehicleModel(v) == 497 || GetVehicleModel(v) == 528) // For staying on platforms
-				{
-					GetVehiclePos(v, vX, vY, vZ);
-					if(IsPlayerInRangeOfPoint(playerid, 15.0, vX, vY, vZ))
-					{
-						surf = v;
-						break;
-					}
-				}
+				return 0;
 			}
 		}
-		if(surf != INVALID_VEHICLE_ID) return 0;
 	}
 	return 1;
 }
