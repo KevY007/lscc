@@ -34536,8 +34536,10 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CLAN WARS{ffffff} have been added! Use {ffff00}/warinfo{ffffff} for more info!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CORPSE SYSTEM{ffffff} was added - when dead players respawn, a corpse will spawn which you can rob.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}VEHICLE KEYS{ffffff} was added - players start with their vehicle keys! Can be robbed from corpses.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CUSTOMIZABLE LOADOUTS{ffffff} system was added - you can now customize and make your own loadouts!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}LOADOUT PERKS{ffffff} - with custom loadouts, we also added some cool perks to use.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}'Some' Perks:{ffffff} - Explosive Bullets, Stim Bullets, Jammer Levels, Beanbag range/rounds & Sawed Off!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MVP{ffffff} system was added - player with most kills last round will be displayed on round end and in lobby.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti car ram{ffffff} system has been added! {c9c9c9}(toggleable through /serveroptions)\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Weapon spawn & ammo anticheat{ffffff} was re-added with some major improvements!\n");
