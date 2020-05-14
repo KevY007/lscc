@@ -1309,6 +1309,10 @@ enum ePlayerData
 	AtCorpse,
 	TookItemsFromCorpse,
 
+	WeaponSlot[13],
+	WeaponAmmo[13],
+	PauseWeaponAC,
+
 	NOSTimer,
 	bool: NOSTimerActive,
 
@@ -2047,6 +2051,111 @@ realRepairVehicle(vehicleid)
 #endif
 #define RepairVehicle realRepairVehicle
 
+stock GivePlayerWeaponEx(playerid, weaponid, ammo)
+{
+	if(PlayerInfo[playerid][LoggedIn] == false) return 0;
+
+	if(weaponid < 1 || weaponid > 46) return 0;
+
+	PlayerInfo[playerid][PauseWeaponAC] = gettime();
+
+	new slot = GetWeaponSlot(weaponid);
+
+	PlayerInfo[playerid][WeaponSlot][slot] = weaponid;
+	PlayerInfo[playerid][WeaponAmmo][slot] += ammo;
+	
+ 	return GivePlayerWeapon(playerid, weaponid, ammo);
+}
+
+stock RemovePlayerWeaponEx(playerid, weaponid)
+{
+	if(PlayerInfo[playerid][LoggedIn] == false) return 0;
+	if(weaponid < 1 || weaponid > 46) return 0;
+
+	PlayerInfo[playerid][PauseWeaponAC] = gettime();
+
+	new slot = GetWeaponSlot(weaponid);
+
+	PlayerInfo[playerid][WeaponSlot][slot] = 0;
+	PlayerInfo[playerid][WeaponAmmo][slot] = 0;
+
+	ResetPlayerWeapons(playerid);
+
+	for(new i = 0; i < 13; i++)
+	{
+		GivePlayerWeapon(playerid, PlayerInfo[playerid][WeaponSlot][i], PlayerInfo[playerid][WeaponAmmo][i]);
+	}
+ 	return 1;
+}
+
+stock PlayerHasWeapon(playerid, weaponid)
+{
+    if(PlayerInfo[playerid][LoggedIn] == false) return 0;
+
+	if(weaponid < 1 || weaponid > 46) return 0;
+
+	new slot = GetWeaponSlot(weaponid);
+	if(PlayerInfo[playerid][WeaponSlot][slot] == weaponid) return 1;
+
+	return 0;
+}
+
+stock SetPlayerWeaponEx(playerid, weaponid, ammo)
+{
+	if(PlayerInfo[playerid][LoggedIn] == false) return 0;
+
+	if(weaponid < 1 || weaponid > 46) return 0;
+
+	PlayerInfo[playerid][PauseWeaponAC] = gettime();
+
+	PlayerInfo[playerid][WeaponSlot][slot] = 0;
+	PlayerInfo[playerid][WeaponAmmo][slot] = 0;
+
+	ResetPlayerWeapons(playerid);
+
+	new slot = GetWeaponSlot(weaponid);
+	PlayerInfo[playerid][WeaponSlot][slot] = weaponid;
+	PlayerInfo[playerid][WeaponAmmo][slot] = ammo;
+
+	for(new i = 0; i < 13; i++)
+	{
+		GivePlayerWeapon(playerid, PlayerInfo[playerid][WeaponSlot][i], PlayerInfo[playerid][WeaponAmmo][i]);
+	}
+ 	return 1;
+}
+
+stock ResetPlayerWeaponsEx(playerid)
+{
+	if(PlayerInfo[playerid][LoggedIn] == false) return 0;
+
+	PlayerInfo[playerid][PauseWeaponAC] = gettime();
+
+	for(new slot = 0; slot < 13; slot++)
+	{
+		PlayerInfo[playerid][WeaponSlot][slot] = 0;
+		PlayerInfo[playerid][WeaponAmmo][slot] = 0;
+	}
+
+	ResetPlayerWeapons(playerid);
+ 	return 1;
+}
+
+#if defined _ALS_GivePlayerWeapon
+    #undef GivePlayerWeapon
+#else
+    #define _ALS_GivePlayerWeapon
+#endif
+#define GivePlayerWeapon GivePlayerWeaponEx
+
+#if defined _ALS_ResetPlayerWeapons
+    #undef ResetPlayerWeapons
+#else
+    #define _ALS_ResetPlayerWeapons
+#endif
+#define ResetPlayerWeapons ResetPlayerWeaponsEx
+
+#define RemovePlayerWeapon RemovePlayerWeaponEx
+
 enum ePlayerToyData
 {
 	Team,
@@ -2519,35 +2628,35 @@ stock randomEx(minnum = cellmin, maxnum = cellmax) return random(maxnum - minnum
 
 stock IsPlayerUsingDB(playerid,bool:withsomeone = false)
 {
-        if(GetPlayerState(playerid) != PLAYER_STATE_PASSENGER) return 0;
-        new bool:hassomeone = false;
-        if(withsomeone)
-        {
-                new v = GetPlayerVehicleID(playerid);
-                for(new i = 0; i < MAX_PLAYERS && !hassomeone; i++) if(IsPlayerConnected(i) && IsPlayerInVehicle(i,v) && GetPlayerState(i) == PLAYER_STATE_DRIVER) hassomeone = true;
-        }
-    	return GetPlayerCameraMode(playerid) == 55 && (!withsomeone || (withsomeone && hassomeone));
+	if(GetPlayerState(playerid) != PLAYER_STATE_PASSENGER) return 0;
+	new bool:hassomeone = false;
+	if(withsomeone)
+	{
+			new v = GetPlayerVehicleID(playerid);
+			for(new i = 0; i < MAX_PLAYERS && !hassomeone; i++) if(IsPlayerConnected(i) && IsPlayerInVehicle(i,v) && GetPlayerState(i) == PLAYER_STATE_DRIVER) hassomeone = true;
+	}
+	return GetPlayerCameraMode(playerid) == 55 && (!withsomeone || (withsomeone && hassomeone));
 }
 stock GetWeaponSlot(wid)
 {
-        switch(wid)
-        {
-                case 0, 1: return 0;
-                case 2..9: return 1;
-                case 22..24: return 2;
-                case 25..27: return 3;
-                case 28, 29, 32: return 4;
-                case 30, 31: return 5;
-                case 33, 34: return 6;
-                case 35..38: return 7;
-                case 16..19, 39: return 8;
-                case 41..43: return 9;
-                case 10..15: return 10;
-                case 44..46: return 11;
-                case 40: return 12;
-                default: return -1;
-        }
-        return -1;
+	switch(wid)
+	{
+		case 0, 1: return 0;
+		case 2..9: return 1;
+		case 22..24: return 2;
+		case 25..27: return 3;
+		case 28, 29, 32: return 4;
+		case 30, 31: return 5;
+		case 33, 34: return 6;
+		case 35..38: return 7;
+		case 16..19, 39: return 8;
+		case 41..43: return 9;
+		case 10..15: return 10;
+		case 44..46: return 11;
+		case 40: return 12;
+		default: return -1;
+	}
+	return -1;
 }
 
 SetPlayerArmedWeaponEx(playerid, weaponid)
@@ -9868,17 +9977,11 @@ CMD:giveguntoall(playerid, const params[])
 
 	if(weaponid == -1) 
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have specified an invalid weapon.");
-
-
-	new lWepList[256];
 	
 	foreach(new p : Player) 
 	{
 		if(IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true) 
 		{
-			GetPVarString(p, "LastGivenWeapons", lWepList, 256);
-			strcat(lWepList, sprintf("%d|", weaponid));
-			SetPVarString(p, "LastGivenWeapons", lWepList);
 			GivePlayerWeapon(p, weaponid, ammo);
 		}
 	}
@@ -9953,11 +10056,6 @@ CMD:givegun(playerid, const params[])
 	}
 	else weaponid = GetWeaponIDFromName(wep);
 	if(weaponid == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have specified an invalid weapon.");
-
-	new lWepList[256];
-	GetPVarString(player, "LastGivenWeapons", lWepList, 256);
-	strcat(lWepList, sprintf("%d|", weaponid));
-	SetPVarString(player, "LastGivenWeapons", lWepList);
 
 	GivePlayerWeapon(player, weaponid, ammo);
 	
@@ -10475,33 +10573,43 @@ CMD:checkweapons(playerid, const params[])
 		new ammo, weaponid, weapon[24], string[128], id;
 		if(!sscanf(params, "u", id))
 		{
-    			for (new c = 0; c < 13; c++)
-                {
-                    GetPlayerWeaponData(id, c, weaponid, ammo);
-                    if (weaponid != 0 && ammo != 0)
-                    {
-                        count++;
-                    }
-                }
-                SendClientMessageEx(playerid, COLOR_ORANGE, "||=============WEAPONS AND AMMO===========||");
-                if(count > 0)
-                {
-                	for (new c = 0; c < 13; c++)
-                	{
-                    	GetPlayerWeaponData(id, c, weaponid, ammo);
-                    	if (weaponid != 0 && ammo != 0)
-                    	{
-                     		GetWeaponName(weaponid, weapon, 24);
-							format(string, sizeof(string), "Weapons: %s  Ammo: %d", weapon, ammo);
-							SendClientMessage(playerid, COLOR_GREEN, string);
-						}
-                    }
-                }
-                else
-                {
-                    SendClientMessageEx(playerid, COLOR_GREY, "This player has no weapons!");
+			for (new c = 0; c < 13; c++)
+			{
+				GetPlayerWeaponData(id, c, weaponid, ammo);
+				if (weaponid != 0 && ammo != 0)
+				{
+					count++;
 				}
-				return 1;
+			}
+			SendClientMessageEx(playerid, COLOR_ORANGE, "||=============WEAPONS AND AMMO===========||");
+			if(count > 0)
+			{
+				for (new c = 0; c < 13; c++)
+				{
+					GetPlayerWeaponData(id, c, weaponid, ammo);
+					if (weaponid != 0 && ammo != 0)
+					{
+						GetWeaponName(weaponid, weapon, 24);
+						format(string, sizeof(string), "Weapons: %s - Ammo: %d (%d)", weapon, ammo, \
+						PlayerInfo[id][WeaponAmmo][GetWeaponSlot(weaponid)]);
+						
+						if(PlayerHasWeapon(id, weaponid)) 
+						{
+							format(string, sizeof string, "%s {00FF33}LEGIT WEAPON", string);
+						}
+						else
+						{
+							format(string, sizeof string, "%s {FF0000}HACKED WEAPON", string);
+						}
+						SendClientMessage(playerid, COLOR_GREEN, string);
+					}
+				}
+			}
+			else
+			{
+				SendClientMessageEx(playerid, COLOR_GREY, "This player has no weapons!");
+			}
+			return 1;
         }
         else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkweapons [ID]");
 	}
@@ -13101,9 +13209,15 @@ public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
+	SetPVarInt(playerid, "WeaponHackLagWarns", 0);
+	SetPVarInt(playerid, "WeaponHackWarns", 0);
+	SetPVarInt(playerid, "WeaponAmHackWarns", 0);
+
 	seeCmds[playerid] = -1; 
 	botMessageTimer[playerid] = 0;
 	Iter_Remove(Bots, playerid);
+
+	PlayerInfo[playerid][PauseWeaponAC] = 0;
 
 	WarTeam[playerid] = -1;
 	SetPVarInt(playerid, "RequestingWarWith", -1);
@@ -13215,8 +13329,6 @@ public OnPlayerConnect(playerid)
 	weatherActive[playerid] = false;
 
 	PlayerInfo[playerid][PlacedBlockades] = 0;
-	SetPVarInt(playerid, "WeaponHackWarns", 0);
-	SetPVarInt(playerid, "WeaponAmHackWarns", 0);
 
 	if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false)))
 	{
@@ -13228,8 +13340,6 @@ public OnPlayerConnect(playerid)
 	}
 
 	SetPVarInt(playerid, "LastCmdClans", gettime());
-
-	SetPVarString(playerid, "LastGivenWeapons", "0|");
 
 	DMHitsound[playerid] = false;
 
@@ -15490,11 +15600,6 @@ CMD:gun(playerid, const params[])
 	{ // Passed
 		if(wep < 1 || wep > 46 || wep >= 35) return SendClientMessageEx(playerid, COLOR_RED, "Invalid weapon id or illegal! (Use /gun without any parameter/arguments for a list)");
 		
-		new lWepList[256];
-		GetPVarString(playerid, "LastGivenWeapons", lWepList, 256);
-		strcat(lWepList, sprintf("%d|", wep));
-		SetPVarString(playerid, "LastGivenWeapons", lWepList);
-
 		GivePlayerWeapon(playerid, wep, 12896);
 	    SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have given yourself a %s.", GetWeaponNameFromID(wep));
 	}
@@ -16412,6 +16517,136 @@ public UpdateTimeTD()
 	return 1;
 }
 
+forward public WeaponHacksCheck(playerid);
+public WeaponHacksCheck(playerid)
+{
+	#if defined ANTICHEAT
+	if(!IsPlayerConnected(playerid)) return 1;
+
+	if(!PlayerInfo[playerid][LoggedIn] || !AntiCheatTakeAction(playerid, false)) return 1;
+
+	if(NetStats_GetConnectedTime(playerid) - PlayerInfo[playerid][LoginTick] < 300)
+		return 1;
+               
+	if(gettime() - PlayerInfo[playerid][PauseWeaponAC] < 4 && PlayerInfo[playerid][PauseWeaponAC] != 0)
+		return 1;
+
+    new weapon_id, ammo;
+	new eHackDetected = 0;
+	new eHackType = -1, eHackValue = -1, eHackAmmo = -1;
+           
+	for(new w = 0; w < 13; w++)
+	{
+		GetPlayerWeaponData(playerid, w, weapon_id, ammo);
+		
+		if(weapon_id > 0 && ammo > 0)
+		{
+			if(PlayerInfo[playerid][WeaponSlot][GetWeaponSlot(weapon_id)] != weapon_id)
+			{
+				eHackDetected = 1;
+				eHackType = 1;
+				eHackValue = weapon_id;
+				eHackAmmo = PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(weapon_id)];
+				break;
+			}
+
+			if(ammo - PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(weapon_id)] >= 50)
+			{
+				eHackDetected = 1;
+				eHackType = 2;
+				eHackValue = weapon_id;
+				eHackAmmo = ammo;
+				break;
+			}
+		}
+	}
+
+	if(eHackDetected)
+	{
+		if(IsPlayerDesynced(playerid) || IsPlayerLagging(playerid))
+		{
+			SetPVarInt(playerid, "WeaponHackLagWarns", GetPVarInt(playerid, "WeaponHackLagWarns") + 1);
+			if(GetPVarInt(playerid, "WeaponHackLagWarns") >= 8)
+			{
+				SendAdminMessage(sprintf("[AC/WEAPON] %s seems to be lagging (real time) and cause false positives.", PlayerInfo[playerid][Name]), 1);
+				SetPVarInt(playerid, "WeaponHackLagWarns", 0);
+			}
+
+			if(GetAdminCount(true, 2) == 0)
+			{
+				SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Hey you! You seem to have a bad network, possibly disturb the gameplay. Please fix your connection.");
+
+				SetPVarInt(playerid, "WeaponHackWarns", GetPVarInt(playerid, "WeaponHackWarns") + 1);
+
+				if(GetPVarInt(playerid, "WeaponHackWarns") >= 5)
+				{
+					SendAdminMessage(sprintf("[AC/WEAPON] %s has been kicked for lagging and possibly trigger false warns.", PlayerInfo[playerid][Name]), 1);
+
+					SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}I told you to fix your network, sir.");
+					Kick(playerid);
+				}
+			}
+			return 1;
+		}
+
+		switch(eHackType)
+		{
+			case 1:
+			{
+				SetPVarInt(playerid, "WeaponHackWarns", GetPVarInt(playerid, "WeaponHackWarns") + 1);
+
+				if(GetPVarInt(playerid, "WeaponHackWarns") >= 3)
+				{
+					SendAdminMessage(sprintf("[AC/WEAPON] %s is detected to have spawned a %s with %d ammo. (%d/3 checks)", PlayerInfo[playerid][Name], \
+						GetWeaponNameFromID(eHackValue), eHackAmmo, GetPVarInt(playerid, "WeaponHackWarns")), 1);
+
+					Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Used a weapon hack [%s/%d]", TimeDate(), GetWeaponNameFromID(eHackValue), eHackAmmo);
+
+					if(GetPVarInt(playerid, "WeaponHackWarns") >= 10) SetPVarInt(playerid, "WeaponHackWarns", 0);
+
+					if(GetAdminCount(true, 2) == 0)
+					{
+						SendAdminMessage(sprintf("[AC/WEAPON] %s has been kicked for spawning weapons.", PlayerInfo[playerid][Name]), 1);
+
+						SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been kicked by the anti-cheat, sir.");
+
+						Kick(playerid);
+						return 1;
+					}
+				}
+			}
+			case 2:
+			{
+				SetPVarInt(playerid, "WeaponAmHackWarns", GetPVarInt(playerid, "WeaponAmHackWarns") + 1);
+
+				if(GetPVarInt(playerid, "WeaponAmHackWarns") >= 5)
+				{
+					SendAdminMessage(sprintf("[AC/AMMO] %s is detected to have spawned AMMUNATION on %s. (%d/%d ammo) (%d/5 checks)", PlayerInfo[playerid][Name], \
+						GetWeaponNameFromID(eHackValue), eHackAmmo, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)], GetPVarInt(playerid, "WeaponHackWarns")), 1);
+
+					Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Used a ammo hack [%s/%d/%d]", TimeDate(), GetWeaponNameFromID(eHackValue), eHackAmmo, \
+						PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
+
+					if(GetPVarInt(playerid, "WeaponAmHackWarns") >= 15) SetPVarInt(playerid, "WeaponAmHackWarns", 0);
+
+					if(GetAdminCount(true, 2) == 0)
+					{
+						SendAdminMessage(sprintf("[AC/AMMO] %s has been kicked for spawning ammo.", PlayerInfo[playerid][Name]), 1);
+
+						SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been kicked by the anti-cheat, sir.");
+
+						Kick(playerid);
+						return 1;
+					}
+				}
+			}
+		}
+	}
+
+	#endif
+	return 1;
+}
+
 forward public PlayerUpdateTimer(playerid);
 public PlayerUpdateTimer(playerid)
 {
@@ -16618,37 +16853,6 @@ public PlayerUpdateTimer(playerid)
 		}
 	}
 
-	#if defined ANTICHEAT
-	if(GetPlayerWeapon(playerid) >= 35 && GetPlayerWeapon(playerid) != 46 && GetPlayerWeapon(playerid) != 42 && !PlayerInfo[playerid][Admin])
-	{
-		new pWepList[256], Weapons[92][2], found = false;
-		GetPVarString(playerid, "LastGivenWeapons", pWepList, 256);
-
-		strexplode(Weapons, pWepList, "|");
-		for(new i = 0; i < sizeof(Weapons); i++)
-		{
-			if(strval(Weapons[i]) == GetPlayerWeapon(playerid))
-			{
-				found = true;
-				break;
-			}
-		}
-
-		if(!found)
-		{
-			Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Used a illegal weapon hack [%s]", TimeDate(), GetWeaponNameFromID(GetPlayerWeapon(playerid)));
-
-			SendAdminMessage(sprintf("[AC] %s is using a illegal weapon hack. [%s]", PlayerName(playerid, true), GetWeaponNameFromID(GetPlayerWeapon(playerid))), 1);
-
-			if(GetAdminCount(true, 2) == 0) 
-			{
-				BanPlayer("SERVER", playerid, sprintf("Illegal weapon hack. [%s]", GetWeaponNameFromID(GetPlayerWeapon(playerid))), true);
-				return 1;
-			}
-		}
-	}
-	#endif
-
 	if( GetPlayerState(playerid) == PLAYER_STATE_SPECTATING && IsPlayerConnected(gSpectateID[playerid]) && PlayerInfo[playerid][Admin])
 	{
 		UpdateSpecStatTD(playerid);
@@ -16840,7 +17044,7 @@ public PlayerUpdateTimer(playerid)
 						GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), 
 						GetVehicleMaxSpeed(GetVehicleModel(vehicleid)));
 
-					SendAdminMessage(sprintf("[AC] %s (%d) has possible speed hacks! (%s: %d/%d km/h)", PlayerName(playerid, true), playerid, \
+					SendAdminMessage(sprintf("[AC] %s (%d) has possible speed hacks! (%s: %d/%d km/h)", PlayerInfo[playerid][Name], playerid, \
 					GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), GetVehicleMaxSpeed(GetVehicleModel(vehicleid))), 1);
 			
 					if(GetAdminCount(true, 2) == 0) 
@@ -16892,6 +17096,8 @@ public PlayerUpdateTimer(playerid)
 			SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid], vehicleMaxNos[vid]));
 		}
 	}
+
+	WeaponHacksCheck(playerid);
 
 	return 1;
 }
@@ -22369,82 +22575,9 @@ public OnPlayerSpeedCheat(playerid, speedtype)
 	return 0;
 }
 
-/*
-public OnPlayerGunCheat(playerid, weaponid, ammo, hacktype)
-{
-	if(IsPlayerDesynced(playerid) || IsPlayerLagging(playerid))
-	{
-		SetPVarInt(playerid, "WeaponHackLagWarns", GetPVarInt(playerid, "WeaponHackLagWarns") + 1);
-		if(GetPVarInt(playerid, "WeaponHackLagWarns") >= 8)
-		{
-			SendAdminMessage(sprintf("[AC] %s is lagging heavily and causing weapon ac to send false warns.", PlayerName(playerid)), 1, false);
-			SetPVarInt(playerid, "WeaponHackLagWarns", 0);
-		}
-		return 1;
-	}
-	if(GetTickCount() - gameStartTick >= 10000 && AntiCheatTakeAction(playerid, false))
-	{
-		SetPVarInt(playerid, "WeaponHackWarns", GetPVarInt(playerid, "WeaponHackWarns") + 1);
-		switch(hacktype)
-		{
-			case 1: // Weapon hack
-			{
-				SendAdminMessage(sprintf("[AC] %s is using weapon hack. [%s (%d)]", PlayerName(playerid), GetWeaponNameFromID(weaponid), ammo), 1, false);
-				Log("Anticheat", PlayerName(playerid), "%s Using weapon hack, type %d. Weapon: %s [%d]", TimeDate(), hacktype, GetWeaponNameFromID(weaponid), ammo);
-				if(GetPVarInt(playerid, "WeaponHackWarns") >= 5)
-				{
-					if(GetAdminCount(true, 2) == 0) 
-					{
-						if(weaponid < 35)
-						{
-							Kick(playerid);
-							SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for weapon hack!");
-						}
-						else
-						{
-							BanPlayer("SERVER", playerid, "Illegal Weapon Hacks", true, 8760);
-						}
-					}
-					SetPVarInt(playerid, "WeaponHackWarns", 0);
-				}
-			}
-			case 3: // Ammo freeze/no-reload
-			{
-				if(playerWounded[playerid] != 0 || weaponid == 25) return 1;
-
-				SetPVarInt(playerid, "WeaponAmHackWarns", GetPVarInt(playerid, "WeaponAmHackWarns") + 1);
-
-				
-				if(GetPVarInt(playerid, "WeaponAmHackWarns") >= 5)
-				{
-					SetPVarInt(playerid, "WeaponAmHacKWarns", 0);
-					SendAdminMessage(sprintf("[AC] %s is using no-reload. [%s (%d)]", PlayerName(playerid), GetWeaponNameFromID(weaponid), ammo), 1, false);
-					Log("Anticheat", PlayerName(playerid), "%s Using no-reload, type %d. Weapon: %s [%d]", TimeDate(), hacktype, GetWeaponNameFromID(weaponid), ammo);
-				}
-			}
-			case 4: // RapidFire/Super Fast CBug
-			{
-				SendAdminMessage(sprintf("[AC] %s is using rapid fire/c-bug. [%s (%d)]", PlayerName(playerid), GetWeaponNameFromID(weaponid), ammo), 1, false);
-				Log("Anticheat", PlayerName(playerid), "%s Using rapid fire/c-bug, type %d. Weapon: %s [%d]", TimeDate(), hacktype, GetWeaponNameFromID(weaponid), ammo);
-				if(GetPVarInt(playerid, "WeaponHackWarns") >= 5)
-				{
-					if(GetAdminCount(true, 2) == 0) 
-					{
-						Kick(playerid);
-						SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for c-bug/rapid fire!");
-			
-						SetPVarInt(playerid, "WeaponHackWarns", 0);
-					}
-				}
-			}
-		}
-	}
-	return 1;
-}*/
-
 public OnPlayerBreakAir(playerid, breaktype)
 {
-	if(GetTickCount() - gameStartTick >= 10000 && !isPlayerAFK(playerid))
+	if(GetTickCount() - gameStartTick >= 10000 && !isPlayerAFK(playerid) && !IsPlayerDesynced(playerid))
 	{
 		if(AntiCheatTakeAction(playerid, true))
 		{
@@ -23325,11 +23458,14 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				PlayerInfo[playerid][WeaponsAtDeath][c] = 0;
 				PlayerInfo[playerid][WeaponsAmmoAtDeath][c] = 0;
+
 				GetPlayerWeaponData(playerid, c, tweaponid, tammo);
+
+				if(!PlayerHasWeapon(playerid, tweaponid)) continue;
 				if (tweaponid != 0)
 				{
 					PlayerInfo[playerid][WeaponsAtDeath][c] = tweaponid;
-					PlayerInfo[playerid][WeaponsAmmoAtDeath][c] = tammo;
+					PlayerInfo[playerid][WeaponsAmmoAtDeath][c] = PlayerInfo[playerid][WeaponAmmo][c];
 				}
 			}
 
@@ -24139,6 +24275,11 @@ public removeHitmarker(playerid){
 
 public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ)
 {
+	if(GetWeaponSlot(weaponid) >= 0 && GetWeaponSlot(weaponid) <= 13)
+	{
+		PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(weaponid)]--;
+	}
+
 	if(PlayerInfo[playerid][LoggedIn] == false || weaponid == 0) return Kick(playerid);
 
 	if(PlayerInfo[playerid][UsingExplosiveBullets] && PlayerInfo[playerid][ExplosiveBullets] > 0)
@@ -34251,16 +34392,21 @@ CMD:passgun(playerid, const params[])
 	if(playerWounded[id] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't pass weapons onto injured players!");
 	if(PlayerInfo[id][currentTeam] != PlayerInfo[playerid][currentTeam]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can only pass guns to your teammates!");
 	if(id == President) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't pass a gun to the president!");
-	if(GetPlayerWeapon(playerid) == GetPlayerWeapon(id)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Player already has this weapon!");
-	if(tazerEquipped[playerid] == true || Tracker[playerid] == true || tazerEquipped[id] == true || Tracker[id] == true) return SendClientMessage(playerid, COLOR_ACMD, \
+	if(PlayerHasWeapon(id, GetPlayerWeapon(playerid))) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Player already has this weapon!");
+	if(PlayerInfo[playerid][UsingSTIMBullets] || tazerEquipped[playerid] == true || Tracker[playerid] == true || tazerEquipped[id] == true || Tracker[id] == true) return SendClientMessage(playerid, COLOR_ACMD, \
 	"[!]{ffffff} You can't pass guns when either you or the target have a tracker or tazer equipped!");
+	
 	new name[32];
-	new gunID, ammo;
+
+	new gunID;
 	gunID = GetPlayerWeapon(playerid);
-	GetPlayerWeaponData(playerid, GetWeaponSlot(gunID), gunID, ammo);
+
+	if(!PlayerHasWeapon(playerid, gunID)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have that weapon scriptly.");
+
 	GetWeaponName(gunID, name, sizeof(name));
-	GivePlayerWeapon(id, gunID, ammo);
-	GivePlayerWeapon(playerid, gunID, -ammo);
+	GivePlayerWeapon(id, gunID, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(gunID)]);
+
+	RemovePlayerWeapon(playerid, gunID);
 	Action(playerid, sprintf("has passed their %s to %s.", name, PlayerName(id, true)));
 	SendClientMessageEx(id, COLOR_DARKGREENLSRP, "%s has passed their %s onto you.", PlayerName(playerid), name);
 	return 1;
