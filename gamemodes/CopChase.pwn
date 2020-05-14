@@ -1226,7 +1226,9 @@ enum ePlayerData
 	CustomLoadoutFugi[4],
 	CustomLoadoutCop[4],
 	ExplosiveBullets,
+	STIMBullets,
 	bool: UsingExplosiveBullets,
+	bool: UsingSTIMBullets,
 	AdminNotes[1560],
 	Muted,
 	MuteTimeLeft,
@@ -15723,7 +15725,9 @@ CMD:joincopchase(playerid)
 	PlayerInfo[playerid][ToolKit] = 0;
 	PlayerInfo[playerid][CarBomb] = 0;
 	PlayerInfo[playerid][ExplosiveBullets] = 0;
+	PlayerInfo[playerid][STIMBullets] = 0;
 	PlayerInfo[playerid][UsingExplosiveBullets] = false;
+	PlayerInfo[playerid][UsingSTIMBullets] = false;
 	PlayerInfo[playerid][CarBombOn] = -1;
 	PlayerInfo[playerid][ToolKitBuy] = 0;
 	PlayerInfo[playerid][TireKits] = 0;
@@ -15812,7 +15816,9 @@ CMD:setteam(playerid, const params[])
 	PlayerInfo[target][ToolKit] = 0;
 	PlayerInfo[target][CarBomb] = 0;
 	PlayerInfo[target][ExplosiveBullets] = 0;
+	PlayerInfo[target][STIMBullets] = 0;
 	PlayerInfo[target][UsingExplosiveBullets] = false;
+	PlayerInfo[target][UsingSTIMBullets] = false;
 	PlayerInfo[target][CarBombOn] = -1;
 	PlayerInfo[target][ToolKitBuy] = 0;
 	PlayerInfo[target][TireKits] = 0;
@@ -16069,6 +16075,7 @@ public OnPlayerSpawn(playerid)
 	Iter_Clear(VehicleKeys[playerid]);
 
 	PlayerInfo[playerid][UsingExplosiveBullets] = false;
+	PlayerInfo[playerid][UsingSTIMBullets] = false;
 	PlayerInfo[playerid][TookItemsFromCorpse] = 0;
 	PlayerInfo[playerid][AtCorpse] = -1;
 
@@ -24149,6 +24156,63 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		PlayerInfo[playerid][ExplosiveBullets]--;
 		if(PlayerInfo[playerid][ExplosiveBullets] < 1) cmd_reload(playerid, "");
 	}
+	if(PlayerInfo[playerid][UsingSTIMBullets] && PlayerInfo[playerid][STIMBullets] > 0)
+	{
+		if(hittype == BULLET_HIT_TYPE_PLAYER)
+		{
+			if(IsPlayerConnected(hitid))
+			{
+				if(playerWounded[hitid] == 0)
+				{
+					new Float:HP;
+					GetPlayerHealth(hitid, HP);
+					SetPlayerHealth(hitid, floatadd(HP, 50.0));
+
+					if(PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam])
+					{
+						SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} Your teammate %s healed you with a STIM shot.", PlayerName(playerid, true, true));
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You healed your teammate %s with a STIM shot and received 25 tokens.", PlayerName(hitid, true, true));
+						GivePlayerTokens(playerid, 25);
+					}
+					else
+					{
+						SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} You were hit by %s's STIM shot and received 50 HP.", PlayerName(playerid, true, true));
+						SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} Good job genius! You healed your enemy, %s, with a STIM shot.", PlayerName(hitid, true, true));						
+					}
+					Action(playerid, sprintf("hits %s with a STIM shot and heals them.", PlayerName(hitid, true, true)));
+				}
+				else if(playerWounded[hitid] == 1)
+				{
+					if(PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam])
+					{
+						SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} Your teammate %s shot you with a STIM shot, you are being revived...", PlayerName(playerid, true, true));
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Your teammate %s is now being revived with the STIM shot.", PlayerName(hitid, true, true));
+						GivePlayerTokens(playerid, 35);
+					}
+					else
+					{
+						SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} You were hit by %s's STIM shot and are being revived now...", PlayerName(playerid, true, true));
+						SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} Good job genius! You started reviving your enemy, %s, with a STIM shot!", PlayerName(hitid, true, true));						
+					}
+					Action(playerid, sprintf("hits %s with a STIM shot and is reviving them...", PlayerName(hitid, true, true)));
+					SetTimerEx("StimShotRevive", 3000, false, "i", hitid);
+				}
+				else
+				{
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You hit a corpse with a STIM shot - nothing happened.");
+				}
+			}
+		}
+		else
+		{
+			GivePlayerWeapon(playerid, weaponid, 1);
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must hit a player with the STIM bullet!");
+			return 0;			
+		}
+
+		PlayerInfo[playerid][STIMBullets]--;
+		if(PlayerInfo[playerid][STIMBullets] < 1) cmd_reload(playerid, "");
+	}
 
 	if(weaponid < 46 && weaponid > 0)
 	{
@@ -24789,7 +24853,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
    		    PlayerInfo[i][ToolKit] = 0;
 			PlayerInfo[i][CarBomb] = 0;
 			PlayerInfo[i][ExplosiveBullets] = 0;
+			PlayerInfo[i][STIMBullets] = 0;
 			PlayerInfo[i][UsingExplosiveBullets] = false;
+			PlayerInfo[i][UsingSTIMBullets] = false;
 			PlayerInfo[i][PlacedBlockades] = 0;
 			PlayerInfo[i][CarBombOn] = -1;
 			PlayerInfo[i][FixFlipCooldown] = 0;
@@ -26637,6 +26703,16 @@ CMD:firstshooter(playerid)
 	return 1;
 }
 
+forward StimShotRevive(playerid, hitid);
+public StimShotRevive(playerid, hitid)
+{
+	if(PlayerInfo[hitid][inGame] == false) return SendClientMessageEx(hitid, COLOR_ACMD, "[!]{ffffff} You are no longer in cop chase and couldn't be revived!");
+	if(playerWounded[hitid] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are no longer wounded and can't be revived!");
+
+	selfRevive(hitid, false);
+	return 1;
+}
+
 forward selfReviveTimer(playerid);
 public selfReviveTimer(playerid)
 {
@@ -26676,15 +26752,15 @@ CMD:selfrevive(playerid)
 	if(enemyNearby) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't revive yourself if an enemy is less than 10 meters away from you!");
 
 	BodypartHits[playerid][6] += 3;
-	SetTimerEx("selfRevive", 5000, false, "i", playerid);
+	SetTimerEx("selfRevive", 5000, false, "ib", playerid, true);
 	SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You are now attempting to revive yourself!");
 	Action(playerid, "attempts to get back up on his feet.");
-	ApplyAnimation(playerid, "PED", "getup_front", 0.25, 0, 1, 1, 1, 5000, 1);
+	//ApplyAnimation(playerid, "PED", "getup_front", 0.25, 0, 1, 1, 1, 5000, 1);
 	return 1;
 }
 
-forward selfRevive(id);
-public selfRevive(id)
+forward selfRevive(id, bool:donor_heal);
+public selfRevive(id, bool:donor_heal)
 {
 	if(playerWounded[id] != 1) return SendClientMessageEx(id, COLOR_ACMD, "[!]{ffffff} Self-revive failed, you are not brutally wounded.");
 	if(PlayerInfo[id][inGame] == false) return SendClientMessageEx(id, COLOR_ACMD, "[!]{ffffff} Self-revive failed, you are no longer in Copchase!");
@@ -26695,18 +26771,26 @@ public selfRevive(id)
 	playerTazed[id] = false;
 	BodypartHits[id][5]  = 0;
 	BodypartHits[id][4]  = 0;
-
+	canSelfRevive[id] = false;
 	for(new i = 0; i < 10; i++)
 	{
 		SetPlayerSkillLevel(id, i, 999);
 	}
 	SetPlayerHealth(id, 75);
 	TogglePlayerControllable(id, true);
-	SendClientMessageEx(id, COLOR_GREEN, ">>{FFFFFF} You revived yourself and received your weapon loadout back!");
 	GameTextForPlayer(id, "~b~You were revived", 3000, 4);
-	SetPlayerChatBubble(id, "(( PLAYER REVIVED HIMSELF ))", COLOR_YELLOW, 20.0, 3000);	
-	SendClientMessageToAllEx(-1, "%s {ffffff} %s has revived themselves!", DonatorLevelName(id, true), PlayerName(id, true));
-	canSelfRevive[id] = false;
+	if(donor_heal == true)
+	{
+		SetPlayerChatBubble(id, "(( PLAYER REVIVED HIMSELF ))", COLOR_YELLOW, 20.0, 3000);	
+		SendClientMessageToAllEx(-1, "%s {ffffff}%s has revived themselves!", DonatorLevelName(id, true), PlayerName(id, true));
+		SendClientMessageEx(id, COLOR_GREEN, ">>{FFFFFF} You revived yourself and received your weapon loadout back!");
+	}
+	else
+	{
+		SetPlayerChatBubble(id, "(( REVIVED WITH STIM SHOT ))", COLOR_YELLOW, 20.0, 3000);	
+		SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} %s was revived with a STIM shot!", PlayerName(id, true));
+		SendClientMessageEx(id, COLOR_GREEN, ">>{FFFFFF} You were revived with a STIM shot! Weapon loadout returned.");
+	}
 	return 1;
 }
 
@@ -26761,7 +26845,7 @@ CMD:revive(playerid, params[])
 
 		Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |--------- ))\nHELPING UP");
 		Attach3DTextLabelToPlayer(RevivingText[target], target, 0.0, 0.0, 0.0);
-		ApplyAnimation(target, "PED", "getup_front", 0.15, 0, 1, 1, 1, 5000, 1);
+		//ApplyAnimation(target, "PED", "getup_front", 0.15, 0, 1, 1, 1, 5000, 1);
 
 		reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, ReviveStageCount[target]);
 
@@ -27881,6 +27965,13 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+10m Beanbag Range.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
+					case 5: // +1 STIM shot
+					{
+						if(PlayerInfo[playerid][Score] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+1 STIM shot.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
 				}
 			}
 			case 3: // Perk Two
@@ -27911,6 +28002,13 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 						if(PlayerInfo[playerid][Arrests] < 200) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}Bomb Suit + Heavy AR.");
+						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+					}
+					case 4: // +1 STIM shot
+					{
+						if(PlayerInfo[playerid][Score] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+1 STIM shot.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
 				}
@@ -28050,10 +28148,12 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 				County Rifle\t%s750 Kills\r\n\
 				Sniper Rifle\t%s1000 Kills\r\n\
 				+3 Beanbag Rounds\t%s1000 Score\r\n\
-				+10m Beanbag Range\t%s2000 Kills\r\n", PlayerInfo[playerid][Kills] >= 750 ? availCol : unavailCol, 
+				+10m Beanbag Range\t%s2000 Kills\r\n\
+				+1 STIM shot\t%s3000 Score\r\n", PlayerInfo[playerid][Kills] >= 750 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Kills] >= 1000 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol,
-				PlayerInfo[playerid][Kills] >= 2000 ? availCol : unavailCol);
+				PlayerInfo[playerid][Kills] >= 2000 ? availCol : unavailCol,
+				PlayerInfo[playerid][Score] >= 3000 ? availCol : unavailCol);
 
 			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Heavy/Perk 1", eDialogStr, "Select", "Exit");
 		}
@@ -28062,9 +28162,11 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
 				1s to deploy beanbag\t%s100 Arrests\r\n\
 				+10m Beanbag Range\t%s150 Arrests\r\n\
-				Heavy Armour (300 AR) & Bomb Suit\t%s200 Arrests\r\n", PlayerInfo[playerid][Arrests] >= 100 ? availCol : unavailCol, 
+				Heavy Armour (300 AR) & Bomb Suit\t%s200 Arrests\r\n\
+				+1 STIM shot\t%s3000 Score\r\n", PlayerInfo[playerid][Arrests] >= 100 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Arrests] >= 150 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Arrests] >= 200 ? availCol : unavailCol);
+				PlayerInfo[playerid][Arrests] >= 200 ? availCol : unavailCol,
+				PlayerInfo[playerid][Score] >= 3000 ? availCol : unavailCol);
 
 			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", eDialogStr, "Select", "Exit");
 		}
@@ -28077,6 +28179,13 @@ CMD:explosivebullet(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	PlayerInfo[playerid][ExplosiveBullets]++;
 	SendClientMessageEx(playerid, COLOR_ACMD, "Total: %d now.", PlayerInfo[playerid][ExplosiveBullets]);
+	return 1;
+}
+CMD:stimbullet(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	PlayerInfo[playerid][STIMBullets]++;
+	SendClientMessageEx(playerid, COLOR_ACMD, "Total: %d now.", PlayerInfo[playerid][STIMBullets]);
 	return 1;
 }
 
@@ -28422,10 +28531,12 @@ GiveCopWeapons(c)
 							BeanbagBullets[c] += 3;
 							ShowInfoBox(c, "Custom Loadout", "You have received +3 beanbag bullets.", 2);
 						}
+						case 5: PlayerInfo[c][STIMBullets]++;
 					}
 					switch(PlayerInfo[c][CustomLoadoutCop][3])
 					{
 						case 3: SetPlayerArmour(c, 300.0);
+						case 4: PlayerInfo[c][STIMBullets]++;
 					}
 				}
 				case 4:
@@ -34197,11 +34308,12 @@ CMD:update(playerid)
 {
 	new update[2500];
 
-	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t LS:CC %s \t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CLAN WARS{ffffff} have been added! Use {ffff00}/warinfo{ffffff} for more info!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CORPSE SYSTEM{ffffff} was added - when dead players respawn, a corpse will spawn which you can rob.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CUSTOMIZABLE LOADOUTS{ffffff} system was added - you can now customize and make your own loadouts!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MVP{ffffff} system was added - player with most kills last round will be displayed on round and and in lobby.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}LOADOUT PERKS{ffffff} - with custom loadouts, we also added some cool perks to use.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MVP{ffffff} system was added - player with most kills last round will be displayed on round end and in lobby.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti car ram{ffffff} system has been added! {c9c9c9}(toggleable through /serveroptions)\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A new lobby was added with some {ffff00}dynamic features{ffffff} - leaderboard, last round MVP, etc.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} DJs can now enter {ffff00}/streamforall server{ffffff} to play the server's radio stations.\n");
@@ -34216,6 +34328,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} When fugitives use /requestcar, a checkpoint will be set for the cops on the radar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the 'you are already robbing a car/player/interior' bug.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed the unnecessary fences on Main Street.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed the animation of player getting up when being revived.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
@@ -38229,20 +38342,37 @@ CMD:reload(playerid, const params[]) //88
 		}
 		default:
 		{
-			if(!PlayerInfo[playerid][UsingExplosiveBullets]) 
+			if(!PlayerInfo[playerid][UsingExplosiveBullets] || !PlayerInfo[playerid][UsingSTIMBullets]) 
 				return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot reload this weapon!");
 		}
 	}
 
-	if(PlayerInfo[playerid][UsingExplosiveBullets])
+	if(PlayerInfo[playerid][currentTeam] == 1)
 	{
-		PlayerInfo[playerid][UsingExplosiveBullets] = false;
-		Action(playerid, "loads their weapon back with standard bullets.");
+		if(PlayerInfo[playerid][UsingSTIMBullets])
+		{
+			PlayerInfo[playerid][UsingSTIMBullets] = false;
+			Action(playerid, "loads their weapon back with standard bullets.");
+		}
+		else if(PlayerInfo[playerid][STIMBullets] > 0)
+		{
+			PlayerInfo[playerid][UsingSTIMBullets] = true;
+			Action(playerid, "takes out their magazine and loads their weapon with a STIM bullet.");
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Shoot this at your teammates to heal or revive them!");
+		}
 	}
-	else if(PlayerInfo[playerid][ExplosiveBullets] > 0)
+	else if(PlayerInfo[playerid][currentTeam] == 2)
 	{
-		PlayerInfo[playerid][UsingExplosiveBullets] = true;
-		Action(playerid, "takes out their magazine and loads their weapon with a special bullet.");
+		if(PlayerInfo[playerid][UsingExplosiveBullets])
+		{
+			PlayerInfo[playerid][UsingExplosiveBullets] = false;
+			Action(playerid, "loads their weapon back with standard bullets.");
+		}
+		else if(PlayerInfo[playerid][ExplosiveBullets] > 0)
+		{
+			PlayerInfo[playerid][UsingExplosiveBullets] = true;
+			Action(playerid, "takes out their magazine and loads their weapon with a special bullet.");
+		}
 	}
    	return 1;
 }
