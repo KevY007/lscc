@@ -14263,6 +14263,13 @@ public OnPlayerDisconnect(playerid, reason)
 	{
 		Log("Session", PlayerInfo[playerid][NameBeforeHide], "%s Session Disconnect (%d hours, %d minutes, %d seconds)", TimeDate(), 
 		PlayerInfo[playerid][ConnectionHours], PlayerInfo[playerid][ConnectionMinutes], PlayerInfo[playerid][ConnectionSeconds]);
+
+		new querystring[256];
+		mysql_format(Database, querystring, sizeof(querystring), "DELETE FROM `Logs` WHERE `Header` = '%e' AND `LogType` = 'Commands'", PlayerInfo[playerid][NameBeforeHide]);
+		mysql_tquery(Database, querystring);
+		
+		mysql_format(Database, querystring, sizeof(querystring), "DELETE FROM `Logs` WHERE `Header` = '%e' AND `LogType` = 'Damage'", PlayerInfo[playerid][NameBeforeHide]);
+		mysql_tquery(Database, querystring);
 	}
 
 	PlayerInfo[playerid][LoggedIn] = false;
