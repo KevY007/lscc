@@ -11613,7 +11613,7 @@ Dialog:LOGINHISTORY(playerid, response, listitem, inputtext[])
 
 	mysql_format(Database, szQuery, sizeof(szQuery), "SELECT * FROM `LoginHistory` WHERE `ID` = %d ORDER BY `Time` DESC LIMIT 10 OFFSET %d", target, page * 9);
 
-	mysql_tquery(Database, szQuery, "ViewLoginHistory", "dd", playerid, page);
+	mysql_pquery(Database, szQuery, "ViewLoginHistory", "dd", playerid, page);
 	return 1;
 }
 
@@ -11723,7 +11723,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	//format(string, sizeof(string), "SELECT * FROM `%e` WHERE `Header` LIKE '%%%e%%' OR `Text` LIKE '%%%e%%' LIMIT 10 OFFSET 0", inputtext, target, target);
 
-	mysql_tquery(Database, string, "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);
+	mysql_pquery(Database, string, "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);
 	
 	return 1;
 }
@@ -11747,7 +11747,7 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 	
 	//format(string, sizeof(string), "SELECT * FROM `%e` WHERE `Header` LIKE '%%%e%%' OR `Text` LIKE '%%%e%%' ORDER BY ROWID DESC LIMIT 10 OFFSET %d", table, target, target, page * 9);
 	
-	mysql_tquery(Database, string, "OnPlayerViewLogs", "dsd", playerid, table, page);
+	mysql_pquery(Database, string, "OnPlayerViewLogs", "dsd", playerid, table, page);
 	return 1;
 }
 
@@ -11844,7 +11844,7 @@ Dialog:ADMINRECORD(playerid, response, listitem, inputtext[])
 
 	mysql_format(Database, szQuery, sizeof(szQuery), "SELECT * FROM `AdminRecords` WHERE `ID` = %d ORDER BY `Time` DESC LIMIT 10 OFFSET %d", target, page * 9);
 
-	mysql_tquery(Database, szQuery, "ViewAdminRecord", "dd", playerid, page);
+	mysql_pquery(Database, szQuery, "ViewAdminRecord", "dd", playerid, page);
 	return 1;
 }
 
