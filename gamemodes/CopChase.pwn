@@ -36268,7 +36268,10 @@ CMD:musickit(playerid)
 	strcat(pDialog, sprintf("2\tZero Deaths\t%s750 Score\n", PlayerInfo[playerid][Score] >= 750 ? availCol : unavailCol));
 	strcat(pDialog, sprintf("3\tAWOLNATION\t%s1500 Score\n", PlayerInfo[playerid][Score] >= 1500 ? availCol : unavailCol));
 	strcat(pDialog, sprintf("4\tDMX\t%s1750 Score\n", PlayerInfo[playerid][Score] >= 1750 ? availCol : unavailCol));
-	strcat(pDialog, sprintf("5\tCustom URL\t%sSilver Donator\n", PlayerInfo[playerid][Donator] >= 2 ? availCol : unavailCol));
+	strcat(pDialog, sprintf("5\tMother Russia\t%s2250 Score\n", PlayerInfo[playerid][Score] >= 2250 ? availCol : unavailCol));
+	strcat(pDialog, sprintf("6\tLiberty City\t%s5000 Score\n", PlayerInfo[playerid][Score] >= 5000 ? availCol : unavailCol));
+	strcat(pDialog, sprintf("7\tGrove Street\t%s7500 Score\n", PlayerInfo[playerid][Score] >= 7500 ? availCol : unavailCol));
+	strcat(pDialog, sprintf("8\tCustom URL\t%sSilver Donator\n", PlayerInfo[playerid][Donator] >= 2 ? availCol : unavailCol));
 	Dialog_Show(playerid, MUSICKIT, DIALOG_STYLE_TABLIST_HEADERS, "Select Music Kit", pDialog, "Select", "Cancel");
 	return 1;
 }
@@ -36285,23 +36288,45 @@ Dialog:MUSICKIT(playerid, response, listitem, inputtext[])
 		}
 		case 1:
 		{
+			if(PlayerInfo[playerid][Score] < 250) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Insufficient score!");
 			format(PlayerInfo[playerid][MusicKit], 255, "https://iradeo.com/stream/160195.pls");
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}Victory Royale.");			
 		}
 		case 2:
 		{
+			if(PlayerInfo[playerid][Score] < 750) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Insufficient score!");
 			format(PlayerInfo[playerid][MusicKit], 255, "https://iradeo.com/stream/160196.pls");
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}Zero Deaths.");			
 		}
 		case 3:
 		{
+			if(PlayerInfo[playerid][Score] < 1500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Insufficient score!");
 			format(PlayerInfo[playerid][MusicKit], 255, "https://iradeo.com/stream/160197.pls");
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}AWOLNATION.");			
 		}
 		case 4:
 		{
+			if(PlayerInfo[playerid][Score] < 1750) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Insufficient score!");
 			format(PlayerInfo[playerid][MusicKit], 255, "https://iradeo.com/stream/160198.pls");
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}DMX.");
+		}
+		case 5:
+		{
+			if(PlayerInfo[playerid][Score] < 2250) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Insufficient score!");
+			format(PlayerInfo[playerid][MusicKit], 255, "https://iradeo.com/stream/160206.pls");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}Mother Russia.");
+		}
+		case 6:
+		{
+			if(PlayerInfo[playerid][Score] < 5000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Insufficient score!");
+			format(PlayerInfo[playerid][MusicKit], 255, "https://iradeo.com/stream/160207.pls");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}Liberty City.");
+		}
+		case 7:
+		{
+			if(PlayerInfo[playerid][Score] < 7500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Insufficient score!");
+			format(PlayerInfo[playerid][MusicKit], 255, "https://iradeo.com/stream/160208.pls");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}Grove Street.");
 		}
 		default:
 		{
