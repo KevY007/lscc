@@ -9361,7 +9361,7 @@ public LotteryTimer()
 		if(winners == 0) 
 		{
 			SendClientMessageToAllEx(COLOR_ACMD, "No one!{ffffff} Better luck next time!");
-			LotteryPrize += 250;
+			if(LotteryPrize <= 10000) LotteryPrize += 250;
 			SendClientMessageToAllEx(COLOR_GROVE, "[LOTTERY]{ffffff} New number will be picked in 30 minutes! The current prize is %d tokens!", LotteryPrize);
 		}
 		else
