@@ -5141,9 +5141,9 @@ new RandomMSG[][] =
 new RandomHostnames[][] =
 {
 	"[0.3.DL] Los Santos Copchase - BIG UPDATE LIVE",
-	"[0.3.DL] Los Santos Copchase - CLAN WARS ADDED",
+	"[0.3.DL] Los Santos Copchase - CLAN WARS",
 	"[0.3.DL] Los Santos Copchase - UPDATE 5.6 LIVE",
-	"[0.3.DL] Los Santos Copchase - CUSTOMIZABLE LOADOUTS ADDED"
+	"[0.3.DL] Los Santos Copchase - CUSTOM LOADOUTS"
 };
 
 AdminMsgToAll(msg[])
@@ -31869,6 +31869,38 @@ Dialog:CLANMEMBERS_SELECTION(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+Dialog:LEAVE_CLAN_WARNING(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+         return 1;
+
+	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any clan!");
+
+	new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+
+	if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
+
+	foreach(new p : Player)
+	{
+		if(PlayerInfo[p][LoggedIn] && PlayerInfo[p][ClanID] == PlayerInfo[playerid][ClanID])
+		{
+			SendClientMessageEx(p, COLOR_POWDERBLUE, "[%s] {FFFFFF}%s has left the clan.", ClanData[clanIter][Name], PlayerName(playerid, true));
+		}
+	}
+
+	new oldClanID = PlayerInfo[playerid][ClanID];
+
+	PlayerInfo[playerid][ClanID] = -1;
+	SavePlayer(playerid);
+
+	new szQuery[128];
+	mysql_format(Database, szQuery, sizeof szQuery, "SELECT `Name`, `ClanTier`, `ClanRank` FROM `Accounts` WHERE `ClanID` = %d", 
+	oldClanID);
+
+	mysql_pquery(Database, szQuery, "ClanMemberLeave", "d", oldClanID);
+	return 1;
+}
+
 Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 {
 	if(!response)
@@ -31926,29 +31958,9 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 	}
 	else if(!strcmp(inputtext, "> Leave Clan"))
 	{
-		new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
-
-		if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
-
-		foreach(new p : Player)
-		{
-			if(PlayerInfo[p][LoggedIn] && PlayerInfo[p][ClanID] == PlayerInfo[playerid][ClanID])
-			{
-				SendClientMessageEx(p, COLOR_POWDERBLUE, "[%s] {FFFFFF}%s has left the clan.", ClanData[clanIter][Name], PlayerName(playerid, true));
-			}
-		}
-
-		new oldClanID = PlayerInfo[playerid][ClanID];
-
-		PlayerInfo[playerid][ClanID] = -1;
-
-		SavePlayer(playerid);
-
-		new szQuery[128];
-		mysql_format(Database, szQuery, sizeof szQuery, "SELECT `Name`, `ClanTier`, `ClanRank` FROM `Accounts` WHERE `ClanID` = %d", 
-		oldClanID);
-
-		mysql_pquery(Database, szQuery, "ClanMemberLeave", "d", oldClanID);
+		Dialog_Show(playerid, LEAVE_CLAN_WARNING, DIALOG_STYLE_MSGBOX, "Leave Clan", \
+		"{ffffff}You are about to leave this clan!\n\
+		{ffffba}Are you sure you want to do this?", "Yes!", "No.");
 	}
 	else if(!strcmp(inputtext, "> Invite Player"))
 	{
@@ -34181,7 +34193,7 @@ CMD:acmds(playerid)
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /cough /jumpcar /turncar /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin ", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /changemapstatus (/cms)", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
@@ -34192,6 +34204,24 @@ CMD:acmds(playerid)
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:setplayerclan(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new target, cid, tier;
+	if(sscanf(params, "uii", target, tier)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setplayerclan [PlayerID] [ClanID] [Tier]");
+   
+    new clanID = GetClanBySQL(cid);
+	if(clanID == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clan not found.");
+	if(tier > 2 || tier < 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Tier must be either: 0 - Leader ; 1 - Officer ; 2 - Member");
+
+	PlayerInfo[target][ClanID] = cid;
+	PlayerInfo[target][ClanTier] = tier;
+	SendClientMessageEx(target, COLOR_ACMD, "[!]{ffffff} Admin %s has set your clan to ID %d , tier %d.", PlayerName(playerid, true), cid, tier);
+
+	SendAdminMessage(sprintf("%s has changed player %s's clan to ID %d, tier %d.", PlayerName(playerid, false), PlayerName(target, false), cid, tier));
 	return 1;
 }
 
@@ -34797,6 +34827,7 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/boardmsg{ffffff} for Senior Admin+ to change message displayed on blackboard in lobby.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/changeskin{ffffff} - Senior Admin+ can use this to set someone fugitive/cop skin.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/playertocar{ffffff} - Trial Admin+ can now teleport players to specific car IDs.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/setplayerclan{ffffff} - Lead Admin+ can now add players to clans.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/rpm{ffffff} to reply to last PM sender.\n");
 	strcat(update, "{FF6347}[GOAT+]{FFFFFF} Fugitives will now spawn with their selected vehicle regardless of seat issue or not.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
@@ -34804,6 +34835,7 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players will now be frozen upon joining parkour to prevent falling through the map.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /kill can no longer be used when copchase is about to begin.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Some weapons' damages have been adjusted a bit.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} A warning message will now be shown before leaving a clan to prevent 'misclicks'.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with /requestcar not letting you unlock your own vehicle.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} When fugitives use /requestcar, a checkpoint will be set for the cops on the radar.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the 'you are already robbing a car/player/interior' bug.\n");
