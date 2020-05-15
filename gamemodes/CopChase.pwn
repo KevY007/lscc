@@ -16032,6 +16032,7 @@ CMD:joincopchase(playerid)
   	new engine, lights, alarm, doors, bonnet, boot, objective;
 	GetVehicleParamsEx(gameVehicle[target],engine,lights,alarm,doors,bonnet,boot,objective);
 	SetVehicleParamsEx(gameVehicle[target],true,lights,alarm,true,bonnet,boot,objective);
+	Iter_Add(VehicleKeys[target], gameVehicle[target]);
 
 	DestroyVehicleAttachments(gameVehicle[target]);
 	AttachVehicleAttachments(gameVehicle[target], target, 1000);
@@ -16123,6 +16124,7 @@ CMD:setteam(playerid, const params[])
 				mapLocations[gameMap][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
 
 			Iter_Add(GameVehicles, gameVehicle[target]);
+			Iter_Add(VehicleKeys[target], gameVehicle[target]);
 			vehicleTeam[gameVehicle[target]] = 1;
 			PutPlayerInVehicle(target, gameVehicle[target], 0);
 			new engine, lights, alarm, doors, bonnet, boot, objective;
@@ -16179,6 +16181,7 @@ CMD:setteam(playerid, const params[])
 				mapFugitiveLocations[gameMap][0][3], random(253), random(253), 0, 0, false);
 			vehicleTeam[gameVehicle[target]] = 2;
 			Iter_Add(GameVehicles, gameVehicle[target]);
+			Iter_Add(VehicleKeys[target], gameVehicle[target]);
 			PutPlayerInVehicle(target, gameVehicle[target], 0);
 			new engine, lights, alarm, doors, bonnet, boot, objective;
 			GetVehicleParamsEx(gameVehicle[target],engine,lights,alarm,doors,bonnet,boot,objective);
@@ -23645,22 +23648,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			Attach3DTextLabelToPlayer(PlayerInfo[damagedid][hasShotTag], damagedid, 0.0, 0.0, 0.55);
 
-			new tammo = 0, tweaponid = 0;
-			for (new c = 0; c < 13; c++)
-			{
-				PlayerInfo[playerid][WeaponsAtDeath][c] = 0;
-				PlayerInfo[playerid][WeaponsAmmoAtDeath][c] = 0;
-
-				GetPlayerWeaponData(playerid, c, tweaponid, tammo);
-
-				if(!PlayerHasWeapon(playerid, tweaponid)) continue;
-				if (tweaponid != 0)
-				{
-					PlayerInfo[playerid][WeaponsAtDeath][c] = tweaponid;
-					PlayerInfo[playerid][WeaponsAmmoAtDeath][c] = PlayerInfo[playerid][WeaponAmmo][c];
-				}
-			}
-
 			hp = 40.0;
 			playerWounded[damagedid] = 2;
 			playerTazed[damagedid] = false;
@@ -23714,6 +23701,22 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
 			{
 				if(DamageInfo[damagedid][dmgid][dmgDamage] != 0) count++;
+			}
+
+			new tammo = 0, tweaponid = 0;
+			for (new c = 0; c < 13; c++)
+			{
+				PlayerInfo[playerid][WeaponsAtDeath][c] = 0;
+				PlayerInfo[playerid][WeaponsAmmoAtDeath][c] = 0;
+
+				GetPlayerWeaponData(playerid, c, tweaponid, tammo);
+
+				if(!PlayerHasWeapon(playerid, tweaponid)) continue;
+				if (tweaponid != 0)
+				{
+					PlayerInfo[playerid][WeaponsAtDeath][c] = tweaponid;
+					PlayerInfo[playerid][WeaponsAmmoAtDeath][c] = PlayerInfo[playerid][WeaponAmmo][c];
+				}
 			}
 
 			SendClientMessageEx(damagedid, COLOR_ACMD, "(( You were injured %d times. Do /damages %d to see your injuries. ))", count, damagedid);
@@ -24523,19 +24526,8 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 			if(GetDistanceBetweenPoints(vPos[0], vPos[1], vPos[2], explosionX, explosionY, explosionZ) < 15.0)
 			{
-				switch(random(2))
-				{
-					case 1:
-					{
-						SetVehicleZAngle(v, (zAng + 45.0));
-						SetVehicleVelocity(v, (vel[0] * 0.45), (vel[1] * 0.45), (vel[2] * 0.45));
-					}
-					default:
-					{
-						SetVehicleZAngle(v, (zAng - 45.0));
-						SetVehicleVelocity(v, (vel[0] * -0.45), (vel[1] * -0.45), (vel[2] * -0.45));
-					}
-				}
+				SetVehicleZAngle(v, (zAng + minrandom(-60, 60)));
+				SetVehicleVelocity(v, vel[0], vel[1], vel[2]);
 			}
 		}
 		PlayerInfo[playerid][ExplosiveBullets]--;
@@ -29191,6 +29183,14 @@ public OnPlayerDeath(playerid, killerid, reason)
 			{
 				PlayerInfo[playerid][WeaponsAtDeath][c] = tweaponid;
 				PlayerInfo[playerid][WeaponsAmmoAtDeath][c] = tammo;
+			}
+		}
+		for (new c = 0; c < 13; c++)
+		{
+			if (PlayerInfo[playerid][WeaponSlot][c] != 0)
+			{
+				PlayerInfo[playerid][WeaponSlot][c] = tweaponid;
+				PlayerInfo[playerid][WeaponAmmo][c] = tammo;
 			}
 		}
 		CreateCorpse(playerid);
