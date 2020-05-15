@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -1263,6 +1263,7 @@ enum ePlayerData
 	lastEnterExitTick,
 	RuleSelected[385],
 	LanguageSelected[64],
+	MusicKit[255],
 	DJ,
 	fixesUsed,
 	MedKit,
@@ -1323,7 +1324,7 @@ enum ePlayerData
 	VehicleOfferedWhen
 };
 
-new RoundKills[MAX_PLAYERS] = 0; // stores kills per round for the MVP system
+new RoundKills[MAX_PLAYERS][36]; // stores kills per round for the MVP system for each gun ; ID 35 - total kills
 
 new bool:HiddenFromMap[MAX_PLAYERS];
 new PlayerInfo[MAX_PLAYERS + 100][ePlayerData];
@@ -1651,6 +1652,8 @@ new Text:LogoText;
 new Text:LSCCGameTD[6];
 
 new Text:blindfoldTD;
+
+new Text:MVP_TD[4];
 
 
 new SpikeData[MAX_SPIKES][5];
@@ -8053,7 +8056,7 @@ SavePlayer(playerid, bool:disconnect = false)
 	if(PlayerInfo[playerid][LoggedIn] == false) return 0;
 	if(Iter_Contains(Bots, playerid)) return 0;
 
-    static DB_Query[10300];
+    static DB_Query[10350];
 
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
 	SET `Score` = %d, `Kills` = %d, `Deaths` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
@@ -8061,8 +8064,8 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Namechanges], PlayerInfo[playerid][ToysUnlocked]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
-	`BanDate` = '%e', `BanReason` = '%e', `Language` = %d", DB_Query, PlayerInfo[playerid][Tokens], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], \
-	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language]);
+	`BanDate` = '%e', `BanReason` = '%e', `Language` = %d, `MusicKit` = '%e'", DB_Query, PlayerInfo[playerid][Tokens], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], \
+	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
 	`MuteReason` = '%e', `PlayTime` = %f, `Medkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
@@ -9498,6 +9501,7 @@ public OnGameModeInit()
 				`CarEquipment` int(11) NOT NULL DEFAULT '0',\
         		`UnlockedCarEquipment` varchar(1024) NOT NULL DEFAULT '0|', \
 				`CustomLoadout` varchar(128) NOT NULL DEFAULT '0/0/0/0|0/0/0/0|', \
+				`MusicKit` varchar(255) NOT NULL DEFAULT 'N/A', \
 				PRIMARY KEY (`ID`),UNIQUE KEY `Name` (`Name`))", false);
 
 		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `LoginHistory` ( \
@@ -9610,6 +9614,57 @@ public OnGameModeInit()
  	SetTimer("UpdatePlayerVariables", 10000, true);
  	SetTimer("TimeUpdate", 15000, true);
  	SetTimer("SendMSG", 240000, true);
+
+	// MVP TEXTDRAWS
+	MVP_TD[0] = TextDrawCreate(313.333282, 17.337039, "THIS ROUND'S MVP:");
+	TextDrawLetterSize(MVP_TD[0], 0.400000, 1.600000);
+	TextDrawTextSize(MVP_TD[0], 0.000000, 190.000000);
+	TextDrawAlignment(MVP_TD[0], 2);
+	TextDrawColor(MVP_TD[0], -858980353);
+	TextDrawUseBox(MVP_TD[0], 1);
+	TextDrawBoxColor(MVP_TD[0], 187);
+	TextDrawSetShadow(MVP_TD[0], 0);
+	TextDrawSetOutline(MVP_TD[0], 1);
+	TextDrawBackgroundColor(MVP_TD[0], 255);
+	TextDrawFont(MVP_TD[0], 2);
+	TextDrawSetProportional(MVP_TD[0], 1);
+
+	MVP_TD[1] = TextDrawCreate(313.333282, 35.037048, "CodeName420");
+	TextDrawLetterSize(MVP_TD[1], 0.400000, 1.600000);
+	TextDrawTextSize(MVP_TD[1], 0.000000, 190.000000);
+	TextDrawAlignment(MVP_TD[1], 2);
+	TextDrawColor(MVP_TD[1], -1);
+	TextDrawUseBox(MVP_TD[1], 1);
+	TextDrawBoxColor(MVP_TD[1], 187);
+	TextDrawSetShadow(MVP_TD[1], 0);
+	TextDrawSetOutline(MVP_TD[1], 1);
+	TextDrawBackgroundColor(MVP_TD[1], 255);
+	TextDrawFont(MVP_TD[1], 1);
+	TextDrawSetProportional(MVP_TD[1], 1);
+
+	MVP_TD[2] = TextDrawCreate(216.966781, 51.203598, "");
+	TextDrawTextSize(MVP_TD[2], 90.000000, 90.000000);
+	TextDrawAlignment(MVP_TD[2], 1);
+	TextDrawColor(MVP_TD[2], -1);
+	TextDrawSetShadow(MVP_TD[2], 0);
+	TextDrawBackgroundColor(MVP_TD[2], 136);
+	TextDrawFont(MVP_TD[2], 5);
+	TextDrawSetProportional(MVP_TD[2], 0);
+	TextDrawSetPreviewModel(MVP_TD[2], 0);
+	TextDrawSetPreviewRot(MVP_TD[2], 0.000000, 0.000000, 0.000000, 1.000000);
+
+	MVP_TD[3] = TextDrawCreate(308.300079, 52.840770, "Pistol Kills: 99~n~SMG Kills: 99~n~Shotgun Kills: 99~n~AR Kills: 99~n~Rifle Kills: 99~n~~y~~h~Total Kills: 666");
+	TextDrawLetterSize(MVP_TD[3], 0.300000, 1.609999);
+	TextDrawTextSize(MVP_TD[3], 408.200195, -0.109999);
+	TextDrawAlignment(MVP_TD[3], 1);
+	TextDrawColor(MVP_TD[3], -1);
+	TextDrawUseBox(MVP_TD[3], 1);
+	TextDrawBoxColor(MVP_TD[3], 136);
+	TextDrawSetShadow(MVP_TD[3], 0);
+	TextDrawSetOutline(MVP_TD[3], 1);
+	TextDrawBackgroundColor(MVP_TD[3], 255);
+	TextDrawFont(MVP_TD[3], 1);
+	TextDrawSetProportional(MVP_TD[3], 1);
 
  	txtAnimTester = TextDrawCreate(630.0, 420.0, "~r~~k~~PED_SPRINT~ ~w~to stop the animation");
 	TextDrawUseBox(txtAnimTester, 0);
@@ -13246,7 +13301,10 @@ public OnPlayerConnect(playerid)
 	DraggingPlayer[playerid] = -1;
 	DraggedPlayer[playerid] = -1;
 
-	RoundKills[playerid] = 0;
+	for(new i = 0 ; i < 36 ; i++)
+	{
+		RoundKills[playerid][i] = 0;
+	}
 	isRobbingTeleport[playerid] = -1;
 	wasRobbed[playerid] = false;
 	isRobbingPlayer[playerid] = -1;
@@ -17399,6 +17457,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][CarEquipment] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
 	format(PlayerInfo[playerid][Email], 321, "N/A");
+	format(PlayerInfo[playerid][MusicKit], 321, "N/A");
 	SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
 
 	SpawnPlayer(playerid);
@@ -22001,6 +22060,7 @@ StopGame(reason)
 	KillTimer(HoodTakeoverTimer);
 
 	new MVP_id = INVALID_PLAYER_ID;
+	new MVP_team;
 	new MVP_kills = 0;
 
     foreach(new i : Player)
@@ -22008,13 +22068,15 @@ StopGame(reason)
 		if(MVP_id == INVALID_PLAYER_ID) // if no one is picked as MVP yet set first player to be MVP
 		{
 			MVP_id = i;
-			MVP_kills = RoundKills[i];
+			MVP_kills = RoundKills[i][35];
+			MVP_team = PlayerInfo[MVP_id][currentTeam];
 		}
 
-		if(RoundKills[i] > MVP_kills)
+		if(RoundKills[i][35] > MVP_kills)
 		{
 			MVP_id = i;
-			MVP_kills = RoundKills[i];
+			MVP_kills = RoundKills[i][35];
+			MVP_team = PlayerInfo[MVP_id][currentTeam];
 		}
 
 		if(PlayerInfo[i][Admin] < 3)
@@ -22035,8 +22097,6 @@ StopGame(reason)
 				StopAudioStreamForPlayer(i);
 			}
 		}
-
-		RoundKills[i] = 0;
 		isRobbingTeleport[i] = -1;
 		KillTimer(killWoundedTimer[i]);
 		wasRobbed[i] = false;
@@ -22110,13 +22170,31 @@ StopGame(reason)
 			}
 		}
 	}
+
+	new MVP_detailed_kills[6];
+
+	MVP_detailed_kills[0] = MVP_kills; // total
+	MVP_detailed_kills[1] = RoundKills[MVP_id][22] + RoundKills[MVP_id][23] + RoundKills[MVP_id][24]; // pistol
+	MVP_detailed_kills[2] = RoundKills[MVP_id][28] + RoundKills[MVP_id][29] + RoundKills[MVP_id][32]; // smg
+	MVP_detailed_kills[3] = RoundKills[MVP_id][25] + RoundKills[MVP_id][26] + RoundKills[MVP_id][27]; // shotgun
+	MVP_detailed_kills[4] = RoundKills[MVP_id][30] + RoundKills[MVP_id][31]; // AR
+	MVP_detailed_kills[5] = RoundKills[MVP_id][33] + RoundKills[MVP_id][34]; // Rifle
+
 	foreach(new i : Player)
 	{
-		ShowMVP(i, MVP_id, MVP_kills);		
+		if(MVP_kills > 0)
+		{
+			ShowMVP(i, MVP_id, MVP_team, MVP_detailed_kills[0], MVP_detailed_kills[1], MVP_detailed_kills[2], MVP_detailed_kills[3], MVP_detailed_kills[4], MVP_detailed_kills[5]);		
+		}
+		for(new wep = 0 ; wep < 36 ; wep++)
+		{
+			RoundKills[i][wep] = 0;
+		}
 	}
 	if(MVP_kills > 0) 
 	{
 		Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
+		SetTimer("ClearMVPTextdraws", 10000, false);
 	}
 
 	#if defined dcconnector_included
@@ -22125,18 +22203,33 @@ StopGame(reason)
 	return 1;
 }
 
-ShowMVP(playerid, mvp_id, mvp_kills)
+forward ClearMVPTextdraws();
+public ClearMVPTextdraws()
 {
-	if(mvp_kills > 0)
+	foreach(new i : Player)
 	{
-		// only temporary so i dont get dumb "symbol never used" warnings
-		SendClientMessageEx(playerid, COLOR_YELLOW, "[MVP] {ffffff}This round's MVP was %s with %d kills!", PlayerName(mvp_id, true), mvp_kills);
-		PlayAudioStreamForPlayer(playerid, "https://iradeo.com/stream/159756.pls");
+		StopAudioStreamForPlayer(i);
+		for(new td = 0 ; td < 4 ; td++)
+		{
+			TextDrawHideForPlayer(i, MVP_TD[td]);
+		}		
 	}
-	else
+	return 1;
+}
+
+ShowMVP(playerid, mvp_id, mvp_team, totalkills, pistolkills, smgkills, shotgunkills, assaultkills, riflekills)
+{
+	TextDrawSetPreviewModel(MVP_TD[2], PlayerInfo[mvp_id][mvp_team == 1 ? CopSkin : FugitiveSkin]);
+	TextDrawSetString(MVP_TD[1], PlayerName(mvp_id));
+	TextDrawSetString(MVP_TD[3], sprintf("Pistol Kills: %d~n~SMG Kills: %d~n~Shotgun Kills: %d~n~AR Kills: %d~n~Rifle Kills: %d~n~~y~~h~Total Kills: %d",\
+	pistolkills, smgkills, shotgunkills, assaultkills, riflekills, totalkills));
+	for(new td = 0 ; td < 4 ; td++)
 	{
-		SendClientMessageEx(playerid, COLOR_YELLOW, "[MVP] {ffffff}No one had any kills this round, therefore no MVP could be picked.");
+		TextDrawShowForPlayer(playerid, MVP_TD[td]);
 	}
+
+	StopAudioStreamForPlayer(playerid);
+	if(strcmp(PlayerInfo[mvp_id][MusicKit], "N/A")){ PlayAudioStreamForPlayer(playerid, PlayerInfo[mvp_id][MusicKit]); }
 	return 1;
 }
 
@@ -23616,7 +23709,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				if(PlayerInfo[playerid][currentTeam] == 2)
 				{
 					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed Cop %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
-					RoundKills[playerid]++;
+					RoundKills[playerid][weaponid]++;
+					RoundKills[playerid][35]++;
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);
 					SetWantedLevel(playerid, 6);
@@ -23628,7 +23722,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				if(PlayerInfo[playerid][currentTeam] == 1)
 				{
 					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has killed Fugitive %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
-					RoundKills[playerid]++;
+					RoundKills[playerid][weaponid]++;
+					RoundKills[playerid][35]++;
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);
 					SetWantedLevel(damagedid, 0);
@@ -25020,9 +25115,13 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 			if(lobbyNum > 0) SendClientMessageEx(i, COLOR_ACMD, "[!] {FFFFFF}You are in lobby #%d.", lobbyNum);
 		}
 
+		for(new wep = 0 ; wep < 36 ; wep++)
+		{
+			RoundKills[i][wep] = 0;
+		}
+
 		Iter_Clear(VehicleKeys[i]);
 
-		RoundKills[i] = 0;
 		PlayerTextDrawHide(i, StartingText[i]);
 		gameVehicle[i] = -1;
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true)
@@ -34534,6 +34633,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}VEHICLE KEYS{ffffff} was added - players start with their vehicle keys! Can be robbed from corpses.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CUSTOMIZABLE LOADOUTS{ffffff} system was added - you can now customize and make your own loadouts!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}LOADOUT PERKS{ffffff} - with custom loadouts, we also added some cool perks to use.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MUSIC KITS{ffffff} - you can use {ffff00}/musickit{ffffff} to choose a song that plays when you're MVP.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}'Some' Perks:{ffffff} - Explosive Bullets, Stim Bullets, Jammer Levels, Beanbag range/rounds & Sawed Off!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MVP{ffffff} system was added - player with most kills last round will be displayed on round end and in lobby.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti car ram{ffffff} system has been added! {c9c9c9}(toggleable through /serveroptions)\n");
@@ -35997,6 +36097,64 @@ Dialog:BUYCAREQUIPMENT(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+CMD:musickit(playerid)
+{
+	new availCol[12] = "{00FF33}";
+	new unavailCol[12] = "{FF0000}";
+	new pDialog[1024];
+	strcat(pDialog, "ID\tName\tRequirement\n");
+	strcat(pDialog, sprintf("0\tNone\t%sNone\n", availCol));
+	strcat(pDialog, sprintf("1\tVictory Royale\t%s250 Score\n", PlayerInfo[playerid][Score] >= 250 ? availCol : unavailCol));
+	strcat(pDialog, sprintf("2\tZero Deaths\t%s750 Score\n", PlayerInfo[playerid][Score] >= 750 ? availCol : unavailCol));
+	strcat(pDialog, sprintf("3\tCustom URL\t%sSilver Donator\n", PlayerInfo[playerid][Donator] >= 2 ? availCol : unavailCol));
+	Dialog_Show(playerid, MUSICKIT, DIALOG_STYLE_TABLIST_HEADERS, "Select Music Kit", pDialog, "Select", "Cancel");
+	return 1;
+}
+Dialog:MUSICKIT(playerid, response, listitem, inputtext[]) 
+{
+	if(!response) return 1;
+
+	switch(listitem)
+	{
+		case 0:
+		{
+			format(PlayerInfo[playerid][MusicKit], 255, "N/A");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You will no longer have music playing when MVP.");
+		}
+		case 1:
+		{
+			format(PlayerInfo[playerid][MusicKit], 255, "https://iradeo.com/stream/160195.pls");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}Victory Royale.");			
+		}
+		case 2:
+		{
+			format(PlayerInfo[playerid][MusicKit], 255, "https://iradeo.com/stream/160196.pls");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}Zero Deaths.");			
+		}
+		case 3:
+		{
+			if(PlayerInfo[playerid][Donator] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be Silver Donator+ to use this!");
+
+			Dialog_Show(playerid, MUSICKIT_CUSTOM, DIALOG_STYLE_INPUT, "Custom Music Kit", \
+			"{ffffff}You must enter a URL for the song.\n\
+			{00FF00}[1]{ffffff} The optimal duration of your sound should be {ffff00}6-7 seconds{ffffff}.\n\
+			{00FF00}[2]{ffffff} Using offensive music may result in a removal of your VIP status or a ban!\n\
+			{00FF00}[3]{ffffff} You can use hosting services like {ffff00}kiwi6 , iRadeo{ffffff} to host MP3 files.\n\
+			{00FF00}[4]{ffffff} Your link must be shorter than 255 characters to work.", "Set", "Cancel");
+		}
+	}
+	return 1;
+}
+Dialog:MUSICKIT_CUSTOM(playerid, response, listitem, inputtext[]) 
+{
+	if(!response) return 1;
+	if(PlayerInfo[playerid][Donator] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be Silver Donator+ to use this!");
+
+	format(PlayerInfo[playerid][MusicKit], 255, inputtext);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}Custom music kit.");
+	return 1;
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8220];
@@ -36015,7 +36173,7 @@ CMD:cmds(playerid)
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
-	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /tog weather");
+	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit");
 
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /blindfold /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime /cancel");
@@ -37538,6 +37696,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "ClanID", PlayerInfo[playerid][ClanID]);
 		cache_get_value_name_int(0, "ClanTier", PlayerInfo[playerid][ClanTier]);
 		cache_get_value_name(0, "MOTD", PlayerInfo[playerid][MOTD], 128);
+		cache_get_value_name(0, "MusicKit", PlayerInfo[playerid][MusicKit], 255);
 		cache_get_value_name(0, "Email", PlayerInfo[playerid][Email], 321);
 		cache_get_value_name_int(0, "FightingStyle", PlayerInfo[playerid][FightStyle]);
 
