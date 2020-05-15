@@ -9731,7 +9731,7 @@ public OnGameModeInit()
 	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1); // he do be kinda vibin doe
 	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1);
 
-	LobbyMVPLabel = Create3DTextLabel("{f200e6}LAST ROUND'S MVP:\n{ffffff}No one yet!\n{ffff00}69420 kills", COLOR_ME2, 1509.1080,-1072.2070,153.1753, 12.0, 1, 1);
+	LobbyMVPLabel = Create3DTextLabel("{f200e6}LAST ROUND'S MVP:\n{ffffff}No one yet!\n{ffff00}69420 kills", COLOR_ME2, 1509.1080,-1072.2070,154.1753, 12.0, 1, 1);
 
 	new lscc_lobby_fix;
 	lscc_lobby_fix = CreateObject(18763,1496.334,-1067.264,149.665,0.000,0.000,0.000, 0.0); // these objects aren't dynamic
@@ -22257,7 +22257,7 @@ StopGame(reason)
 	if(MVP_kills > 0) 
 	{
 		Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
-		SetTimer("ClearMVPTextdraws", 10000, false);
+		SetTimer("ClearMVPTextdraws", 13500, false);
 	}
 
 	#if defined dcconnector_included
