@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -1314,6 +1314,7 @@ enum ePlayerData
 	WeaponSlot[13],
 	WeaponAmmo[13],
 	PauseWeaponAC,
+	RemoveGunAtSpawn,
 
 	NOSTimer,
 	bool: NOSTimerActive,
@@ -2067,6 +2068,8 @@ stock GivePlayerWeaponEx(playerid, weaponid, ammo)
 
 	PlayerInfo[playerid][WeaponSlot][slot] = weaponid;
 	PlayerInfo[playerid][WeaponAmmo][slot] += ammo;
+
+	if(!IsPlayerSpawned(playerid)) PlayerInfo[playerid][RemoveGunAtSpawn] = gettime() + 5;
 	
  	return GivePlayerWeapon(playerid, weaponid, ammo);
 }
@@ -2080,13 +2083,18 @@ stock RemovePlayerWeaponEx(playerid, weaponid)
 
 	new slot = GetWeaponSlot(weaponid);
 
-	PlayerInfo[playerid][WeaponSlot][slot] = 0;
-	PlayerInfo[playerid][WeaponAmmo][slot] = 0;
+	if(gettime() < PlayerInfo[playerid][RemoveGunAtSpawn] && PlayerInfo[playerid][RemoveGunAtSpawn] != 0)
+	{
+		PlayerInfo[playerid][WeaponSlot][slot] = 0;
+		PlayerInfo[playerid][WeaponAmmo][slot] = 0;
+	}
 
 	ResetPlayerWeapons(playerid);
 
 	for(new i = 0; i < 13; i++)
 	{
+		if(i == slot) continue;
+
 		GivePlayerWeapon(playerid, PlayerInfo[playerid][WeaponSlot][i], PlayerInfo[playerid][WeaponAmmo][i]);
 	}
  	return 1;
@@ -2135,10 +2143,13 @@ stock ResetPlayerWeaponsEx(playerid)
 
 	PlayerInfo[playerid][PauseWeaponAC] = gettime();
 
-	for(new slot = 0; slot < 13; slot++)
+	if(gettime() < PlayerInfo[playerid][RemoveGunAtSpawn] && PlayerInfo[playerid][RemoveGunAtSpawn] != 0)
 	{
-		PlayerInfo[playerid][WeaponSlot][slot] = 0;
-		PlayerInfo[playerid][WeaponAmmo][slot] = 0;
+		for(new slot = 0; slot < 13; slot++)
+		{
+			PlayerInfo[playerid][WeaponSlot][slot] = 0;
+			PlayerInfo[playerid][WeaponAmmo][slot] = 0;
+		}
 	}
 
  	return ResetPlayerWeapons(playerid);
@@ -11027,6 +11038,7 @@ CMD:taser(playerid)
 		SetPlayerSkillLevel(playerid, WEAPONSKILL_PISTOL_SILENCED, 9999);
 	    cmd_me(playerid, "holsters their taser.");
 	    ResetPlayerWeapons(playerid);
+		
 		for (new c = 0; c < 13; c++)
   		{
     		if (weaponInSlot[playerid][c] != 0 && weaponAmmo[playerid][c] >= 1)
@@ -13284,6 +13296,7 @@ public OnPlayerConnect(playerid)
 	Iter_Remove(Bots, playerid);
 
 	PlayerInfo[playerid][PauseWeaponAC] = 0;
+	PlayerInfo[playerid][RemoveGunAtSpawn] = 0;
 
 	WarTeam[playerid] = -1;
 	SetPVarInt(playerid, "RequestingWarWith", -1);
@@ -16263,6 +16276,8 @@ public CrashCheck(playerid)
 
 public OnPlayerSpawn(playerid)
 {
+	ResetPlayerWeapons(playerid);
+
 	Iter_Clear(VehicleKeys[playerid]);
 
 	PlayerInfo[playerid][UsingExplosiveBullets] = false;
@@ -34623,23 +34638,15 @@ CMD:warinfo(playerid)
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Clan War Help", tutStr, "Okay", "");		
 }
 
-CMD:update(playerid)
-{
-	new update[2500];
 
-	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CLAN WARS{ffffff} have been added! Use {ffff00}/warinfo{ffffff} for more info!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CORPSE SYSTEM{ffffff} was added - when dead players respawn, a corpse will spawn which you can rob.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}VEHICLE KEYS{ffffff} was added - players start with their vehicle keys! Can be robbed from corpses.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CUSTOMIZABLE LOADOUTS{ffffff} system was added - you can now customize and make your own loadouts!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}LOADOUT PERKS{ffffff} - with custom loadouts, we also added some cool perks to use.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MUSIC KITS{ffffff} - you can use {ffff00}/musickit{ffffff} to choose a song that plays when you're MVP.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}'Some' Perks:{ffffff} - Explosive Bullets, Stim Bullets, Jammer Levels, Beanbag range/rounds & Sawed Off!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MVP{ffffff} system was added - player with most kills last round will be displayed on round end and in lobby.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti car ram{ffffff} system has been added! {c9c9c9}(toggleable through /serveroptions)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Weapon spawn & ammo anticheat{ffffff} was re-added with some major improvements!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} A new lobby was added with some {ffff00}dynamic features{ffffff} - leaderboard, last round MVP, etc.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} DJs can now enter {ffff00}/streamforall server{ffffff} to play the server's radio stations.\n");
+Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 0;	
+
+	new update[2048];
+	format(update, 2048, "");
+
+	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} A ton of new mapping was added throughout San Andreas.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/boardmsg{ffffff} for Senior Admin+ to change message displayed on blackboard in lobby.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/changeskin{ffffff} - Senior Admin+ can use this to set someone fugitive/cop skin.\n");
@@ -34654,9 +34661,39 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the 'you are already robbing a car/player/interior' bug.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed the unnecessary fences on Main Street.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed the animation of player getting up when being revived.\n");
+
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-	Dialog_Show(playerid, DIALOG_UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
+
+	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
+	return 1;
+}
+
+CMD:update(playerid)
+{
+	new update[2048];
+	format(update, 2048, "");
+
+	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CLAN WARS{ffffff} have been added! Use {ffff00}/warinfo{ffffff} for more info!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CORPSE SYSTEM{ffffff} was added - when dead players respawn, a corpse will spawn which you can rob.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}VEHICLE KEYS{ffffff} was added - players start with their vehicle keys! Can be robbed from corpses.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CUSTOMIZABLE LOADOUTS{ffffff} system was added - you can now customize and make your own loadouts!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}LOADOUT PERKS{ffffff} - with custom loadouts, we also added some cool perks to use.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MUSIC KITS{ffffff} - you can use {ffff00}/musickit{ffffff} to choose a song that plays when you're MVP.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}'Some' Perks:{ffffff} - Explosive Bullets, Stim Bullets, Jammer Levels, Beanbag range/rounds & Sawed Off!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MVP{ffffff} system was added - player with most kills last round will be displayed on round end and in lobby.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti car ram{ffffff} system has been added! {c9c9c9}(toggleable through /serveroptions)\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Weapon spawn & ammo anticheat{ffffff} was re-added with some major improvements!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A new lobby was added with some {ffff00}dynamic features{ffffff} - leaderboard, last round MVP, etc.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} DJs can now enter {ffff00}/streamforall server{ffffff} to play the server's radio stations.\n");
+
+
+	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
+	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
+
+
+	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Next", "Exit");
 	return 1;
 }
 
