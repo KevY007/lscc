@@ -34211,7 +34211,7 @@ CMD:setplayerclan(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new target, cid, tier;
-	if(sscanf(params, "uii", target, tier)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setplayerclan [PlayerID] [ClanID] [Tier]");
+	if(sscanf(params, "uii", target, cid, tier)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setplayerclan [PlayerID] [ClanID] [Tier]");
    
     new clanID = GetClanBySQL(cid);
 	if(clanID == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clan not found.");
