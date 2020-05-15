@@ -24467,6 +24467,14 @@ public removeHitmarker(playerid){
 	return 1;
 }
 
+forward HolsterSTIMPistol(playerid);
+public HolsterSTIMPistol(playerid){
+	cmd_reload(playerid, "");
+	return 1;
+}
+
+
+
 public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ)
 {
 	if(weaponid < 22 || weaponid > 38) return 0;
@@ -24593,7 +24601,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		else return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must have the STIM pistol {c9c9c9}(( silenced pistol )){ffffff} in your hand!");
 
 		PlayerInfo[playerid][STIMBullets]--;
-		if(PlayerInfo[playerid][STIMBullets] < 1) cmd_reload(playerid, "");
+		if(PlayerInfo[playerid][STIMBullets] < 1){ SetTimerEx("HolsterSTIMPistol", 250, false, "i", playerid); }
 	}
 
 	if(weaponid < 46 && weaponid > 0)
@@ -34773,7 +34781,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Weapon spawn & ammo anticheat{ffffff} was re-added with some major improvements!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A new lobby was added with some {ffff00}dynamic features{ffffff} - leaderboard, last round MVP, etc.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} DJs can now enter {ffff00}/streamforall server{ffffff} to play the server's radio stations.\n");
-
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/rappelall{ffffff} - pilots can now force rappel all passengers from their helicopter.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -34911,6 +34919,35 @@ CMD:rappel(playerid)
 			else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You're not even in a vehicle!");
 		}
 		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are already rapelling!");
+	}
+	else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be a Cop to use this!");
+	return 1;
+}
+
+CMD:rappelall(playerid)
+{
+	if(PlayerInfo[playerid][currentTeam] == 1)
+	{
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			if(GetPlayerVehicleSeat(playerid) == 0)
+			{
+				if((GetVehicleModel(GetPlayerVehicleID(playerid)) == 487 || GetVehicleModel(GetPlayerVehicleID(playerid)) == 497) /*&& (GetPlayerVehicleSeat(playerid) != 0)*/)//If its a Marverick and player is a passenger.
+				{
+					foreach(new i : Cops)
+					{
+						if(GetPlayerVehicleID(i) == GetPlayerVehicleID(playerid) && i != playerid)
+						{
+							cmd_rappel(i);
+						}
+					}
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Attempting to rappel all cops from your helicopter...");
+				}
+				else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a (Police) Maverick to use this!");
+			}
+			else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must pilot a (Police) Maverick to use this!");
+		}
+		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You're not even in a vehicle!");
 	}
 	else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be a Cop to use this!");
 	return 1;
