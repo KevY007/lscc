@@ -13325,6 +13325,7 @@ CMD:iamabot(playerid, const params[])
 }
 
 new bool:ramWarnSent[MAX_PLAYERS];
+new bool:beanbagProtection[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
@@ -13346,6 +13347,7 @@ public OnPlayerConnect(playerid)
 
 	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 
+	beanbagProtection[playerid] = false;
 	botOOCMsg[playerid] = false;
 	ramWarnSent[playerid] = false;
 	cancelledAction[playerid] = false;
@@ -22160,6 +22162,8 @@ StopGame(reason)
 				StopAudioStreamForPlayer(i);
 			}
 		}
+		
+		beanbagProtection[i] = false;
 		isRobbingTeleport[i] = -1;
 		KillTimer(killWoundedTimer[i]);
 		wasRobbed[i] = false;
@@ -22296,6 +22300,13 @@ ShowMVP(playerid, mvp_id, mvp_team, totalkills, pistolkills, smgkills, shotgunki
 	return 1;
 }
 
+forward DisableBeanbagProtection(playerid);
+public DisableBeanbagProtection(playerid)
+{	
+	beanbagProtection[playerid] = false;
+	return 1;
+}
+
 public OnPlayerStateChange(playerid, newstate, oldstate)
 {
 	UpdatePlayerVariable(playerid);
@@ -22427,6 +22438,13 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 	}
 	if(newstate == PLAYER_STATE_ONFOOT && (oldstate == PLAYER_STATE_DRIVER || oldstate == PLAYER_STATE_PASSENGER))
 	{
+
+		if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false)
+		{
+			SetPlayerChatBubble(playerid, "(( BEANBAG PROTECTION ))", COLOR_GROVE, 10.0, 2000);
+			SetTimerEx("DisableBeanbagProtection", 2000, false, "i", playerid);		
+			beanbagProtection[playerid] = true;
+		}
 
 	    foreach(new x : Player)
 		{
@@ -22993,90 +23011,98 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		tazeChance = random(99);
 		if(IsPlayerConnected(playerid) && PlayerInfo[playerid][currentTeam] == 1 && tazerEquipped[playerid] == true)
 		{
-			if(tazeChance > 20)
+			if(beanbagProtection[damagedid] == false)
 			{
-				if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 2 && !PlayerInfo[damagedid][hasShot])
+				if(tazeChance > 20)
 				{
-					if(IsPlayerInAnyVehicle(damagedid) && !IsVehicleBike(GetPlayerVehicleID(damagedid)))
+					if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 2 && !PlayerInfo[damagedid][hasShot])
 					{
-						new Float: hp;
-						GetPlayerHealth(damagedid, hp);
-						SetPlayerHealth(damagedid, hp);
-						return 0;
-					}
-
-					new Float:dist = 10.5;
-					switch(weaponid)
-					{
-						case 23: dist = 10.5;
-						case 25: 
+						if(IsPlayerInAnyVehicle(damagedid) && !IsVehicleBike(GetPlayerVehicleID(damagedid)))
 						{
-							dist = 16.5;
-							if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 10.0;
-							if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 10.0;
+							new Float: hp;
+							GetPlayerHealth(damagedid, hp);
+							SetPlayerHealth(damagedid, hp);
+							return 0;
+						}
+
+						new Float:dist = 10.5;
+						switch(weaponid)
+						{
+							case 23: dist = 10.5;
+							case 25: 
+							{
+								dist = 16.5;
+								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 10.0;
+								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 10.0;
+							}
+						}
+
+						if(PlayerInfo[playerid][Donator] > 0) dist += (3.0 * PlayerInfo[playerid][Donator]);
+						if(IsPlayerInAnyVehicle(damagedid) && weaponid == 23) dist = 0.0;
+						if(GetDistanceBetweenPlayers(playerid, damagedid) <= dist && playerTazed[damagedid] == false && playerWounded[damagedid] <= 1)
+						{
+							new bool: wasInVeh = false;
+							if(IsPlayerInAnyVehicle(damagedid))
+							{
+								wasInVeh = true;
+								new Float:X, Float:Y, Float:Z;
+								GetVehicleModelInfo(GetVehicleModel(GetPlayerVehicleID(damagedid)), VEHICLE_MODEL_INFO_SIZE, X, Y, Z);
+								Z += 0.25;
+								new Float:pX, Float:pY, Float:pZ;
+								GetPlayerPos(damagedid, pX, pY, pZ);
+								pZ += Z;
+								SetPlayerPos(damagedid, pX, pY, pZ);
+							}
+
+							new animlib[32], animname[32];
+							GetAnimationName(GetPlayerAnimationIndex(damagedid),animlib,32,animname,32);
+							if(strcmp(animname, "KO_skid_front") && strcmp(animname, "Sweet_injuredloop") || wasInVeh == true)
+							{
+								SetPlayerDrunkLevel(playerid, 1000);
+								
+								TogglePlayerControllable(damagedid, false);
+
+								if(weaponid == 23)
+								{
+									ApplyAnimation(damagedid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
+									ApplyAnimation(damagedid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
+								}
+								else
+								{
+									ApplyAnimation(damagedid, "SWEET", "Sweet_injuredloop", 4.1, 0, 1, 1, 1, 0);
+									ApplyAnimation(damagedid, "SWEET", "Sweet_injuredloop", 4.1, 0, 1, 1, 1, 0);
+								}
+
+								SetTimerEx("ApplyTzAnim", 500, false, "dd", damagedid, weaponid);
+
+								new time = 15000;
+								switch(weaponid)
+								{
+									case 25: time = 30000, cmd_me(damagedid, sprintf("gets hit by a beanbag round from %s's shotgun and falls down%s", \
+										PlayerName(playerid), (wasInVeh == true) ? "." : "."));
+									case 23: time = 15000, cmd_me(damagedid, sprintf("gets tased by %s's taser%s", \
+										PlayerName(playerid), (wasInVeh == true) ? "." : "."));
+								}
+								tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", time, false, "i", damagedid);
+								playerTazed[damagedid] = true;
+							}
 						}
 					}
-
-					if(PlayerInfo[playerid][Donator] > 0) dist += (3.0 * PlayerInfo[playerid][Donator]);
-					if(IsPlayerInAnyVehicle(damagedid) && weaponid == 23) dist = 0.0;
-					if(GetDistanceBetweenPlayers(playerid, damagedid) <= dist && playerTazed[damagedid] == false && playerWounded[damagedid] <= 1)
+					if(PlayerInfo[damagedid][hasShot])
 					{
-						new bool: wasInVeh = false;
-						if(IsPlayerInAnyVehicle(damagedid))
-						{
-							wasInVeh = true;
-							new Float:X, Float:Y, Float:Z;
-							GetVehicleModelInfo(GetVehicleModel(GetPlayerVehicleID(damagedid)), VEHICLE_MODEL_INFO_SIZE, X, Y, Z);
-							Z += 0.25;
-							new Float:pX, Float:pY, Float:pZ;
-							GetPlayerPos(damagedid, pX, pY, pZ);
-							pZ += Z;
-							SetPlayerPos(damagedid, pX, pY, pZ);
-						}
-
-						new animlib[32], animname[32];
-						GetAnimationName(GetPlayerAnimationIndex(damagedid),animlib,32,animname,32);
-						if(strcmp(animname, "KO_skid_front") && strcmp(animname, "Sweet_injuredloop") || wasInVeh == true)
-						{
-							SetPlayerDrunkLevel(playerid, 1000);
-							
-							TogglePlayerControllable(damagedid, false);
-
-							if(weaponid == 23)
-							{
-								ApplyAnimation(damagedid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
-								ApplyAnimation(damagedid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
-							}
-							else
-							{
-								ApplyAnimation(damagedid, "SWEET", "Sweet_injuredloop", 4.1, 0, 1, 1, 1, 0);
-								ApplyAnimation(damagedid, "SWEET", "Sweet_injuredloop", 4.1, 0, 1, 1, 1, 0);
-							}
-
-							SetTimerEx("ApplyTzAnim", 500, false, "dd", damagedid, weaponid);
-
-							new time = 15000;
-							switch(weaponid)
-							{
-								case 25: time = 30000, cmd_me(damagedid, sprintf("gets hit by a beanbag round from %s's shotgun and falls down%s", \
-									PlayerName(playerid), (wasInVeh == true) ? "." : "."));
-								case 23: time = 15000, cmd_me(damagedid, sprintf("gets tased by %s's taser%s", \
-									PlayerName(playerid), (wasInVeh == true) ? "." : "."));
-							}
-							tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", time, false, "i", damagedid);
-							playerTazed[damagedid] = true;
-						}
+						SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target has shot. They cannot be tased now.");
 					}
 				}
-				if(PlayerInfo[damagedid][hasShot])
+				else
 				{
-					SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target has shot. They cannot be tased now.");
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Failed to taze the player! Try again.");
 				}
 			}
 			else
 			{
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Failed to taze the player! Try again.");
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player is under two second beanbag/tazer protection!");
 			}
+			
 			new Float: hp;
 			GetPlayerHealth(damagedid, hp);
 			SetPlayerHealth(damagedid, hp);
@@ -25213,8 +25239,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 		PlayerTextDrawHide(i, StartingText[i]);
 		gameVehicle[i] = -1;
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true)
-		{
-			cmd_mapinfo(i);
+		{		
+			beanbagProtection[i] = false;
+			//cmd_mapinfo(i); - currently disabled because it was buggy and displaying wrong info
 			SetWantedLevel(i, 0);
 			Iter_Remove(DerbyPlayers, i);
 			SetPlayerInterior(i, 0);
@@ -34819,8 +34846,8 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
 
-	new update[2048];
-	format(update, 2048, "");
+	new update[2150];
+	format(update, 2150, "");
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} A ton of new mapping was added throughout San Andreas.\n");
@@ -34829,6 +34856,7 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/playertocar{ffffff} - Trial Admin+ can now teleport players to specific car IDs.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/setplayerclan{ffffff} - Lead Admin+ can now add players to clans.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/rpm{ffffff} to reply to last PM sender.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives will now have a two-second protection from being beanbagged/tased when exiting car.\n");
 	strcat(update, "{FF6347}[GOAT+]{FFFFFF} Fugitives will now spawn with their selected vehicle regardless of seat issue or not.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
