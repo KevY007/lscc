@@ -36143,7 +36143,9 @@ CMD:musickit(playerid)
 	strcat(pDialog, sprintf("0\tNone\t%sNone\n", availCol));
 	strcat(pDialog, sprintf("1\tVictory Royale\t%s250 Score\n", PlayerInfo[playerid][Score] >= 250 ? availCol : unavailCol));
 	strcat(pDialog, sprintf("2\tZero Deaths\t%s750 Score\n", PlayerInfo[playerid][Score] >= 750 ? availCol : unavailCol));
-	strcat(pDialog, sprintf("3\tCustom URL\t%sSilver Donator\n", PlayerInfo[playerid][Donator] >= 2 ? availCol : unavailCol));
+	strcat(pDialog, sprintf("3\tAWOLNATION\t%s1500 Score\n", PlayerInfo[playerid][Score] >= 1500 ? availCol : unavailCol));
+	strcat(pDialog, sprintf("4\tDMX\t%s1750 Score\n", PlayerInfo[playerid][Score] >= 1750 ? availCol : unavailCol));
+	strcat(pDialog, sprintf("5\tCustom URL\t%sSilver Donator\n", PlayerInfo[playerid][Donator] >= 2 ? availCol : unavailCol));
 	Dialog_Show(playerid, MUSICKIT, DIALOG_STYLE_TABLIST_HEADERS, "Select Music Kit", pDialog, "Select", "Cancel");
 	return 1;
 }
@@ -36169,6 +36171,16 @@ Dialog:MUSICKIT(playerid, response, listitem, inputtext[])
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}Zero Deaths.");			
 		}
 		case 3:
+		{
+			format(PlayerInfo[playerid][MusicKit], 255, "https://iradeo.com/stream/160197.pls");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}AWOLNATION.");			
+		}
+		case 4:
+		{
+			format(PlayerInfo[playerid][MusicKit], 255, "https://iradeo.com/stream/160198.pls");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have chosen music kit: {ffff00}DMX.");
+		}
+		default:
 		{
 			if(PlayerInfo[playerid][Donator] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be Silver Donator+ to use this!");
 
