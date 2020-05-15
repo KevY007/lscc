@@ -2138,8 +2138,7 @@ stock ResetPlayerWeaponsEx(playerid)
 		PlayerInfo[playerid][WeaponAmmo][slot] = 0;
 	}
 
-	ResetPlayerWeapons(playerid);
- 	return 1;
+ 	return ResetPlayerWeapons(playerid);
 }
 
 #if defined _ALS_GivePlayerWeapon
@@ -16206,8 +16205,6 @@ public CrashCheck(playerid)
 
 public OnPlayerSpawn(playerid)
 {
-	ResetPlayerWeapons(playerid);
-
 	Iter_Clear(VehicleKeys[playerid]);
 
 	PlayerInfo[playerid][UsingExplosiveBullets] = false;
@@ -28992,9 +28989,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		}
 		CreateCorpse(playerid);
 	}
-
-	ResetPlayerWeapons(playerid);
-
+	
 	PlayerInfo[playerid][CarBombOn] = -1;
 	playerWounded[playerid] = 0;
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
