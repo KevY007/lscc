@@ -34109,6 +34109,28 @@ CMD:p2p(playerid, const params[])
 	return 1;
 }
 
+CMD:p2c(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+
+	new who, to;
+	if(sscanf(params, "ui", who, to)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] p2p (who to teleport)(car id)");
+	if(!IsPlayerConnected(who)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid player ID!");
+	if(!IsValidVehicle(to)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid car ID!");
+	if(PlayerInfo[who][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This admin is a higher level than you!");
+	new Float:vX, Float:vY, Float:vZ;
+	GetVehiclePos(to, vX, vY, vZ);
+	SetPlayerPos(who, vX, vY, vZ+1.0);
+	SetTimerEx("Unfreeze", 1000, false, "d", who);
+	if(!PlayerInfo[playerid][Anonymous])
+	{
+		SendClientMessageEx(who, COLOR_POWDERBLUE, "Admin %s has teleported you to car ID %d", PlayerName(playerid, true), to);
+	}
+	SendAdminMessage(sprintf("%s %s has teleported %s to car ID %d's position.", AdminLevelName(playerid), PlayerName(playerid, true), PlayerName(who, true), to));
+	return 1;
+}
+CMD:playertocar(playerid, const params[]) return cmd_p2c(playerid, params);
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -34133,7 +34155,7 @@ CMD:acmds(playerid)
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /r(ange)freeze /p2p /gotoloc /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /r(ange)freeze /p2p /p2c /gotoloc /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ounjail /ocheckplayer /setskin /removeguns", AdminLevelNameEx(2, true)));
@@ -34165,11 +34187,42 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /motd /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars ", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:ochangepass(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command!");
+	new name[24], pass[65];
+	if(sscanf(params, "s[24]s[65]", name, pass)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ochangepass (account name)(password)");
+	if(strlen(pass) > 64) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Keep the password under 64 characters!");
+
+	static QueryPass[512];
+	format(QueryPass, 512, "");
+
+	mysql_format(Database, QueryPass, sizeof(QueryPass), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", name);
+	new Cache:passcache = mysql_query(Database, QueryPass);
+	if(cache_num_rows() <= 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} An account with that name was not found!");
+	if(GetPlayerIDFromName(name) != INVALID_PLAYER_ID) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} That player is currently online!");
+	new accid;
+	cache_get_value_name_int(0, "ID", accid);
+	cache_delete(passcache);
+	new newSalt[11];
+	new newPass[65];
+	for (new i = 0; i < 10; i++)
+	{
+		newSalt[i] = random(79) + 47;
+	}	
+	newSalt[10] = 0;
+	SHA256_PassHash(pass, newSalt, newPass, 65);
+	mysql_format(Database, QueryPass, sizeof(QueryPass), "UPDATE `Accounts` SET `Password` = '%e' , `Salt` = '%e' WHERE `ID` = %d", newPass, newSalt, accid);
+	mysql_query(Database, QueryPass, false);
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "(ID:%d) %s's password changed to {ffffff}%s ", accid, name, pass);
 	return 1;
 }
 
@@ -34743,7 +34796,8 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	strcat(update, "{00FF00}[+]{FFFFFF} A ton of new mapping was added throughout San Andreas.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/boardmsg{ffffff} for Senior Admin+ to change message displayed on blackboard in lobby.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/changeskin{ffffff} - Senior Admin+ can use this to set someone fugitive/cop skin.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added /rpm to reply pm.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/playertocar{ffffff} - Trial Admin+ can now teleport players to specific car IDs.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/rpm{ffffff} to reply to last PM sender.\n");
 	strcat(update, "{FF6347}[GOAT+]{FFFFFF} Fugitives will now spawn with their selected vehicle regardless of seat issue or not.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
