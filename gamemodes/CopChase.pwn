@@ -29511,6 +29511,31 @@ CMD:removeroadblock(playerid)
 	return 1;
 }
 
+CMD:place(playerid, const params[])
+{
+	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Only cops can use this!");
+	new option[16];
+	if(sscanf(params, "s[16]", option)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] place rb - roadblock | sp - spike");
+
+	if(!strcmp(option, "roadblock")) return cmd_placeroadblock(playerid);
+	else if(!strcmp(option, "spike")) return cmd_placespike(playerid);
+	if(!strcmp(option, "rb")) return cmd_placeroadblock(playerid);
+	else if(!strcmp(option, "sp")) return cmd_placespike(playerid);
+	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] place rb - roadblock | sp - spike");
+}
+CMD:remove(playerid, const params[])
+{
+	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Only cops can use this!");
+	new option[16];
+	if(sscanf(params, "s[16]", option)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] remove rb - roadblock | sp - spike");
+
+	if(!strcmp(option, "roadblock")) return cmd_removeroadblock(playerid);
+	else if(!strcmp(option, "spike")) return cmd_removespike(playerid);
+	if(!strcmp(option, "rb")) return cmd_removeroadblock(playerid);
+	else if(!strcmp(option, "sp")) return cmd_removespike(playerid);
+	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] remove rb - roadblock | sp - spike");
+}
+
 CMD:placeroadblock(playerid)
 {
 	if(PlayerInfo[playerid][PlacedBlockades] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have placed %d/%d blockades!", PlayerInfo[playerid][PlacedBlockades], 3);
@@ -34851,6 +34876,8 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} A ton of new mapping was added throughout San Andreas.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/place (rb/sp){ffffff}, a much faster alternative for /placeroadblock and /placespike.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/remove (rb/sp){ffffff}, a much faster alternative for /removeroadblock and /removespike.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/boardmsg{ffffff} for Senior Admin+ to change message displayed on blackboard in lobby.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/changeskin{ffffff} - Senior Admin+ can use this to set someone fugitive/cop skin.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/playertocar{ffffff} - Trial Admin+ can now teleport players to specific car IDs.\n");
@@ -36475,12 +36502,13 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /low /admins /spec /medkit /toolkit /nitrous");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun /swapseats");
-	strcat(cmdStr, "\n{F4DCDC}[GAME] /hydraulics /carequipment");
+	strcat(cmdStr, "\n{F4DCDC}[GAME] /hydraulics /carequipment ; /reload - for loadout perks ;");
 
 	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject /rob /robcar /steal");
 
 	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /cartake /placespike /placeroadblock /removeroadblock /r /m(egaphone) /tr(acker)");
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram /defusekit");
+	strcat(cmdStr, "\n{3366FF}[COP] /remove /place");
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
