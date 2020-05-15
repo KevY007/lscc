@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -1310,11 +1310,13 @@ enum ePlayerData
 
 	AtCorpse,
 	TookItemsFromCorpse,
+	bool: CorpseThisRound,
 
 	WeaponSlot[13],
 	WeaponAmmo[13],
 	PauseWeaponAC,
-	RemoveGunAtSpawn,
+
+	LastPMFrom,
 
 	NOSTimer,
 	bool: NOSTimerActive,
@@ -2068,8 +2070,6 @@ stock GivePlayerWeaponEx(playerid, weaponid, ammo)
 
 	PlayerInfo[playerid][WeaponSlot][slot] = weaponid;
 	PlayerInfo[playerid][WeaponAmmo][slot] += ammo;
-
-	if(!IsPlayerSpawned(playerid)) PlayerInfo[playerid][RemoveGunAtSpawn] = gettime() + 5;
 	
  	return GivePlayerWeapon(playerid, weaponid, ammo);
 }
@@ -2083,11 +2083,8 @@ stock RemovePlayerWeaponEx(playerid, weaponid)
 
 	new slot = GetWeaponSlot(weaponid);
 
-	if(gettime() < PlayerInfo[playerid][RemoveGunAtSpawn] && PlayerInfo[playerid][RemoveGunAtSpawn] != 0)
-	{
-		PlayerInfo[playerid][WeaponSlot][slot] = 0;
-		PlayerInfo[playerid][WeaponAmmo][slot] = 0;
-	}
+	PlayerInfo[playerid][WeaponSlot][slot] = 0;
+	PlayerInfo[playerid][WeaponAmmo][slot] = 0;
 
 	ResetPlayerWeapons(playerid);
 
@@ -2143,13 +2140,10 @@ stock ResetPlayerWeaponsEx(playerid)
 
 	PlayerInfo[playerid][PauseWeaponAC] = gettime();
 
-	if(gettime() < PlayerInfo[playerid][RemoveGunAtSpawn] && PlayerInfo[playerid][RemoveGunAtSpawn] != 0)
+	for(new slot = 0; slot < 13; slot++)
 	{
-		for(new slot = 0; slot < 13; slot++)
-		{
-			PlayerInfo[playerid][WeaponSlot][slot] = 0;
-			PlayerInfo[playerid][WeaponAmmo][slot] = 0;
-		}
+		PlayerInfo[playerid][WeaponSlot][slot] = 0;
+		PlayerInfo[playerid][WeaponAmmo][slot] = 0;
 	}
 
  	return ResetPlayerWeapons(playerid);
@@ -2433,6 +2427,8 @@ public OnPlayerGiveDamageDynamicActor(playerid, actorid, Float:amount, weaponid,
 			{
 				CorpseData[eCID][BulletAmount]++;
 
+				SetActorPos(actorid, CorpseData[eCID][cX], CorpseData[eCID][cY], CorpseData[eCID][cZ]);
+
 				UpdateCorpse(eCID);
 
 				if(CorpseData[eCID][Destroyed]) Streamer_Update(playerid, -1);
@@ -2447,7 +2443,7 @@ CanAccessCorpse(playerid, corpseid) {
 	if(!Iter_Contains(Corpses, corpseid)) return 0;
 
 	if(!IsPlayerInRangeOfPoint(playerid, 2.0, CorpseData[corpseid][cX], CorpseData[corpseid][cY], CorpseData[corpseid][cZ]) \
-				&& GetPlayerVirtualWorld(playerid) != CorpseData[corpseid][cVw]) return 0;
+			|| GetPlayerVirtualWorld(playerid) != CorpseData[corpseid][cVw]) return 0;
 
 	if(CorpseData[corpseid][Contents] == 0) return 0;
 
@@ -2457,21 +2453,36 @@ CanAccessCorpse(playerid, corpseid) {
 
 ShowPlayerCorpseInventory(playerid, c)
 {
-	if(!Iter_Contains(Corpses, c)) return 1;
+	if(!Iter_Contains(Corpses, c)) 
+	{
+		if(!playerWounded[playerid]) 
+		{
+			ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+		}
+		return 1;
+	}
 	if(CorpseData[c][Contents] < 1)
 	{
 		if(PlayerInfo[playerid][TookItemsFromCorpse] >= 1)
 		{
 			Action(playerid, "grabs some items from the corpse.");
-			if(!playerWounded[playerid]) 
-			{
-				ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-			}
+			
 			PlayerInfo[playerid][TookItemsFromCorpse] = 0;
+		}
+		if(!playerWounded[playerid]) 
+		{
+			ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 		}
 		return 1;
 	}
-	if(!CanAccessCorpse(playerid, c)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot access this corpse.");
+	if(!CanAccessCorpse(playerid, c)) 
+	{
+		if(!playerWounded[playerid]) 
+		{
+			ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+		}
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot access this corpse.");
+	}
 
 
 	SetPlayerChatBubble(playerid, "* is accessing the corpse.", COLOR_DARKGREENLSRP, 17.5, 1000);
@@ -2523,18 +2534,27 @@ Dialog:CORPSETAKE(playerid, response, listitem, inputtext[])
 		if(PlayerInfo[playerid][TookItemsFromCorpse] >= 1)
 		{
 			Action(playerid, "grabs some items from the corpse.");
-			if(!playerWounded[playerid]) 
-			{
-				ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-			}
+
 			PlayerInfo[playerid][TookItemsFromCorpse] = 0;
+		}
+
+		if(!playerWounded[playerid]) 
+		{
+			ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 		}
 		return 1;
 	}
 	if(!PlayerInfo[playerid][LoggedIn]) return 1;
 
 	new c = PlayerInfo[playerid][AtCorpse];
-	if(!CanAccessCorpse(playerid, c)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot access this corpse anymore.");
+	if(!CanAccessCorpse(playerid, c))
+	{
+		if(!playerWounded[playerid]) 
+		{
+			ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+		}
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot access this corpse anymore.");
+	}
 
 	new curPointer = 0;
 	for(new i = 0; i < 13; i++)
@@ -5164,6 +5184,11 @@ Float:GetDistanceBetweenPlayers(playerid,targetplayerid)
     }
     GetPlayerPos(playerid,x1,y1,z1);
     GetPlayerPos(targetplayerid,x2,y2,z2);
+    return floatsqroot(floatpower(floatabs(floatsub(x2,x1)),2)+floatpower(floatabs(floatsub(y2,y1)),2)+floatpower(floatabs(floatsub(z2,z1)),2));
+}
+
+Float:GetDistanceBetweenPoints(Float: x1, Float: y1, Float: z1, Float: x2, Float: y2, Float: z2)
+{
     return floatsqroot(floatpower(floatabs(floatsub(x2,x1)),2)+floatpower(floatabs(floatsub(y2,y1)),2)+floatpower(floatabs(floatsub(z2,z1)),2));
 }
 
@@ -11231,6 +11256,8 @@ CMD:lobby(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true)
 	{
 		SetPlayerHealth(playerid, 0.0);
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in the game right now, you are being killed to exit the game.");
+		return 1;
 	}
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Lobby");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sending you to the Lobby! ");
@@ -11286,6 +11313,7 @@ CMD:lobby(playerid, const params[])
 		&& !Iter_Contains(AdminVehicles, gameVehicle[playerid]) && !Iter_Contains(Rentals, gameVehicle[playerid])) 
 			Iter_Remove(FreeroamVehicles, gameVehicle[playerid]), DestroyVehicle(gameVehicle[playerid]), gameVehicle[playerid] = INVALID_VEHICLE_ID;
     }
+
 	SpawnPlayer(playerid);
 	if(IsValidVehicle(gameVehicle[playerid]))
     {
@@ -12596,6 +12624,8 @@ CMD:pm(playerid, const params[])
    	SendClientMessageEx(iPlayer, COLOR_GOLD, "(( %s(%d): %s ))", PlayerName(playerid, true), playerid, iText);
   	SendClientMessageEx(playerid, COLOR_GOLD, "(( PM to %s(%d): %s ))", PlayerName(iPlayer, true), iPlayer, iText);
 
+	PlayerInfo[iPlayer][LastPMFrom] = playerid;
+
 	PlayerPlaySound(playerid, 1085, 0.0, 0.0, 0.0);
 	PlayerPlaySound(iPlayer, 1085, 0.0, 0.0, 0.0);
   
@@ -12624,6 +12654,19 @@ CMD:pm(playerid, const params[])
 	}
  	return 1;
 }
+
+CMD:rpm(playerid, const params[])
+{
+	if(!IsPlayerConnected(PlayerInfo[playerid][LastPMFrom])) return SendClientMessageEx(playerid, COLOR_RED, "No last PM connected target!");
+
+	new iText[256];
+ 	if( sscanf ( params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] rpm (message)");
+
+	new szParams[384];
+	format(szParams, sizeof szParams, "%d %s", PlayerInfo[playerid][LastPMFrom], iText);
+	return cmd_pm(playerid, szParams);
+}
+
 
 public OnPlayerText(playerid, text[])
 {
@@ -13296,7 +13339,7 @@ public OnPlayerConnect(playerid)
 	Iter_Remove(Bots, playerid);
 
 	PlayerInfo[playerid][PauseWeaponAC] = 0;
-	PlayerInfo[playerid][RemoveGunAtSpawn] = 0;
+	PlayerInfo[playerid][LastPMFrom] = -1;
 
 	WarTeam[playerid] = -1;
 	SetPVarInt(playerid, "RequestingWarWith", -1);
@@ -13308,6 +13351,7 @@ public OnPlayerConnect(playerid)
 	cancelledAction[playerid] = false;
 	SwappingWith[playerid] = -1;
 	lastSwapTime[playerid] = gettime();
+	PlayerInfo[playerid][CorpseThisRound] = false;
 
 	nosHoldTime[playerid] = 0;
 
@@ -14221,6 +14265,7 @@ public OnPlayerDisconnect(playerid, reason)
 
 	foreach(new p : Player)
 	{
+		if(PlayerInfo[p][LastPMFrom] == playerid) PlayerInfo[p][LastPMFrom] = -1;
 		if(PlayerInfo[p][VehicleOfferedTo] != INVALID_PLAYER_ID)
 		{
 			if(PlayerInfo[p][VehicleOfferedTo] == playerid)
@@ -23215,26 +23260,26 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 26:
 			{
-				damage = 32.5;
+				damage = 22.5;
 				penetration = 40.0;
 				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
 				{
-					damage = 50.0;
+					damage = 35.0;
 					penetration = 75.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 				{
-					damage = 47.0;
+					damage = 30.0;
 					penetration = 30.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
 				{
-					damage = 34.0;
+					damage = 25.0;
 					penetration = 20.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 25.0)
 				{
-					damage = 26.5;
+					damage = 22.5;
 					penetration = 0.0;
 				}
 				if(bodypart == 9)
@@ -24453,10 +24498,38 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			case BULLET_HIT_TYPE_VEHICLE: GetVehiclePos(hitid, explosionX, explosionY, explosionZ);
 		}
 
-		CreateExplosion(explosionX, explosionY, explosionZ, 11, 10.0);
+		CreateExplosion(explosionX, explosionY, explosionZ, 11, 15.0);
 
 		SetPlayerShot(playerid, "Terrorist Attack (Explosive Bullet)");
 
+		new Float:zAng;
+		new Float:vPos[3];
+		new Float:vel[3];
+		foreach(new v : Vehicle)
+		{
+			if(!IsValidVehicle(v)) continue;
+
+			GetVehiclePos(v, vPos[0], vPos[1], vPos[2]);
+			GetVehicleZAngle(v, zAng);
+			GetVehicleVelocity(v, vel[0], vel[1], vel[2]);
+
+			if(GetDistanceBetweenPoints(vPos[0], vPos[1], vPos[2], explosionX, explosionY, explosionZ) < 15.0)
+			{
+				switch(random(2))
+				{
+					case 1:
+					{
+						SetVehicleZAngle(v, (zAng + 45.0));
+						SetVehicleVelocity(v, (vel[0] * 0.45), (vel[1] * 0.45), (vel[2] * 0.45));
+					}
+					default:
+					{
+						SetVehicleZAngle(v, (zAng - 45.0));
+						SetVehicleVelocity(v, (vel[0] * -0.45), (vel[1] * -0.45), (vel[2] * -0.45));
+					}
+				}
+			}
+		}
 		PlayerInfo[playerid][ExplosiveBullets]--;
 		if(PlayerInfo[playerid][ExplosiveBullets] < 1) cmd_reload(playerid, "");
 	}
@@ -28313,7 +28386,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					{
 						if(PlayerInfo[playerid][Score] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
-						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+1 STIM shot.");
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}+1 STIM shot.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
 				}
@@ -28669,6 +28742,7 @@ GiveFugitiveWeapons(f)
 					{
 						PlayerInfo[f][ExplosiveBullets]++;
 						PlayerInfo[f][UsingExplosiveBullets] = false;
+						ShowInfoBox(f, "Explosive Bullet", "You have a special bullet, /reload to use it.", 3);
 					}
 					case 6: 
 					{
@@ -28836,12 +28910,22 @@ GiveCopWeapons(c)
 							BeanbagBullets[c] += 3;
 							ShowInfoBox(c, "Custom Loadout", "You have received +3 beanbag bullets.", 2);
 						}
-						case 5: PlayerInfo[c][STIMBullets]++;
+						case 5:
+						{
+							PlayerInfo[c][STIMBullets]++;
+							PlayerInfo[c][UsingSTIMBullets] = false;
+							ShowInfoBox(c, "Stim Pistol", "You have a stim pistol, /reload to use it.", 3);
+						}
 					}
 					switch(PlayerInfo[c][CustomLoadoutCop][3])
 					{
 						case 3: SetPlayerArmour(c, 300.0);
-						case 4: PlayerInfo[c][STIMBullets]++;
+						case 4: 
+						{
+							PlayerInfo[c][STIMBullets]++;
+							PlayerInfo[c][UsingSTIMBullets] = false;
+							ShowInfoBox(c, "Stim Pistol", "You have a stim pistol, /reload to use it.", 3);
+						}
 					}
 				}
 				case 4:
@@ -29109,6 +29193,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 
 	ResetPlayerDamages(playerid);
+	ResetPlayerWeapons(playerid);
 
 	if(reason <= 46 || reason == 255 || reason == 47 || reason == 53)
 	{
@@ -34650,6 +34735,7 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	strcat(update, "{00FF00}[+]{FFFFFF} A ton of new mapping was added throughout San Andreas.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/boardmsg{ffffff} for Senior Admin+ to change message displayed on blackboard in lobby.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/changeskin{ffffff} - Senior Admin+ can use this to set someone fugitive/cop skin.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added /rpm to reply pm.\n");
 	strcat(update, "{FF6347}[GOAT+]{FFFFFF} Fugitives will now spawn with their selected vehicle regardless of seat issue or not.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
@@ -35123,7 +35209,7 @@ CMD:jammer(playerid)
 		if(PlayerInfo[playerid][CustomLoadoutFugi][2] == 6) jammerLevel++;
 		if(PlayerInfo[playerid][CustomLoadoutFugi][3] == 4) jammerLevel++;
 		
-		if(jammerLevel >= 2) SendClientMessageEx(playerid, COLOR_ACMD, "[Custom Loadout] {FFFFFF}Your jammer is active for %d seconds.", (jammerLevel * 60000) / 10000);
+		if(jammerLevel >= 2) SendClientMessageEx(playerid, COLOR_ACMD, "[Custom Loadout] {FFFFFF}Your jammer is level is %d. (each level = +60 seconds)", jammerLevel);
 	}
 	JammerTimer[playerid] = SetTimerEx("JammerOff", jammerLevel * 60000, false, "i", playerid);
 
@@ -36226,7 +36312,7 @@ CMD:cmds(playerid)
 
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /blindfold /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime /cancel");
-	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam");
+	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam /rpm");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /tog hitsound /clearmychat /credits /update /autoooc /bounty /myweather /requestcar /lobby /derby");
 
 	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /tog pairing /war /acceptwar");
@@ -38682,8 +38768,11 @@ CMD:reload(playerid, const params[]) //88
 		}
 		default:
 		{
-			if(!PlayerInfo[playerid][UsingExplosiveBullets] || !PlayerInfo[playerid][UsingSTIMBullets]) 
-				return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot reload this weapon!");
+			if(PlayerInfo[playerid][STIMBullets] < 1) // no stims, so they can just /reload for a stim without having to have a proper gun as it gives one instead
+			{
+				if(!PlayerInfo[playerid][UsingExplosiveBullets] || !PlayerInfo[playerid][UsingSTIMBullets]) 
+					return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot reload this weapon!");
+			}
 		}
 	}
 
