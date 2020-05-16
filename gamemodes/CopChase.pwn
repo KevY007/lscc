@@ -982,7 +982,8 @@ enum eClanInfo
 	PeaceHours,
 	ClanMOTD[128],
 	ClanSkin,
-	CarsUnlocked[1024]
+	CarsUnlocked[1024],
+	WarWins
 };
 new ClanData[MAX_CLANS][eClanInfo];
 new Iterator:Clans<MAX_CLANS>;
@@ -5866,7 +5867,7 @@ SaveClan(i)
 	SET `Name` = '%e', `MemberSlots` = %d, `TotalKills` = %d, `TotalDeaths` = %d, `PeaceHours` = %d, `ClanMOTD` = '%e', `ClanSkin` = %d",
 	ClanData[i][Name], ClanData[i][MemberSlots], ClanData[i][Kills], ClanData[i][Deaths], ClanData[i][PeaceHours], ClanData[i][ClanMOTD], ClanData[i][ClanSkin]);
 	
-	mysql_format(Database, DB_Query, sizeof DB_Query, "%s, `CarsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, ClanData[i][CarsUnlocked], ClanData[i][SQLID]);
+	mysql_format(Database, DB_Query, sizeof DB_Query, "%s, `CarsUnlocked` = '%e', `WarWins` = %d WHERE `ID` = %d", DB_Query, ClanData[i][CarsUnlocked], ClanData[i][WarWins], ClanData[i][SQLID]);
 	mysql_tquery(Database, DB_Query);
 
 	return 1;
@@ -5957,6 +5958,7 @@ public OnLoadClans()
 		cache_get_value_name(i, "ClanMOTD", ClanData[id][ClanMOTD], 128);
 		cache_get_value_name(i, "CarsUnlocked", ClanData[id][CarsUnlocked], 1024);
 		cache_get_value_name_int(i, "ClanSkin", ClanData[id][ClanSkin]);
+		cache_get_value_name_int(i, "WarWins", ClanData[id][WarWins]);
 
 		Iter_Add(Clans, id);
     }
@@ -9600,6 +9602,7 @@ public OnGameModeInit()
 				`ClanMOTD` char(127) NOT NULL DEFAULT 'N/A', \
 				`ClanSkin` int(11) NOT NULL DEFAULT '264', \
 				`CarsUnlocked` varchar(1024) NOT NULL DEFAULT '0|', \
+				`WarWins` int(11) NOT NULL DEFAULT '0', \
 				PRIMARY KEY (`ID`))", false);
 
         mysql_query(Database, "CREATE TABLE IF NOT EXISTS `IPWhitelist` ( \
@@ -17869,10 +17872,10 @@ public OnPlayerLogin(playerid)
 
 	if(PlayerInfo[playerid][ClanID] != -1)
 	{
-		if(strcmp(ClanData[PlayerInfo[playerid][ClanID]][ClanMOTD], "N/A"))
+		if(strcmp(ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][ClanMOTD], "N/A"))
 		{
 			SendClientMessageEx(playerid, COLOR_YELLOW, "////////// CLAN MESSAGE OF THE DAY \\\\\\\\\\\\\\\\\\\\");
-			SendClientMessageEx(playerid, COLOR_POWDERBLUE, ClanData[PlayerInfo[playerid][ClanID]][ClanMOTD]);
+			SendClientMessageEx(playerid, COLOR_POWDERBLUE, ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][ClanMOTD]);
 			SendClientMessageEx(playerid, COLOR_YELLOW, "\\\\\\\\\\\\\\\\\\\\ CLAN MESSAGE OF THE DAY //////////");			
 		}
 	}
@@ -32005,8 +32008,8 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 		new szStats[256];
 		new Float: KD = floatdiv(float(ClanData[clanIter][Kills]), float(ClanData[clanIter][Deaths]));
 
-		format(szStats, sizeof szStats, "Clan Name: %s\nTotal Kills: %d\nTotal Deaths: %d\nK/D Ratio: %0.1f", \
-		ClanData[clanIter][Name], ClanData[clanIter][Kills], ClanData[clanIter][Deaths], KD);
+		format(szStats, sizeof szStats, "Clan Name: %s\nTotal Kills: %d\nTotal Deaths: %d\nK/D Ratio: %0.1f\nWar Wins:", \
+		ClanData[clanIter][Name], ClanData[clanIter][Kills], ClanData[clanIter][Deaths], KD, ClanData[clanIter][WarWins]);
 
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Clan Statistics", szStats, "Okay", "");
 	}
@@ -32146,7 +32149,7 @@ Dialog:CLANSETMOTD(playerid, response, listitem, inputtext[])
 
 	if(strcmp(inputtext, "clear"))
 	{
-		format(ClanData[PlayerInfo[playerid][ClanID]][ClanMOTD], 128, "%s", inputtext);
+		format(ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][ClanMOTD], 128, "%s", inputtext);
 		new query[256];
 		mysql_format(Database, query, sizeof(query), "UPDATE `Clans` SET `ClanMOTD` = '%e' WHERE `ID` = %d", inputtext, PlayerInfo[playerid][ClanID]);
 		mysql_query(Database, query, false);
@@ -32163,7 +32166,7 @@ Dialog:CLANSETMOTD(playerid, response, listitem, inputtext[])
 	}
 	else
 	{
-		format(ClanData[PlayerInfo[playerid][ClanID]][ClanMOTD], 128, "N/A");
+		format(ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][ClanMOTD], 128, "N/A");
 		new query[256];
 		mysql_format(Database, query, sizeof(query), "UPDATE `Clans` SET `ClanMOTD` = 'N/A' WHERE `ID` = %d", PlayerInfo[playerid][ClanID]);
 		mysql_query(Database, query, false);
@@ -35432,7 +35435,7 @@ CMD:war(playerid, const params[])
 	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are not in any clan!");
 	if(PlayerInfo[playerid][ClanTier] > 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Only tier 0 and 1 can initiate a clan war!");
 	if(PlayerInfo[playerid][Tokens] < 500) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must have 500 tokens to start a clan war!");
-	if(ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][PeaceHours] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your clan was recently in a war and can't be part of another for %d more hours!", ClanData[PlayerInfo[playerid][ClanID]][PeaceHours]);
+	if(ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][PeaceHours] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your clan was recently in a war and can't be part of another for %d more hours!", ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][PeaceHours]);
 	if(ClanWarOn) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} A clan war is already in progress, you can't start a clan war now!");	
 	if(GetPVarInt(playerid, "RequestingWarWith") != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You already requested a war with %s !", PlayerName(GetPVarInt(playerid, "RequestingWarWith")));
 
@@ -35800,8 +35803,8 @@ AdvanceWarRound()
 			new init = WarClan[0];
 			new acc = WarClan[1];
 
-			ClanData[GetClanBySQL(init)][PeaceHours] = 3;
-			ClanData[GetClanBySQL(acc)][PeaceHours] = 3;
+			ClanData[GetClanBySQL(init)][PeaceHours] = 1;
+			ClanData[GetClanBySQL(acc)][PeaceHours] = 1;
 
 			if(WarPoints[0] > WarPoints[1])
 			{
