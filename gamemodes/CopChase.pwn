@@ -71,7 +71,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -9095,8 +9095,7 @@ SendAdminMessage(msg[], level = 1)
 	}
 
 	#if defined dcconnector_included
-	if(!pm)
-		SendDCByName(CHAN_STAFF, "`[AdmWarn] %s`", msg);
+	SendDCByName(CHAN_STAFF, "`[AdmWarn] %s`", msg);
 	#endif
 	return 1;
 }
