@@ -16670,6 +16670,7 @@ public WeaponHacksCheck(playerid)
 {
 	#if defined ANTICHEAT
 	if(!IsPlayerConnected(playerid)) return 1;
+	if(!IsPlayerSpawned(playerid)) return 1;
 
 	if(!AntiCheatTakeAction(playerid, false)) return 1;
 
