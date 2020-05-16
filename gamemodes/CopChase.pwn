@@ -16441,6 +16441,7 @@ public OnPlayerSpawn(playerid)
 		ClearAnimations(playerid, 1);
 		if(inDM[playerid] > -1 && (gameStatus != 2 || !PlayerInfo[playerid][AutoJoin]))
 		{
+			PlayerInfo[playerid][PauseWeaponAC] = gettime() + 5;
 			SetPlayerColor(playerid, COLOR_PLAYER_GREY);
       		new spawnLoc = random(sizeof(DMSpawns[][]));
 			  
