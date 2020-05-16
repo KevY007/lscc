@@ -16672,6 +16672,8 @@ public WeaponHacksCheck(playerid)
 	if(!IsPlayerConnected(playerid)) return 1;
 
 	if(!AntiCheatTakeAction(playerid, false)) return 1;
+
+	if(inDM[playerid] > -1) return 1;
                
 	if(gettime() - PlayerInfo[playerid][PauseWeaponAC] < 4 && PlayerInfo[playerid][PauseWeaponAC] != 0)
 		return 1;
@@ -16686,22 +16688,25 @@ public WeaponHacksCheck(playerid)
 		
 		if(weapon_id > 0 && ammo > 0)
 		{
-			if(PlayerInfo[playerid][WeaponSlot][GetWeaponSlot(weapon_id)] != weapon_id)
+			if(weapon_id != 3 && weapon_id != 46)
 			{
-				eHackDetected = 1;
-				eHackType = 1;
-				eHackValue = weapon_id;
-				eHackAmmo = ammo;
-				break;
-			}
+				if(PlayerInfo[playerid][WeaponSlot][GetWeaponSlot(weapon_id)] != weapon_id)
+				{
+					eHackDetected = 1;
+					eHackType = 1;
+					eHackValue = weapon_id;
+					eHackAmmo = ammo;
+					break;
+				}
 
-			if(ammo - PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(weapon_id)] >= 50)
-			{
-				eHackDetected = 1;
-				eHackType = 2;
-				eHackValue = weapon_id;
-				eHackAmmo = ammo;
-				break;
+				if(ammo - PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(weapon_id)] >= 50)
+				{
+					eHackDetected = 1;
+					eHackType = 2;
+					eHackValue = weapon_id;
+					eHackAmmo = ammo;
+					break;
+				}
 			}
 		}
 	}
@@ -16808,8 +16813,6 @@ forward public PlayerUpdateTimer(playerid);
 public PlayerUpdateTimer(playerid)
 {
 	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 4) HidePlayerFromMap(playerid);
-	
-	if(inDM[playerid] == -1) WeaponHacksCheck(playerid);
 
 	if(Iter_Contains(Bots, playerid))
 	{
