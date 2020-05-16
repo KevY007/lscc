@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -71,7 +71,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -10301,6 +10301,8 @@ CMD:fix(playerid, const params[])
 			if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Player is not in any vehicle");
 			new vehicleid = GetPlayerVehicleID(id);
 			realRepairVehicle(vehicleid);
+			SendAdminMessage(sprintf("%s fixed %s's vehicle.", PlayerName(playerid, true), PlayerName(id, true)));
+			Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Fixed %s's vehicle.", TimeDate(), PlayerName(id, true));
 			//if(!PlayerInfo[playerid][Anonymous]) AdminMsgToAll(sprintf("%s "COLOR_ADMINCOMMAND"%s has fixed %s's vehicle.", AdminLevelName(playerid, true), PlayerName(playerid, true), PlayerName(id, true)));
 		}
 		else cmd_fix(playerid, "");
@@ -10366,25 +10368,29 @@ CMD:flip(playerid, const params[])
 CMD:setar(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-    new id, hp;
-    if (sscanf(params, "ud", id, hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setar [target] [armour]");
-    if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
-    if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
-    if(!IsPlayerSpawned(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
-	SetPlayerArmour(id, hp);
+    new target, hp;
+    if (sscanf(params, "ud", target, hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setar [target] [armour]");
+    if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
+    if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
+    if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
+	SetPlayerArmour(target, hp);
+	SendAdminMessage(sprintf("%s set %s's armour to %d.", PlayerName(playerid, true), PlayerName(target, true), hp));
+	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Set %s's armour to %d.", TimeDate(), PlayerName(target, true), hp);
     return 1;
 }
 CMD:sethp(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-    new id, hp;
-    if (sscanf(params, "ud", id, hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] sethp [target] [hp]");
-    if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
-    if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
-    if(!IsPlayerSpawned(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
-	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "We can take care of ourselves, thank you.");
-	if(hp > GetPlayerMaxHealth(id) && PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] The maximum health you can set for this user is %d !!", GetPlayerMaxHealth(id));
-	SetPlayerHealth(id, hp);
+    new target, hp;
+    if (sscanf(params, "ud", target, hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] sethp [target] [hp]");
+    if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
+    if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
+    if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
+	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && playerid != target) return SendClientMessageEx(playerid, COLOR_ACMD, "We can take care of ourselves, thank you.");
+	if(hp > GetPlayerMaxHealth(target) && PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] The maximum health you can set for this user is %d !!", GetPlayerMaxHealth(target));
+	SetPlayerHealth(target, hp);
+	SendAdminMessage(sprintf("%s set %s's hp to %d.", PlayerName(playerid, true), PlayerName(target, true), hp));
+	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Set %s's hp to %d.", TimeDate(), PlayerName(target, true), hp);
     return 1;
 }
 
@@ -14565,6 +14571,8 @@ CMD:aveh(playerid, const params[])
 	PutPlayerInVehicle(playerid, vVar, 0);
 	Iter_Add(AdminVehicles, vVar);
 	AttachVehicleAttachments(vVar, playerid, 1000);
+	SendAdminMessage(sprintf("%s spawned a %s. (modelid: %d) (sqlid: %d)", PlayerName(playerid, true), GetVehicleNameFromModel(model), model, vVar));
+	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Spawned a %s. (modelid: %d) (sqlid: %d)", TimeDate(), GetVehicleNameFromModel(model), model, vVar);
 	return 1;
 }
 
@@ -16207,6 +16215,7 @@ CMD:setteam(playerid, const params[])
 
 	SendAdminMessage(sprintf("%s set %s's team to %s.", PlayerName(playerid, true), PlayerName(target, true), 
 	(PlayerInfo[target][currentTeam] == 1 ? "Cop" : "Fugitive")));
+	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Set %s's team to %s.", TimeDate(), PlayerName(playerid, true), PlayerName(target, true));
 	return 1;
 }
 
@@ -18607,6 +18616,7 @@ CMD:mute(playerid, const params[])
 	}
 
     AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Muted for %s. (%d minutes)", reason, time);
+	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Muted %s for %d minutes, reason: %s", TimeDate(), PlayerName(target, true), time, reason);
 	return 1;
 }
 
@@ -18623,6 +18633,8 @@ CMD:unmute(playerid, const params[])
 	format(PlayerInfo[target][MuteReason], 127, sprintf("Unmuted by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 
 	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by {FF6347}%s %s", PlayerName(target, true), AdminLevelName(playerid, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Unmuted %s.", TimeDate(), PlayerName(target, true));
+
 	return 1;
 }
 
