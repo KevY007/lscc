@@ -16689,7 +16689,7 @@ public WeaponHacksCheck(playerid)
 		
 		if(weapon_id > 0 && ammo > 0)
 		{
-			if(weapon_id != 3 && weapon_id != 46)
+			if(weapon_id != 3 && weapon_id != 46 && weapon_id != 5)
 			{
 				if(PlayerInfo[playerid][WeaponSlot][GetWeaponSlot(weapon_id)] != weapon_id)
 				{
