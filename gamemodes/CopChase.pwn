@@ -2442,7 +2442,7 @@ CanAccessCorpse(playerid, corpseid) {
 
 	if(!Iter_Contains(Corpses, corpseid)) return 0;
 
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, CorpseData[corpseid][cX], CorpseData[corpseid][cY], CorpseData[corpseid][cZ]) \
+	if(!IsPlayerInRangeOfPoint(playerid, 1.0, CorpseData[corpseid][cX], CorpseData[corpseid][cY], CorpseData[corpseid][cZ]) \
 			|| GetPlayerVirtualWorld(playerid) != CorpseData[corpseid][cVw]) return 0;
 
 	if(CorpseData[corpseid][Contents] == 0) return 0;
@@ -16441,7 +16441,6 @@ public OnPlayerSpawn(playerid)
 		ClearAnimations(playerid, 1);
 		if(inDM[playerid] > -1 && (gameStatus != 2 || !PlayerInfo[playerid][AutoJoin]))
 		{
-			PlayerInfo[playerid][PauseWeaponAC] = gettime() + 5;
 			SetPlayerColor(playerid, COLOR_PLAYER_GREY);
       		new spawnLoc = random(sizeof(DMSpawns[][]));
 			  
@@ -16810,8 +16809,7 @@ public PlayerUpdateTimer(playerid)
 {
 	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 4) HidePlayerFromMap(playerid);
 	
-	WeaponHacksCheck(playerid);
-
+	if(inDM[playerid] > -1) WeaponHacksCheck(playerid);
 
 	if(Iter_Contains(Bots, playerid))
 	{
@@ -34708,12 +34706,12 @@ CMD:mask(playerid)
 		if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase!");
 		if(!Masked[playerid])
 		{
-			if(PlayerInfo[playerid][Tokens] < 250) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You need 250 tokens to buy this!");
+			if(PlayerInfo[playerid][Tokens] < 100) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You need 100 tokens to buy this!");
 
-			PlayerInfo[playerid][Tokens] -= 250;
+			PlayerInfo[playerid][Tokens] -= 100;
 			Masked[playerid] = true;
 
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You purchased a mask for 250 tokens. Players will not see your nametag.");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You purchased a mask for 100 tokens. Players will not see your nametag.");
 			GameTextForPlayer(playerid, "~p~~h~YOU HAVE PUT MASK ON", 1500, 4);
 
 			SendAdminMessage(sprintf("%s (%d) purchased a mask, their masked name is %s .", PlayerName(playerid, true), playerid, PlayerName(playerid, true, true)), 2);
@@ -35375,11 +35373,11 @@ CMD:jammer(playerid)
 {
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Only fugitives can utilize jammers!");
 	if(Jammer[playerid] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have a jammer active!");
-	if(PlayerInfo[playerid][Tokens] < 250) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} A jammer costs 250 tokens!");
+	if(PlayerInfo[playerid][Tokens] < 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} A jammer costs 50 tokens!");
 
-	PlayerInfo[playerid][Tokens] -= 250;
+	PlayerInfo[playerid][Tokens] -= 50;
 	Jammer[playerid] = true;
-	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You have activated a jammer for 250 tokens! Cops will not be able to see you on the map for 60 seconds!");
+	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You have activated a jammer for 50 tokens! Cops will not be able to see you on the map for 60 seconds!");
 	
 	new jammerLevel = 1;
 	if(PlayerInfo[playerid][LoadoutFugitive] == -1)
