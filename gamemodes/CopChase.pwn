@@ -16809,7 +16809,7 @@ public PlayerUpdateTimer(playerid)
 {
 	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 4) HidePlayerFromMap(playerid);
 	
-	if(inDM[playerid] > -1) WeaponHacksCheck(playerid);
+	if(inDM[playerid] == -1) WeaponHacksCheck(playerid);
 
 	if(Iter_Contains(Bots, playerid))
 	{
