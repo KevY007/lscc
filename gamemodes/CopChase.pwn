@@ -2209,6 +2209,8 @@ new bool:TrackedCar[MAX_VEHICLES];
 new DraggingPlayer[MAX_PLAYERS];
 new DraggedPlayer[MAX_PLAYERS];
 
+new DraggingCorpse[MAX_PLAYERS];
+
 new bool:Lagged[MAX_PLAYERS];
 new Float:lagger_OldPos[MAX_PLAYERS][4];
 new Float:lagger_NewPos[MAX_PLAYERS][4];
@@ -2316,6 +2318,11 @@ UpdateCorpse(eCID)
 {
 	if(!Iter_Contains(Corpses, eCID)) return 0;
 
+	DestroyDynamic3DTextLabel(CorpseData[eCID][Label]);
+
+	CorpseData[eCID][Label] = CreateDynamic3DTextLabel(" ", COLOR_ACMD, CorpseData[eCID][cX], CorpseData[eCID][cY], \
+	 		CorpseData[eCID][cZ] - 0.30, 17.5, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, CorpseData[eCID][cVw]);
+
 	new eLabelStr[128];
 
 	format(eLabelStr, sizeof eLabelStr, "%s's dead body.", CorpseData[eCID][BodyName]);
@@ -2329,9 +2336,9 @@ UpdateCorpse(eCID)
 			default: strcat(eLabelStr, "\nRiddled with bullet holes.");
 		}
 		if(CorpseData[eCID][Contents] > 0)
-			strcat(eLabelStr, sprintf("\n{BD6E00}Crouch here to view %d contents.", CorpseData[eCID][Contents]));
+			strcat(eLabelStr, sprintf("\n{BD6E00}Crouch here to view %d contents or /drag corpse.", CorpseData[eCID][Contents]));
 		else 
-			strcat(eLabelStr, "\n{BD6E00}No contents.");
+			strcat(eLabelStr, "\n{BD6E00}No contents. (( /drag corpse ))");
 	}
 
 	if(CorpseData[eCID][BulletAmount] >= 50 && !CorpseData[eCID][Destroyed])
@@ -2344,7 +2351,7 @@ UpdateCorpse(eCID)
 
 	if(CorpseData[eCID][Destroyed])
 	{
-		strcat(eLabelStr, sprintf("\n{BD6E00}Completely disposed of, no contents."));
+		strcat(eLabelStr, sprintf("\n{BD6E00}Completely disposed of, no contents. (( /drag corpse ))"));
 	}
 
 	UpdateDynamic3DTextLabelText(CorpseData[eCID][Label], COLOR_ACMD, eLabelStr);
@@ -13374,6 +13381,7 @@ public OnPlayerConnect(playerid)
 
 	DraggingPlayer[playerid] = -1;
 	DraggedPlayer[playerid] = -1;
+	DraggingCorpse[playerid] = -1;
 
 	for(new i = 0 ; i < 36 ; i++)
 	{
@@ -16358,6 +16366,7 @@ public OnPlayerSpawn(playerid)
 	DisableRemoteVehicleCollisions(playerid, 0);
 	
 	DraggingPlayer[playerid] = -1;
+	DraggingCorpse[playerid] = -1;
 	DraggedPlayer[playerid] = -1;
 	nosHoldTime[playerid] = 0;
 
@@ -16952,13 +16961,14 @@ public PlayerUpdateTimer(playerid)
 			}
 		}
 
-		if(DraggingPlayer[playerid] != -1)
+		if(DraggingPlayer[playerid] != -1 || DraggingCorpse[playerid] != -1)
 		{
 			if(playerWounded[playerid] > 0)
 			{
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been wounded, dragging stopped.");
 
 				DraggingPlayer[playerid] = -1;
+				DraggingCorpse[playerid] = -1;
 
 				if(IsPlayerConnected(DraggingPlayer[playerid])) DraggedPlayer[DraggingPlayer[playerid]] = -1;
 			}
@@ -16968,6 +16978,7 @@ public PlayerUpdateTimer(playerid)
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have stopped crouching, dragging stopped.");
 
 				DraggingPlayer[playerid] = -1;
+				DraggingCorpse[playerid] = -1;
 
 				if(IsPlayerConnected(DraggingPlayer[playerid])) DraggedPlayer[DraggingPlayer[playerid]] = -1;
 			}
@@ -16984,6 +16995,7 @@ public PlayerUpdateTimer(playerid)
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target is no longer wounded, dragging stopped.");
 
 				DraggingPlayer[playerid] = -1;
+				DraggingCorpse[playerid] = -1;
 
 				if(IsPlayerConnected(DraggingPlayer[playerid])) DraggedPlayer[DraggingPlayer[playerid]] = -1;
 			}
@@ -17003,6 +17015,36 @@ public PlayerUpdateTimer(playerid)
 				PlayerInfo[DraggingPlayer[playerid]][InsideTp] = PlayerInfo[playerid][InsideTp];
 
 				if(playerWounded[DraggingPlayer[playerid]] != 0) ApplyAnimation(DraggingPlayer[playerid], "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			}
+			if(Iter_Contains(Corpses, DraggingCorpse[playerid]))
+			{
+				new Float: pX, Float: pY, Float: pZ;
+
+				GetPlayerPos(playerid, pX, pY, pZ);
+				
+				GetPlayerPos(playerid, CorpseData[DraggingCorpse[playerid]][cX], CorpseData[DraggingCorpse[playerid]][cY], \
+					CorpseData[DraggingCorpse[playerid]][cZ]);
+
+				CorpseData[DraggingCorpse[playerid]][cVw] += 1.0;
+
+				CorpseData[DraggingCorpse[playerid]][cVw] = GetPlayerVirtualWorld(playerid);
+
+				GetPlayerFacingAngle(playerid, CorpseData[DraggingCorpse[playerid]][cA]);
+
+				if(CorpseData[DraggingCorpse[playerid]][Destroyed])
+				{
+					SetDynamicObjectPos(CorpseData[DraggingCorpse[playerid]][DestroyedObject], pX + 1, pY, pZ);
+				}
+				else
+				{
+					SetDynamicActorPos(CorpseData[DraggingCorpse[playerid]][ActorID], pX + 1, pY, pZ);
+
+					new tVw = GetDynamicActorVirtualWorld(CorpseData[DraggingCorpse[playerid]][ActorID]);
+					if(tVw != GetPlayerVirtualWorld(playerid)) SetDynamicActorVirtualWorld(CorpseData[DraggingCorpse[playerid]][ActorID], GetPlayerVirtualWorld(playerid));
+
+					ApplyDynamicActorAnimation(CorpseData[DraggingCorpse[playerid]][ActorID], "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0);
+				}
+				UpdateCorpse(DraggingCorpse[playerid]);
 			}
 		}
 		if(DraggedPlayer[playerid] != -1)
@@ -29250,7 +29292,11 @@ public OnPlayerDeath(playerid, killerid, reason)
 				PlayerInfo[playerid][WeaponAmmo][c] = tammo;
 			}
 		}
-		CreateCorpse(playerid);
+
+		if(!IsPlayerInRangeOfPoint(playerid, 40.0, LobbySpawns[0][0], LobbySpawns[0][1], LobbySpawns[0][2]))
+		{ // Won't spawn corpse in lobbies!
+			CreateCorpse(playerid);
+		}
 	}
 	
 	PlayerInfo[playerid][CarBombOn] = -1;
@@ -33368,11 +33414,12 @@ CMD:swapseats(playerid, const params[])
 
 CMD:drag(playerid, const params[])
 {
-	if(DraggingPlayer[playerid] != -1)
+	if(DraggingPlayer[playerid] != -1 || DraggingCorpse[playerid] != -1)
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Dragging stopped, user cancelled the operation.");
 
 		DraggingPlayer[playerid] = -1;
+		DraggingCorpse[playerid] = -1;
 
 		if(IsPlayerConnected(DraggingPlayer[playerid])) DraggedPlayer[DraggingPlayer[playerid]] = -1;
 
@@ -33389,9 +33436,46 @@ CMD:drag(playerid, const params[])
 
 	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching!"); 
 
+	if(!isnull(params) && !strcmp(params, "corpse", true, 6))
+	{
+		new targetCorpse = -1;
+		foreach(new c : Corpses)
+		{
+			if(IsPlayerInRangeOfPoint(playerid, 3.0, CorpseData[c][cX], CorpseData[c][cY], CorpseData[c][cZ])
+			&& GetPlayerVirtualWorld(playerid) == CorpseData[c][cVw] && !CorpseData[c][Destroyed])
+			{
+				targetCorpse = c;
+
+				foreach(new p : Player) {
+					if(DraggingCorpse[p] == c) 
+					{
+						targetCorpse = -1;
+						break;
+					}
+				}
+
+				if(targetCorpse == c) break;
+			}
+		}
+
+		if(targetCorpse == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not near a corpse that can be dragged!");
+
+		DraggingCorpse[playerid] = targetCorpse;
+
+		SetPlayerArmedWeapon(playerid, 0);
+
+		Action(playerid, sprintf("grabs %s's corpse and drags them away.", CorpseData[targetCorpse][BodyName]));
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are now dragging a corpse. Dragging will stop if you get back on your feet/stop crouching. (You can only use handguns right now)");
+		
+		return 1;
+	}
+
 	new targetid;
 
-	if(sscanf(params, "u", targetid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] drag (target)");
+	if(sscanf(params, "u", targetid)) 
+	{
+		return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] drag (target)");
+	}
 
 	if(!IsPlayerConnected(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected.");
 
