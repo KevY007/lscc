@@ -35884,17 +35884,20 @@ public ClanWarHandler(init, accept)
 	{
 		WarRound++;
 		WarPoints[1]++;
+		
+		AdvanceWarRound();
 	}
 	else if(aliveMembers[1] == 0) // accepting clan members are dead
 	{
 		WarRound++;
 		WarPoints[0]++;
+
+		AdvanceWarRound();
 	}
 	else
 	{
 	}
 
-	AdvanceWarRound();
 	return 1;
 }
 
