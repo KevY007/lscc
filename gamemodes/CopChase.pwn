@@ -34921,6 +34921,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Clans' war wins will now be displayed in /clan > Statistics.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with clan war improperly displaying points.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Wars will now have to wait 1 hour instead of 3 hours to /war again.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war round will now only advance if all players are spawned.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Improvements to admin logs (more stuff logged now).\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -35686,11 +35687,19 @@ public ClanWarHandler(init, accept)
 		KillTimer(ClanTimer);
 		return 1;
 	}
-	new aliveMembers[2] = 0;
+	new aliveMembers[2] = {0,0};
 	foreach(new w : WarMembers)
 	{
-		if(WarTeam[w] == 0 && diedInWar[w] == false) { aliveMembers[0]++; }
-		else if(WarTeam[w] == 1 && diedInWar[w] == false) { aliveMembers[1]++; }
+		if(IsPlayerSpawned(w))
+		{
+			if(WarTeam[w] == 0 && diedInWar[w] == false) { aliveMembers[0]++; }
+			else if(WarTeam[w] == 1 && diedInWar[w] == false) { aliveMembers[1]++; }
+		}
+		else
+		{
+			printf("[CLAN WAR] Clan War Handler returned 1 because ID %d is not spawned.", w);
+			return 1; // this will prevent round from advancing if a player is not spawned because it would glitch out and not put players in rounds
+		}
 	}
 
 	if(aliveMembers[0] == 0) // initiating clan members are dead
@@ -35707,6 +35716,7 @@ public ClanWarHandler(init, accept)
 	{
 
 	}
+
 	AdvanceWarRound();
 	return 1;
 }
@@ -35714,6 +35724,15 @@ public ClanWarHandler(init, accept)
 AdvanceWarRound()
 {
 	if(!ClanWarOn) return 0;
+
+	foreach(new w : WarMembers)
+	{
+		if(!IsPlayerSpawned(w))
+		{
+			diedInWar[w] = true;
+			SpawnPlayer(w); // making sure everyone is spawned before advancing round - this should work i hope?
+		}
+	}
 
 	switch(WarRound)
 	{
