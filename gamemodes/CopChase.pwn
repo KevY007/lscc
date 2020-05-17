@@ -10361,6 +10361,8 @@ CMD:flip(playerid, const params[])
 			new Float: zAng;
 			GetVehicleZAngle(GetPlayerVehicleID(id), zAng);
 			SetVehicleZAngle(GetPlayerVehicleID(id), zAng);
+			SendAdminMessage(sprintf("%s flipped %s's vehicle.", PlayerName(playerid, true), PlayerName(id, true)));
+			Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Flipped %s's vehicle.", TimeDate(), PlayerName(id, true));
 			//if(!PlayerInfo[playerid][Anonymous]) AdminMsgToAll(sprintf("%s "COLOR_ADMINCOMMAND"%s has fixed %s's vehicle.", AdminLevelName(playerid, true), PlayerName(playerid, true), PlayerName(id, true)));
 		}
 		else cmd_flip(playerid, "");
@@ -10666,6 +10668,8 @@ CMD:checkstats(playerid, const params[])
 			if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
             if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
             ShowStats(playerid, id);
+			SendAdminMessage(sprintf("%s checked %s's stats.", PlayerName(playerid, true), PlayerName(id, true)));
+			Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Checked %s's stats.", TimeDate(), PlayerName(id, true));
 		}
         else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkstats [ID]");
 	}
@@ -11937,6 +11941,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	GetPVarString(playerid, "LogPlayer", target, 64);
 
+	SendAdminMessage(sprintf("%s performed a log check on %s for %s.", PlayerName(playerid, true), inputtext, target));
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Attempted to check logs on %s for %s.", TimeDate(), inputtext, target);
 
 	if(PlayerInfo[playerid][Admin] < 3 && (!strcmp(inputtext, "IP") || !strcmp(inputtext, "ISP"))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to see IP/ISP logs!");
@@ -12130,6 +12135,7 @@ CMD:showadminrecord(playerid, const params[])
 	if(PlayerInfo[toshow][LoggedIn] == false || PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "One of the target's is not logged in!");
 	
 	ShowAdminRecord(toshow, PlayerInfo[target][ID]);
+	SendAdminMessage(sprintf("%s showed %s's admin record to %s.", PlayerName(playerid, true), PlayerName(target, true), PlayerName(toshow, true)));
   	return 1;
 }
 
@@ -12143,6 +12149,7 @@ CMD:checkadminrecord(playerid, const params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "[!] {ffffff}Target isn't logged in!");
 
 	ShowAdminRecord(playerid, PlayerInfo[target][ID]);	
+	SendAdminMessage(sprintf("%s checked %s's admin record.", PlayerName(playerid, true), PlayerName(target, true)));
 	return 1;
 }
 
@@ -14426,6 +14433,8 @@ CMD:removeveh(playerid, const params[])
 	if(Iter_Contains(GameVehicles, vid)) Iter_Remove(GameVehicles, vid);
 	if(Iter_Contains(Rentals, vid)) Iter_Remove(Rentals, vid);
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (ID: %d) has been removed", GetVehicleNameFromModel(GetVehicleModel(vid)), vid);
+	SendAdminMessage(sprintf("%s removed a %s. (sqlid: %d)", PlayerName(playerid, true), GetVehicleNameFromModel(GetVehicleModel(vid)), vid));
+	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Removed a %s. (sqlid: %d)", TimeDate(), GetVehicleNameFromModel(GetVehicleModel(vid)), vid);
 	DestroyVehicle(vid);
 	return 1;
 }
@@ -14476,7 +14485,7 @@ CMD:removeavehs(playerid, const params[])
 		DestroyVehicleAttachments(vehicleid);
 	}
 	Iter_Clear(AdminVehicles);
-	SendAdminMessage(sprintf("%s has removed all admin spawned vehicles", PlayerName(playerid, true)));
+	SendAdminMessage(sprintf("%s has removed all admin vehicles.", PlayerName(playerid, true)));
 	return 1;
 }
 
@@ -19896,6 +19905,7 @@ CMD:slap(playerid, const params[])
 	format(inStr, 128, "%s has been slapped by %s.", PlayerName(target, true), PlayerName(playerid, true));
 	if(!PlayerInfo[playerid][Anonymous]) AdminMsgToAll(inStr);
 	PlayerPlaySound(target, 1190, pX, pY, pZ);
+	SendAdminMessage(sprintf("%s slapped %s.", PlayerName(playerid, true), PlayerName(target, true)));
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Slapped %s.", TimeDate(), PlayerName(target, true));
 	return 1;
 }
@@ -19911,6 +19921,7 @@ CMD:silentslap(playerid, const params[])
 	new Float: hp;
 	GetPlayerHealth(target, hp);
 	SetPlayerHealth(target, hp-5.0);
+	SendAdminMessage(sprintf("%s silent slapped %s.", PlayerName(playerid, true), PlayerName(target, true)));
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Silent-Slapped %s.", TimeDate(), PlayerName(target, true));
 	return 1;
 }
