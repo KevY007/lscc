@@ -21792,29 +21792,30 @@ RewardBestClan()
 	static Query[128];
 	format(Query, 128, "");
 
-	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM Clans WHERE TotalKills >= (SELECT MAX(TotalKills) FROM Clans)");
+	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM Clans WHERE WarWins >= (SELECT MAX(WarWins) FROM Clans)");
 	new Cache: cache = mysql_query(Database, Query);
 
 	if(cache_num_rows() <= 0) return SendAdminMessage("[Clans] Couldn't reward any clans! (none have been found)");
 
 	static ClanName[65];
-	static ClanKills, cID;
+	static WarsWon, cID;
 	format(ClanName, 65, "");
 
 	cache_get_value_name(0, "Name", ClanName, sizeof(ClanName));
-	cache_get_value_name_int(0, "TotalKills", ClanKills);
+	cache_get_value_name_int(0, "WarWins", WarsWon);
 	cache_get_value_name_int(0, "ID", cID);
 
 	SendClientMessageToAllEx(COLOR_GREEN, "|>>>>>>>>>> CLAN OF THE WEEK <<<<<<<<<<|");
 	SendClientMessageToAllEx(COLOR_YELLOW, "NAME: {ffffff}%s", ClanName);
-	SendClientMessageToAllEx(COLOR_YELLOW, "KILLS: {ffffff}%d", ClanKills);
+	SendClientMessageToAllEx(COLOR_YELLOW, "WINS: {ffffff}%d", WarsWon);
 	SendClientMessageToAllEx(COLOR_GREEN, "|>>>>>>>>>>> CONGRATULATIONS <<<<<<<<<<<|");
-	SendClientMessageToAllEx(COLOR_ACMD, ">>{ffffff} All clans' kills & deaths reset, new round started.");
+	SendClientMessageToAllEx(COLOR_ACMD, ">>{ffffff} All clans' kills, deaths and wins reset, new round started.");
 
 	cache_delete(cache);
 
 	mysql_tquery(Database, "UPDATE `Clans` SET TotalKills = 0");
 	mysql_tquery(Database, "UPDATE `Clans` SET TotalDeaths = 0");
+	mysql_tquery(Database, "UPDATE `Clans` SET WarWins = 0");
 
 	
 	static memberQuery[128];
@@ -21833,6 +21834,7 @@ RewardBestClan()
 	{
 		ClanData[i][Kills] = 0;
 		ClanData[i][Deaths] = 0;
+		ClanData[i][WarWins] = 0;
 	}
 
 	mysql_format(Database, Query, sizeof(Query), "UPDATE `Accounts` SET Tokens = Tokens + %d WHERE ClanID = %d", prize, cID);
@@ -35003,6 +35005,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}\t\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Clans' war wins will now be displayed in /clan > Statistics.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan of the week now depends on {ffff00}wars won per week{ffffff} rather than total kills.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with clan war improperly displaying points.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Wars will now have to wait 1 hour instead of 3 hours to /war again.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war round will now only advance if all players are spawned.\n");
