@@ -927,7 +927,7 @@ new WarMembers[2]; // shows how many members each team has
 new bool:diedInWar[MAX_PLAYERS] = false;
 new ClanTimer; // clan war handler
 
-new Float:WarLocs1[3][3][4] = // spawn locations for initiating team
+new Float:WarLocs1[5][3][4] = // spawn locations for initiating team
 {
 	// X - Y - Z - A 
 	// RC Battlegrounds - INT 10
@@ -947,9 +947,21 @@ new Float:WarLocs1[3][3][4] = // spawn locations for initiating team
 		{962.6530,2106.5645,1011.0234,86.4966},
 		{962.3204,2109.5520,1011.0303,91.7450},
 		{962.1403,2111.8228,1011.0234,101.0667}		
+	},
+	// Liberty City - INT 1
+	{
+		{-828.8282,520.7512,1357.1016,184.0381},
+		{-833.6281,520.2524,1357.1016,183.1764},
+		{-838.5372,519.6899,1357.1016,206.5199}		
+	},
+	// Caligula's Basement - INT 1
+	{
+		{2172.6558,1623.0450,999.9753,250.5671},
+		{2172.5574,1619.0533,999.9766,268.2706},
+		{2172.4016,1615.2957,999.9766,271.7173}		
 	}
 };
-new Float:WarLocs2[3][3][4] = // spawn locations for accepting team
+new Float:WarLocs2[5][3][4] = // spawn locations for accepting team
 {
 	// X - Y - Z - A 
 	// RC Battlegrounds - INT 10
@@ -969,6 +981,18 @@ new Float:WarLocs2[3][3][4] = // spawn locations for accepting team
 		{964.3367,2176.6465,1011.0234,118.7948},
 		{963.4911,2172.5984,1011.0234,32.0790},
 		{954.1115,2176.5208,1011.0234,181.1487}
+	},
+	// Liberty City
+	{
+		{-780.8043,491.9290,1376.1953,93.5386},
+		{-781.0471,494.4302,1376.1953,89.3478},
+		{-780.8865,496.9177,1376.1953,89.5044}
+	},
+	// Caligula Basement
+	{
+		{2206.1809,1553.9543,1008.0543,272.8690},
+		{2206.2163,1551.0305,1008.0410,270.4798},
+		{2206.4031,1548.2324,1007.9709,272.9473}
 	}
 };
 
@@ -35005,6 +35029,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}\t\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Clans' war wins will now be displayed in /clan > Statistics.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added two more rounds to clan wars - Liberty City and Caligula's Basement.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan of the week now depends on {ffff00}wars won per week{ffffff} rather than total kills.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with clan war improperly displaying points.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Wars will now have to wait 1 hour instead of 3 hours to /war again.\n");
@@ -35897,6 +35922,80 @@ AdvanceWarRound()
 
 					SetPlayerPos(w, WarLocs2[2][loc][0], WarLocs2[2][loc][1], WarLocs2[2][loc][2]);
 					SetPlayerFacingAngle(w, WarLocs2[2][loc][3]);
+				}
+			}			
+		}
+		case 3:
+		{
+			foreach(new w : WarMembers)
+			{
+				GameTextForPlayer(w, "~y~~h~ROUND 4", 3000, 6);
+				ResetPlayerWeapons(w);
+				SetPlayerInterior(w, 1);
+				SetPlayerVirtualWorld(w, 10);
+				TogglePlayerControllable(w, false);
+				SetTimerEx("Unfreeze", 2000, false, "i", w);
+				diedInWar[w] = false;
+
+				SetPlayerHealth(w, 100.0);
+				SetPlayerArmour(w, 100.0);
+
+				GivePlayerWeapon(w, 27, 25000);
+				GivePlayerWeapon(w, 23, 25000);
+				GivePlayerWeapon(w, 30, 25000);
+
+				new loc = random(2);
+
+				if(WarTeam[w] == 0)
+				{
+					SetPlayerColor(w, 0xFFFF0000);
+
+					SetPlayerPos(w, WarLocs1[3][loc][0], WarLocs1[3][loc][1], WarLocs1[3][loc][2]);
+					SetPlayerFacingAngle(w, WarLocs1[3][loc][3]);
+				}
+				else if(WarTeam[w] == 1)
+				{
+					SetPlayerColor(w, 0xFF634700);
+
+					SetPlayerPos(w, WarLocs2[3][loc][0], WarLocs2[3][loc][1], WarLocs2[3][loc][2]);
+					SetPlayerFacingAngle(w, WarLocs2[3][loc][3]);
+				}
+			}			
+		}
+		case 4:
+		{
+			foreach(new w : WarMembers)
+			{
+				GameTextForPlayer(w, "~y~~h~ROUND 5", 3000, 6);
+				ResetPlayerWeapons(w);
+				SetPlayerInterior(w, 1);
+				SetPlayerVirtualWorld(w, 10);
+				TogglePlayerControllable(w, false);
+				SetTimerEx("Unfreeze", 2000, false, "i", w);
+				diedInWar[w] = false;
+
+				SetPlayerHealth(w, 100.0);
+				SetPlayerArmour(w, 100.0);
+
+				GivePlayerWeapon(w, 24, 25000);
+				GivePlayerWeapon(w, 25, 25000);
+				GivePlayerWeapon(w, 29, 25000);
+
+				new loc = random(2);
+
+				if(WarTeam[w] == 0)
+				{
+					SetPlayerColor(w, 0xFFFF0000);
+
+					SetPlayerPos(w, WarLocs1[4][loc][0], WarLocs1[4][loc][1], WarLocs1[4][loc][2]);
+					SetPlayerFacingAngle(w, WarLocs1[4][loc][3]);
+				}
+				else if(WarTeam[w] == 1)
+				{
+					SetPlayerColor(w, 0xFF634700);
+
+					SetPlayerPos(w, WarLocs2[4][loc][0], WarLocs2[4][loc][1], WarLocs2[4][loc][2]);
+					SetPlayerFacingAngle(w, WarLocs2[4][loc][3]);
 				}
 			}			
 		}
