@@ -16486,7 +16486,7 @@ public OnPlayerSpawn(playerid)
 		}
 		Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], playerid, 0.0, 0.0, 0.55);
 
-		if(inDM[playerid] > -1) Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_RED, " ");
+		if(inDM[playerid] > -1 || Iter_Contains(WarMembers, playerid)) Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_RED, " ");
 
 	    SetPlayerWeatherEx(playerid, 0);
 	    SetPlayerTimeEx(playerid, 13, 1);
@@ -35095,6 +35095,7 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}\t\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Medkits can now be used in clan war!\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clans will now save on clan war end to keep it more synced with database.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players' tags will no longer appear in clan war (e.g. no more 'Ping: 123' tag).\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Members of clan war will no longer appear in 'add to war' dialog to clear it up a bit.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
