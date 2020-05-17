@@ -71,7 +71,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -1212,6 +1212,7 @@ enum ePlayerData
 	Score,
 	Kills,
 	Deaths,
+	MVPs,
 	Bounty,
 	bool:LoggedIn,
 	CopSkin,
@@ -7975,6 +7976,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
 		cache_get_value_name_int(0, "Kills", PlayerInfo[playerid][Kills]);
 		cache_get_value_name_int(0, "Deaths", PlayerInfo[playerid][Deaths]);
+		cache_get_value_name_int(0, "MVPs", PlayerInfo[playerid][MVPs]);
 		cache_get_value_name_int(0, "SkinCop", PlayerInfo[playerid][CopSkin]);
 		cache_get_value_name_int(0, "SkinFugitive", PlayerInfo[playerid][FugitiveSkin]);
 		cache_get_value_name_int(0, "Admin", PlayerInfo[playerid][Admin]);
@@ -8024,7 +8026,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
   	getdate(Date[0],Date[1],Date[2]);
 
 	SendClientMessageEx(toshow, COLOR_GREEN, "|________________________%s [%d %s %d, %d:%d:%d]________________________|", pName, Date[2],GetMonthName(Date[1]),Date[0],Timee[0],Timee[1],Timee[2]);
-    SendClientMessageEx(toshow, COLOR_STATS, "| Account |  Account ID:[%d]  Score:[%d]  Kills:[%d]  Deaths:[%d]  Play Time:[%0.2fhr]", PlayerInfo[playerid][ID], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][PlayTime] / 60);
+    SendClientMessageEx(toshow, COLOR_STATS, "| Account |  Account ID:[%d]  Score:[%d]  Kills:[%d]  Deaths:[%d] MVPs:[%d] Play Time:[%0.2fhr]", PlayerInfo[playerid][ID], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][PlayTime] / 60);
     SendClientMessageEx(toshow, COLOR_STATS, "| Account |  Max Health: [%.1f]  Fugitive Skin:[%d]  Tokens:[%d]  Admin Level:[%d]  Cop Skin:[%d]", GetPlayerMaxHealth(playerid), PlayerInfo[playerid][FugitiveSkin], PlayerInfo[playerid][Tokens], PlayerInfo[playerid][Admin], PlayerInfo[playerid][CopSkin]);
 	new sploded[64][32];
 	strexplode(sploded, PlayerInfo[playerid][CarsUnlocked], "|");
@@ -8128,8 +8130,8 @@ SavePlayer(playerid, bool:disconnect = false)
     static DB_Query[10350];
 
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
-	SET `Score` = %d, `Kills` = %d, `Deaths` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
-	PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
+	SET `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
+	PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 	PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Namechanges], PlayerInfo[playerid][ToysUnlocked]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
@@ -9510,6 +9512,7 @@ public OnGameModeInit()
         		`Score` int(11) NOT NULL DEFAULT '0', \
         		`Kills` int(11) NOT NULL DEFAULT '0',\
         		`Deaths` int(11) NOT NULL DEFAULT '0',\
+        		`MVPs` int(11) NOT NULL DEFAULT '0',\
         		`Arrests` int(11) NOT NULL DEFAULT '0',\
         		`Escapes` int(11) NOT NULL DEFAULT '0',\
         		`SkinCop` int(11) NOT NULL DEFAULT '280',\
@@ -17603,6 +17606,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][Score] = 1;
 	PlayerInfo[playerid][Kills] = 0;
 	PlayerInfo[playerid][Deaths] = 0;
+	PlayerInfo[playerid][MVPs] = 0;
 	PlayerInfo[playerid][CopSkin] = 280;
 	PlayerInfo[playerid][FugitiveSkin] = 264;
 	PlayerInfo[playerid][Admin] = 0;
@@ -22371,6 +22375,9 @@ StopGame(reason)
 	{
 		Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
 		SetTimer("ClearMVPTextdraws", 13500, false);
+		PlayerInfo[MVP_id][MVPs]++;
+		GivePlayerTokens(MVP_id, 75);
+		SendClientMessageEx(MVP_id, COLOR_YELLOW, ">>{ffffff} You were MVP this round and received 75 tokens as reward!");
 	}
 
 	#if defined dcconnector_included
@@ -35085,6 +35092,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}\t\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Clans' war wins will now be displayed in /clan > Statistics.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Players can now check how many times they were MVP in /stats.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/playerstatus{ffffff} - display information about target such as HP, armour, interior, etc.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/skin donator{ffffff} if donators want to use fugitive skins as cops.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added two more rounds to clan wars - Liberty City and Caligula's Basement.\n");
@@ -38267,6 +38275,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
 		cache_get_value_name_int(0, "Kills", PlayerInfo[playerid][Kills]);
 		cache_get_value_name_int(0, "Deaths", PlayerInfo[playerid][Deaths]);
+		cache_get_value_name_int(0, "MVPs", PlayerInfo[playerid][MVPs]);
 		cache_get_value_name_int(0, "Bounty", PlayerInfo[playerid][Bounty]);
 		cache_get_value_name_int(0, "SkinCop", PlayerInfo[playerid][CopSkin]);
 		cache_get_value_name_int(0, "SkinFugitive", PlayerInfo[playerid][FugitiveSkin]);
