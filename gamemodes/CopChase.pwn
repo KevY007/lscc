@@ -314,6 +314,7 @@ AntiDeAMX()
 4		-		Derby
 7		-		Deagle Only DM
 8		-		Fugitive Guns DM (LVPD), One Shot DM (RC Battlegrounds)
+10		-		Clan War arenas
 256		-		Freeroam
 
 256-512	-		Freeroam Worlds
@@ -35757,7 +35758,15 @@ ShowWarDialog(playerid)
 
 Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 {
-	if(!response) return 1;
+	if(!response)
+	{
+		foreach(new i : WarMembers)
+		{
+			SendClientMessageEx(i, COLOR_RED, "[WAR]{ffffff} %s (%d) has closed the members dialog - clan war stopped.");
+			ClearClanWar();
+		}
+		return 1;
+	}
 
 	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any clan!");
 	if(PlayerInfo[playerid][ClanTier] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this!");
