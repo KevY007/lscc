@@ -15297,7 +15297,7 @@ CMD:medkit(playerid, const params[])
 	}
 	else if(!strcmp(option, "use"))
 	{
-		if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use medkits in the copchase!");
+		if(PlayerInfo[playerid][inGame] == false && !Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use medkits in copchase and clan wars!");
 		if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching!"); 
 		if(GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use medkits while onfoot!");
 		if(gettime() < Cooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait before using a medkit again!");
@@ -35093,7 +35093,7 @@ CMD:update(playerid)
 	format(update, 2048, "");
 
 	strcat(update, sprintf("{FFFF00}\t\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	//strcat(update, "{00FF00}[+]{FFFFFF} Clans' war wins will now be displayed in /clan > Statistics.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Medkits can now be used in clan war!\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clans will now save on clan war end to keep it more synced with database.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Members of clan war will no longer appear in 'add to war' dialog to clear it up a bit.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
