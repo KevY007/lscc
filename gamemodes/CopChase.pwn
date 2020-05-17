@@ -322,7 +322,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6"
+#define SCRIPT_VERSION             			"5.6-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -5988,8 +5988,8 @@ public ClearClanWar()
 	WarClan[0] = -1;
 	WarClan[1] = -1;
 	WarRound = -1;
-	WarPoints[0] = -1;
-	WarPoints[1] = -1;
+	WarPoints[0] = 0;
+	WarPoints[1] = 0;
 	WarMembers[0] = 0;
 	WarMembers[1] = 0;
 
@@ -34883,7 +34883,7 @@ CMD:warinfo(playerid)
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Clan War Help", tutStr, "Okay", "");		
 }
 
-
+/*
 Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
@@ -34892,54 +34892,23 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	format(update, 2150, "");
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} A ton of new mapping was added throughout San Andreas.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/place (rb/sp){ffffff}, a much faster alternative for /placeroadblock and /placespike.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/remove (rb/sp){ffffff}, a much faster alternative for /removeroadblock and /removespike.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/boardmsg{ffffff} for Senior Admin+ to change message displayed on blackboard in lobby.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/changeskin{ffffff} - Senior Admin+ can use this to set someone fugitive/cop skin.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/playertocar{ffffff} - Trial Admin+ can now teleport players to specific car IDs.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/setplayerclan{ffffff} - Lead Admin+ can now add players to clans.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/rpm{ffffff} to reply to last PM sender.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives will now have a two-second protection from being beanbagged/tased when exiting car.\n");
-	strcat(update, "{FF6347}[GOAT+]{FFFFFF} Fugitives will now spawn with their selected vehicle regardless of seat issue or not.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Anti car surf{ffffff} system has been reworked and re-added - it now works perfectly.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Vagos in Hood Defense have been replaced with Ballas.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players will now be frozen upon joining parkour to prevent falling through the map.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} /kill can no longer be used when copchase is about to begin.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Some weapons' damages have been adjusted a bit.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} A warning message will now be shown before leaving a clan to prevent 'misclicks'.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with /requestcar not letting you unlock your own vehicle.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} When fugitives use /requestcar, a checkpoint will be set for the cops on the radar.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the 'you are already robbing a car/player/interior' bug.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed the unnecessary fences on Main Street.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed the animation of player getting up when being revived.\n");
-
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
-}
+}*/
 
 CMD:update(playerid)
 {
 	new update[2048];
 	format(update, 2048, "");
 
-	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CLAN WARS{ffffff} have been added! Use {ffff00}/warinfo{ffffff} for more info!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CORPSE SYSTEM{ffffff} was added - when dead players respawn, a corpse will spawn which you can rob.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}VEHICLE KEYS{ffffff} was added - players start with their vehicle keys! Can be robbed from corpses.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}CUSTOMIZABLE LOADOUTS{ffffff} system was added - you can now customize and make your own loadouts!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}LOADOUT PERKS{ffffff} - with custom loadouts, we also added some cool perks to use.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MUSIC KITS{ffffff} - you can use {ffff00}/musickit{ffffff} to choose a song that plays when you're MVP.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}'Some' Perks:{ffffff} - Explosive Bullets, Stim Bullets, Jammer Levels, Beanbag range/rounds & Sawed Off!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}MVP{ffffff} system was added - player with most kills last round will be displayed on round end and in lobby.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti car ram{ffffff} system has been added! {c9c9c9}(toggleable through /serveroptions)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Weapon spawn & ammo anticheat{ffffff} was re-added with some major improvements!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} A new lobby was added with some {ffff00}dynamic features{ffffff} - leaderboard, last round MVP, etc.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} DJs can now enter {ffff00}/streamforall server{ffffff} to play the server's radio stations.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/rappelall{ffffff} - pilots can now force rappel all passengers from their helicopter.\n");
+	strcat(update, sprintf("{FFFF00}\t\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} Clans' war wins will now be displayed in /clan > Statistics.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with clan war improperly displaying points.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Wars will now have to wait 1 hour instead of 3 hours to /war again.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Improvements to admin logs (more stuff logged now).\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -35721,8 +35690,10 @@ public ClanWarHandler(init, accept)
 		WarRound++;
 		WarPoints[0]++;
 	}
-	else return 1;
+	else
+	{
 
+	}
 	AdvanceWarRound();
 	return 1;
 }
