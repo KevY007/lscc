@@ -21507,8 +21507,12 @@ CMD:skin(playerid, const params[])
 	if(PlayerInfo[playerid][InFreeroam] == false)
 	{
 		new option[256];
-		if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] skin <cop/fugitive/admin/lobby/help>");
+		if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] skin <cop/fugitive/donator/admin/lobby/help>");
 		if(!strcmp(option, "cop"))
+		{
+		    ShowModelSelectionMenu(playerid, LEASkinList, "Law Enforcement Skins");
+		}
+		else if(!strcmp(option, "donator"))
 		{
 			if(PlayerInfo[playerid][Donator] >= 2) // Gold Donator+=
 			{
@@ -21522,8 +21526,9 @@ CMD:skin(playerid, const params[])
 		    		}
 		    	}
 		    	ShowModelSelectionMenuEx(playerid, skArray, sizeof(skArray), "Donator Cop Skins", SELECTION_DONATOR_SKINS, 5.0, 0.0, 340.0, 0.85);
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This skin will be applied to you as a cop!")
 			}
-		    else ShowModelSelectionMenu(playerid, LEASkinList, "Law Enforcement Skins");
+			else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be Silver Donator+ to use this!")
 		}
 		else if(!strcmp(option, "fugitive"))
 		{
@@ -35029,6 +35034,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}\t\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Clans' war wins will now be displayed in /clan > Statistics.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/skin donator{ffffff} if donators want to use fugitive skins as cops.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added two more rounds to clan wars - Liberty City and Caligula's Basement.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan of the week now depends on {ffff00}wars won per week{ffffff} rather than total kills.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with clan war improperly displaying points.\n");
