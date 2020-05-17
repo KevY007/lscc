@@ -15387,7 +15387,6 @@ CMD:medkit(playerid, const params[])
 
 CMD:lockpick(playerid, const params[])
 {		
-	if(PlayerInfo[playerid][currentTeam] == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Cops can't use this command!");
 	new option[256];
 	if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] lockpick <buy/use>");
 
@@ -34452,12 +34451,11 @@ CMD:explode(playerid, const params[])
 
 	new Float:ttX, Float:ttY, Float:ttZ;
 	GetPlayerPos(target, ttX, ttY, ttZ);
-	new Float:HP[2];
-	GetPlayerHealth(target, HP[0]);
+	new Float:HP;
+	GetPlayerHealth(target, HP);
 	CreateExplosion(ttX, ttY, ttZ, 11, 5.0);
-	GetPlayerHealth(target, HP[1]);
 
-	SendClientMessageEx(playerid, COLOR_GREEN, "[EXPLODE]{ffffff} %s's health before explosion is %.1f , after explosion is %.1f", PlayerName(target), HP[0], HP[1]);
+	SendClientMessageEx(playerid, COLOR_GREEN, "[EXPLODE]{ffffff} %s's health before explosion is %.1f.", PlayerName(target), HP);
 	if(IsPlayerInAnyVehicle(target)) SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Target was in vehicle when exploded, so their health might have not gone down.");
 	return 1;
 }
@@ -35870,16 +35868,8 @@ public ClanWarHandler(init, accept)
 	new aliveMembers[2] = {0,0};
 	foreach(new w : WarMembers)
 	{
-		if(IsPlayerSpawned(w))
-		{
-			if(WarTeam[w] == 0 && diedInWar[w] == false) { aliveMembers[0]++; }
-			else if(WarTeam[w] == 1 && diedInWar[w] == false) { aliveMembers[1]++; }
-		}
-		else
-		{
-			printf("[CLAN WAR] Clan War Handler returned 1 because ID %d is not spawned.", w);
-			return 1; // this will prevent round from advancing if a player is not spawned because it would glitch out and not put players in rounds
-		}
+		if(WarTeam[w] == 0 && diedInWar[w] == false) { aliveMembers[0]++; }
+		else if(WarTeam[w] == 1 && diedInWar[w] == false) { aliveMembers[1]++; }
 	}
 
 	if(aliveMembers[0] == 0) // initiating clan members are dead
@@ -35894,7 +35884,6 @@ public ClanWarHandler(init, accept)
 	}
 	else
 	{
-
 	}
 
 	AdvanceWarRound();
@@ -36077,6 +36066,7 @@ AdvanceWarRound()
 
 			if(WarPoints[0] > WarPoints[1])
 			{
+				ClanData[GetClanBySQL(init)][WarWins]++;
 				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s won against %s with %d points!", ClanData[GetClanBySQL(init)][Name], ClanData[GetClanBySQL(acc)][Name], WarPoints[0]);
 				foreach(new w : WarMembers)
 				{
@@ -36089,6 +36079,7 @@ AdvanceWarRound()
 			}
 			else if(WarPoints[0] < WarPoints[1])
 			{
+				ClanData[GetClanBySQL(acc)][WarWins]++;
 				SendClientMessageToAllEx(COLOR_YELLOW, "[CLAN WAR]{ffffff} Clan %s won against %s with %d points!", ClanData[GetClanBySQL(acc)][Name], ClanData[GetClanBySQL(init)][Name], WarPoints[1]);
 				foreach(new w : WarMembers)
 				{
