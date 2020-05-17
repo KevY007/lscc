@@ -35915,7 +35915,7 @@ AdvanceWarRound()
 	{
 		case 0:
 		{
-			ClearClanWar(); // AdvanceWarRound is first called in second round - if it gets called in first round then there was most likely a bug and the clan war shall be stopped
+			return 0;
 		}
 		case 1:
 		{
