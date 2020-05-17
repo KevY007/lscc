@@ -9414,6 +9414,7 @@ new bool:MonsterMode;
 
 new bool:longerCopChase;
 
+new mvpdude;
 public OnGameModeInit()
 {
 	#if defined PROFILER_PROFILER_INC
@@ -9759,7 +9760,7 @@ public OnGameModeInit()
 	ApplyActorAnimation(fbitalker, "MISC", "Idle_Chat_02", 4.1, 0, 0, 0, 1, 0);
 	ApplyActorAnimation(fbitalker, "MISC", "Idle_Chat_02", 4.1, 0, 0, 0, 1, 0);
 
-	new mvpdude = CreateActor(164, 1509.1080,-1072.2070,153.1653,359.4649); // Simply has a label above his head displaying the last round MVP's name
+	mvpdude = CreateActor(164, 1509.1080,-1072.2070,153.1653,359.4649); // Simply has a label above his head displaying the last round MVP's name
 	SetActorVirtualWorld(mvpdude, 1);
 	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1); // he do be kinda vibin doe
 	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1);
@@ -17611,7 +17612,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][CarEquipment] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
 	format(PlayerInfo[playerid][Email], 321, "N/A");
-	format(PlayerInfo[playerid][MusicKit], 321, "N/A");
+	format(PlayerInfo[playerid][MusicKit], 321, "https://iradeo.com/stream/160195.pls");
 	SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
 
 	SpawnPlayer(playerid);
@@ -21526,9 +21527,9 @@ CMD:skin(playerid, const params[])
 		    		}
 		    	}
 		    	ShowModelSelectionMenuEx(playerid, skArray, sizeof(skArray), "Donator Cop Skins", SELECTION_DONATOR_SKINS, 5.0, 0.0, 340.0, 0.85);
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This skin will be applied to you as a cop!")
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This skin will be applied to you as a cop!");
 			}
-			else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be Silver Donator+ to use this!")
+			else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be Silver Donator+ to use this!");
 		}
 		else if(!strcmp(option, "fugitive"))
 		{
@@ -21891,6 +21892,11 @@ StopGame(reason)
 {
 	SaveClans();
 	AreRoadblocksOn = admin_picked_RB;
+
+	SetActorPos(mvpdude, 1509.1080,-1072.2070,153.1653);
+	SetActorFacingAngle(mvpdude, 359.4649);	
+	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1); // he do be kinda vibin doe
+	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1);
 
 	if(gameMap == 8) ImmigrantModeState(2);
 
@@ -34375,7 +34381,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /removeallvehs /setteamar", AdminLevelNameEx(3, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /grantfugitive /ocheckstats /setteamhp", AdminLevelNameEx(3, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /grantfugitive /ocheckstats /setteamhp /playerstatus", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
@@ -34396,11 +34402,56 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /motd /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /explode", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:playerstatus(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You're not allowed to use that command!");
+	new target;
+	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] playerstatus (ID/PartOfName)");
+
+	new Float:HP, Float:AR;
+	GetPlayerHealth(target, HP);
+	GetPlayerHealth(target, AR);
+
+	new tpName[65];
+	if(PlayerInfo[target][InsideTp] > -1) format(tpName, sizeof(tpName), "%s", TeleportInfo[PlayerInfo[target][InsideTp]][Name]);
+	else format(tpName, sizeof(tpName), "None");
+
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, ">------------------------------[%s's status]------------------------------<", PlayerName(target, true));
+	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[STATE]{ffffff} Health:[%.1f] | Armor:[%.1f] | State:[%s]", HP, AR, playerWounded[target] > 0 ? (playerWounded[target] > 1 ? "Dead" : "Injured") : "Alive");
+	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[INTERIOR]{ffffff} Interior:[%d] | World:[%d] | TeleportName:[%s]",\
+	GetPlayerInterior(target), GetPlayerVirtualWorld(target), tpName);
+	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[INVENTORY]{ffffff} Tokens:[%d] | CopCar:[%d] | FugitiveCar:[%d] | CopSkin:[%d] | FugitiveSkin:[%d]",\
+	PlayerInfo[target][Tokens], PlayerInfo[target][CopCar], PlayerInfo[target][FugitiveCar], PlayerInfo[target][CopSkin], PlayerInfo[target][FugitiveSkin]);
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, ">------------------------------[%s's status]------------------------------<", PlayerName(target, true));
+
+	return 1;
+}
+
+CMD:explode(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	new target;
+	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] explode (ID/PartOfName)");
+	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No.");
+	if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not spawned!!");
+
+	new Float:ttX, Float:ttY, Float:ttZ;
+	GetPlayerPos(target, ttX, ttY, ttZ);
+	new Float:HP[2];
+	GetPlayerHealth(target, HP[0]);
+	CreateExplosion(ttX, ttY, ttZ, 11, 5.0);
+	GetPlayerHealth(target, HP[1]);
+
+	SendClientMessageEx(playerid, COLOR_GREEN, "[EXPLODE]{ffffff} %s's health before explosion is %.1f , after explosion is %.1f", PlayerName(target), HP[0], HP[1]);
+	if(IsPlayerInAnyVehicle(target)) SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Target was in vehicle when exploded, so their health might have not gone down.");
 	return 1;
 }
 
@@ -35034,12 +35085,14 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}\t\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Clans' war wins will now be displayed in /clan > Statistics.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/playerstatus{ffffff} - display information about target such as HP, armour, interior, etc.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/skin donator{ffffff} if donators want to use fugitive skins as cops.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added two more rounds to clan wars - Liberty City and Caligula's Basement.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan of the week now depends on {ffff00}wars won per week{ffffff} rather than total kills.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with clan war improperly displaying points.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Wars will now have to wait 1 hour instead of 3 hours to /war again.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war round will now only advance if all players are spawned.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} /rappealall now requires 500 score to be used.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Improvements to admin logs (more stuff logged now).\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -35185,6 +35238,7 @@ CMD:rappel(playerid)
 
 CMD:rappelall(playerid)
 {
+	if(PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must have 500 score to use this!");
 	if(PlayerInfo[playerid][currentTeam] == 1)
 	{
 		if(IsPlayerInAnyVehicle(playerid))
