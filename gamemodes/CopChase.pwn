@@ -20932,6 +20932,8 @@ CMD:gototp(playerid, const params[])
 	SetPlayerInterior(playerid, TeleportInfo[id][eInt]);
 	SetPlayerVirtualWorld(playerid, TeleportInfo[id][eVw]);
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleported to %s (%d)", TeleportInfo[id][Name], id);
+	SendAdminMessage(sprintf("%s teleported to %s (%d)", PlayerName(playerid, true), TeleportInfo[id][Name], id));
+	
 	return 1;
 }
 
