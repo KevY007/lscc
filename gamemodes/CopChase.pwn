@@ -535,6 +535,8 @@ new CountdownCount = 666;
 
 new ElevatorBoostTimer; 
 
+new ClearClanTimer[MAX_PLAYERS];
+
 new Float:FugitivePercentage;
 new Float:EventFugitivePercentage;
 
@@ -14224,6 +14226,8 @@ public OnPlayerEditAttachedObject( playerid, response, index, modelid, boneid,
 public OnPlayerDisconnect(playerid, reason)
 {
 	if(Lagged[playerid] == true) KillTimer(laggyTimer[playerid]);
+
+	KillTimer(ClearClanTimer[playerid]);
 
 	if(Iter_Contains(WarMembers, playerid)) 
 	{
@@ -35662,7 +35666,7 @@ CMD:war(playerid, const params[])
 	
 	PlayerInfo[playerid][AutoJoin] = false;
 
-	SetTimerEx("ClearWarRequest", 30000, false, "ii", playerid, target);
+	ClearClanTimer[playerid] = SetTimerEx("ClearWarRequest", 30000, false, "ii", playerid, target);
 	return 1;
 }
 
@@ -35671,6 +35675,7 @@ public ClearWarRequest(pID, tID)
 {
 	if(Iter_Contains(WarMembers, pID) && Iter_Contains(WarMembers, tID) && (WarTeam[pID] == 0 && WarTeam[tID] == 1)) return 0;
 
+	KillTimer(ClearClanTimer[pID]);
 	SetPVarInt(pID, "RequestingWarWith", -1);
 	SendClientMessageEx(pID, COLOR_ACMD, "[CLAN WAR]{ffffff} Time expired - %s did not respond to your request.", PlayerName(tID, true));
 	SendClientMessageEx(tID, COLOR_ACMD, "[CLAN WAR]{ffffff} You failed to respond to %s's request.", PlayerName(pID, true));
@@ -35705,6 +35710,8 @@ CMD:acceptwar(playerid, const params[])
 	WarMembers[0] = 1;
 	WarMembers[1] = 1;
 
+	KillTimer(ClearClanTimer[initiator]);
+
 	PlayerInfo[playerid][Tokens] -= 250;
 	PlayerInfo[initiator][Tokens] -= 250;
 
@@ -35721,6 +35728,7 @@ ShowWarDialog(playerid)
 {
 	if(WarTeam[playerid] == 0)
 	{
+		KillTimer(ClearClanTimer[playerid]);
 		new initDialog[1024];
 		strcat(initDialog, "{ffffff}Enter ID/name of player to add to clan war.\nAVAILABLE PLAYERS:"); 
 		foreach(new i : Player)
@@ -36143,6 +36151,8 @@ public StartClanWar()
 
 		if(WarTeam[w] == 0)
 		{
+			KillTimer(ClearClanTimer[w]);
+
 			SetPlayerColor(w, 0xFFFF0000);
 
 			SetPlayerPos(w, WarLocs1[0][loc][0], WarLocs1[0][loc][1], WarLocs1[0][loc][2]);
