@@ -322,7 +322,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6-R1"
+#define SCRIPT_VERSION             			"5.6-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -35093,18 +35093,9 @@ CMD:update(playerid)
 	format(update, 2048, "");
 
 	strcat(update, sprintf("{FFFF00}\t\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Clans' war wins will now be displayed in /clan > Statistics.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Players can now check how many times they were MVP in /stats.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/playerstatus{ffffff} - display information about target such as HP, armour, interior, etc.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/skin donator{ffffff} if donators want to use fugitive skins as cops.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added two more rounds to clan wars - Liberty City and Caligula's Basement.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan of the week now depends on {ffff00}wars won per week{ffffff} rather than total kills.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with clan war improperly displaying points.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Wars will now have to wait 1 hour instead of 3 hours to /war again.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war round will now only advance if all players are spawned.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} /rappealall now requires 500 score to be used.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Improvements to admin logs (more stuff logged now).\n");
-
+	//strcat(update, "{00FF00}[+]{FFFFFF} Clans' war wins will now be displayed in /clan > Statistics.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clans will now save on clan war end to keep it more synced with database.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Members of clan war will no longer appear in 'add to war' dialog to clear it up a bit.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
@@ -35735,7 +35726,10 @@ ShowWarDialog(playerid)
 		{
 			if(PlayerInfo[i][ClanID] == WarClan[0])
 			{
-				strcat(initDialog, sprintf("\n{ffff00}%s{ffffff} %s - {ff6347}ID %d", PlayerInfo[i][ClanRank], PlayerName(i, true), i));
+				if(!Iter_Contains(WarMembers, i))
+				{
+					strcat(initDialog, sprintf("\n{ffff00}%s{ffffff} %s - {ff6347}ID %d", PlayerInfo[i][ClanRank], PlayerName(i, true), i));
+				}
 			}
 		}
 		Dialog_Show(playerid, ADDWARMEMBERS, DIALOG_STYLE_INPUT, "Add war members:", initDialog, "Add", "Cancel War");
@@ -35748,7 +35742,10 @@ ShowWarDialog(playerid)
 		{	
 			if(PlayerInfo[i][ClanID] == WarClan[1])
 			{
-				strcat(accDialog, sprintf("\n{ffff00}%s{ffffff} %s - {ff6347}ID %d", PlayerInfo[i][ClanRank], PlayerName(i, true), i));
+				if(!Iter_Contains(WarMembers, i))
+				{
+					strcat(accDialog, sprintf("\n{ffff00}%s{ffffff} %s - {ff6347}ID %d", PlayerInfo[i][ClanRank], PlayerName(i, true), i));
+				}
 			}
 		}
 		Dialog_Show(playerid, ADDWARMEMBERS, DIALOG_STYLE_INPUT, "Add war members:", accDialog, "Add", "Cancel War");
@@ -36116,7 +36113,8 @@ AdvanceWarRound()
 			foreach(new w : WarMembers)
 			{
 				ForceToLobby(w);
-			}
+			}			
+			SaveClans();
 			ClearClanWar();
 		}
 	}
