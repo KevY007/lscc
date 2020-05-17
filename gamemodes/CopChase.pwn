@@ -32123,7 +32123,7 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 		new szStats[256];
 		new Float: KD = floatdiv(float(ClanData[clanIter][Kills]), float(ClanData[clanIter][Deaths]));
 
-		format(szStats, sizeof szStats, "Clan Name: %s\nTotal Kills: %d\nTotal Deaths: %d\nK/D Ratio: %0.1f\nWar Wins:", \
+		format(szStats, sizeof szStats, "Clan Name: %s\nTotal Kills: %d\nTotal Deaths: %d\nK/D Ratio: %0.1f\nWar Wins: %d", \
 		ClanData[clanIter][Name], ClanData[clanIter][Kills], ClanData[clanIter][Deaths], KD, ClanData[clanIter][WarWins]);
 
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Clan Statistics", szStats, "Okay", "");
