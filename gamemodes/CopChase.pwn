@@ -35811,6 +35811,19 @@ public JammerOff(pid)
 	return 1;
 }
 
+CMD:clearpeacehours(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+
+	foreach(new i : Clans)
+	{
+		ClanData[i][PeaceHours] = 0;
+	}
+	mysql_tquery(Database, "UPDATE `Clans` SET `PeaceHours` = 0");
+	SendClientMessage(playerid, COLOR_GREEN, "Done!");
+	return 1;
+}
+
 CMD:war(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't do this in copchase!");
@@ -35845,10 +35858,9 @@ CMD:war(playerid, const params[])
 	if(PlayerInfo[target][ClanID] == -1 || GetClanBySQL(PlayerInfo[target][ClanID]) == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target isn't in any clan!");
 	if(PlayerInfo[target][ClanTier] > 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target must be tier 0 or 1!");
 	if(PlayerInfo[target][Tokens] < 500) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target doesn't have 500 tokens!");
-	new targetClan = PlayerInfo[target][ClanID];
 	new targetClanIter = GetClanBySQL(PlayerInfo[target][ClanID]);
 
-	if(ClanData[targetClanIter][PeaceHours] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target's clan was recently in a war and can't be part of another for %d more hours.", ClanData[targetClan][PeaceHours]);
+	if(ClanData[targetClanIter][PeaceHours] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target's clan was recently in a war and can't be part of another for %d more hours.", ClanData[targetClanIter][PeaceHours]);
 	if(GetPVarInt(target, "RequestingWarWith") != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target already requested clan war with someone!");
 	
 	enoughMembers = 1; // counting the target
