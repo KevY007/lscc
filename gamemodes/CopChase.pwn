@@ -1223,6 +1223,7 @@ enum ePlayerData
 	AdminSkin,
 	Tokens,
 	FreeroamWorld,
+	Youtuber,
 	LoginTries,
 	VerifyTries,
 	Admin,
@@ -5555,6 +5556,10 @@ DonatorLevelName(playerid, bool:color = false)
 				{
 					format(name, 32, "Mapper");
 				}
+				if(PlayerInfo[playerid][Youtuber] >= 1)
+				{
+					format(name, 32, "[YouTube]");
+				}
 			}
 			else if(color)
 			{
@@ -5582,6 +5587,10 @@ DonatorLevelName(playerid, bool:color = false)
 				if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
 				{
 					format(name, 32, "{4FF898}Mapper");
+				}
+				if(PlayerInfo[playerid][Youtuber] >= 1)
+				{
+					format(name, 32, "{ffff00}[You{ffffff}]Tube{ffff00}]");
 				}
 			}
 		}
@@ -6733,8 +6742,9 @@ JailPlayer(playerid, minutes, const reason[])
 	if(Iter_Contains(WarMembers, playerid))
 	{
 		Iter_Remove(WarMembers, playerid);
+		WarMembers[WarTeam[playerid]]--;
 		foreach(new w : WarMembers)
-		{
+		{		
 			SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}%s has been removed from the war! (Jailed)", PlayerName(playerid, true));
 		}		
 	}
@@ -8141,9 +8151,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	`BanDate` = '%e', `BanReason` = '%e', `Language` = %d, `MusicKit` = '%e'", DB_Query, PlayerInfo[playerid][Tokens], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], \
 	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Youtuber` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
 	`MuteReason` = '%e', `PlayTime` = %f, `Medkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
-	PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Muted], \
+	PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
 	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][Lockpicks], PlayerInfo[playerid][FightStyle]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `MOTD` = 'N/A'", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
@@ -9426,7 +9436,7 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 
-	SetTimer("HourUpdateTimer", 360000, true);
+	SetTimer("HourUpdateTimer", 3600000, true);
 	ClanWarOn = false;
 
 	RandomHostnamesEnabled = true;
@@ -9553,6 +9563,7 @@ public OnGameModeInit()
         		`PlayTime` FLOAT NOT NULL DEFAULT '0.0', \
         		`Warns` mediumint(7) NOT NULL DEFAULT '0',\
         		`DJ` mediumint(7) NOT NULL DEFAULT '0',\
+        		`Youtuber` mediumint(7) NOT NULL DEFAULT '0',\
         		`Language` mediumint(7) NOT NULL DEFAULT '0',\
         		`Namechanges` mediumint(7) NOT NULL DEFAULT '0',\
         		`LastWarnReason` char(128) NOT NULL DEFAULT 'NaN',\
@@ -11524,6 +11535,7 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 	    		if(modelid == buyCopCarArray[index] && HasUnlockedCar(playerid, buyCopCarArray[index]) == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not unlocked this car! You have to buy it with /buycar");
 	    	}
 	    	if(modelid == 402 && PlayerInfo[playerid][Donator] < 1) return SendClientMessageEx(playerid, COLOR_RED, "This vehicle is reserved for donators!");
+	    	if(modelid == 411 && PlayerInfo[playerid][Donator] < 5) return SendClientMessageEx(playerid, COLOR_RED, "This vehicle is reserved for ruby donators!");
 	    	if(modelid == 598 && PlayerInfo[playerid][Score] < 200) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 200 score for LVPD Cruiser");
 	  		if(modelid == 599 && PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 500 score for Police Rancher");
 	        SendClientMessageEx(playerid, COLOR_GREEN, "Cop vehicle changed to %s", GetVehicleNameFromModelEx(modelid, 1));
@@ -14233,6 +14245,7 @@ public OnPlayerDisconnect(playerid, reason)
 	if(Iter_Contains(WarMembers, playerid)) 
 	{
 		Iter_Remove(WarMembers, playerid);
+		WarMembers[WarTeam[playerid]]--;
 		foreach(new w : WarMembers)
 		{
 			SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}%s has been removed from the war! (Disconnected)", PlayerName(playerid, true));
@@ -16022,6 +16035,7 @@ CMD:joincopchase(playerid)
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in copchase!");
 	if(PlayerInfo[playerid][Donator] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sorry, only Gold Donators or higher (/donorperks).");
 	if(PlayerInfo[playerid][Jailed]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in prison!");
+	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Nice try, bastard!");
 	if(escapeValue > 12.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}More than 12 percent of the game elapsed, you can't use this now!");
 	if(gameStatus != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no current ongoing game!");
 
@@ -16078,6 +16092,7 @@ CMD:joincopchase(playerid)
 	}
 
 	if(model == 402 && PlayerInfo[target][Donator] < 1) model = -1;
+	if(model == 411 && PlayerInfo[target][Donator] < 5) model = -1;
 	if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
 	if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
    		
@@ -16175,6 +16190,7 @@ CMD:setteam(playerid, const params[])
 			}
 
 			if(model == 402 && PlayerInfo[target][Donator] < 1) model = -1;
+			if(model == 411 && PlayerInfo[target][Donator] < 5) model = -1;
 			if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
 			if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
 			
@@ -16475,6 +16491,11 @@ public OnPlayerSpawn(playerid)
 
 			if(PlayerInfo[playerid][Donator] >= 5 && !PlayerInfo[playerid][DonatorStatus])
 				stringTag = "{E0115F}[Ruby Donator]";
+
+			if(PlayerInfo[playerid][Youtuber] >= 1 && !PlayerInfo[playerid][DonatorStatus])
+			{
+				stringTag = "{FFFF00}[You{ffffff}Tube{ffff00}]";
+			}
 
 			Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_WHITE, sprintf("%s\n{CC3300}Ping: %d\n%s", \
 				(isPlayerAFK(playerid, 2) ? (sprintf("AFK since %ds", gettime() - lastupdate[playerid])) : ""), \
@@ -17617,6 +17638,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][Tokens] = 500;
 	PlayerInfo[playerid][LobbySkin] = 0;
 	PlayerInfo[playerid][DJ] = 0;
+	PlayerInfo[playerid][Youtuber] = 0;
 	PlayerInfo[playerid][CarEquipment] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
 	format(PlayerInfo[playerid][Email], 321, "N/A");
@@ -23567,7 +23589,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				damage = 0.0;
 				penetration = 0.0;
-				GameTextForPlayer(playerid, "~y~WATCH YOUR FIRE ~r~[NO TEAMKILL]", 3000, 4);	
+				GameTextForPlayer(playerid, "~y~WATCH YOUR FIRE ~n~~r~NO TEAMKILL", 3000, 4);	
 			}		
 		}
 
@@ -25358,7 +25380,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 		PlayerTextDrawHide(i, StartingText[i]);
 		gameVehicle[i] = -1;
-		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true)
+		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(WarMembers, i))
 		{		
 			beanbagProtection[i] = false;
 			//cmd_mapinfo(i); - currently disabled because it was buggy and displaying wrong info
@@ -25545,15 +25567,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}Chance %d/9 (Need <= to 4 to spawn as fugitive)", chance);
 					if(chance <= 4) guy = donor;
 				}
-				case 4:
+				case 4..5:
 				{
 					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}Chance %d/9 (Need <= to 6 to spawn as fugitive)", chance);
 					if(chance <= 6) guy = donor;
-				}
-				case 5:
-				{
-					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}Chance %d/9 (Need <= to 7 to spawn as fugitive)", chance);
-					if(chance <= 7) guy = donor;					
 				}
 			}
 		}
@@ -25638,6 +25655,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 		}
 
 		if(model == 402 && PlayerInfo[player][Donator] < 1) model = -1;
+		if(model == 411 && PlayerInfo[player][Donator] < 5) model = -1;
 		if(model == 598 && PlayerInfo[player][Score] < 200) model = -1;
 		if(model == 599 && PlayerInfo[player][Score] < 500) model = -1;
 		
@@ -30501,12 +30519,28 @@ public TimeUpdate()
 		        StopGame(2);
 		    }
 
+			if(escapeValue >= 50.0 && gameMap != 7)
+			{
+				foreach(new p : Fugitives)
+				{
+					if(PlayerInfo[p][InsideTp] == -1)
+					{
+						if(PlayerInfo[p][hasShot] == false)
+						{
+							SendClientMessageEx(p, COLOR_GREEN, "TIP:{ffffff} At 60 percent of the game you will get shot tag!");
+							SendClientMessageEx(p, COLOR_GREEN, "It is suggested that you barricade yourself in an interior and defend yourself.");
+						}
+					}
+				}				
+			}
+
 			if(escapeValue >= 60.0 && gameMap != 7)
 			{
 				foreach(new p : Fugitives)
 				{
 					if(PlayerInfo[p][hasShot] == false)
 					{
+						GameTextForPlayer(p, "~w~YOU HAVE THE ~r~~h~SHOT TAG", 3000, 4);
 						SetPlayerShot(p, "Aiding Armed Suspects");
 						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}More than 60 percent of the time has elapsed, you have the shot tag now.");
 					}
@@ -31237,7 +31271,7 @@ public restartSrv()
 
 CMD:countdown(playerid, const params[])
 {
-	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(!PlayerInfo[playerid][Admin] || PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
 	CountdownCount = 0;
 	KillTimer(CountdownTimer);
 	CountdownTimer = SetTimerEx("Countdown", 900, true, "%d", 3);
@@ -32426,11 +32460,34 @@ CMD:makedj(playerid, const params[])
 	SavePlayer(target);
 	return 1;
 }
+CMD:makeyoutuber(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+    new target, cash;
+	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] makeyoutuber [target-id] [level 0 = no 1 = yes]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+	PlayerInfo[target][Youtuber] = cash;
+	
+	if(cash >= 1)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have made %s a Youtuber!", PlayerName(target, true));
+		SendClientMessageEx(target, COLOR_YELLOW, "[!]{ffffff} %s %s has made you a Youtuber!", AdminLevelName(playerid),PlayerName(playerid, true));
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You revoked %s's Youtuber status!", PlayerName(target, true));
+		SendClientMessageEx(target, COLOR_YELLOW, "[!]{ffffff} %s %s has revoked your Youtuber status!", AdminLevelName(playerid),PlayerName(playerid, true));		
+	}
+
+	SavePlayer(target);
+	return 1;
+}
 
 CMD:snm(playerid)return cmd_selectnextmap(playerid);
 CMD:selectnextmap(playerid)
 {
-	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(PlayerInfo[playerid][Admin] < 1 || PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
 	static strDlg[6144];
 	format(strDlg, 6144, "{FFFFFF}Map ID\t{FFFFFF}Map Name\tStatus\n");
 	new count = 0;
@@ -32875,7 +32932,6 @@ Dialog:EVENTS_PERCENT(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
-
 CMD:game(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
@@ -33039,7 +33095,7 @@ PlayerSpectateID(playerid, target)
 CMD:spec(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][Admin] <= 0) return SendClientMessageEx(playerid, COLOR_RED, "You cannot use this command (You have to leave game using /kill)!");
-	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
+	if(Iter_Contains(WarMembers, playerid) && diedInWar[playerid] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use this if you die in clan war!");
 
 	if(!strcmp(params, "off", true) && strlen(params) > 2)
 	{
@@ -33067,7 +33123,12 @@ CMD:spec(playerid, const params[])
 	if(PlayerInfo[target][inGame] == false && PlayerInfo[playerid][Admin] < 1)
 	{
 		if(Iter_Contains(DerbyPlayers, target) == false)
-			return SendClientMessageEx(playerid, COLOR_RED, "You can only spectate people in copchase or derby!");
+		{
+			if(Iter_Contains(WarMembers, target) == false || (Iter_Contains(WarMembers, target) && diedInWar[target] == true))
+			{
+				return SendClientMessageEx(playerid, COLOR_RED, "You can only spectate people in copchase/derby/clan war!");
+			}
+		}
 	} 
 	if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_RED, "Target is not spawned.");
 
@@ -33080,7 +33141,7 @@ CMD:spec(playerid, const params[])
 	
 	SetTimerEx("DelayedSpectateID", 1000, false, "dd", playerid, target);
 
-	SendClientMessageEx( playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} You are now spectating %s (%i).", PlayerName(target, true), target);
+	SendClientMessageEx( playerid, COLOR_ACMD, "[SPEC]{FFFFFF} You are now spectating %s (%i).", PlayerName(target, true), target);
 	TextdrawStatusHandler(playerid);
 
 	return 1;
@@ -33123,6 +33184,7 @@ CMD:o(playerid, const params[])
 	if(strfind(iText, "retard", true) != -1) strreplace(iText, "retard", "beautiful");
 	if(strfind(iText, "pussy", true) != -1) strreplace(iText, "pussy", "cupcake");
 	if(strfind(iText, "pussies", true) != -1) strreplace(iText, "pussies", "cupcakes");
+	if(strfind(iText, "shit server", true) != -1) strreplace(iText, "shit server", "best server ever would recommend");
 	if(strfind(iText, "orospu cocugu", true) != -1) strreplace(iText, "orospu cocugu", "you are beautiful");
 
 	new text[256];
@@ -34357,6 +34419,53 @@ CMD:p2c(playerid, const params[])
 }
 CMD:playertocar(playerid, const params[]) return cmd_p2c(playerid, params);
 
+CMD:addtowar(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	if(!ClanWarOn) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No clan war is currently in progress!");
+	new target, team;
+	if(sscanf(params, "ui", target, team))
+	{
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] addtowar (target)(team)");
+		SendClientMessageEx(playerid, -1, "TEAM 0 - {c9c9c9}%s", ClanData[GetClanBySQL(WarClan[0])][Name]);
+		SendClientMessageEx(playerid, -1, "TEAM 1 - {c9c9c9}%s", ClanData[GetClanBySQL(WarClan[1])][Name]);
+		return 1;
+	}
+	if(team > 1 || team < 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Invalid team ID!");
+	if(!IsPlayerConnected(target) || !IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not connected/spawned!");
+	if(PlayerInfo[target][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not even in a clan!");
+	if(team == 0 && WarMembers[0] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 0 already has three members in war!"); 
+	if(team == 1 && WarMembers[1] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 1 already has three members in war!"); 
+	if(team == 0 && PlayerInfo[playerid][ClanID] != WarClan[0]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
+	if(team == 1 && PlayerInfo[playerid][ClanID] != WarClan[1]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
+	if(Iter_Contains(WarMembers, target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already part of clan war!"); 
+	if(PlayerInfo[target][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is in admin jail!"); 
+	
+	if(GetPlayerState(target) == PLAYER_STATE_SPECTATING)
+	{
+		TogglePlayerSpectating(target, false);
+		gSpectateID[target] = INVALID_PLAYER_ID;
+		gSpectateType[target] = SPEC_TYPE_NONE;
+		PlayerInfo[target][inGame] = false;
+		SpawnPlayer(target);
+		TextdrawStatusHandler(target);				
+	}
+	ForceToLobby(target);
+	PlayerInfo[target][AutoJoin] = false;
+
+	Iter_Add(WarMembers, target);
+	WarTeam[target] = team;
+	WarMembers[team]++;
+	SetTimerEx("PutPlayerInWar", 500, false, "i", target);
+
+	foreach(new w : WarMembers)
+	{
+		SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s was added to the war on team %s by %s %s !",\
+		PlayerName(target, true), AdminLevelName(playerid), PlayerName(playerid, true), ClanData[GetClanBySQL(WarClan[team])][Name]);
+	}
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -34391,7 +34500,7 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby", AdminLevelNameEx(3, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /removeallvehs /setteamar", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /removeallvehs /setteamar /addtowar", AdminLevelNameEx(3, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /grantfugitive /ocheckstats /setteamhp /playerstatus", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
@@ -35094,13 +35203,19 @@ CMD:update(playerid)
 	format(update, 2048, "");
 
 	strcat(update, sprintf("{FFFF00}\t\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} A new {ffff00}Youtuber{ffffff} rank was implemented! It has some cool perks, useful for videos.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Dead clan war members can now spectate their teammates!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/addtowar{ffffff} - used to add players to clan war. Useful if a player crashes.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Medkits can now be used in clan war!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A warning will be sent to fugitives at 50 percent to hide inside interiors if they haven't shot yet.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clans can now go to war every 1 hour instead of five minutes.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Non-ruby donators can no longer use and spawn with Infernus in copchase.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Rewritten the clan war spawning script a bit so it's a bit more optimized and less buggy.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clans will now save on clan war end to keep it more synced with database.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players' tags will no longer appear in clan war (e.g. no more 'Ping: 123' tag).\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Members of clan war will no longer appear in 'add to war' dialog to clear it up a bit.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-
 
 	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Next", "Exit");
 	return 1;
@@ -35760,11 +35875,11 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 {
 	if(!response)
 	{
-		foreach(new i : WarMembers)
+		foreach(new w : WarMembers)
 		{
-			SendClientMessageEx(i, COLOR_RED, "[WAR]{ffffff} %s (%d) has closed the members dialog - clan war stopped.");
-			ClearClanWar();
+			SendClientMessageEx(w, COLOR_ACMD, "[!]{ffffff} %s (%s) has closed the clan war dialog!", PlayerName(playerid, true), playerid);
 		}
+		ClearClanWar();
 		return 1;
 	}
 
@@ -35891,8 +36006,12 @@ public ClanWarHandler(init, accept)
 	{
 		WarRound++;
 		WarPoints[1]++;
-		
+
 		AdvanceWarRound();
+		foreach(new w : WarMembers)
+		{
+			SendClientMessageEx(w, COLOR_YELLOW, "Round ended!{ffffff} Please wait...");
+		}
 	}
 	else if(aliveMembers[1] == 0) // accepting clan members are dead
 	{
@@ -35900,6 +36019,10 @@ public ClanWarHandler(init, accept)
 		WarPoints[0]++;
 
 		AdvanceWarRound();
+		foreach(new w : WarMembers)
+		{
+			SendClientMessageEx(w, COLOR_YELLOW, "Round ended!{ffffff} Please wait...");
+		}
 	}
 	else
 	{
@@ -35908,18 +36031,213 @@ public ClanWarHandler(init, accept)
 	return 1;
 }
 
+forward PutPlayerInWar(w);
+public PutPlayerInWar(w)
+{
+	switch(WarRound)
+	{
+		case 0:
+		{
+			GameTextForPlayer(w, "~y~~h~ROUND 1", 3000, 6);
+			ResetPlayerWeapons(w);
+			SetPlayerInterior(w, 10);
+			SetPlayerVirtualWorld(w, 10);
+			TogglePlayerControllable(w, false);
+			SetTimerEx("Unfreeze", 3000, false, "i", w);
+			diedInWar[w] = false;
+
+			SetPlayerHealth(w, 100.0);
+			SetPlayerArmour(w, 100.0);
+
+			GivePlayerWeapon(w, 31, 25000);
+			GivePlayerWeapon(w, 25, 25000);
+			GivePlayerWeapon(w, 24, 25000);
+
+			new loc = random(2);
+
+			if(WarTeam[w] == 0)
+			{
+				KillTimer(ClearClanTimer[w]);
+
+				SetPlayerColor(w, 0xFFFF0000);
+
+				SetPlayerPos(w, WarLocs1[0][loc][0], WarLocs1[0][loc][1], WarLocs1[0][loc][2]);
+				SetPlayerFacingAngle(w, WarLocs1[0][loc][3]);
+
+				SetPlayerTeam(w, 69);
+			}
+			else if(WarTeam[w] == 1)
+			{
+				SetPlayerColor(w, 0xFF634700);
+
+				SetPlayerPos(w, WarLocs2[0][loc][0], WarLocs2[0][loc][1], WarLocs2[0][loc][2]);
+				SetPlayerFacingAngle(w, WarLocs2[0][loc][3]);
+				
+				SetPlayerTeam(w, 420);
+			}
+		}
+		case 1:
+		{
+			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
+			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[0])][Name], WarPoints[0]);
+			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
+			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
+			GameTextForPlayer(w, "~y~~h~ROUND 2", 3000, 6);
+			ResetPlayerWeapons(w);
+			SetPlayerInterior(w, 5);
+			SetPlayerVirtualWorld(w, 10);
+			TogglePlayerControllable(w, false);
+
+			SetTimerEx("Unfreeze", 3000, false, "i", w);
+			
+			diedInWar[w] = false;
+
+			SetPlayerHealth(w, 100.0);
+			SetPlayerArmour(w, 100.0);
+
+			GivePlayerWeapon(w, 24, 25000);
+			GivePlayerWeapon(w, 25, 25000);
+
+			new loc = random(2);
+
+			if(WarTeam[w] == 0)
+			{
+				SetPlayerColor(w, 0xFFFF0000);
+				SetPlayerPos(w, WarLocs1[1][loc][0], WarLocs1[1][loc][1], WarLocs1[1][loc][2]);
+				SetPlayerFacingAngle(w, WarLocs1[1][loc][3]);
+			}
+			else if(WarTeam[w] == 1)
+			{
+				SetPlayerColor(w, 0xFF634700);
+				SetPlayerPos(w, WarLocs2[1][loc][0], WarLocs2[1][loc][1], WarLocs2[1][loc][2]);
+				SetPlayerFacingAngle(w, WarLocs2[1][loc][3]);
+			}
+		}
+		case 2:
+		{
+			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
+			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[0])][Name], WarPoints[0]);
+			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
+			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
+
+			GameTextForPlayer(w, "~y~~h~ROUND 3", 3000, 6);
+			ResetPlayerWeapons(w);
+			SetPlayerInterior(w, 1);
+			SetPlayerVirtualWorld(w, 10);
+			TogglePlayerControllable(w, false);
+			SetTimerEx("Unfreeze", 3000, false, "i", w);
+			diedInWar[w] = false;
+
+			SetPlayerHealth(w, 100.0);
+			SetPlayerArmour(w, 100.0);
+
+			GivePlayerWeapon(w, 29, 25000);
+			GivePlayerWeapon(w, 26, 25000);
+			GivePlayerWeapon(w, 22, 25000);
+
+			new loc = random(2);
+
+			if(WarTeam[w] == 0)
+			{
+				SetPlayerColor(w, 0xFFFF0000);
+
+				SetPlayerPos(w, WarLocs1[2][loc][0], WarLocs1[2][loc][1], WarLocs1[2][loc][2]);
+				SetPlayerFacingAngle(w, WarLocs1[2][loc][3]);
+			}
+			else if(WarTeam[w] == 1)
+			{
+				SetPlayerColor(w, 0xFF634700);
+				SetPlayerPos(w, WarLocs2[2][loc][0], WarLocs2[2][loc][1], WarLocs2[2][loc][2]);
+				SetPlayerFacingAngle(w, WarLocs2[2][loc][3]);
+			}
+		}			
+		case 3:
+		{
+			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
+			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[0])][Name], WarPoints[0]);
+			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
+			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
+				
+			GameTextForPlayer(w, "~y~~h~ROUND 4", 3000, 6);
+			ResetPlayerWeapons(w);
+			SetPlayerInterior(w, 1);
+			SetPlayerVirtualWorld(w, 10);
+			TogglePlayerControllable(w, false);
+			SetTimerEx("Unfreeze", 3000, false, "i", w);
+			diedInWar[w] = false;
+
+			SetPlayerHealth(w, 100.0);
+			SetPlayerArmour(w, 100.0);
+
+			GivePlayerWeapon(w, 27, 25000);
+			GivePlayerWeapon(w, 23, 25000);
+			GivePlayerWeapon(w, 30, 25000);
+
+			new loc = random(2);
+
+			if(WarTeam[w] == 0)
+			{
+				SetPlayerColor(w, 0xFFFF0000);
+				SetPlayerPos(w, WarLocs1[3][loc][0], WarLocs1[3][loc][1], WarLocs1[3][loc][2]);
+				SetPlayerFacingAngle(w, WarLocs1[3][loc][3]);
+			}
+			else if(WarTeam[w] == 1)
+			{
+				SetPlayerColor(w, 0xFF634700);
+				SetPlayerPos(w, WarLocs2[3][loc][0], WarLocs2[3][loc][1], WarLocs2[3][loc][2]);
+				SetPlayerFacingAngle(w, WarLocs2[3][loc][3]);
+			}
+		}			
+		case 4:
+		{
+			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
+			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[0])][Name], WarPoints[0]);
+			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
+			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
+				
+			GameTextForPlayer(w, "~y~~h~ROUND 5", 3000, 6);
+			ResetPlayerWeapons(w);
+			SetPlayerInterior(w, 1);
+			SetPlayerVirtualWorld(w, 10);
+			TogglePlayerControllable(w, false);
+			SetTimerEx("Unfreeze", 3000, false, "i", w);
+			diedInWar[w] = false;
+
+			SetPlayerHealth(w, 100.0);
+			SetPlayerArmour(w, 100.0);
+
+			GivePlayerWeapon(w, 24, 25000);
+			GivePlayerWeapon(w, 25, 25000);
+			GivePlayerWeapon(w, 29, 25000);
+
+			new loc = random(2);
+
+			if(WarTeam[w] == 0)
+			{
+				SetPlayerColor(w, 0xFFFF0000);
+				SetPlayerPos(w, WarLocs1[4][loc][0], WarLocs1[4][loc][1], WarLocs1[4][loc][2]);
+				SetPlayerFacingAngle(w, WarLocs1[4][loc][3]);
+			}
+			else if(WarTeam[w] == 1)
+			{
+				SetPlayerColor(w, 0xFF634700);
+				SetPlayerPos(w, WarLocs2[4][loc][0], WarLocs2[4][loc][1], WarLocs2[4][loc][2]);
+				SetPlayerFacingAngle(w, WarLocs2[4][loc][3]);
+			}
+		}	
+		default: 
+		{
+			printf("[CLAN WAR] Attempted to put player %s (%d) in war round but failed - invalid round!", PlayerName(w), w);
+			return 0;		
+		}
+	}		
+	return 1;
+}
+
+
 AdvanceWarRound()
 {
 	if(!ClanWarOn) return 0;
-
-	foreach(new w : WarMembers)
-	{
-		if(!IsPlayerSpawned(w))
-		{
-			diedInWar[w] = true;
-			SpawnPlayer(w); // making sure everyone is spawned before advancing round - this should work i hope?
-		}
-	}
 
 	switch(WarRound)
 	{
@@ -35927,152 +36245,9 @@ AdvanceWarRound()
 		{
 			return 0;
 		}
-		case 1:
+		case 1..4:
 		{
-			foreach(new w : WarMembers)
-			{
-				GameTextForPlayer(w, "~y~~h~ROUND 2", 3000, 6);
-				ResetPlayerWeapons(w);
-				SetPlayerInterior(w, 5);
-				SetPlayerVirtualWorld(w, 10);
-				TogglePlayerControllable(w, false);
-				SetTimerEx("Unfreeze", 2000, false, "i", w);
-				diedInWar[w] = false;
-
-				SetPlayerHealth(w, 100.0);
-				SetPlayerArmour(w, 100.0);
-
-				GivePlayerWeapon(w, 24, 25000);
-				GivePlayerWeapon(w, 25, 25000);
-
-				new loc = random(2);
-
-				if(WarTeam[w] == 0)
-				{
-					SetPlayerColor(w, 0xFFFF0000);
-
-					SetPlayerPos(w, WarLocs1[1][loc][0], WarLocs1[1][loc][1], WarLocs1[1][loc][2]);
-					SetPlayerFacingAngle(w, WarLocs1[1][loc][3]);
-				}
-				else if(WarTeam[w] == 1)
-				{
-					SetPlayerColor(w, 0xFF634700);
-
-					SetPlayerPos(w, WarLocs2[1][loc][0], WarLocs2[1][loc][1], WarLocs2[1][loc][2]);
-					SetPlayerFacingAngle(w, WarLocs2[1][loc][3]);
-				}
-			}
-		}
-		case 2:
-		{
-			foreach(new w : WarMembers)
-			{
-				GameTextForPlayer(w, "~y~~h~ROUND 3", 3000, 6);
-				ResetPlayerWeapons(w);
-				SetPlayerInterior(w, 1);
-				SetPlayerVirtualWorld(w, 10);
-				TogglePlayerControllable(w, false);
-				SetTimerEx("Unfreeze", 2000, false, "i", w);
-				diedInWar[w] = false;
-
-				SetPlayerHealth(w, 100.0);
-				SetPlayerArmour(w, 100.0);
-
-				GivePlayerWeapon(w, 29, 25000);
-				GivePlayerWeapon(w, 26, 25000);
-				GivePlayerWeapon(w, 22, 25000);
-
-				new loc = random(2);
-
-				if(WarTeam[w] == 0)
-				{
-					SetPlayerColor(w, 0xFFFF0000);
-
-					SetPlayerPos(w, WarLocs1[2][loc][0], WarLocs1[2][loc][1], WarLocs1[2][loc][2]);
-					SetPlayerFacingAngle(w, WarLocs1[2][loc][3]);
-				}
-				else if(WarTeam[w] == 1)
-				{
-					SetPlayerColor(w, 0xFF634700);
-
-					SetPlayerPos(w, WarLocs2[2][loc][0], WarLocs2[2][loc][1], WarLocs2[2][loc][2]);
-					SetPlayerFacingAngle(w, WarLocs2[2][loc][3]);
-				}
-			}			
-		}
-		case 3:
-		{
-			foreach(new w : WarMembers)
-			{
-				GameTextForPlayer(w, "~y~~h~ROUND 4", 3000, 6);
-				ResetPlayerWeapons(w);
-				SetPlayerInterior(w, 1);
-				SetPlayerVirtualWorld(w, 10);
-				TogglePlayerControllable(w, false);
-				SetTimerEx("Unfreeze", 2000, false, "i", w);
-				diedInWar[w] = false;
-
-				SetPlayerHealth(w, 100.0);
-				SetPlayerArmour(w, 100.0);
-
-				GivePlayerWeapon(w, 27, 25000);
-				GivePlayerWeapon(w, 23, 25000);
-				GivePlayerWeapon(w, 30, 25000);
-
-				new loc = random(2);
-
-				if(WarTeam[w] == 0)
-				{
-					SetPlayerColor(w, 0xFFFF0000);
-
-					SetPlayerPos(w, WarLocs1[3][loc][0], WarLocs1[3][loc][1], WarLocs1[3][loc][2]);
-					SetPlayerFacingAngle(w, WarLocs1[3][loc][3]);
-				}
-				else if(WarTeam[w] == 1)
-				{
-					SetPlayerColor(w, 0xFF634700);
-
-					SetPlayerPos(w, WarLocs2[3][loc][0], WarLocs2[3][loc][1], WarLocs2[3][loc][2]);
-					SetPlayerFacingAngle(w, WarLocs2[3][loc][3]);
-				}
-			}			
-		}
-		case 4:
-		{
-			foreach(new w : WarMembers)
-			{
-				GameTextForPlayer(w, "~y~~h~ROUND 5", 3000, 6);
-				ResetPlayerWeapons(w);
-				SetPlayerInterior(w, 1);
-				SetPlayerVirtualWorld(w, 10);
-				TogglePlayerControllable(w, false);
-				SetTimerEx("Unfreeze", 2000, false, "i", w);
-				diedInWar[w] = false;
-
-				SetPlayerHealth(w, 100.0);
-				SetPlayerArmour(w, 100.0);
-
-				GivePlayerWeapon(w, 24, 25000);
-				GivePlayerWeapon(w, 25, 25000);
-				GivePlayerWeapon(w, 29, 25000);
-
-				new loc = random(2);
-
-				if(WarTeam[w] == 0)
-				{
-					SetPlayerColor(w, 0xFFFF0000);
-
-					SetPlayerPos(w, WarLocs1[4][loc][0], WarLocs1[4][loc][1], WarLocs1[4][loc][2]);
-					SetPlayerFacingAngle(w, WarLocs1[4][loc][3]);
-				}
-				else if(WarTeam[w] == 1)
-				{
-					SetPlayerColor(w, 0xFF634700);
-
-					SetPlayerPos(w, WarLocs2[4][loc][0], WarLocs2[4][loc][1], WarLocs2[4][loc][2]);
-					SetPlayerFacingAngle(w, WarLocs2[4][loc][3]);
-				}
-			}			
+			foreach(new w : WarMembers){ SetTimerEx("PutPlayerInWar", randomEx(3500, 4500), false, "i", w); }
 		}
 		default: // war end
 		{
@@ -36140,47 +36315,9 @@ public StartClanWar()
 
 	WarRound = 0;
 	ClanTimer = SetTimerEx("ClanWarHandler", 15000, true, "ii", WarClan[0], WarClan[1]);
-	foreach(new w : WarMembers)
-	{
-		GameTextForPlayer(w, "~y~~h~ROUND 1", 3000, 6);
-		ResetPlayerWeapons(w);
-		SetPlayerInterior(w, 10);
-		SetPlayerVirtualWorld(w, 10);
-		TogglePlayerControllable(w, false);
-		SetTimerEx("Unfreeze", 2000, false, "i", w);
-		diedInWar[w] = false;
 
-		SetPlayerHealth(w, 100.0);
-		SetPlayerArmour(w, 100.0);
+	foreach(new w : WarMembers){ SetTimerEx("PutPlayerInWar", randomEx(4000, 6000), false, "i", w); }
 
-		GivePlayerWeapon(w, 33, 25000);
-		GivePlayerWeapon(w, 31, 25000);
-		GivePlayerWeapon(w, 25, 25000);
-		GivePlayerWeapon(w, 24, 25000);
-
-		new loc = random(2);
-
-		if(WarTeam[w] == 0)
-		{
-			KillTimer(ClearClanTimer[w]);
-
-			SetPlayerColor(w, 0xFFFF0000);
-
-			SetPlayerPos(w, WarLocs1[0][loc][0], WarLocs1[0][loc][1], WarLocs1[0][loc][2]);
-			SetPlayerFacingAngle(w, WarLocs1[0][loc][3]);
-
-			SetPlayerTeam(w, 69);
-		}
-		else if(WarTeam[w] == 1)
-		{
-			SetPlayerColor(w, 0xFF634700);
-
-			SetPlayerPos(w, WarLocs2[0][loc][0], WarLocs2[0][loc][1], WarLocs2[0][loc][2]);
-			SetPlayerFacingAngle(w, WarLocs2[0][loc][3]);
-			
-			SetPlayerTeam(w, 420);
-		}
-	}
 	return 1;
 }
 
@@ -36822,6 +36959,10 @@ CMD:cmds(playerid)
 	if(PlayerInfo[playerid][DJ] >= 1)
     {
     	strcat(cmdStr, "\n\n{1C8EEC}[DJ]{FFFFFF} /djmode /streamforall /stopstreamforall /songlist (Delete option)");
+   	}
+	if(PlayerInfo[playerid][Youtuber] >= 1)
+    {
+    	strcat(cmdStr, "\n\n{FFFF00}[You{ffffff}Tube{ffff00}]{FFFFFF} /selectnextmap (/snm) /countdown");
    	}
    	if(PlayerInfo[playerid][Donator] >= 1)
    	{
@@ -38165,7 +38306,7 @@ CMD:nextmap(playerid)
 Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
-	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(PlayerInfo[playerid][Admin] < 1 || PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
     if(listitem > sizeof(mapLocations) || listitem < 0) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
 	if(EnabledMap[listitem] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This map is currently disabled!");
 	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
@@ -38310,6 +38451,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "MuteTimeLeft", PlayerInfo[playerid][MuteTimeLeft]);
 		cache_get_value_name_int(0, "Warns", PlayerInfo[playerid][Warns]);
 		cache_get_value_name_int(0, "DJ", PlayerInfo[playerid][DJ]);
+		cache_get_value_name_int(0, "Youtuber", PlayerInfo[playerid][Youtuber]);
 		cache_get_value_name_int(0, "Namechanges", PlayerInfo[playerid][Namechanges]);
 		cache_get_value_name_int(0, "Language", PlayerInfo[playerid][Language]);
 		cache_get_value_name_float(0, "PlayTime", PlayerInfo[playerid][PlayTime]);
