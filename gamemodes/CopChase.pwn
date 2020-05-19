@@ -32580,7 +32580,7 @@ CMD:makeyoutuber(playerid, const params[])
 CMD:snm(playerid)return cmd_selectnextmap(playerid);
 CMD:selectnextmap(playerid)
 {
-	if(PlayerInfo[playerid][Admin] < 1 || PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
 	static strDlg[6144];
 	format(strDlg, 6144, "{FFFFFF}Map ID\t{FFFFFF}Map Name\tStatus\n");
 	new count = 0;
@@ -36367,7 +36367,9 @@ AdvanceWarRound()
 		}
 		case 1..4:
 		{
-			foreach(new w : WarMembers){ SetTimerEx("PutPlayerInWar", randomEx(4500, 5500), false, "i", w); }
+			foreach(new w : WarMembers){ 
+				SetTimerEx("PutPlayerInWar", (!IsPlayerSpawned(w) ? randomEx(5000, 6000) : randomEx(2000, 3000)), false, "i", w); 
+			}
 		}
 		default: // war end
 		{
@@ -38426,7 +38428,7 @@ CMD:nextmap(playerid)
 Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
-	if(PlayerInfo[playerid][Admin] < 1 || PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
     if(listitem > sizeof(mapLocations) || listitem < 0) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
 	if(EnabledMap[listitem] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This map is currently disabled!");
 	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
