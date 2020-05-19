@@ -31771,7 +31771,7 @@ CMD:spy(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
 	new option[32], target;
-	if(sscanf(params, "s[32]i", option, target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] spy (clan/pm/squad/cw/stop)(ID)");
+	if(sscanf(params, "is[32]", target, option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] spy (ID)(clan/pm/squad/cw/stop)");
 
 	if(!strcmp(params, "clan"))
 	{
@@ -33192,7 +33192,7 @@ PlayerSpectateID(playerid, target)
 CMD:spec(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][Admin] <= 0) return SendClientMessageEx(playerid, COLOR_RED, "You cannot use this command (You have to leave game using /kill)!");
-	if(Iter_Contains(WarMembers, playerid) && diedInWar[playerid] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use this if you die in clan war!");
+	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war!!");
 
 	if(!strcmp(params, "off", true) && strlen(params) > 2)
 	{
@@ -34534,7 +34534,7 @@ CMD:addtowar(playerid, const params[])
 	if(team == 0 && WarMembers[0] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 0 already has three members in war!"); 
 	if(team == 1 && WarMembers[1] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 1 already has three members in war!"); 
 	if(team == 0 && PlayerInfo[playerid][ClanID] != WarClan[0]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
-	if(team == 1 && PlayerInfo[playerid][ClanID] != WarClan[1]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
+	//if(team == 1 && PlayerInfo[playerid][ClanID] != WarClan[1]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
 	if(Iter_Contains(WarMembers, target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already part of clan war!"); 
 	if(PlayerInfo[target][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is in admin jail!"); 
 	
@@ -35301,7 +35301,7 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} A new {ffff00}Youtuber{ffffff} rank was implemented! It has some cool perks, useful for videos.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Dead clan war members can now spectate their teammates!\n");
+	//strcat(update, "{00FF00}[+]{FFFFFF} Dead clan war members can now spectate their teammates!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/mask{ffffff} can now be purchased in clan wars!.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/addtowar{ffffff} - used to add players to clan war. Useful if a player crashes.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Medkits can now be used in clan war!\n");
