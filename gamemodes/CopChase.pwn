@@ -5599,7 +5599,7 @@ DonatorLevelName(playerid, bool:color = false)
 				}
 				if(PlayerInfo[playerid][Youtuber] >= 1)
 				{
-					format(name, sizeof(name), "{ff0000}[You{ffffff}]Tube{fff0000}]");
+					format(name, sizeof(name), "{ff0000}[You{ffffff}]Tube{ff0000}]");
 				}
 			}
 		}
@@ -15352,7 +15352,9 @@ CMD:medkit(playerid, const params[])
 		TogglePlayerControllable(playerid, false);
 		ApplyAnimation(playerid,"MEDIC","CPR",4.1, 1, 1, 1, 1, 12000, 1);
 		
-		ActionTime[playerid] = 7;
+		if(!Iter_Contains(WarMembers, playerid)){ ActionTime[playerid] = 7; }
+		else ActionTime[playerid] = 4;
+
 		cancelledAction[playerid] = false;
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "dd", playerid, 0);
 
@@ -23461,26 +23463,26 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 26:
 			{
-				damage = 22.5;
-				penetration = 40.0;
+				damage = 19.5;
+				penetration = 30.0;
 				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
 				{
-					damage = 35.0;
-					penetration = 75.0;
+					damage = 29.0;
+					penetration = 67.69;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 				{
-					damage = 30.0;
+					damage = 27.0;
 					penetration = 30.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
 				{
-					damage = 25.0;
+					damage = 23.0;
 					penetration = 20.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 25.0)
 				{
-					damage = 22.5;
+					damage = 21.0;
 					penetration = 0.0;
 				}
 				if(bodypart == 9)
@@ -23603,6 +23605,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			default: damage = amount;
 		}
+
+		if(Iter_Contains(WarMembers, playerid)) damage = damage*1.35; // making it more fun kinda
 
 		if(GodMode[damagedid] == true)
 		{
@@ -30892,7 +30896,7 @@ public UpdatePlayerVariables()
 					if(HiddenFromMap[i] == true && GetPlayerVirtualWorld(i) >= 256 && GetPlayerVirtualWorld(i) <= 512) Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_RED, " ");
 				}
 	       		Attach3DTextLabelToPlayer(PlayerInfo[i][hasShotTag], i, 0.0, 0.0, 0.55);
-	       		if(inDM[i] > -1) Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_RED, " ");
+	       		if(inDM[i] > -1 || Iter_Contains(WarMembers, i)) Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_RED, " ");
 			}
 			if(inDM[i] > -1 && !PlayerInfo[i][inGame])
 			{
@@ -31767,7 +31771,7 @@ CMD:spy(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
 	new option[32], target;
-	if(sscanf(params, "s[32]I(-1)", option, target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] spy (clan/pm/squad/cw/stop)(ID)");
+	if(sscanf(params, "s[32]i", option, target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] spy (clan/pm/squad/cw/stop)(ID)");
 
 	if(!strcmp(params, "clan"))
 	{
@@ -36147,6 +36151,8 @@ public PutPlayerInWar(w)
 	{
 		case 0:
 		{
+			if(PlayerInfo[w][Admin] < 3) Masked[w] = false;
+
 			GameTextForPlayer(w, "~y~~h~ROUND 1", 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 10);
@@ -36158,9 +36164,9 @@ public PutPlayerInWar(w)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			GivePlayerWeapon(w, 31, 25000);
+			GivePlayerWeapon(w, randomEx(30, 31), 25000);
 			GivePlayerWeapon(w, 25, 25000);
-			GivePlayerWeapon(w, 24, 25000);
+			GivePlayerWeapon(w, randomEx(22, 24), 25000);
 
 			new loc = random(2);
 
@@ -36187,6 +36193,7 @@ public PutPlayerInWar(w)
 		}
 		case 1:
 		{
+			if(PlayerInfo[w][Admin] < 3) Masked[w] = false;
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[0])][Name], WarPoints[0]);
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
@@ -36204,7 +36211,7 @@ public PutPlayerInWar(w)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			GivePlayerWeapon(w, 24, 25000);
+			GivePlayerWeapon(w, randomEx(22, 24), 25000);
 			GivePlayerWeapon(w, 25, 25000);
 
 			new loc = random(2);
@@ -36224,6 +36231,7 @@ public PutPlayerInWar(w)
 		}
 		case 2:
 		{
+			if(PlayerInfo[w][Admin] < 3) Masked[w] = false;
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[0])][Name], WarPoints[0]);
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
@@ -36240,8 +36248,8 @@ public PutPlayerInWar(w)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			GivePlayerWeapon(w, 29, 25000);
-			GivePlayerWeapon(w, 26, 25000);
+			GivePlayerWeapon(w, 32, 25000);
+			GivePlayerWeapon(w, 25, 25000);
 			GivePlayerWeapon(w, 22, 25000);
 
 			new loc = random(2);
@@ -36262,6 +36270,7 @@ public PutPlayerInWar(w)
 		}			
 		case 3:
 		{
+			if(PlayerInfo[w][Admin] < 3) Masked[w] = false;
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[0])][Name], WarPoints[0]);
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
@@ -36278,9 +36287,10 @@ public PutPlayerInWar(w)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			GivePlayerWeapon(w, 27, 25000);
+			GivePlayerWeapon(w, 25, 25000);
 			GivePlayerWeapon(w, 23, 25000);
-			GivePlayerWeapon(w, 30, 25000);
+			GivePlayerWeapon(w, randomEx(30, 31), 25000);
+			GivePlayerWeapon(w, 27, 25000);
 
 			new loc = random(2);
 
@@ -36299,6 +36309,7 @@ public PutPlayerInWar(w)
 		}			
 		case 4:
 		{
+			if(PlayerInfo[w][Admin] < 3) Masked[w] = false;
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[0])][Name], WarPoints[0]);
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
@@ -36316,8 +36327,8 @@ public PutPlayerInWar(w)
 			SetPlayerArmour(w, 100.0);
 
 			GivePlayerWeapon(w, 24, 25000);
-			GivePlayerWeapon(w, 25, 25000);
-			GivePlayerWeapon(w, 29, 25000);
+			GivePlayerWeapon(w, 27, 25000);
+			GivePlayerWeapon(w, randomEx(28, 29), 25000);
 
 			new loc = random(2);
 
@@ -36682,7 +36693,7 @@ CMD:steal(playerid, const params[])
 CMD:cancel(playerid)
 {
 	if(isRobbingTeleport[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't cancel an interior robbery!");
-	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase!");
+	if(PlayerInfo[playerid][inGame] == false && !Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase/clan war!");
 	if(ActionTime[playerid] <= 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't performing any action at the moment!");
 	if(cancelledAction[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You already cancelled an action, please wait!");
 
