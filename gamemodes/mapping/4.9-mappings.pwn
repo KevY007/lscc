@@ -2186,6 +2186,7 @@ CreateV49Mapping()
     tmpobjid = CreateDynamicObject(18075,-2019.551,1006.838,1425.645,0.000,0.000,0.000);
     tmpobjid = CreateDynamicObject(18075,-2019.551,1018.989,1425.645,0.000,0.000,0.000);
 
+    /*
     tmpobjid = CreateDynamicObject(18980,2391.739,-1759.887,11.978,19.000,90.000,0.000,-1,-1,-1,300.000);
     SetDynamicObjectMaterial(tmpobjid, 0, 9514, "711_sfw", "mono1_sfe", 0x00000000);
     tmpobjid = CreateDynamicObject(18980,2391.769,-1759.122,12.098,0.000,90.000,0.000,-1,-1,-1,300.000);
@@ -2772,13 +2773,14 @@ CreateV49Mapping()
     tmpobjid = CreateDynamicObject(869,2257.406,-1823.978,12.663,0.000,0.000,169.979,-1,-1,-1,300.000);
     tmpobjid = CreateDynamicObject(869,2255.781,-1821.494,12.663,0.000,0.000,104.339,-1,-1,-1,300.000);
     tmpobjid = CreateDynamicObject(869,2255.813,-1816.470,12.663,0.000,0.000,76.439,-1,-1,-1,300.000);
-    tmpobjid = CreateDynamicObject(869,2255.777,-1811.259,12.663,0.000,0.000,76.439,-1,-1,-1,300.000);
+    tmpobjid = CreateDynamicObject(869,2255.777,-1811.259,12.663,0.000,0.000,76.439,-1,-1,-1,300.000);*/
 
     return 1;
 }
 
 InitV49Mapping(playerid)
 {
+    /*
     RemoveBuildingForPlayer(playerid, 620, 2304.3745, -1796.562, 10.222000000000001, 78.08029678248691);
     RemoveBuildingForPlayer(playerid, 645, 2329.6205, -1789.9175, 11.707, 75.89825285821225);
     RemoveBuildingForPlayer(playerid, 669, 2291.9565000000002, -1796.48, 12.4995, 48.66951967440395);
@@ -2844,6 +2846,6 @@ InitV49Mapping(playerid)
     RemoveBuildingForPlayer(playerid, 17594, 2314.851, -1799.421, 13.07, 0.25);
     RemoveBuildingForPlayer(playerid, 17759, 2314.851, -1799.421, 13.07, 0.25);
     RemoveBuildingForPlayer(playerid, 17886, 2264.039, -1789.257, 20.773, 0.25);
-    RemoveBuildingForPlayer(playerid, 17887, 2343.609, -1784.507, 20.312, 0.25);
+    RemoveBuildingForPlayer(playerid, 17887, 2343.609, -1784.507, 20.312, 0.25);*/
     return playerid;
 }

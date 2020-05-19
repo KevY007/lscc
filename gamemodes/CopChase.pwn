@@ -1396,6 +1396,15 @@ new gameStartTick = 0;
 new Cooldown[MAX_PLAYERS];
 new NOSCooldown[MAX_PLAYERS];
 
+#define SPY_TYPE_NONE 0
+#define SPY_TYPE_CLAN 1
+#define SPY_TYPE_PM 2
+#define SPY_TYPE_SQUAD 3
+#define SPY_TYPE_CW 4
+
+new SpyType[MAX_PLAYERS];
+new SpyID[MAX_PLAYERS];
+
 new laggyTimer[MAX_PLAYERS];
 new bool:GodMode[MAX_PLAYERS];
 new bool:canBoombox[MAX_PLAYERS];
@@ -5523,8 +5532,8 @@ new CustomDonorTag[MAX_PLAYERS][30];
 
 DonatorLevelName(playerid, bool:color = false)
 {
-	new name[32];
-	format(name, 32, "");
+	new name[64];
+	format(name, 64, "");
 	if(adminSetTag[playerid] == false)
 	{
 		if(!strcmp(CustomDonorTag[playerid], "null"))
@@ -5533,64 +5542,64 @@ DonatorLevelName(playerid, bool:color = false)
 			{
 				switch(PlayerInfo[playerid][Donator])
 				{
-					case 1: format(name, 32, "Bronze Donator");
-					case 2: format(name, 32, "Silver Donator");
-					case 3: format(name, 32, "Gold Donator");
-					case 4: format(name, 32, "Platinum Donator");
-					case 5: format(name, 32, "Ruby Donator");
+					case 1: format(name, sizeof(name), "Bronze Donator");
+					case 2: format(name, sizeof(name), "Silver Donator");
+					case 3: format(name, sizeof(name), "Gold Donator");
+					case 4: format(name, sizeof(name), "Platinum Donator");
+					case 5: format(name, sizeof(name), "Ruby Donator");
 					default:
 					{
-						format(name, 32, "Player");
+						format(name, sizeof(name), "Player");
 						if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000)
 						{
-							format(name, 32, "Legend");
+							format(name, sizeof(name), "Legend");
 						}
 						else if(PlayerInfo[playerid][Score] >= 20000)
 						{
-							format(name, 32, "O.G.");
+							format(name, sizeof(name), "O.G.");
 						}
 					}
 				}
 
 				if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
 				{
-					format(name, 32, "Mapper");
+					format(name, sizeof(name), "Mapper");
 				}
 				if(PlayerInfo[playerid][Youtuber] >= 1)
 				{
-					format(name, 32, "[YouTube]");
+					format(name, sizeof(name), "[YouTube]");
 				}
 			}
 			else if(color)
 			{
 				switch(PlayerInfo[playerid][Donator])
 				{
-					case 1: format(name, 32, "{CD7F32}Bronze Donator");
-					case 2: format(name, 32, "{C0C0C0}Silver Donator");
-					case 3: format(name, 32, "{FFD70F}Gold Donator");
-					case 4: format(name, 32, "{9DB7C9}Platinum Donator");
-					case 5: format(name, 32, "{e0115f}Ruby Donator");
+					case 1: format(name, sizeof(name), "{CD7F32}Bronze Donator");
+					case 2: format(name, sizeof(name), "{C0C0C0}Silver Donator");
+					case 3: format(name, sizeof(name), "{FFD70F}Gold Donator");
+					case 4: format(name, sizeof(name), "{9DB7C9}Platinum Donator");
+					case 5: format(name, sizeof(name), "{e0115f}Ruby Donator");
 					default:
 					{
-						format(name, 32, "Player");
+						format(name, sizeof(name), "Player");
 						if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000)
 						{
-							format(name, 32, "{FF0000}Legend");
+							format(name, sizeof(name), "{FF0000}Legend");
 						}
 						else if(PlayerInfo[playerid][Score] >= 20000)
 						{
-							format(name, 32, "{FF0000}O.G.");
+							format(name, sizeof(name), "{FF0000}O.G.");
 						}				
 					}
 				}
 
 				if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
 				{
-					format(name, 32, "{4FF898}Mapper");
+					format(name, sizeof(name), "{4FF898}Mapper");
 				}
 				if(PlayerInfo[playerid][Youtuber] >= 1)
 				{
-					format(name, 32, "{ffff00}[You{ffffff}]Tube{ffff00}]");
+					format(name, sizeof(name), "{ff0000}[You{ffffff}]Tube{fff0000}]");
 				}
 			}
 		}
@@ -5598,28 +5607,28 @@ DonatorLevelName(playerid, bool:color = false)
 		{
 			if(!color)
 			{
-				format(name, 32, "%s", CustomDonorTag[playerid]);
+				format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
 			}
 			else if(color)
 			{
-				format(name, 32, "{FF0000}%s", CustomDonorTag[playerid]);
+				format(name, sizeof(name), "{FF0000}%s", CustomDonorTag[playerid]);
 			}		
 		}
-		if(PlayerInfo[playerid][DonatorStatus]) format(name, 32, "Player");
+		if(PlayerInfo[playerid][DonatorStatus]) format(name, sizeof(name), "Player");
 	}
 	else
 	{
 		if(!color)
 		{
-			format(name, 32, "%s", CustomDonorTag[playerid]);
+			format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
 		}
 		else if(color)
 		{
-			format(name, 32, "{FF0000}%s", CustomDonorTag[playerid]);
+			format(name, sizeof(name), "{FF0000}%s", CustomDonorTag[playerid]);
 		}			
 	}
 	
-	if(PlayerInfo[playerid][Admin] >= 4 && (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) format(name, 35, "Player");
+	if(PlayerInfo[playerid][Admin] >= 4 && (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) format(name, sizeof(name), "Player");
 
 	return name;
 }
@@ -11538,6 +11547,7 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 	    	if(modelid == 411 && PlayerInfo[playerid][Donator] < 5) return SendClientMessageEx(playerid, COLOR_RED, "This vehicle is reserved for ruby donators!");
 	    	if(modelid == 598 && PlayerInfo[playerid][Score] < 200) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 200 score for LVPD Cruiser");
 	  		if(modelid == 599 && PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 500 score for Police Rancher");
+	  		if(modelid == 541 && PlayerInfo[playerid][Score] < 10000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 10000 score for Bullet");
 	        SendClientMessageEx(playerid, COLOR_GREEN, "Cop vehicle changed to %s", GetVehicleNameFromModelEx(modelid, 1));
 	        PlayerInfo[playerid][CopCar] = modelid;
 	    }
@@ -12710,6 +12720,17 @@ CMD:pm(playerid, const params[])
 		        {
 		            if(PlayerInfo[playerid][Admin] < 5) SendClientMessageEx(z, COLOR_BROWN, "[SEECMDS] %s PM'ed %s: %s", PlayerName(playerid), PlayerName(iPlayer), iText);
 		        }
+				if(SpyType[z] == SPY_TYPE_PM)
+				{
+					if(SpyID[z] == playerid)
+					{
+						SendClientMessageEx(z, COLOR_ORANGE, "[SPY - PM]{cee09b} %s to %s: %s", PlayerName(playerid), PlayerName(iPlayer), iText);
+					}
+					else if(SpyID[z] == iPlayer)
+					{
+						SendClientMessageEx(z, COLOR_ORANGE, "[SPY - PM]{cee09b} %s's PM from %s: %s", PlayerName(iPlayer), PlayerName(playerid), iText);
+					}
+				}
 		    }
 		}
 	}
@@ -13395,6 +13416,9 @@ new bool:beanbagProtection[MAX_PLAYERS];
 public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
+
+	SpyID[playerid] = -1;
+	SpyType[playerid] = SPY_TYPE_NONE;
 
 	SetPVarInt(playerid, "WeaponHackLagWarns", 0);
 	SetPVarInt(playerid, "WeaponHackWarns", 0);
@@ -14195,6 +14219,10 @@ CMD:squad(playerid, const params[])
 			if(PlayerInfo[p][LoggedIn] && PlayerInfo[p][Squad] == PlayerInfo[playerid][Squad])
 			{
 				SendClientMessageEx(p, COLOR_AQUA, "[SQUAD] %s (%d): %s", PlayerName(playerid, true), playerid, params);
+			}
+			if(SpyType[p] == SPY_TYPE_SQUAD && SpyID[p] == PlayerInfo[playerid][Squad])
+			{
+				SendClientMessageEx(p, COLOR_ORANGE, "[SPY - SQUAD] %s: %s", PlayerName(playerid, true), params);
 			}
 		}
 	}
@@ -16095,6 +16123,7 @@ CMD:joincopchase(playerid)
 	if(model == 411 && PlayerInfo[target][Donator] < 5) model = -1;
 	if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
 	if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
+	if(model == 541 && PlayerInfo[target][Score] < 10000) model = -1;
    		
    	if(model < 400 || model > 611) model = 596;
 
@@ -16193,6 +16222,7 @@ CMD:setteam(playerid, const params[])
 			if(model == 411 && PlayerInfo[target][Donator] < 5) model = -1;
 			if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
 			if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
+			if(model == 541 && PlayerInfo[target][Score] < 10000) model = -1;
 			
 			if(model < 400 || model > 611) model = 596;
 
@@ -16494,7 +16524,7 @@ public OnPlayerSpawn(playerid)
 
 			if(PlayerInfo[playerid][Youtuber] >= 1 && !PlayerInfo[playerid][DonatorStatus])
 			{
-				stringTag = "{FFFF00}[You{ffffff}Tube{ffff00}]";
+				stringTag = "{FF0000}[You{ffffff}Tube{ff0000}]";
 			}
 
 			Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_WHITE, sprintf("%s\n{CC3300}Ping: %d\n%s", \
@@ -16974,7 +17004,7 @@ public PlayerUpdateTimer(playerid)
 	}
 	if(Masked[playerid] == true)
 	{
-		if(PlayerInfo[playerid][inGame] == false && PlayerInfo[playerid][Admin] < 3) Masked[playerid] = false;
+		if(PlayerInfo[playerid][inGame] == false && !Iter_Contains(WarMembers, playerid) && PlayerInfo[playerid][Admin] < 3) Masked[playerid] = false;
 
 		foreach(new p : Player)
 		{
@@ -22283,7 +22313,7 @@ StopGame(reason)
 			MVP_team = PlayerInfo[MVP_id][currentTeam];
 		}
 
-		if(PlayerInfo[i][Admin] < 3)
+		if(PlayerInfo[i][Admin] < 3 && !Iter_Contains(WarMembers, i))
 		{
 			Masked[i] = false;
 		}
@@ -25658,6 +25688,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 		if(model == 411 && PlayerInfo[player][Donator] < 5) model = -1;
 		if(model == 598 && PlayerInfo[player][Score] < 200) model = -1;
 		if(model == 599 && PlayerInfo[player][Score] < 500) model = -1;
+		if(model == 541 && PlayerInfo[player][Score] < 10000) model = -1;
 		
 		if(model < 400 || model > 611) model = 596;
 
@@ -31724,7 +31755,65 @@ CMD:c(playerid, const params[])
 		{
 			SendClientMessageEx(p, 0x189A0EFF, "[%s] %s: %s", PlayerInfo[playerid][ClanRank], PlayerName(playerid, true), iText);
 		}
+		if(SpyType[p] == SPY_TYPE_CLAN && SpyID[p] == PlayerInfo[playerid][ClanID])
+		{
+			SendClientMessageEx(p, COLOR_ORANGE, "[SPY - CLAN]{CEE09B} %s sends: %s", PlayerName(playerid, true), iText);
+		}
 	}
+	return 1;
+}
+
+CMD:spy(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4) return 0;
+	new option[32], target;
+	if(sscanf(params, "s[32]I(-1)", option, target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] spy (clan/pm/squad/cw/stop)(ID)");
+
+	if(!strcmp(params, "clan"))
+	{
+		new clan = GetClanBySQL(target);
+		if(clan == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan not found!");
+
+		SpyType[playerid] = SPY_TYPE_CLAN;
+		SpyID[playerid] = clan;
+		SendClientMessageEx(playerid, COLOR_ORANGE, "[SPY]{ffffff} Spying clan {ffff00}%s{ffffff}'s chat.", ClanData[clan][Name]);
+	}
+	else if(!strcmp(params, "pm"))
+	{
+		if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid player ID!");
+		if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Not today, my man.");
+
+		SpyType[playerid] = SPY_TYPE_PM;
+		SpyID[playerid] = target;
+		SendClientMessageEx(playerid, COLOR_ORANGE, "[SPY]{ffffff} Spying player {ffff00}%s{ffffff}'s private messages.", PlayerName(target, true));
+	}
+	else if(!strcmp(params, "squad"))
+	{
+		if(target == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid squad!");
+
+		SpyType[playerid] = SPY_TYPE_SQUAD;
+		SpyID[playerid] = target;
+
+		SendClientMessageEx(playerid, COLOR_ORANGE, "[SPY]{ffffff} Spying squad ID {ffff00}%d{ffffff}'s chat.", target);
+	}
+	else if(!strcmp(params, "cw"))
+	{
+		if(!IsValidVehicle(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid car ID!");
+
+		SpyType[playerid] = SPY_TYPE_CW;
+		SpyID[playerid] = target;
+
+		SendClientMessageEx(playerid, COLOR_ORANGE, "[SPY]{ffffff} Spying car whisper messages for car ID {ffff00}%d{ffffff}.", target);
+	}
+	else if(!strcmp(params, "stop"))
+	{
+		SpyType[playerid] = SPY_TYPE_NONE;
+		SpyID[playerid] = -1;
+
+		SendClientMessageEx(playerid, COLOR_ORANGE, "[SPY]{ffffff} Stopped spying.", target);
+	}
+	else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] spy (clan/pm/squad/cw/stop)(ID)");
+
 	return 1;
 }
 
@@ -33055,6 +33144,10 @@ CMD:cw(playerid, const params[])
 	            SendClientMessageEx(p, COLOR_YELLOW, "[CAR] %s: %s", PlayerName(playerid, true, true), option);
 	        }
 	    }
+		if(SpyType[p] == SPY_TYPE_CW && SpyID[p] == GetPlayerVehicleID(playerid))
+		{
+			SendClientMessageEx(p, COLOR_ORANGE, "[SPY - CW] %s: %s", PlayerName(playerid, true), option);
+		}
 	}
 	format(option, sizeof(option), "* %s mutters something inside the vehicle.", PlayerName(playerid, true, true));
 	SetPlayerChatBubble(playerid, option, COLOR_ME2, 25.0, 5000);
@@ -33188,7 +33281,7 @@ CMD:o(playerid, const params[])
 	if(strfind(iText, "orospu cocugu", true) != -1) strreplace(iText, "orospu cocugu", "you are beautiful");
 
 	new text[256];
-	new name[35] = "Player";
+	new name[64] = "Player";
 
 	name = DonatorLevelName(playerid, true);
 	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null")) name = AdminLevelName(playerid, true);
@@ -33285,7 +33378,7 @@ CMD:ann(playerid, const params[])
   	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ann(ounce) (text)");
 	new text[256];
 
-	new name[35] = "Player";
+	new name[64] = "Player";
 
 	if(PlayerInfo[playerid][Donator]) name = DonatorLevelName(playerid, true);
 	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null")) name = AdminLevelName(playerid, true);
@@ -34506,7 +34599,7 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 4)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /changeskin /happyhours /setscore /setname /setwarns /serveroptions /boardmsg", AdminLevelNameEx(4, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /bannedgpcis /createtp", AdminLevelNameEx(4, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /bannedgpcis /createtp /spy", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setkills /settag /monstermode /setdeaths /settp /deletetp /fakejoin", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask /hidesb /fakeleave /fakename", AdminLevelNameEx(4, true)));
     }
@@ -35020,7 +35113,7 @@ CMD:mask(playerid)
 	}
 	else
 	{
-		if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase!");
+		if(PlayerInfo[playerid][inGame] == false && !Iter_Contains(WarMembers, playerid)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase or clan war!");
 		if(!Masked[playerid])
 		{
 			if(PlayerInfo[playerid][Tokens] < 100) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You need 100 tokens to buy this!");
@@ -35202,22 +35295,26 @@ CMD:update(playerid)
 	new update[2048];
 	format(update, 2048, "");
 
-	strcat(update, sprintf("{FFFF00}\t\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} A new {ffff00}Youtuber{ffffff} rank was implemented! It has some cool perks, useful for videos.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Dead clan war members can now spectate their teammates!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/mask{ffffff} can now be purchased in clan wars!.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/addtowar{ffffff} - used to add players to clan war. Useful if a player crashes.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Medkits can now be used in clan war!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A warning will be sent to fugitives at 50 percent to hide inside interiors if they haven't shot yet.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Bullet will now require 10,000 score to be bought/used.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clans can now go to war every 1 hour instead of five minutes.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Non-ruby donators can no longer use and spawn with Infernus in copchase.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Rewritten the clan war spawning script a bit so it's a bit more optimized and less buggy.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clans will now save on clan war end to keep it more synced with database.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players' tags will no longer appear in clan war (e.g. no more 'Ping: 123' tag).\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Members of clan war will no longer appear in 'add to war' dialog to clear it up a bit.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bugfixes and admin commands added.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed laggy motel mapping next to Grove Street whichd didn't fit anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
-	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Next", "Exit");
+	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Damn", "Nibba");
 	return 1;
 }
 
@@ -36247,7 +36344,7 @@ AdvanceWarRound()
 		}
 		case 1..4:
 		{
-			foreach(new w : WarMembers){ SetTimerEx("PutPlayerInWar", randomEx(3500, 4500), false, "i", w); }
+			foreach(new w : WarMembers){ SetTimerEx("PutPlayerInWar", randomEx(4500, 5500), false, "i", w); }
 		}
 		default: // war end
 		{
@@ -36316,7 +36413,7 @@ public StartClanWar()
 	WarRound = 0;
 	ClanTimer = SetTimerEx("ClanWarHandler", 15000, true, "ii", WarClan[0], WarClan[1]);
 
-	foreach(new w : WarMembers){ SetTimerEx("PutPlayerInWar", randomEx(4000, 6000), false, "i", w); }
+	foreach(new w : WarMembers){ SetTimerEx("PutPlayerInWar", randomEx(4000, 5000), false, "i", w); }
 
 	return 1;
 }
@@ -36962,7 +37059,7 @@ CMD:cmds(playerid)
    	}
 	if(PlayerInfo[playerid][Youtuber] >= 1)
     {
-    	strcat(cmdStr, "\n\n{FFFF00}[You{ffffff}Tube{ffff00}]{FFFFFF} /selectnextmap (/snm) /countdown");
+    	strcat(cmdStr, "\n\n{FF0000}[You{ffffff}Tube{ff0000}]{FFFFFF} /selectnextmap (/snm) /countdown");
    	}
    	if(PlayerInfo[playerid][Donator] >= 1)
    	{
