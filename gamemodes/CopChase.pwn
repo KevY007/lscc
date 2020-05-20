@@ -323,7 +323,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6-R2"
+#define SCRIPT_VERSION             			"5.6-R3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -5599,7 +5599,7 @@ DonatorLevelName(playerid, bool:color = false)
 				}
 				if(PlayerInfo[playerid][Youtuber] >= 1)
 				{
-					format(name, sizeof(name), "{ff0000}[You{ffffff}]Tube{ff0000}]");
+					format(name, sizeof(name), "{ff0000}[You{ffffff}Tube{ff0000}]");
 				}
 			}
 		}
@@ -11548,6 +11548,9 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 	    	if(modelid == 598 && PlayerInfo[playerid][Score] < 200) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 200 score for LVPD Cruiser");
 	  		if(modelid == 599 && PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 500 score for Police Rancher");
 	  		if(modelid == 541 && PlayerInfo[playerid][Score] < 10000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 10000 score for Bullet");
+	  		if(modelid == 540 && PlayerInfo[playerid][Score] < 7000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 7000 score for Patriot");
+	  		if(modelid == 528 && PlayerInfo[playerid][Score] < 7500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 7500 score for FBI Truck");
+	  		if(modelid == 560 && PlayerInfo[playerid][Score] < 4000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 4000 score for Sultan");
 	        SendClientMessageEx(playerid, COLOR_GREEN, "Cop vehicle changed to %s", GetVehicleNameFromModelEx(modelid, 1));
 	        PlayerInfo[playerid][CopCar] = modelid;
 	    }
@@ -16126,6 +16129,9 @@ CMD:joincopchase(playerid)
 	if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
 	if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
 	if(model == 541 && PlayerInfo[target][Score] < 10000) model = -1;
+	if(model == 540 && PlayerInfo[target][Score] < 7000) model = -1;
+	if(model == 528 && PlayerInfo[target][Score] < 7500) model = -1;
+	if(model == 560 && PlayerInfo[target][Score] < 4000) model = -1;
    		
    	if(model < 400 || model > 611) model = 596;
 
@@ -16225,6 +16231,9 @@ CMD:setteam(playerid, const params[])
 			if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
 			if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
 			if(model == 541 && PlayerInfo[target][Score] < 10000) model = -1;
+			if(model == 540 && PlayerInfo[target][Score] < 7000) model = -1;
+			if(model == 528 && PlayerInfo[target][Score] < 7500) model = -1;
+			if(model == 560 && PlayerInfo[target][Score] < 4000) model = -1;
 			
 			if(model < 400 || model > 611) model = 596;
 
@@ -25693,6 +25702,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 		if(model == 598 && PlayerInfo[player][Score] < 200) model = -1;
 		if(model == 599 && PlayerInfo[player][Score] < 500) model = -1;
 		if(model == 541 && PlayerInfo[player][Score] < 10000) model = -1;
+		if(model == 540 && PlayerInfo[player][Score] < 7000) model = -1;
+		if(model == 528 && PlayerInfo[player][Score] < 7500) model = -1;
+		if(model == 560 && PlayerInfo[player][Score] < 4000) model = -1;
 		
 		if(model < 400 || model > 611) model = 596;
 
@@ -35302,19 +35314,6 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} A new {ffff00}Youtuber{ffffff} rank was implemented! It has some cool perks, useful for videos.\n");
 	//strcat(update, "{00FF00}[+]{FFFFFF} Dead clan war members can now spectate their teammates!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/mask{ffffff} can now be purchased in clan wars!.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}/addtowar{ffffff} - used to add players to clan war. Useful if a player crashes.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Medkits can now be used in clan war!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} A warning will be sent to fugitives at 50 percent to hide inside interiors if they haven't shot yet.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Bullet will now require 10,000 score to be bought/used.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clans can now go to war every 1 hour instead of five minutes.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Non-ruby donators can no longer use and spawn with Infernus in copchase.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Rewritten the clan war spawning script a bit so it's a bit more optimized and less buggy.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clans will now save on clan war end to keep it more synced with database.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players' tags will no longer appear in clan war (e.g. no more 'Ping: 123' tag).\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Members of clan war will no longer appear in 'add to war' dialog to clear it up a bit.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bugfixes and admin commands added.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed laggy motel mapping next to Grove Street whichd didn't fit anyways.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
