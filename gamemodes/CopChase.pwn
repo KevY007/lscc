@@ -113,6 +113,7 @@ new bool:PlayerInvisibleFor[MAX_PLAYERS][MAX_PLAYERS];
 new bool:PlayerHiddenFor[MAX_PLAYERS][MAX_PLAYERS];
 
 new bool:h_drivebying[MAX_PLAYERS];
+new bool:Spawning[MAX_PLAYERS];
 forward OnPlayerStartDriveby(playerid);
 forward OnPlayerStopDriveby(playerid);
 stock IsPlayerDrivebying(playerid)
@@ -16443,6 +16444,7 @@ public CrashCheck(playerid)
 
 public OnPlayerSpawn(playerid)
 {
+	Spawning[playerid] = true;
 	ResetPlayerWeapons(playerid);
 
 	Iter_Clear(VehicleKeys[playerid]);
@@ -16623,11 +16625,16 @@ public OnPlayerSpawn(playerid)
 		else
 		{
 			SetPlayerInterior(playerid, 0);
-			SetPlayerVirtualWorld(playerid, 1);
+
+			if(Iter_Contains(DerbyPlayers, playerid))
+			{
+				SetPlayerVirtualWorld(playerid, 4);
+			}
+			else SetPlayerVirtualWorld(playerid, 1);
 		}
+
 		if(Iter_Contains(DerbyPlayers, playerid))
 		{
-			Iter_Remove(DerbyPlayers, playerid);
 			printf("%s derby: going to da derby after spawn", PlayerName(playerid, true));
 			JoinDerby(playerid);
 		}
@@ -30231,16 +30238,11 @@ JoinDerby(playerid)
 	if(gameStatus == 2)
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Copchase is starting!");
 
-	if(Iter_Contains(DerbyPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in Derby!");
+	if(Iter_Contains(DerbyPlayers, playerid) && !Spawning[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in Derby!");
 
 	if(isPlayerAFK(playerid, 2) || !IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned.");
 	
 	if(PlayerInfo[playerid][Jailed] || PlayerInfo[playerid][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are either jailed or in a copchase.");
-
-	if(Iter_Count(DerbyPlayers) > 50)
-	{
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Derby is full.");
-	}
 
 	ResetPlayerWeapons(playerid);
 
@@ -30249,12 +30251,13 @@ JoinDerby(playerid)
 	GPS[playerid] = false;
 	PlayerInfo[playerid][InFreeroam] = false;
 	inDM[playerid] = -1;
+	Spawning[playerid] = false;
 
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 							
 	Iter_Add(DerbyPlayers, playerid);
 	
-	SetPlayerVirtualWorld(playerid, 4);
+	if(GetPlayerVirtualWorld(playerid) != 4) SetPlayerVirtualWorld(playerid, 4);
   	
 	TogglePlayerControllable(playerid, false);
 	new Iterator:Models<611>;
@@ -35201,9 +35204,14 @@ CMD:derby(playerid)
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a clan war!!!");
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
     if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
-	if(Iter_Contains(DerbyPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in Derby!");
+	if(Iter_Contains(DerbyPlayers, playerid) && !Spawning[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in Derby!");
 
 	JoinDerby(playerid);
+
+	if(Iter_Contains(DerbyPlayers, playerid))
+	{
+		SetPlayerVirtualWorld(playerid, 4);
+	}
 	return 1;
 }
 
