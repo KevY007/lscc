@@ -16516,7 +16516,8 @@ public OnPlayerSpawn(playerid)
 
 	if(PlayerInfo[playerid][inGame] == false)
 	{
-		if(!PlayerInfo[playerid][InFreeroam] && GetPVarInt(playerid, "PHidden") != 1 && GetPVarInt(playerid, "PInvisible") != 1 && GetPVarInt(playerid, "PFakeName") != 1) 
+		if(!PlayerInfo[playerid][InFreeroam] && GetPVarInt(playerid, "PHidden") != 1 && GetPVarInt(playerid, "PInvisible") != 1 && GetPVarInt(playerid, "PFakeName") != 1 && 
+		!Iter_Contains(WarMembers, playerid)) 
 		{
 			new stringTag[64] = "";
 
@@ -17187,7 +17188,8 @@ public PlayerUpdateTimer(playerid)
 
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 
-	if(inDM[playerid] == -1 && !PlayerInfo[playerid][InFreeroam] && !PlayerInfo[playerid][inGame] && GetPVarInt(playerid, "PHidden") != 1 && GetPVarInt(playerid, "PInvisible") != 1 && GetPVarInt(playerid, "PFakeName") != 1)
+	if(inDM[playerid] == -1 && !PlayerInfo[playerid][InFreeroam] && !PlayerInfo[playerid][inGame] && GetPVarInt(playerid, "PHidden") != 1 && GetPVarInt(playerid, "PInvisible") != 1 && GetPVarInt(playerid, "PFakeName") != 1
+	&& !Iter_Contains(WarMembers, playerid))
 	{
 		new stringTag[64] = "";
 
@@ -30884,7 +30886,8 @@ public UpdatePlayerVariables()
 			}
 			else
 			{
-				if(!PlayerInfo[i][InFreeroam] && GetPVarInt(i, "PHidden") != 1 && GetPVarInt(i, "PInvisible") != 1 && GetPVarInt(i, "PFakeName") != 1) 
+				if(!PlayerInfo[i][InFreeroam] && GetPVarInt(i, "PHidden") != 1 && GetPVarInt(i, "PInvisible") != 1 && GetPVarInt(i, "PFakeName") != 1 &&
+				!Iter_Contains(WarMembers, playerid)) 
 				{
 					new stringTag[64] = "";
 
