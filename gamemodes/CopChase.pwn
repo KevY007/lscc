@@ -20176,8 +20176,9 @@ CMD:donorvehcolor(playerid, const params[])
     ChangeVehicleColor(GetPlayerVehicleID(playerid),color1, color2);
     SendClientMessageEx(playerid, COLOR_ACMD,"[!] {FFFFFF}You have changed your vehicle's color.");
 
+	/*
     foreach(new p : Player) if(ChangeVehicleColor(GetPlayerVehicleID(playerid), color1, color2)) SendClientMessageEx(p, COLOR_WHITE, \
-    	"%s {FFFFFF}%s has changed color on their vehicle.", DonatorLevelName(playerid, true), PlayerName(playerid, true));
+    	"%s {FFFFFF}%s has changed color on their vehicle.", DonatorLevelName(playerid, true), PlayerName(playerid, true));*/
     return 1;
 }
 
@@ -34204,6 +34205,7 @@ CMD:startvote(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Donator] >= 2 || PlayerInfo[playerid][Admin] >= 1)
 	{
+		if(PlayerInfo[playerid][Muted] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are muted!");
 		if(VoteInProgress == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} There is a vote in progress already!");
 		new question[128];
 		if(sscanf(params, "s[128]", question)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /startvote <question>");
@@ -35312,8 +35314,9 @@ CMD:update(playerid)
 	format(update, 2048, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} A new {ffff00}Youtuber{ffffff} rank was implemented! It has some cool perks, useful for videos.\n");
-	//strcat(update, "{00FF00}[+]{FFFFFF} Dead clan war members can now spectate their teammates!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Sultan now requires 4000 score, FBI Truck 7500 score and Patriot 7000 score to be purchased/used.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Changing color of car as donator will no longer send message to everyone.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Muted players can no longer use /startvote.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
