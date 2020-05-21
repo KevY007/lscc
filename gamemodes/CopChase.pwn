@@ -71,7 +71,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -324,7 +324,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6-R3"
+#define SCRIPT_VERSION             			"5.6.1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -26793,7 +26793,10 @@ public HoodTakeover()
 	{
 		new gt[12];
 		format(gt, sizeof(gt), "~y~~h~%d", HoodDefenseTimeLeft);
-		GameTextForAll(gt, 1000, 4);
+		foreach(new i : Player)
+		{
+			if(PlayerInfo[i][inGame]) GameTextForPlayer(i, gt, 1000, 4);
+		}
 		HoodDefenseTimeLeft--;
 
 		if(HoodDefenseTimeLeft > 47 && HoodDefenseTimeLeft < 51)
@@ -26910,8 +26913,10 @@ public HoodDefenseHandler()
 			HoodTakeoverTimer = SetTimer("HoodTakeover", 1000, true);
 			new gt[12];
 			format(gt, sizeof(gt), "~y~~h~%d", HoodDefenseTimeLeft);
-
-			GameTextForAll(gt, 1000, 4);
+			foreach(new i : Player)
+			{
+				if(PlayerInfo[i][inGame]) GameTextForPlayer(i, gt, 1000, 4);
+			}
 			foreach(new i : Fugitives)
 			{
 				SendClientMessage(i, COLOR_ACMD, ">>{ffffff} Grove Street is now being taken over! You must be there before the timer reaches 60 seconds, otherwise you'll die!");
@@ -27627,15 +27632,44 @@ forward DefuseBomb(playerid);
 public DefuseBomb(playerid)
 {
 	if(gameMap != 8 || BombPlanted == false) return 0;
-	if(!IsPlayerConnected(playerid)) { foreach(new c : Cops){ SendClientMessageEx(c, COLOR_ACMD, "[!] %s failed to defuse the bomb because they disconnected!", PlayerName(playerid, true)); } }
-	if(playerWounded[playerid] > 0) { foreach(new c : Cops){ SendClientMessageEx(c, COLOR_ACMD, "[!] %s failed to defuse the bomb because they died!", PlayerName(playerid, true)); } }
-	if(PlayerInfo[playerid][inGame] == false) { foreach(new c : Cops){ SendClientMessageEx(c, COLOR_ACMD, "[!] %s failed to defuse the bomb because they aren't in copchase!", PlayerName(playerid, true)); } }
+	if(!IsPlayerConnected(playerid)) 
+	{ 
+		foreach(new c : Cops)
+		{ 
+			SendClientMessageEx(c, COLOR_ACMD, "[!] %s failed to defuse the bomb because they disconnected!", PlayerName(playerid, true)); 
+		}	
+		return 1; 
+	}
+	if(playerWounded[playerid] > 0) 
+	{ 
+		foreach(new c : Cops)
+		{ 
+			SendClientMessageEx(c, COLOR_ACMD, "[!] %s failed to defuse the bomb because they died!", PlayerName(playerid, true)); 
+		}	
+		return 1; 
+	}
+	if(PlayerInfo[playerid][inGame] == false) 
+	{ 
+		foreach(new c : Cops)
+		{ 
+			SendClientMessageEx(c, COLOR_ACMD, "[!] %s failed to defuse the bomb because they aren't in copchase!", PlayerName(playerid, true)); 
+		}	
+		return 1; 
+	}
+	if(!IsPlayerInRangeOfPoint(playerid, 1.5, RealBombPos[0], RealBombPos[1], RealBombPos[2])) 
+	{ 
+		foreach(new c : Cops)
+		{ 
+			SendClientMessageEx(c, COLOR_ACMD, "[!] %s failed to defuse the bomb because they moved away from the bomb!", PlayerName(playerid, true)); 
+		}	
+		return 1; 
+	}
 
 	BombPlanted = false;
 	SendClientMessageToAllEx(COLOR_GOLD, "Soldier %s has defused the bomb!", PlayerName(playerid, true));
 	GivePlayerTokens(playerid, 35);
 	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You received additional 35 tokens for defusing the bomb!");
-	ClearAnimations(playerid, 1);
+	ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 
 	StopGame(8);
 	return 1;
@@ -27662,6 +27696,7 @@ public PlantBomb(playerid, Float:bX, Float:bY, Float:bZ)
 	{
 		SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: The bomb was planted! You have to find it and defuse it!!");
 	}
+	ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 
 	return 1;
 }
@@ -30774,7 +30809,17 @@ public TimeUpdate()
 		}
 	
 		if(copCount == copWounded)
-			StopGame(1);
+		{
+			if(gameMap != 8) StopGame(1);
+			else
+			{
+				if(BombPlanted == false) StopGame(1);
+				else
+				{
+					BombTime = 5; // let em see the explosion if all cops die
+				}
+			}
+		}
 
 		if(fugitiveCount == fugiWounded)
 		{
@@ -30809,7 +30854,7 @@ public TimeUpdate()
 					if(BombPlanted == false) StopGame(0);
 					else 
 					{
-						foreach(new c : Cops){ SendClientMessageEx(c, COLOR_ACMD, "[!]{ffffff} All terrorists are dead, but you still have to defuse the bomb!"); } 
+						foreach(new c : Cops){ SendClientMessageEx(c, COLOR_ACMD, "[!]{ffffff} All terrorists are dead/AFK, but you still have to defuse the bomb!"); } 
 					}
 				}
 			}
@@ -35506,6 +35551,7 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added new event - {ffff00}Bomb Situation{ffffff} - a better replacement of Immigrant Escape!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Sultan now requires 4000 score, FBI Truck 7500 score and Patriot 7000 score to be purchased/used.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer will no longer show up for everyone.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ping and donator tags will no longer show up in Clan War.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Changing color of car as donator will no longer send message to everyone.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with car passengers getting 'NO RAMMING' message.\n");
