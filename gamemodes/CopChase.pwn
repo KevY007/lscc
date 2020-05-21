@@ -121,6 +121,8 @@ stock IsPlayerDrivebying(playerid)
 	return h_drivebying[playerid] == true ? 1 : 0;
 }
 
+new YoutuberStartEvent = true;
+
 new bool:IsPlayerTurk[MAX_PLAYERS];
 
 new PlayerAFK[MAX_PLAYERS],
@@ -9352,6 +9354,7 @@ ClearVotes(reason)
 forward HourUpdateTimer();
 public HourUpdateTimer()
 {
+	if(!YoutuberStartEvent) YoutuberStartEvent = true; // allowing them to start events again
 	UpdateLobbyLeaderboard();
 	foreach(new i : Clans)
 	{
@@ -9431,6 +9434,7 @@ public OnGameModeInit()
 	BombPlanted = false;
 
 	RandomHostnamesEnabled = true;
+	YoutuberStartEvent = true;
 
 	canPrisonersExit = false;
 	MonsterMode = false;
@@ -32824,6 +32828,10 @@ CMD:snm(playerid)return cmd_selectnextmap(playerid);
 CMD:selectnextmap(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(PlayerInfo[playerid][Admin] <= 0 && PlayerInfo[playerid][Youtuber] >= 1)
+	{
+		if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
+	}
 	static strDlg[6144];
 	format(strDlg, 6144, "{FFFFFF}Map ID\t{FFFFFF}Map Name\tStatus\n");
 	new count = 0;
@@ -35551,6 +35559,7 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added new event - {ffff00}Bomb Situation{ffffff} - a better replacement of Immigrant Escape!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Sultan now requires 4000 score, FBI Truck 7500 score and Patriot 7000 score to be purchased/used.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Players with Youtube rank can now start one event every hour.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer will no longer show up for everyone.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ping and donator tags will no longer show up in Clan War.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Changing color of car as donator will no longer send message to everyone.\n");
@@ -38675,6 +38684,7 @@ Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 	if(EnabledMap[listitem] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This map is currently disabled!");
 	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	nextGameMap = listitem;
+	if(PlayerInfo[playerid][Youtuber] >= 1 && PlayerInfo[playerid][Admin] <= 0) YoutuberStartEvent = false;
 	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", TimeDate(), mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	return 1;
 }
