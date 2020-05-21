@@ -6,6 +6,11 @@ new Float:LobbySpawns[][4] =
 
 CreateV56Mapping()
 {
+	// Fences that connect the ship at LS docks with the land
+	CreateDynamicObject(982, 2823.60181, -2440.08911, 10.84960,   8.00000, 90.00000, 90.00000);
+	CreateDynamicObject(982, 2823.59814, -2438.84888, 10.84960,   8.00000, 90.00000, 90.00000);
+	CreateDynamicObject(982, 2823.59814, -2437.60889, 10.84960,   8.00000, 90.00000, 90.00000);
+
 	// Fences to prevent fugitives getting on top of garage in LV which was too OP and cops had no chance of winning
 	new GarageFencesShit;
 	GarageFencesShit = CreateDynamicObjectEx(4100,2084.577,2437.652,51.163,0.000,0.000,-39.899,300.000,300.000);

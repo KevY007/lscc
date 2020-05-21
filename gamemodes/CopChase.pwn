@@ -71,7 +71,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -1572,6 +1572,19 @@ new MinSpecialMapPlayers = 65535;
 new IPSTACK_ACCESSKEY[48] = "NaN";
 new PROXYCHECK_ACCESSKEY[48] = "NaN";
 new UseExperimentalFeatures = 0;
+
+#define BOMB_OBJECT 2922
+#define BOMB_TIME 200 // how much before explosion
+#define DEFUSE_TIME 8 // how much it takes to defuse
+new bool:HoldingBomb[MAX_PLAYERS] = false;
+new bool:BombPlanted = false;
+new Float:BombLocation[3] = {2845.0542,-2495.8760,14.6081}; // player will have to be near this pos to plant
+new Float:RealBombPos[3] = {0.0, 0.0, 0.0}; // this will be the bomb's exact location
+new BombObject; // object that will spawn when bomb is planted
+new Text3D:BombLabel; // yup
+new BombSituationTimer; // will run every second
+new BombTime;
+new bool:DefusingBomb[MAX_PLAYERS];
 
 
 new allowCopsShootTimer;
@@ -3949,55 +3962,55 @@ new Float:mapLocations[][][4] =
 		{1807.7062,-1769.4265,13.5487,271.7037},
 		{1808.7792,-1773.4065,13.5487,269.8237}
 	},
-	{ // Immigrant Escape
-		{2918.7185,-702.9832,9.2354,271.0297},
-		{2918.1633,-705.6719,9.2926,264.0188},
-		{2917.5032,-708.0524,9.3771,271.4214},
-		{2917.2134,-709.7941,9.4596,271.4214},
-		{2917.1892,-711.9973,9.5457,271.4214},
-		{2918.7185,-702.9832,9.2354,271.0297},
-		{2918.1633,-705.6719,9.2926,264.0188},
-		{2917.5032,-708.0524,9.3771,271.4214},
-		{2917.2134,-709.7941,9.4596,271.4214},
-		{2917.1892,-711.9973,9.5457,271.4214},
-		{2918.7185,-702.9832,9.2354,271.0297},
-		{2918.1633,-705.6719,9.2926,264.0188},
-		{2917.5032,-708.0524,9.3771,271.4214},
-		{2917.2134,-709.7941,9.4596,271.4214},
-		{2917.1892,-711.9973,9.5457,271.4214},
-		{2918.7185,-702.9832,9.2354,271.0297},
-		{2918.1633,-705.6719,9.2926,264.0188},
-		{2917.5032,-708.0524,9.3771,271.4214},
-		{2917.2134,-709.7941,9.4596,271.4214},
-		{2917.1892,-711.9973,9.5457,271.4214},
-		{2918.7185,-702.9832,9.2354,271.0297},
-		{2918.1633,-705.6719,9.2926,264.0188},
-		{2917.5032,-708.0524,9.3771,271.4214},
-		{2917.2134,-709.7941,9.4596,271.4214},
-		{2917.1892,-711.9973,9.5457,271.4214},
-		{2918.7185,-702.9832,9.2354,271.0297},
-		{2918.1633,-705.6719,9.2926,264.0188},
-		{2917.5032,-708.0524,9.3771,271.4214},
-		{2917.2134,-709.7941,9.4596,271.4214},
-		{2917.1892,-711.9973,9.5457,271.4214},
-		{2918.7185,-702.9832,9.2354,271.0297},
-		{2918.1633,-705.6719,9.2926,264.0188},
-		{2917.5032,-708.0524,9.3771,271.4214},
-		{2917.2134,-709.7941,9.4596,271.4214},
-		{2917.1892,-711.9973,9.5457,271.4214},
-		{2918.7185,-702.9832,9.2354,271.0297},
-		{2918.1633,-705.6719,9.2926,264.0188},
-		{2917.5032,-708.0524,9.3771,271.4214},
-		{2917.2134,-709.7941,9.4596,271.4214},
-		{2917.1892,-711.9973,9.5457,271.4214},
-		{2918.7185,-702.9832,9.2354,271.0297},
-		{2918.1633,-705.6719,9.2926,264.0188},
-		{2917.5032,-708.0524,9.3771,271.4214},
-		{2917.2134,-709.7941,9.4596,271.4214},
-		{2917.1892,-711.9973,9.5457,271.4214},
-		{2918.7185,-702.9832,9.2354,271.0297},
-		{2918.1633,-705.6719,9.2926,264.0188},
-		{2917.5032,-708.0524,9.3771,271.4214}
+	{ // Bomb Situation
+		{2419.4160,-2459.8103,13.6308,317.0893},
+		{2422.3855,-2462.4971,13.6250,315.4395},
+		{2424.6226,-2464.9617,13.6297,315.4395},
+		{2420.6882,-2468.1597,13.6303,315.4395},
+		{2419.0264,-2466.1152,13.6250,315.4395},
+		{2417.0977,-2463.7930,13.6201,315.4395},
+		{2413.3193,-2467.4775,13.6250,315.4395},
+		{2415.6521,-2469.3713,13.6250,315.4395},
+		{2417.6462,-2470.9561,13.6309,315.4395},
+		{2411.5872,-2473.7085,13.6308,315.8061},
+		{2419.4160,-2459.8103,13.6308,317.0893},
+		{2422.3855,-2462.4971,13.6250,315.4395},
+		{2424.6226,-2464.9617,13.6297,315.4395},
+		{2420.6882,-2468.1597,13.6303,315.4395},
+		{2419.0264,-2466.1152,13.6250,315.4395},
+		{2417.0977,-2463.7930,13.6201,315.4395},
+		{2413.3193,-2467.4775,13.6250,315.4395},
+		{2415.6521,-2469.3713,13.6250,315.4395},
+		{2417.6462,-2470.9561,13.6309,315.4395},
+		{2411.5872,-2473.7085,13.6308,315.8061},
+		{2419.4160,-2459.8103,13.6308,317.0893},
+		{2422.3855,-2462.4971,13.6250,315.4395},
+		{2424.6226,-2464.9617,13.6297,315.4395},
+		{2420.6882,-2468.1597,13.6303,315.4395},
+		{2419.0264,-2466.1152,13.6250,315.4395},
+		{2417.0977,-2463.7930,13.6201,315.4395},
+		{2413.3193,-2467.4775,13.6250,315.4395},
+		{2415.6521,-2469.3713,13.6250,315.4395},
+		{2417.6462,-2470.9561,13.6309,315.4395},
+		{2411.5872,-2473.7085,13.6308,315.8061},
+		{2419.4160,-2459.8103,13.6308,317.0893},
+		{2422.3855,-2462.4971,13.6250,315.4395},
+		{2424.6226,-2464.9617,13.6297,315.4395},
+		{2420.6882,-2468.1597,13.6303,315.4395},
+		{2419.0264,-2466.1152,13.6250,315.4395},
+		{2417.0977,-2463.7930,13.6201,315.4395},
+		{2413.3193,-2467.4775,13.6250,315.4395},
+		{2415.6521,-2469.3713,13.6250,315.4395},
+		{2417.6462,-2470.9561,13.6309,315.4395},
+		{2411.5872,-2473.7085,13.6308,315.8061},
+		{2419.4160,-2459.8103,13.6308,317.0893},
+		{2419.4160,-2459.8103,13.6308,317.0893},
+		{2419.4160,-2459.8103,13.6308,317.0893},
+		{2419.4160,-2459.8103,13.6308,317.0893},
+		{2419.4160,-2459.8103,13.6308,317.0893},
+		{2419.4160,-2459.8103,13.6308,317.0893},
+		{2419.4160,-2459.8103,13.6308,317.0893},
+		{2419.4160,-2459.8103,13.6308,317.0893}
 	},	
 	{ // Hood Defense
 		{2504.5647,-1682.6389,13.5469,42.6785},
@@ -4585,9 +4598,9 @@ new Float:mapFugitiveLocations[][2][4] =
 		{1940.3939,-1565.3044,13.6153,165.9698},
 		{1934.3691,-1560.6669,13.6024,155.9430}
 	},
-	{ // Immigrant Escape
-		{3056.6868,-2987.6821,9.7132,90.7067},
-		{3016.9187,-2987.2368,8.0122,90.0409}
+	{ // Bomb Situation
+		{2753.6560,-2435.0354,13.6484,271.4753},
+		{2754.0813,-2443.9968,13.6432,280.6707}
 	},
 	{ // Hood Defense
 		{2195.1274,-1001.9414,62.5427,163.0024},
@@ -4669,7 +4682,7 @@ new Float:mapHeliLocations[][2][4] =
 		{0.0, 0.0, 0.0, 0.0},
 		{0.0, 0.0, 0.0, 0.0} // i guess heli spawns are not needed here
 	},
-	{ // Immigrant Escape
+	{ // Bomb Situation
 		{0.0, 0.0, 0.0, 0.0},
 		{0.0, 0.0, 0.0, 0.0} // i guess heli spawns are not needed here either
 	},
@@ -4731,7 +4744,7 @@ new mapNames[][] =
 	"Bank Robbery",
 	"Prison Break",
 	"Protect the President",
-	"Immigrant Escape",
+	"Bomb Situation",
 	"Hood Defense",
 	"Palomino Creek",
 	"Santa Maria Beach",
@@ -5117,39 +5130,6 @@ new HoodDefenseTimeLeft = 110;
 new SpawnHD_Timer;
 
 new IsOutOfTerritory[MAX_PLAYERS] = false;
-
-new Ship[2];
-/*new Float:shipDest[2][3] =
-{
-	{6587.95020, -2986.74390, 17.26264}, // Ship model
-	{6600.2139, -2993.1382, 2.9769} // Side stairs
-};*/
-
-ImmigrantModeState(id)
-{
-	switch(id)
-	{
-		case 0:{
-			StopDynamicObject(Ship[0]);
-			MoveDynamicObject(Ship[0], 3023.48315, -2986.7439, 17.52000, 9999);
-			StopDynamicObject(Ship[1]);
-			MoveDynamicObject(Ship[1], 3035.70068, -2993.10596, 2.98251, 9999);
-		}
-		case 1:{
-			StopDynamicObject(Ship[0]);
-			StopDynamicObject(Ship[1]);
-			MoveDynamicObject(Ship[0], -6587.95020, -2986.74390, 17.26264, 2);			
-			MoveDynamicObject(Ship[1], -6600.2139, -2993.1382, 2.9769, 2);
-		}
-		case 2:{
-			StopDynamicObject(Ship[0]);
-			MoveDynamicObject(Ship[0], 3023.48315, -2986.7439, 17.52000, 9999);
-			StopDynamicObject(Ship[1]);
-			MoveDynamicObject(Ship[1], 3035.70068, -2993.10596, 2.98251, 9999);
-		}
-	}
-	return 1;
-}
 
 LogInstant(const logType[], const logHead[], const logBody[], {Float, _}:...)
 {
@@ -9448,6 +9428,7 @@ public OnGameModeInit()
 
 	SetTimer("HourUpdateTimer", 3600000, true);
 	ClanWarOn = false;
+	BombPlanted = false;
 
 	RandomHostnamesEnabled = true;
 
@@ -9461,9 +9442,6 @@ public OnGameModeInit()
 	LotteryNumber = -1;
 	LotteryTime = 1800;
 	LotteryPrize = 1500;
-
-	Ship[0] = CreateDynamicObjectEx(8493, 3023.48315, -2986.7439, 17.52000,   0.00000, 0.00000, 90.00000, 2500.0, 2500.0);
-	Ship[1] = CreateDynamicObjectEx(3399, 3035.70068, -2993.10596, 2.98251,   0.00000, 0.00000, 180.00000, 2500.0, 2500.0);
 
 	EnableStuntBonusForAll(0);
 	AreRoadblocksOn = true; // used to enable/disable borders
@@ -13428,6 +13406,8 @@ public OnPlayerConnect(playerid)
 	SetPVarInt(playerid, "WeaponHackWarns", 0);
 	SetPVarInt(playerid, "WeaponAmHackWarns", 0);
 
+	HoldingBomb[playerid] = false;
+	DefusingBomb[playerid] = false;
 	seeCmds[playerid] = -1; 
 	botMessageTimer[playerid] = 0;
 	Iter_Remove(Bots, playerid);
@@ -14282,6 +14262,28 @@ public OnPlayerDisconnect(playerid, reason)
 		{
 			SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}%s has been removed from the war! (Disconnected)", PlayerName(playerid, true));
 		}
+	}
+
+	if(gameMap == 8 && HoldingBomb[playerid] == true)
+	{
+		new bomber = -1;
+		new cnt = 0;
+		while(bomber == -1)
+		{
+			bomber = Iter_Random(Fugitives);
+			if(!IsPlayerConnected(bomber) || bomber == playerid) bomber = -1;
+			cnt++;
+			if(cnt >= 10) { StopGame(0); break; }
+		}
+		HoldingBomb[bomber] = true;
+
+		foreach(new i : Fugitives)
+		{
+			SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} The new bomb holder is %s! Make sure to protect them.", PlayerName(bomber, true));
+		}		
+		SendClientMessageEx(bomber, COLOR_ACMD, ">>{ffffff} You are holding the bomb now!");
+		GameTextForPlayer(bomber, "~r~YOU HAVE THE ~h~BOMB", 3000, 4);
+		HoldingBomb[bomber] = true;
 	}
 
 	isRobbingPlayer[playerid] = -1;
@@ -17037,27 +17039,38 @@ public PlayerUpdateTimer(playerid)
 
 	if(PlayerInfo[playerid][inGame] == true)
 	{
+		if(gameMap == 8 && PlayerInfo[playerid][currentTeam] == 1)
+		{
+			if(IsPlayerInRangeOfPoint(playerid, 2.0, RealBombPos[0], RealBombPos[1], RealBombPos[2]) && DefusingBomb[playerid] == false)
+			{
+				SendClientMessageEx(playerid, COLOR_ACMD, "[#]{FFFFFF} You located the bomb! Use {ffff00}/def{ffffff} to defuse it!");
+			}
+		}
+
 		if(AntiCarSurf == 1)
 		{
-			new surfcar = INVALID_VEHICLE_ID;
-			surfcar = GetPlayerSurfingVehicleID(playerid);
-
-			if(surfcar != INVALID_VEHICLE_ID)
+			if(acBypass[playerid] == false)
 			{
-				if(!IsVehicleBoat(surfcar))
-				{
-					if(GetVehicleSpeed(surfcar) > 25.0)
-					{
-						GameTextForPlayer(playerid, "~r~CARSURFING ~w~IS NOT ALLOWED!", 3000, 4);
-						new Float:pos[3];
-						GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
-						SetPlayerPos(playerid, pos[0], pos[1], pos[2] + 1.0);
+				new surfcar = INVALID_VEHICLE_ID;
+				surfcar = GetPlayerSurfingVehicleID(playerid);
 
-						TogglePlayerControllable(playerid, false);
-						SetTimerEx("Unfreeze", 500, false, "d", playerid);
-						Action(playerid, "falls off the vehicle's roof.");
-						NearMessage(playerid,sprintf("%s says: Oh shit, I'm an idiot! Why was I standing on top of a moving vehicle?"\
-						,PlayerName(playerid, true)),COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+				if(surfcar != INVALID_VEHICLE_ID)
+				{
+					if(!IsVehicleBoat(surfcar))
+					{
+						if(GetVehicleSpeed(surfcar) > 25.0)
+						{
+							GameTextForPlayer(playerid, "~r~CARSURFING ~w~IS NOT ALLOWED!", 3000, 4);
+							new Float:pos[3];
+							GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
+							SetPlayerPos(playerid, pos[0], pos[1], pos[2] + 1.0);
+
+							TogglePlayerControllable(playerid, false);
+							SetTimerEx("Unfreeze", 500, false, "d", playerid);
+							Action(playerid, "falls off the vehicle's roof.");
+							NearMessage(playerid,sprintf("%s says: Oh shit, I'm an idiot! Why was I standing on top of a moving vehicle?"\
+							,PlayerName(playerid, true)),COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+						}
 					}
 				}
 			}
@@ -21979,8 +21992,6 @@ StopGame(reason)
 	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1); // he do be kinda vibin doe
 	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1);
 
-	if(gameMap == 8) ImmigrantModeState(2);
-
 	foreach(new tpid : Teleports)
 	{
 		BarricadedDoor[tpid] = false;
@@ -22068,7 +22079,7 @@ StopGame(reason)
 			}
 			else if(gameMap == 8)
 			{
-				SendClientMessageToAllEx(COLOR_GOLD, "All soldiers were killed and the immigrants got away.");
+				SendClientMessageToAllEx(COLOR_GOLD, "All soldiers were killed and the terrorists planted the bomb.");
 			}
 			else if(gameMap == 9)
 			{
@@ -22139,8 +22150,8 @@ StopGame(reason)
 			}
 			else if (gameMap == 8)
 			{
-				SendClientMessageToAllEx(COLOR_GOLD, "The military didn't manage to stop the immigrants in time, fugitives win.");
-				foreach(new i : Fugitives)
+				SendClientMessageToAllEx(COLOR_GOLD, "The terrorists didn't plant the bomb in time. Military wins.");
+				foreach(new i : Cops)
 				{
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 300);
@@ -22187,7 +22198,7 @@ StopGame(reason)
 			if(gameMap == 5) SendClientMessageToAllEx(COLOR_GOLD, "The heist has failed. Robbers were detained");
 			else if(gameMap == 6) SendClientMessageToAllEx(COLOR_DARKGREEN, "The Prison has been retaken by the police and all the inmates have been detained again.");
 			else if(gameMap == 7) SendClientMessageToAllEx(COLOR_DARKGREEN, "Secret service has detained all the fugitives.");
-			else if(gameMap == 8) SendClientMessageToAllEx(0xE6BD9EFF, "The military has detained all immigrants.");
+			else if(gameMap == 8) SendClientMessageToAllEx(0xE6BD9EFF, "The military has detained all terrorists.");
 			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. Fugitives were detained successfully");
 			foreach(new i : Cops)
 			{
@@ -22216,6 +22227,15 @@ StopGame(reason)
 				    GivePlayerTokens(i, 500);				
 				}
 			}
+			else if(gameMap == 8)
+			{
+				SendClientMessageToAllEx(COLOR_GOLD, "Terrorists have successfully blown up the ship!");
+				foreach(new i : Fugitives)
+				{
+				    PlayerInfo[i][Score] += 5;
+				    GivePlayerTokens(i, 500);				
+				}
+			}
 			else if(gameMap == 9)
 			{
 				SendClientMessageToAllEx(COLOR_GOLD, "Ballas have successfully taken over the Grove Street Families' territory!");
@@ -22226,11 +22246,20 @@ StopGame(reason)
 				}				
 			}
 		}
-		case 8:
+		case 8: // some event shit
 		{
 			if(gameMap == 7)
 			{
 				SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} Not enough players to start Protect the President (player(s) left).");
+			}
+			else if(gameMap == 8)
+			{
+				SendClientMessageToAllEx(COLOR_GOLD, "The military has successfully defused the bomb.");
+				foreach(new i : Cops)
+				{
+				    PlayerInfo[i][Score] += 5;
+				    GivePlayerTokens(i, 500);				
+				}
 			}
 		}
 		default:
@@ -22280,7 +22309,7 @@ StopGame(reason)
 			}
 			else if(gameMap == 8)
 			{
-				SendClientMessageToAllEx(0xE6BD9EFF, "The military has eliminated all immigrants.");
+				SendClientMessageToAllEx(0xE6BD9EFF, "The military has eliminated all terrorists.");
 				foreach(new i : Cops)
 				{
 					PlayerInfo[i][Score] += 10;
@@ -22313,6 +22342,12 @@ StopGame(reason)
 
 	KillTimer(HoodDefenseTimer);
 	KillTimer(HoodTakeoverTimer);
+
+	KillTimer(BombSituationTimer);
+	BombPlanted = false;
+	DestroyDynamicObject(BombObject);
+	DestroyDynamic3DTextLabel(BombLabel);
+	BombTime = BOMB_TIME;
 
 	new MVP_id = INVALID_PLAYER_ID;
 	new MVP_team;
@@ -22353,6 +22388,8 @@ StopGame(reason)
 			}
 		}
 		
+		HoldingBomb[i] = false;
+		DefusingBomb[i] = false;
 		beanbagProtection[i] = false;
 		isRobbingTeleport[i] = -1;
 		KillTimer(killWoundedTimer[i]);
@@ -22706,10 +22743,21 @@ public FreezeForPTP()
 	return 1;
 }
 
-forward SpawnIE();
-public SpawnIE()
+forward SpawnBS();
+public SpawnBS()
 {
 	if(gameMap != 8) return 0;
+
+	new bomber = -1;
+	new cnt = 0;
+	while(bomber == -1)
+	{
+		bomber = Iter_Random(Fugitives);
+		if(!IsPlayerConnected(bomber)) bomber = -1;
+		cnt++;
+		if(cnt >= 10) { SendRconCommand("gmx"); break; }
+	}
+	HoldingBomb[bomber] = true;
 
 	foreach(new i : Player)
 	{
@@ -22718,51 +22766,47 @@ public SpawnIE()
 
 		if(PlayerInfo[i][currentTeam] == 1)
 		{
-			SetPlayerPos(i, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2]);
-			SetPlayerFacingAngle(i, mapLocations[gameMap][0][3]);
+			new rand = random(10);
+			SetPlayerPos(i, mapLocations[gameMap][rand][0], mapLocations[gameMap][rand][1], mapLocations[gameMap][rand][2]);
+			SetPlayerFacingAngle(i, mapLocations[gameMap][rand][3]);
 
 			SetPlayerHealth(i, 150);
 			SetPlayerArmour(i, 400);
 
-			GivePlayerWeapon(i, 24, 50);
-			GivePlayerWeapon(i, 27, 100);
+			GivePlayerWeapon(i, 24, 100);
+			GivePlayerWeapon(i, 25, 100);
+			GivePlayerWeapon(i, 29, 1000);
 			GivePlayerWeapon(i, 31, 1000);
-			GivePlayerWeapon(i, 34, 100);
 
-			SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Grab a boat, get a partner, and head towards the immigrants.");
+			SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Head towards the terrorists and the ship, be careful!");
 			SetPlayerSkin(i, 287);
 		}
 		else if(PlayerInfo[i][currentTeam] == 2)
 		{
-			SetPlayerPos(i, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2]);
-			SetPlayerFacingAngle(i, mapFugitiveLocations[gameMap][0][3]);	
+			new rand = random(1);
+			SetPlayerPos(i, mapFugitiveLocations[gameMap][rand][0], mapFugitiveLocations[gameMap][rand][1], mapFugitiveLocations[gameMap][rand][2]);
+			SetPlayerFacingAngle(i, mapFugitiveLocations[gameMap][rand][3]);	
 
 			SetPlayerHealth(i, 150);
 			SetPlayerArmour(i, 200);
 
-			GivePlayerWeapon(i, 24, 25);
+			GivePlayerWeapon(i, 24, 75);
 			GivePlayerWeapon(i, 25, 50);
-			GivePlayerWeapon(i, 30, 500);
-			GivePlayerWeapon(i, 34, 50);	
+			GivePlayerWeapon(i, 29, 750);	
+			GivePlayerWeapon(i, 30, 750);	
 
-			SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Stay on the ship, take cover and try to eliminate the SWAT team.");		
+			if(i != bomber){ SendClientMessageEx(i, COLOR_GREEN, "HINT:{ffffff} %s is holding the bomb! Protect them while they plant it!", PlayerName(bomber, true)); }
+			else if(i == bomber)
+			{ 
+				GameTextForPlayer(i, "~r~YOU HAVE THE ~h~BOMB", 3000, 4);
+				SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} You have the bomb! Plant it inside the maked location on your map."); 
+				SetPlayerCheckpoint(i, BombLocation[0], BombLocation[1], BombLocation[2], 6.5);
+			}
 
 			ShowPlayerOnMap(i);					
 		}
 	}
-
-	SetTimer("advanceImmigrantMode", 4000, false);
 	return 1;
-}
-
-forward advanceImmigrantMode();
-public advanceImmigrantMode()
-{
-	ImmigrantModeState(1);
-	foreach(new f : Fugitives)
-	{
-		SendClientMessage(f, COLOR_ACMD, "[!]{ffffff} The ship is now moving. Don't fall off!");
-	}
 }
 
 forward SpawnPTP();
@@ -23121,27 +23165,30 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 		{
 			if(weaponid == 49 && GetPlayerVehicleID(issuerid) != INVALID_VEHICLE_ID) // if hit by car
 			{
-				new Float:vel[3];
-				GetVehicleVelocity(GetPlayerVehicleID(issuerid), vel[0], vel[1], vel[2]);
-				SetVehicleVelocity(GetPlayerVehicleID(issuerid), (vel[0] * -1)/2, (vel[1] * -1)/2, (vel[2] * -1)/2);
-
-				TogglePlayerControllable(issuerid, false);
-				SetTimerEx("Unfreeze", 1000, false, "i", issuerid);
-
-				GameTextForPlayer(issuerid, "~r~No ramming!", 2000, 6);
-				TogglePlayerControllable(playerid, true);
-				ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-
-				if(ramWarnSent[issuerid] == false) // to prevent spam, probably could make this in a better way but fcuk it
+				if(GetPlayerVehicleSeat(issuerid) == 0)
 				{
-					SendAdminMessage(sprintf("Player %s (%d) possibly car-rammed player %s (%d).", PlayerName(issuerid, true), issuerid, PlayerName(playerid, true), playerid));
-					ramWarnSent[issuerid] = true;
-					SetTimerEx("resetRamWarn", 10000, false, "i", issuerid);
-				}
+					new Float:vel[3];
+					GetVehicleVelocity(GetPlayerVehicleID(issuerid), vel[0], vel[1], vel[2]);
+					SetVehicleVelocity(GetPlayerVehicleID(issuerid), (vel[0] * -1)/2, (vel[1] * -1)/2, (vel[2] * -1)/2);
 
-				new Float:HP;
-				GetPlayerHealth(playerid, HP);
-				SetPlayerHealth(playerid, HP+5.0);
+					TogglePlayerControllable(issuerid, false);
+					SetTimerEx("Unfreeze", 1000, false, "i", issuerid);
+
+					GameTextForPlayer(issuerid, "~r~No ramming!", 2000, 6);
+					TogglePlayerControllable(playerid, true);
+					ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+
+					if(ramWarnSent[issuerid] == false) // to prevent spam, probably could make this in a better way but fcuk it
+					{
+						SendAdminMessage(sprintf("Player %s (%d) possibly car-rammed player %s (%d).", PlayerName(issuerid, true), issuerid, PlayerName(playerid, true), playerid));
+						ramWarnSent[issuerid] = true;
+						SetTimerEx("resetRamWarn", 10000, false, "i", issuerid);
+					}
+
+					new Float:HP;
+					GetPlayerHealth(playerid, HP);
+					SetPlayerHealth(playerid, HP+5.0);
+				}
 			}
 		}
 
@@ -24011,6 +24058,15 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);
 					SetWantedLevel(damagedid, 0);
+
+					if(gameMap == 8)
+					{
+						if(HoldingBomb[damagedid] == true && !BombPlanted)
+						{
+							SendClientMessageToAllEx(COLOR_GOLD, "The bomb holder, %s, was killed by the military!", PlayerName(damagedid, true));
+							StopGame(0);
+						}
+					}
 				}
 			}
 
@@ -25298,7 +25354,7 @@ new callsignUnits[5][2] =
 	"X"
 };
 
-StartGame() // Originally by KevY, last updated by CodeName420 (hood defense added)
+StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation event WIP)
 {
     if(gameStatus != 0 && gameStatus != 2) return 0;
     format(FirstShooter, MAX_PLAYER_NAME, "NaN");
@@ -25315,6 +25371,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 	PTP_currentDest = -1;
 	ProtectPresidentStage = 0;
 	preventCopsEnterSpam = false;
+
+	BombPlanted = false;
 
 	HoodDefenseState = 0;
 	HoodDefenseTimeLeft = 110;
@@ -25435,6 +25493,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 		gameVehicle[i] = -1;
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(WarMembers, i))
 		{		
+			HoldingBomb[i] = false;
+			DefusingBomb[i] = false;
 			beanbagProtection[i] = false;
 			//cmd_mapinfo(i); - currently disabled because it was buggy and displaying wrong info
 			SetWantedLevel(i, 0);
@@ -25579,7 +25639,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 	new Float:percentPeopleTTL = FugitivePercentage;
 
-	if(gameMap == 5 || gameMap == 6 || gameMap == 7 || gameMap == 8 || gameMap == 9) percentPeopleTTL = EventFugitivePercentage;
+	if(gameMap == 5 || gameMap == 6 || gameMap == 7 || gameMap == 9) percentPeopleTTL = EventFugitivePercentage; // i left out GameMap 8 to balance it out a bit
 
 	new fugitives = floatround(Iter_Count(gamePlayers) * (percentPeopleTTL / 100), floatround_round);
 
@@ -26206,32 +26266,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 
 			KillTimer(allowCopsShootTimer);	
 
-			ImmigrantModeState(0);
-
-			// SPAWNING POLICE BOATS
-			// Dinghy
-			Iter_Add(GameVehicles, CreateVehicle(473, 2950.0942, -723.1445, 0.2803, -91.0800, -1, -1, 100));
-			Iter_Add(GameVehicles, CreateVehicle(473, 2950.0989, -719.8352, 0.2803, -91.0800, -1, -1, 100));
-			Iter_Add(GameVehicles, CreateVehicle(473, 2950.0833, -716.4551, 0.2803, -91.0800, -1, -1, 100));
-			// Predator
-			Iter_Add(GameVehicles, CreateVehicle(430, 2952.0984, -710.9981, 0.3660, -90.4799, -1, -1, 100));
-			Iter_Add(GameVehicles, CreateVehicle(430, 2952.3279, -705.4022, 0.3660, -90.4799, -1, -1, 100));
-			Iter_Add(GameVehicles, CreateVehicle(430, 2952.8633, -700.5677, 0.3660, -90.4799, -1, -1, 100));
-			Iter_Add(GameVehicles, CreateVehicle(430, 2953.1973, -695.3777, 0.3660, -90.4799, -1, -1, 100));
-			Iter_Add(GameVehicles, CreateVehicle(430, 2953.9463, -690.5295, 0.3660, -90.4799, -1, -1, 100));
-			// Squalo
-			Iter_Add(GameVehicles, CreateVehicle(446, 2955.3674, -683.9388, -0.0268, -95.6400, -1, -1, 100));
-			Iter_Add(GameVehicles, CreateVehicle(446, 2956.1536, -677.5736, -0.0268, -95.6400, -1, -1, 100));
-			Iter_Add(GameVehicles, CreateVehicle(446, 2956.8457, -671.2540, -0.0268, -95.6400, -1, -1, 100));
-			Iter_Add(GameVehicles, CreateVehicle(446, 2957.4060, -664.4758, -0.0268, -95.6400, -1, -1, 100));
-
-			foreach(new v : GameVehicles)
-			{
-				SetVehicleHealth(v, 7500);
-				vehicleTeam[v] = 1;
-			}
-
-			SetTimer("SpawnIE", 10000, false);
+			SetTimer("SpawnBS", 10000, false);
 
 			foreach(new i : Player)
 			{
@@ -26239,28 +26274,30 @@ StartGame() // Originally by KevY, last updated by CodeName420 (hood defense add
 				{
 					for(new num = 0; num < 50; num++) SendClientMessageEx(i, -1, " ");
 
-					SetPlayerPos(i, 3062.2451, -3040.3743, 0.3125);
+					SetPlayerPos(i, mapLocations[8][0][0], mapLocations[8][0][1], mapLocations[8][0][2]);
 					TogglePlayerControllable(i, false);
-					SetPlayerCameraPos(i, 3083.3059, -689.3691, 58.2403);
-					SetPlayerCameraLookAt(i, 3082.3040, -689.3792, 57.7203);
+					SetPlayerCameraPos(i, 2869.5850, -2442.2280, 214.2933);
+					SetPlayerCameraLookAt(i, 2868.5786, -2442.2246, 209.3565);
 
-					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: We've received reports that a group of armed immigrants have entered the U.S. territory!");
-					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: You will have to catch up to them with your boats and eliminate them. They are armed and dangerous!");
+					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: There are reports of a terrorist attack at Los Santos Docks.");
+					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: Apparently they plan to plant a bomb on a ship carrying valuable artifacts.");
+					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: Your main task is to defuse the bomb if they plant it, and to eliminate them!");
 				}
 				if(PlayerInfo[i][currentTeam] == 2)
 				{			
-					SetPlayerShot(i, "Armed illegal immigrants");
-					for(new num = 0; num < 50; num++) SendClientMessageEx(i, -1, " ");
+					SetPlayerShot(i, "Terrorism");
 					SetWantedLevel(i, 4);
+					for(new num = 0; num < 50; num++) SendClientMessageEx(i, -1, " ");
 
-					SetPlayerPos(i, 3062.2451, -3040.3743, 0.3125);
+					SetPlayerPos(i, mapFugitiveLocations[8][0][0], mapFugitiveLocations[8][0][1], mapFugitiveLocations[8][0][2]);
+					SetPlayerFacingAngle(i, mapFugitiveLocations[8][0][3]);
 					TogglePlayerControllable(i, false);
-					SetPlayerCameraPos(i, 3062.2451, -3040.3743, 13.3125);
-					SetPlayerCameraLookAt(i, 3061.7844, -3039.4915, 13.1825);	
+					SetPlayerCameraPos(i, 2869.5850, -2442.2280, 214.2933);
+					SetPlayerCameraLookAt(i, 2868.5786, -2442.2246, 209.3565);
 
-					SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: You have entered the U.S. territory, however, the worst is yet to come!");
-					SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: A SWAT team will be heading your way and they don't mean good.");
-					SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: Don't let that stop you, you will have to defend yourselves and survive! Good luck.");
+					SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: You managed to kill the security, but they are sending the military!");
+					SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: But let's not forget our main mission - destroying that ship!");
+					SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: Plant the bomb and protect it at all costs! Do NOT leave that ship!");
 				}
 			}			
 		}
@@ -27497,8 +27534,8 @@ CMD:robbank(playerid)
 	ClearAnimations(playerid);
 	robberyProgress = 1;
 	robberyTimer = SetTimer("RobberyComplete", 23500, false);
-	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop",4.1, 1, 1, 1, 1, 25000, 1);
-	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop",4.1, 1, 1, 1, 1, 25000, 1);
+	ApplyAnimation(playerid, "BOMBER","BOM_PLANT",4.1, 1, 1, 1, 1, 25000, 1);
+	ApplyAnimation(playerid, "BOMBER","BOM_PLANT",4.1, 1, 1, 1, 1, 25000, 1);
 
 	foreach(new p : Fugitives) SendClientMessageEx(p, COLOR_GOLD, "HEIST: {FFFFFF}%s has started robbing the bank. Protect them.", PlayerName(playerid, true));
 	foreach(new c : Cops) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: The Bank is being robbed by a group of criminals. All units report at Bank.");
@@ -27548,8 +27585,131 @@ public winPTP()
 	}
 }
 
+CMD:plant(playerid)
+{
+	if(gameMap != 8) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This can't be used in this map!");
+	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a terrorist to use this!");
+	if(!HoldingBomb[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't holding a bomb!");
+	if(!IsPlayerInRangeOfPoint(playerid, 6.5, BombLocation[0], BombLocation[1], BombLocation[2])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't in the position to do this!");
+	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must crouch to plant!"); 
+
+	new Float:pX, Float:pY, Float:pZ;
+	GetPlayerPos(playerid, pX, pY, pZ);
+	ApplyAnimation(playerid, "BOMBER", "BOM_PLANT", 4.1, 1, 1, 1, 1, 2000, 1);
+	Action(playerid, "crouches and plants a C4 charge.");
+	GameTextForPlayer(playerid, "~y~~h~Planting the bomb...", 2000, 4);
+	SetTimerEx("PlantBomb", 2000, false, "ifff", playerid, pX, pY, pZ);
+	return 1;
+}
+
+CMD:def(playerid)
+{
+	if(gameMap != 8) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This can't be used in this map!");
+	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a soldier to use this!");	
+	if(!BombPlanted) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The bomb isn't even planted yet! {c9c9c9}(hmmmmmm)");
+	if(!IsPlayerInRangeOfPoint(playerid, 1.5, RealBombPos[0], RealBombPos[1], RealBombPos[2])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be closer to the bomb!");
+	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must crouch to defuse!"); 
+	if(DefusingBomb[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already defusing the bomb!");	
+	foreach(new i : Cops)
+	{
+		if(DefusingBomb[i] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The bomb is already being defused!");	
+	}
+
+	SetTimerEx("DefuseBomb", DEFUSE_TIME * 1000, false, "i", playerid);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[#]{ffffff} You are now defusing the bomb. This will take 8 seconds.");
+	Action(playerid, "bends over and examines the bomb.");
+	ApplyAnimation(playerid, "BOMBER", "BOM_PLANT", 4.1, 1, 1, 1, 1, DEFUSE_TIME * 1000, 1);
+
+	return 1;
+}
+
+forward DefuseBomb(playerid);
+public DefuseBomb(playerid)
+{
+	if(gameMap != 8 || BombPlanted == false) return 0;
+	if(!IsPlayerConnected(playerid)) { foreach(new c : Cops){ SendClientMessageEx(c, COLOR_ACMD, "[!] %s failed to defuse the bomb because they disconnected!", PlayerName(playerid, true)); } }
+	if(playerWounded[playerid] > 0) { foreach(new c : Cops){ SendClientMessageEx(c, COLOR_ACMD, "[!] %s failed to defuse the bomb because they died!", PlayerName(playerid, true)); } }
+	if(PlayerInfo[playerid][inGame] == false) { foreach(new c : Cops){ SendClientMessageEx(c, COLOR_ACMD, "[!] %s failed to defuse the bomb because they aren't in copchase!", PlayerName(playerid, true)); } }
+
+	BombPlanted = false;
+	SendClientMessageToAllEx(COLOR_GOLD, "Soldier %s has defused the bomb!", PlayerName(playerid, true));
+	GivePlayerTokens(playerid, 35);
+	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You received additional 35 tokens for defusing the bomb!");
+	ClearAnimations(playerid, 1);
+
+	StopGame(8);
+	return 1;
+}
+
+forward PlantBomb(playerid, Float:bX, Float:bY, Float:bZ);
+public PlantBomb(playerid, Float:bX, Float:bY, Float:bZ)
+{
+	if(gameMap != 8 || BombPlanted == true) return 0;
+	
+	BombObject = CreateDynamicObject(BOMB_OBJECT, bX, bY, (bZ - 0.9885), 90, 0, 0); // this will create a bomb on the ground
+	RealBombPos[0] = bX;
+	RealBombPos[1] = bY;
+	RealBombPos[2] = bZ;
+	BombLabel = CreateDynamic3DTextLabel("{ff6347}**BOMB**\n{ffffff}(( /def ))", COLOR_ACMD, 0.0, 0.0, 0.0, 2.5, -1, 1);
+
+	BombPlanted = true;
+	BombTime = BOMB_TIME;
+	BombSituationTimer = SetTimer("BombSituationHandler", 1000, true);
+	timeFrozen = true;
+
+	if(IsPlayerConnected(playerid)){ SendClientMessageToAllEx(COLOR_ACMD, "[#]{ffffff} Terrorist %s has planted the bomb!", PlayerName(playerid, true)); }
+	foreach(new i : Cops)
+	{
+		SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: The bomb was planted! You have to find it and defuse it!!");
+	}
+
+	return 1;
+}
+
+forward BombSituationHandler();
+public BombSituationHandler()
+{
+	if(BombTime > 0)
+	{
+		foreach(new i : Player) { if(PlayerInfo[i][inGame] == true) { GameTextForPlayer(i, sprintf("%s %d", BombTime <= 30 ? "~r~~h~" : "~b~~h~~h~", BombTime), 1000, 4); } }
+		BombTime--;
+
+		if(BombTime == 10)
+		{
+			foreach(new c : Cops) { SendClientMessageEx(c, 0xE6BD9EFF,"**[MILITARY] Commander: Move back! You don't have enough time to defuse it!"); }
+			foreach(new f : Fugitives) { SendClientMessageEx(f, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: This is it, brothers! There's now way they can defuse it now!"); }
+		}
+	}
+	else
+	{
+		CreateExplosion(RealBombPos[0], RealBombPos[1], RealBombPos[2], 6, 30.0); // a ton of explosions
+		CreateExplosion(RealBombPos[0], RealBombPos[1], RealBombPos[2]+5, 6, 30.0);
+		CreateExplosion(RealBombPos[0], RealBombPos[1], RealBombPos[2]+10, 6, 30.0);
+		CreateExplosion(RealBombPos[0], RealBombPos[1], RealBombPos[2]+15, 6, 30.0);
+		CreateExplosion(RealBombPos[0], RealBombPos[1], RealBombPos[2]+20, 6, 30.0);
+
+		SetTimer("FinishBombSituation", 3000, false); // will let them see the explosion
+		KillTimer(BombSituationTimer);
+	}
+}
+
+forward FinishBombSituation();
+public FinishBombSituation()
+{
+	if(gameMap != 8) return 0;
+	StopGame(7);
+	return 1;
+}
+
 public OnPlayerEnterCheckpoint(playerid)
 {
+	if(gameMap == 8)
+	{
+		if(HoldingBomb[playerid] == true)
+		{
+			SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} Use {ffff00}/plant{ffffff} to plant the bomb.");
+		}
+	}
     if(gameMap == 7)
     {
         if(playerid == President)
@@ -30617,8 +30777,17 @@ public TimeUpdate()
 			StopGame(1);
 
 		if(fugitiveCount == fugiWounded)
-			StopGame(0);
-
+		{
+			if(gameMap != 8){ StopGame(0); }
+			else
+			{
+				if(BombPlanted == false) StopGame(0);
+				else 
+				{
+					foreach(new c : Cops){ SendClientMessageEx(c, COLOR_ACMD, "[!]{ffffff} All terrorists are dead, but you still have to defuse the bomb!"); } 
+				}
+			}
+		}
 	    if(copCount == 0)
 	    {
 	        if(AFK[1] == false)
@@ -30633,7 +30802,17 @@ public TimeUpdate()
 			    StopGame(5);
 			    
      		if(AFK[0] == false)
-	        	StopGame(0);
+			{
+	        	if(gameMap != 8){ StopGame(0); }
+				else
+				{
+					if(BombPlanted == false) StopGame(0);
+					else 
+					{
+						foreach(new c : Cops){ SendClientMessageEx(c, COLOR_ACMD, "[!]{ffffff} All terrorists are dead, but you still have to defuse the bomb!"); } 
+					}
+				}
+			}
 	    }
 	    else if(fugitiveCount > 0)
 	    {
@@ -30887,7 +31066,7 @@ public UpdatePlayerVariables()
 			else
 			{
 				if(!PlayerInfo[i][InFreeroam] && GetPVarInt(i, "PHidden") != 1 && GetPVarInt(i, "PInvisible") != 1 && GetPVarInt(i, "PFakeName") != 1 &&
-				!Iter_Contains(WarMembers, playerid)) 
+				!Iter_Contains(WarMembers, i)) 
 				{
 					new stringTag[64] = "";
 
@@ -35325,9 +35504,13 @@ CMD:update(playerid)
 	format(update, 2048, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} Added new event - {ffff00}Bomb Situation{ffffff} - a better replacement of Immigrant Escape!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Sultan now requires 4000 score, FBI Truck 7500 score and Patriot 7000 score to be purchased/used.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Ping and donator tags will no longer show up in Clan War.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Changing color of car as donator will no longer send message to everyone.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with car passengers getting 'NO RAMMING' message.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Muted players can no longer use /startvote.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed the Immigrant Escape event.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
@@ -38361,11 +38544,11 @@ CMD:mapinfo(playerid)
 	}
 	else if(gameMap == 8)
 	{
-		strcat(dick, "{FF0000}IMMIGRANTS:{FFFFFF} You have entered the US territory! You were spotted by someone and the US army is coming to neutralize you!\n");
-		strcat(dick, "{FFFFFF}You are heavily armed, so make sure to defend yourselves from the incoming soldiers.\n\n");
-		strcat(dick, "{9999FF}MILITARY{ffffff} A group of heavily armed immigrants have entered the US territory on a ship. Your mission is to catch up to them\n");
-		strcat(dick, "{ffffff}and eliminate every single one of them.");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Immigrant Escape", dick, "OK", "");		
+		strcat(dick, "{FF0000}TERRORISTS:{FFFFFF} You must plant the C4 charge on the ship carrying tons of valuable artifacts!\n");
+		strcat(dick, "{FFFFFF}Once you plant the charge, you must defend it until it blows up!\n\n");
+		strcat(dick, "{9999FF}MILITARY{ffffff} A group of terrorists planted a bomb on the ship! Your task is to head over there, and\n");
+		strcat(dick, "{ffffff}defuse the bomb before it blows up!");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Bomb Situation", dick, "OK", "");		
 	}
 	else if(gameMap == 9)
 	{
@@ -38411,11 +38594,11 @@ CMD:nextmap(playerid)
 	}
 	else if(nextGameMap == 8)
 	{
-		strcat(dick, "{FF0000}IMMIGRANTS:{FFFFFF} You have entered the US territory! You were spotted by someone and the US army is coming to neutralize you!\n");
-		strcat(dick, "{FFFFFF}You are heavily armed, so make sure to defend yourselves from the incoming soldiers.\n\n");
-		strcat(dick, "{9999FF}MILITARY{ffffff} A group of heavily armed immigrants have entered the US territory on a ship. Your mission is to catch up to them\n");
-		strcat(dick, "{ffffff}and eliminate every single one of them.");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Immigrant Escape", dick, "OK", "");		
+		strcat(dick, "{FF0000}TERRORISTS:{FFFFFF} You must plant the C4 charge on the ship carrying tons of valuable artifacts!\n");
+		strcat(dick, "{FFFFFF}Once you plant the charge, you must defend it until it blows up!\n\n");
+		strcat(dick, "{9999FF}MILITARY{ffffff} A group of terrorists planted a bomb on the ship! Your task is to head over there, and\n");
+		strcat(dick, "{ffffff}defuse the bomb before it blows up!");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Bomb Situation", dick, "OK", "");		
 	}
 	else if(nextGameMap == 9)
 	{
