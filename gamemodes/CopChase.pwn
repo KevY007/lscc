@@ -71,7 +71,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -962,11 +962,11 @@ new Float:WarLocs1[5][3][4] = // spawn locations for initiating team
 		{1266.1287,-774.7466,1091.9063,238.6535},
 		{1286.1127,-775.5671,1091.9063,145.2010}
 	},
-	// Meat Factory - INT 1
+	// Green Palms refinery - INT 0
 	{
-		{962.6530,2106.5645,1011.0234,86.4966},
-		{962.3204,2109.5520,1011.0303,91.7450},
-		{962.1403,2111.8228,1011.0234,101.0667}		
+		{284.6692,1404.0272,10.4542,90.4203},
+		{284.3938,1408.8250,10.4046,89.4122},
+		{284.4445,1414.1187,10.4044,89.4122}
 	},
 	// Jefferson Motel - INT 15
 	{
@@ -996,11 +996,11 @@ new Float:WarLocs2[5][3][4] = // spawn locations for accepting team
 		{1258.2434,-770.0251,1084.0078,107.3423},
 		{1255.1223,-769.6100,1084.0078,133.5059}
 	},
-	// Meat Factory
+	// Green Palms refinery
 	{
-		{964.3367,2176.6465,1011.0234,118.7948},
-		{963.4911,2172.5984,1011.0234,32.0790},
-		{954.1115,2176.5208,1011.0234,181.1487}
+		{114.9771,1461.2797,10.6282,185.3095},
+		{114.4164,1410.7567,10.6025,271.3695},
+		{116.5257,1358.6306,10.5925,354.5579}
 	},
 	// Jefferson Motel
 	{
@@ -1590,7 +1590,7 @@ new PROXYCHECK_ACCESSKEY[48] = "NaN";
 new UseExperimentalFeatures = 0;
 
 #define BOMB_OBJECT 2922
-#define BOMB_TIME 200 // how much before explosion
+new BOMB_TIME = 200; // how much before explosion
 #define DEFUSE_TIME 8 // how much it takes to defuse
 new bool:HoldingBomb[MAX_PLAYERS] = false;
 new bool:BombPlanted = false;
@@ -2092,6 +2092,7 @@ realRepairVehicle(vehicleid)
 		{
 			case 490: SetVehicleHealth(vehicleid, 2500.0);
 			case 411: SetVehicleHealth(vehicleid, 1250.0);
+			case 415: SetVehicleHealth(vehicleid, 1250.0);
 			case 562: SetVehicleHealth(vehicleid, 1200.0);
 			case 528: SetVehicleHealth(vehicleid, 2500.0);
 			case 482: SetVehicleHealth(vehicleid, 2250.0);
@@ -14622,7 +14623,14 @@ CMD:requestcar(playerid)
 	new carToSpawn;
 	if(PlayerInfo[playerid][currentTeam] == 1)
 	{
-		carToSpawn = PlayerInfo[playerid][CopCar];
+		if(PlayerInfo[playerid][Donator] < 5 && PlayerInfo[playerid][CopCar] == 411)
+		{
+			carToSpawn = 596;
+		}
+		else
+		{
+			carToSpawn = PlayerInfo[playerid][CopCar];
+		}
 	}
 	else if(PlayerInfo[playerid][currentTeam] == 2)
 	{
@@ -16696,6 +16704,7 @@ public OnPlayerSpawn(playerid)
 
 	if(Iter_Contains(WarMembers, playerid) && diedInWar[playerid])
 	{
+		SetPlayerWorldBounds(playerid, 20000.0000, -20000.0000, 20000.0000, -20000.0000); // resetting to defaults
 		SetPlayerPos(playerid, JAIL_X,JAIL_Y,JAIL_Z);
 		SetPlayerInterior(playerid, JAIL_INT);
 		SetPlayerVirtualWorld(playerid, 10);
@@ -21941,7 +21950,7 @@ RewardBestClan()
 	static Query[128];
 	format(Query, 128, "");
 
-	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM Clans WHERE WarWins >= (SELECT MAX(WarWins) FROM Clans)");
+	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM Clans WHERE WarWins >= (SELECT MAX(WarWins) FROM Clans) LIMIT 1");
 	new Cache: cache = mysql_query(Database, Query);
 
 	if(cache_num_rows() <= 0) return SendAdminMessage("[Clans] Couldn't reward any clans! (none have been found)");
@@ -22520,6 +22529,7 @@ StopGame(reason)
 		PlayerInfo[MVP_id][MVPs]++;
 		GivePlayerTokens(MVP_id, 75);
 		SendClientMessageEx(MVP_id, COLOR_YELLOW, ">>{ffffff} You were MVP this round and received 75 tokens as reward!");
+		SendClientMessageEx(MVP_id, COLOR_GREEN, "TIP:{ffffff} You can use {ffff00}/musickit{ffffff} to change the music which plays when you're MVP!");
 	}
 
 	#if defined dcconnector_included
@@ -32086,7 +32096,7 @@ CMD:spy(playerid, const params[])
 	new option[32], target;
 	if(sscanf(params, "is[32]", target, option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] spy (ID)(clan/pm/squad/cw/stop)");
 
-	if(!strcmp(params, "clan"))
+	if(!strcmp(option, "clan"))
 	{
 		new clan = GetClanBySQL(target);
 		if(clan == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan not found!");
@@ -32095,7 +32105,7 @@ CMD:spy(playerid, const params[])
 		SpyID[playerid] = clan;
 		SendClientMessageEx(playerid, COLOR_ORANGE, "[SPY]{ffffff} Spying clan {ffff00}%s{ffffff}'s chat.", ClanData[clan][Name]);
 	}
-	else if(!strcmp(params, "pm"))
+	else if(!strcmp(option, "pm"))
 	{
 		if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid player ID!");
 		if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Not today, my man.");
@@ -32104,7 +32114,7 @@ CMD:spy(playerid, const params[])
 		SpyID[playerid] = target;
 		SendClientMessageEx(playerid, COLOR_ORANGE, "[SPY]{ffffff} Spying player {ffff00}%s{ffffff}'s private messages.", PlayerName(target, true));
 	}
-	else if(!strcmp(params, "squad"))
+	else if(!strcmp(option, "squad"))
 	{
 		if(target == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid squad!");
 
@@ -32113,7 +32123,7 @@ CMD:spy(playerid, const params[])
 
 		SendClientMessageEx(playerid, COLOR_ORANGE, "[SPY]{ffffff} Spying squad ID {ffff00}%d{ffffff}'s chat.", target);
 	}
-	else if(!strcmp(params, "cw"))
+	else if(!strcmp(option, "cw"))
 	{
 		if(!IsValidVehicle(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid car ID!");
 
@@ -32122,14 +32132,14 @@ CMD:spy(playerid, const params[])
 
 		SendClientMessageEx(playerid, COLOR_ORANGE, "[SPY]{ffffff} Spying car whisper messages for car ID {ffff00}%d{ffffff}.", target);
 	}
-	else if(!strcmp(params, "stop"))
+	else if(!strcmp(option, "stop"))
 	{
 		SpyType[playerid] = SPY_TYPE_NONE;
 		SpyID[playerid] = -1;
 
 		SendClientMessageEx(playerid, COLOR_ORANGE, "[SPY]{ffffff} Stopped spying.", target);
 	}
-	else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] spy (clan/pm/squad/cw/stop)(ID)");
+	else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] spy (ID)(clan/pm/squad/cw/stop)");
 
 	return 1;
 }
@@ -32684,9 +32694,8 @@ Dialog:OFFCLANKICK(playerid, response, listitem, inputtext[])
 			mysql_format(Database, string2, sizeof(string2), "UPDATE `Accounts` SET `ClanID` = -1 WHERE `ID` = %d", ePlayerID);
 			mysql_query(Database, string2, false);
 
-			SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[%s]{ffffff} You have kicked %s from the clan!", ClanData[PlayerInfo[playerid][ClanID]][Name], inputtext);
+			SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[%s]{ffffff} You have kicked %s from the clan!", ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][Name], inputtext);
 		}
-		else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} That player is online! Use {ffff00}/clan > Kick Player{ffffff}.");
 	}
 	else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Entered name does not exist or is not in your clan!");
 
@@ -34960,7 +34969,7 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /motd /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /explode /wardebug", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /explode /wardebug /bombdebug", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
@@ -34968,6 +34977,18 @@ CMD:acmds(playerid)
 	return 1;
 }
 
+CMD:bombdebug(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
+	new minmembers;
+	if(sscanf(params, "i", minmembers)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bombdebug [time in seconds] | USED TO ADJUST TIME BEFORE EXPLOSION IN BOMB SITUATION");
+	if(minmembers < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Time must be 100 or higher!");
+	if(gameMap == 9) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't do this while Bomb Situation is in progress!");
+
+	BOMB_TIME = minmembers;
+	SendAdminMessage(sprintf("Management %s has changed bomb time to %d.", PlayerName(playerid, true), minmembers), 5);
+	return 1;
+}
 CMD:wardebug(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
@@ -35670,7 +35691,8 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan war members will now receive realistic amounts of ammo instead of infinite ammo.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan war rounds will no longer advance if players haven't spawned yet.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war Liberty City map replaced with Jefferson Motel.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Increased Elegy health to 1250 HP.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war Meat Factory map replaced with Green Palms refinery.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Increased Elegy and Cheetah health to 1250 HP.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Bug with clan war timer starting twice should no longer occur.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer will no longer show up for everyone.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Time before cops can enter interiors increased to 9 seconds instead of 7.\n");
@@ -36575,6 +36597,7 @@ public PutPlayerInWar(w)
 				
 				SetPlayerTeam(w, 420);
 			}
+			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}
 		case 1:
 		{
@@ -36613,6 +36636,7 @@ public PutPlayerInWar(w)
 				SetPlayerPos(w, WarLocs2[1][loc][0], WarLocs2[1][loc][1], WarLocs2[1][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[1][loc][3]);
 			}
+			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}
 		case 2:
 		{
@@ -36624,7 +36648,7 @@ public PutPlayerInWar(w)
 
 			GameTextForPlayer(w, "~y~~h~ROUND 3", 3000, 6);
 			ResetPlayerWeapons(w);
-			SetPlayerInterior(w, 1);
+			SetPlayerInterior(w, 0);
 			SetPlayerVirtualWorld(w, 10);
 			TogglePlayerControllable(w, false);
 			SetTimerEx("Unfreeze", 3000, false, "i", w);
@@ -36652,6 +36676,7 @@ public PutPlayerInWar(w)
 				SetPlayerPos(w, WarLocs2[2][loc][0], WarLocs2[2][loc][1], WarLocs2[2][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[2][loc][3]);
 			}
+			SetPlayerWorldBounds(w, 287.1210, 111.8081, 1484.3755, 1336.3002); // so they cant escape the refinery
 		}			
 		case 3:
 		{
@@ -36690,6 +36715,7 @@ public PutPlayerInWar(w)
 				SetPlayerPos(w, WarLocs2[3][loc][0], WarLocs2[3][loc][1], WarLocs2[3][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[3][loc][3]);
 			}
+			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}			
 		case 4:
 		{
@@ -36728,6 +36754,7 @@ public PutPlayerInWar(w)
 				SetPlayerPos(w, WarLocs2[4][loc][0], WarLocs2[4][loc][1], WarLocs2[4][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[4][loc][3]);
 			}
+			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}	
 		default: 
 		{
