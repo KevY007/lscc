@@ -31017,7 +31017,9 @@ public TimeUpdate()
 	    }
 	}
 	#if defined dcconnector_included
-	DCC_SetBotActivity(sprintf("Players online: %d/%d", countPlayersEx, MAX_PLAYERS));
+	new NumberOfPlayers = 0;
+	foreach(new i : Player){ NumberOfPlayers++; }
+	DCC_SetBotActivity(sprintf("Players online: %d / %d", NumberOfPlayers, MAX_PLAYERS));
 	#endif
 	return 1;
 }
@@ -32102,7 +32104,7 @@ CMD:spy(playerid, const params[])
 		if(clan == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan not found!");
 
 		SpyType[playerid] = SPY_TYPE_CLAN;
-		SpyID[playerid] = clan;
+		SpyID[playerid] = target;
 		SendClientMessageEx(playerid, COLOR_ORANGE, "[SPY]{ffffff} Spying clan {ffff00}%s{ffffff}'s chat.", ClanData[clan][Name]);
 	}
 	else if(!strcmp(option, "pm"))
