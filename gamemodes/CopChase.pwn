@@ -71,7 +71,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -121,6 +121,18 @@ stock IsPlayerDrivebying(playerid)
 	return h_drivebying[playerid] == true ? 1 : 0;
 }
 
+stock PlaySoundNear(soundid, Float:range, Float:soundx, Float:soundy, Float:soundz) // some shit from my old script
+{
+	foreach(new i : Player)
+	{
+		if(IsPlayerInRangeOfPoint(i, range, soundx, soundy, soundz))
+		{
+			PlayerPlaySound(i, soundid, soundx, soundy, soundz);
+		}
+		else continue;
+	}
+}
+
 new YoutuberStartEvent = true;
 
 new bool:IsPlayerTurk[MAX_PLAYERS];
@@ -136,6 +148,8 @@ enum pAFKPos
     Float:LastZ,
 }
 new PlayerLastPos[MAX_PLAYERS][pAFKPos];
+
+new MINIMUM_WAR_MEMBERS = 3; // will be adjustable ingame for debug purposes ; used to adjust how many players are required for war
 
 ShowPlayerOnScoreBoard(playerid, toplayerid, bool:show)
 {
@@ -2081,6 +2095,7 @@ realRepairVehicle(vehicleid)
 			case 528: SetVehicleHealth(vehicleid, 2500.0);
 			case 482: SetVehicleHealth(vehicleid, 2250.0);
 			case 596: SetVehicleHealth(vehicleid, 1250.0);
+			case 469: SetVehicleHealth(vehicleid, 2000.0);
 			case 599: SetVehicleHealth(vehicleid, 1250.0);
 			case 597: SetVehicleHealth(vehicleid, 1450.0);
 			case 497: SetVehicleHealth(vehicleid, 5000.0);
@@ -6480,12 +6495,12 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 
 new buyCopCarArray[] =
 {
-	597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470, 427
+	597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470, 427, 469
 };
 
 new copCarArray[] =
 {
-	596, 598, 599, 597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470, 427
+	596, 598, 599, 597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470, 427, 469
 };
 
 new buyFugitiveCarArray[] =
@@ -6519,6 +6534,7 @@ VehiclePrice(modelid)
 		case 402: price = 60000;
 		case 426: price = 12500;
 		case 523: price = 3000;
+		case 469: price = 5750;
 		case 461: price = 10000;
 		case 541: price = 50000;
 		case 470: price = 22500;
@@ -9429,6 +9445,7 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 
+	MINIMUM_WAR_MEMBERS = 3;
 	SetTimer("HourUpdateTimer", 3600000, true);
 	ClanWarOn = false;
 	BombPlanted = false;
@@ -10420,7 +10437,7 @@ CMD:setar(playerid, const params[])
     if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
     if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
 	SetPlayerArmour(target, hp);
-	SendAdminMessage(sprintf("%s set %s's armour to %d.", PlayerName(playerid, true), PlayerName(target, true), hp));
+	SendAdminMessage(sprintf("%s set %s's armour to %d.", PlayerName(playerid, true), PlayerName(target, true), hp), PlayerInfo[playerid][Admin]);
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Set %s's armour to %d.", TimeDate(), PlayerName(target, true), hp);
     return 1;
 }
@@ -10435,7 +10452,7 @@ CMD:sethp(playerid, const params[])
 	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && playerid != target) return SendClientMessageEx(playerid, COLOR_ACMD, "We can take care of ourselves, thank you.");
 	if(hp > GetPlayerMaxHealth(target) && PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] The maximum health you can set for this user is %d !!", GetPlayerMaxHealth(target));
 	SetPlayerHealth(target, hp);
-	SendAdminMessage(sprintf("%s set %s's hp to %d.", PlayerName(playerid, true), PlayerName(target, true), hp));
+	SendAdminMessage(sprintf("%s set %s's hp to %d.", PlayerName(playerid, true), PlayerName(target, true), hp), PlayerInfo[playerid][Admin]);
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Set %s's hp to %d.", TimeDate(), PlayerName(target, true), hp);
     return 1;
 }
@@ -10709,8 +10726,8 @@ CMD:checkstats(playerid, const params[])
 			if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
             if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
             ShowStats(playerid, id);
-			SendAdminMessage(sprintf("%s checked %s's stats.", PlayerName(playerid, true), PlayerName(id, true)));
-			Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Checked %s's stats.", TimeDate(), PlayerName(id, true));
+			SendAdminMessage(sprintf("%s checked %s's stats.", PlayerName(playerid, true), PlayerName(id, true)), PlayerInfo[playerid][Admin]);
+			Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s checked %s's stats.", TimeDate(), PlayerName(id, true));
 		}
         else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkstats [ID]");
 	}
@@ -12181,7 +12198,7 @@ CMD:showadminrecord(playerid, const params[])
 	if(PlayerInfo[toshow][LoggedIn] == false || PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "One of the target's is not logged in!");
 	
 	ShowAdminRecord(toshow, PlayerInfo[target][ID]);
-	SendAdminMessage(sprintf("%s showed %s's admin record to %s.", PlayerName(playerid, true), PlayerName(target, true), PlayerName(toshow, true)));
+	SendAdminMessage(sprintf("%s showed %s's admin record to %s.", PlayerName(playerid, true), PlayerName(target, true), PlayerName(toshow, true)), PlayerInfo[playerid][Admin]);
   	return 1;
 }
 
@@ -12195,7 +12212,7 @@ CMD:checkadminrecord(playerid, const params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "[!] {ffffff}Target isn't logged in!");
 
 	ShowAdminRecord(playerid, PlayerInfo[target][ID]);	
-	SendAdminMessage(sprintf("%s checked %s's admin record.", PlayerName(playerid, true), PlayerName(target, true)));
+	SendAdminMessage(sprintf("%s checked %s's admin record.", PlayerName(playerid, true), PlayerName(target, true)), PlayerInfo[playerid][Admin]);
 	return 1;
 }
 
@@ -14675,7 +14692,7 @@ CMD:aveh(playerid, const params[])
 	PutPlayerInVehicle(playerid, vVar, 0);
 	Iter_Add(AdminVehicles, vVar);
 	AttachVehicleAttachments(vVar, playerid, 1000);
-	SendAdminMessage(sprintf("%s spawned a %s. (modelid: %d) (sqlid: %d)", PlayerName(playerid, true), GetVehicleNameFromModel(model), model, vVar));
+	SendAdminMessage(sprintf("%s spawned a %s. (modelid: %d) (sqlid: %d)", PlayerName(playerid, true), GetVehicleNameFromModel(model), model, vVar), PlayerInfo[playerid][Admin]);
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Spawned a %s. (modelid: %d) (sqlid: %d)", TimeDate(), GetVehicleNameFromModel(model), model, vVar);
 	return 1;
 }
@@ -17045,9 +17062,12 @@ public PlayerUpdateTimer(playerid)
 	{
 		if(gameMap == 8 && PlayerInfo[playerid][currentTeam] == 1)
 		{
-			if(IsPlayerInRangeOfPoint(playerid, 2.0, RealBombPos[0], RealBombPos[1], RealBombPos[2]) && DefusingBomb[playerid] == false)
+			if(IsPlayerInRangeOfPoint(playerid, 2.0, RealBombPos[0], RealBombPos[1], RealBombPos[2]))
 			{
-				SendClientMessageEx(playerid, COLOR_ACMD, "[#]{FFFFFF} You located the bomb! Use {ffff00}/def{ffffff} to defuse it!");
+				if(DefusingBomb[playerid] == false)
+				{
+					SendClientMessageEx(playerid, COLOR_ACMD, "[#]{FFFFFF} You located the bomb! Use {ffff00}/def{ffffff} to defuse it!");
+				}
 			}
 		}
 
@@ -20082,9 +20102,9 @@ CMD:silentslap(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "I won't allow you to slap big nibbers anymore!");
-	new Float: hp;
+	new Float:hp;
 	GetPlayerHealth(target, hp);
-	SetPlayerHealth(target, hp-5.0);
+	SetPlayerHealth(target, hp-10.0);
 	SendAdminMessage(sprintf("%s silent slapped %s.", PlayerName(playerid, true), PlayerName(target, true)));
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Silent-Slapped %s.", TimeDate(), PlayerName(target, true));
 	return 1;
@@ -22352,6 +22372,9 @@ StopGame(reason)
 	DestroyDynamicObject(BombObject);
 	DestroyDynamic3DTextLabel(BombLabel);
 	BombTime = BOMB_TIME;
+	RealBombPos[0] = 0.0;
+	RealBombPos[1] = 0.0;
+	RealBombPos[2] = 0.0;
 
 	new MVP_id = INVALID_PLAYER_ID;
 	new MVP_team;
@@ -22391,7 +22414,7 @@ StopGame(reason)
 				StopAudioStreamForPlayer(i);
 			}
 		}
-		
+
 		HoldingBomb[i] = false;
 		DefusingBomb[i] = false;
 		beanbagProtection[i] = false;
@@ -22804,10 +22827,11 @@ public SpawnBS()
 			{ 
 				GameTextForPlayer(i, "~r~YOU HAVE THE ~h~BOMB", 3000, 4);
 				SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} You have the bomb! Plant it inside the maked location on your map."); 
-				SetPlayerCheckpoint(i, BombLocation[0], BombLocation[1], BombLocation[2], 6.5);
+				SetPlayerCheckpoint(i, BombLocation[0], BombLocation[1], BombLocation[2], 10.0);
 			}
 
-			ShowPlayerOnMap(i);					
+			ShowPlayerOnMap(i);	
+			SetPlayerSkin(i, randomEx(220, 222));				
 		}
 	}
 	return 1;
@@ -23079,7 +23103,7 @@ public AntiCheatTakeAction(playerid, bool: specifics)
 
 		if(surf != INVALID_VEHICLE_ID)
 		{	
-			if(GetVehicleModel(surf) == 497 || GetVehicleModel(surf) == 528) 
+			if(GetVehicleModel(surf) == 497 || GetVehicleModel(surf) == 528 || GetVehicleModel(surf) == 469) 
 			{
 				return 0;
 			}
@@ -23090,7 +23114,7 @@ public AntiCheatTakeAction(playerid, bool: specifics)
 
 public OnPlayerCarTroll(playerid, vehicleid, trolledid, trolltype)
 {
-	if(GetVehicleModel(vehicleid) == 497 || GetVehicleModel(vehicleid) == 528) // For staying on platform
+	if(GetVehicleModel(vehicleid) == 497 || GetVehicleModel(vehicleid) == 528 || GetVehicleModel(vehicleid) == 469) // For staying on platform
 	{
 		new Float: vX, Float: vY, Float: vZ;
 		GetVehiclePos(vehicleid, vX, vY, vZ);
@@ -23176,7 +23200,7 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 					SetVehicleVelocity(GetPlayerVehicleID(issuerid), (vel[0] * -1)/2, (vel[1] * -1)/2, (vel[2] * -1)/2);
 
 					TogglePlayerControllable(issuerid, false);
-					SetTimerEx("Unfreeze", 1000, false, "i", issuerid);
+					SetTimerEx("Unfreeze", 350, false, "i", issuerid);
 
 					GameTextForPlayer(issuerid, "~r~No ramming!", 2000, 6);
 					TogglePlayerControllable(playerid, true);
@@ -23766,6 +23790,14 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					damage = damage / 5;
 					penetration = 0.0;
 				}
+				case 469:
+				{
+					new Float: vHp;
+					GetVehicleHealth(vehicleid, vHp);
+					SetVehicleHealth(vehicleid, (vHp - (damage * 5.0)));
+					damage = damage / 4;
+					penetration = 0.0;			
+				}
 				case 497:
 				{
 					new Float: vHp;
@@ -24344,7 +24376,7 @@ public PlayerNOSTimer(playerid)
 	{
 		vehicleNos[vid] = 0;
 		KillPower = true;
-		printf("NOSTimer Killed reason 3");
+		//printf("NOSTimer Killed reason 3");
 	}
 
 	if(KillPower) {
@@ -24597,14 +24629,14 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				else 
 				{
 					KillPower = true;
-					printf("NOSTimer Killed reason 2");
+					//printf("NOSTimer Killed reason 2");
 				}
 
 			}
 			else if(RELEASED(KEY_FIRE))
 			{
 				KillPower = true;
-				printf("NOSTimer Killed reason 1");
+				//printf("NOSTimer Killed reason 1");
 			}
 
 			if(KillPower) {
@@ -24655,7 +24687,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		    }
 			if((newkeys & KEY_NO))
 			{
-				if(GetVehicleModel(playerid) != 497)
+				if(GetVehicleModel(playerid) != 497 && GetVehicleModel(playerid) != 469)
 				{
 					if(IsPlayerSpawned(playerid))
 					{
@@ -25801,7 +25833,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		vehicleA = mapLocations[gameMap][arrLoc][3];
 		
 
-		if(model == 497)
+		if(model == 497 || model == 469)
 		{
 			heliloc++;
 			if(heliloc == 2) heliloc = 0;
@@ -26393,6 +26425,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			switch(GetVehicleModel(gameVehicle[playa]))
 			{
 				case 497: atttime = 15000; // Maverick.
+				case 469: atttime = 15000; // Sparrow.
 			}
 		
 			AttachVehicleAttachments(gameVehicle[playa], playa, atttime);
@@ -27599,7 +27632,7 @@ CMD:plant(playerid)
 	if(gameMap != 8) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This can't be used in this map!");
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a terrorist to use this!");
 	if(!HoldingBomb[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't holding a bomb!");
-	if(!IsPlayerInRangeOfPoint(playerid, 6.5, BombLocation[0], BombLocation[1], BombLocation[2])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't in the position to do this!");
+	if(!IsPlayerInRangeOfPoint(playerid, 10.0, BombLocation[0], BombLocation[1], BombLocation[2])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't in the position to do this!");
 	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must crouch to plant!"); 
 
 	new Float:pX, Float:pY, Float:pZ;
@@ -27608,6 +27641,7 @@ CMD:plant(playerid)
 	Action(playerid, "crouches and plants a C4 charge.");
 	GameTextForPlayer(playerid, "~y~~h~Planting the bomb...", 2000, 4);
 	SetTimerEx("PlantBomb", 2000, false, "ifff", playerid, pX, pY, pZ);
+	HoldingBomb[playerid] = false;
 	return 1;
 }
 
@@ -27624,6 +27658,7 @@ CMD:def(playerid)
 		if(DefusingBomb[i] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The bomb is already being defused!");	
 	}
 
+	DefusingBomb[playerid] = true;
 	SetTimerEx("DefuseBomb", DEFUSE_TIME * 1000, false, "i", playerid);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[#]{ffffff} You are now defusing the bomb. This will take 8 seconds.");
 	Action(playerid, "bends over and examines the bomb.");
@@ -27669,6 +27704,7 @@ public DefuseBomb(playerid)
 		return 1; 
 	}
 
+	DefusingBomb[playerid] = false;
 	BombPlanted = false;
 	SendClientMessageToAllEx(COLOR_GOLD, "Soldier %s has defused the bomb!", PlayerName(playerid, true));
 	GivePlayerTokens(playerid, 35);
@@ -27712,6 +27748,7 @@ public BombSituationHandler()
 	{
 		foreach(new i : Player) { if(PlayerInfo[i][inGame] == true) { GameTextForPlayer(i, sprintf("%s %d", BombTime <= 30 ? "~r~~h~" : "~b~~h~~h~", BombTime), 1000, 4); } }
 		BombTime--;
+		PlaySoundNear(5201, 30.0, RealBombPos[0], RealBombPos[1], RealBombPos[2]);
 
 		if(BombTime == 10)
 		{
@@ -30189,6 +30226,10 @@ AttachVehicleAttachments(vehicleid, playerid = -1, time = 0)
 		{
 			
 		}
+		case 469:
+		{
+			
+		}
 		case 528:
 		{
 		
@@ -30840,10 +30881,30 @@ public TimeUpdate()
 	    if(copCount == 0)
 	    {
 	        if(AFK[1] == false)
-	        	StopGame(1);
+			{
+				if(gameMap != 8) StopGame(1);
+				else
+				{
+					if(BombPlanted == false) StopGame(1);
+					else
+					{
+						BombTime = 5; // let em see the explosion if all cops die
+					}
+				}
+			}
 	        	
 			if(AFK[1] == true)
-			    StopGame(4);
+			{
+				if(gameMap != 8) StopGame(4);
+				else
+				{
+					if(BombPlanted == false) StopGame(4);
+					else
+					{
+						BombTime = 5; // let em see the explosion if all cops are AFK
+					}
+				}
+			}
 	    }
 	    if(fugitiveCount == 0)
 	    {
@@ -34578,6 +34639,28 @@ CMD:donators(playerid)
 	else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Couldn't find any donators online!");
 	return 1;
 }
+CMD:youtubers(playerid)
+{
+	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+
+	new muteList[1500];
+	strcat(muteList, "Name\n");
+	new cnt = 0;
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][Youtuber] > 0)
+		{
+			if(PlayerInfo[i][Admin] < 6)
+			{
+				strcat(muteList, sprintf("%s\n", PlayerName(i), DonatorLevelName(i, true)));
+				cnt++;
+			}
+		}
+	}
+	if(cnt >= 1) Dialog_Show(playerid, MUTELIST, DIALOG_STYLE_TABLIST_HEADERS, "Youtubers", muteList, "OK", "");
+	else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Couldn't find any youtubers online!");
+	return 1;
+}
 
 CMD:jaillist(playerid)
 {
@@ -34785,8 +34868,8 @@ CMD:addtowar(playerid, const params[])
 	if(PlayerInfo[target][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not even in a clan!");
 	if(team == 0 && WarMembers[0] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 0 already has three members in war!"); 
 	if(team == 1 && WarMembers[1] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 1 already has three members in war!"); 
-	if(team == 0 && PlayerInfo[playerid][ClanID] != WarClan[0]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
-	//if(team == 1 && PlayerInfo[playerid][ClanID] != WarClan[1]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
+	if(team == 0 && PlayerInfo[playerid][ClanID] != GetClanBySQL(WarClan[0])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
+	if(team == 1 && PlayerInfo[playerid][ClanID] != GetClanBySQL(WarClan[1])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
 	if(Iter_Contains(WarMembers, target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already part of clan war!"); 
 	if(PlayerInfo[target][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is in admin jail!"); 
 	
@@ -34871,11 +34954,24 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /motd /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /explode", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /explode /wardebug", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:wardebug(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
+	new minmembers;
+	if(sscanf(params, "i", minmembers)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] wardebug [members required to start war] | FOR DEBUG PURPOSES ONLY!");
+	if(minmembers < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Number must be 1 or higher!");
+	if(ClanWarOn) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] A clan war is in progress! You can't adjust this now.");
+
+	MINIMUM_WAR_MEMBERS = minmembers;
+	SendAdminMessage(sprintf("Management %s has changed minimum war members required to %d.", PlayerName(playerid, true), minmembers), 5);
 	return 1;
 }
 
@@ -35528,10 +35624,10 @@ CMD:warinfo(playerid)
 {
 	static tutStr[1975];
     format(tutStr, 1975, "{FFD70F}Only tier 0 and tier 1 can invite a clan to a war.\n");
-    strcat(tutStr, "{FFD70F}The clan war initiator and acceptor will have to choose two members to bring to the war.\n");
-    strcat(tutStr, "{FFD70F}The clan war is played in three rounds, each in a different map with different weapons.\n");
-    strcat(tutStr, "{FFD70F}At the end of third round, clan with more points wins the war and the war members receive 500 tokens.\n");
-    strcat(tutStr, "{FFD70F}After being in a war, a clan has to wait 3 hours before it can participate in another one.\n");
+    strcat(tutStr, sprintf("{FFD70F}The clan war initiator and acceptor will have to choose %d members to bring to the war.\n", MINIMUM_WAR_MEMBERS-1));
+    strcat(tutStr, "{FFD70F}The clan war is played in five rounds, each in a different map with different weapons.\n");
+    strcat(tutStr, "{FFD70F}At the end of fifth round, clan with more points wins the war and the war members receive 500 tokens.\n");
+    strcat(tutStr, "{FFD70F}After being in a war, a clan has to wait 1 hour before it can participate in another one.\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Clan War Help", tutStr, "Okay", "");		
 }
 
@@ -35559,8 +35655,12 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added new event - {ffff00}Bomb Situation{ffffff} - a better replacement of Immigrant Escape!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Sultan now requires 4000 score, FBI Truck 7500 score and Patriot 7000 score to be purchased/used.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Sparrow{ffffff} as a purchasable helicopter for cops!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players with Youtube rank can now start one event every hour.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added {ffff00}/youtubers{ffffff} to check players with youtuber rank.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Bug with clan war timer starting twice should no longer occur.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer will no longer show up for everyone.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Anti car ram freeze timer reduced from 1 second to .35 seconds.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ping and donator tags will no longer show up in Clan War.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Changing color of car as donator will no longer send message to everyone.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with car passengers getting 'NO RAMMING' message.\n");
@@ -35687,7 +35787,7 @@ CMD:rappel(playerid)
 		{
 			if(IsPlayerInAnyVehicle(playerid))
 			{
-				if((GetVehicleModel(GetPlayerVehicleID(playerid)) == 487 || GetVehicleModel(GetPlayerVehicleID(playerid)) == 497) /*&& (GetPlayerVehicleSeat(playerid) != 0)*/)//If its a Marverick and player is a passenger.
+				if((GetVehicleModel(GetPlayerVehicleID(playerid)) == 487 || GetVehicleModel(GetPlayerVehicleID(playerid)) == 497 || GetVehicleModel(GetPlayerVehicleID(playerid)) == 469) /*&& (GetPlayerVehicleSeat(playerid) != 0)*/)//If its a Marverick and player is a passenger.
 				{
 					//RemovePlayerFromVehicle(playerid);
 					new Float:px, Float:py, Float:pz;
@@ -35696,7 +35796,7 @@ CMD:rappel(playerid)
 					Rappel[playerid] = 1;
 					SetTimerEx("DeActivateRappel", 5000, 0, "i", playerid);
 				}
-				else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a (Police) Maverick to use this!");
+				else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a (Police) Maverick or Sparrow to use this!");
 			}
 			else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You're not even in a vehicle!");
 		}
@@ -35715,7 +35815,7 @@ CMD:rappelall(playerid)
 		{
 			if(GetPlayerVehicleSeat(playerid) == 0)
 			{
-				if((GetVehicleModel(GetPlayerVehicleID(playerid)) == 487 || GetVehicleModel(GetPlayerVehicleID(playerid)) == 497) /*&& (GetPlayerVehicleSeat(playerid) != 0)*/)//If its a Marverick and player is a passenger.
+				if((GetVehicleModel(GetPlayerVehicleID(playerid)) == 487 || GetVehicleModel(GetPlayerVehicleID(playerid)) == 497 || GetVehicleModel(GetPlayerVehicleID(playerid)) == 469) /*&& (GetPlayerVehicleSeat(playerid) != 0)*/)//If its a Marverick and player is a passenger.
 				{
 					foreach(new i : Cops)
 					{
@@ -35726,9 +35826,9 @@ CMD:rappelall(playerid)
 					}
 					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Attempting to rappel all cops from your helicopter...");
 				}
-				else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a (Police) Maverick to use this!");
+				else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a (Police) Maverick or Sparrow to use this!");
 			}
-			else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must pilot a (Police) Maverick to use this!");
+			else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must pilot a (Police) Maverick or Sparrow to use this!");
 		}
 		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You're not even in a vehicle!");
 	}
@@ -36099,11 +36199,11 @@ CMD:war(playerid, const params[])
 			if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID])
 			{
 				enoughMembers++;
-				if(enoughMembers >= 3) break;
+				if(enoughMembers >= MINIMUM_WAR_MEMBERS) break;
 			}
 		}
 	}
-	if(enoughMembers < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} At least two of your clan members must be online!");
+	if(enoughMembers < MINIMUM_WAR_MEMBERS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} At least %d of your clan members must be online!", MINIMUM_WAR_MEMBERS-1);
 
 	new target = INVALID_PLAYER_ID;
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] war (ID of player whose clan you wish to battle with)");
@@ -36126,11 +36226,11 @@ CMD:war(playerid, const params[])
 			if(PlayerInfo[i][ClanID] == PlayerInfo[target][ClanID])
 			{
 				enoughMembers++;
-				if(enoughMembers >= 3) break;
+				if(enoughMembers >= MINIMUM_WAR_MEMBERS) break;
 			}
 		}
 	}
-	if(enoughMembers < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} At least two of target clan's members must be online!");
+	if(enoughMembers < MINIMUM_WAR_MEMBERS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} At least %d of target clan's members must be online!", MINIMUM_WAR_MEMBERS-1);
 
 	SetPVarInt(playerid, "RequestingWarWith", target);
 	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s's clan wants to go to war with your clan! {ffff00}/acceptwar %d{ffffff} to accept.", PlayerName(playerid, true), playerid);
@@ -36190,8 +36290,16 @@ CMD:acceptwar(playerid, const params[])
 	PlayerInfo[playerid][AutoJoin] = false;
 	PlayerInfo[initiator][AutoJoin] = false;
 
-	ShowWarDialog(playerid);
-	ShowWarDialog(initiator);
+	if(MINIMUM_WAR_MEMBERS > 1)
+	{
+		ShowWarDialog(playerid);
+		ShowWarDialog(initiator);
+	}
+	else
+	{
+		SetTimer("StartClanWar", 5000, false); // skipping the dialog
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}Clan war between %s and %s starts in five seconds!", ClanData[GetClanBySQL(WarClan[0])][Name], ClanData[GetClanBySQL(WarClan[1])][Name]);
+	}
 
 	return 1;
 }
@@ -36315,16 +36423,16 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 		SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s has added %s to the war!", PlayerName(playerid, true), PlayerName(target, true));
 	}
 
-	if(WarMembers[WarTeam[playerid]] >= 3)
+	if(WarMembers[WarTeam[playerid]] >= MINIMUM_WAR_MEMBERS)
 	{
 		foreach(new w : WarMembers)
 		{
-			SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} Clan %s now has 3/3 members and is ready to start!", ClanData[GetClanBySQL(WarClan[WarTeam[playerid]])][Name]);
+			SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} Clan %s now has %d/%d members and is ready to start!", ClanData[GetClanBySQL(WarClan[WarTeam[playerid]])][Name], MINIMUM_WAR_MEMBERS, MINIMUM_WAR_MEMBERS);
 		}		
 	}
 	else ShowWarDialog(playerid);
 
-	if(WarMembers[0] == 3 && WarMembers[1] == 3)
+	if(WarMembers[0] == MINIMUM_WAR_MEMBERS && WarMembers[1] == MINIMUM_WAR_MEMBERS)
 	{
 		foreach(new w : WarMembers)
 		{
@@ -36376,6 +36484,8 @@ public ClanWarHandler(init, accept)
 		{
 			SendClientMessageEx(w, COLOR_YELLOW, "Round ended!{ffffff} Please wait...");
 		}
+		printf("[CLAN WAR] All members of %s are dead! Advancing from round %d to round %d.", ClanData[GetClanBySQL(WarClan[0])][Name], WarRound-1, WarRound);
+		return 1;
 	}
 	else if(aliveMembers[1] == 0) // accepting clan members are dead
 	{
@@ -36387,12 +36497,13 @@ public ClanWarHandler(init, accept)
 		{
 			SendClientMessageEx(w, COLOR_YELLOW, "Round ended!{ffffff} Please wait...");
 		}
+		printf("[CLAN WAR] All members of %s are dead! Advancing from round %d to round %d.", ClanData[GetClanBySQL(WarClan[1])][Name], WarRound-1, WarRound);
+		return 1;
 	}
 	else
 	{
+		return printf("[CLAN WAR] %s has %d members alive. ; %s has %d members alive.", ClanData[GetClanBySQL(WarClan[0])][Name], aliveMembers[0], ClanData[GetClanBySQL(WarClan[1])][Name], aliveMembers[1]);
 	}
-
-	return 1;
 }
 
 forward PutPlayerInWar(w);
@@ -36598,7 +36709,7 @@ public PutPlayerInWar(w)
 		}	
 		default: 
 		{
-			printf("[CLAN WAR] Attempted to put player %s (%d) in war round but failed - invalid round!", PlayerName(w), w);
+			printf("[CLAN WAR] Attempted to put player %s (%d) in war round but failed - invalid round (possible war end)!", PlayerName(w), w);
 			return 0;		
 		}
 	}		
@@ -36609,6 +36720,19 @@ public PutPlayerInWar(w)
 AdvanceWarRound()
 {
 	if(!ClanWarOn) return 0;
+
+	new aliveNiggas[2];
+	foreach(new w : WarMembers)
+	{
+		if(WarTeam[w] == 0 && !diedInWar[w]) aliveNiggas[0]++;
+		else if(WarTeam[w] == 1 && !diedInWar[w]) aliveNiggas[1]++;
+	}
+	if(aliveNiggas[0] > 0 && aliveNiggas[1] > 0)
+	{
+		printf("[CLAN WAR - WARNING] Attempted to advance round with %d members from %s alive, and %d members from %s alive.",\
+		aliveNiggas[0], ClanData[GetClanBySQL(WarClan[0])][Name], aliveNiggas[1], ClanData[GetClanBySQL(WarClan[1])][Name]);
+		return 0; // prevent round advance
+	}
 
 	switch(WarRound)
 	{
