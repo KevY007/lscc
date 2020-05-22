@@ -15367,7 +15367,7 @@ CMD:medkit(playerid, const params[])
 	else if(!strcmp(option, "use"))
 	{
 		if(PlayerInfo[playerid][inGame] == false && !Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use medkits in copchase and clan wars!");
-		if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching!"); 
+		//if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching!"); 
 		if(GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use medkits while onfoot!");
 		if(gettime() < Cooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait before using a medkit again!");
 		if(HP >= 100.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use med kits if your health is below 100.0%!");
@@ -24455,15 +24455,18 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 {
 	if(IsPlayerSpawned(playerid))
 	{
-		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_CROUCH) && PlayerInfo[playerid][inGame] && !playerWounded[playerid])
+		if(PlayerInfo[playerid][inGame] == true)
 		{
-			foreach(new c : Corpses)
+			if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_CROUCH) && PlayerInfo[playerid][inGame] && !playerWounded[playerid])
 			{
-				if(IsPlayerInRangeOfPoint(playerid, 2.0, CorpseData[c][cX], CorpseData[c][cY], CorpseData[c][cZ])
-				&& GetPlayerVirtualWorld(playerid) == CorpseData[c][cVw] && !CorpseData[c][Destroyed])
+				foreach(new c : Corpses)
 				{
-					SetTimerEx("PlayerCorpseCrouch", 300, false, "dd", playerid, c);
-					break;
+					if(IsPlayerInRangeOfPoint(playerid, 1.0, CorpseData[c][cX], CorpseData[c][cY], CorpseData[c][cZ])
+					&& GetPlayerVirtualWorld(playerid) == CorpseData[c][cVw] && !CorpseData[c][Destroyed])
+					{
+						SetTimerEx("PlayerCorpseCrouch", 300, false, "dd", playerid, c);
+						break;
+					}
 				}
 			}
 		}
@@ -27514,7 +27517,7 @@ CMD:revive(playerid, params[])
 	{
 		SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You're currently attempting to revive your teammate %s", PlayerName(target, true));
 		SendClientMessageEx(target, COLOR_GREEN, ">> {FFFFFF}Your teammate %s is currently attempting to revive you.", PlayerName(playerid, true));
-		ApplyAnimation(playerid, "MEDIC", "CPR", 4.1, 0, 0, 0, 1, 0, 1);
+		ApplyAnimation(playerid, "MEDIC", "CPR", 4.1, 1, 1, 1, 1, 5000, 1);
 		beingRevived[target] = playerid;
 		isReviving[playerid] = true;
 		ActionTime[playerid] = 5;
@@ -35660,6 +35663,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added {ffff00}/youtubers{ffffff} to check players with youtuber rank.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Bug with clan war timer starting twice should no longer occur.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer will no longer show up for everyone.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players no longer need to crouch to use medkits.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Anti car ram freeze timer reduced from 1 second to .35 seconds.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ping and donator tags will no longer show up in Clan War.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Changing color of car as donator will no longer send message to everyone.\n");
