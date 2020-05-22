@@ -8585,7 +8585,7 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Barricaded Suspects");
-			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 7000, false);
+			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1433.8127, -968.4239, 37.3910)) // Bank Back Entrance
@@ -8607,7 +8607,7 @@ CMD:enter(playerid)
 		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 		{
 			SetPlayerShot(playerid, "Barricaded Suspects");
-			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 7000, false);
+			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
 		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1797.4961, -1578.8918, 14.0853)) // County Jail Entrance
@@ -8632,7 +8632,7 @@ CMD:enter(playerid)
 			SetPlayerShot(playerid, "Barricaded Suspects");
 			if(copsCanEnter == false && copsEnterTimer == false)
 			{
-				CopsEnterTimer = SetTimer("AllowCopsEnter", 7000, false);
+				CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
 				copsEnterTimer = true;
 			}
 		}
@@ -8727,7 +8727,7 @@ CMD:enter(playerid)
 				SetPlayerShot(playerid, "Barricaded Suspects");
 				if(copsCanEnter == false && copsEnterTimer == false)
 				{
-					CopsEnterTimer = SetTimer("AllowCopsEnter", 7000, false);
+					CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
 					copsEnterTimer = true;
 				}
 			}
@@ -31007,6 +31007,9 @@ public TimeUpdate()
 			}
 	    }
 	}
+	#if defined dcconnector_included
+	DCC_SetBotActivity(sprintf("Players online: %d/%d", countPlayersEx, MAX_PLAYERS));
+	#endif
 	return 1;
 }
 
@@ -35661,9 +35664,11 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Sparrow{ffffff} as a purchasable helicopter for cops!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players with Youtube rank can now start one event every hour.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added {ffff00}/youtubers{ffffff} to check players with youtuber rank.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} LS-CC Discord Bot will now display the current player count!\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Bug with clan war timer starting twice should no longer occur.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer will no longer show up for everyone.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players no longer need to crouch to use medkits.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Time before cops can enter interiors increased to 9 seconds instead of 7.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Anti car ram freeze timer reduced from 1 second to .35 seconds.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ping and donator tags will no longer show up in Clan War.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Changing color of car as donator will no longer send message to everyone.\n");
