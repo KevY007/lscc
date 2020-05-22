@@ -2092,6 +2092,7 @@ realRepairVehicle(vehicleid)
 		{
 			case 490: SetVehicleHealth(vehicleid, 2500.0);
 			case 411: SetVehicleHealth(vehicleid, 1250.0);
+			case 562: SetVehicleHealth(vehicleid, 1200.0);
 			case 528: SetVehicleHealth(vehicleid, 2500.0);
 			case 482: SetVehicleHealth(vehicleid, 2250.0);
 			case 596: SetVehicleHealth(vehicleid, 1250.0);
@@ -20704,7 +20705,7 @@ ShowPlatinumDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}+65 HP in Copchase. Total: 165 HP\n");
     strcat(tutStr, "{FFD70F}+12m taser/beanbag range.\n");
     strcat(tutStr, "{FFD70F}+500 ammo on AK/M4 and + 150 in deagle/shotgun in Copchase.\n");
-    strcat(tutStr, "{FFD70F}Immunity to bounties from other players {ff6347}(server-sided bounties still possible)\n");
+    strcat(tutStr, "{FFD70F}Immunity to bounties from non-donator players {ff6347}(server-sided bounties still possible)\n");
     strcat(tutStr, "{FFD70F}Free (8) namechanges (/namechange).\n");
     strcat(tutStr, "{FFD70F}50 percent chance to get ability to revive yourself (if no enemies are nearby use /selfrevive).\n");
     strcat(tutStr, "{FFD70F}Free nitrous.\n");
@@ -33594,6 +33595,7 @@ CMD:o(playerid, const params[])
   	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] o(oc) (text)");
 
 	if(strfind(iText, "nigger", true) != -1) strreplace(iText, "nigger", "lover");
+	if(strfind(iText, "nigga", true) != -1) strreplace(iText, "nigga", "niBBaroni-macaroni");
 	if(strfind(iText, "retard", true) != -1) strreplace(iText, "retard", "beautiful");
 	if(strfind(iText, "pussy", true) != -1) strreplace(iText, "pussy", "cupcake");
 	if(strfind(iText, "pussies", true) != -1) strreplace(iText, "pussies", "cupcakes");
@@ -35663,10 +35665,12 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Sparrow{ffffff} as a purchasable helicopter for cops!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players with Youtube rank can now start one event every hour.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added {ffff00}/youtubers{ffffff} to check players with youtuber rank.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Platinum donators+ will now be able to set bounty on other platinum donators+.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} LS-CC Discord Bot will now display the current player count!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan war members will now receive realistic amounts of ammo instead of infinite ammo.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan war rounds will no longer advance if players haven't spawned yet.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war Liberty City map replaced with Jefferson Motel.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Increased Elegy health to 1250 HP.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Bug with clan war timer starting twice should no longer occur.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer will no longer show up for everyone.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Time before cops can enter interiors increased to 9 seconds instead of 7.\n");
@@ -35680,7 +35684,7 @@ CMD:update(playerid)
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
-	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "Damn", "Nibba");
+	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("\t\t{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Free", "Tokens");
 	return 1;
 }
 
@@ -36069,7 +36073,7 @@ CMD:bounty(playerid, const params[])
 	if(amount > 50000 && PlayerInfo[playerid][Donator] <= 3) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Maximum bounty you can set is 50,000 tokens!");
 	if(amount > PlayerInfo[playerid][Tokens]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have that much tokens!");
 	if((PlayerInfo[target][Bounty] + amount) > 75000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This target has reached bounty limit! (75,000+)");
-	if(PlayerInfo[target][Donator] >= 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't set a bounty on this player!");
+	if(PlayerInfo[target][Donator] >= 4 && PlayerInfo[playerid][Donator] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't set a bounty on this player!");
 
 	if(!strcmp("normal", option))
 	{
