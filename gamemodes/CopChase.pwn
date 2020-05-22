@@ -968,11 +968,11 @@ new Float:WarLocs1[5][3][4] = // spawn locations for initiating team
 		{962.3204,2109.5520,1011.0303,91.7450},
 		{962.1403,2111.8228,1011.0234,101.0667}		
 	},
-	// Liberty City - INT 1
+	// Jefferson Motel - INT 15
 	{
-		{-828.8282,520.7512,1357.1016,184.0381},
-		{-833.6281,520.2524,1357.1016,183.1764},
-		{-838.5372,519.6899,1357.1016,206.5199}		
+		{2191.2698,-1145.5717,1033.7969,357.8780},
+		{2193.9658,-1145.6740,1033.7969,1.0553},
+		{2197.8057,-1145.8292,1033.7969,1.0553}
 	},
 	// Caligula's Basement - INT 1
 	{
@@ -1002,11 +1002,11 @@ new Float:WarLocs2[5][3][4] = // spawn locations for accepting team
 		{963.4911,2172.5984,1011.0234,32.0790},
 		{954.1115,2176.5208,1011.0234,181.1487}
 	},
-	// Liberty City
+	// Jefferson Motel
 	{
-		{-780.8043,491.9290,1376.1953,93.5386},
-		{-781.0471,494.4302,1376.1953,89.3478},
-		{-780.8865,496.9177,1376.1953,89.5044}
+		{2240.5662,-1186.6558,1033.7969,269.1693},
+		{2240.8875,-1189.6583,1033.7969,270.5134},
+		{2240.7283,-1193.1238,1033.7969,270.5134}
 	},
 	// Caligula Basement
 	{
@@ -2405,7 +2405,7 @@ UpdateCorpse(eCID)
 			default: strcat(eLabelStr, "\nRiddled with bullet holes.");
 		}
 		if(CorpseData[eCID][Contents] > 0)
-			strcat(eLabelStr, sprintf("\n{BD6E00}Crouch here to view %d contents or /drag corpse.", CorpseData[eCID][Contents]));
+			strcat(eLabelStr, sprintf("\n{BD6E00}/view to view %d contents or /drag corpse to move.", CorpseData[eCID][Contents]));
 		else 
 			strcat(eLabelStr, "\n{BD6E00}No contents. (( /drag corpse ))");
 	}
@@ -15367,7 +15367,7 @@ CMD:medkit(playerid, const params[])
 	else if(!strcmp(option, "use"))
 	{
 		if(PlayerInfo[playerid][inGame] == false && !Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use medkits in copchase and clan wars!");
-		//if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching!"); 
+		if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching!"); 
 		if(GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use medkits while onfoot!");
 		if(gettime() < Cooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait before using a medkit again!");
 		if(HP >= 100.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use med kits if your health is below 100.0%!");
@@ -24455,7 +24455,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 {
 	if(IsPlayerSpawned(playerid))
 	{
-		if(PlayerInfo[playerid][inGame] == true)
+		/*if(PlayerInfo[playerid][inGame] == true)
 		{
 			if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_CROUCH) && PlayerInfo[playerid][inGame] && !playerWounded[playerid])
 			{
@@ -24470,8 +24470,6 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				}
 			}
 		}
-
-		/*
 		if(AntiCBug && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && 
 		newkeys & KEY_FIRE && oldkeys & KEY_CROUCH && (GetPlayerWeapon(playerid) == 24 || GetPlayerWeapon(playerid) == 25))
 		{
@@ -34872,10 +34870,10 @@ CMD:addtowar(playerid, const params[])
 	if(team > 1 || team < 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Invalid team ID!");
 	if(!IsPlayerConnected(target) || !IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not connected/spawned!");
 	if(PlayerInfo[target][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not even in a clan!");
-	if(team == 0 && WarMembers[0] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 0 already has three members in war!"); 
-	if(team == 1 && WarMembers[1] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 1 already has three members in war!"); 
-	if(team == 0 && PlayerInfo[playerid][ClanID] != GetClanBySQL(WarClan[0])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
-	if(team == 1 && PlayerInfo[playerid][ClanID] != GetClanBySQL(WarClan[1])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
+	if(team == 0 && WarMembers[0] >= MINIMUM_WAR_MEMBERS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 0 already has %d members in war!", MINIMUM_WAR_MEMBERS); 
+	if(team == 1 && WarMembers[1] >= MINIMUM_WAR_MEMBERS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 1 already has %d members in war!", MINIMUM_WAR_MEMBERS); 
+	//if(team == 0 && PlayerInfo[playerid][ClanID] != GetClanBySQL(WarClan[0])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
+	//if(team == 1 && PlayerInfo[playerid][ClanID] != GetClanBySQL(WarClan[1])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
 	if(Iter_Contains(WarMembers, target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already part of clan war!"); 
 	if(PlayerInfo[target][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is in admin jail!"); 
 	
@@ -35660,20 +35658,24 @@ CMD:update(playerid)
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added new event - {ffff00}Bomb Situation{ffffff} - a better replacement of Immigrant Escape!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/view{ffffff} to view the contents of a corpse.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Sultan now requires 4000 score, FBI Truck 7500 score and Patriot 7000 score to be purchased/used.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Sparrow{ffffff} as a purchasable helicopter for cops!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players with Youtube rank can now start one event every hour.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added {ffff00}/youtubers{ffffff} to check players with youtuber rank.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} LS-CC Discord Bot will now display the current player count!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Clan war members will now receive realistic amounts of ammo instead of infinite ammo.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Clan war rounds will no longer advance if players haven't spawned yet.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war Liberty City map replaced with Jefferson Motel.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Bug with clan war timer starting twice should no longer occur.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer will no longer show up for everyone.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players no longer need to crouch to use medkits.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Time before cops can enter interiors increased to 9 seconds instead of 7.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Anti car ram freeze timer reduced from 1 second to .35 seconds.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Ping and donator tags will no longer show up in Clan War.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Changing color of car as donator will no longer send message to everyone.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with car passengers getting 'NO RAMMING' message.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Muted players can no longer use /startvote.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed the 'crouch to view contents' for corpse since it was bugging out other systems.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed the Immigrant Escape event.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -36479,8 +36481,16 @@ public ClanWarHandler(init, accept)
 	new aliveMembers[2] = {0,0};
 	foreach(new w : WarMembers)
 	{
-		if(WarTeam[w] == 0 && diedInWar[w] == false) { aliveMembers[0]++; }
-		else if(WarTeam[w] == 1 && diedInWar[w] == false) { aliveMembers[1]++; }
+		if(IsPlayerSpawned(w))
+		{
+			if(WarTeam[w] == 0 && diedInWar[w] == false) { aliveMembers[0]++; }
+			else if(WarTeam[w] == 1 && diedInWar[w] == false) { aliveMembers[1]++; }
+		}
+		else
+		{
+			printf("[CLAN WAR] Clan war counter stopped because members didn't spawn yet...");
+			return 1;
+		}
 	}
 
 	if(aliveMembers[0] == 0) // initiating clan members are dead
@@ -36535,9 +36545,9 @@ public PutPlayerInWar(w)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			GivePlayerWeapon(w, randomEx(30, 31), 25000);
-			GivePlayerWeapon(w, 25, 25000);
-			GivePlayerWeapon(w, randomEx(22, 24), 25000);
+			GivePlayerWeapon(w, randomEx(30, 31), 250);
+			GivePlayerWeapon(w, 25, 25);
+			GivePlayerWeapon(w, randomEx(22, 24), 50);
 
 			new loc = random(2);
 
@@ -36582,8 +36592,8 @@ public PutPlayerInWar(w)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			GivePlayerWeapon(w, randomEx(22, 24), 25000);
-			GivePlayerWeapon(w, 25, 25000);
+			GivePlayerWeapon(w, randomEx(22, 24), 75);
+			GivePlayerWeapon(w, 25, 25);
 
 			new loc = random(2);
 
@@ -36619,9 +36629,9 @@ public PutPlayerInWar(w)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			GivePlayerWeapon(w, 32, 25000);
-			GivePlayerWeapon(w, 25, 25000);
-			GivePlayerWeapon(w, 22, 25000);
+			GivePlayerWeapon(w, 32, 400);
+			GivePlayerWeapon(w, 25, 25);
+			GivePlayerWeapon(w, 22, 200);
 
 			new loc = random(2);
 
@@ -36649,7 +36659,7 @@ public PutPlayerInWar(w)
 				
 			GameTextForPlayer(w, "~y~~h~ROUND 4", 3000, 6);
 			ResetPlayerWeapons(w);
-			SetPlayerInterior(w, 1);
+			SetPlayerInterior(w, 15);
 			SetPlayerVirtualWorld(w, 10);
 			TogglePlayerControllable(w, false);
 			SetTimerEx("Unfreeze", 3000, false, "i", w);
@@ -36658,10 +36668,9 @@ public PutPlayerInWar(w)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			GivePlayerWeapon(w, 25, 25000);
-			GivePlayerWeapon(w, 23, 25000);
-			GivePlayerWeapon(w, randomEx(30, 31), 25000);
-			GivePlayerWeapon(w, 27, 25000);
+			GivePlayerWeapon(w, 25, 75);
+			GivePlayerWeapon(w, 23, 75);
+			GivePlayerWeapon(w, randomEx(30, 31), 350);
 
 			new loc = random(2);
 
@@ -36697,9 +36706,9 @@ public PutPlayerInWar(w)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			GivePlayerWeapon(w, 24, 25000);
-			GivePlayerWeapon(w, 27, 25000);
-			GivePlayerWeapon(w, randomEx(28, 29), 25000);
+			GivePlayerWeapon(w, 24, 75);
+			GivePlayerWeapon(w, 27, 100);
+			GivePlayerWeapon(w, randomEx(28, 29), 300);
 
 			new loc = random(2);
 
@@ -37047,6 +37056,23 @@ CMD:robcar(playerid)
 	{
 		SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: A police vehicle was broken into at %s, suspect description matches %s .", zone, PlayerName(playerid, true));
 	}
+	return 1;
+}
+
+CMD:view(playerid)
+{
+	if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in copchase to use this!");
+	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be crouched to do this!");
+				
+	foreach(new c : Corpses)
+	{
+		if(IsPlayerInRangeOfPoint(playerid, 2.0, CorpseData[c][cX], CorpseData[c][cY], CorpseData[c][cZ])
+		&& GetPlayerVirtualWorld(playerid) == CorpseData[c][cVw] && !CorpseData[c][Destroyed])
+		{
+			SetTimerEx("PlayerCorpseCrouch", 300, false, "dd", playerid, c);
+			break;
+		}
+	}	
 	return 1;
 }
 
@@ -37431,7 +37457,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /low /admins /spec /medkit /toolkit /nitrous");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun /swapseats");
-	strcat(cmdStr, "\n{F4DCDC}[GAME] /hydraulics /carequipment ; /reload - for loadout perks ;");
+	strcat(cmdStr, "\n{F4DCDC}[GAME] /hydraulics /carequipment ; /reload - for loadout perks ; /view");
 
 	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject /rob /robcar /steal");
 
