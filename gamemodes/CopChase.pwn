@@ -16478,6 +16478,7 @@ public OnPlayerSpawn(playerid)
 {
 	Spawning[playerid] = true;
 	ResetPlayerWeapons(playerid);
+	SetPlayerWorldBounds(playerid, 20000.0000, -20000.0000, 20000.0000, -20000.0000); // resetting to defaults
 
 	Iter_Clear(VehicleKeys[playerid]);
 
