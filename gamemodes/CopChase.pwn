@@ -31016,11 +31016,6 @@ public TimeUpdate()
 			}
 	    }
 	}
-	#if defined dcconnector_included
-	new NumberOfPlayers = 0;
-	foreach(new i : Player){ NumberOfPlayers++; }
-	DCC_SetBotActivity(sprintf("Players online: %d / %d", NumberOfPlayers, MAX_PLAYERS));
-	#endif
 	return 1;
 }
 
