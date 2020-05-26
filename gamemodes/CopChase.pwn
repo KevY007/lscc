@@ -35376,7 +35376,7 @@ CMD:fuckup(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	new id;
 	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] fuckup <PlayerID> {ff0000}| {ffffff}Don't use on too many players at once, it may lag the server!");
-	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
+	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
 
 	GameTextForPlayer(id, "~w~... -LOADING- ...", 999999, 6);
 	PlayAudioStreamForPlayer(id, "https://k003.kiwi6.com/hotlink/ph8juljwkm/extremefeaturedzombie-nightmare.mp3");
