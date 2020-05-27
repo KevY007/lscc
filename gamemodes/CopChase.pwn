@@ -340,7 +340,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.1"
+#define SCRIPT_VERSION             			"5.6.2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -8724,6 +8724,13 @@ CMD:enter(playerid)
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This teleport has a fee of %d tokens. It has been deducted from your tokens.", TeleportInfo[i][Fee]);
 			}
 
+			new msgTp[64];
+			strcat(msgTp, "[COMMANDS] /boombox"); // yeah anyone can use this i guess
+			if(PlayerInfo[i][currentTeam] == 2) strcat(msgTp, " , /barricade"); // if is fugitive
+			if(TeleportInfo[i][TeleportType] != 0 && isTeleportRobbed[i] == false) strcat(msgTp, " , /rob"); // if tp is robbable				
+			SendClientMessageEx(playerid, COLOR_DARKGREENLSRP, "|____________________[%s]____________________|", TeleportInfo[i][Name]);
+			SendClientMessageEx(playerid, COLOR_GREY, msgTp);			
+
 			if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 			{
 				SetPlayerShot(playerid, "Barricaded Suspects");
@@ -10773,7 +10780,14 @@ CMD:checkweapons(playerid, const params[])
 						}
 						else
 						{
-							format(string, sizeof string, "%s | {FF0000}HACKED WEAPON", string);
+							if(weaponid == 46)
+							{
+								format(string, sizeof string, "%s | {00FF33}LEGIT WEAPON", string); // because you get parachute from heli and it says hacked weapon :(
+							}
+							else
+							{
+								format(string, sizeof string, "%s | {FF0000}HACKED WEAPON", string);
+							}
 						}
 						SendClientMessage(playerid, COLOR_GREEN, string);
 					}
@@ -28763,14 +28777,14 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					}
 					case 5: // SPAS12
 					{
-						if(PlayerInfo[playerid][Arrests] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][Arrests] < 70) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}SPAS12.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
 					case 6: // Sawed-off
 					{
-						if(PlayerInfo[playerid][Arrests] < 250) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][Arrests] < 175) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}Sawed Off.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
@@ -28834,21 +28848,21 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					}
 					case 1: // Only 1s to deploy beanbag
 					{
-						if(PlayerInfo[playerid][Arrests] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][Arrests] < 60) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}1s beanbag deploy time.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
 					case 2: // +10m Beanbag Range
 					{
-						if(PlayerInfo[playerid][Arrests] < 150) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][Arrests] < 75) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}+10m beanbag range.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
 					case 3: // Heavy Armour & Bomb Suit
 					{
-						if(PlayerInfo[playerid][Arrests] < 200) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][Arrests] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}Bomb Suit + Heavy AR.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
@@ -28982,12 +28996,12 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 				M4\t%s200 Score\r\n\
 				AK47\t%s300 Kills\r\n\
 				MP5\t%s500 Kills\r\n\
-				SPAS-12\t%s100 Arrests\r\n\
-				Sawed Off\t%s250 Arrests\r\n", PlayerInfo[playerid][Score] >= 200 ? availCol : unavailCol, 
+				SPAS-12\t%s70 Arrests\r\n\
+				Sawed Off\t%s175 Arrests\r\n", PlayerInfo[playerid][Score] >= 200 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Kills] >= 300 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Kills] >= 500 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Arrests] >= 100 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Arrests] >= 250 ? availCol : unavailCol);
+				PlayerInfo[playerid][Arrests] >= 70 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Arrests] >= 175 ? availCol : unavailCol);
 
 			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", eDialogStr, "Select", "Exit");
 		}
@@ -29009,12 +29023,12 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 		case 3:
 		{
 			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
-				1s to deploy beanbag\t%s100 Arrests\r\n\
-				+10m Beanbag Range\t%s150 Arrests\r\n\
-				Heavy Armour (300 AR) & Bomb Suit\t%s200 Arrests\r\n\
-				+1 STIM shot\t%s3000 Score\r\n", PlayerInfo[playerid][Arrests] >= 100 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Arrests] >= 150 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Arrests] >= 200 ? availCol : unavailCol,
+				1s to deploy beanbag\t%s60 Arrests\r\n\
+				+10m Beanbag Range\t%s75 Arrests\r\n\
+				Heavy Armour (300 AR) & Bomb Suit\t%s100 Arrests\r\n\
+				+1 STIM shot\t%s3000 Score\r\n", PlayerInfo[playerid][Arrests] >= 60 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Arrests] >= 75 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Arrests] >= 100 ? availCol : unavailCol,
 				PlayerInfo[playerid][Score] >= 3000 ? availCol : unavailCol);
 
 			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", eDialogStr, "Select", "Exit");
@@ -31773,8 +31787,8 @@ CMD:a(playerid, const params[])
 	{
 	    if(PlayerInfo[i][LoggedIn] && PlayerInfo[i][Admin] > 0 && PlayerInfo[i][StreamerMode] == false)
 	    {
-	        SendClientMessageEx(i, 0x00bcebFF, prntStr);
-	        if(len > 128) SendClientMessageEx(i, 0x00bcebFF, string2);
+	        SendClientMessageEx(i, 0x3BC3F5FF, prntStr);
+	        if(len > 128) SendClientMessageEx(i, 0x3BC3F5FF, string2);
 		}
 	}
 
@@ -35678,33 +35692,15 @@ CMD:update(playerid)
 	format(update, 2048, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added new event - {ffff00}Bomb Situation{ffffff} - a better replacement of Immigrant Escape!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/view{ffffff} to view the contents of a corpse.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Sultan now requires 4000 score, FBI Truck 7500 score and Patriot 7000 score to be purchased/used.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Sparrow{ffffff} as a purchasable helicopter for cops!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Players with Youtube rank can now start one event every hour.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added {ffff00}/youtubers{ffffff} to check players with youtuber rank.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Platinum donators+ will now be able to set bounty on other platinum donators+.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} LS-CC Discord Bot will now display the current player count!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Clan war members will now receive realistic amounts of ammo instead of infinite ammo.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Clan war rounds will no longer advance if players haven't spawned yet.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war Liberty City map replaced with Jefferson Motel.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war Meat Factory map replaced with Green Palms refinery.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Increased Elegy and Cheetah health to 1250 HP.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Bug with clan war timer starting twice should no longer occur.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Hood Defense takeover timer will no longer show up for everyone.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Time before cops can enter interiors increased to 9 seconds instead of 7.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Anti car ram freeze timer reduced from 1 second to .35 seconds.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Ping and donator tags will no longer show up in Clan War.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Changing color of car as donator will no longer send message to everyone.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug with car passengers getting 'NO RAMMING' message.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Muted players can no longer use /startvote.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed the 'crouch to view contents' for corpse since it was bugging out other systems.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed the Immigrant Escape event.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A list of available interior commands will be shown to player upon entering the interior.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Some custom loadout perks' requirements for cops have been lowered significantly.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Discord bot will now properly display if no admins are on when using !admins.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Minor anticheat fixes (e.g. parachute will no longer be considered a hacked weapon).\n");
+
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
-	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("\t\t{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Free", "Tokens");
+	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Free", "Tokens");
 	return 1;
 }
 

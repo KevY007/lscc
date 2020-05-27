@@ -829,6 +829,7 @@ DISCORD:admins(DCC_Channel: channel, DCC_User: author, const params[])
         return 1;
 
 	new count = 0;
+	new admincount = 0;
 	new szString[1024] = "```";
 	foreach(new i : Player)
 	{
@@ -841,6 +842,7 @@ DISCORD:admins(DCC_Channel: channel, DCC_User: author, const params[])
 		{
 			if(PlayerInfo[i][LoggedIn] == true)
 			{
+				admincount++;
 				if(isPlayerAFK(i, 2))
 					format(szString, sizeof szString, "%s\n[AFK] %s (%d) - %d - %d", szString, PlayerName(i, true), i, PlayerInfo[i][Score], GetPlayerPing(i));
 				else
@@ -850,11 +852,14 @@ DISCORD:admins(DCC_Channel: channel, DCC_User: author, const params[])
 	}
 	strcat(szString, "```");
 
-	if(count == 0)
+	if(admincount == 0)
+	{
 		DCC_SendChannelMessage(channel, "`No admins are currently online!`");
+	}
 	else 
+	{
 		DCC_SendChannelMessage(channel, szString);
-
+	}
 	return 1;
 }
 
