@@ -32186,8 +32186,8 @@ CMD:a(playerid, const params[])
 	{
 	    if(PlayerInfo[i][LoggedIn] && PlayerInfo[i][Admin] > 0 && PlayerInfo[i][StreamerMode] == false)
 	    {
-	        SendClientMessageEx(i, 0x3BC3F5FF, prntStr);
-	        if(len > 128) SendClientMessageEx(i, 0x3BC3F5FF, string2);
+	        SendClientMessageEx(i, 0x2E8FF0FF, prntStr);
+	        if(len > 128) SendClientMessageEx(i, 0x2E8FF0FF, string2);
 		}
 	}
 
@@ -36114,8 +36114,9 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}VOTE KICK{ffffff} system added! Players with 10,000+ score can start a vote to kick someone if no admins are on!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}Account disable{ffffff} system - trial admin+ can disable a player's account for some time.\n");
 	strcat(update, "{ffffff}NOTE FOR STAFF: You will be informed more about this through the staff channels on Discord.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/warclans{ffffff} - used to get a list of clans which can go to clan war.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A list of available interior commands will be shown to player upon entering the interior.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Normal players can now use {ffff00}/clearpeacehours{ffffff} - this will clear all clans' peace hours at the price of 500 tokens.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Clan members can now use {ffff00}/clearpeacehours{ffffff} - this will clear all clans' peace hours at the price of 500 tokens.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added alias {ffff00}/cb{ffffff} for /carbomb.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives' escapes amount will be increased if all cops are killed.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/tog dchat{ffffff} to toggle donator chat on/off.\n");
@@ -36718,6 +36719,39 @@ CMD:clearpeacehours(playerid)
 	return 1;
 }
 
+CMD:warclans(playerid)
+{
+	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a clan to use this!");
+	
+	new clanMembers[MAX_CLANS];
+	new bool:CanWar[MAX_CLANS];
+	new ClanLeader[MAX_CLANS] = -1;
+
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][ClanID] != -1)
+		{
+			clanMembers[PlayerInfo[i][ClanID]]++;
+			if(PlayerInfo[i][ClanTier] == 0 || 1) ClanLeader[PlayerInfo[i][ClanID]] = i;
+			if(clanMembers[PlayerInfo[i][ClanID]] >= MINIMUM_WAR_MEMBERS) CanWar[PlayerInfo[i][ClanID]] = true;
+		}
+	}
+	new pDialog[1024];
+	new cnt = 0;
+	foreach(new i : Clans)
+	{
+		if(CanWar[i] && ClanLeader[i] != -1) 
+		{
+			strcat(pDialog, sprintf("{ffffff}ID %d {ff0000}| {ffff00}%s {ff0000}| {00ff00}%s (%d)\n", i, ClanData[GetClanBySQL(i)][Name], PlayerName(ClanLeader[i], true), ClanLeader[i]));
+			cnt++;
+		}
+	}
+	if(cnt <= 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No clans are currently able to go to war!");
+	else Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Clans that can go to war:", pDialog, "Thanks", "");
+
+	return 1;
+}
+
 CMD:war(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't do this in copchase!");
@@ -36750,6 +36784,7 @@ CMD:war(playerid, const params[])
 	if(PlayerInfo[target][inGame] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target is in copchase!");
 	if(target == playerid) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't go to war with yourself... or can you?");
 	if(PlayerInfo[target][ClanID] == -1 || GetClanBySQL(PlayerInfo[target][ClanID]) == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target isn't in any clan!");
+	if(PlayerInfo[target][ClanID] == PlayerInfo[playerid][ClanID]) return SendClientMessage(playerid, COLOR_ACMD, "dont backstab your homies");
 	if(PlayerInfo[target][ClanTier] > 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target must be tier 0 or 1!");
 	if(PlayerInfo[target][Tokens] < 500) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target doesn't have 500 tokens!");
 	new targetClanIter = GetClanBySQL(PlayerInfo[target][ClanID]);
@@ -38007,7 +38042,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam /rpm");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /tog hitsound /clearmychat /credits /update /autoooc /bounty /myweather /requestcar /lobby /derby");
 
-	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /tog pairing /war /acceptwar /clearpeacehours");
+	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /tog pairing /war /acceptwar /clearpeacehours /warclans");
 
 	strcat(cmdStr, "\n\n{F8EAAB}[CAR] /engine /lock /siren /elm /lights /setstation /cw");
 
