@@ -161,7 +161,7 @@ DISCORD:bancheck(DCC_Channel: channel, DCC_User: author, const params[])
 	DCC_SendChannelMessage(channel, "USAGE: bancheck (player name)");
 	return 1;
 }
-/*
+
 DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
 {
     if(DCC_FindChannelByName(CHAN_STAFF) != channel)
@@ -253,7 +253,7 @@ DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
 				if(disabled > 0)
 				{
 	   				strcat(playas, sprintf("\n\n%s (%d) (Disabled)", name, accid));
-	   				strcat(playas, sprintf("\nReason: %s", reason));
+	   				strcat(playas, sprintf("\nReason: %s", disabledreason));
 				}
 			}
 
@@ -277,7 +277,7 @@ DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
 	}
 	DCC_SendChannelMessage(channel, "USAGE: checkplayer (full player name)");
 	return 1;
-}*/
+}
 
 
 DISCORD:kick(DCC_Channel: channel, DCC_User: author, const params[])
