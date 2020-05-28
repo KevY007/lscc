@@ -161,7 +161,7 @@ DISCORD:bancheck(DCC_Channel: channel, DCC_User: author, const params[])
 	DCC_SendChannelMessage(channel, "USAGE: bancheck (player name)");
 	return 1;
 }
-
+/*
 DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
 {
     if(DCC_FindChannelByName(CHAN_STAFF) != channel)
@@ -209,11 +209,14 @@ DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
 				matches++;
-				new accid = 0, banned = 0, banner[MAX_PLAYER_NAME], reason[128];
+				new accid = 0, banned = 0, disabled = 0, banner[MAX_PLAYER_NAME], reason[128];
+				new disablereason[128];
 				cache_get_value_name(i, "Name", name, MAX_PLAYER_NAME);
 				cache_get_value_name(i, "Banner", banner, MAX_PLAYER_NAME);
 				cache_get_value_name(i, "BanReason", reason, 128);
+				cache_get_value_name(i, "DisabledReason", disablereason, 128);
 				cache_get_value_name_int(i, "Banned", banned);
+				cache_get_value_name_int(i, "Disabled", disabled);
 				cache_get_value_name_int(i, "ID", accid);
 
 				if(GPCIBanCheck == 1)
@@ -247,6 +250,11 @@ DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
 	   				strcat(playas, sprintf("\n\n%s (%d) (Permanently Banned)", name, accid));
 	   				strcat(playas, sprintf("\nReason: %s (%s)", reason, banner));
 				}
+				if(disabled > 0)
+				{
+	   				strcat(playas, sprintf("\n\n%s (%d) (Disabled)", name, accid));
+	   				strcat(playas, sprintf("\nReason: %s", reason));
+				}
 			}
 
 			if(matches > 0)
@@ -269,7 +277,7 @@ DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
 	}
 	DCC_SendChannelMessage(channel, "USAGE: checkplayer (full player name)");
 	return 1;
-}
+}*/
 
 
 DISCORD:kick(DCC_Channel: channel, DCC_User: author, const params[])

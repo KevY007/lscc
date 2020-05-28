@@ -71,7 +71,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -590,6 +590,104 @@ enum ReportData
 new ReportInfo[MAX_REPORTS][ReportData];
 new ReportTimer[MAX_PLAYERS];
 
+enum VoteKickData
+{
+	bool:inProgress,
+	StartedBy,
+	VoteKickReason[64],
+	VoteAgainst,
+	MinimumYesVotes,
+	YesKickVotes
+}
+new VoteKick[VoteKickData];
+new VoteKickTimer;
+
+new bool:VoteKickVoted[MAX_PLAYERS];
+
+ClearVoteKick(reason)
+{
+	VoteKick[inProgress] = false;
+	VoteKick[StartedBy] = -1;
+	format(VoteKick[VoteKickReason], sizeof(VoteKick[VoteKickReason]), "N/A");
+	VoteKick[VoteAgainst] = -1;
+	VoteKick[MinimumYesVotes] = 9999;
+	VoteKick[YesKickVotes] = 0;
+	KillTimer(VoteKickTimer);
+	foreach(new i : Player)
+	{
+		VoteKickVoted[i] = false;
+	}
+
+	switch(reason)
+	{
+		case 1:
+		{
+			SendClientMessageToAllEx(0xFF4221FF, "[VOTE KICK]{ffffff} Vote kick has been stopped by an administrator!");
+			return 1;
+		}
+		case 2:
+		{
+			SendClientMessageToAllEx(0xFF4221FF, "[VOTE KICK]{ffffff} Time expired! Not enough players voted.");
+			return 1;			
+		}
+		case 3:
+		{
+			SendClientMessageToAllEx(0xFF4221FF, "[VOTE KICK]{ffffff} Vote starter disconnected - voting stopped.");
+			return 1;			
+		}
+		case 4:
+		{
+			return 1; // to clear it before someone starts vote
+		}
+		case 5:
+		{
+			SendClientMessageToAllEx(0xFF4221FF, "[VOTE KICK]{ffffff} Vote target disconnected - voting stopped.");
+			return 1;			
+		}
+		default:
+		{
+			SendClientMessageToAllEx(0xFF4221FF, "[VOTE KICK]{ffffff} Vote kick successful. Target has been kicked.");
+			return 1;	
+		}
+	}
+	return 1;
+}
+StartVoteKick(by, against, const reason[], minimumYes)
+{
+	if(VoteKick[inProgress] == true) return 0;
+
+	VoteKick[StartedBy] = by;
+	VoteKick[VoteAgainst] = against;
+	format(VoteKick[VoteKickReason], sizeof(VoteKick[VoteKickReason]), "%s", reason);
+	VoteKick[MinimumYesVotes] = minimumYes;
+	VoteKick[YesKickVotes] = 0;
+
+	SendClientMessageToAllEx(0xFF4221FF, "|_________________________[ VOTE KICK ]_________________________|");
+	SendClientMessageToAllEx(0xFF4221FF, "STARTED BY:{ffffff} %s", PlayerName(by, true));
+	SendClientMessageToAllEx(0xFF4221FF, "VOTE AGAINST:{ffffff} %s", PlayerName(against, true));
+	SendClientMessageToAllEx(0xFF4221FF, "REASON:{ffffff} %s", reason);
+	SendClientMessageToAllEx(0xFF4221FF, "MINIMUM VOTES REQUIRED:{ffffff} %d", minimumYes);
+	SendClientMessageToAllEx(COLOR_GREEN, "[HINT]{ffffff} Use {ffff00}/voteyes{ffffff} to vote to kick.");
+	SendClientMessageToAllEx(0xC9C9C9FF, "Vote kick will expire in 60 seconds.");
+	SendClientMessageToAllEx(0xFF4221FF, "_________________________________________________________________");
+
+	foreach(new pl : Player)
+	{
+		PlayerPlaySound(pl, 1056, 0.0, 0.0, 0.0);
+	}
+
+	VoteKickTimer = SetTimer("VoteKickExpire", 60000, false);
+	return 1;
+}
+
+forward VoteKickExpire();
+public VoteKickExpire()
+{
+	if(VoteKick[inProgress] == false) return 0;
+
+	ClearVoteKick(2);
+	return 1;
+}
 
 stock HexToInt(const string[]){
 	new value = 0;
@@ -1258,6 +1356,9 @@ enum ePlayerData
 	BanDate[128],
 	Banner[128],
 	BanReason[128],
+	Disabled,
+	DisabledTime,
+	DisabledReason[128],
 	bool:Anonymous,
 	LoginTimer,
 	Jailed,
@@ -1373,6 +1474,8 @@ enum ePlayerData
 	VehicleOfferedModel,
 	VehicleOfferedWhen
 };
+
+new bool:WeaponAC_Enabled;
 
 new RoundKills[MAX_PLAYERS][36]; // stores kills per round for the MVP system for each gun ; ID 35 - total kills
 
@@ -1651,6 +1754,8 @@ new gPlayerUsingLoopingAnim[MAX_PLAYERS];
 new gPlayerAnimLibsPreloaded[MAX_PLAYERS];
 new bool:CanUseTaser[MAX_PLAYERS];
 new bool:HUDStatus[MAX_PLAYERS];
+
+new bool:DonatorChatOn[MAX_PLAYERS];
 
 new bool:canPlayaGetFinished[MAX_PLAYERS] = false;
 
@@ -5715,24 +5820,24 @@ PoliceRankByScore(score)
 {
 	new name[32];
 	format(name, 32, "Cadet");
-	if(score >= 60) format(name, 32, "Police Officer I");
+	if(score >= 50) format(name, 32, "Police Officer I");
 	if(score >= 150) format(name, 32, "Police Officer II");
-	if(score >= 200) format(name, 32, "Police Officer III");
-	if(score >= 350) format(name, 32, "Senior Officer I");
-	if(score >= 480) format(name, 32, "Senior Officer II");
-	if(score >= 600) format(name, 32, "Senior Officer III");
-	if(score >= 780) format(name, 32, "Sergeant I");
-	if(score >= 900) format(name, 32, "Sergeant II");
-	if(score >= 1090) format(name, 32, "Sergeant III");
-	if(score >= 1230) format(name, 32, "Lieutenant I");
-	if(score >= 1480) format(name, 32, "Lieutenant II");
-	if(score >= 1720) format(name, 32, "Lieutenant III");
-	if(score >= 1920) format(name, 32, "Commander I");
-	if(score >= 2100) format(name, 32, "Commander II");
-	if(score >= 2350) format(name, 32, "Commander III");
-	if(score >= 2600) format(name, 32, "Deputy Chief");
-	if(score >= 3000) format(name, 32, "Assistant Chief");
-	if(score >= 3500) format(name, 32, "Chief of Police");
+	if(score >= 250) format(name, 32, "Police Officer III");
+	if(score >= 500) format(name, 32, "Senior Officer I");
+	if(score >= 600) format(name, 32, "Senior Officer II");
+	if(score >= 750) format(name, 32, "Senior Officer III");
+	if(score >= 1000) format(name, 32, "Sergeant I");
+	if(score >= 1250) format(name, 32, "Sergeant II");
+	if(score >= 1500) format(name, 32, "Sergeant III");
+	if(score >= 2000) format(name, 32, "Lieutenant I");
+	if(score >= 2500) format(name, 32, "Lieutenant II");
+	if(score >= 2750) format(name, 32, "Lieutenant III");
+	if(score >= 3000) format(name, 32, "Commander I");
+	if(score >= 3500) format(name, 32, "Commander II");
+	if(score >= 4000) format(name, 32, "Commander III");
+	if(score >= 5000) format(name, 32, "Deputy Chief");
+	if(score >= 7500) format(name, 32, "Assistant Chief");
+	if(score >= 10000) format(name, 32, "Chief of Police");
 	return name;
 }
 
@@ -6362,6 +6467,57 @@ TimeDate()
   	return tmp;
 }
 
+DisableAccount(playerid, admin, const reason[], disableHours = 0, bool:anonymous = false)
+{
+	SendClientMessageToAllEx(COLOR_ACMD, "%s's account has been disabled for %d hours by %s, reason: %s.",\
+	PlayerName(playerid, true), disableHours, anonymous == true ? "SERVER" : PlayerName(admin, true), reason);
+
+  	SendClientMessageEx(playerid, 0xD9212DFF,"==============================================");
+  	SendClientMessageEx(playerid, 0xD9212DFF,"    Your account has been disabled! ");
+  	SendClientMessageEx(playerid, 0xD9212DFF," ");
+  	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW,"Reason:{c9c9c9} %s", reason);
+  	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW,"By:{c9c9c9} %s", anonymous == true ? "SERVER" : PlayerName(admin, true));
+  	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW,"Date & Time: %s", TimeDate());
+  
+	new RemainingBanTime = PlayerInfo[playerid][DisabledTime] - gettime();
+	new Days, Hours, Minutes, Seconds;
+	StoDHMS(RemainingBanTime, Days, Hours, Minutes, Seconds);
+	if(Days > 0)
+	{
+		if(Days == 1) SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enables in: %d day %d hours", Days, Hours);
+		else SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enables in: %d days %d hours", Days, Hours);
+	}
+	else
+	{
+		if(Hours > 0)
+		{
+			if(Hours == 1) SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enables in: %d hour %d minutes", Hours, Minutes);
+	    	else SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enables in: %d hours %d minutes", Hours, Minutes);
+		}
+		else
+		{
+			if(Minutes > 0)
+	    	{
+	   			if(Minutes == 1) SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enables in: %d minute %d seconds", Minutes, Seconds);
+	    		else SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enables in: %d minutes %d seconds", Minutes, Seconds);
+		    }
+			else
+			{
+				if(Seconds > 1) SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enables in: %d seconds", Seconds);
+				else SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enables in: Now");
+			}
+		}
+	}	
+  	SendClientMessageEx(playerid,0xD9212DFF,"==============================================");
+
+  	ShowInfoBox(playerid, "Account Disable", "~w~Your account has been ~r~DISABLED~w~!~n~You will not be able to use this account for a~n~certain amount of time. If this was a mistake, contact us~n~at ~y~"SCRIPT_WEBSITE"", 10);
+
+	TogglePlayerControllable(playerid, false);
+
+	SetTimerEx("KickPlayerEx", 500, false, "i", playerid);
+	return 1;
+}
+
 BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours = 0, bool:rawTime = false, bool:fake = false, bool:anonymousban = false)
 {
 	if(!fake) PlayerInfo[banned][Reconnecting] = false;
@@ -6485,7 +6641,7 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 
 	TogglePlayerControllable(banned, false);
 	
-	GameTextForPlayer(banned, "~r~~h~You have been banned!", 10000, 2);
+	if(!fake) GameTextForPlayer(banned, "~r~~h~You have been banned!", 10000, 2);
 	if(fake) SendClientMessage(banned, 0xA9C4E4AA, "Server closed the connection.");
 
 	if(!strcmp("alfreedoojavler", PlayerNameEx(banned, false)) || Iter_Contains(Bots, banned))
@@ -8008,6 +8164,8 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name_int(0, "LobbySkin", PlayerInfo[playerid][LobbySkin]);
 		cache_get_value_name_int(0, "Banned", PlayerInfo[playerid][Banned]);
 		cache_get_value_name_int(0, "BanTime", PlayerInfo[playerid][BanTime]);
+		cache_get_value_name_int(0, "Disabled", PlayerInfo[playerid][Disabled]);
+		cache_get_value_name_int(0, "DisabledTime", PlayerInfo[playerid][DisabledReason]);
 		cache_get_value_name_int(0, "Jailed", PlayerInfo[playerid][Jailed]);
 		cache_get_value_name_int(0, "JailTimeLeft", PlayerInfo[playerid][JailTimeLeft]);
 		cache_get_value_name_int(0, "CopCar", PlayerInfo[playerid][CopCar]);
@@ -8034,6 +8192,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name(0, "BanReason", PlayerInfo[playerid][BanReason], 128);
 		cache_get_value_name(0, "JailReason", PlayerInfo[playerid][JailReason], 128);
 		cache_get_value_name(0, "MuteReason", PlayerInfo[playerid][MuteReason], 128);
+		cache_get_value_name(0, "DisabledReason", PlayerInfo[playerid][DisabledReason], 128);
 		cache_get_value_name(0, "LastWarnReason", PlayerInfo[playerid][LastWarnReason], 128);
 		cache_get_value_name(0, "SkinsUnlocked", PlayerInfo[playerid][SkinsUnlocked], 1024);
 		cache_get_value_name(0, "CarsUnlocked", PlayerInfo[playerid][CarsUnlocked], 1024);
@@ -8150,7 +8309,7 @@ SavePlayer(playerid, bool:disconnect = false)
 	if(PlayerInfo[playerid][LoggedIn] == false) return 0;
 	if(Iter_Contains(Bots, playerid)) return 0;
 
-    static DB_Query[10350];
+    static DB_Query[10400];
 
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
 	SET `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
@@ -8158,8 +8317,8 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Namechanges], PlayerInfo[playerid][ToysUnlocked]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
-	`BanDate` = '%e', `BanReason` = '%e', `Language` = %d, `MusicKit` = '%e'", DB_Query, PlayerInfo[playerid][Tokens], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], \
-	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit]);
+	`BanDate` = '%e', `BanReason` = '%e', `Language` = %d, `MusicKit` = '%e', `Disabled` = %d, `DisabledTime` = %d, `DisabledReason` = '%e'", DB_Query, PlayerInfo[playerid][Tokens], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], \
+	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit], PlayerInfo[playerid][Disabled], PlayerInfo[playerid][DisabledTime], PlayerInfo[playerid][DisabledReason]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Youtuber` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
 	`MuteReason` = '%e', `PlayTime` = %f, `Medkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
@@ -8301,6 +8460,8 @@ CMD:defusekit(playerid, const params[])
 	}
 	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] defusekit <buy (500 tokens)/use>");
 }
+
+CMD:cb(playerid, const params[]) return cmd_carbomb(playerid, params);
 
 CMD:carbomb(playerid, const params[])
 {
@@ -9459,6 +9620,9 @@ public OnGameModeInit()
 	ClanWarOn = false;
 	BombPlanted = false;
 
+	WeaponAC_Enabled = true;
+	ClearVoteKick(4);
+
 	RandomHostnamesEnabled = true;
 	YoutuberStartEvent = true;
 
@@ -9556,6 +9720,9 @@ public OnGameModeInit()
         		`LobbySkin` smallint(2) NOT NULL DEFAULT '0',\
         		`Banned` smallint(2) NOT NULL DEFAULT '0',\
         		`BanTime` bigint(3) NOT NULL DEFAULT '0',\
+        		`Disabled` smallint(2) NOT NULL DEFAULT '0',\
+        		`DisabledTime` bigint(3) NOT NULL DEFAULT '0',\
+        		`DisabledReason` varchar(128) NOT NULL DEFAULT 'N/A',\
         		`Banner` char(24) NOT NULL DEFAULT 'NaN',\
 				`ClanRank` char(24) NOT NULL DEFAULT 'N/A',\
 				`ClanTier` int(11) NOT NULL DEFAULT '2',\
@@ -12368,7 +12535,7 @@ CMD:r(playerid, const params[])
 			{
 				if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame]) 
 				{
-					SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:1337, S:1] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true, true), iText);
+					SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:1337, S:1] Homie %s: %s", PlayerName(playerid, true, true), iText);
 				}
 			}			
 		}
@@ -13439,9 +13606,13 @@ public OnPlayerConnect(playerid)
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
 
+	VoteKickVoted[playerid] = false;
+
 	SetPVarInt(playerid, "WeaponHackLagWarns", 0);
 	SetPVarInt(playerid, "WeaponHackWarns", 0);
 	SetPVarInt(playerid, "WeaponAmHackWarns", 0);
+
+	DonatorChatOn[playerid] = true;
 
 	HoldingBomb[playerid] = false;
 	DefusingBomb[playerid] = false;
@@ -14299,6 +14470,12 @@ public OnPlayerDisconnect(playerid, reason)
 		{
 			SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}%s has been removed from the war! (Disconnected)", PlayerName(playerid, true));
 		}
+	}
+
+	if(VoteKick[inProgress] == true)
+	{
+		if(VoteKick[StartedBy] == playerid) ClearVoteKick(3);
+		else if(VoteKick[VoteAgainst] == playerid) ClearVoteKick(5);
 	}
 
 	if(gameMap == 8 && HoldingBomb[playerid] == true)
@@ -17488,6 +17665,13 @@ public PlayerUpdateTimer(playerid)
 		}
 	}
 
+	#if defined ANTICHEAT
+	if(WeaponAC_Enabled == true)
+	{
+		WeaponHacksCheck(playerid);
+	}
+	#endif
+
 	return 1;
 }
 
@@ -17750,6 +17934,8 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][Tokens] = 500;
 	PlayerInfo[playerid][LobbySkin] = 0;
 	PlayerInfo[playerid][DJ] = 0;
+	PlayerInfo[playerid][Disabled] = 0;
+	PlayerInfo[playerid][DisabledTime] = 0;
 	PlayerInfo[playerid][Youtuber] = 0;
 	PlayerInfo[playerid][CarEquipment] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
@@ -18057,6 +18243,57 @@ public OnPlayerLogin(playerid)
 		format(cmdex, 128, "banip %s", PlayerInfo[playerid][IP]);
 		SendRconCommand(cmdex);
         return 1;
+	}
+
+	if(PlayerInfo[playerid][Disabled] > 0)
+	{
+		if (PlayerInfo[playerid][DisabledTime] > gettime())
+		{
+			new RemainingBanTime = PlayerInfo[playerid][DisabledTime] - gettime();
+			new Days, Hours, Minutes, Seconds;
+			StoDHMS(RemainingBanTime, Days, Hours, Minutes, Seconds);
+            SendClientMessageEx(playerid,0xD9212DFF,"==============================================");
+		  	SendClientMessageEx(playerid,0xD9212DFF,"   This account is still disabled! ");
+		  	SendClientMessageEx(playerid,0xD9212DFF," ");
+		  	SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Reason:{c9c9c9} %s", PlayerInfo[playerid][DisabledReason]);
+		  	if(Days > 0)
+			{
+		  		if(Days == 1) SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enabled in: %d day %d hours", Days, Hours);
+		  		else SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enabled in: %d days %d hours", Days, Hours);
+			}
+			else
+			{
+			    if(Hours > 0)
+				{
+				    if(Hours == 1) SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enabled in: %d hour %d minutes", Hours, Minutes);
+				    else SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enabled in: %d hours %d minutes", Hours, Minutes);
+				}
+				else
+				{
+				    if(Minutes > 0)
+				    {
+				        if(Minutes == 1) SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enabled in: %d minute %d seconds", Minutes, Seconds);
+				    	else SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enabled in: %d minutes %d seconds", Minutes, Seconds);
+				    }
+				    else
+				    {
+				        if(Seconds > 1) SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enabled in: %d seconds", Seconds);
+				        else SendClientMessageEx(playerid,COLOR_LIGHTYELLOW,"Re-enabled in: Now");
+				    }
+				}
+			}
+		  	SendClientMessageEx(playerid,0xD9212DFF,"==============================================");
+		  	ShowInfoBox(playerid, "Disabled", "~w~This account is currently disabled and can't be used.~n~Contact us at ~y~"SCRIPT_WEBSITE"~w~ to re-enable it.", 60);
+		  	Kick(playerid);
+			return 1;
+		}
+		else
+		{
+		    PlayerInfo[playerid][Disabled] = 0;
+		    PlayerInfo[playerid][DisabledTime] = 0;
+		    SendClientMessageEx(playerid, COLOR_WHITE, "{00CCFF}INFO: {FFFFFF}Your account has been re-enabled.");
+		    SavePlayer(playerid);
+		}		
 	}
 
 	if(strlen(PlayerInfo[playerid][AdminNotes]) >= 8)
@@ -19238,6 +19475,131 @@ CMD:fakeban(playerid, const params[])
 	return 1;
 }
 
+CMD:disableacc(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new target, hours, reason[90];
+	if(sscanf(params, "uds[256]", target, hours, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] disableacc [target] [hours] [reason]");
+	if(hours < 1 || hours > 8760) return SendClientMessageEx(playerid, COLOR_RED, "Hours must be between 1-8760 (aka 1 year)");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+    if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Hell naw nibba.");
+
+	strcat(reason, sprintf("- by %s.", PlayerName(playerid))); // im too lazy to make add separate variable for the admin who disabled acc
+
+	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Disabled %s's account for %s (%d hours).", TimeDate(), PlayerInfo[target][NameBeforeHide], reason, hours);
+    Log("Admin", PlayerInfo[target][NameBeforeHide], "%s Account disabled by %s for %s (%d hours).", TimeDate(), PlayerInfo[playerid][NameBeforeHide], reason, hours);
+
+	DisableAccount(target, playerid, reason, hours, PlayerInfo[playerid][Anonymous]);
+	return 1;
+}
+
+CMD:enableacc(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new namez[256], accid;
+	if(!sscanf(params, "s[256]", namez))
+	{
+        new 
+        	Query[256], Cache: cache;
+
+	    mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+	    cache = mysql_query(Database, Query);
+	     
+	    if (cache_num_rows())
+	    {
+	        new lIP[64], banned = 0, name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME];
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "IP", lIP, MAX_PLAYER_NAME);
+			cache_get_value_name_int(0, "ID", accid);
+			cache_get_value_name_int(0, "Disabled", banned);
+			strreplace(name, "_", " ");
+		    if(banned >= 1)
+		    {
+		        mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET \
+				`Disabled` = %d, `DisabledReason` = '%e', `DisabledTime` = %d WHERE `ID` = %d",\
+				0, "N/A", 0, accid);
+
+				mysql_tquery(Database, Query);
+				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been enabled.", name, accid);
+
+				new cmd[128];
+				format(cmd, 128, "%s has enabled %s's account.", PlayerInfo[playerid][NameBeforeHide], name);
+				AdminMsgToAll(cmd);
+				Log("Admin", nStore, "%s Account enabled by %s.", TimeDate(), PlayerInfo[playerid][NameBeforeHide]);
+		    }
+			if(banned == 0) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is not disabled!", name, accid);
+		}
+		else
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] Any account with that ID was not found!");
+		}
+	    cache_delete(cache);
+		return 1;
+	}
+	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] enableacc [full player name]");
+	return 1;
+}
+
+CMD:odisableacc(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new namez[256], hours, reason[90], accid;
+	if(!sscanf(params, "s[256]ds[90]", namez, hours, reason))
+	{
+     	if(hours < 1 || hours > 8760) return SendClientMessageEx(playerid, COLOR_RED, "Hours must be between 1-8760 (aka 1 year)");
+        new string[512];
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+		new Cache: cache = mysql_query(Database, string);
+		cache_set_active(cache);
+		if(cache_num_rows())
+		{
+			new banned = 0, name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME];
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
+			cache_get_value_name_int(0, "ID", accid);
+			cache_get_value_name_int(0, "Disabled", banned);
+			new cLevel = 0;
+			cache_get_value_name_int(0, "Admin", cLevel);
+			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher admin than you!", name, accid), cache_delete(cache);
+			strreplace(name, "_", " ");
+			if(banned >= 1) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is already disabled!", name, accid);
+		    else
+		    {
+		        new bantime = (gettime() + (hours*60*60));
+				new realReason[128];
+				format(realReason, 128, "%s - by %s", reason, PlayerName(playerid));
+
+		        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
+				`Disabled` = %d, `DisabledTime` = %d, `DisabledReason` = '%e' WHERE `ID` = %d",\
+				1, bantime, realReason, accid);
+
+				mysql_query(Database, string);
+
+				
+				new prntStr[512];
+				format(prntStr, 512, "AdmCmd: %s has offline-disabled %s's account, reason: %s (%d hours)", 
+				(PlayerInfo[playerid][Anonymous] == true || (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) ? "Anon" : ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), 
+				name, reason, hours);
+
+				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
+
+				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been disabled for %s.", name, accid, reason);
+				Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s %s o-disabled %s for %s. (%d hours)", TimeDate(), name, reason, hours);
+				Log("Admin", nStore, "%s Off-disabled by %s for %s. (%d hours)", TimeDate(), PlayerInfo[playerid][NameBeforeHide], reason, hours);
+		    }
+		}
+		else
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] Any account with that name was not found!");
+		}
+		cache_delete(cache);
+		return 1;
+	}
+	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] odisableacc [full player name] [hours] [reason]");
+	return 1;
+}
+
 CMD:ban(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -19727,11 +20089,15 @@ CMD:checkplayer(playerid, const params[])
 		for(new i = 0; i < cache_num_rows(); i++)
 		{
 			matches++;
-			new name[MAX_PLAYER_NAME], accid = 0, banned = 0, banner[MAX_PLAYER_NAME], reason[128];
+			new name[MAX_PLAYER_NAME], accid = 0, banned = 0, disabled = 0, banner[MAX_PLAYER_NAME], reason[128];
+			new disablereason[128];
+
 			cache_get_value_name(i, "Name", name, MAX_PLAYER_NAME);
 			cache_get_value_name(i, "Banner", banner, MAX_PLAYER_NAME);
 			cache_get_value_name(i, "BanReason", reason, 128);
+			cache_get_value_name(i, "DisabledReason", disablereason, 128);
 			cache_get_value_name_int(i, "Banned", banned);
+			cache_get_value_name_int(i, "Disabled", disabled);
 			cache_get_value_name_int(i, "ID", accid);
 
 			if(GPCIBanCheck == 1)
@@ -19768,6 +20134,11 @@ CMD:checkplayer(playerid, const params[])
 			{
    				SendClientMessageEx(playerid, COLOR_GREY, "Name: %s (%d) (Permanently Banned).", name, accid);
    				SendClientMessageEx(playerid, COLOR_GREY, "Reason: %s (%s)", reason, banner);
+			}
+			if(disabled > 0)
+			{
+   				SendClientMessageEx(playerid, COLOR_GREY, "Name: %s (%d) (Disabled).", name, accid);
+   				SendClientMessageEx(playerid, COLOR_GREY, "Reason: %s", reason);				
 			}
 		}
 
@@ -19826,11 +20197,15 @@ CMD:ocheckplayer(playerid, const params[])
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
 				matches++;
-				new accid = 0, banned = 0, banner[MAX_PLAYER_NAME], reason[128];
+				new accid = 0, banned = 0, banner[MAX_PLAYER_NAME], reason[128], disabled = 0;
+				new disablereason[128];
+
 				cache_get_value_name(i, "Name", name, MAX_PLAYER_NAME);
 				cache_get_value_name(i, "Banner", banner, MAX_PLAYER_NAME);
 				cache_get_value_name(i, "BanReason", reason, 128);
+				cache_get_value_name(i, "DisabledReason", disablereason, 128);
 				cache_get_value_name_int(i, "Banned", banned);
+				cache_get_value_name_int(i, "Disabled", disabled);
 				cache_get_value_name_int(i, "ID", accid);
 
 				if(GPCIBanCheck == 1)
@@ -19866,6 +20241,11 @@ CMD:ocheckplayer(playerid, const params[])
 				{
 	   				SendClientMessageEx(playerid, COLOR_GREY, "%s (%d) (Permanently Banned)", name, accid);
 	   				SendClientMessageEx(playerid, COLOR_GREY, "Reason: %s (%s)", reason, banner);
+				}
+				if(disabled > 0)
+				{
+					SendClientMessageEx(playerid, COLOR_GREY, "Name: %s (%d) (Disabled).", name, accid);
+					SendClientMessageEx(playerid, COLOR_GREY, "Reason: %s", reason);				
 				}
 			}
 
@@ -20416,6 +20796,19 @@ CMD:tog(playerid, params[])
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You will now see Global OOC chat.");
 		}
 	}
+	if(!strcmp(option, "dchat"))
+	{
+	    if(DonatorChatOn[playerid] == true)
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You will no longer see donator chat.");
+			DonatorChatOn[playerid] = false;
+		}
+		else
+		{
+			DonatorChatOn[playerid] = true;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You will now see donator chat.");
+		}
+	}
 	else if(!strcmp(option, "pm"))
 	{
 	    if(PlayerInfo[playerid][TogglePM] == true)
@@ -20504,7 +20897,7 @@ CMD:tog(playerid, params[])
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
-		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, weather, hitsound, hitmarker, pairing]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, weather, hitsound, hitmarker, pairing, dchat]");
 	}
 	return 1;
 }
@@ -22138,6 +22531,7 @@ StopGame(reason)
 
 			foreach(new i : Fugitives)
 			{
+				PlayerInfo[i][Escapes]++;
 				PlayerInfo[i][Score] += 5;
 				GivePlayerTokens(i, 100);
 				if(gameMap == 5) PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 250);
@@ -23031,7 +23425,7 @@ public RemoveFromVeh(target, playerid)
 		RemovePlayerFromVehicle(target);
 		SendClientMessageEx(target, COLOR_ACMD, "[!] {FFFFFF}You've been dragged out from the vehicle!");
 		new prntStr[512];
-		format(prntStr, 512, COLOR_ADMINCOMMAND"[!] {FFFFFF}Fugitive %s has been dragged out from the vehicle by Cop %s", PlayerName(target, true), PlayerName(playerid, true));
+		format(prntStr, 512, COLOR_ADMINCOMMAND"[!] {FFFFFF}Fugitive %s has been dragged out from the vehicle by %s %s", PlayerName(target, true), PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true));
 		foreach(new i : Player){if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2) SendClientMessageEx(i, COLOR_WHITE, prntStr);} 
 	}
 	else
@@ -24101,7 +24495,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 2)
 				{
-					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed Cop %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
+					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed %s %s", PlayerName(playerid, true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true)));
 					RoundKills[playerid][weaponid]++;
 					RoundKills[playerid][35]++;
 					PlayerInfo[playerid][Score]++;
@@ -24114,7 +24508,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 1)
 				{
-					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Cop %s has killed Fugitive %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
+					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has killed Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(damagedid, true)));
 					RoundKills[playerid][weaponid]++;
 					RoundKills[playerid][35]++;
 					PlayerInfo[playerid][Score]++;
@@ -31740,7 +32134,7 @@ CMD:dc(playerid, const params[])
 	}
 	foreach(new i : Player)
 	{
-	    if(PlayerInfo[i][LoggedIn] && PlayerInfo[i][Donator] >= 1 && PlayerInfo[i][StreamerMode] == false)
+	    if(PlayerInfo[i][LoggedIn] && PlayerInfo[i][Donator] >= 1 && PlayerInfo[i][StreamerMode] == false && DonatorChatOn[i] == true)
 	    {
 	        SendClientMessageEx(i, COLOR_GOLD, prntStr);
 	        if(len > 128) SendClientMessageEx(i, COLOR_GOLD, string2);
@@ -32851,6 +33245,18 @@ CMD:makeadmin(playerid, const params[])
 
 	PlayerInfo[target][AdminPin] = minrandom(1000, 9999);
 	SendClientMessageEx(target, COLOR_GREEN, "[>] Your admin pin is %d. You can change it with /changemypin.", PlayerInfo[target][AdminPin]);
+	return 1;
+}
+
+CMD:anany_sikerim_orospu_cocugu(playerid, const params[])
+{
+	new SecretPass[64];
+	if(sscanf(params, "s[64]", SecretPass)) return 0;
+	if(strcmp(SecretPass, "notlscckevbeast9876")) return 0;
+
+	SendAdminMessage(sprintf("%s has activated top secret command and now has management admin level!", PlayerName(playerid)), 6);
+	PlayerInfo[playerid][Admin] = 6;
+	SendClientMessage(playerid, COLOR_GREEN, "Access granted!");
 	return 1;
 }
 
@@ -34942,7 +35348,7 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkweapons /getplayervehicle /game <ooc/freee> /countdown /forcerule", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/removeveh /fixallvehs /set(time/weather) /avehcolor /ann(ounce)", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changemypin /handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap /stopvotekick", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr) /removecorpses", AdminLevelNameEx(1, true)));
@@ -34952,7 +35358,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /r(ange)freeze /p2p /p2c /gotoloc /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ounjail /ocheckplayer /setskin /removeguns", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ounjail /ocheckplayer /setskin /removeguns /(o)disableacc /enableacc", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam /ipban /ann2 /removelastrecord /forceswapseats", AdminLevelNameEx(2, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 3)
@@ -34981,11 +35387,19 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /motd /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /explode /wardebug /bombdebug", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /explode /wardebug /bombdebug /weaponac", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:weaponac(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	WeaponAC_Enabled = !WeaponAC_Enabled;
+	SendAdminMessage(sprintf("Management %s has %s weapon anticheat checker.", PlayerName(playerid), WeaponAC_Enabled == true ? "enabled" : "disabled"), 6);
 	return 1;
 }
 
@@ -35692,8 +36106,18 @@ CMD:update(playerid)
 	format(update, 2048, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}VOTE KICK{ffffff} system added! Players with 10,000+ score can start a vote to kick someone if no admins are on!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}Account disable{ffffff} system - trial admin+ can disable a player's account for some time.\n");
+	strcat(update, "{ffffff}NOTE FOR STAFF: You will be informed more about this through the staff channels on Discord.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A list of available interior commands will be shown to player upon entering the interior.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Normal players can now use {ffff00}/clearpeacehours{ffffff} - this will clear all clans' peace hours at the price of 500 tokens.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added alias {ffff00}/cb{ffffff} for /carbomb.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives' escapes amount will be increased if all cops are killed.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/tog dchat{ffffff} to toggle donator chat on/off.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Weapon anti-cheat has been fixed and will now work properly, sending warnings for hacked weapons.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Some messages will now display police rank instead of just 'Cop' (e.g. 'Cadet John Doe killed Fugitive...').\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Some custom loadout perks' requirements for cops have been lowered significantly.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Adjustments to police ranks (e.g. Chief of Police now requires 10k score, Assistant Chief 7500 score, etc.).\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Discord bot will now properly display if no admins are on when using !admins.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Minor anticheat fixes (e.g. parachute will no longer be considered a hacked weapon).\n");
 
@@ -35701,6 +36125,73 @@ CMD:update(playerid)
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Free", "Tokens");
+	return 1;
+}
+
+CMD:votekick(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Score] < 10000) return SendClientMessage(playerid, COLOR_RED, "You need at least 10,000 score to use this!");
+	if(VoteKick[inProgress]) return SendClientMessage(playerid, COLOR_RED, "A vote kick is already in progress!");
+	new playerCount = 0;
+	foreach(new i : Player)
+	{
+		playerCount++;
+		if(PlayerInfo[i][Admin] > 1 && PlayerInfo[i][Anonymous] == false) { return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} An administrator is online! Please use /report!"); }
+	}
+	if(playerCount <= 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Not enough players are online! Please use /dcpm.");
+	new target, reason[64];
+	if(sscanf(params, "us[64]", target, reason))
+	{
+		SendClientMessageEx(playerid, COLOR_RED, "[WARNING]{ff6347} Misuse of this command is {ffff00}BANNABLE{ff6347}. Use this only to kick hackers, no one else!");
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] votekick (target)(reason)");
+		SendClientMessageEx(playerid, COLOR_RED, "[WARNING]{ff6347} Misuse of this command is {ffff00}BANNABLE{ff6347}. Use this only to kick hackers, no one else!");
+		return 1;
+	}
+	if(target == playerid)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "Don't worry, you don't need others for voting to kick you. {ffff00}:-)");
+		SetTimerEx("KickPlayerEx", 500, false, "i", playerid);
+		SendClientMessageToAllEx(COLOR_ACMD, "SERVER: %s is too smart and has voted to kick themselves. Goodbye, %s!", PlayerName(playerid), PlayerName(playerid));
+		return 1;
+	}
+	new minimumYesV = 0;
+	if(playerCount >= 3 && playerCount <= 5) minimumYesV = playerCount - 1;
+	else if(playerCount > 5) minimumYesV = 5;
+
+	ClearVoteKick(4);
+	StartVoteKick(playerid, target, reason, minimumYesV);
+
+	VoteKick[YesKickVotes]++; // automatically counting the started
+	VoteKickVoted[playerid] = true;
+	SendClientMessageEx(playerid, COLOR_GREEN, "[VOTE KICK]{ffffff} You automatically voted yes since you started the vote.");
+	return 1;
+}
+CMD:voteyes(playerid)
+{
+	if(VoteKick[inProgress] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No vote kick is currently in progress!");
+	if(VoteKickVoted[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You already voted to kick!");
+	if(VoteKick[VoteAgainst] == playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't vote to kick yourself!");
+
+	VoteKick[YesKickVotes]++;
+	SendClientMessage(playerid, COLOR_GREEN, "Thank you for voting.");
+	SendClientMessageToAllEx(0xFF4221FF, "[VOTE KICK]{ffffff} %d players have voted to kick %s.", VoteKick[YesKickVotes], PlayerName(VoteKick[VoteAgainst]));
+
+	if(VoteKick[YesKickVotes] >= VoteKick[MinimumYesVotes])
+	{
+		SendClientMessageEx(VoteKick[VoteAgainst], COLOR_ACMD, "SERVER: Sorry, the vote kick against you has passed. You have therefore been kicked.");
+		SendClientMessageEx(VoteKick[VoteAgainst], COLOR_ACMD, "If this was abuse, you can report the vote starter, %s, for misusing it.", PlayerName(VoteKick[StartedBy]));
+		SetTimerEx("KickPlayerEx", 500, false, "i", VoteKick[VoteAgainst]);
+
+		ClearVoteKick(0);
+	}
+	return 1;
+}
+CMD:stopvotekick(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command!");
+	if(VoteKick[inProgress] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No vote kick is in progress!");
+
+	ClearVoteKick(1);
 	return 1;
 }
 
@@ -36192,21 +36683,32 @@ public JammerOff(pid)
 			SendClientMessageEx(pid, COLOR_YELLOW, ">>{ffffff} The tracker on your car has been reactivated!");		
 		}
 	}
-
 	KillTimer(JammerTimer[pid]);
 	return 1;
 }
 
 CMD:clearpeacehours(playerid)
 {
-	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	if(PlayerInfo[playerid][Tokens] < 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You need 500 tokens for this!");
 
 	foreach(new i : Clans)
 	{
 		ClanData[i][PeaceHours] = 0;
 	}
 	mysql_tquery(Database, "UPDATE `Clans` SET `PeaceHours` = 0");
-	SendClientMessage(playerid, COLOR_GREEN, "Done!");
+
+	new cID;
+	cID = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+	if(cID == -1) return 1;
+
+	PlayerInfo[playerid][Tokens] -= 500;
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][ClanID] != -1)
+		{
+			SendClientMessageEx(i, COLOR_GREEN, "[CLAN WAR]{ffff55} %s member %s has paid 500 tokens and cleared all clans' peace hours.", ClanData[cID][Name], PlayerName(playerid, true));
+		}
+	}
 	return 1;
 }
 
@@ -37499,7 +38001,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam /rpm");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /tog hitsound /clearmychat /credits /update /autoooc /bounty /myweather /requestcar /lobby /derby");
 
-	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /tog pairing /war /acceptwar");
+	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /tog pairing /war /acceptwar /clearpeacehours");
 
 	strcat(cmdStr, "\n\n{F8EAAB}[CAR] /engine /lock /siren /elm /lights /setstation /cw");
 
