@@ -71,7 +71,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -687,6 +687,7 @@ public VoteKickExpire()
 	if(VoteKick[inProgress] == false) return 0;
 
 	ClearVoteKick(2);
+	VoteKick[inProgress] = false;
 	return 1;
 }
 
@@ -5580,7 +5581,7 @@ public UpdatePlayerVariable(i)
 				static strI[492];
 
 				new Float: KD = floatdiv(float(PlayerInfo[i][Kills]), float(PlayerInfo[i][Deaths]));
-				format(strI, 492, "Tokens: %d - Score: %d - Kills: %d - Deaths: %d - KDR: %0.1f", PlayerInfo[i][Tokens], PlayerInfo[i][Score], PlayerInfo[i][Kills], PlayerInfo[i][Deaths], KD);
+				format(strI, 492, "MVPs: %d - Score: %d - Kills: %d - Deaths: %d - KDR: %0.1f", PlayerInfo[i][MVPs], PlayerInfo[i][Score], PlayerInfo[i][Kills], PlayerInfo[i][Deaths], KD);
 				PlayerTextDrawSetString(i, statsBar[i], strI);
 			}
 	    }
@@ -23201,6 +23202,7 @@ public SpawnBS()
 	if(gameMap != 8) return 0;
 
 	new bomber = -1;
+	new sniper = -1;
 	new cnt = 0;
 	while(bomber == -1)
 	{
@@ -23210,6 +23212,15 @@ public SpawnBS()
 		if(cnt >= 10) { SendRconCommand("gmx"); break; }
 	}
 	HoldingBomb[bomber] = true;
+	cnt = 0;
+	while(sniper == -1)
+	{
+		sniper = Iter_Random(Fugitives);
+		if(!IsPlayerConnected(sniper)) sniper = -1;
+		cnt++;
+		if(cnt >= 10) { SendRconCommand("gmx"); break; }
+	}
+
 
 	foreach(new i : Player)
 	{
@@ -23232,6 +23243,8 @@ public SpawnBS()
 
 			SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Head towards the terrorists and the ship, be careful!");
 			SetPlayerSkin(i, 287);
+
+			SetTimerEx("PutPlayerInVehicleDelayed", 250, false, "ddd", i, gameVehicle[i], 0);
 		}
 		else if(PlayerInfo[i][currentTeam] == 2)
 		{
@@ -23253,6 +23266,12 @@ public SpawnBS()
 				GameTextForPlayer(i, "~r~YOU HAVE THE ~h~BOMB", 3000, 4);
 				SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} You have the bomb! Plant it inside the maked location on your map."); 
 				SetPlayerCheckpoint(i, BombLocation[0], BombLocation[1], BombLocation[2], 10.0);
+			}
+			if(i == sniper)
+			{
+				GivePlayerWeapon(i, 34, 100);
+				SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: Brother %s, you have the sniper! Use it to defend yourselves!", PlayerName(i, true));
+				SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} You have a Sniper Rifle! Find a good spot and use it wisely."); 
 			}
 
 			ShowPlayerOnMap(i);	
@@ -25598,6 +25617,13 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	    }
 	}
 
+	if(GetPlayerState(playerid) == PLAYER_STATE_DRIVER && PlayerInfo[playerid][inGame] == true)
+	{
+		SetPlayerArmedWeapon(playerid, 0);
+		SendClientMessage(playerid, COLOR_ACMD, "SERVER: Sorry! Drivers are not allowed to drive-by.");
+		return 0;
+	}
+
 	if(GetPlayerState(playerid) == PLAYER_STATE_PASSENGER || GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
     {
 		if(gameDriveby == false || GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
@@ -26244,6 +26270,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		{
 			model = 556;
 		}		
+		if(gameMap == 8)
+		{
+			model = 531;
+		}
 
 		if(model == 415 || model == 402 || model == 560) hsiuVehs++;
 
@@ -26270,7 +26300,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			vehicleA = mapHeliLocations[gameMap][heliloc][3];
 		}
 
-		if(gameMap != 6 && gameMap != 7 && gameMap != 8 && gameMap != 9)
+		if(gameMap != 6 && gameMap != 7 && gameMap != 9)
 		{
 			if(vehicleToBeIn[player] == -1)
 			{
@@ -26603,7 +26633,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			
 			SetTimer("fixPrisonBreakSpawns", 4000, false);
 			SetTimer("OpenSwatGates", 45000, false);
-			SetTimer("AllowPrisonBreakExit", 120000, false);
+			SetTimer("AllowPrisonBreakExit", 90000, false);
 			PrisonBreakStage = 0;
 			SetTimer("NotifyPrisonBreak", 10000, false);
 
@@ -26738,12 +26768,13 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 					SetPlayerPos(i, mapLocations[8][0][0], mapLocations[8][0][1], mapLocations[8][0][2]);
 					TogglePlayerControllable(i, false);
-					SetPlayerCameraPos(i, 2869.5850, -2442.2280, 214.2933);
-					SetPlayerCameraLookAt(i, 2868.5786, -2442.2246, 209.3565);
+					PutPlayerInVehicle(i, gameVehicle[i], 0);
 
 					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: There are reports of a terrorist attack at Los Santos Docks.");
 					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: Apparently they plan to plant a bomb on a ship carrying valuable artifacts.");
 					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: Your main task is to defuse the bomb if they plant it, and to eliminate them!");
+					SetPlayerCameraPos(i, 2869.5850, -2442.2280, 214.2933);
+					SetPlayerCameraLookAt(i, 2868.5786, -2442.2246, 209.3565);
 				}
 				if(PlayerInfo[i][currentTeam] == 2)
 				{			
@@ -26917,7 +26948,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 				SendClientMessageEx(playa, COLOR_ACMD, "You and a group of prisoners have managed to steal some weapons from the locker.");
 				SendClientMessageEx(playa, COLOR_ACMD, "You were caught on CCTV and a SWAT team has been dispatched to the jail.");
-				SendClientMessageEx(playa, COLOR_ACMD, "The prison is under lockdown, but a drill was planted at the main exit and you'll be able to exit in 2 minutes.");
+				SendClientMessageEx(playa, COLOR_ACMD, "The prison is under lockdown, but a drill was planted at the main exit and you'll be able to exit in 90 seconds.");
 				SendClientMessageEx(playa, COLOR_ACMD, "When you exit, SWAT will be waiting, to clear way for your getaway squad to come.");
 				canPrisonersExit = false;
 
@@ -33144,19 +33175,19 @@ Dialog:OFFSETTIER_TIER(playerid, response, listitem, inputtext[])
 	new tname[24];
 	GetPVarString(playerid, "OfflineSetTierName", tname, sizeof(tname));
 
-	new tierid = 2;
+	new tierid = strval(inputtext);
 	if(sscanf(inputtext, "d", tierid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Valid tiers are 0, 1 and 2");
 	if(tierid < 0 || tierid > 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Valid tiers are 0, 1 and 2");
 	
 	new string[256];
-	mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET `ClanTier` = %d WHERE `ID` = %d", inputtext, target);
+	mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET `ClanTier` = %d WHERE `ID` = %d", tierid, target);
 	mysql_tquery(Database, string);
 
 	foreach(new p : Player)
 	{
 		if(PlayerInfo[p][LoggedIn] && PlayerInfo[p][ClanID] == PlayerInfo[playerid][ClanID])
 		{
-			SendClientMessageEx(p, COLOR_POWDERBLUE, "[%s] {FFFFFF}%s has offline-set %s's tier to %d.", ClanData[clanIter][Name], PlayerName(playerid, true), tname, inputtext);
+			SendClientMessageEx(p, COLOR_POWDERBLUE, "[%s] {FFFFFF}%s has offline-set %s's tier to %d.", ClanData[clanIter][Name], PlayerName(playerid, true), tname, tierid);
 		}
 	}
 	return 1;
@@ -36193,26 +36224,32 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 
 CMD:update(playerid)
 {
-	new update[2048];
-	format(update, 2048, "");
+	new update[2500];
+	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}VOTE KICK{ffffff} system added! Players with 10,000+ score can start a vote to kick someone if no admins are on!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}Account disable{ffffff} system - trial admin+ can disable a player's account for some time.\n");
 	strcat(update, "{ffffff}NOTE FOR STAFF: You will be informed more about this through the staff channels on Discord.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/warclans{ffffff} - used to get a list of clans which can go to clan war.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A random fugitive will now spawn with a Sniper Rifle in the Bomb Situation event!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A list of available interior commands will be shown to player upon entering the interior.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan members can now use {ffff00}/clearpeacehours{ffffff} - this will clear all clans' peace hours at the price of 500 tokens.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan leaders can now set tiers for offline members of their clan!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Vehicle drivers will no longer be able to drive-by with SMGs.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Some mapping for the ship in Bomb Situation event - made by tw1tch.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added alias {ffff00}/cb{ffffff} for /carbomb.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives' escapes amount will be increased if all cops are killed.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} MVP count display on top of screen in lobby added.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/tog dchat{ffffff} to toggle donator chat on/off.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Weapon anti-cheat has been fixed and will now work properly, sending warnings for hacked weapons.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Some messages will now display police rank instead of just 'Cop' (e.g. 'Cadet John Doe killed Fugitive...').\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Some custom loadout perks' requirements for cops have been lowered significantly.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now be able to exit the prison after 90 seconds in Prison Break.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Adjustments to police ranks (e.g. Chief of Police now requires 10k score, Assistant Chief 7500 score, etc.).\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Discord bot will now properly display if no admins are on when using !admins.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Minor anticheat fixes (e.g. parachute will no longer be considered a hacked weapon).\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed the tokens display which was on top of screen (not necessary, really).\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -36223,21 +36260,27 @@ CMD:update(playerid)
 
 CMD:votekick(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Score] < 10000) return SendClientMessage(playerid, COLOR_RED, "You need at least 10,000 score to use this!");
 	if(VoteKick[inProgress]) return SendClientMessage(playerid, COLOR_RED, "A vote kick is already in progress!");
 	new playerCount = 0;
+	new MINIMUM_SCORE_REQUIREMENT = 999999;
 	foreach(new i : Player)
 	{
 		playerCount++;
 		if(PlayerInfo[i][Admin] > 1 && PlayerInfo[i][Anonymous] == false) { return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} An administrator is online! Please use /report!"); }
 	}
 	if(playerCount <= 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Not enough players are online! Please use /dcpm.");
+
+	if(playerCount < 5) MINIMUM_SCORE_REQUIREMENT = 10000;
+	else if(playerCount >= 5 && playerCount <= 10) MINIMUM_SCORE_REQUIREMENT = 15000;
+	else MINIMUM_SCORE_REQUIREMENT = 20000;
+
+	if(PlayerInfo[playerid][Score] < MINIMUM_SCORE_REQUIREMENT) return SendClientMessageEx(playerid, COLOR_RED, "You need at least %d score to use this!", MINIMUM_SCORE_REQUIREMENT);
 	new target, reason[64];
 	if(sscanf(params, "us[64]", target, reason))
 	{
-		SendClientMessageEx(playerid, COLOR_RED, "[WARNING]{ff6347} Misuse of this command is {ffff00}BANNABLE{ff6347}. Use this only to kick hackers, no one else!");
+		SendClientMessageEx(playerid, COLOR_RED, "[WARNING]{ff6347} Misuse of this command is {ff0000}BANNABLE{ff6347}. Use this only to kick hackers, no one else!");
 		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] votekick (target)(reason)");
-		SendClientMessageEx(playerid, COLOR_RED, "[WARNING]{ff6347} Misuse of this command is {ffff00}BANNABLE{ff6347}. Use this only to kick hackers, no one else!");
+		SendClientMessageEx(playerid, COLOR_RED, "[WARNING]{ff6347} Misuse of this command is {ff0000}BANNABLE{ff6347}. Use this only to kick hackers, no one else!");
 		return 1;
 	}
 	if(target == playerid)

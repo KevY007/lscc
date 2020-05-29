@@ -253,7 +253,7 @@ DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
 				if(disabled > 0)
 				{
 	   				strcat(playas, sprintf("\n\n%s (%d) (Disabled)", name, accid));
-	   				strcat(playas, sprintf("\nReason: %s", disabledreason));
+	   				strcat(playas, sprintf("\nReason: %s", disablereason));
 				}
 			}
 

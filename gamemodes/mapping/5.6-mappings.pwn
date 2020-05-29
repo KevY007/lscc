@@ -6,6 +6,65 @@ new Float:LobbySpawns[][4] =
 
 CreateV56Mapping()
 {
+	// some objects for the ship in Bomb Situation, made by our slave, tw1tch
+	new BombSituationCover;
+	BombSituationCover = CreateDynamicObject(1437, 2847.113769, -2515.097900, 16.237846, 97.499801, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	SetDynamicObjectMaterial(BombSituationCover, 0, 2567, "ab", "chipboard_256", 0x00000000);
+	BombSituationCover = CreateDynamicObject(1437, 2829.551025, -2515.097900, 16.237846, 97.499801, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	SetDynamicObjectMaterial(BombSituationCover, 0, 2567, "ab", "chipboard_256", 0x00000000);
+	BombSituationCover = CreateDynamicObject(1437, 2831.452880, -2494.392089, 19.233938, 99.099777, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	SetDynamicObjectMaterial(BombSituationCover, 0, 2567, "ab", "chipboard_256", 0x00000000);
+	BombSituationCover = CreateDynamicObject(2973, 2845.310302, -2503.325439, 13.608062, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	SetDynamicObjectMaterial(BombSituationCover, 0, 16640, "a51", "ws_stationfloor", 0xFFFFFFFF);
+	SetDynamicObjectMaterial(BombSituationCover, 1, 2917, "a51_crane", "banding5_64HV", 0x00000000);
+	BombSituationCover = CreateDynamicObject(1437, 2835.743164, -2493.854736, 18.750116, 152.399856, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	SetDynamicObjectMaterial(BombSituationCover, 0, 2567, "ab", "chipboard_256", 0x00000000);
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+	BombSituationCover = CreateDynamicObject(970, 2832.009277, -2521.408935, 20.661489, 0.000000, 0.000000, 90.099983, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(970, 2844.061035, -2521.391845, 20.661489, 0.000000, 0.000000, 90.099983, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(970, 2840.163818, -2516.951904, 20.661489, 0.000000, 0.000000, 0.099996, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(970, 2836.019775, -2516.959716, 20.661489, 0.000000, 0.000000, 0.099996, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(970, 2826.185302, -2520.144287, 17.161481, 0.000000, 0.000000, 0.099996, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(970, 2850.142822, -2520.099121, 17.161481, 0.000000, 0.000000, 0.099996, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(8614, 2836.100585, -2524.381591, 18.979234, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(8614, 2850.889648, -2502.928222, 12.347229, 0.000000, 0.000000, 92.499992, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(8572, 2826.831787, -2504.203369, 12.378056, 0.000000, 0.000000, -88.900016, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(935, 2827.912841, -2499.361083, 20.000450, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(935, 2827.823242, -2500.322265, 20.000450, 0.000000, 0.000000, -36.899997, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(3632, 2828.850097, -2499.360351, 19.870454, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(935, 2828.673583, -2500.961669, 19.680442, 89.800010, 0.000000, -36.899997, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(1434, 2829.942138, -2450.902587, 19.038780, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(1434, 2829.942138, -2444.572998, 19.038780, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(3091, 2828.931396, -2447.735839, 19.150268, 28.100025, 0.000000, -89.199928, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(2678, 2835.777832, -2452.601318, 11.818852, -29.299995, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(2678, 2835.223632, -2453.333740, 11.059897, -93.700027, -83.500038, 50.900001, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(939, 2835.491699, -2505.773925, 15.938062, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(1237, 2836.466308, -2442.925781, 11.090641, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(1237, 2836.530273, -2441.902587, 11.090641, 0.000000, 0.000000, -32.200008, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(1237, 2836.466308, -2443.036132, 12.650260, -89.799964, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(3571, 2844.294433, -2434.786621, 14.929801, 0.000000, 0.000000, -8.900001, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(3571, 2833.913574, -2434.893310, 14.899783, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(922, 2837.687988, -2502.823974, 14.498056, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(922, 2832.483642, -2502.823974, 14.498056, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(3005, 2843.015869, -2505.459716, 13.638067, 0.000000, 0.000000, -13.600005, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(939, 2832.770263, -2531.541503, 19.318069, -0.100000, 1.999999, 24.899995, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(944, 2837.735351, -2518.093505, 20.921491, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(944, 2830.604492, -2506.337646, 14.458074, 0.000000, 0.000000, -18.800001, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(3571, 2833.913574, -2496.117187, 14.899783, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(3005, 2845.133789, -2496.711914, 13.638067, 0.000000, 0.000000, -13.600005, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(3091, 2832.447021, -2521.306884, 20.635021, 28.100025, 0.000000, -89.199928, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(935, 2822.842529, -2496.583007, 11.650437, 0.000000, 0.000000, -36.899997, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(935, 2823.420654, -2495.813720, 11.650437, 0.000000, 0.000000, -68.999992, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(944, 2834.602294, -2501.221679, 20.221477, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(944, 2843.771728, -2500.090576, 17.381475, 0.000000, 0.000000, 14.000001, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(944, 2852.785888, -2491.886962, 11.821448, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(944, 2842.795898, -2488.017333, 11.821448, 0.000000, 0.000000, -83.199996, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(922, 2832.483642, -2468.340576, 14.498056, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(922, 2838.511718, -2469.809570, 14.498056, 0.000000, 0.000000, -161.299972, -1, -1, -1, 500.00, 500.00); 
+	BombSituationCover = CreateDynamicObject(944, 2824.334716, -2491.886962, 11.821448, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
+
 	// Fences that connect the ship at LS docks with the land
 	CreateDynamicObject(982, 2823.60181, -2440.08911, 10.84960,   8.00000, 90.00000, 90.00000);
 	CreateDynamicObject(982, 2823.59814, -2438.84888, 10.84960,   8.00000, 90.00000, 90.00000);
