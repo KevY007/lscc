@@ -112,6 +112,9 @@
 new bool:PlayerInvisibleFor[MAX_PLAYERS][MAX_PLAYERS];
 new bool:PlayerHiddenFor[MAX_PLAYERS][MAX_PLAYERS];
 
+new KillstreakCheckTimer[MAX_PLAYERS]; 
+new bool:KillstreakCheckOn[MAX_PLAYERS];
+
 new bool:h_drivebying[MAX_PLAYERS];
 new bool:Spawning[MAX_PLAYERS];
 forward OnPlayerStartDriveby(playerid);
@@ -340,7 +343,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.2"
+#define SCRIPT_VERSION             			"5.6.3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -2366,6 +2369,22 @@ new PlayerToyInfo[MAX_PLAYERS][MAX_PLAYER_TOY_SLOTS][ePlayerToyData];
 new reviveTextTimer[MAX_PLAYERS];
 
 new Killstreak[MAX_PLAYERS];
+
+forward CheckKillstreakHack(playerid, killstreak);
+public CheckKillstreakHack(playerid, killstreak)
+{
+	if(Killstreak[playerid] >= killstreak+20)
+	{
+		BanPlayer("SERVER", playerid, sprintf("Mass Kill Hack (%d kills in three seconds)", Killstreak[playerid]-killstreak), true, 8760);
+		SendClientMessageToAllEx(COLOR_ACMD, "SERVER: Bye %s, you stupid cunt!", PlayerName(playerid));
+
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[INFO]{ffffff} You were banned automatically by the anticheat.");
+		SendClientMessageEx(playerid, COLOR_YELLOW, "If this was a mistake, please appeal and report it to the developers.");
+	}
+	KillTimer(KillstreakCheckTimer[playerid]);
+	KillstreakCheckOn[playerid] = false;
+	return 1;
+}
 
 new pWeather[MAX_PLAYERS] = -1;
 
@@ -13606,6 +13625,8 @@ public OnPlayerConnect(playerid)
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
 
+	KillstreakCheckOn[playerid] = false;
+
 	VoteKickVoted[playerid] = false;
 
 	SetPVarInt(playerid, "WeaponHackLagWarns", 0);
@@ -14461,6 +14482,9 @@ public OnPlayerDisconnect(playerid, reason)
 	if(Lagged[playerid] == true) KillTimer(laggyTimer[playerid]);
 
 	KillTimer(ClearClanTimer[playerid]);
+
+	KillstreakCheckOn[playerid] = false;
+	KillTimer(KillstreakCheckTimer[playerid]);
 
 	if(Iter_Contains(WarMembers, playerid)) 
 	{
@@ -24494,6 +24518,12 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 
 			Killstreak[playerid]++;
+			if(!KillstreakCheckOn[playerid])
+			{
+				KillstreakCheckTimer[playerid] = SetTimerEx("CheckKillstreakHack", 2500, false, "ii", playerid, Killstreak[playerid]);
+				KillstreakCheckOn[playerid] = true;
+			}
+
 			if(Killstreak[damagedid] >= 5)
 			{
 				SendClientMessageEx(damagedid, -1, "You have lost your killstreak. {ffff00}(%d kills)", Killstreak[damagedid]);
@@ -30249,6 +30279,11 @@ public OnPlayerDeath(playerid, killerid, reason)
 		if(inDM[killerid] > -1 && inDM[playerid] > -1)
 		{
 			Killstreak[killerid]++;
+			if(!KillstreakCheckOn[killerid])
+			{
+				KillstreakCheckTimer[killerid] = SetTimerEx("CheckKillstreakHack", 2500, false, "ii", killerid, Killstreak[killerid]);
+				KillstreakCheckOn[killerid] = true;
+			}
 			if(Killstreak[killerid] % 5 == 0)
 			{
 				PlayerInfo[killerid][Bounty] += (Killstreak[killerid] * 5);
@@ -36228,28 +36263,7 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}VOTE KICK{ffffff} system added! Players with 10,000+ score can start a vote to kick someone if no admins are on!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] {ffff00}Account disable{ffffff} system - trial admin+ can disable a player's account for some time.\n");
-	strcat(update, "{ffffff}NOTE FOR STAFF: You will be informed more about this through the staff channels on Discord.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/warclans{ffffff} - used to get a list of clans which can go to clan war.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} A random fugitive will now spawn with a Sniper Rifle in the Bomb Situation event!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} A list of available interior commands will be shown to player upon entering the interior.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Clan members can now use {ffff00}/clearpeacehours{ffffff} - this will clear all clans' peace hours at the price of 500 tokens.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Clan leaders can now set tiers for offline members of their clan!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Vehicle drivers will no longer be able to drive-by with SMGs.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Some mapping for the ship in Bomb Situation event - made by tw1tch.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added alias {ffff00}/cb{ffffff} for /carbomb.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives' escapes amount will be increased if all cops are killed.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} MVP count display on top of screen in lobby added.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}/tog dchat{ffffff} to toggle donator chat on/off.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Weapon anti-cheat has been fixed and will now work properly, sending warnings for hacked weapons.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Some messages will now display police rank instead of just 'Cop' (e.g. 'Cadet John Doe killed Fugitive...').\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Some custom loadout perks' requirements for cops have been lowered significantly.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fugitives will now be able to exit the prison after 90 seconds in Prison Break.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Adjustments to police ranks (e.g. Chief of Police now requires 10k score, Assistant Chief 7500 score, etc.).\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Discord bot will now properly display if no admins are on when using !admins.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Minor anticheat fixes (e.g. parachute will no longer be considered a hacked weapon).\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed the tokens display which was on top of screen (not necessary, really).\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti mass-kill{ffffff} - players who kill a high number of players in a few seconds now get auto-banned.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
