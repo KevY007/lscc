@@ -2376,6 +2376,10 @@ public CheckKillstreakHack(playerid, killstreak)
 {
 	if(Killstreak[playerid] >= killstreak+20)
 	{
+		PlayerInfo[playerid][Tokens] = 0;
+		PlayerInfo[playerid][Score] = 0;
+		SavePlayer(playerid);
+
 		BanPlayer("SERVER", playerid, sprintf("Mass Kill Hack (%d kills in three seconds)", Killstreak[playerid]-killstreak), true, 8760);
 		SendClientMessageToAllEx(COLOR_ACMD, "SERVER: Bye %s, you stupid cunt!", PlayerName(playerid));
 
@@ -24533,10 +24537,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			if(gettime() > PlayerInfo[playerid][BountyLimitTime])
 			{
-				if(Killstreak[playerid] >= 10)
+				if(Killstreak[playerid] >= 21)
 				{
-					PlayerInfo[playerid][BountyLimitTime] = gettime() + 60; // 10 kills max per minute
-					SendAdminMessage(sprintf("Killstreak disabled for 1 minute on %s: More than 10 kills in one minute.", PlayerName(playerid, true)));
+					PlayerInfo[playerid][BountyLimitTime] = gettime() + 60; // 21 kills max per minute
+					SendAdminMessage(sprintf("Killstreak disabled for 1 minute on %s: More than 21 kills in one minute.", PlayerName(playerid, true)));
 				}
 				Killstreak[playerid]++;
 
@@ -30300,10 +30304,10 @@ public OnPlayerDeath(playerid, killerid, reason)
 			{
 				Killstreak[killerid]++;
 
-				if(Killstreak[killerid] >= 10)
+				if(Killstreak[killerid] >= 21)
 				{
-					PlayerInfo[killerid][BountyLimitTime] = gettime() + 60; // 10 kills max per minute
-					SendAdminMessage(sprintf("Killstreak disabled for 1 minute on %s: More than 10 kills in one minute.", PlayerName(killerid, true)));
+					PlayerInfo[killerid][BountyLimitTime] = gettime() + 60; // 21 kills max per minute
+					SendAdminMessage(sprintf("Killstreak disabled for 1 minute on %s: More than 21 kills in one minute.", PlayerName(killerid, true)));
 				}
 				if(Killstreak[killerid] % 5 == 0)
 				{
