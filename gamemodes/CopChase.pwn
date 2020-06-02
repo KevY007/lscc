@@ -2374,6 +2374,8 @@ new Killstreak[MAX_PLAYERS];
 forward CheckKillstreakHack(playerid, killstreak);
 public CheckKillstreakHack(playerid, killstreak)
 {
+	if(IsPlayerConnected(playerid)) return 0;
+
 	if(Killstreak[playerid] >= killstreak+20)
 	{
 		PlayerInfo[playerid][Tokens] = 0;
@@ -12288,6 +12290,7 @@ CMD:logs(playerid, const params[])
 		Admin\n\
 		Namechange\n\
 		Damage\n\
+		Kills\n\
 		Commands\n\
 		Misc\n\
 		PM\n\
@@ -19393,6 +19396,9 @@ ChangePlayerName(playerid, newname[])
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Damage'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
 
+	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Kills'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
+
 	Log("Namechange", newname, "Name changed from %s to %s.", PlayerInfo[playerid][NameBeforeHide], newname);
 	Log("Namechange", PlayerInfo[playerid][NameBeforeHide], "Name changed to %s.", newname);
 
@@ -24546,7 +24552,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 				if(Killstreak[playerid] % 5 == 0)
 				{
-					PlayerInfo[playerid][Bounty] += (Killstreak[playerid] * 5);
+					//PlayerInfo[playerid][Bounty] += (Killstreak[playerid] * 5);
 
 					SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", PlayerName(playerid), Killstreak[playerid], PlayerInfo[playerid][Bounty]);		
 				}
@@ -30160,6 +30166,16 @@ public OnPlayerDeath(playerid, killerid, reason)
 			CreateCorpse(playerid);
 		}
 	}
+
+	if(killerid != INVALID_PLAYER_ID && playerid != INVALID_PLAYER_ID)
+	{
+		if(IsPlayerConnected(killerid) && IsPlayerConnected(playerid))
+		{
+			new wName[24];
+			GetWeaponName(reason, wName, 24);
+			Log("Kills", PlayerName(killerid), "%s %s killed player %s with %s.", TimeDate(), PlayerName(killerid), PlayerName(playerid), wName);	
+		}
+	}
 	
 	PlayerInfo[playerid][CarBombOn] = -1;
 	playerWounded[playerid] = 0;
@@ -30311,7 +30327,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 				}
 				if(Killstreak[killerid] % 5 == 0)
 				{
-					PlayerInfo[killerid][Bounty] += (Killstreak[killerid] * 5);
+					//PlayerInfo[killerid][Bounty] += (Killstreak[killerid] * 5);
 					SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", PlayerName(killerid), Killstreak[killerid], PlayerInfo[killerid][Bounty]);		
 					if(inDM[killerid] > -1 && PlayerInfo[killerid][inGame] == false && inDM[playerid] != 9) { SetPlayerHealth(killerid, 100.0); SetPlayerArmour(killerid, 100.0); }
 				}
