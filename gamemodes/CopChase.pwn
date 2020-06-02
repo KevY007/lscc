@@ -112,8 +112,8 @@
 new bool:PlayerInvisibleFor[MAX_PLAYERS][MAX_PLAYERS];
 new bool:PlayerHiddenFor[MAX_PLAYERS][MAX_PLAYERS];
 
-new KillstreakCheckTimer[MAX_PLAYERS]; 
-new bool:KillstreakCheckOn[MAX_PLAYERS];
+//new KillstreakCheckTimer[MAX_PLAYERS]; 
+//new bool:KillstreakCheckOn[MAX_PLAYERS];
 
 new bool:h_drivebying[MAX_PLAYERS];
 new bool:Spawning[MAX_PLAYERS];
@@ -343,10 +343,10 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.3"
+#define SCRIPT_VERSION             			"5.6.3-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
-#define SCRIPT_WEBSITE						"ls-cc.com"
+#define SCRIPT_WEBSITE						"ls-cc.info"
 
 #if defined TEST_ENV
 
@@ -1458,6 +1458,8 @@ enum ePlayerData
 	NameBeforeHide[MAX_PLAYER_NAME],
 	ScoreBeforeHide,
 	BountyLimitTime,
+	InteriorsRobbed,
+	CarsRobbed,
 
 	WeaponsAtDeath[13],
 	WeaponsAmmoAtDeath[13],
@@ -1516,6 +1518,7 @@ new PrisonBreakStage = 0;
 new gameMap = 0;
 new bool:fugitiveShown = false;
 new seeCmds[MAX_PLAYERS];
+new bool:watchingAllCmds[MAX_PLAYERS];
 new fugitiveShownCount = 0;
 new fugitiveShownTick = 0;
 new gameStartTick = 0;
@@ -1672,6 +1675,8 @@ new PlayerPressedSprint[MAX_PLAYERS];
 new locationCount = 0;
 new PlayerText:statsBar[MAX_PLAYERS];
 new PlayerText:visibleText[MAX_PLAYERS];
+
+new bool:listeningDM[MAX_PLAYERS];
 
 new bool:weatherActive[MAX_PLAYERS];
 
@@ -2371,6 +2376,7 @@ new reviveTextTimer[MAX_PLAYERS];
 
 new Killstreak[MAX_PLAYERS];
 
+/*
 forward CheckKillstreakHack(playerid, killstreak);
 public CheckKillstreakHack(playerid, killstreak)
 {
@@ -2392,6 +2398,7 @@ public CheckKillstreakHack(playerid, killstreak)
 	KillstreakCheckOn[playerid] = false;
 	return 1;
 }
+*/
 
 new pWeather[MAX_PLAYERS] = -1;
 
@@ -5314,7 +5321,10 @@ new RandomMSG[][] =
 	"You can toggle random weather in copchase with the (/tog weather) command.",
 	"Want to earn some tokens? Kill players with (/bounties) on their heads!",
 	"Foreign language in public chats is not allowed. Please use (/languages) and (/L) for that.",
-	"You can easily swap seats with another player using the (/swapseats) command."
+	"You can easily swap seats with another player using the (/swapseats) command.",
+	"If there are no admins on, high-score players can use (/votekick) to kick cheaters!",
+	"You can unlock achievements for certain actions - escaping as fugitive, arresting fugitives, etc.",
+	"Do you prefer rain over sun? You can set your weather with (/myweather)!"
 };
 
 new RandomHostnames[][] =
@@ -6178,7 +6188,7 @@ public ClearClanWar()
 	WarPoints[1] = 0;
 	WarMembers[0] = 0;
 	WarMembers[1] = 0;
-
+	KillTimer(ClanTimer);
 	foreach(new p : Player)
 	{
 		WarTeam[p] = -1;
@@ -6201,6 +6211,7 @@ HidePlayerFromMap(playerid)
 ShowPlayerOnMap(playerid)
 {
 	if(gameMap == 7) return 0;
+	if(Jammer[playerid] == true) return HidePlayerFromMap(playerid);
 
 	foreach(new p : Player)
 	{
@@ -8195,6 +8206,8 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name_int(0, "BanTime", PlayerInfo[playerid][BanTime]);
 		cache_get_value_name_int(0, "Jailed", PlayerInfo[playerid][Jailed]);
 		cache_get_value_name_int(0, "JailTimeLeft", PlayerInfo[playerid][JailTimeLeft]);
+		cache_get_value_name_int(0, "InteriorsRobbed", PlayerInfo[playerid][InteriorsRobbed]);
+		cache_get_value_name_int(0, "CarsRobbed", PlayerInfo[playerid][CarsRobbed]);
 		cache_get_value_name_int(0, "CopCar", PlayerInfo[playerid][CopCar]);
 		cache_get_value_name_int(0, "Muted", PlayerInfo[playerid][Muted]);
 		cache_get_value_name_int(0, "MuteTimeLeft", PlayerInfo[playerid][MuteTimeLeft]);
@@ -8318,6 +8331,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 
 	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Bounty:[%d]  Arrests:[%d]  Escapes:[%d]  Assault Rifle Extra Ammo:[%d]  Deagle/Shotgun Extra Ammo:[%d]", PlayerInfo[playerid][Bounty], PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
 		PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought]);
+	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Interiors Robbed:[%d] Cars Robbed:[%d] MVPs:[%d]", PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][MVPs]);
 
 	SendClientMessageEx(toshow, COLOR_STATS, "| Admin |  Muted:[%s]  Mute Time Left:[%d]  Last Mute Reason:[%s]", (PlayerInfo[playerid][Muted] >= 1) ? ("Yes") : ("No"), PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	SendClientMessageEx(toshow, COLOR_STATS, "| Admin |  Jailed:[%s]  Jail Time Left:[%d]  Last Jail Reason:[%s]", (PlayerInfo[playerid][Jailed] >= 1) ? ("Yes") : ("No"), PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason]);
@@ -8335,7 +8349,7 @@ SavePlayer(playerid, bool:disconnect = false)
 	if(PlayerInfo[playerid][LoggedIn] == false) return 0;
 	if(Iter_Contains(Bots, playerid)) return 0;
 
-    static DB_Query[10500];
+    static DB_Query[10564];
 
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
 	SET `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
@@ -8347,9 +8361,10 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit], PlayerInfo[playerid][Disabled], PlayerInfo[playerid][DisabledTime], PlayerInfo[playerid][DisabledReason]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Youtuber` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
-	`MuteReason` = '%e', `PlayTime` = %f, `Medkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
+	`MuteReason` = '%e', `PlayTime` = %f, `Medkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
 	PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
-	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][Lockpicks], PlayerInfo[playerid][FightStyle]);
+	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][Lockpicks],\
+	PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `MOTD` = 'N/A'", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1]);
@@ -9635,6 +9650,9 @@ new bool:MonsterMode;
 new bool:longerCopChase;
 
 new mvpdude;
+
+new N_word_count = 0;
+
 public OnGameModeInit()
 {
 	#if defined PROFILER_PROFILER_INC
@@ -9645,6 +9663,8 @@ public OnGameModeInit()
 	SetTimer("HourUpdateTimer", 3600000, true);
 	ClanWarOn = false;
 	BombPlanted = false;
+
+	N_word_count = 0;
 
 	WeaponAC_Enabled = true;
 	ClearVoteKick(4);
@@ -9792,6 +9812,8 @@ public OnGameModeInit()
 				`MOTD` varchar(128) NOT NULL DEFAULT 'NaN',\
 				`Medkits` int(11) NOT NULL DEFAULT '0',\
 				`Lockpicks` int(11) NOT NULL DEFAULT '0',\
+				`InteriorsRobbed` int(11) NOT NULL DEFAULT '0',\
+				`CarsRobbed` int(11) NOT NULL DEFAULT '0',\
 				`FightingStyle` int(3) NOT NULL DEFAULT '4',\
 				`DiscordID` varchar(18) NOT NULL DEFAULT 'NaN',\
 				`Email` varchar(321) NOT NULL DEFAULT 'NaN',\
@@ -11123,6 +11145,13 @@ public CompletePlayerCuff(target, playerid)
 				PlayerInfo[playerid][Score] += 10;
 				PlayerInfo[playerid][Arrests]++;
 				GivePlayerTokens(playerid, 50);
+
+				if(PlayerInfo[playerid][Arrests] % 10 == 0)
+				{
+					UnlockAchievementForPlayer(playerid, PlayerInfo[playerid][Arrests]*15, sprintf("~y~%d arrests!~n~~w~Reward: %d tokens.", PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Arrests]*15));
+					SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d arrests!", PlayerName(playerid, true), PlayerInfo[playerid][Arrests]);
+				}
+
 				SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has apprehended Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(target, true)));
 			}
 			else 
@@ -12291,6 +12320,7 @@ CMD:logs(playerid, const params[])
 		Namechange\n\
 		Damage\n\
 		Kills\n\
+		Deaths\n\
 		Commands\n\
 		Misc\n\
 		PM\n\
@@ -12929,7 +12959,7 @@ CMD:pm(playerid, const params[])
 		{
 		    if(PlayerInfo[z][LoggedIn] == true)
 		    {
-		        if(PlayerInfo[z][Admin] >= 5 && seeCmds[z] == playerid)
+		        if(PlayerInfo[z][Admin] >= 5 && (seeCmds[z] == playerid || watchingAllCmds[z] == true))
 		        {
 		            if(PlayerInfo[playerid][Admin] < 5) SendClientMessageEx(z, COLOR_BROWN, "[SEECMDS] %s PM'ed %s: %s", PlayerName(playerid), PlayerName(iPlayer), iText);
 		        }
@@ -12997,7 +13027,6 @@ public OnPlayerText(playerid, text[])
     new stringa[256];
 	PlayerInfo[playerid][lastChatTick] = GetTickCount();
 
-
 	if(AutoOOC[playerid] == true)
 	{	
 		cmd_o(playerid, text);
@@ -13016,6 +13045,9 @@ public OnPlayerText(playerid, text[])
 		toupper(text[0]);
    		format(stringa,sizeof(stringa),"%s says: %s", PlayerName(playerid, true, true), text);
    	}
+
+	if(strfind(text, "nigga", true) != -1) N_word_count++;
+
   	new
 	string2[128],
 	splitpos;
@@ -13633,10 +13665,13 @@ public OnPlayerConnect(playerid)
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
 
-	KillstreakCheckOn[playerid] = false;
+	watchingAllCmds[playerid] = false;
+
+	//KillstreakCheckOn[playerid] = false;
 	PlayerInfo[playerid][BountyLimitTime] = gettime();
 
 	VoteKickVoted[playerid] = false;
+	listeningDM[playerid] = false;
 
 	SetPVarInt(playerid, "WeaponHackLagWarns", 0);
 	SetPVarInt(playerid, "WeaponHackWarns", 0);
@@ -14492,8 +14527,8 @@ public OnPlayerDisconnect(playerid, reason)
 
 	KillTimer(ClearClanTimer[playerid]);
 
-	KillstreakCheckOn[playerid] = false;
-	KillTimer(KillstreakCheckTimer[playerid]);
+	//KillstreakCheckOn[playerid] = false;
+	//KillTimer(KillstreakCheckTimer[playerid]);
 
 	if(Iter_Contains(WarMembers, playerid)) 
 	{
@@ -15189,6 +15224,12 @@ public PlayerActionTimer(playerid, action_type, target)
 					ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 					TogglePlayerControllable(playerid, true);
 					SetPlayerShot(playerid, "Police cruiser robbery");
+					PlayerInfo[playerid][CarsRobbed]++;		
+					if(PlayerInfo[playerid][CarsRobbed] % 10 == 0)
+					{
+						UnlockAchievementForPlayer(playerid, PlayerInfo[playerid][CarsRobbed]*10, sprintf("~y~%d cars robbed!~n~~w~Reward: %d tokens.", PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][CarsRobbed]*10));
+						SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d cars robbed!", PlayerName(playerid, true), PlayerInfo[playerid][CarsRobbed]);
+					}
 					new prize = random(3);
 					switch(prize)
 					{
@@ -15447,6 +15488,12 @@ public PlayerActionTimer(playerid, action_type, target)
 					
 					ClearAnimations(playerid);
 					isTeleportRobbed[target] = true;
+					PlayerInfo[playerid][InteriorsRobbed]++;		
+					if(PlayerInfo[playerid][InteriorsRobbed] % 10 == 0)
+					{
+						UnlockAchievementForPlayer(playerid, PlayerInfo[playerid][InteriorsRobbed]*10, sprintf("~y~%d interiors robbed!~n~~w~Reward: %d tokens.", PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][InteriorsRobbed]*10));
+						SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d interiors robbed!", PlayerName(playerid, true), PlayerInfo[playerid][InteriorsRobbed]);
+					}
 					switch(TeleportInfo[target][TeleportType])
 					{
 						case 0:
@@ -15590,7 +15637,7 @@ CMD:medkit(playerid, const params[])
 	}
 	else if(!strcmp(option, "buy"))
 	{
-		if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only buy medkits in the lobby!");
+		if(PlayerInfo[playerid][inGame] == true || Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only buy medkits in the lobby!");
 		if(PlayerInfo[playerid][Tokens] < 50) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You dont have enough tokens!");
 		if(PlayerInfo[playerid][MedKit] >= 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't have more than 5 medkits on you at once!");
 		PlayerInfo[playerid][Tokens] -= 50;
@@ -18030,7 +18077,7 @@ public OnPlayerCommandPerformed(playerid,cmdtext[], success)
 		{
 		    if(PlayerInfo[z][LoggedIn] == true)
 		    {
-		        if(PlayerInfo[z][Admin] >= 5 && seeCmds[z] == playerid)
+		        if(PlayerInfo[z][Admin] >= 5 && (seeCmds[z] == playerid || watchingAllCmds[z] == true))
 		        {
 		            if(PlayerInfo[playerid][Admin] < 5) SendClientMessageEx(z, COLOR_BROWN, "[SEECMDS] %s used command %s", PlayerName(playerid, true), cmdtext);
 		        }
@@ -19397,6 +19444,9 @@ ChangePlayerName(playerid, newname[])
 	mysql_tquery(Database, string);
 
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Kills'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
+
+	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Deaths'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
 
 	Log("Namechange", newname, "Name changed from %s to %s.", PlayerInfo[playerid][NameBeforeHide], newname);
@@ -22876,6 +22926,12 @@ StopGame(reason)
 			}
 		}
 
+		if(PlayerInfo[i][Escapes] % 10 == 0)
+		{
+			UnlockAchievementForPlayer(i, PlayerInfo[i][Escapes]*10, sprintf("~y~%d escapes!~n~~w~Reward: %d tokens.", PlayerInfo[i][Escapes], PlayerInfo[i][Escapes]*10));
+			SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d escapes!", PlayerName(i, true), PlayerInfo[i][Escapes]);
+		}
+
 		HoldingBomb[i] = false;
 		DefusingBomb[i] = false;
 		beanbagProtection[i] = false;
@@ -22981,6 +23037,12 @@ StopGame(reason)
 		GivePlayerTokens(MVP_id, 75);
 		SendClientMessageEx(MVP_id, COLOR_YELLOW, ">>{ffffff} You were MVP this round and received 75 tokens as reward!");
 		SendClientMessageEx(MVP_id, COLOR_GREEN, "TIP:{ffffff} You can use {ffff00}/musickit{ffffff} to change the music which plays when you're MVP!");
+
+		if(PlayerInfo[MVP_id][MVPs] % 10 == 0)
+		{
+			UnlockAchievementForPlayer(MVP_id, PlayerInfo[MVP_id][MVPs]*10, sprintf("~y~%d MVPs!~n~~w~Reward: %d tokens.", PlayerInfo[MVP_id][MVPs], PlayerInfo[MVP_id][MVPs]*10));
+			SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d MVPs!", PlayerName(MVP_id, true), PlayerInfo[MVP_id][MVPs]);
+		}
 	}
 
 	#if defined dcconnector_included
@@ -24195,9 +24257,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		{
 			if(WarTeam[playerid] == WarTeam[damagedid])
 			{
-				damage = 0.0;
-				penetration = 0.0;
 				GameTextForPlayer(playerid, "~y~WATCH YOUR FIRE ~n~~r~NO TEAMKILL", 3000, 4);	
+				return 0;
 			}		
 		}
 
@@ -24529,11 +24590,13 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You have been wounded, dragging stopped.");
 			}
 
+			/*
 			if(!KillstreakCheckOn[playerid])
 			{
 				KillstreakCheckTimer[playerid] = SetTimerEx("CheckKillstreakHack", 2500, false, "ii", playerid, Killstreak[playerid]);
 				KillstreakCheckOn[playerid] = true;
 			}
+			*/
 
 			if(Killstreak[damagedid] >= 5)
 			{
@@ -24543,10 +24606,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			if(gettime() > PlayerInfo[playerid][BountyLimitTime])
 			{
-				if(Killstreak[playerid] >= 21)
+				if(Killstreak[playerid] >= 10)
 				{
-					PlayerInfo[playerid][BountyLimitTime] = gettime() + 60; // 21 kills max per minute
-					SendAdminMessage(sprintf("Killstreak disabled for 1 minute on %s: More than 21 kills in one minute.", PlayerName(playerid, true)));
+					PlayerInfo[playerid][BountyLimitTime] = gettime() + 30; // 21 kills max per minute
+					SendAdminMessage(sprintf("Killstreak disabled for 30 seconds on %s: More than 10 kills in 30 seconds.", PlayerName(playerid, true)));
 				}
 				Killstreak[playerid]++;
 
@@ -26179,7 +26242,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 	new Float:percentPeopleTTL = FugitivePercentage;
 
-	if(gameMap == 5 || gameMap == 6 || gameMap == 7 || gameMap == 9) percentPeopleTTL = EventFugitivePercentage; // i left out GameMap 8 to balance it out a bit
+	if(gameMap == 5 || gameMap == 6 || gameMap == 7 || gameMap == 8 || gameMap == 9) percentPeopleTTL = EventFugitivePercentage;
 
 	new fugitives = floatround(Iter_Count(gamePlayers) * (percentPeopleTTL / 100), floatround_round);
 
@@ -30173,7 +30236,10 @@ public OnPlayerDeath(playerid, killerid, reason)
 		{
 			new wName[24];
 			GetWeaponName(reason, wName, 24);
+			if(strlen(wName) < 1) format(wName, sizeof wName, "Unknown/Fists");
+
 			Log("Kills", PlayerName(killerid), "%s %s killed player %s with %s.", TimeDate(), PlayerName(killerid), PlayerName(playerid), wName);	
+			Log("Deaths", PlayerName(playerid), "%s %s was killed by %s with %s.", TimeDate(), PlayerName(playerid), PlayerName(killerid), wName);
 		}
 	}
 	
@@ -30199,6 +30265,20 @@ public OnPlayerDeath(playerid, killerid, reason)
 		new deathText[70];
 		format(deathText, sizeof(deathText), "~w~You have been killed by ~r~%s (%d) ~w~!", PlayerName(killerid), killerid);
 		GameTextForPlayer(playerid, deathText, 3500, 4);
+
+		SendClientMessageEx(killerid, COLOR_GREEN, "[KILL] You killed player %s!", PlayerName(playerid, true));
+
+		foreach(new i : Player)
+		{
+			if(PlayerInfo[i][Admin] > 1 && listeningDM[i] == true)
+			{			
+				new wName[24];
+				GetWeaponName(reason, wName, 24);
+				if(strlen(wName) < 1) format(wName, sizeof wName, "Unknown/Fists");
+
+				SendClientMessageEx(i, COLOR_BROWN, "[DEATHMATCH KILL]{c9c9c9} %s has killed playerd %s with %s.", PlayerName(killerid), PlayerName(playerid), wName);
+			}
+		}
 	}
 
 	new Float:x, Float:y, Float:z;
@@ -30310,20 +30390,22 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 		if(inDM[killerid] > -1 && inDM[playerid] > -1)
 		{
+			/*
 			if(!KillstreakCheckOn[killerid])
 			{
 				KillstreakCheckTimer[killerid] = SetTimerEx("CheckKillstreakHack", 2500, false, "ii", killerid, Killstreak[killerid]);
 				KillstreakCheckOn[killerid] = true;
 			}
+			*/
 
 			if(gettime() > PlayerInfo[killerid][BountyLimitTime])
 			{
 				Killstreak[killerid]++;
 
-				if(Killstreak[killerid] >= 21)
+				if(Killstreak[killerid] >= 10)
 				{
-					PlayerInfo[killerid][BountyLimitTime] = gettime() + 60; // 21 kills max per minute
-					SendAdminMessage(sprintf("Killstreak disabled for 1 minute on %s: More than 21 kills in one minute.", PlayerName(killerid, true)));
+					PlayerInfo[killerid][BountyLimitTime] = gettime() + 30; // 10 kills per 30 seconds
+					SendAdminMessage(sprintf("Killstreak disabled for 30 seconds minute on %s: More than 10 kills in 30 seconds", PlayerName(killerid, true)));
 				}
 				if(Killstreak[killerid] % 5 == 0)
 				{
@@ -30418,17 +30500,24 @@ public OnPlayerDeath(playerid, killerid, reason)
     return 1;
 }
 
+UnlockAchievementForPlayer(playerid, prize, msg[])
+{
+	ShowInfoBox(playerid, "~g~~h~~h~Achievement Unlocked!", msg, 5);
+	GivePlayerTokens(playerid, prize);
+	PlayAudioStreamForPlayer(playerid, PlayerInfo[playerid][MusicKit]);
+	PlayerInfo[playerid][Score] += 5;
+	return 1;
+}
+
 CMD:damages(playerid, const params[])
 {
-	new id, Float: pPos[3];
-	
+	new id;
+
 	if(sscanf(params, "u", id)) 
 		return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] damages [playerid/PartOfName]");
 
 	if(!IsPlayerConnected(id)) 
 		return SendClientMessage(playerid, COLOR_RED, "Playerid is not an active player.");
-	
-	GetPlayerPos(playerid, pPos[0], pPos[1], pPos[2]);
 
 	ShowPlayerDamages(id, playerid);
 	return 1;
@@ -34221,7 +34310,7 @@ CMD:o(playerid, const params[])
   	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] o(oc) (text)");
 
 	if(strfind(iText, "nigger", true) != -1) strreplace(iText, "nigger", "lover");
-	if(strfind(iText, "nigga", true) != -1) strreplace(iText, "nigga", "niBBaroni-macaroni");
+	if(strfind(iText, "nigga", true) != -1){ strreplace(iText, "nigga", "niBBaroni-macaroni"); N_word_count++; }
 	if(strfind(iText, "retard", true) != -1) strreplace(iText, "retard", "beautiful");
 	if(strfind(iText, "pussy", true) != -1) strreplace(iText, "pussy", "cupcake");
 	if(strfind(iText, "pussies", true) != -1) strreplace(iText, "pussies", "cupcakes");
@@ -35022,9 +35111,20 @@ CMD:autojoin(playerid, const params[])
 	return 1;
 }
 
+CMD:seecmdsall(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	if(seeCmds[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are watching someone's commands already!");
+
+	watchingAllCmds[playerid] = !watchingAllCmds[playerid];
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} %s watching all players' commands.", watchingAllCmds[playerid] == true ? "Now" : "No longer");
+	return 1;
+}
+
 CMD:seecmds(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	if(watchingAllCmds[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are watching everyone's commands already!");
 
 	new iTarget;
 
@@ -35530,6 +35630,7 @@ CMD:addtowar(playerid, const params[])
 	return 1;
 }
 
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -35550,7 +35651,7 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap /stopvotekick", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr) /removecorpses", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr) /removecorpses /dmlisten", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
@@ -35577,7 +35678,7 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 5)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only)", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds /cough /jumpcar /turncar /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds(all) /cough /jumpcar /turncar /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin ", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /changemapstatus (/cms)", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan", AdminLevelNameEx(5, true)));
@@ -36299,19 +36400,48 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	return 1;
 }*/
 
+CMD:n_word_count(playerid)
+{
+	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER:{ffffff} The N-word was said {ffff00}%d{ffffff} times from last server restart.", N_word_count);
+	return 1;
+}
+
 CMD:update(playerid)
 {
 	new update[2500];
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}Anti mass-kill{ffffff} - players who kill a high number of players in a few seconds now get auto-banned.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}ACHIEVEMENTS{ffffff} - if you perform specific actions (arrest fugitives, escape as fugitive...),\n");
+	strcat(update, "you will unlock an achievement and get a reward for it! This was implemented as alternative to the killstreaks.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added {ffff00}/dmlisten{ffffff} to show kills in deathmatch.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Idlewood Motel mapping by {ffff00}tw1tch{ffffff} (god help us).\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Motel interior mapping by {ffff00}tw1tch{ffffff}.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a counter for amount of interiors and cars a player has robbed. They will also show in /stats.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Kills and deaths will now be logged in /logs.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan wars SHOULD no longer skip rounds. I am not 100 percent sure on this though.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Lowered /votekick score requirements a bit.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players can no longer buy medkits in clan war.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Bomb situation event will now split players in teams 50/50.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Improved the jammer a bit - fugitives using it should no longer flicker on the radar.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Updated the server website's URL to the correct domain (.info).\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Players will no longer receive bounties for killstreaks due to security issues.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Free", "Tokens");
 	return 1;
+}
+
+CMD:dmlisten(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+  
+   	listeningDM[playerid] = !listeningDM[playerid];
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You will %s see kills in deathmatch.", listeningDM[playerid] == true ? "now" : "no longer");
+
+    return 1;
 }
 
 CMD:votekick(playerid, const params[])
@@ -36326,9 +36456,9 @@ CMD:votekick(playerid, const params[])
 	}
 	if(playerCount <= 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Not enough players are online! Please use /dcpm.");
 
-	if(playerCount < 5) MINIMUM_SCORE_REQUIREMENT = 10000;
-	else if(playerCount >= 5 && playerCount <= 10) MINIMUM_SCORE_REQUIREMENT = 15000;
-	else MINIMUM_SCORE_REQUIREMENT = 20000;
+	if(playerCount < 5) MINIMUM_SCORE_REQUIREMENT = 7500;
+	else if(playerCount >= 5 && playerCount <= 10) MINIMUM_SCORE_REQUIREMENT = 12500;
+	else MINIMUM_SCORE_REQUIREMENT = 15000;
 
 	if(PlayerInfo[playerid][Score] < MINIMUM_SCORE_REQUIREMENT) return SendClientMessageEx(playerid, COLOR_RED, "You need at least %d score to use this!", MINIMUM_SCORE_REQUIREMENT);
 	new target, reason[64];
@@ -36789,7 +36919,7 @@ CMD:bounty(playerid, const params[])
 	{
 		PlayerInfo[playerid][Tokens] -= (amount + floatround((amount * 0.2))); // 20 percent extra fee for anonymous bounties
 		PlayerInfo[target][Bounty] += amount;
-		SendAdminMessage(sprintf("Anonymous bounty on %s has been set by %s (%d) !", PlayerName(target), PlayerName(playerid), playerid), 4);
+		SendAdminMessage(sprintf("Anonymous bounty on %s has been set by %s (%d) !", PlayerName(target), PlayerName(playerid), playerid), PlayerInfo[playerid][Admin]);
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "|______________________________[BOUNTY]______________________________|");
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "BY:{ffffff} Stranger.");
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "ON:{ffffff} %s", PlayerName(target, true));
@@ -36835,6 +36965,7 @@ CMD:jammer(playerid)
 
 	PlayerInfo[playerid][Tokens] -= 50;
 	Jammer[playerid] = true;
+	HidePlayerFromMap(playerid);
 	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You have activated a jammer for 50 tokens! Cops will not be able to see you on the map for 60 seconds!");
 	
 	new jammerLevel = 1;
@@ -37242,7 +37373,7 @@ public ClanWarHandler(init, accept)
 		}
 	}
 
-	if(aliveMembers[0] == 0) // initiating clan members are dead
+	if(aliveMembers[0] == 0 && aliveMembers[1] > 0) // initiating clan members are dead
 	{
 		WarRound++;
 		WarPoints[1]++;
@@ -37251,11 +37382,12 @@ public ClanWarHandler(init, accept)
 		foreach(new w : WarMembers)
 		{
 			SendClientMessageEx(w, COLOR_YELLOW, "Round ended!{ffffff} Please wait...");
+			SendClientMessageEx(w, COLOR_YELLOW, "[INFO]{ffffff} If this is a bug, screenshot it and send to developers. (ID:0)");
 		}
 		printf("[CLAN WAR] All members of %s are dead! Advancing from round %d to round %d.", ClanData[GetClanBySQL(WarClan[0])][Name], WarRound-1, WarRound);
 		return 1;
 	}
-	else if(aliveMembers[1] == 0) // accepting clan members are dead
+	else if(aliveMembers[1] == 0 && aliveMembers[0] > 0) // accepting clan members are dead
 	{
 		WarRound++;
 		WarPoints[0]++;
@@ -37264,14 +37396,29 @@ public ClanWarHandler(init, accept)
 		foreach(new w : WarMembers)
 		{
 			SendClientMessageEx(w, COLOR_YELLOW, "Round ended!{ffffff} Please wait...");
+			SendClientMessageEx(w, COLOR_YELLOW, "[INFO]{ffffff} If this is a bug, screenshot it and send to developers. (ID:1)");
 		}
 		printf("[CLAN WAR] All members of %s are dead! Advancing from round %d to round %d.", ClanData[GetClanBySQL(WarClan[1])][Name], WarRound-1, WarRound);
 		return 1;
 	}
-	else
+	else if(aliveMembers[1] > 0 && aliveMembers[0] > 0) // both clans members are alive
 	{
 		return printf("[CLAN WAR] %s has %d members alive. ; %s has %d members alive.", ClanData[GetClanBySQL(WarClan[0])][Name], aliveMembers[0], ClanData[GetClanBySQL(WarClan[1])][Name], aliveMembers[1]);
 	}
+	else if(aliveMembers[1] == 0 && aliveMembers[0] == 0) // both clans members are dead
+	{
+		WarRound++;
+		WarPoints[random(1)]++;
+
+		AdvanceWarRound();
+		foreach(new w : WarMembers)
+		{
+			SendClientMessageEx(w, COLOR_YELLOW, "Round ended!{ffffff} Please wait...");
+			SendClientMessageEx(w, COLOR_YELLOW, "[INFO]{ffffff} If this is a bug, screenshot it and send to developers. (ID:2)");
+		}
+		printf("[CLAN WAR] Members of both teams are dead! Advancing from round %d to round %d.", WarRound-1, WarRound);		
+	}
+	return 1;
 }
 
 forward PutPlayerInWar(w);
@@ -37514,7 +37661,8 @@ AdvanceWarRound()
 		}
 		case 1..4:
 		{
-			foreach(new w : WarMembers){ 
+			foreach(new w : WarMembers)
+			{ 
 				SetTimerEx("PutPlayerInWar", (!IsPlayerSpawned(w) ? randomEx(5000, 6000) : randomEx(2000, 3000)), false, "i", w); 
 			}
 		}
@@ -39722,6 +39870,8 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "Admin", PlayerInfo[playerid][Admin]);
 		cache_get_value_name_int(0, "Donator", PlayerInfo[playerid][Donator]);
 		cache_get_value_name_int(0, "Tokens", PlayerInfo[playerid][Tokens]);
+		cache_get_value_name_int(0, "InteriorsRobbed", PlayerInfo[playerid][InteriorsRobbed]);
+		cache_get_value_name_int(0, "CarsRobbed", PlayerInfo[playerid][CarsRobbed]);
 		cache_get_value_name_int(0, "LobbySkin", PlayerInfo[playerid][LobbySkin]);
 		cache_get_value_name_int(0, "Banned", PlayerInfo[playerid][Banned]);
 		cache_get_value_name_int(0, "Disabled", PlayerInfo[playerid][Disabled]);
