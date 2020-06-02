@@ -11,7 +11,7 @@
 // MySQL DB Struct Pending Updates:
 /*
 
-*/ 
+*/
 
 // FYI; All those mappings in the script, are not by me (KevY), they are from unbelievable_10 mostly.
 // Some proper mappings like Prison, Bank were by Spredde and Keanu_Petrosayan for this server.
@@ -1457,6 +1457,7 @@ enum ePlayerData
 	ConnectionHours,
 	NameBeforeHide[MAX_PLAYER_NAME],
 	ScoreBeforeHide,
+	BountyLimitTime,
 
 	WeaponsAtDeath[13],
 	WeaponsAmmoAtDeath[13],
@@ -13626,6 +13627,7 @@ public OnPlayerConnect(playerid)
 	SpyType[playerid] = SPY_TYPE_NONE;
 
 	KillstreakCheckOn[playerid] = false;
+	PlayerInfo[playerid][BountyLimitTime] = gettime();
 
 	VoteKickVoted[playerid] = false;
 
@@ -24517,7 +24519,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You have been wounded, dragging stopped.");
 			}
 
-			Killstreak[playerid]++;
 			if(!KillstreakCheckOn[playerid])
 			{
 				KillstreakCheckTimer[playerid] = SetTimerEx("CheckKillstreakHack", 2500, false, "ii", playerid, Killstreak[playerid]);
@@ -24530,20 +24531,31 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}				
 			Killstreak[damagedid] = 0;
 
-			if(Killstreak[playerid] % 5 == 0)
+			if(gettime() > PlayerInfo[playerid][BountyLimitTime])
 			{
-				PlayerInfo[playerid][Bounty] += (Killstreak[playerid] * 5);
-				SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", PlayerName(playerid), Killstreak[playerid], PlayerInfo[playerid][Bounty]);		
-			}		
+				if(Killstreak[playerid] >= 10)
+				{
+					PlayerInfo[playerid][BountyLimitTime] = gettime() + 60; // 10 kills max per minute
+					SendAdminMessage(sprintf("Killstreak disabled for 1 minute on %s: More than 10 kills in one minute.", PlayerName(playerid, true)));
+				}
+				Killstreak[playerid]++;
 
-			if(PlayerInfo[damagedid][Bounty] > 0)
-			{
-				if(PlayerInfo[damagedid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(playerid, true), PlayerInfo[damagedid][Bounty], PlayerName(damagedid, true));
-				GivePlayerTokens(playerid, HappyHours == true ? floatround(PlayerInfo[damagedid][Bounty]/2) : PlayerInfo[damagedid][Bounty]);
-				SendClientMessageEx(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[damagedid][Bounty]);
-				PlayerInfo[damagedid][Bounty] = 0;
-				SendClientMessage(damagedid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
-			}					
+				if(Killstreak[playerid] % 5 == 0)
+				{
+					PlayerInfo[playerid][Bounty] += (Killstreak[playerid] * 5);
+
+					SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", PlayerName(playerid), Killstreak[playerid], PlayerInfo[playerid][Bounty]);		
+				}
+
+				if(PlayerInfo[damagedid][Bounty] > 0)
+				{
+					if(PlayerInfo[damagedid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(playerid, true), PlayerInfo[damagedid][Bounty], PlayerName(damagedid, true));
+					GivePlayerTokens(playerid, HappyHours == true ? floatround(PlayerInfo[damagedid][Bounty]/2) : PlayerInfo[damagedid][Bounty]);
+					SendClientMessageEx(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[damagedid][Bounty]);
+					PlayerInfo[damagedid][Bounty] = 0;
+					SendClientMessage(damagedid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
+				}		
+			}			
 
 			if(PlayerInfo[damagedid][currentTeam] == 1)
 			{
@@ -30278,17 +30290,27 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 		if(inDM[killerid] > -1 && inDM[playerid] > -1)
 		{
-			Killstreak[killerid]++;
 			if(!KillstreakCheckOn[killerid])
 			{
 				KillstreakCheckTimer[killerid] = SetTimerEx("CheckKillstreakHack", 2500, false, "ii", killerid, Killstreak[killerid]);
 				KillstreakCheckOn[killerid] = true;
 			}
-			if(Killstreak[killerid] % 5 == 0)
+
+			if(gettime() > PlayerInfo[killerid][BountyLimitTime])
 			{
-				PlayerInfo[killerid][Bounty] += (Killstreak[killerid] * 5);
-				SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", PlayerName(killerid), Killstreak[killerid], PlayerInfo[killerid][Bounty]);		
-				if(inDM[killerid] > -1 && PlayerInfo[killerid][inGame] == false && inDM[playerid] != 9) { SetPlayerHealth(killerid, 100.0); SetPlayerArmour(killerid, 100.0); }
+				Killstreak[killerid]++;
+
+				if(Killstreak[killerid] >= 10)
+				{
+					PlayerInfo[killerid][BountyLimitTime] = gettime() + 60; // 10 kills max per minute
+					SendAdminMessage(sprintf("Killstreak disabled for 1 minute on %s: More than 10 kills in one minute.", PlayerName(killerid, true)));
+				}
+				if(Killstreak[killerid] % 5 == 0)
+				{
+					PlayerInfo[killerid][Bounty] += (Killstreak[killerid] * 5);
+					SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", PlayerName(killerid), Killstreak[killerid], PlayerInfo[killerid][Bounty]);		
+					if(inDM[killerid] > -1 && PlayerInfo[killerid][inGame] == false && inDM[playerid] != 9) { SetPlayerHealth(killerid, 100.0); SetPlayerArmour(killerid, 100.0); }
+				}
 			}
 		}
 		if(Killstreak[playerid] >= 5)
