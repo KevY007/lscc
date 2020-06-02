@@ -22623,7 +22623,12 @@ StopGame(reason)
 
 			foreach(new i : Fugitives)
 			{
-				PlayerInfo[i][Escapes]++;
+				PlayerInfo[i][Escapes]++;		
+				if(PlayerInfo[i][Escapes] % 10 == 0)
+				{
+					UnlockAchievementForPlayer(i, PlayerInfo[i][Escapes]*10, sprintf("~y~%d escapes!~n~~w~Reward: %d tokens.", PlayerInfo[i][Escapes], PlayerInfo[i][Escapes]*10));
+					SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d escapes!", PlayerName(i, true), PlayerInfo[i][Escapes]);
+				}
 				PlayerInfo[i][Score] += 5;
 				GivePlayerTokens(i, 100);
 				if(gameMap == 5) PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 250);
@@ -22924,12 +22929,6 @@ StopGame(reason)
 			{
 				StopAudioStreamForPlayer(i);
 			}
-		}
-
-		if(PlayerInfo[i][Escapes] % 10 == 0)
-		{
-			UnlockAchievementForPlayer(i, PlayerInfo[i][Escapes]*10, sprintf("~y~%d escapes!~n~~w~Reward: %d tokens.", PlayerInfo[i][Escapes], PlayerInfo[i][Escapes]*10));
-			SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d escapes!", PlayerName(i, true), PlayerInfo[i][Escapes]);
 		}
 
 		HoldingBomb[i] = false;
