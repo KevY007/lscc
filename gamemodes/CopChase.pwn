@@ -112,8 +112,10 @@
 new bool:PlayerInvisibleFor[MAX_PLAYERS][MAX_PLAYERS];
 new bool:PlayerHiddenFor[MAX_PLAYERS][MAX_PLAYERS];
 
-//new KillstreakCheckTimer[MAX_PLAYERS]; 
-//new bool:KillstreakCheckOn[MAX_PLAYERS];
+// ANTI FAKE KILL
+new FakeKillCheckTimer[MAX_PLAYERS]; 
+new bool:FakeKillCheckOn[MAX_PLAYERS];
+new FakeKillDeaths[MAX_PLAYERS];
 
 new bool:h_drivebying[MAX_PLAYERS];
 new bool:Spawning[MAX_PLAYERS];
@@ -343,7 +345,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.3-R1"
+#define SCRIPT_VERSION             			"5.6.3-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -2376,29 +2378,31 @@ new reviveTextTimer[MAX_PLAYERS];
 
 new Killstreak[MAX_PLAYERS];
 
-/*
-forward CheckKillstreakHack(playerid, killstreak);
-public CheckKillstreakHack(playerid, killstreak)
-{
-	if(IsPlayerConnected(playerid)) return 0;
 
-	if(Killstreak[playerid] >= killstreak+20)
+forward FakeKillCheckHack(playerid, deaths);
+public FakeKillCheckHack(playerid, deaths)
+{
+	printf("Fake kill timer for %s ended! Player has %d deaths, %d deaths 3 seconds ago.", PlayerName(playerid, true), FakeKillDeaths[playerid], deaths);
+	if(FakeKillDeaths[playerid] >= deaths+10)
 	{
+		printf("%s has too many deaths! Banning them now...", PlayerName(playerid, true));
 		PlayerInfo[playerid][Tokens] = 0;
 		PlayerInfo[playerid][Score] = 0;
 		SavePlayer(playerid);
 
-		BanPlayer("SERVER", playerid, sprintf("Mass Kill Hack (%d kills in three seconds)", Killstreak[playerid]-killstreak), true, 8760);
+		BanPlayer("SERVER", playerid, sprintf("s0beit ; Fake Kill (%d deaths in 3 seconds)", FakeKillDeaths[playerid]-deaths), true, 8760);
 		SendClientMessageToAllEx(COLOR_ACMD, "SERVER: Bye %s, you stupid cunt!", PlayerName(playerid));
 
 		SendClientMessageEx(playerid, COLOR_YELLOW, "[INFO]{ffffff} You were banned automatically by the anticheat.");
 		SendClientMessageEx(playerid, COLOR_YELLOW, "If this was a mistake, please appeal and report it to the developers.");
 	}
-	KillTimer(KillstreakCheckTimer[playerid]);
-	KillstreakCheckOn[playerid] = false;
+	FakeKillDeaths[playerid] = 0;
+	KillTimer(FakeKillCheckTimer[playerid]);
+	FakeKillCheckOn[playerid] = false;
+	printf("Cleared fake kill deaths timer for %s .", PlayerName(playerid, true));
 	return 1;
 }
-*/
+
 
 new pWeather[MAX_PLAYERS] = -1;
 
@@ -13667,7 +13671,8 @@ public OnPlayerConnect(playerid)
 
 	watchingAllCmds[playerid] = false;
 
-	//KillstreakCheckOn[playerid] = false;
+	FakeKillCheckOn[playerid] = false;
+	FakeKillDeaths[playerid] = 0;
 	PlayerInfo[playerid][BountyLimitTime] = gettime();
 
 	VoteKickVoted[playerid] = false;
@@ -14527,8 +14532,8 @@ public OnPlayerDisconnect(playerid, reason)
 
 	KillTimer(ClearClanTimer[playerid]);
 
-	//KillstreakCheckOn[playerid] = false;
-	//KillTimer(KillstreakCheckTimer[playerid]);
+	FakeKillCheckOn[playerid] = false;
+	KillTimer(FakeKillCheckTimer[playerid]);
 
 	if(Iter_Contains(WarMembers, playerid)) 
 	{
@@ -24589,14 +24594,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You have been wounded, dragging stopped.");
 			}
 
-			/*
-			if(!KillstreakCheckOn[playerid])
-			{
-				KillstreakCheckTimer[playerid] = SetTimerEx("CheckKillstreakHack", 2500, false, "ii", playerid, Killstreak[playerid]);
-				KillstreakCheckOn[playerid] = true;
-			}
-			*/
-
 			if(Killstreak[damagedid] >= 5)
 			{
 				SendClientMessageEx(damagedid, -1, "You have lost your killstreak. {ffff00}(%d kills)", Killstreak[damagedid]);
@@ -24605,10 +24602,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			if(gettime() > PlayerInfo[playerid][BountyLimitTime])
 			{
-				if(Killstreak[playerid] >= 10)
+				if(Killstreak[playerid] >= 11)
 				{
-					PlayerInfo[playerid][BountyLimitTime] = gettime() + 30; // 21 kills max per minute
-					SendAdminMessage(sprintf("Killstreak disabled for 30 seconds on %s: More than 10 kills in 30 seconds.", PlayerName(playerid, true)));
+					PlayerInfo[playerid][BountyLimitTime] = gettime() + 30; // 11 kills max per minute
+					SendAdminMessage(sprintf("Killstreak disabled for 30 seconds on %s: More than 11 kills in 30 seconds.", PlayerName(playerid, true)));
 				}
 				Killstreak[playerid]++;
 
@@ -28516,6 +28513,7 @@ public PutPlayerInVehicleDelayed(playerid, vehicleid, seat)
 		{
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Attempting to install NOS...");
 			cmd_nitrous(playerid, "buy"); // attempt to automatically buy nitrous
+			if(PlayerInfo[playerid][Donator] >= 4) cmd_hydraulics(playerid, "buy");
 		}
 	} 
 
@@ -30229,6 +30227,13 @@ public OnPlayerDeath(playerid, killerid, reason)
 		}
 	}
 
+	FakeKillDeaths[playerid]++;
+	if(FakeKillCheckOn[playerid] == false)
+	{
+		FakeKillCheckTimer[playerid] = SetTimerEx("FakeKillCheckHack", 3000, false, "ii", playerid, FakeKillDeaths[playerid]);
+		FakeKillCheckOn[playerid] = true;
+	}
+
 	if(killerid != INVALID_PLAYER_ID && playerid != INVALID_PLAYER_ID)
 	{
 		if(IsPlayerConnected(killerid) && IsPlayerConnected(playerid))
@@ -30389,22 +30394,14 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 		if(inDM[killerid] > -1 && inDM[playerid] > -1)
 		{
-			/*
-			if(!KillstreakCheckOn[killerid])
-			{
-				KillstreakCheckTimer[killerid] = SetTimerEx("CheckKillstreakHack", 2500, false, "ii", killerid, Killstreak[killerid]);
-				KillstreakCheckOn[killerid] = true;
-			}
-			*/
-
 			if(gettime() > PlayerInfo[killerid][BountyLimitTime])
 			{
 				Killstreak[killerid]++;
 
-				if(Killstreak[killerid] >= 10)
+				if(Killstreak[killerid] >= 11)
 				{
 					PlayerInfo[killerid][BountyLimitTime] = gettime() + 30; // 10 kills per 30 seconds
-					SendAdminMessage(sprintf("Killstreak disabled for 30 seconds minute on %s: More than 10 kills in 30 seconds", PlayerName(killerid, true)));
+					SendAdminMessage(sprintf("Killstreak disabled for 30 seconds minute on %s: More than 11 kills in 30 seconds", PlayerName(killerid, true)));
 				}
 				if(Killstreak[killerid] % 5 == 0)
 				{
@@ -30441,7 +30438,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 			if(clanIter != -1) ClanData[clanIter][Kills]++;
 		}
 
-		PlayerInfo[playerid][Deaths]++;
+		PlayerInfo[playerid][Deaths]++;		
 
 		if(PlayerInfo[playerid][ClanID] != -1)
 		{
@@ -36401,7 +36398,7 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 
 CMD:n_word_count(playerid)
 {
-	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER:{ffffff} The N-word was said {ffff00}%d{ffffff} times from last server restart.", N_word_count);
+	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER:{ffffff} The N-word was said {ffff00}%d{ffffff} times from last server restart, my nigga.", N_word_count);
 	return 1;
 }
 
@@ -36411,20 +36408,9 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}ACHIEVEMENTS{ffffff} - if you perform specific actions (arrest fugitives, escape as fugitive...),\n");
-	strcat(update, "you will unlock an achievement and get a reward for it! This was implemented as alternative to the killstreaks.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added {ffff00}/dmlisten{ffffff} to show kills in deathmatch.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Idlewood Motel mapping by {ffff00}tw1tch{ffffff} (god help us).\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Motel interior mapping by {ffff00}tw1tch{ffffff}.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a counter for amount of interiors and cars a player has robbed. They will also show in /stats.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Kills and deaths will now be logged in /logs.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan wars SHOULD no longer skip rounds. I am not 100 percent sure on this though.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Lowered /votekick score requirements a bit.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players can no longer buy medkits in clan war.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Bomb situation event will now split players in teams 50/50.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Improved the jammer a bit - fugitives using it should no longer flicker on the radar.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Updated the server website's URL to the correct domain (.info).\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Players will no longer receive bounties for killstreaks due to security issues.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Anticheat improvements (new anticheat added for mass killers).\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} San Fierro Motel map by {ffff00}y0utube{ffffff} (god help us).\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Platinum Donators+ who have 'auto buy nitrous' on will now also get free hydraulics.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
