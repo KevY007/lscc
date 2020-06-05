@@ -1463,6 +1463,8 @@ enum ePlayerData
 	InteriorsRobbed,
 	CarsRobbed,
 
+	WeeklyKills,
+
 	WeaponsAtDeath[13],
 	WeaponsAmmoAtDeath[13],
 
@@ -1700,6 +1702,7 @@ new AntiCBug = 65535;
 new AntiCarSurf = 65535;
 new AntiRam = 65535;
 new SlowOOC = 65535;
+new Float: KillRatioForClanCar = 65535.0;
 new MinSpecialMapPlayers = 65535;
 new IPSTACK_ACCESSKEY[48] = "NaN";
 new PROXYCHECK_ACCESSKEY[48] = "NaN";
@@ -6048,7 +6051,7 @@ DeleteClan(clanid)
 	mysql_format(Database, DB_Query, sizeof DB_Query, "DELETE FROM `Clans` WHERE `ID` = %d", ClanData[clanid][SQLID]);
 	mysql_tquery(Database, DB_Query);
 
-	mysql_format(Database, DB_Query, sizeof DB_Query, "UPDATE `Accounts` SET `ClanID` = -1 WHERE `ClanID` = %d", ClanData[clanid][SQLID]);
+	mysql_format(Database, DB_Query, sizeof DB_Query, "UPDATE `Accounts` SET `ClanID` = -1, `WeeklyKills` = 0, WHERE `ClanID` = %d", ClanData[clanid][SQLID]);
 	mysql_tquery(Database, DB_Query);
 
 	UnloadClanSafe(clanid, clanid);
@@ -6910,6 +6913,7 @@ ReloadServerOptions()
 		dini_IntSet("Server.ini", "AntiCBug", 1);
 		dini_IntSet("Server.ini", "AntiCarSurf", 1);
 		dini_IntSet("Server.ini", "AntiRam", 1);
+		dini_FloatSet("Server.ini", "KillRatioForClanCar", 20.0);
 		dini_IntSet("Server.ini", "LastLogClear", gettime());
 		//dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 		dini_Set("Server.ini", "IpStackAPIKey", "NaN");
@@ -6926,6 +6930,9 @@ ReloadServerOptions()
 
 	if(AntiBH != 65535) dini_IntSet("Server.ini", "AntiBH", AntiBH);
     else AntiBH = dini_Int("Server.ini", "AntiBH");
+
+	if(KillRatioForClanCar != 65535.0) dini_FloatSet("Server.ini", "KillRatioForClanCar", KillRatioForClanCar);
+    else KillRatioForClanCar = dini_Float("Server.ini", "KillRatioClanCar");
 
 	if(AntiCBug != 65535) dini_IntSet("Server.ini", "AntiCBug", AntiCBug);
 	else AntiCBug = dini_Int("Server.ini", "AntiCBug");
@@ -7923,15 +7930,19 @@ bool:HasUnlockedCar(playerid, model)
 
 		if(clanIter != -1) {
 
-			strexplode(sploded, ClanData[clanIter][CarsUnlocked], "|");
-			for(new n = 0; n < sizeof(sploded); n++)
+			new Float: KillsContribution = floatmul(floatdiv(float(PlayerInfo[playerid][Kills]), float(ClanData[clanIter][Kills])), 100.0);
+			if(KillsContribution >= KillRatioForClanCar)
 			{
-				if(IsNumeric(sploded[n]))
+				strexplode(sploded, ClanData[clanIter][CarsUnlocked], "|");
+				for(new n = 0; n < sizeof(sploded); n++)
 				{
-					if(model == strval(sploded[n]))
+					if(IsNumeric(sploded[n]))
 					{
-						toret = true;
-						break;
+						if(model == strval(sploded[n]))
+						{
+							toret = true;
+							break;
+						}
 					}
 				}
 			}
@@ -8370,8 +8381,10 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][Lockpicks],\
 	PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `MOTD` = 'N/A'", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
-	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1]);
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `MOTD` = 'N/A', \
+	`WeeklyKills` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
+	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], \
+	PlayerInfo[playerid][WeeklyKills]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `Bounty` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
@@ -9759,6 +9772,7 @@ public OnGameModeInit()
         		`Deaths` int(11) NOT NULL DEFAULT '0',\
         		`MVPs` int(11) NOT NULL DEFAULT '0',\
         		`Arrests` int(11) NOT NULL DEFAULT '0',\
+        		`WeeklyKills` int(11) NOT NULL DEFAULT '0',\
         		`Escapes` int(11) NOT NULL DEFAULT '0',\
         		`SkinCop` int(11) NOT NULL DEFAULT '280',\
         		`SkinFugitive` int(11) NOT NULL DEFAULT '264',\
@@ -13890,6 +13904,7 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][LoadoutFugitive] = 0;
 
 	PlayerInfo[playerid][ClanID] = -1;
+	PlayerInfo[playerid][WeeklyKills] = 0;
 	PlayerInfo[playerid][ClanTier] = 0;
 	format(PlayerInfo[playerid][ClanRank], 24, "N/A");
 
@@ -30430,6 +30445,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		}
 		
 		PlayerInfo[killerid][Kills]++;
+		PlayerInfo[killerid][WeeklyKills]++;
 
 		if(PlayerInfo[killerid][ClanID] != -1)
 		{
@@ -32831,6 +32847,7 @@ CMD:joinclan(playerid)
 
 	PlayerInfo[playerid][ClanID] = inviteID;
 	PlayerInfo[playerid][ClanTier] = 2;
+	PlayerInfo[playerid][WeeklyKills] = 0;
 	format(PlayerInfo[playerid][ClanRank], 24, "N/A");
 
 	foreach(new p : Player)
@@ -32871,6 +32888,7 @@ Dialog:CLANKICK(playerid, response, listitem, inputtext[])
 		}
 	}
 	new oldClanID = PlayerInfo[target][ClanID];
+	PlayerInfo[target][WeeklyKills] = 0;
 	PlayerInfo[target][ClanID] = -1;
 	PlayerInfo[target][ClanTier] = 2;
 	format(PlayerInfo[target][ClanRank], 24, "N/A");
@@ -33125,6 +33143,7 @@ Dialog:LEAVE_CLAN_WARNING(playerid, response, listitem, inputtext[])
 	new oldClanID = PlayerInfo[playerid][ClanID];
 
 	PlayerInfo[playerid][ClanID] = -1;
+	PlayerInfo[playerid][WeeklyKills] = 0;
 	SavePlayer(playerid);
 
 	new szQuery[128];
@@ -33183,10 +33202,13 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 		if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
 
 		new szStats[256];
+
 		new Float: KD = floatdiv(float(ClanData[clanIter][Kills]), float(ClanData[clanIter][Deaths]));
 
-		format(szStats, sizeof szStats, "Clan Name: %s\nTotal Kills: %d\nTotal Deaths: %d\nK/D Ratio: %0.1f\nWar Wins: %d", \
-		ClanData[clanIter][Name], ClanData[clanIter][Kills], ClanData[clanIter][Deaths], KD, ClanData[clanIter][WarWins]);
+		new Float: KillsContribution = floatmul(floatdiv(float(PlayerInfo[playerid][Kills]), float(ClanData[clanIter][Kills])), 100.0);
+
+		format(szStats, sizeof szStats, "Clan Name: %s\nTotal Kills: %d\nTotal Deaths: %d\nK/D Ratio: %0.1f\nWar Wins: %d\n\n{FF6347}This Week:\n{FFFFFF}Your Kills: %d\n{FFFFFF}Your Kills Contribution: %0.1f", \
+		ClanData[clanIter][Name], ClanData[clanIter][Kills], ClanData[clanIter][Deaths], KD, ClanData[clanIter][WarWins], PlayerInfo[playerid][WeeklyKills], KillsContribution);
 
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Clan Statistics", szStats, "Okay", "");
 	}
@@ -34007,11 +34029,21 @@ CMD:serveroptions(playerid, const params[])
 		}
 		else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid option! teambalance <copchase/event>");
 	}
+	else if(!strcmp(option, "clancarratio"))
+	{
+		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <clancarratio> <minimum kills contribution>");
+		if(!IsNumeric(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <clancarratio> <minimum kills contribution>");
+	    if(strval(par) < 1 || strval(par) > 99) return SendClientMessageEx(playerid, COLOR_USAGE, "Can't be less than 1 or more than 99 percent.");
+	    KillRatioForClanCar = strval(par);
+	    ReloadServerOptions();
+	    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Clan car access minimum ratio has been set to %d%% by %s %s.", floatround(KillRatioForClanCar), AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		LogInstant("Server Options", "Server", "%s Clan car access minimum ratio to %d%% by %s.", TimeDate(), floatround(KillRatioForClanCar), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	}
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
 		SendClientMessageEx(playerid, COLOR_GREY, "[gpcibancheck, proxycheck, specialmapplayers, slowooc, experimentalfeatures, antibh, ipkey, proxykey, anticbug, anticarsurf]");
-		SendClientMessageEx(playerid, COLOR_GREY, "[teambalance <event/copchase>, antiram]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[teambalance <event/copchase>, antiram, clancarratio]");
 	}
 	return 1;
 }
@@ -39882,6 +39914,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "AdminPin", PlayerInfo[playerid][AdminPin]);
 		cache_get_value_name_int(0, "SpecialFlags", PlayerInfo[playerid][SpecialFlags]);
 		cache_get_value_name_int(0, "Arrests", PlayerInfo[playerid][Arrests]);
+		cache_get_value_name_int(0, "WeeklyKills", PlayerInfo[playerid][WeeklyKills]);
 		cache_get_value_name_int(0, "Escapes", PlayerInfo[playerid][Escapes]);
 		cache_get_value_name_int(0, "RifleAmmo", PlayerInfo[playerid][RifleAmmoBought]);
 		cache_get_value_name_int(0, "DeagleShotgunAmmo", PlayerInfo[playerid][DeagleShotgunAmmoBought]);
@@ -39971,6 +40004,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 			if(!clanValid)
 			{
 				PlayerInfo[playerid][ClanID] = -1;
+				PlayerInfo[playerid][WeeklyKills] = 0;
 				PlayerInfo[playerid][ClanTier] = 0;
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Your last clan was not found or disbanded, your clan has been reset.");
 			}
