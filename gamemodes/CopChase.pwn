@@ -22493,6 +22493,7 @@ RewardBestClan()
 
 	mysql_tquery(Database, "UPDATE `Clans` SET TotalKills = 0");
 	mysql_tquery(Database, "UPDATE `Clans` SET TotalDeaths = 0");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `WeeklyKills` = 0");
 	mysql_tquery(Database, "UPDATE `Clans` SET WarWins = 0");
 
 	
