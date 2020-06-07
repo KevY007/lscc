@@ -7931,7 +7931,7 @@ bool:HasUnlockedCar(playerid, model)
 		if(clanIter != -1) {
 
 			new Float: KillsContribution = floatmul(floatdiv(float(PlayerInfo[playerid][Kills]), float(ClanData[clanIter][Kills])), 100.0);
-			if(KillsContribution >= KillRatioForClanCar)
+			if(KillsContribution >= KillRatioForClanCar || PlayerInfo[playerid][ClanTier] <= 1)
 			{
 				strexplode(sploded, ClanData[clanIter][CarsUnlocked], "|");
 				for(new n = 0; n < sizeof(sploded); n++)
