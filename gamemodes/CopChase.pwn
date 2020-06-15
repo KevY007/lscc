@@ -292,7 +292,7 @@ InitMappings(playerid)
 new AreRoadblocksOn;
 new admin_picked_RB;
 
-new bool:RandomHostnamesEnabled = true;
+new bool:RandomHostnamesEnabled = false;
  
 #pragma unused GetCoord3DZone
 #pragma unused IsVehicleCar
@@ -9701,7 +9701,7 @@ public OnGameModeInit()
 	WeaponAC_Enabled = true;
 	ClearVoteKick(4);
 
-	RandomHostnamesEnabled = true;
+	RandomHostnamesEnabled = false;
 	YoutuberStartEvent = true;
 
 	canPrisonersExit = false;
@@ -19511,9 +19511,11 @@ CMD:namechange(playerid, const params[])
 	if((GetPVarInt(playerid, "PFakeName") == 1 || GetPVarInt(playerid, "PHidden") == 1) && PlayerInfo[playerid][Admin] >= 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do that!");
 
 	new newname[24];
-	if(!sscanf(params, "s[23]", newname))
+	if(!sscanf(params, "s[24]", newname))
 	{
 	    if(!IsValidName(newname)) return SendClientMessageEx(playerid, COLOR_RED, "That name is not valid!");
+		new nlength = strlen(newname);
+		if(nlength >= 23) return SendClientMessageEx(playerid, COLOR_RED, "That name is too long!");
 	   	new string[512];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", newname);
 		new Cache: cache = mysql_query(Database, string);
@@ -19575,6 +19577,9 @@ CMD:setname(playerid, const params[])
 		    return 1;
 		}
 		cache_delete(cache);
+
+		new nlength = strlen(newname);
+		if(nlength >= 23) return SendClientMessageEx(playerid, COLOR_RED, "That name is too long!");
 
    		mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` \
 			SET `Name` = '%e' WHERE ID = %d", newname, PlayerInfo[target][ID]);
@@ -36510,6 +36515,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Reduced beanbag and taser effect time - beanbag effect is now 15 seconds, taser is 10 seconds.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /joincopchase can no longer be used if you died in copchase already.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Changed color of the car & skin selection menus.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players can no longer /namechange to names too long for SA-MP (aka more than 24 chars).\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Hopefully reduced amount of false-positives in weapon anticheat.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war wins will now depend on weekly clan kills instead of clan war wins.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Custom sirens will no longer appear on police cars that already have sirens.\n");
