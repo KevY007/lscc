@@ -7938,7 +7938,9 @@ bool:HasUnlockedCar(playerid, model)
 
 		if(clanIter != -1) {
 
-			new Float: KillsContribution = floatmul(floatdiv(float(PlayerInfo[playerid][Kills]), float(ClanData[clanIter][Kills])), 100.0);
+			new Float: KCR = floatdiv(float(PlayerInfo[playerid][Kills]), float(ClanData[clanIter][Kills]));
+			new Float: KillsContribution = floatmul(KCR, 100.0);
+			if(PlayerInfo[playerid][Kills] < 1 || ClanData[clanIter][Kills] < 1) KillsContribution = 0.0;
 			if(KillsContribution >= KillRatioForClanCar || PlayerInfo[playerid][ClanTier] <= 1)
 			{
 				strexplode(sploded, ClanData[clanIter][CarsUnlocked], "|");
@@ -33230,7 +33232,9 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 
 		new Float: KD = floatdiv(float(ClanData[clanIter][Kills]), float(ClanData[clanIter][Deaths]));
 
-		new Float: KillsContribution = floatdiv(float(PlayerInfo[playerid][Kills]), float(ClanData[clanIter][Kills])) * 100.0;
+		new Float: KCR = floatdiv(float(PlayerInfo[playerid][Kills]), float(ClanData[clanIter][Kills]));
+		new Float: KillsContribution = floatmul(KCR, 100.0);
+		if(PlayerInfo[playerid][Kills] < 1 || ClanData[clanIter][Kills] < 1) KillsContribution = 0.0;
 
 		format(szStats, sizeof szStats, "Clan Name: %s\nTotal Kills: %d\nTotal Deaths: %d\nK/D Ratio: %0.1f\nWar Wins: %d\n\n{FF6347}This Week:\n{FFFFFF}Your Kills: %d\n{FFFFFF}Your Kills Contribution: %0.1f", \
 		ClanData[clanIter][Name], ClanData[clanIter][Kills], ClanData[clanIter][Deaths], KD, ClanData[clanIter][WarWins], PlayerInfo[playerid][WeeklyKills], KillsContribution);
