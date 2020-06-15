@@ -71,7 +71,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "mapping\objectcounter.pwn"
@@ -1444,6 +1444,7 @@ enum ePlayerData
 	RifleAmmoBought,
 	DeagleShotgunAmmoBought,
 	CopCarCol[2],
+	FugitiveCarCol[2],
 	MOTD[128],
 	bool: ListeningShots,
 	WeaponShots[46],
@@ -8390,9 +8391,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][Lockpicks],\
 	PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `MOTD` = 'N/A', \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `FugitiveCarColor1` = %d, `FugitiveCarColor2` = %d, `MOTD` = 'N/A', \
 	`WeeklyKills` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
-	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], \
+	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
 	PlayerInfo[playerid][WeeklyKills]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `Bounty` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
@@ -13953,7 +13954,7 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][DonatorStatus] = false;
 
 	PlayerInfo[playerid][CopCarCol][0] = 0;
-	PlayerInfo[playerid][CopCarCol][1] = 1;
+	PlayerInfo[playerid][CopCarCol][1] = 7;
 
 	ReportHandledBy[playerid] = -2;
 	PlayerInfo[playerid][DrunkLevelLast] = 0;
@@ -14935,7 +14936,7 @@ CMD:requestcar(playerid)
 		{
 			foreach(new c : Cops)
 			{
-				if(IsPlayerInRangeOfPoint(c, 15.0, playX, playY, playZ))
+				if(IsPlayerInRangeOfPoint(c, 50.0, playX, playY, playZ))
 				{
 					return SendClientMessage(playerid, COLOR_YELLOW, "Anonymous (phone): Nigga, the cops are too close, I can't deliver you ride right now.");
 				}
@@ -20761,21 +20762,6 @@ CMD:avehcolor(playerid, const params[])
     return 1;
 }
 
-CMD:donorvehcolor(playerid, const params[])
-{
-	if(PlayerInfo[playerid][Donator] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not allowed to use that command!");
- 	new color1, color2;
-    if(sscanf(params, "ii", color1, color2)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] /donorvehcolor [color1] [color2]");
-    if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any vehicle.");
-    ChangeVehicleColor(GetPlayerVehicleID(playerid),color1, color2);
-    SendClientMessageEx(playerid, COLOR_ACMD,"[!] {FFFFFF}You have changed your vehicle's color.");
-
-	/*
-    foreach(new p : Player) if(ChangeVehicleColor(GetPlayerVehicleID(playerid), color1, color2)) SendClientMessageEx(p, COLOR_WHITE, \
-    	"%s {FFFFFF}%s has changed color on their vehicle.", DonatorLevelName(playerid, true), PlayerName(playerid, true));*/
-    return 1;
-}
-
 Dialog:COPCARCOLOR(playerid, response, listitem, inputtext[]) 
 {
 	if(!response) return 1;
@@ -20863,6 +20849,20 @@ CMD:tracker(playerid)
 	return 1;
 }
 
+CMD:fugitivecarcolor(playerid, const params[])
+{
+	new color1, color2;
+	if(sscanf(params, "ii", color1, color2)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] fugitivecarcolor [color 1][color 2]");
+
+	if(color1 > 255 || color2 > 255 || color1 < 0 || color2 < 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Color must be between 0 and 255!");
+
+	PlayerInfo[playerid][FugitiveCarCol][0] = color1;
+	PlayerInfo[playerid][FugitiveCarCol][1] = color2;
+
+	SendClientMessageEx(playerid, COLOR_ACMD,"[!] {FFFFFF}Color changed to %d and %d. It will take effect next spawn.", color1, color2);
+    return 1;
+}
+
 CMD:copcarcolor(playerid, const params[])
 {
 	new color1, color2;
@@ -20875,12 +20875,18 @@ CMD:copcarcolor(playerid, const params[])
 		Grey-Grey\n\
 		Green-Green\n", \
 		"Change", "Exit");
+
+		if(PlayerInfo[playerid][Donator] >= 1)
+		{
+			SendClientMessage(playerid, COLOR_GREEN, "[DONATOR] You can use /copcarcolor [color1][color2] to set custom colors!");
+		}
 	}
 	else
 	{
 		if(PlayerInfo[playerid][Donator] < 1)
 			return cmd_copcarcolor(playerid, "");
 
+		if(color1 > 255 || color2 > 255 || color1 < 0 || color2 < 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Color must be between 0 and 255!");
 
 		PlayerInfo[playerid][CopCarCol][0] = color1;
 		PlayerInfo[playerid][CopCarCol][1] = color2;
@@ -26585,7 +26591,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			
 
 			gameVehicle[driver] = CreateVehicle(model, mapFugitiveLocations[gameMap][pos][0], mapFugitiveLocations[gameMap][pos][1], \
-				mapFugitiveLocations[gameMap][pos][2], mapFugitiveLocations[gameMap][pos][3], random(253), random(253), -1, 0, false);
+				mapFugitiveLocations[gameMap][pos][2], mapFugitiveLocations[gameMap][pos][3], PlayerInfo[driver][FugitiveCarCol][0], PlayerInfo[driver][FugitiveCarCol][1], -1, 0, false);
 
 			Iter_Add(VehicleKeys[driver], gameVehicle[driver]);
 
@@ -36503,8 +36509,9 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Added ultra supreme extremely rare Teletubby fugitive skin - flex your wealth with this skin ;).\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan cars can now only be used by clan members who contribute to the clan with kills.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/fugitivecarcolor{ffffff} to permanently change fugitive car color.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} /votekick can no longer be used if an administrator is online.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can no longer /requestcar if a cop is less than 15 meters away from them.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can no longer /requestcar if a cop is less than 50 meters away from them.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a check which should prevent players from exiting interiors from second floors.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} /kill can no longer be used whilst being cuffed.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] /donators will now show correct donator level names instead of custom donator tags.\n");
@@ -36514,11 +36521,13 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Reduced beanbag and taser effect time - beanbag effect is now 15 seconds, taser is 10 seconds.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} /joincopchase can no longer be used if you died in copchase already.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Changed color of the car & skin selection menus.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Default cop car color changed from black-white to blue-white.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players can no longer /namechange to names too long for SA-MP (aka more than 24 chars).\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Hopefully reduced amount of false-positives in weapon anticheat.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war wins will now depend on weekly clan kills instead of clan war wins.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Custom sirens will no longer appear on police cars that already have sirens.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Hitmarker will no longer appear when using Sniper Rifle because it was bugged there.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed /donorvehcolor since there is now {ffff00}/fugitivecarcolor{ffffff} which does the same.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Car hydraulics will no longer be built in automatically for platinum donors.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Cops will no longer receive nitesticks in copchase because they were too OP.\n");
 
@@ -38541,7 +38550,7 @@ CMD:cmds(playerid)
    	}
    	if(PlayerInfo[playerid][Donator] >= 2)
    	{
-   		strcat(cmdStr, "\n\n{C0C0C0}[Silver Donator]{FFFFFF} /donorvehcolor /startvote");
+   		strcat(cmdStr, "\n\n{C0C0C0}[Silver Donator]{FFFFFF} /startvote");
    	}
    	if(PlayerInfo[playerid][Donator] >= 3)
    	{
@@ -40029,6 +40038,8 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "FugitiveCar", PlayerInfo[playerid][FugitiveCar]);
 		cache_get_value_name_int(0, "CopCarColor1", PlayerInfo[playerid][CopCarCol][0]);
 		cache_get_value_name_int(0, "CopCarColor2", PlayerInfo[playerid][CopCarCol][1]);
+		cache_get_value_name_int(0, "FugitiveCarColor1", PlayerInfo[playerid][FugitiveCarCol][0]);
+		cache_get_value_name_int(0, "FugitiveCarColor2", PlayerInfo[playerid][FugitiveCarCol][1]);
 		cache_get_value_name_int(0, "LoadoutFugitive", PlayerInfo[playerid][LoadoutFugitive]);
 		cache_get_value_name_int(0, "LoadoutCop", PlayerInfo[playerid][LoadoutCop]);
 		cache_get_value_name_int(0, "CarEquipment", PlayerInfo[playerid][CarEquipment]);
