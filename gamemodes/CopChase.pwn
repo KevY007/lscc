@@ -7938,9 +7938,8 @@ bool:HasUnlockedCar(playerid, model)
 
 		if(clanIter != -1) {
 
-			new Float: KCR = floatdiv(float(PlayerInfo[playerid][Kills]), float(ClanData[clanIter][Kills]));
-			new Float: KillsContribution = floatmul(KCR, 100.0);
-			if(PlayerInfo[playerid][Kills] < 1 || ClanData[clanIter][Kills] < 1) KillsContribution = 0.0;
+			new KillsContribution = floatround(((PlayerInfo[playerid][WeeklyKills] * 1.0) / (ClanData[clanIter][Kills] * 1.0)) * 100.0);
+			if(PlayerInfo[playerid][WeeklyKills] < 1 || ClanData[clanIter][Kills] < 1) KillsContribution = 0;
 			if(KillsContribution >= KillRatioForClanCar || PlayerInfo[playerid][ClanTier] <= 1)
 			{
 				strexplode(sploded, ClanData[clanIter][CarsUnlocked], "|");
@@ -33237,11 +33236,10 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 
 		new Float: KD = floatdiv(float(ClanData[clanIter][Kills]), float(ClanData[clanIter][Deaths]));
 
-		new Float: KCR = floatdiv(float(PlayerInfo[playerid][Kills]), float(ClanData[clanIter][Kills]));
-		new Float: KillsContribution = floatmul(KCR, 100.0);
-		if(PlayerInfo[playerid][Kills] < 1 || ClanData[clanIter][Kills] < 1) KillsContribution = 0.0;
+		new KillsContribution = floatround(((PlayerInfo[playerid][WeeklyKills] * 1.0) / (ClanData[clanIter][Kills] * 1.0)) * 100.0);
+		if(PlayerInfo[playerid][WeeklyKills] < 1 || ClanData[clanIter][Kills] < 1) KillsContribution = 0;
 
-		format(szStats, sizeof szStats, "Clan Name: %s\nTotal Kills: %d\nTotal Deaths: %d\nK/D Ratio: %0.1f\nWar Wins: %d\n\n{FF6347}This Week:\n{FFFFFF}Your Kills: %d\n{FFFFFF}Your Kills Contribution: %0.1f", \
+		format(szStats, sizeof szStats, "Clan Name: %s\nTotal Kills: %d\nTotal Deaths: %d\nK/D Ratio: %0.1f\nWar Wins: %d\n\n{FF6347}This Week:\n{FFFFFF}Your Kills: %d\n{FFFFFF}Your Kills Contribution: %d%%", \
 		ClanData[clanIter][Name], ClanData[clanIter][Kills], ClanData[clanIter][Deaths], KD, ClanData[clanIter][WarWins], PlayerInfo[playerid][WeeklyKills], KillsContribution);
 
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Clan Statistics", szStats, "Okay", "");
