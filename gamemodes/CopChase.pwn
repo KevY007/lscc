@@ -22511,7 +22511,7 @@ RewardBestClan()
 	format(ClanName, 65, "");
 
 	cache_get_value_name(0, "Name", ClanName, sizeof(ClanName));
-	cache_get_value_name_int(0, "WeeklyKills", weekKills);
+	cache_get_value_name_int(0, "TotalKills", weekKills);
 	cache_get_value_name_int(0, "ID", cID);
 
 	SendClientMessageToAllEx(COLOR_GREEN, "|>>>>>>>>>> CLAN OF THE WEEK <<<<<<<<<<|");
@@ -22522,6 +22522,7 @@ RewardBestClan()
 
 	cache_delete(cache);
 
+	mysql_tquery(Database, "UPDATE `Clans` SET `TotakKills` = 0 , `TotalDeaths` = 0");
 	mysql_tquery(Database, "UPDATE `Accounts` SET `WeeklyKills` = 0");
 
 	
