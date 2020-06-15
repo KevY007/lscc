@@ -18689,7 +18689,7 @@ CMD:kick(playerid, const params[])
 	new target, reason[256];
 	if(sscanf(params, "us[256]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] kick [target] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
+	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	new prntStr[512];
 	format(prntStr, 512, "AdmCmd: %s was kicked%s, reason: %s", PlayerName(target, true), PlayerInfo[playerid][Anonymous] == true ? "" : sprintf(" by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])), reason);
 	foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
