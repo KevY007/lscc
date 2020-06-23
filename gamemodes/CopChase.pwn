@@ -347,7 +347,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.4"
+#define SCRIPT_VERSION             			"5.6.4-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -961,6 +961,8 @@ new botPmReply[][] = // PM REPLIES
 	""
 };
 
+new GodMachineVehicle;
+
 new botRandomMsg[][] =
 {
 	"let me drive",
@@ -1361,6 +1363,7 @@ enum ePlayerData
 	currentTeam,
 	Banned,
 	Float:PlayTime,
+	Float:DonatorTime,
 	BanTime,
 	BanDate[128],
 	Banner[128],
@@ -6851,6 +6854,17 @@ new CanNinjaJackWarnBeSent[MAX_PLAYERS] = true;
 
 public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 {
+	if(vehicleid == GodMachineVehicle)
+	{
+		if(PlayerInfo[playerid][Admin] < 5)
+		{
+			if(!ispassenger)
+			{
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Only top tier gangsters can ride this monstrosity!");
+			}
+		}
+	}
+
 	if(PlayerInfo[playerid][inGame] == true)
 	{
  		if(playerCuffed[playerid] == true || playerTazed[playerid] == true || playerWounded[playerid] > 0)
@@ -6893,7 +6907,7 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 								SetTimerEx("NJ_warn_sent", 30000, false, "d", playerid);
 								CanNinjaJackWarnBeSent[playerid] = false;
 							}
-							break;
+							return 0;
 						}
 					}
 				}
@@ -8241,6 +8255,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name_int(0, "Namechanges", PlayerInfo[playerid][Namechanges]);
 		cache_get_value_name_int(0, "Language", PlayerInfo[playerid][Language]);
 		cache_get_value_name_float(0, "PlayTime", PlayerInfo[playerid][PlayTime]);
+		cache_get_value_name_float(0, "DonatorTime", PlayerInfo[playerid][DonatorTime]);
 		cache_get_value_name_int(0, "AdminPin", PlayerInfo[playerid][AdminPin]);
 		cache_get_value_name_int(0, "SpecialFlags", PlayerInfo[playerid][SpecialFlags]);
 		cache_get_value_name_int(0, "Arrests", PlayerInfo[playerid][Arrests]);
@@ -8362,7 +8377,11 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 	SendClientMessageEx(toshow, COLOR_STATS, "| Admin |  Jailed:[%s]  Jail Time Left:[%d]  Last Jail Reason:[%s]", (PlayerInfo[playerid][Jailed] >= 1) ? ("Yes") : ("No"), PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason]);
 	SendClientMessageEx(toshow, COLOR_STATS, "| Admin |  Warns:[%d]  Last Warn Reason:[%s]", PlayerInfo[playerid][Warns], PlayerInfo[playerid][LastWarnReason]);
 	
-	SendClientMessageEx(toshow, COLOR_STATS, "| Donator |  Namechanges:[%d]  Donator:[%s]", PlayerInfo[playerid][Namechanges], (PlayerInfo[playerid][Donator] >= 1) ? (DonatorLevelName(playerid, false, true)) : ("No"));
+	new Float:remainingTime;
+	remainingTime = (PlayerInfo[playerid][DonatorTime]/60.0)-(PlayerInfo[playerid][PlayTime]/60.0)+100.0;
+
+	SendClientMessageEx(toshow, COLOR_STATS, "| Donator |  Namechanges:[%d]  Donator:[%s] Donator Time Remaining:[%0.2fhr]", PlayerInfo[playerid][Namechanges], (PlayerInfo[playerid][Donator] >= 1) ? (DonatorLevelName(playerid, false, true)) : ("No"),\
+	remainingTime > 0.0 ? remainingTime : 0.0);
 
 	SendClientMessageEx(toshow, COLOR_GREEN, "|________________________%s [%d %s %d, %d:%d:%d]________________________|", pName, Date[2],GetMonthName(Date[1]),Date[0],Timee[0],Timee[1],Timee[2]);
 	return 1;
@@ -8386,9 +8405,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit], PlayerInfo[playerid][Disabled], PlayerInfo[playerid][DisabledTime], PlayerInfo[playerid][DisabledReason]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Youtuber` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
-	`MuteReason` = '%e', `PlayTime` = %f, `Medkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
+	`MuteReason` = '%e', `PlayTime` = %f, `DonatorTime` = %f, `Medkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
 	PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
-	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][Lockpicks],\
+	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][DonatorTime], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][Lockpicks],\
 	PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `FugitiveCarColor1` = %d, `FugitiveCarColor2` = %d, `MOTD` = 'N/A', \
@@ -9825,6 +9844,7 @@ public OnGameModeInit()
         		`MuteTimeLeft` int(11) NOT NULL DEFAULT '0',\
         		`MuteReason` char(128) NOT NULL DEFAULT 'NaN',\
         		`PlayTime` FLOAT NOT NULL DEFAULT '0.0', \
+        		`DonatorTime` FLOAT NOT NULL DEFAULT '0.0', \
         		`Warns` mediumint(7) NOT NULL DEFAULT '0',\
         		`DJ` mediumint(7) NOT NULL DEFAULT '0',\
         		`Youtuber` mediumint(7) NOT NULL DEFAULT '0',\
@@ -10223,6 +10243,78 @@ public OnGameModeInit()
 
 	ClearClanWar();
 	UpdateLobbyLeaderboard();
+
+
+	// TRUST ME, THIS IS COOL
+	GodMachineVehicle = CreateVehicle(406,325.981,-1166.117,82.500,109.314,0,0,-1);
+	new partitruckr;
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -2.639, -1.999, -0.470, 0.000, 0.000, 0.000);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -2.607, -3.999, -0.499, 0.000, 0.000, 0.000);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -2.692, 0.940, -0.460, 0.000, 0.000, 0.000);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 0.943, -5.590, -2.133, 0.000, -89.299, 0.000);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -1.149, 5.387, 0.000, 0.000, 0.000, -90.100);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 1.140, 5.406, 0.000, 0.000, 0.000, -89.600);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 2.622, 3.863, -0.550, 0.000, 0.000, 0.000);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 2.612, 0.730, -0.550, 0.000, 0.000, 0.000);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 2.622, -2.430, -0.580, 0.000, 0.000, 0.000);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 2.621, -5.550, -0.600, 0.000, 0.000, 0.000);
+    partitruckr = CreateDynamicObject(8572,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.122, -6.375, 0.000, 0.000, 0.000, 2.399);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.924, -5.548, -2.191, 0.000, -90.699, 0.000);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.936, -4.317, -0.410, 0.000, 0.000, -92.400);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 1.017, -4.387, -0.450, 0.000, 0.000, 87.299);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 0.914, -3.856, 1.209, 0.899, -88.099, 0.000);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.867, -3.850, 1.218, 2.099, -87.399, -0.600);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 0.195, -0.690, 1.266, 0.000, -88.899, 0.000);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.780, -0.890, 1.287, 0.000, -86.999, 0.000);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 0.876, 2.350, 1.286, 0.000, 90.299, 0.000);
+    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.328, 2.211, 1.264, 0.000, -88.000, 0.000);
+    partitruckr = CreateDynamicObject(2176,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.950, 2.922, 3.920, 0.000, 0.000, 0.000);
+    partitruckr = CreateDynamicObject(2176,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 1.010, 2.932, 3.900, 0.000, 0.000, 0.000);
+    partitruckr = CreateDynamicObject(18657,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 0.044, 0.224, -0.770, 36.300, 0.000, 22.300);
+    partitruckr = CreateDynamicObject(18657,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 0.534, 0.072, -1.878, 47.699, -13.599, -11.600);
 
     return 1;
 }
@@ -14090,6 +14182,7 @@ public OnPlayerConnect(playerid)
 	format(PlayerInfo[playerid][JailReason], 128, "NaN");
 	format(PlayerInfo[playerid][MuteReason], 128, "NaN");
 	PlayerInfo[playerid][PlayTime] = 0.0;
+	PlayerInfo[playerid][DonatorTime] = 0.0;
 	PlayerInfo[playerid][AutoJoin] = true;
 	PlayerInfo[playerid][TogglePM] = true;
 	PlayerInfo[playerid][StreamerMode] = false;
@@ -14832,6 +14925,7 @@ CMD:removeveh(playerid, const params[])
 	if(sscanf(params, "d", vid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] removeveh [id]");
 	if(vid < 0 || vid > MAX_VEHICLES) return SendClientMessageEx(playerid, COLOR_RED, "Vehicle id is between 0-%d", MAX_VEHICLES);
 	if(!IsValidVehicle(vid)) return SendClientMessageEx(playerid, COLOR_RED, "That vehicle is not valid!");
+	if(vid == GodMachineVehicle) return SendClientMessageEx(playerid, COLOR_RED, "haha {ffff00}no");
 	if(Iter_Contains(DerbyVehicles, vid)) Iter_Remove(DerbyVehicles, vid);
 	if(Iter_Contains(AdminVehicles, vid)) Iter_Remove(AdminVehicles, vid);
 	if(Iter_Contains(FreeroamVehicles, vid)) Iter_Remove(FreeroamVehicles, vid);
@@ -14891,6 +14985,10 @@ CMD:removeavehs(playerid, const params[])
 	}
 	Iter_Clear(AdminVehicles);
 	SendAdminMessage(sprintf("%s has removed all admin vehicles.", PlayerName(playerid, true)));
+
+	// epic machine
+	SetVehicleToRespawn(GodMachineVehicle);
+	SetVehicleVirtualWorld(GodMachineVehicle, 6969);
 	return 1;
 }
 
@@ -18440,6 +18538,15 @@ public OnPlayerLogin(playerid)
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[E-MAIL] There is no e-mail linked to this account! Please set an e-mail using {ffff00}/email{ff6347} for security reasons!");
 		SendClientMessage(playerid, COLOR_ACMD, "Without an e-mail address, the LS-CC staff team will not be able to recover your account in case you lose your password or your account gets breached!");
+	}
+
+	if(((PlayerInfo[playerid][PlayTime]/60) - (PlayerInfo[playerid][DonatorTime]/60) >= 100.0) && PlayerInfo[playerid][Donator] > 0) // i guess this will work?
+	{
+		PlayerInfo[playerid][Donator] = 0;
+		PlayerInfo[playerid][DonatorTime] = 0.0;
+
+		SendClientMessageEx(playerid, COLOR_ACMD, "SERVER:{ffffff} Your donator status has {ff6347}expired{ffffff} and has been reset to 0.");
+		SendClientMessageEx(playerid, COLOR_YELLOW, "->{ffffff} If this was a mistake, or you want an explanation, please contact the management.");
 	}
 
 	if(PlayerInfo[playerid][Bounty] >= 750) SendClientMessageToAllEx(COLOR_LIGHTBLUE, "[BOUNTY]{ffffff} %s currently has a %d token bounty on their head!", PlayerName(playerid, true), PlayerInfo[playerid][Bounty]);
@@ -33613,11 +33720,10 @@ CMD:makedonator(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	PlayerInfo[target][Donator] = cash;
-	new inStr[128];
-	format(inStr, 128, "%s has set your donator level to %d", PlayerName(playerid, true), cash);
-	AdminMsgToPlayer(target, inStr);
-	format(inStr, 128, "You have set %s's donator level to %d", PlayerName(target, true), cash);
-	AdminMsgToPlayer(playerid, inStr);
+	PlayerInfo[target][DonatorTime] = PlayerInfo[target][PlayTime];
+	SendClientMessageEx(target, COLOR_YELLOW, "[DONATOR]{ffffff} Admin %s has given you donator - it will expire in 100 hours!", PlayerName(playerid, true), cash);
+	SendClientMessageEx(target, COLOR_GREY, "NOTE: Your donator time goes down only while you're in-game.");
+	AdminMsgToPlayer(playerid, sprintf("You have set %s's donator level to %d which will expire in 100 hours.", PlayerName(target, true), cash));
 	SavePlayer(target);
 	return 1;
 }
@@ -36507,34 +36613,25 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added ultra supreme extremely rare Teletubby fugitive skin - flex your wealth with this skin ;).\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Clan cars can now only be used by clan members who contribute to the clan with kills.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/fugitivecarcolor{ffffff} to permanently change fugitive car color.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} /votekick can no longer be used if an administrator is online.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Fugitives can no longer /requestcar if a cop is less than 50 meters away from them.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a check which should prevent players from exiting interiors from second floors.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} /kill can no longer be used whilst being cuffed.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] /donators will now show correct donator level names instead of custom donator tags.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added {ffff00}/osetstat{ffffff} to easily set offline players' specific stats.\n");	
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added {ffff00}/setarrests & /setescapes{ffffff} - self explanatory I guess.\n");	
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed {ffff00}y0utube's SF Motel{ffffff} map.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Reduced beanbag and taser effect time - beanbag effect is now 15 seconds, taser is 10 seconds.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} /joincopchase can no longer be used if you died in copchase already.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Changed color of the car & skin selection menus.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Default cop car color changed from black-white to blue-white.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players can no longer /namechange to names too long for SA-MP (aka more than 24 chars).\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Hopefully reduced amount of false-positives in weapon anticheat.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan war wins will now depend on weekly clan kills instead of clan war wins.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Custom sirens will no longer appear on police cars that already have sirens.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Hitmarker will no longer appear when using Sniper Rifle because it was bugged there.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed /donorvehcolor since there is now {ffff00}/fugitivecarcolor{ffffff} which does the same.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Car hydraulics will no longer be built in automatically for platinum donors.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Cops will no longer receive nitesticks in copchase because they were too OP.\n");
-
+	strcat(update, "{00FF00}[+]{FFFFFF} Major change to donator system - it no longer lasts forever!! For more info check our {fff00}Discord announcements{ffffff}.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Increased the minimum score requirement for /votekick a bit.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Votekick will now require 50 percent of players to /voteyes if player count is higher than ten.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Free", "Tokens");
+	return 1;
+}
+
+CMD:masina(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new Float:pposnigga[3];
+	GetPlayerPos(playerid, pposnigga[0], pposnigga[1], pposnigga[2]);
+	SetVehiclePos(GodMachineVehicle, pposnigga[0], pposnigga[1], pposnigga[2]);
+	SetVehicleVirtualWorld(GodMachineVehicle, GetPlayerVirtualWorld(playerid));
+	SetPlayerPos(playerid, pposnigga[0], pposnigga[1], pposnigga[2] + 3.0);
+	SendClientMessage(playerid, COLOR_ACMD, "Ok, boss.");
 	return 1;
 }
 
@@ -36561,9 +36658,9 @@ CMD:votekick(playerid, const params[])
 	}
 	if(playerCount <= 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Not enough players are online! Please use /dcpm.");
 
-	if(playerCount < 5) MINIMUM_SCORE_REQUIREMENT = 7500;
-	else if(playerCount >= 5 && playerCount <= 10) MINIMUM_SCORE_REQUIREMENT = 12500;
-	else MINIMUM_SCORE_REQUIREMENT = 15000;
+	if(playerCount < 5) MINIMUM_SCORE_REQUIREMENT = 10000;
+	else if(playerCount >= 5 && playerCount <= 10) MINIMUM_SCORE_REQUIREMENT = 15000;
+	else MINIMUM_SCORE_REQUIREMENT = 17500;
 
 	if(PlayerInfo[playerid][Score] < MINIMUM_SCORE_REQUIREMENT) return SendClientMessageEx(playerid, COLOR_RED, "You need at least %d score to use this!", MINIMUM_SCORE_REQUIREMENT);
 	new target, reason[64];
@@ -36584,7 +36681,8 @@ CMD:votekick(playerid, const params[])
 	if(PlayerInfo[target][Admin] > 0) return SendClientMessage(playerid, COLOR_ACMD, "SERVER: Sorry, this option is disabled at the moment!");
 	new minimumYesV = 0;
 	if(playerCount >= 3 && playerCount <= 5) minimumYesV = playerCount - 1;
-	else if(playerCount > 5) minimumYesV = 5;
+	else if(playerCount > 5 && playerCount < 10) minimumYesV = 5;
+	else minimumYesV = floatround(playerCount/2);
 
 	ClearVoteKick(4);
 	StartVoteKick(playerid, target, reason, minimumYesV);
@@ -40051,6 +40149,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "Namechanges", PlayerInfo[playerid][Namechanges]);
 		cache_get_value_name_int(0, "Language", PlayerInfo[playerid][Language]);
 		cache_get_value_name_float(0, "PlayTime", PlayerInfo[playerid][PlayTime]);
+		cache_get_value_name_float(0, "DonatorTime", PlayerInfo[playerid][DonatorTime]);
 		cache_get_value_name_int(0, "AdminPin", PlayerInfo[playerid][AdminPin]);
 		cache_get_value_name_int(0, "SpecialFlags", PlayerInfo[playerid][SpecialFlags]);
 		cache_get_value_name_int(0, "Arrests", PlayerInfo[playerid][Arrests]);
