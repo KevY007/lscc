@@ -8378,7 +8378,13 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 	SendClientMessageEx(toshow, COLOR_STATS, "| Admin |  Warns:[%d]  Last Warn Reason:[%s]", PlayerInfo[playerid][Warns], PlayerInfo[playerid][LastWarnReason]);
 	
 	new Float:remainingTime;
-	remainingTime = (PlayerInfo[playerid][DonatorTime]/60.0)-(PlayerInfo[playerid][PlayTime]/60.0)+100.0;
+	new Float:amountOfDonorHours = 0.0;
+	if(PlayerInfo[playerid][Donator] == 1){ amountOfDonorHours = 150.0; }
+	else if(PlayerInfo[playerid][Donator] == 2){ amountOfDonorHours = 200.0; }
+	else if(PlayerInfo[playerid][Donator] == 3){ amountOfDonorHours = 250.0; }
+	else if(PlayerInfo[playerid][Donator] == 4){ amountOfDonorHours = 300.0; }
+	else if(PlayerInfo[playerid][Donator] == 5){ amountOfDonorHours = 450.0; }	
+	remainingTime = (PlayerInfo[playerid][DonatorTime]/60.0)-(PlayerInfo[playerid][PlayTime]/60.0)+amountOfDonorHours;
 
 	SendClientMessageEx(toshow, COLOR_STATS, "| Donator |  Namechanges:[%d]  Donator:[%s] Donator Time Remaining:[%0.2fhr]", PlayerInfo[playerid][Namechanges], (PlayerInfo[playerid][Donator] >= 1) ? (DonatorLevelName(playerid, false, true)) : ("No"),\
 	remainingTime > 0.0 ? remainingTime : 0.0);
@@ -18540,7 +18546,15 @@ public OnPlayerLogin(playerid)
 		SendClientMessage(playerid, COLOR_ACMD, "Without an e-mail address, the LS-CC staff team will not be able to recover your account in case you lose your password or your account gets breached!");
 	}
 
-	if(((PlayerInfo[playerid][PlayTime]/60) - (PlayerInfo[playerid][DonatorTime]/60) >= 100.0) && PlayerInfo[playerid][Donator] > 0) // i guess this will work?
+	new Float:amountOfDonorHours = 0.0;
+	if(PlayerInfo[playerid][Donator] == 1){ amountOfDonorHours = 150.0; }
+	else if(PlayerInfo[playerid][Donator] == 2){ amountOfDonorHours = 200.0; }
+	else if(PlayerInfo[playerid][Donator] == 3){ amountOfDonorHours = 250.0; }
+	else if(PlayerInfo[playerid][Donator] == 4){ amountOfDonorHours = 300.0; }
+	else if(PlayerInfo[playerid][Donator] == 5){ amountOfDonorHours = 450.0; }
+
+
+	if(((PlayerInfo[playerid][PlayTime]/60) - (PlayerInfo[playerid][DonatorTime]/60) >= amountOfDonorHours) && PlayerInfo[playerid][Donator] > 0) // i guess this will work?
 	{
 		PlayerInfo[playerid][Donator] = 0;
 		PlayerInfo[playerid][DonatorTime] = 0.0;
@@ -31925,7 +31939,7 @@ public UpdatePlayerVariables()
 
 	    if(PlayerInfo[i][LoggedIn] == true)
 	    {
-	    	PlayerInfo[i][PlayTime] += 0.166;
+			if(!isPlayerAFK(i)){ PlayerInfo[i][PlayTime] += 0.166; }
 	       	if(PlayerInfo[i][inGame] == true)
 	       	{
 	       		if(PlayerInfo[i][currentTeam] == 2)
@@ -33720,10 +33734,17 @@ CMD:makedonator(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	PlayerInfo[target][Donator] = cash;
-	PlayerInfo[target][DonatorTime] = PlayerInfo[target][PlayTime];
-	SendClientMessageEx(target, COLOR_YELLOW, "[DONATOR]{ffffff} Admin %s has given you donator - it will expire in 100 hours!", PlayerName(playerid, true), cash);
+	PlayerInfo[target][DonatorTime] = PlayerInfo[target][PlayTime];	
+	
+	new Float:amountOfDonorHours = 0.0;
+	if(cash == 1){ amountOfDonorHours = 150.0; }
+	else if(cash == 2){ amountOfDonorHours = 200.0; }
+	else if(cash == 3){ amountOfDonorHours = 250.0; }
+	else if(cash == 4){ amountOfDonorHours = 300.0; }
+	else if(cash == 5){ amountOfDonorHours = 450.0; }
+	SendClientMessageEx(target, COLOR_YELLOW, "[DONATOR]{ffffff} Admin %s has given you donator - it will expire in %f hours!", PlayerName(playerid, true), cash, amountOfDonorHours);
 	SendClientMessageEx(target, COLOR_GREY, "NOTE: Your donator time goes down only while you're in-game.");
-	AdminMsgToPlayer(playerid, sprintf("You have set %s's donator level to %d which will expire in 100 hours.", PlayerName(target, true), cash));
+	AdminMsgToPlayer(playerid, sprintf("You have set %s's donator level to %d which will expire in %f hours.", PlayerName(target, true), cash, amountOfDonorHours));
 	SavePlayer(target);
 	return 1;
 }
