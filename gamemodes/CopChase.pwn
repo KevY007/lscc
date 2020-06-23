@@ -961,8 +961,6 @@ new botPmReply[][] = // PM REPLIES
 	""
 };
 
-new GodMachineVehicle;
-
 new botRandomMsg[][] =
 {
 	"let me drive",
@@ -6854,17 +6852,6 @@ new CanNinjaJackWarnBeSent[MAX_PLAYERS] = true;
 
 public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 {
-	if(vehicleid == GodMachineVehicle)
-	{
-		if(PlayerInfo[playerid][Admin] < 5)
-		{
-			if(!ispassenger)
-			{
-				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Only top tier gangsters can ride this monstrosity!");
-			}
-		}
-	}
-
 	if(PlayerInfo[playerid][inGame] == true)
 	{
  		if(playerCuffed[playerid] == true || playerTazed[playerid] == true || playerWounded[playerid] > 0)
@@ -10249,78 +10236,6 @@ public OnGameModeInit()
 
 	ClearClanWar();
 	UpdateLobbyLeaderboard();
-
-
-	// TRUST ME, THIS IS COOL
-	GodMachineVehicle = CreateVehicle(406,325.981,-1166.117,82.500,109.314,0,0,-1);
-	new partitruckr;
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -2.639, -1.999, -0.470, 0.000, 0.000, 0.000);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -2.607, -3.999, -0.499, 0.000, 0.000, 0.000);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -2.692, 0.940, -0.460, 0.000, 0.000, 0.000);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 0.943, -5.590, -2.133, 0.000, -89.299, 0.000);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -1.149, 5.387, 0.000, 0.000, 0.000, -90.100);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 1.140, 5.406, 0.000, 0.000, 0.000, -89.600);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 2.622, 3.863, -0.550, 0.000, 0.000, 0.000);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 2.612, 0.730, -0.550, 0.000, 0.000, 0.000);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 2.622, -2.430, -0.580, 0.000, 0.000, 0.000);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 2.621, -5.550, -0.600, 0.000, 0.000, 0.000);
-    partitruckr = CreateDynamicObject(8572,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.122, -6.375, 0.000, 0.000, 0.000, 2.399);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.924, -5.548, -2.191, 0.000, -90.699, 0.000);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.936, -4.317, -0.410, 0.000, 0.000, -92.400);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 1.017, -4.387, -0.450, 0.000, 0.000, 87.299);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 0.914, -3.856, 1.209, 0.899, -88.099, 0.000);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.867, -3.850, 1.218, 2.099, -87.399, -0.600);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 0.195, -0.690, 1.266, 0.000, -88.899, 0.000);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.780, -0.890, 1.287, 0.000, -86.999, 0.000);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 0.876, 2.350, 1.286, 0.000, 90.299, 0.000);
-    partitruckr = CreateDynamicObject(19355,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    SetDynamicObjectMaterial(partitruckr, 0, 10806, "airfence_sfse", "ws_griddyfence", 0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.328, 2.211, 1.264, 0.000, -88.000, 0.000);
-    partitruckr = CreateDynamicObject(2176,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, -0.950, 2.922, 3.920, 0.000, 0.000, 0.000);
-    partitruckr = CreateDynamicObject(2176,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 1.010, 2.932, 3.900, 0.000, 0.000, 0.000);
-    partitruckr = CreateDynamicObject(18657,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 0.044, 0.224, -0.770, 36.300, 0.000, 22.300);
-    partitruckr = CreateDynamicObject(18657,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-    AttachDynamicObjectToVehicle(partitruckr, GodMachineVehicle, 0.534, 0.072, -1.878, 47.699, -13.599, -11.600);
 
     return 1;
 }
@@ -14931,7 +14846,6 @@ CMD:removeveh(playerid, const params[])
 	if(sscanf(params, "d", vid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] removeveh [id]");
 	if(vid < 0 || vid > MAX_VEHICLES) return SendClientMessageEx(playerid, COLOR_RED, "Vehicle id is between 0-%d", MAX_VEHICLES);
 	if(!IsValidVehicle(vid)) return SendClientMessageEx(playerid, COLOR_RED, "That vehicle is not valid!");
-	if(vid == GodMachineVehicle) return SendClientMessageEx(playerid, COLOR_RED, "haha {ffff00}no");
 	if(Iter_Contains(DerbyVehicles, vid)) Iter_Remove(DerbyVehicles, vid);
 	if(Iter_Contains(AdminVehicles, vid)) Iter_Remove(AdminVehicles, vid);
 	if(Iter_Contains(FreeroamVehicles, vid)) Iter_Remove(FreeroamVehicles, vid);
@@ -14991,10 +14905,6 @@ CMD:removeavehs(playerid, const params[])
 	}
 	Iter_Clear(AdminVehicles);
 	SendAdminMessage(sprintf("%s has removed all admin vehicles.", PlayerName(playerid, true)));
-
-	// epic machine
-	SetVehicleToRespawn(GodMachineVehicle);
-	SetVehicleVirtualWorld(GodMachineVehicle, 6969);
 	return 1;
 }
 
@@ -33736,15 +33646,15 @@ CMD:makedonator(playerid, const params[])
 	PlayerInfo[target][Donator] = cash;
 	PlayerInfo[target][DonatorTime] = PlayerInfo[target][PlayTime];	
 	
-	new Float:amountOfDonorHours = 0.0;
-	if(cash == 1){ amountOfDonorHours = 150.0; }
-	else if(cash == 2){ amountOfDonorHours = 200.0; }
-	else if(cash == 3){ amountOfDonorHours = 250.0; }
-	else if(cash == 4){ amountOfDonorHours = 300.0; }
-	else if(cash == 5){ amountOfDonorHours = 450.0; }
-	SendClientMessageEx(target, COLOR_YELLOW, "[DONATOR]{ffffff} Admin %s has given you donator - it will expire in %f hours!", PlayerName(playerid, true), cash, amountOfDonorHours);
+	new amountOfDonorHours = 0;
+	if(PlayerInfo[target][Donator] == 1){ amountOfDonorHours = 150; }
+	else if(PlayerInfo[target][Donator] == 2){ amountOfDonorHours = 200; }
+	else if(PlayerInfo[target][Donator] == 3){ amountOfDonorHours = 250; }
+	else if(PlayerInfo[target][Donator] == 4){ amountOfDonorHours = 300; }
+	else if(PlayerInfo[target][Donator] == 5){ amountOfDonorHours = 450; }
+	SendClientMessageEx(target, COLOR_YELLOW, "[DONATOR]{ffffff} Admin %s has given you donator %d - it will expire in %d hours!", PlayerName(playerid, true), cash, amountOfDonorHours);
 	SendClientMessageEx(target, COLOR_GREY, "NOTE: Your donator time goes down only while you're in-game.");
-	AdminMsgToPlayer(playerid, sprintf("You have set %s's donator level to %d which will expire in %f hours.", PlayerName(target, true), cash, amountOfDonorHours));
+	SendClientMessageEx(playerid, COLOR_ACMD, "You have set %s's donator level to %d which will expire in %d hours.", PlayerName(target, true), cash, amountOfDonorHours);
 	SavePlayer(target);
 	return 1;
 }
@@ -36641,18 +36551,6 @@ CMD:update(playerid)
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Free", "Tokens");
-	return 1;
-}
-
-CMD:masina(playerid)
-{
-	if(PlayerInfo[playerid][Admin] < 5) return 0;
-	new Float:pposnigga[3];
-	GetPlayerPos(playerid, pposnigga[0], pposnigga[1], pposnigga[2]);
-	SetVehiclePos(GodMachineVehicle, pposnigga[0], pposnigga[1], pposnigga[2]);
-	SetVehicleVirtualWorld(GodMachineVehicle, GetPlayerVirtualWorld(playerid));
-	SetPlayerPos(playerid, pposnigga[0], pposnigga[1], pposnigga[2] + 3.0);
-	SendClientMessage(playerid, COLOR_ACMD, "Ok, boss.");
 	return 1;
 }
 
