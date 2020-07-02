@@ -15155,6 +15155,7 @@ public PlayerActionTimer(playerid, action_type, target)
 
 								SetPlayerHealth(target, 50);
 								TogglePlayerControllable(target, true);
+								ClearAnimations(playerid, 1);
 								GivePlayerTokens(playerid, 50);
 								SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You've received 50 tokens for reviving your teammate. (%s)", PlayerName(target));
 								SendClientMessageEx(target, COLOR_GREEN, ">>{FFFFFF} You have received your weapon loadout back!");
@@ -32093,7 +32094,7 @@ CMD:report(playerid, const params[])
 	new msgFrmt[512];
 	format(msgFrmt, 512, "{FFD70F}%s(%d)'s report on %s(%d): %s {9c9c9c}(/reports, RID:%d)", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason, playerid);
 	SendAdminMessage(msgFrmt, 1);
-	SendClientMessageEx(playerid, 0x7EA8DEFF, "Thank you for your report. Your repord ID is %d", NumberOfReports);
+	SendClientMessageEx(playerid, 0x7EA8DEFF, "Thank you for your report. Your report ID is %d", NumberOfReports);
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, ":bangbang: **%s (%d) reported %s (%d): %s**", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason);
 	#endif
@@ -32632,6 +32633,45 @@ CMD:teleports(playerid, const params[])
 	if(count == 0) format(list, 1024, "{FF0000}Failed to find teleports within 10,000m of you.");
 	if(count > 0) Dialog_Show(playerid, TPMARK, DIALOG_STYLE_TABLIST_HEADERS, "{FF6347}Teleports", list, "Mark", "Exit");
 	else Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FF6347}Teleports", list, "Exit", "");
+	return 1;
+}
+
+CMD:masked(playerid, const params[])
+{
+	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command.");
+
+	new count = 0;
+
+	static list[8192], addon[512];
+
+	new distCol[8];
+
+    format(list, 8192, "Player\tMask ID\tDistance\n");
+
+	new 
+		Float: DistToP[MAX_PLAYERS];
+
+	new Float: pPx, Float: pPy, Float: pPz;
+	foreach(new i : Player)
+	{
+		if(!PlayerInfo[i][LoggedIn] || !Masked[i]) continue;
+		
+		GetPlayerPos(i, pPx, pPy, pPz);
+		DistToP[i] = GetPlayerDistanceFromPoint(playerid, pPx, pPy, pPz);
+
+		count++;
+
+		if(DistToP[i] <= 250.0) distCol = "90E477";
+		else if(DistToP[i] > 250.0 && DistToP[i] <= 500.0) distCol = "E4D477";
+		else if(DistToP[i] > 500.0) distCol = "E46D5E";
+		
+		format(addon, 512, "{FFFFFF}%s (%d)\t{FFFFFF}%s\t{%s}%0.2fm\n", PlayerName(i, true), i, PlayerName(i, true, true), distCol, DistToP[i]);
+		format(list, sizeof list, "%s%s", list, addon);
+	}
+
+	if(count == 0) format(list, 1024, "{FF0000}No players are masked.");
+	if(count > 0) Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_TABLIST_HEADERS, "{FF6347}Masked Players", list, "Mark", "Exit");
+	else Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FF6347}Masked Players", list, "Exit", "");
 	return 1;
 }
 
@@ -34730,7 +34770,7 @@ CMD:songlist(playerid, const params[])
 
 CMD:swapseats(playerid, const params[])
 {
-	if(lastSwapTime[playerid] > gettime()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only swap your seats once in 5 seconds!");
+	if(lastSwapTime[playerid] > gettime()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can send swap requests once in 5 seconds!");
 
 	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any vehicle!");
 
@@ -34748,6 +34788,8 @@ CMD:swapseats(playerid, const params[])
 
 	SwappingWith[playerid] = targetid;
 
+	lastSwapTime[playerid] = gettime() + 5;
+
 	if(SwappingWith[targetid] != playerid) {
 
 		SendClientMessageEx(targetid, COLOR_LIGHTYELLOW, "%s (%d) has sent you a seat swapping request, /swapseats %d to accept it.", 
@@ -34759,8 +34801,6 @@ CMD:swapseats(playerid, const params[])
 
 		SwappingWith[targetid] = -1;
 		SwappingWith[playerid] = -1;
-
-		lastSwapTime[playerid] = gettime() + 5;
 
 		SetPlayerChatBubble(playerid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
 		SetPlayerChatBubble(targetid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
@@ -35784,6 +35824,7 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr) /removecorpses /dmlisten", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/masked", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
