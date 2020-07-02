@@ -6876,6 +6876,8 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 
 		if(!ispassenger)
 		{
+			SetPlayerArmedWeapon(playerid, 0);
+
 			foreach(new i : Player)
 			{
 				if(IsPlayerInVehicle(i, vehicleid))
@@ -22562,7 +22564,7 @@ RewardBestClan()
 
 	cache_delete(cache);
 
-	mysql_tquery(Database, "UPDATE `Clans` SET `TotakKills` = 0 , `TotalDeaths` = 0");
+	mysql_tquery(Database, "UPDATE `Clans` SET `TotalKills` = 0 , `TotalDeaths` = 0");
 	mysql_tquery(Database, "UPDATE `Accounts` SET `WeeklyKills` = 0");
 
 	
@@ -23191,6 +23193,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
     }
 	if(newstate == PLAYER_STATE_DRIVER)
 	{
+		SetPlayerArmedWeapon(playerid, 0);
 		if(PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2)
 		{
 			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing ~k~~CONVERSATION_NO~ and turn on the engine with /e(ngine).");
@@ -28631,7 +28634,7 @@ Dialog:BUYLOADOUT(playerid, response, listitem, inputtext[])
 		case 3: price = 7500;
 		case 4: price = 8000;
 		case 5: price = 10000;
-		case 6: price = 12500;
+		case 6: price = 7500;
 		case 7: price = 11000;
 		case 8: price = 8000;
 		case 9: price = 7500;
@@ -28709,7 +28712,7 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 				
 				selectionID[playerid] = 6;
 				Dialog_Show(playerid, BUYLOADOUT, DIALOG_STYLE_MSGBOX, sprintf("Loadout %d", 6), \
-				"{FF0000}This loadout contains: {FFFFFF}Silenced 9MM, Shotgun\n{FFFFFF}This loadout costs 12,500 Tokens. Buy?", "Buy", "Exit");				
+				"{FF0000}This loadout contains: {FFFFFF}Silenced 9MM, Shotgun\n{FFFFFF}This loadout costs 7,500 Tokens. Buy?", "Buy", "Exit");				
 			}
 			else
 			{
@@ -29080,7 +29083,7 @@ Dialog:SELLLOADOUT(playerid, response, listitem, inputtext[])
 		case 3: price = 7500;
 		case 4: price = 8000;
 		case 5: price = 10000;
-		case 6: price = 12500;
+		case 6: price = 7500;
 		case 7: price = 11000;
 		case 8: price = 8000;
 		case 9: price = 7500;
@@ -29676,7 +29679,7 @@ CMD:loadout(playerid, const params[])
 			-1\tUser Defined\tFree/Progression\n\
 			4\tShotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
 			5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
-			6\tSilenced 9MM, Shotgun\t12,500 Tokens & 2500 Score\n\
+			6\tSilenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
 			7\tDeagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
 			10\tSWAT Armour (300 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
 			12\tBomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");
@@ -29716,7 +29719,7 @@ CMD:loadout(playerid, const params[])
 				0\tM4, Shotgun, Deagle\tDefault/Free\n\
 				4\tShotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
 				5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
-				6\tSilenced 9MM, Shotgun\t12,500 Tokens & 2500 Score\n\
+				6\tSilenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
 				7\tDeagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
 				10\tSWAT Armour (300 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
 				12\tBomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");			
@@ -29925,7 +29928,7 @@ GiveFugitiveWeapons(f)
 		GivePlayerWeapon(f, 16, 1);	
 	}
 
-	if(GetPlayerState(f) == PLAYER_STATE_DRIVER) SetPlayerArmedWeapon(f, 0);
+	if(GetPlayerState(f) == PLAYER_STATE_DRIVER || GetPlayerVehicleSeat(f) == 0) SetPlayerArmedWeapon(f, 0);
 	return 1;
 }
 
@@ -30100,7 +30103,7 @@ GiveCopWeapons(c)
 		GivePlayerWeapon(c, 16, 1);
 	}
 
-	if(GetPlayerState(c) == PLAYER_STATE_DRIVER) SetPlayerArmedWeapon(c, 0);
+	if(GetPlayerState(c) == PLAYER_STATE_DRIVER || GetPlayerVehicleSeat(c) == 0) SetPlayerArmedWeapon(c, 0);
 	return 1;
 }
 
@@ -36572,6 +36575,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Alias /rc for /requestcar added.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added /masked to retrieve a list of masked players.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} UZI damage has been slightly buffed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Drivers should no longer be armed with SMGs, may not work 100 percent.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the /cpr animation staying after reviving a player.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Sniper Rifle has been REMOVED from normal copchase and loadouts!\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
