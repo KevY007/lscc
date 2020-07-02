@@ -347,7 +347,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.4-R1"
+#define SCRIPT_VERSION             			"5.6.4-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -14920,6 +14920,8 @@ CMD:fixallvehs(playerid, const params[])
 	return 1;
 }
 
+CMD:rc(playerid) return cmd_requestcar(playerid);
+
 CMD:requestcar(playerid)
 {
 	if(HasRequestedCar[playerid]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have already requested a car!");
@@ -24261,9 +24263,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 28:
 			{
-				damage = 18.75;
-				penetration = 20.5;
-				if(bodypart == 9) { damage += 3.5; penetration = 75.0; }
+				damage = 19.75;
+				penetration = 25.5;
+				if(bodypart == 9) { damage += 4.5; penetration = 80.0; }
 			}
 			case 29:
 			{
@@ -25812,7 +25814,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	    }
 	}
 
-	if(GetPlayerState(playerid) == PLAYER_STATE_DRIVER && PlayerInfo[playerid][inGame] == true)
+	if(IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0 && PlayerInfo[playerid][inGame] == true)
 	{
 		SetPlayerArmedWeapon(playerid, 0);
 		SendClientMessage(playerid, COLOR_ACMD, "SERVER: Sorry! Drivers are not allowed to drive-by.");
@@ -28707,12 +28709,12 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 				
 				selectionID[playerid] = 6;
 				Dialog_Show(playerid, BUYLOADOUT, DIALOG_STYLE_MSGBOX, sprintf("Loadout %d", 6), \
-				"{FF0000}This loadout contains: {FFFFFF}Silenced 9MM, Sniper, Shotgun\n{FFFFFF}This loadout costs 12,500 Tokens. Buy?", "Buy", "Exit");				
+				"{FF0000}This loadout contains: {FFFFFF}Silenced 9MM, Shotgun\n{FFFFFF}This loadout costs 12,500 Tokens. Buy?", "Buy", "Exit");				
 			}
 			else
 			{
 				PlayerInfo[playerid][LoadoutCop] = 6;
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed cop loadout to Silenced 9MM, Sniper, Shotgun.");
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed cop loadout to Silenced 9MM, Shotgun.");
 			}
 		}
 		case 5:
@@ -28723,7 +28725,7 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 				
 				selectionID[playerid] = 7;
 				Dialog_Show(playerid, BUYLOADOUT, DIALOG_STYLE_MSGBOX, sprintf("Loadout %d", 7), \
-				"{FF0000}This loadout contains: {FFFFFF}Deagle, Sniper, Shotgun\n{FFFFFF}This loadout costs 11,000 Tokens. Buy?", "Buy", "Exit");				
+				"{FF0000}This loadout contains: {FFFFFF}Deagle, Shotgun\n{FFFFFF}This loadout costs 11,000 Tokens. Buy?", "Buy", "Exit");				
 			}
 			else
 			{
@@ -28824,12 +28826,12 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 				
 				selectionID[playerid] = 3;
 				Dialog_Show(playerid, BUYLOADOUT, DIALOG_STYLE_MSGBOX, sprintf("Loadout %d", 3), \
-				"{FF0000}This loadout contains: {FFFFFF}Tec9, Silenced 9MM, Sniper, Bat, 1 Grenade\n{FFFFFF}This loadout costs 7,500 Tokens. Buy?", "Buy", "Exit");				
+				"{FF0000}This loadout contains: {FFFFFF}Tec9, Silenced 9MM, Bat, 1 Grenade\n{FFFFFF}This loadout costs 7,500 Tokens. Buy?", "Buy", "Exit");				
 			}
 			else
 			{
 				PlayerInfo[playerid][LoadoutFugitive] = 3;
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed fugitive loadout to Tec9, Silenced 9MM, Sniper, Bat, 1 Grenade.");
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed fugitive loadout to Tec9, Silenced 9MM, Bat, 1 Grenade.");
 			}
 		}
 		case 5:
@@ -28930,7 +28932,7 @@ Dialog:LOADOUT_FUGI_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 3;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nTec9, Silenced 9MM, Sniper, Bat, 1 Grenade", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nTec9, Silenced 9MM, Bat, 1 Grenade", "Sell", "Close");
 			}
 		}
 		case 4:
@@ -29021,7 +29023,7 @@ Dialog:LOADOUT_COP_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 6;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nSilenced 9MM, Sniper, Shotgun", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nSilenced 9MM, Shotgun", "Sell", "Close");
 			}
 		}
 		case 4:
@@ -29229,35 +29231,28 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}County Rifle.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
 					}
-					case 2: // Sniper Rifle
-					{
-						if(PlayerInfo[playerid][Kills] < 2000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
-
-						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}Sniper Rifle.");
-						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
-					}
-					case 3: // +1 Grenade
+					case 2: // +1 Grenade
 					{
 						if(PlayerInfo[playerid][Score] < 750) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}+1 Grenade.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
 					}
-					case 4: // +1 Molotov
+					case 3: // +1 Molotov
 					{
 						if(PlayerInfo[playerid][Score] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}+1 Molotov.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
 					}
-					case 5: // +1 CarBomb
+					case 4: // +1 CarBomb
 					{
 						if(PlayerInfo[playerid][Score] < 2000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}+1 CarBomb.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
 					}
-					case 6: // +1 Jammer Level
+					case 5: // +1 Jammer Level
 					{
 						if(PlayerInfo[playerid][Score] < 2500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
@@ -29433,28 +29428,21 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}County Rifle.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
-					case 2: // Sniper Rifle
-					{
-						if(PlayerInfo[playerid][Kills] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
-
-						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}Sniper Rifle.");
-						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
-					}
-					case 3: // +3 Beanbag Rounds
+					case 2: // +3 Beanbag Rounds
 					{
 						if(PlayerInfo[playerid][Score] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+3 Beanbag Rounds.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
-					case 4: // +10m Beanbag Range
+					case 3: // +10m Beanbag Range
 					{
 						if(PlayerInfo[playerid][Kills] < 2000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+10m Beanbag Range.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
-					case 5: // +1 STIM shot
+					case 4: // +1 STIM shot
 					{
 						if(PlayerInfo[playerid][Score] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
@@ -29556,7 +29544,6 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 		{
 			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
 				County Rifle\t%s1250 Kills\r\n\
-				Sniper Rifle\t%s2000 Kills\r\n\
 				+1 Grenade\t%s750 Score\r\n\
 				+1 Molotov\t%s1000 Score\r\n\
 				+1 Car Bomb\t%s2000 Score\r\n\
@@ -29635,7 +29622,6 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 		{
 			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
 				County Rifle\t%s750 Kills\r\n\
-				Sniper Rifle\t%s1000 Kills\r\n\
 				+3 Beanbag Rounds\t%s1000 Score\r\n\
 				+10m Beanbag Range\t%s2000 Kills\r\n\
 				+1 STIM shot\t%s3000 Score\r\n", PlayerInfo[playerid][Kills] >= 750 ? availCol : unavailCol, 
@@ -29690,7 +29676,7 @@ CMD:loadout(playerid, const params[])
 			-1\tUser Defined\tFree/Progression\n\
 			4\tShotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
 			5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
-			6\tSilenced 9MM, Sniper, Shotgun\t12,500 Tokens & 2500 Score\n\
+			6\tSilenced 9MM, Shotgun\t12,500 Tokens & 2500 Score\n\
 			7\tDeagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
 			10\tSWAT Armour (300 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
 			12\tBomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");
@@ -29703,7 +29689,7 @@ CMD:loadout(playerid, const params[])
 			-1\tUser Defined\tFree/Progression\n\
 			1\tShotgun, Deagle, Bat, 1 Molotov\t2,500 Tokens & 500 Score\n\
 			2\tAK, Deagle, Rifle, Bat, 1 Molotov\t5,000 Tokens & 1000 Score\n\
-			3\tTec9, Silenced 9MM, Sniper, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
+			3\tTec9, Silenced 9MM, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
 			8\tAK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
 			{C0C0C0}9\tUZI, Shotgun, M4, 1 Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
 			11\tExtra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");
@@ -29718,7 +29704,7 @@ CMD:loadout(playerid, const params[])
 				0\tAK, Shotgun, Deagle\tDefault/Free\n\
 				1\tShotgun, Deagle, Bat, 1 Molotov\t2,500 Tokens & 500 Score\n\
 				2\tAK, Deagle, Rifle, Bat, 1 Molotov\t5,000 Tokens & 1000 Score\n\
-				3\tTec9, Silenced 9MM, Sniper, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
+				3\tTec9, Silenced 9MM, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
 				8\tAK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
 				{C0C0C0}9\tUZI, Shotgun, M4, 1x Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
 				11\tExtra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");			
@@ -29730,7 +29716,7 @@ CMD:loadout(playerid, const params[])
 				0\tM4, Shotgun, Deagle\tDefault/Free\n\
 				4\tShotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
 				5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
-				6\tSilenced 9MM, Sniper, Shotgun\t12,500 Tokens & 2500 Score\n\
+				6\tSilenced 9MM, Shotgun\t12,500 Tokens & 2500 Score\n\
 				7\tDeagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
 				10\tSWAT Armour (300 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
 				12\tBomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");			
@@ -29778,31 +29764,31 @@ GiveFugitiveWeapons(f)
 			{
 				extraDglShotAmmo += 30;
 				extraRifleAmmo += 60;
-				extraSniperAmmo += 5;
+				extraSniperAmmo += 1;
 			}
 			case 2: 
 			{
 				extraDglShotAmmo += 60;
 				extraRifleAmmo += 120;
-				extraSniperAmmo += 10;
+				extraSniperAmmo += 4;
 			}
 			case 3: 
 			{
 				extraDglShotAmmo += 80;
 				extraRifleAmmo += 150;
-				extraSniperAmmo += 15;
+				extraSniperAmmo += 7;
 			}
 			case 4:
 			{
 				extraDglShotAmmo += 150;
 				extraRifleAmmo += 500;
-				extraSniperAmmo += 20;
+				extraSniperAmmo += 10;
 			}
 			case 5:
 			{
 				extraDglShotAmmo += 175;
 				extraRifleAmmo += 550;
-				extraSniperAmmo += 25;				
+				extraSniperAmmo += 13;				
 			}
 		}
 
@@ -29831,10 +29817,9 @@ GiveFugitiveWeapons(f)
 				switch(PlayerInfo[f][CustomLoadoutFugi][2])
 				{
 					case 1: GivePlayerWeapon(f, 33, 10 + extraSniperAmmo);
-					case 2: GivePlayerWeapon(f, 34, 10 + extraSniperAmmo);
-					case 3: GivePlayerWeapon(f, 16, 1);
-					case 4: GivePlayerWeapon(f, 18, 1);
-					case 5: 
+					case 2: GivePlayerWeapon(f, 16, 1);
+					case 3: GivePlayerWeapon(f, 18, 1);
+					case 4: 
 					{
 						PlayerInfo[f][CarBomb]++;
 						PlayerInfo[f][CarBombOn] = -1;
@@ -29885,7 +29870,6 @@ GiveFugitiveWeapons(f)
 			{
 				GivePlayerWeapon(f, 32, 130 + (PlayerInfo[f][Donator] >= 2 ? 50 : 0));
 				GivePlayerWeapon(f, 23, 99 + extraDglShotAmmo);
-				GivePlayerWeapon(f, 34, 5 + extraSniperAmmo);
 				GivePlayerWeapon(f, 16, 1);
 				GivePlayerWeapon(f, 5, 1);
 
@@ -29960,31 +29944,31 @@ GiveCopWeapons(c)
 				{
 					extraDglShotAmmo += 30;
 					extraRifleAmmo += 60;
-					extraSniperAmmo += 5;
+					extraSniperAmmo += 1;
 				}
 				case 2: 
 				{
 					extraDglShotAmmo += 60;
 					extraRifleAmmo += 120;
-					extraSniperAmmo += 10;
+					extraSniperAmmo += 4;
 				}
 				case 3: 
 				{
 					extraDglShotAmmo += 80;
 					extraRifleAmmo += 150;
-					extraSniperAmmo += 15;
+					extraSniperAmmo += 7;
 				}
 				case 4:
 				{
 					extraDglShotAmmo += 150;
 					extraRifleAmmo += 500;
-					extraSniperAmmo += 20;
+					extraSniperAmmo += 10;
 				}
 				case 5:
 				{
 					extraDglShotAmmo += 175;
 					extraRifleAmmo += 550;
-					extraSniperAmmo += 25;				
+					extraSniperAmmo += 13;				
 				}
 			}
 
@@ -30015,13 +29999,12 @@ GiveCopWeapons(c)
 					switch(PlayerInfo[c][CustomLoadoutCop][2])
 					{
 						case 1: GivePlayerWeapon(c, 33, 10 + extraSniperAmmo);
-						case 2: GivePlayerWeapon(c, 34, 10 + extraSniperAmmo);
-						case 3: 
+						case 2: 
 						{
 							BeanbagBullets[c] += 3;
 							ShowInfoBox(c, "Custom Loadout", "You have received +3 beanbag bullets.", 2);
 						}
-						case 5:
+						case 4:
 						{
 							PlayerInfo[c][STIMBullets]++;
 							PlayerInfo[c][UsingSTIMBullets] = false;
@@ -30058,7 +30041,6 @@ GiveCopWeapons(c)
 				{
 					GivePlayerWeapon(c, 25, 30 + extraDglShotAmmo);
 					GivePlayerWeapon(c, 23, 99 + extraDglShotAmmo);
-					GivePlayerWeapon(c, 34, 8 + extraSniperAmmo);
 
 					if(gameDriveby) SetPlayerArmedWeapon(c, 25);
 				}
@@ -34482,11 +34464,11 @@ CMD:o(playerid, const params[])
   	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] o(oc) (text)");
 
 	if(strfind(iText, "nigger", true) != -1) strreplace(iText, "nigger", "lover");
-	if(strfind(iText, "nigga", true) != -1){ strreplace(iText, "nigga", "niBBaroni-macaroni"); N_word_count++; }
+	if(strfind(iText, "nigga", true) != -1){ strreplace(iText, "nigga", "true christian kid"); N_word_count++; }
 	if(strfind(iText, "retard", true) != -1) strreplace(iText, "retard", "beautiful");
 	if(strfind(iText, "pussy", true) != -1) strreplace(iText, "pussy", "cupcake");
 	if(strfind(iText, "pussies", true) != -1) strreplace(iText, "pussies", "cupcakes");
-	if(strfind(iText, "shit server", true) != -1) strreplace(iText, "shit server", "best server ever would recommend");
+	if(strfind(iText, "shit", true) != -1) strreplace(iText, "shit", "pee-pee-poo-poo");
 	if(strfind(iText, "orospu cocugu", true) != -1) strreplace(iText, "orospu cocugu", "you are beautiful");
 
 	new text[256];
@@ -36585,9 +36567,13 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Major change to donator system - it no longer lasts forever!! For more info check our {fff00}Discord announcements{ffffff}.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Increased the minimum score requirement for /votekick a bit.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Votekick will now require 50 percent of players to /voteyes if player count is higher than ten.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Staff will now be notified through Discord if a player is vote kicked.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} /swapseats will now have a cooldown to prevent spam.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Alias /rc for /requestcar added.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added /masked to retrieve a list of masked players.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} UZI damage has been slightly buffed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the /cpr animation staying after reviving a player.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Sniper Rifle has been REMOVED from normal copchase and loadouts!\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
@@ -36667,7 +36653,7 @@ CMD:voteyes(playerid)
 		SendClientMessageEx(VoteKick[VoteAgainst], COLOR_ACMD, "SERVER: Sorry, the vote kick against you has passed. You have therefore been kicked.");
 		SendClientMessageEx(VoteKick[VoteAgainst], COLOR_ACMD, "If this was abuse, you can report the vote starter, %s, for misusing it.", PlayerName(VoteKick[StartedBy]));
 		SetTimerEx("KickPlayerEx", 500, false, "i", VoteKick[VoteAgainst]);
-
+		SendAdminMessage(sprintf("%s has vote kicked player %s for reason: %s" , PlayerName(VoteKick[StartedBy]), PlayerName(VoteKick[VoteAgainst]), VoteKick[VoteKickReason]));
 		ClearVoteKick(0);
 	}
 	return 1;
