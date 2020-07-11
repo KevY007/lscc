@@ -408,7 +408,7 @@ DISCORD:unmute(DCC_Channel: channel, DCC_User: author, const params[])
 	PlayerInfo[target][Muted] = 0;
 	PlayerInfo[target][MuteTimeLeft] = 0;
 
-	foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by {FF6347}[DC] %s", PlayerName(target, true), user));
+	foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by {FF5A3D}[DC] %s", PlayerName(target, true), user));
 	DCC_SendChannelMessage(channel, "*Target unmuted!*");
 	return 1;
 }
@@ -539,7 +539,7 @@ DISCORD:unjail(DCC_Channel: channel, DCC_User: author, const params[])
 	PlayerInfo[target][JailTimeLeft] = 0;
 
 	SpawnPlayer(target);
-	AdminMsgToAll(sprintf("{FF6347}%s was unjailed by [DC] %s", PlayerName(target, true), user));
+	AdminMsgToAll(sprintf("{FF5A3D}%s was unjailed by [DC] %s", PlayerName(target, true), user));
     DCC_SendChannelMessage(channel, "**Target unjailed!**");
 	return 1;
 }
@@ -883,7 +883,7 @@ DISCORD:pm(DCC_Channel: channel, DCC_User: author, const params[])
  	if( sscanf ( params, "us[128]", iPlayer, iText)) return DCC_SendChannelMessage(channel, "USAGE: pm [playerid] [msg]");
   	if(!IsPlayerConnected(iPlayer)) return DCC_SendChannelMessage(channel, "Target not connected");
   	if(PlayerInfo[iPlayer][LoggedIn] == false) return DCC_SendChannelMessage(channel, "Target not logged in");
-   	SendClientMessageEx(iPlayer, COLOR_ACMD, "(( %s [DISCORD]: {ffff00}%s {ff6347}))", user, iText);
+   	SendClientMessageEx(iPlayer, COLOR_ACMD, "(( %s [DISCORD]: {ffff00}%s {FF5A3D}))", user, iText);
     DCC_SendChannelMessage(channel, "**Message sent!**");
 
     if(GetPVarInt(iPlayer, "DC_PM_CD") == 0)
@@ -1022,7 +1022,7 @@ DISCORD:ooc(DCC_Channel: channel, DCC_User: author, const params[])
 	}
 
 	new text[256];
-	format(text, 256, "{8bbc8b}(( {FFFFFF}[DISCORD] %s: %s {8bbc8b}))", user, iText);	
+	format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {c9c9c9}[DISCORD]{ffffff}: %s {8bbc8b}))", user, iText);	
  	new
 			string2[129],
 			splitpos;
