@@ -347,7 +347,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.4-R2"
+#define SCRIPT_VERSION             			"5.6.4-R3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -22543,7 +22543,7 @@ RewardBestClan()
 	static Query[128];
 	format(Query, 128, "");
 
-	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM Clans WHERE TotalKills >= (SELECT MAX(TotalKills) FROM Clans) LIMIT 1");
+	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM Clans ORDER BY TotalKills DESC LIMIT 1");
 	new Cache: cache = mysql_query(Database, Query);
 
 	if(cache_num_rows() <= 0) return SendAdminMessage("[Clans] Couldn't reward any clans! (none have been found)");
@@ -33009,6 +33009,8 @@ Dialog:CLANBUYSLOTS(playerid, response, listitem, inputtext[])
 
 	if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
 
+	if(ClanData[clanIter][MemberSlots] >= 20) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clans can't have more than 20 player slots!");
+	
 	new target, price = 0;
 	if(sscanf(inputtext, "d", target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The amount must be NUMBER.");
 	price = 1000 * target;
@@ -33334,6 +33336,9 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 	else if(!strcmp(inputtext, "> Upgrade Slots"))
 	{
 		if(PlayerInfo[playerid][ClanTier] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this.");
+
+		new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+		if(ClanData[clanIter][MemberSlots] >= 20) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clans can't have more than 20 player slots!");
 
 		Dialog_Show(playerid, CLANBUYSLOTS, DIALOG_STYLE_INPUT, "Buy Clan Slots", "Type in how much slots you would like to buy:\n\
 			{FF0000}Each slot costs 1000 tokens. 10 slots = 10000 tokens.", "Select", "Cancel");
@@ -36570,14 +36575,8 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Staff will now be notified through Discord if a player is vote kicked.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} /swapseats will now have a cooldown to prevent spam.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Alias /rc for /requestcar added.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Added /masked to retrieve a list of masked players.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} UZI damage has been slightly buffed.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Drivers should no longer be armed with SMGs, may not work 100 percent.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the /cpr animation staying after reviving a player.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Sniper Rifle has been REMOVED from normal copchase and loadouts!\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clans can now have a maximum of 20 member slots!\n");
+	
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
