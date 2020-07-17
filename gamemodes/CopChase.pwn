@@ -35953,7 +35953,7 @@ CMD:requestban(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: Attempting to request ban through Discord...");
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Requested ban for %s , reason: %s", TimeDate(), target, reason);
 	#if defined dcconnector_included
-	SendDCByName(CHAN_STAFF, sprintf("!requestban %s %s %s",PlayerInfo[playerid][NameBeforeHide] ,target, reason));
+	SendDCByName(CHAN_STAFF, "!requestban %s %s %s" , PlayerName(playerid), target, reason);
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "You have requested to ban player %s for reason: %s !", target, reason);
 	#endif
 
