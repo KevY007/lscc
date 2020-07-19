@@ -35963,19 +35963,13 @@ CMD:requestban(playerid, const params[])
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 	new reason[64], target[24];
 
-	if(sscanf(params, "s[24]s[64]")) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] requestban [target's full name][reason]");
+	if(sscanf(params, "s[24]s[64]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] requestban [target's full name][reason]");
 	if(PlayerInfo[playerid][Admin] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only moderators can use this! Please use /ipban or /ban.");
 
 	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: Attempting to request ban through Discord...");
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Requested ban for %s , reason: %s", TimeDate(), target, reason);
-
-	static reqBan[128];
-	new nigganame[24];
-	GetPlayerName(playerid, nigganame, sizeof(nigganame));
-	format(reqBan, 128, "!requestban %s %s %s", nigganame, target, reason);
-
 	#if defined dcconnector_included
-	SendDCByName(CHAN_STAFF, reqBan);
+	SendDCByName(CHAN_STAFF, "!requestban %s %s %s", PlayerName(playerid), target, reason);
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "You have requested to ban player %s for reason: %s !", target, reason);
 	#endif
 
