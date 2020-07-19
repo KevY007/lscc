@@ -6760,7 +6760,7 @@ new buyFugitiveCarArray[] =
 	401, 404, 412, 413, 419, 421, 426, 436, 438, 439, 458, 466, 467, 
 	474, 475, 491, 496, 500, 516, 517, 518, 526, 527, 529, 533, 534,
 	535, 536, 540, 542, 543, 545, 546, 547, 549, 551, 555, 558, 559, 560, 
-	561, 562, 575, 576, 580, 587, 589, 602, 603, 424, 445
+	561, 562, 575, 576, 580, 587, 589, 602, 603, 424, 445, 462
 };
 
 new fugitiveCarArray[] =
@@ -6768,7 +6768,7 @@ new fugitiveCarArray[] =
 	18631, 401, 404, 412, 413, 419, 421, 426, 436, 438, 439, 458, 466, 467, 
 	474, 475, 491, 496, 500, 516, 517, 518, 526, 527, 529, 533, 534,
 	535, 536, 540, 542, 543, 545, 546, 547, 549, 551, 555, 558, 559, 560, 
-	561, 562, 575, 576, 580, 587, 589, 602, 603, 424, 445
+	561, 562, 575, 576, 580, 587, 589, 602, 603, 424, 445, 462
 };
 
 VehiclePrice(modelid)
@@ -6795,6 +6795,7 @@ VehiclePrice(modelid)
 
 		// Fugitive crap....
 
+		case 462: price = 750;
 		case 445: price = 1250;
 		case 401: price = 1500;
 		case 404: price = 1000;
@@ -21770,7 +21771,7 @@ CMD:credits(playerid)
 	SendClientMessage(playerid, 0xFF0000FF, "Script by: {ffffff}KevY");
 	SendClientMessage(playerid, 0xFF0000FF, "Current developers: {ffffff}KevY & CodeName420");
 	SendClientMessage(playerid, 0xFF0000FF, "Management: {ffffff}KevY, CroatiaGM, Habbo, CodeName420");
-	SendClientMessage(playerid, 0x4FF898FF, "Mapping: {ffffff}Keanu Petrosayan, Spredde, some contributions by unbelievable_10 & CodeName420");
+	SendClientMessage(playerid, 0x4FF898FF, "Mapping: {ffffff}Keanu Petrosayan, Spredde, CodeName420, unbelievable_10, y0utube, tw1tch...");
 	SendClientMessage(playerid, 0xFFFF00FF, "Staff: {ffffff}All members of the staff team for keeping the server safe and clean.");
 	SendClientMessage(playerid, COLOR_GOLD, "Donators: {ffffff}All donators for helping to keep the server running.");
 	return 1;
@@ -23963,27 +23964,30 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 			{
 				if(GetPlayerVehicleSeat(issuerid) == 0)
 				{
-					new Float:vel[3];
-					GetVehicleVelocity(GetPlayerVehicleID(issuerid), vel[0], vel[1], vel[2]);
-					SetVehicleVelocity(GetPlayerVehicleID(issuerid), (vel[0] * -1)/2, (vel[1] * -1)/2, (vel[2] * -1)/2);
-
-					TogglePlayerControllable(issuerid, false);
-					SetTimerEx("Unfreeze", 350, false, "i", issuerid);
-
-					GameTextForPlayer(issuerid, "~r~No ramming!", 2000, 6);
-					TogglePlayerControllable(playerid, true);
-					ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-
-					if(ramWarnSent[issuerid] == false) // to prevent spam, probably could make this in a better way but fcuk it
+					if(GetVehicleModel(GetPlayerVehicleID(issuerid)) != 487)
 					{
-						SendAdminMessage(sprintf("Player %s (%d) possibly car-rammed player %s (%d).", PlayerName(issuerid, true), issuerid, PlayerName(playerid, true), playerid));
-						ramWarnSent[issuerid] = true;
-						SetTimerEx("resetRamWarn", 10000, false, "i", issuerid);
-					}
+						new Float:vel[3];
+						GetVehicleVelocity(GetPlayerVehicleID(issuerid), vel[0], vel[1], vel[2]);
+						SetVehicleVelocity(GetPlayerVehicleID(issuerid), (vel[0] * -1)/2, (vel[1] * -1)/2, (vel[2] * -1)/2);
 
-					new Float:HP;
-					GetPlayerHealth(playerid, HP);
-					SetPlayerHealth(playerid, HP+5.0);
+						TogglePlayerControllable(issuerid, false);
+						SetTimerEx("Unfreeze", 350, false, "i", issuerid);
+
+						GameTextForPlayer(issuerid, "~r~No ramming!", 2000, 6);
+						TogglePlayerControllable(playerid, true);
+						ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+
+						if(ramWarnSent[issuerid] == false) // to prevent spam, probably could make this in a better way but fcuk it
+						{
+							SendAdminMessage(sprintf("Player %s (%d) possibly car-rammed player %s (%d).", PlayerName(issuerid, true), issuerid, PlayerName(playerid, true), playerid));
+							ramWarnSent[issuerid] = true;
+							SetTimerEx("resetRamWarn", 10000, false, "i", issuerid);
+						}
+
+						new Float:HP;
+						GetPlayerHealth(playerid, HP);
+						SetPlayerHealth(playerid, HP+5.0);
+					}
 				}
 			}
 		}
@@ -35966,7 +35970,9 @@ CMD:requestban(playerid, const params[])
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Requested ban for %s , reason: %s", TimeDate(), target, reason);
 
 	static reqBan[128];
-	format(reqBan, 128, "!requestban %s %s %s", PlayerName(playerid), target, reason);
+	new nigganame[24];
+	GetPlayerName(playerid, nigganame, sizeof(nigganame));
+	format(reqBan, 128, "!requestban %s %s %s", nigganame, target, reason);
 
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, reqBan);
@@ -36775,10 +36781,10 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Admiral{ffffff} to fugitive vehicles.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Admiral{ffffff} and {ffff00}Faggio{ffffff} to fugitive vehicles.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Washington{ffffff} to police vehicles.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} The panels on sides of Police Mavericks have been re-added - {ffff00}experimental only!\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Kills, deaths & score for kills will now only be counted in copchase, clan wars, and deathmatch.\n");
+	//strcat(update, "{FFFF00}[~]{FFFFFF} Kills, deaths & score for kills will now only be counted in copchase, clan wars, and deathmatch.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Fixed the /requestban command, it should be working now.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
