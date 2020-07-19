@@ -347,7 +347,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.5"
+#define SCRIPT_VERSION             			"5.6.5-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -6747,12 +6747,12 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 
 new buyCopCarArray[] =
 {
-	597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470, 427, 469
+	597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470, 427, 469, 421
 };
 
 new copCarArray[] =
 {
-	596, 598, 599, 597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470, 427, 469
+	596, 598, 599, 597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470, 427, 469, 421
 };
 
 new buyFugitiveCarArray[] =
@@ -6760,7 +6760,7 @@ new buyFugitiveCarArray[] =
 	401, 404, 412, 413, 419, 421, 426, 436, 438, 439, 458, 466, 467, 
 	474, 475, 491, 496, 500, 516, 517, 518, 526, 527, 529, 533, 534,
 	535, 536, 540, 542, 543, 545, 546, 547, 549, 551, 555, 558, 559, 560, 
-	561, 562, 575, 576, 580, 587, 589, 602, 603, 424
+	561, 562, 575, 576, 580, 587, 589, 602, 603, 424, 445
 };
 
 new fugitiveCarArray[] =
@@ -6768,7 +6768,7 @@ new fugitiveCarArray[] =
 	18631, 401, 404, 412, 413, 419, 421, 426, 436, 438, 439, 458, 466, 467, 
 	474, 475, 491, 496, 500, 516, 517, 518, 526, 527, 529, 533, 534,
 	535, 536, 540, 542, 543, 545, 546, 547, 549, 551, 555, 558, 559, 560, 
-	561, 562, 575, 576, 580, 587, 589, 602, 603, 424
+	561, 562, 575, 576, 580, 587, 589, 602, 603, 424, 445
 };
 
 VehiclePrice(modelid)
@@ -6791,15 +6791,16 @@ VehiclePrice(modelid)
 		case 541: price = 50000;
 		case 470: price = 22500;
 		case 427: price = 13500;
+		case 421: price = 4500;
 
 		// Fugitive crap....
 
+		case 445: price = 1250;
 		case 401: price = 1500;
 		case 404: price = 1000;
 		case 412: price = 8000;
 		case 413: price = 2000;
 		case 419: price = 2000;
-		case 421: price = 3000;
 		case 436: price = 1500;
 		case 438: price = 1500;
 		case 439: price = 4000;
@@ -23328,7 +23329,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 		SetPlayerArmedWeapon(playerid, 0);
 		if(PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2)
 		{
-			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing ~k~~CONVERSATION_NO~ and turn on the engine with /e(ngine).");
+			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing KEY_NO (N) and turn on the engine with /e(ngine).");
 		}
 	}
 
@@ -30642,27 +30643,31 @@ public OnPlayerDeath(playerid, killerid, reason)
 				SendClientMessage(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
 			}
 		}
-		
-		PlayerInfo[killerid][Kills]++;
-		PlayerInfo[killerid][WeeklyKills]++;
 
-		if(PlayerInfo[killerid][ClanID] != -1)
-		{
-			new clanIter = GetClanBySQL(PlayerInfo[killerid][ClanID]);
 
-			if(clanIter != -1) ClanData[clanIter][Kills]++;
+		if((PlayerInfo[playerid][currentTeam] == 1 || 2) || Iter_Contains(WarMembers, playerid) || inDM[playerid] > -1)
+		{		
+			PlayerInfo[killerid][Kills]++;
+			PlayerInfo[killerid][WeeklyKills]++;
+
+			if(PlayerInfo[killerid][ClanID] != -1)
+			{
+				new clanIter = GetClanBySQL(PlayerInfo[killerid][ClanID]);
+
+				if(clanIter != -1) ClanData[clanIter][Kills]++;
+			}
+
+			PlayerInfo[playerid][Deaths]++;		
+
+			if(PlayerInfo[playerid][ClanID] != -1)
+			{
+				new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+
+				if(clanIter != -1) ClanData[clanIter][Deaths]++;
+			}
+
+			PlayerInfo[killerid][Score]++;
 		}
-
-		PlayerInfo[playerid][Deaths]++;		
-
-		if(PlayerInfo[playerid][ClanID] != -1)
-		{
-			new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
-
-			if(clanIter != -1) ClanData[clanIter][Deaths]++;
-		}
-
-		PlayerInfo[killerid][Score]++;
 		
 		if(playerCuffed[playerid] == true)
 		{
@@ -31058,7 +31063,14 @@ AttachVehicleAttachments(vehicleid, playerid = -1, time = 0)
 	{
 		case 497:
 		{
-			
+			VehicleAttachments[0][vehicleid] = CreateDynamicObject(19437,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+		    SetDynamicObjectMaterial(VehicleAttachments[0][vehicleid], 0, 16322, "a51_stores", "steel64", 0);
+		    AttachDynamicObjectToVehicle(VehicleAttachments[0][vehicleid], vehicleid, -1.726, 0.909, -1.023, -0.200, -90.499, 88.999);
+		    VehicleAttachments[1][vehicleid] = CreateDynamicObject(19437,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+		    SetDynamicObjectMaterial(VehicleAttachments[1][vehicleid], 0, 16322, "a51_stores", "steel64", 0);
+		    SetDynamicObjectMaterial(VehicleAttachments[1][vehicleid], 1, 10778, "airportcpark_sfse", "ws_aircarparksign1", 0);
+		    SetDynamicObjectMaterial(VehicleAttachments[1][vehicleid], 2, -1, "none", "none", -16777216);
+		    AttachDynamicObjectToVehicle(VehicleAttachments[1][vehicleid], vehicleid, 1.623, 0.857, -1.033, -0.500, -89.999, 88.800);
 		}
 		case 469:
 		{
@@ -35952,8 +35964,12 @@ CMD:requestban(playerid, const params[])
 
 	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: Attempting to request ban through Discord...");
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Requested ban for %s , reason: %s", TimeDate(), target, reason);
+
+	static reqBan[128];
+	format(reqBan, 128, "!requestban %s %s %s", PlayerName(playerid), target, reason);
+
 	#if defined dcconnector_included
-	SendDCByName(CHAN_STAFF, "!requestban %s %s %s" , PlayerName(playerid), target, reason);
+	SendDCByName(CHAN_STAFF, reqBan);
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "You have requested to ban player %s for reason: %s !", target, reason);
 	#endif
 
@@ -36759,27 +36775,11 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Clan war reward now depends on the points difference! For more explanation check the Discord #server-changelog.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Clan war rounds will now have a specific time before they end - each round can last a maximum of 7 minutes.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added two more rounds to the clan war, making it 7 rounds total now.\n");	
-	strcat(update, "{00FF00}[+]{FFFFFF} Players can now upgrade the maximum amount of medkits they can carry! {ffff00}/medkit upgrade\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added Colt .45 to the custom police loadout.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Players with leg wounds will no longer collapse if they use a medkit to heal!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Anonymous status will now save on logout.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Staff members will now be notified through Discord when clan of the week is picked.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a new (gay) parkour map by {ffff00}y0utube{ffffff} - /parkour5\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added two new clan war maps by (cringe warning) {ffff00}y0utube{ffffff}.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Clans can now upgrade to maximum 20 member slots with in-game tokens!\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Trial admins can now change the team balance by using /game team(bal)ance\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Adjusted requirements for some achievements, so e.g. instead of every 10 escapes, every 30 escapes is an achievement.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Medkits will now be slightly more expensive the more you buy them.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Minor changes to some server messages and colors.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Increased FBI Truck score requirement to 9000 score, and price to 60 000 tokens instead of 50k.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Custom donator tags will now have the donator color instead of just red.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where /selfrevive couldn't be used near corpses.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Vehicle drivers should no longer have an SMG in their hand.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where cops with bomb vests took damage from explosions even when far away.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed Herobrine.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Admiral{ffffff} to fugitive vehicles.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Washington{ffffff} to police vehicles.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} The panels on sides of Police Mavericks have been re-added - {ffff00}experimental only!\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Kills, deaths & score for kills will now only be counted in copchase, clan wars, and deathmatch.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Fixed the /requestban command, it should be working now.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
