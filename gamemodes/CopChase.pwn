@@ -30658,7 +30658,15 @@ public OnPlayerDeath(playerid, killerid, reason)
 			{
 				new clanIter = GetClanBySQL(PlayerInfo[killerid][ClanID]);
 
-				if(clanIter != -1) ClanData[clanIter][Kills]++;
+				if(clanIter != -1) 
+				{
+					if(PlayerInfo[playerid][ClanID] != -1)
+					{
+						new clanIter2 = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+
+						if(clanIter != -1 && clanIter2 != clanIter) ClanData[clanIter][Kills]++;
+					}
+				}
 			}
 
 			PlayerInfo[playerid][Deaths]++;		
