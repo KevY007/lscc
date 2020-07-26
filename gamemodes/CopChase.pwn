@@ -39,7 +39,7 @@
 #define STREAMER_MAP_ICON_SD 500.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
-//#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
+#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
 
 #include <Pawn.RakNet>
 
@@ -111,6 +111,9 @@
 
 new bool:PlayerInvisibleFor[MAX_PLAYERS][MAX_PLAYERS];
 new bool:PlayerHiddenFor[MAX_PLAYERS][MAX_PLAYERS];
+
+new PlayerText:TD_Wheels[MAX_PLAYERS][23];
+new TD_Page[MAX_PLAYERS];
 
 // ANTI FAKE KILL
 new FakeKillCheckTimer[MAX_PLAYERS]; 
@@ -1470,6 +1473,7 @@ enum ePlayerData
 	RifleAmmoBought,
 	DeagleShotgunAmmoBought,
 	CopCarCol[2],
+	DonatorWheels,
 	FugitiveCarCol[2],
 	MOTD[128],
 	bool: ListeningShots,
@@ -8463,6 +8467,8 @@ SavePlayer(playerid, bool:disconnect = false)
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `CarEquipment` = %d, `UnlockedCarEquipment` = '%e', `CustomLoadout` = '%e'", DB_Query, PlayerInfo[playerid][CarEquipment], PlayerInfo[playerid][UnlockedCarEquipment], \
 	eCustomLoadoutStr);
 
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DonatorWheels` = %d", DB_Query, PlayerInfo[playerid][DonatorWheels]);
+
 	if(disconnect == true)
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
 		PlayerInfo[playerid][Warns], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][ID]);
@@ -9884,6 +9890,9 @@ public OnGameModeInit()
 				`FugitiveCar` mediumint(7) NOT NULL DEFAULT '0',\
 				`CopCarColor1` mediumint(7) NOT NULL DEFAULT '0',\
 				`CopCarColor2` mediumint(7) NOT NULL DEFAULT '1',\
+				`FugitiveCarColor1` mediumint(7) NOT NULL DEFAULT '1',\
+				`FugitiveCarColor2` mediumint(7) NOT NULL DEFAULT '1',\
+				`DonatorWheels` mediumint(7) NOT NULL DEFAULT '0',\
 				`LoadoutCop` mediumint(7) NOT NULL DEFAULT '0',\
 				`LoadoutFugitive` mediumint(7) NOT NULL DEFAULT '0',\
 				`RifleAmmo` int(11) NOT NULL DEFAULT '0',\
@@ -9917,6 +9926,7 @@ public OnGameModeInit()
 				`InteriorsRobbed` int(11) NOT NULL DEFAULT '0',\
 				`CarsRobbed` int(11) NOT NULL DEFAULT '0',\
 				`FightingStyle` int(3) NOT NULL DEFAULT '4',\
+				`MaxMedkits` int(11) NOT NULL DEFAULT '1',\
 				`DiscordID` varchar(18) NOT NULL DEFAULT 'NaN',\
 				`Email` varchar(321) NOT NULL DEFAULT 'NaN',\
 				`CarEquipment` int(11) NOT NULL DEFAULT '0',\
@@ -14031,6 +14041,8 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][CopCarCol][0] = 0;
 	PlayerInfo[playerid][CopCarCol][1] = 7;
 
+	PlayerInfo[playerid][DonatorWheels] = 0;
+
 	ReportHandledBy[playerid] = -2;
 	PlayerInfo[playerid][DrunkLevelLast] = 0;
 	PlayerInfo[playerid][FugitiveCar] = 0;
@@ -14443,6 +14455,338 @@ public OnPlayerConnect(playerid)
 	PlayerTextDrawHide(playerid, SpecStatBcg1[playerid]);
 	PlayerTextDrawHide(playerid, SpecStatTitle[playerid]);
 	PlayerTextDrawHide(playerid, SpecStatBack[playerid]);
+
+	TD_Wheels[playerid][0] = CreatePlayerTextDraw(playerid, 132.000000, 147.125000, "box");
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][0], 0.000000, 21.299993);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][0], 534.500000, 0.000000);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][0], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][0], -1);
+	PlayerTextDrawUseBox(playerid, TD_Wheels[playerid][0], 1);
+	PlayerTextDrawBoxColor(playerid, TD_Wheels[playerid][0], 95);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][0], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][0], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][0], 255);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][0], 1);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][0], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][0], 0);
+
+	TD_Wheels[playerid][1] = CreatePlayerTextDraw(playerid, 260.500000, 151.500000, "box");
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][1], 0.000000, 2.150000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][1], 388.000000, 0.000000);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][1], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][1], -1);
+	PlayerTextDrawUseBox(playerid, TD_Wheels[playerid][1], 1);
+	PlayerTextDrawBoxColor(playerid, TD_Wheels[playerid][1], 95);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][1], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][1], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][1], 255);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][1], 1);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][1], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][1], 0);
+
+	TD_Wheels[playerid][2] = CreatePlayerTextDraw(playerid, 281.000000, 154.125000, "WHEELS_MENU");
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][2], 0.388000, 1.486250);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][2], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][2], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][2], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][2], -1);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][2], 255);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][2], 1);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][2], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][2], 0);
+
+	TD_Wheels[playerid][3] = CreatePlayerTextDraw(playerid, 170.000000, 176.437500, ""); // 1073
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][3], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][3], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][3], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][3], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][3], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][3], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][3], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][3], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][3], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][3], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][3], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][3], 1073);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][3], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][4] = CreatePlayerTextDraw(playerid, 241.500000, 175.125000, ""); //1074
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][4], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][4], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][4], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][4], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][4], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][4], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][4], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][4], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][4], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][4], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][4], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][4], 1074);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][4], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][5] = CreatePlayerTextDraw(playerid, 313.000000, 176.000000, ""); //1075
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][5], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][5], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][5], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][5], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][5], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][5], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][5], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][5], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][5], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][5], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][5], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][5], 1075);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][5], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][6] = CreatePlayerTextDraw(playerid, 385.000000, 174.250000, "");//1076
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][6], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][6], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][6], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][6], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][6], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][6], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][6], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][6], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][6], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][6], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][6], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][6], 1076);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][6], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][7] = CreatePlayerTextDraw(playerid, 457.500000, 174.250000, ""); //1077
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][7], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][7], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][7], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][7], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][7], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][7], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][7], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][7], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][7], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][7], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][7], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][7], 1077);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][7], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][8] = CreatePlayerTextDraw(playerid, 168.000000, 224.562500, ""); //1078
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][8], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][8], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][8], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][8], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][8], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][8], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][8], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][8], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][8], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][8], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][8], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][8], 1078);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][8], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][9] = CreatePlayerTextDraw(playerid, 241.000000, 223.687500, "");  //1079
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][9], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][9], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][9], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][9], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][9], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][9], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][9], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][9], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][9], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][9], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][9], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][9], 1079);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][9], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][10] = CreatePlayerTextDraw(playerid, 312.500000, 224.562500, "");  //1080
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][10], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][10], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][10], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][10], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][10], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][10], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][10], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][10], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][10], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][10], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][10], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][10], 1080);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][10], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][11] = CreatePlayerTextDraw(playerid, 386.000000, 223.687500, "");  //1081
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][11], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][11], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][11], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][11], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][11], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][11], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][11], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][11], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][11], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][11], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][11], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][11], 1081);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][11], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][12] = CreatePlayerTextDraw(playerid, 458.000000, 222.375000, ""); //1082
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][12], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][12], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][12], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][12], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][12], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][12], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][12], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][12], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][12], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][12], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][12], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][12], 1082);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][12], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][13] = CreatePlayerTextDraw(playerid, 168.500000, 276.187500, ""); //1083
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][13], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][13], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][13], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][13], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][13], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][13], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][13], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][13], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][13], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][13], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][13], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][13], 1083);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][13], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][14] = CreatePlayerTextDraw(playerid, 242.000000, 275.750000, ""); //1084
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][14], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][14], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][14], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][14], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][14], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][14], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][14], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][14], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][14], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][14], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][14], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][14], 1084);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][14], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][15] = CreatePlayerTextDraw(playerid, 314.000000, 276.625000, ""); //1085
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][15], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][15], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][15], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][15], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][15], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][15], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][15], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][15], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][15], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][15], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][15], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][15], 1085);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][15], 0.000000, 0.000000, 90.000000, 1.000000);
+	
+	TD_Wheels[playerid][16] = CreatePlayerTextDraw(playerid, 170.000000, 176.437500, ""); // 1025 V2--------
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][16], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][16], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][16], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][16], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][16], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][16], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][16], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][16], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][16], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][16], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][16], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][16], 1025);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][16], 0.000000, 0.000000, 90.000000, 1.000000);
+	
+	TD_Wheels[playerid][17] = CreatePlayerTextDraw(playerid, 241.500000, 175.125000, ""); //1096 V2--------
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][17], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][17], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][17], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][17], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][17], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][17], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][17], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][17], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][17], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][17], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][17], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][17], 1096);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][17], 0.000000, 0.000000, 90.000000, 1.000000);
+	
+	TD_Wheels[playerid][18] = CreatePlayerTextDraw(playerid, 313.000000, 176.000000, "");
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][18], 0.000000, 0.000000); // 1097 V2--------
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][18], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][18], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][18], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][18], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][18], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][18], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][18], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][18], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][18], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][18], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][18], 1097);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][18], 0.000000, 0.000000, 90.000000, 1.000000);
+	
+	TD_Wheels[playerid][19] = CreatePlayerTextDraw(playerid, 385.000000, 174.250000, ""); //1098 V2--------
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][19], 0.000000, 0.000000);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][19], 43.500000, 41.437500);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][19], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][19], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][19], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][19], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][19], 0);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][19], 5);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][19], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][19], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][19], true);
+	PlayerTextDrawSetPreviewModel(playerid, TD_Wheels[playerid][19], 1098);
+	PlayerTextDrawSetPreviewRot(playerid, TD_Wheels[playerid][19], 0.000000, 0.000000, 90.000000, 1.000000);
+
+	TD_Wheels[playerid][20] = CreatePlayerTextDraw(playerid, 437.500000, 312.500000, "box");
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][20], 0.000000, 1.549998);
+	PlayerTextDrawTextSize(playerid, TD_Wheels[playerid][20], 506.000000, 0.000000);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][20], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][20], -1);
+	PlayerTextDrawUseBox(playerid, TD_Wheels[playerid][20], 1);
+	PlayerTextDrawBoxColor(playerid, TD_Wheels[playerid][20], 95);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][20], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][20], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][20], 255);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][20], 1);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][20], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][20], 0);
+
+	TD_Wheels[playerid][21] = CreatePlayerTextDraw(playerid, 454.500000, 312.500000, "CLOSE");
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][21], 0.265498, 1.385625);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][21], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][21], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][21], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][21], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][21], 255);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][21], 2);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][21], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][21], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][21], true);
+	
+	TD_Wheels[playerid][22] = CreatePlayerTextDraw(playerid, 477.000000, 155.000000, "Next ~g~>"); // V2--------
+	PlayerTextDrawLetterSize(playerid, TD_Wheels[playerid][22], 0.250999, 1.066249);
+	PlayerTextDrawAlignment(playerid, TD_Wheels[playerid][22], 1);
+	PlayerTextDrawColor(playerid, TD_Wheels[playerid][22], -1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][22], 0);
+	PlayerTextDrawSetOutline(playerid, TD_Wheels[playerid][22], 0);
+	PlayerTextDrawBackgroundColor(playerid, TD_Wheels[playerid][22], 255);
+	PlayerTextDrawFont(playerid, TD_Wheels[playerid][22], 1);
+	PlayerTextDrawSetProportional(playerid, TD_Wheels[playerid][22], 1);
+	PlayerTextDrawSetShadow(playerid, TD_Wheels[playerid][22], 0);
+	PlayerTextDrawSetSelectable(playerid, TD_Wheels[playerid][22], true);
     
     PlayerInfo[playerid][lastChatTick] = 0;
 	PlayerInfo[playerid][lastCmdTick] = 0;
@@ -14478,6 +14822,118 @@ public OnPlayerConnect(playerid)
 		ConnectCameras[CamPos][3][0], ConnectCameras[CamPos][3][1], ConnectCameras[CamPos][3][2], 20000);
 
 	Log("IP", PlayerName(playerid), "%s Connection => IP: %s, GPCI: %s", TimeDate(), PlayerInfo[playerid][IP], PlayerInfo[playerid][GPCI]);
+	return 1;
+}
+
+stock ShowWheels(playerid)
+{
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][0]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][1]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][2]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][3]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][4]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][5]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][6]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][7]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][8]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][9]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][10]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][11]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][12]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][13]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][14]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][15]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][20]);
+
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][22]);
+	PlayerTextDrawSetString(playerid, TD_Wheels[playerid][22], "Next ~g~>");
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][21]);
+	TD_Page[playerid] = 1;
+	
+	SelectTextDraw(playerid,0xFFFFFFFF);
+	return 1;
+}
+stock HideWheels(playerid)
+{
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][0]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][1]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][2]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][3]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][4]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][5]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][6]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][7]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][8]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][9]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][10]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][11]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][12]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][13]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][14]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][15]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][16]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][17]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][18]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][19]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][20]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][21]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][22]);
+	TD_Page[playerid] = 0;
+	CancelSelectTextDraw(playerid);
+	return 1;
+}
+stock ShowPage2(playerid)
+{
+    PlayerTextDrawHide(playerid, TD_Wheels[playerid][3]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][4]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][5]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][6]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][7]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][8]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][9]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][10]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][11]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][12]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][13]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][14]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][15]);
+	
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][16]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][17]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][18]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][19]);
+	
+	PlayerTextDrawSetString(playerid, TD_Wheels[playerid][22], "Prev ~g~<");
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][22]);
+	TD_Page[playerid] = 2;
+	
+	return 1;
+}
+stock ShowPage1(playerid)
+{
+    PlayerTextDrawShow(playerid, TD_Wheels[playerid][3]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][4]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][5]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][6]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][7]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][8]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][9]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][10]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][11]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][12]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][13]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][14]);
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][15]);
+	
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][16]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][17]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][18]);
+	PlayerTextDrawHide(playerid, TD_Wheels[playerid][19]);
+	
+	PlayerTextDrawSetString(playerid, TD_Wheels[playerid][22], "Next ~g~>");
+	PlayerTextDrawShow(playerid, TD_Wheels[playerid][22]);
+	TD_Page[playerid] = 1;
+	
 	return 1;
 }
 
@@ -16602,6 +17058,11 @@ CMD:joincopchase(playerid)
     gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2], \
     mapLocations[gameMap][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
 
+	if(PlayerInfo[target][Donator] > 0 && PlayerInfo[target][DonatorWheels] >= 1000 && IsVehicleCar(gameVehicle[target]))
+	{
+		AddVehicleComponent(gameVehicle[target], PlayerInfo[target][DonatorWheels]);
+	}
+
 	Iter_Add(GameVehicles, gameVehicle[target]);
 	vehicleTeam[gameVehicle[target]] = 1;
 	PutPlayerInVehicle(target, gameVehicle[target], 0);
@@ -16704,6 +17165,11 @@ CMD:setteam(playerid, const params[])
 			
 			gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2], \
 				mapLocations[gameMap][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
+
+			if(PlayerInfo[target][Donator] > 0 && PlayerInfo[target][DonatorWheels] >= 1000 && IsVehicleCar(gameVehicle[target]))
+			{
+				AddVehicleComponent(gameVehicle[target], PlayerInfo[target][DonatorWheels]);
+			}
 
 			Iter_Add(GameVehicles, gameVehicle[target]);
 			Iter_Add(VehicleKeys[target], gameVehicle[target]);
@@ -21064,18 +21530,25 @@ CMD:copcarcolor(playerid, const params[])
     return 1;
 }
 
-CMD:donatorwheels(playerid)
+CMD:donatorwheels(playerid, const params[])
 {
 	if(!PlayerInfo[playerid][Donator]) return SendClientMessageEx(playerid, COLOR_ACMD, "[DONATOR] {FFFFFF}You cannot use this command!");
-	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any vehicle.");
 
-	if(!IsVehicleCar(GetPlayerVehicleID(playerid))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This can only be used in cars!");
+	new opt[128];
+	if(!sscanf(params, "s[128]", opt))
+	{
+		if(!strcmp(opt, "remove", true))
+		{
+			PlayerInfo[playerid][DonatorWheels] = 0;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Removed donator wheels.");
+		}
+	}
+	else
+	{
+		ShowWheels(playerid);
 
-	AddVehicleComponent(GetPlayerVehicleID(playerid), 1025);
-
-	foreach(new p : Player) if(GetPlayerVehicleID(p) == GetPlayerVehicleID(playerid)) SendClientMessageEx(p, COLOR_WHITE, \
-		"%s {FFFFFF}%s has added donator wheels onto their vehicle.", DonatorLevelName(playerid, true), PlayerName(playerid, true));
-
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sent to donator wheels selection, /donatorwheels remove to remove wheels.");
+	}
 	return 1;
 }
 
@@ -26645,6 +27118,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 				gameVehicle[player] = CreateVehicle(model, vehicleX, vehicleY, vehicleZ + 1.0, vehicleA, PlayerInfo[player][CopCarCol][0], PlayerInfo[player][CopCarCol][1], \
 					-1, 1, false);
 
+				if(PlayerInfo[player][Donator] > 0 && PlayerInfo[player][DonatorWheels] >= 1000 && IsVehicleCar(gameVehicle[player]))
+				{
+					AddVehicleComponent(gameVehicle[player], PlayerInfo[player][DonatorWheels]);
+				}
+
 				if(PlayerInfo[player][ClanID] != -1)
 				{
 					new clanIter = GetClanBySQL(PlayerInfo[player][ClanID]);
@@ -26668,8 +27146,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 				vehicleToBeIn[player] = gameVehicle[player];
 				vehicleSeat[player] = 0;
-
-				if(PlayerInfo[player][Donator] && IsVehicleCar(gameVehicle[player])) AddVehicleComponent(gameVehicle[player], 1025);
 			
 				new engine, lights, alarm, doors, bonnet, boot, objective;
 				GetVehicleParamsEx(gameVehicle[player],engine,lights,alarm,doors,bonnet,boot,objective);
@@ -26767,12 +27243,14 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			gameVehicle[driver] = CreateVehicle(model, mapFugitiveLocations[gameMap][pos][0], mapFugitiveLocations[gameMap][pos][1], \
 				mapFugitiveLocations[gameMap][pos][2], mapFugitiveLocations[gameMap][pos][3], PlayerInfo[driver][FugitiveCarCol][0], PlayerInfo[driver][FugitiveCarCol][1], -1, 0, false);
 
+			if(PlayerInfo[driver][Donator] > 0 && PlayerInfo[driver][DonatorWheels] >= 1000 && IsVehicleCar(gameVehicle[driver])) 
+			{
+				AddVehicleComponent(gameVehicle[driver], PlayerInfo[driver][DonatorWheels]);
+			}
+
 			Iter_Add(VehicleKeys[driver], gameVehicle[driver]);
 
 			SetTimerEx("SetVehicleHealthDelayed", 3000, false, "df", gameVehicle[driver], 1000.0);
-
-			if(PlayerInfo[driver][Donator] && IsVehicleCar(gameVehicle[driver])) 
-				AddVehicleComponent(gameVehicle[driver], 1025);
 
 			Iter_Add(GameVehicles, gameVehicle[driver]);
 			vehicleTeam[gameVehicle[driver]] = 2;
@@ -31378,11 +31856,6 @@ JoinDerby(playerid)
 
 	SetVehicleVirtualWorld(vid, 4);
 	Iter_Add(DerbyVehicles, vid);
-
-	if(PlayerInfo[playerid][Donator] && IsVehicleCar(vid)) 
-	{
-		AddVehicleComponent(vid, 1025);
-	}
 	     
 	vehicleTeam[vid] = 0;
 	new engine, lights, alarm, doors, bonnet, boot, objective;
@@ -31981,6 +32454,112 @@ CMD:netstats(playerid, const params[])
 		new stats[768];
 	    GetPlayerNetworkStats(id, stats, sizeof(stats));
 	    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("%s - Netstats", PlayerName(id, true)), stats, "Ok", "");
+	}
+	return 1;
+}
+
+
+public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
+{
+    if(playertextid == TD_Wheels[playerid][3])
+    {
+		PlayerInfo[playerid][DonatorWheels] = 1073;
+		HideWheels(playerid);
+	}
+    if(playertextid == TD_Wheels[playerid][4])
+    {
+		PlayerInfo[playerid][DonatorWheels] = 1074;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][5])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1075;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][6])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1076;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][7])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1077;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][8])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1078;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][9])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1079;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][10])
+    {
+    	PlayerInfo[playerid][DonatorWheels] = 1080;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][11])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1081;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][12])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1082;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][13])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1083;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][14])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1084;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][15])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1085;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][16])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1025;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][17])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1096;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][18])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1097;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][19])
+    {
+        PlayerInfo[playerid][DonatorWheels] = 1098;
+		HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][21])
+    {
+        HideWheels(playerid);
+	}
+	if(playertextid == TD_Wheels[playerid][22])
+    {
+        if(TD_Page[playerid] == 1)
+        {
+            ShowPage2(playerid);
+        }
+        else if(TD_Page[playerid] == 2)
+        {
+            ShowPage1(playerid);
+        }
 	}
 	return 1;
 }
@@ -40449,6 +41028,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "CopCar", PlayerInfo[playerid][CopCar]);
 		cache_get_value_name_int(0, "FugitiveCar", PlayerInfo[playerid][FugitiveCar]);
 		cache_get_value_name_int(0, "CopCarColor1", PlayerInfo[playerid][CopCarCol][0]);
+		cache_get_value_name_int(0, "DonatorWheels", PlayerInfo[playerid][DonatorWheels]);
 		cache_get_value_name_int(0, "CopCarColor2", PlayerInfo[playerid][CopCarCol][1]);
 		cache_get_value_name_int(0, "FugitiveCarColor1", PlayerInfo[playerid][FugitiveCarCol][0]);
 		cache_get_value_name_int(0, "FugitiveCarColor2", PlayerInfo[playerid][FugitiveCarCol][1]);
