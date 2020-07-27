@@ -74,6 +74,8 @@
 #include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
+#include "tutorialTDs.pwn"
+
 #include "mapping\objectcounter.pwn"
 #include "mapping\old_lobby.pwn" 
 #include "mapping\bank.pwn" 
@@ -10318,6 +10320,7 @@ public OnGameModeInit()
 	TextDrawSetShadow(LSCCGameTD[3], 0);
 
 	CreateMappings();
+	CreateTutorialTextdraws();
 
 	ResetElevatorQueue();
 	Elevator_Initialize();
@@ -37525,6 +37528,7 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} A brand new {ffff00}donator wheels{ffffff} system was implemented - you can now choose wheels, and they will save!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
 	strcat(update, "Artik bazi oyunlar sizin icin turkce baslayacak ve gorevlerdeki amaclarinizi daha iyi anlayabileceksiniz.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
