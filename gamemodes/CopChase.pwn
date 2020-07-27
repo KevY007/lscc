@@ -350,7 +350,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.5-R1"
+#define SCRIPT_VERSION             			"5.6.6"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -1340,6 +1340,7 @@ new LobbyAdminMSG; // blackboard in lobby where senior+ can set custom messages
 new Text3D:LobbyMVPLabel;
 
 new bool:BarricadedDoor[] = false; 
+new bool:HasBeenBarricaded[] = false;
 new bool:DoorBeingRammed[] = false;
 new Text3D:BarricadedText[MAX_TELEPORTS];
 
@@ -3420,8 +3421,8 @@ Float: GetPlayerMaxHealth(target)
 
 	if(IsPlayerConnected(target) && PlayerInfo[target][Donator])
 	{
-		if(PlayerInfo[target][Donator] < 4) hp += (PlayerInfo[target][Donator] * 15.0);
-		else if(PlayerInfo[target][Donator] == 4 || 5) hp += 65.0;
+		if(PlayerInfo[target][Donator] < 5) hp += (PlayerInfo[target][Donator] * 5.0);
+		else if(PlayerInfo[target][Donator] == 5) hp += 35.0;
 	}
 
 	return hp;
@@ -7240,7 +7241,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 						if(PlayerInfo[p][Admin])
 						{
 							if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false)) && 
-							!Iter_Contains(Bots, playerid) && strcmp(countryName, "Pakistan"))
+							!Iter_Contains(Bots, playerid) && (strcmp(countryName, "Pakistan") || strcmp(countryName, "Croatia") ))
 							{
 								SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s has joined from %s, %s.", PlayerName(playerid, true), cityName, countryName);
 							}
@@ -9168,9 +9169,14 @@ CMD:barricade(playerid, const params[])
 				{
 					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You need at least 100 tokens to do this!");
 				}
+				if(HasBeenBarricaded[i] == true)
+				{
+					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The door is too broken, you can't barricade it anymore!");
+				}
 				PlayerInfo[playerid][Tokens]-=100;
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Door barricaded, this operation cost you 100 tokens.");
 				BarricadedDoor[i] = true;
+				HasBeenBarricaded[i] = true;
 				DoorBeingRammed[i] = false;
 				Action(playerid, "nails some wooden planks on the door, barricading it.");
 				BarricadedText[i] = CreateDynamic3DTextLabel("** DOOR IS BARRICADED **", 0xFFFF00FF, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, TeleportInfo[i][iVw]);
@@ -21849,7 +21855,7 @@ ShowBronzeDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Free (1) namechange (/namechange)\n");
     strcat(tutStr, "{FFD70F}Ability to operate boats as fugitive around the map\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Seasparrow in Freeroam\n");
-	strcat(tutStr, "{FFD70F}+15 HP in Copchase. Total: 115 HP\n");
+	strcat(tutStr, "{FFD70F}+5 HP in Copchase. Total: 105 HP\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{CD7F32}Bronze {FFFFFF}Donator", tutStr, "Okay", "");
     return 1;
 }
@@ -21870,7 +21876,7 @@ ShowSilverDonatorPerks(playerid)
 	strcat(tutStr, "{FFD70F}Hotwire attempt always successful.\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Hydra in Freeroam\n");
     strcat(tutStr, "{FFD70F}Slightly higher chance of spawning as a fugitive\n");
-	strcat(tutStr, "{FFD70F}+30 HP in Copchase. Total: 130 HP\n");
+	strcat(tutStr, "{FFD70F}+10 HP in Copchase. Total: 110 HP\n");
 	strcat(tutStr, "{FFD70F}+50 Tec9/UZI ammo on fugitive loadout\n");
 	strcat(tutStr, "{FFD70F}Access to donator reserved /loadout fugitive\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{C0C0C0}Silver {FFFFFF}Donator", tutStr, "Okay", "");
@@ -21895,7 +21901,7 @@ ShowGoldDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Ability to change vehicle's color at any time\n");
     strcat(tutStr, "{FFD70F}Ability to select fugitives skin as cop\n");
     strcat(tutStr, "{FFD70F}Moderately higher chance of spawning as a fugitive\n");
-	strcat(tutStr, "{FFD70F}+45 HP in Copchase. Total: 145 HP\n");
+	strcat(tutStr, "{FFD70F}+15 HP in Copchase. Total: 115 HP\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFD70F}Gold {FFFFFF}Donator", tutStr, "Okay", "");
     return 1;
 }
@@ -21908,7 +21914,7 @@ ShowPlatinumDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Significantly higher chances of spawning as a fugitive.\n");
     strcat(tutStr, "{FFD70F}Will receive DJ rank which means the ability to stream music for everyone on the server. {FF413B}(ABUSE WILL RESULT IN REMOVAL OF DJ RANK)\n");
     strcat(tutStr, "{FFD70F}Complete immunity to entrance fees.\n");
-    strcat(tutStr, "{FFD70F}+65 HP in Copchase. Total: 165 HP\n");
+    strcat(tutStr, "{FFD70F}+20 HP in Copchase. Total: 120 HP\n");
     strcat(tutStr, "{FFD70F}+12m taser/beanbag range.\n");
     strcat(tutStr, "{FFD70F}+500 ammo on AK/M4 and + 150 in deagle/shotgun in Copchase.\n");
     strcat(tutStr, "{FFD70F}Immunity to bounties from non-donator players {FF413B}(server-sided bounties still possible)\n");
@@ -21926,6 +21932,7 @@ ShowRubyDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Receive 2x tokens (4x if happy hours active) when claiming bounties, winning rounds, killing players, arresting, etc.\n");
     strcat(tutStr, "{FFD70F}Can request one custom skin to be added to the server (contact the leadership for that).\n");
     strcat(tutStr, "{FFD70F}ALL vehicle prices significantly reduced (price is 75 percent lower)\n");
+    strcat(tutStr, "{FFD70F}+35 HP in Copchase. Total: 135 HP\\n");
     strcat(tutStr, "{FFD70F}13,000 tokens bonus and 10 namechanges on purchase.\n");
     strcat(tutStr, "{FFD70F}The server owners will scream your name in real life.\n");
 
@@ -23228,6 +23235,7 @@ StopGame(reason)
 	foreach(new tpid : Teleports)
 	{
 		BarricadedDoor[tpid] = false;
+		HasBeenBarricaded[tpid] = false;
 		DoorBeingRammed[tpid] = false;
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 	}
@@ -24061,8 +24069,16 @@ public SpawnBS()
 			if(i != bomber){ SendClientMessageEx(i, COLOR_GREEN, "HINT:{ffffff} %s is holding the bomb! Protect them while they plant it!", PlayerName(bomber, true)); }
 			else if(i == bomber)
 			{ 
-				GameTextForPlayer(i, "~r~YOU HAVE THE ~h~BOMB", 3000, 4);
-				SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} You have the bomb! Plant it inside the maked location on your map."); 
+				if(!IsPlayerTurk[i])
+				{
+					GameTextForPlayer(i, "~r~YOU HAVE THE ~h~BOMB", 3000, 4);
+					SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} You have the bomb! Plant it inside the maked location on your map by using {ffff00}/plant."); 
+				}
+				else
+				{
+					GameTextForPlayer(i, "~r~BOMBA ~y~SENDE", 3000, 4);
+					SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Bomba sende! Haritandaki isaretlenmis bolgeye su komudu kullanarak bombayi kur: {ffff00}/plant."); 					
+				}
 				SetPlayerCheckpoint(i, BombLocation[0], BombLocation[1], BombLocation[2], 10.0);
 			}
 			if(i == sniper)
@@ -27554,14 +27570,30 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 				if(PlayerInfo[z][currentTeam] == 2)
 				{
 					SetWantedLevel(z, 0);
-					SendClientMessageEx(z, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You must assassinate {ff0000}the president {ffffff}before he gets to his destination. Work as a {FF0000}TEAM{ffffff}.");
-					SendClientMessageEx(z, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: Our insider says the president is leaving the courtroom in Unity.");
-					SendClientMessageEx(z, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: He will be transported to the city hall in San Fierro or Las Venturas, it's on you to find out. He is protected well, so watch out!");		
+					if(!IsPlayerTurk[z])
+					{
+						SendClientMessageEx(z, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You must assassinate {ff0000}the president {ffffff}before he gets to his destination. Work as a {FF0000}TEAM{ffffff}.");
+						SendClientMessageEx(z, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: Our insider says the president is leaving the courtroom in Unity.");
+						SendClientMessageEx(z, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: He will be transported to the city hall in San Fierro or Las Venturas, it's on you to find out. He is protected well, so watch out!");		
+					}
+					else
+					{
+						SendClientMessageEx(z, 0xFFEC8BFF, "GOREV: {ff0000}Baskan (haritadaki acik sarıi renkli olan) {FFFFFF}varacagi yere ulasmadan onu oldurmelisiniz. Bir {FF0000}EKIP{ffffff} olarak çalisin.");
+						SendClientMessageEx(z, 0xFFEC8BFF, "**[CH:69420, S:1] Yabanci: Icerideki adamimiz baskanin Unity'deki mahkeme salonundan ayrilacagini bildirdi.");
+					}
 				}
 				if(PlayerInfo[z][currentTeam] == 1)
 				{
-					SendClientMessageEx(z, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: The president will be waiting in the bulletproof limo. The fugitives will be here soon, so you will have to hurry.");
-					SendClientMessageEx(z, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Pick a vehicle, and transport the president safely to the city hall, standby for more info.");
+					if(!IsPlayerTurk[z])
+					{
+						SendClientMessageEx(z, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: The president will be waiting in the bulletproof limo. The fugitives will be here soon, so you will have to hurry.");
+						SendClientMessageEx(z, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Pick a vehicle, and transport the president safely to the city hall, standby for more info.");
+					}
+					else
+					{
+						SendClientMessageEx(z, 0x6763D9FF, "** [SECRET SERVICE] Bildiri: Baskanin kursun gecirmez bir limuzinde oldugu biliniyor. Suikastcilerin onu oldurmeye calisacagi bildirildi, acele etmelisiniz.");
+						SendClientMessageEx(z, 0x6763D9FF, "** [SECRET SERVICE] Bildiri: Bir arac secin ve baskani koruyarak belediye binasina goturun, daha fazla bilgi icin beklemede kalin.");
+					}
 				}		
 			}										
 		}
@@ -27586,9 +27618,17 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 					TogglePlayerControllable(i, false);
 					PutPlayerInVehicle(i, gameVehicle[i], 0);
 
-					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: There are reports of a terrorist attack at Los Santos Docks.");
-					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: Apparently they plan to plant a bomb on a ship carrying valuable artifacts.");
-					SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: Your main task is to defuse the bomb if they plant it, and to eliminate them!");
+					if(!IsPlayerTurk[i])
+					{
+						SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: There are reports of a terrorist attack at Los Santos Docks.");
+						SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: Apparently they plan to plant a bomb on a ship carrying valuable artifacts.");
+						SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: Your main task is to defuse the bomb if they plant it, and to eliminate them!");
+					}
+					else
+					{
+						SendClientMessageEx(i, 0xE6BD9EFF,"**[ASKERIYE] Komutan: Los Santos Kiyilarinda bir terorist saldirisi olacaginin bildirileri geliyor.");
+						SendClientMessageEx(i, 0xE6BD9EFF,"**[ASKERİYE] Komutan: Ana goreviniz, bombayi kurarlarsa onu etkisiz hale getirmek ve onlari yok etmek!");
+					}
 					SetPlayerCameraPos(i, 2869.5850, -2442.2280, 214.2933);
 					SetPlayerCameraLookAt(i, 2868.5786, -2442.2246, 209.3565);
 				}
@@ -27604,9 +27644,18 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 					SetPlayerCameraPos(i, 2869.5850, -2442.2280, 214.2933);
 					SetPlayerCameraLookAt(i, 2868.5786, -2442.2246, 209.3565);
 
-					SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: You managed to kill the security, but they are sending the military!");
-					SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: But let's not forget our main mission - destroying that ship!");
-					SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: Plant the bomb and protect it at all costs! Do NOT leave that ship!");
+					if(!IsPlayerTurk[i])
+					{
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: You managed to kill the security, but they are sending the military!");
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: But let's not forget our main mission - destroying that ship!");
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Stranger: Plant the bomb and protect it at all costs! Do NOT leave that ship!");
+					}
+					else
+					{
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Yabanci: Amacimizi unutmayin - o gemiyi yok etmek!");
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Yabanci: Ne olursa olsun, o bombayi kurun ve onu koruyun! O gemiden SAKIN ayrilmayin!");
+					}
+				
 				}
 			}			
 		}
@@ -27714,7 +27763,17 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			if(PlayerInfo[playa][currentTeam] == 2)
 			{
 				if(playa != RobberySquadLeader) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Enter the bank and protect the heist leader (%s) while he robs it.", PlayerName(RobberySquadLeader));
-				else SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You are the heist leader, enter the bank, locate the bank vault and rob it (/robbank)");
+				else
+				{
+					if(!IsPlayerTurk[playa])
+					{
+						SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}You are the heist leader, enter the bank, locate the bank vault and rob it (/robbank)");
+					}
+					else
+					{
+						SendClientMessageEx(playa, COLOR_GREEN, "GOREV: {FFFFFF}Soygundaki bas eleman sensin, bankaya gir, kasayi bul ve soy (/robbank)");
+					}
+				}
 				SendClientMessageEx(playa, COLOR_GOLD, "{FFEC8B}****[CH:69420, S:1] Stranger: Stay inside the bank meanwhile the heist leader robs the money.");
 				SendClientMessageEx(playa, COLOR_GOLD, "{FFEC8B}****[CH:69420, S:1] Stranger: When he gets the cash then you can all get out at once and stick, do not disperse.");
 				SendClientMessageEx(playa, COLOR_GOLD, "ROBBER: {FFFFFF}Use /r to co-ordinate with the heist members and determine your approach.");
@@ -27808,7 +27867,14 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			{
 				SendClientMessage(RobberySquadLeader, COLOR_GOLDENROD, "You are the HEIST leader! You must rob the bank, hurry!");
 				PlayerPlaySound(RobberySquadLeader, 1057, 0.0, 0.0, 0.0);
-				GameTextForPlayer(RobberySquadLeader, "~r~Rob the bank~n~~g~You are leader", 6000, 4);
+				if(!IsPlayerTurk[RobberySquadLeader])
+				{
+					GameTextForPlayer(RobberySquadLeader, "~r~Rob the bank~n~~g~You are leader", 6000, 4);
+				}
+				else
+				{
+					GameTextForPlayer(RobberySquadLeader, "~r~Soygunun bas elemani sensin!~g~ Bankayi soy!", 6000, 4);
+				}
 			}
 			else if(gameMap == 6)
 			{
@@ -27983,7 +28049,14 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 		foreach(new i : gamePlayers)
 		{
-			SendClientMessageEx(i, 0x69C76EFF, "[NEWS]{ffffff} All bridges connecting the three islands have been closed off by the police!");
+			if(!IsPlayerTurk[i])
+			{
+				SendClientMessageEx(i, 0x69C76EFF, "[NEWS]{ffffff} All bridges connecting the three islands have been closed off by the police!");
+			}
+			else
+			{
+				SendClientMessageEx(i, 0x69C76EFF, "[HABERLER]{ffffff} Uc adaya(LS-LV-SF) baglanan butun kopruler polisler tarafindan kapatilmıs durumda!");
+			}
 			new fmt[100];
 			format(fmt, sizeof(fmt), "~b~~h~%s", mapNames[gameMap]);
 			GameTextForPlayer(i, fmt, 3000, 1);
@@ -28157,12 +28230,21 @@ public HoodDefenseHandler()
 		{
 			if(!IsPlayerInRangeOfPoint(check, 115.0, 2490.8967,-1668.5658,13.3438))
 			{
-				SendClientMessage(check, COLOR_ACMD, "You are not allowed to leave Grove Street! Go back or you will be killed! {ffff00}(12 SECONDS)");
+				if(!IsPlayerTurk[check])
+				{
+					SendClientMessage(check, COLOR_ACMD, "You are not allowed to leave Grove Street! Go back or you will be killed! {ffff00}(12 SECONDS)");
+				}
+				else
+				{
+					SendClientMessage(check, COLOR_ACMD, "Grove Sokagi'ndan ayrilamazsin! Geri gitmezsen 12 saniye icerisinde olduruleceksin!");
+				}
 				if(!IsOutOfTerritory[check])
 				{
 					SetTimerEx("killSnitch", 12000, false, "i", check);
 					IsOutOfTerritory[check] = true;
-					GameTextForPlayer(check, "~r~!!! ~y~GO BACK ~r~!!!", 3000, 6);
+
+					if(!IsPlayerTurk[check]){ GameTextForPlayer(check, "~r~!!! ~y~GO BACK ~r~!!!", 3000, 6); }
+					else { GameTextForPlayer(check, "~r~!!! ~y~GERI DON ~r~!!!", 3000, 6); }
 				}
 			}
 		}
@@ -28171,12 +28253,21 @@ public HoodDefenseHandler()
 		{
 			if(!IsPlayerInRangeOfPoint(check, 100.0, 2490.8967,-1668.5658,13.3438))
 			{
-				SendClientMessage(check, COLOR_ACMD, "You are too far! Go back to Grove Street or you will be killed! {ffff00}(12 SECONDS)");
+				if(!IsPlayerTurk[check])
+				{
+					SendClientMessage(check, COLOR_ACMD, "You are too far! Go back to Grove Street or you will be killed! {ffff00}(12 SECONDS)");
+				}
+				else
+				{
+					SendClientMessage(check, COLOR_ACMD, "Grove Sokagi'ndan ayrilamazsin! Geri gitmezsen 12 saniye icerisinde olduruleceksin!");
+				}
 				if(!IsOutOfTerritory[check])
 				{
 					SetTimerEx("killSnitch", 12000, false, "i", check);
 					IsOutOfTerritory[check] = true;
-					GameTextForPlayer(check, "~r~!!! ~y~GO BACK ~r~!!!", 3000, 6);
+
+					if(!IsPlayerTurk[check]){ GameTextForPlayer(check, "~r~!!! ~y~GO BACK ~r~!!!", 3000, 6); }
+					else { GameTextForPlayer(check, "~r~!!! ~y~GERI DON ~r~!!!", 3000, 6); }
 				}
 			}
 		}
@@ -31210,7 +31301,6 @@ UnlockAchievementForPlayer(playerid, prize, msg[])
 {
 	ShowInfoBox(playerid, "~g~~h~~h~Achievement Unlocked!", msg, 5);
 	GivePlayerTokens(playerid, prize);
-	PlayAudioStreamForPlayer(playerid, PlayerInfo[playerid][MusicKit]);
 	PlayerInfo[playerid][Score] += 5;
 	return 1;
 }
@@ -32465,90 +32555,109 @@ public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
     {
 		PlayerInfo[playerid][DonatorWheels] = 1073;
 		HideWheels(playerid);
+
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
     if(playertextid == TD_Wheels[playerid][4])
     {
 		PlayerInfo[playerid][DonatorWheels] = 1074;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][5])
     {
         PlayerInfo[playerid][DonatorWheels] = 1075;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][6])
     {
         PlayerInfo[playerid][DonatorWheels] = 1076;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][7])
     {
         PlayerInfo[playerid][DonatorWheels] = 1077;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][8])
     {
         PlayerInfo[playerid][DonatorWheels] = 1078;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][9])
     {
         PlayerInfo[playerid][DonatorWheels] = 1079;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][10])
     {
     	PlayerInfo[playerid][DonatorWheels] = 1080;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][11])
     {
         PlayerInfo[playerid][DonatorWheels] = 1081;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][12])
     {
         PlayerInfo[playerid][DonatorWheels] = 1082;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][13])
     {
         PlayerInfo[playerid][DonatorWheels] = 1083;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][14])
     {
         PlayerInfo[playerid][DonatorWheels] = 1084;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][15])
     {
         PlayerInfo[playerid][DonatorWheels] = 1085;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][16])
     {
         PlayerInfo[playerid][DonatorWheels] = 1025;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][17])
     {
         PlayerInfo[playerid][DonatorWheels] = 1096;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][18])
     {
         PlayerInfo[playerid][DonatorWheels] = 1097;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][19])
     {
         PlayerInfo[playerid][DonatorWheels] = 1098;
 		HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][21])
     {
         HideWheels(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You closed the selection menu.");
 	}
 	if(playertextid == TD_Wheels[playerid][22])
     {
@@ -32568,9 +32677,19 @@ public OnPlayerClickPlayer(playerid, clickedplayerid, source)
 {
 	if(PlayerInfo[playerid][LoggedIn] == true)
 	{
+		/*
 	    new stats[768];
 	    GetPlayerNetworkStats(clickedplayerid, stats, sizeof(stats));
-	    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("%s - Netstats", PlayerName(clickedplayerid, true)), stats, "Ok", "");
+	    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("%s - Netstats", PlayerName(clickedplayerid, true)), stats, "Ok", "");*/
+
+		new stats[512];
+		new Float: KD = floatdiv(float(PlayerInfo[clickedplayerid][Kills]), float(PlayerInfo[clickedplayerid][Deaths]));
+		strcat(stats, sprintf("{ffff00}KILLS -> {ffffff}%d\n", PlayerInfo[clickedplayerid][Kills]));
+		strcat(stats, sprintf("{ff6347}DEATHS -> {ffffff}%d\n", PlayerInfo[clickedplayerid][Deaths]));
+		strcat(stats, sprintf("{00ff00}KDR -> {ffffff}%0.1f\n\n", KD));
+		strcat(stats, sprintf("{5555ff}MVPs -> {ffffff}%d\n", PlayerInfo[clickedplayerid][MVPs]));
+
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("{ffff00}%s's stats.", PlayerName(clickedplayerid)), stats, "OK", "");
 	}
 	return 1;
 }
@@ -37362,11 +37481,11 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Admiral{ffffff} and {ffff00}Faggio{ffffff} to fugitive vehicles.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}Washington{ffffff} to police vehicles.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} The panels on sides of Police Mavericks have been re-added - {ffff00}experimental only!\n");
-	//strcat(update, "{FFFF00}[~]{FFFFFF} Kills, deaths & score for kills will now only be counted in copchase, clan wars, and deathmatch.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Fixed the /requestban command, it should be working now.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
+	strcat(update, "Artik bazi oyunlar sizin icin turkce baslayacak ve gorevlerdeki amaclarinizi daha iyi anlayabileceksiniz.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
