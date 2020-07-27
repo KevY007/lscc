@@ -5640,7 +5640,13 @@ public UpdatePlayerVariable(i)
 	        {
 	            SetPlayerProgressBarValue(i, escapeBar[i], escapeValue);
 	            new strperc[32];
-	            format(strperc, 32, "%d%%", floatround(escapeValue));
+				
+				// color change from green to yellow to red
+				if(escapeValue < 25.0){ format(strperc, 32, "{adffad} %d%%", floatround(escapeValue)); }
+				else if(escapeValue >= 25.0 && escapeValue < 60.0){ format(strperc, 32, "{ffffb0} %d%%", floatround(escapeValue)); }
+				else{ format(strperc, 32, "{ff9e9e} %d%%", floatround(escapeValue)); }
+				//
+
 	            PlayerTextDrawSetString(i, BarProgTD[i], strperc);
 	        }
 
@@ -8597,9 +8603,12 @@ CMD:carbomb(playerid, const params[])
 	
 	if(playerWounded[playerid] != 0) return SendClientMessageEx(playerid, COLOR_ACMD, "ERROR: You are wounded!");
 
+
+
 	if(PlayerInfo[playerid][CarBombOn] == -1)
 	{
 		if(PlayerInfo[playerid][CarBomb] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have any carbombs!");
+
 
 		new vehicleid;
 		if(!IsPlayerInAnyVehicle(playerid))
@@ -8609,6 +8618,11 @@ CMD:carbomb(playerid, const params[])
 			if(vehicleTeam[vehicleid] == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't install car bombs on police vehicles!");
 		}
 		else vehicleid = GetPlayerVehicleID(playerid);
+			
+		foreach(new i : Player)
+		{
+			if(PlayerInfo[i][CarBombOn] == vehicleid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This vehicle already has a car bomb built in it!");
+		}
 
 		SetPlayerChatBubble(playerid, "** bends down and attaches something on the vehicle.", COLOR_ME2, 10.0, 4500);
 		cmd_me(playerid, "bends down and attaches something on the vehicle.");
@@ -8665,6 +8679,12 @@ CMD:carbomb(playerid, const params[])
 						{
 							damage[pl] = 12.0;
 						}
+					}
+
+					if(damage[pl] > 100.0)
+					{
+						SendClientMessageEx(pl, COLOR_RED, "[CAR BOMB]{ffffff} You were too near a car bomb explosion!");
+						SendClientMessageEx(pl, COLOR_GREEN, "TIP:{ffffff} To prevent dying from car bombs, buy a {ffff00}bomb vest{ffffff} in {ffff00}/loadout.");
 					}
 
 					if(PlayerInfo[pl][currentTeam] != 2) SetPlayerHealth(pl, HP - damage[pl]);
@@ -10673,6 +10693,30 @@ CMD:fix(playerid, const params[])
 
 			if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not spawned.");
 			if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not in any vehicle.");
+			if(PlayerInfo[playerid][hasShot] == true && PlayerInfo[playerid][currentTeam] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use fix while you have shot tag!");
+
+			new Float:donorPos[3];
+			GetPlayerPos(playerid, donorPos[0], donorPos[1], donorPos[2]);
+			if(PlayerInfo[playerid][currentTeam] == 1)
+			{
+				foreach(new f : Fugitives)
+				{
+					if(IsPlayerInRangeOfPoint(f, 300.0, donorPos[0], donorPos[1], donorPos[2]))
+					{
+						return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You can't use /fix if a fugitive is less than {ffff00}300 meters{ffffff} away from you!");
+					}
+				}
+			}
+			if(PlayerInfo[playerid][currentTeam] == 2)
+			{
+				foreach(new f : Cops)
+				{
+					if(IsPlayerInRangeOfPoint(f, 250.0, donorPos[0], donorPos[1], donorPos[2]))
+					{
+						return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You can't use /fix if a cop is less than {ffff00}250 meters{ffffff} away from you!");
+					}
+				}
+			}			
 
 			new vehicleid = GetPlayerVehicleID(playerid);
 			new Float:vHp;
@@ -37483,6 +37527,8 @@ CMD:update(playerid)
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
 	strcat(update, "Artik bazi oyunlar sizin icin turkce baslayacak ve gorevlerdeki amaclarinizi daha iyi anlayabileceksiniz.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
