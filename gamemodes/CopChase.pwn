@@ -71,7 +71,7 @@
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "tutorialTDs.pwn"
@@ -874,6 +874,7 @@ enum eTeleportInfo
 {
 	Text3D: Label,
 	Pickup,
+	InnerPickup,
 	MapIcon,
 
 	SQLID,
@@ -898,6 +899,7 @@ enum eTeleportInfo
 	Fee,
 	MapIconID,
 	TeleportType,
+	SideEntrance
 }
 new TeleportInfo[MAX_TELEPORTS][eTeleportInfo];
 new bool:isTeleportRobbed[MAX_TELEPORTS];
@@ -5641,14 +5643,8 @@ public UpdatePlayerVariable(i)
 	        if(gameStatus == 1)
 	        {
 	            SetPlayerProgressBarValue(i, escapeBar[i], escapeValue);
-	            new strperc[32];
-				
-				// color change from green to yellow to red
-				if(escapeValue < 25.0){ format(strperc, 32, "{adffad} %d%%", floatround(escapeValue)); }
-				else if(escapeValue >= 25.0 && escapeValue < 60.0){ format(strperc, 32, "{ffffb0} %d%%", floatround(escapeValue)); }
-				else{ format(strperc, 32, "{ff9e9e} %d%%", floatround(escapeValue)); }
-				//
-
+	            new strperc[32];				
+				format(strperc, 32, "~r~~h~~h~ %d%%", floatround(escapeValue));
 	            PlayerTextDrawSetString(i, BarProgTD[i], strperc);
 	        }
 
@@ -5972,8 +5968,8 @@ SaveTeleports()
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `iVw` = %d, `iInt` = %d, `iX` = %f, `iY` = %f, `iZ` = %f, `iA` = %f, `Fee` = %d", DB_Query, TeleportInfo[i][iVw], \
 			TeleportInfo[i][iInt], TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], TeleportInfo[i][iA], TeleportInfo[i][Fee]);
 
-		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `MapIcon` = %d, `FreezeTime` = %d, `TeleportType` = %d WHERE `ID` = %d", DB_Query, \
-			TeleportInfo[i][MapIconID], TeleportInfo[i][FreezeTime], TeleportInfo[i][TeleportType], TeleportInfo[i][SQLID]);
+		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `MapIcon` = %d, `FreezeTime` = %d, `TeleportType` = %d, `SideEntrance` = %d WHERE `ID` = %d", DB_Query, \
+			TeleportInfo[i][MapIconID], TeleportInfo[i][FreezeTime], TeleportInfo[i][TeleportType], TeleportInfo[i][SideEntrance], TeleportInfo[i][SQLID]);
 		
 		mysql_tquery(Database, DB_Query);
 	}
@@ -5983,6 +5979,7 @@ SaveTeleports()
 UnloadTeleportSafe(teleportid, &next)
 {
 	DestroyDynamicPickup(TeleportInfo[teleportid][Pickup]);
+	DestroyDynamicPickup(TeleportInfo[teleportid][InnerPickup]);
 	DestroyDynamic3DTextLabel(TeleportInfo[teleportid][Label]);
 	DestroyDynamicMapIcon(TeleportInfo[teleportid][MapIcon]);
 	Iter_SafeRemove(Teleports, teleportid, next);
@@ -6010,11 +6007,16 @@ UpdateTeleport(id)
 	if(!Iter_Contains(Teleports, id)) return 0;
 
 	DestroyDynamicPickup(TeleportInfo[id][Pickup]);
+	DestroyDynamicPickup(TeleportInfo[id][InnerPickup]);
 	DestroyDynamic3DTextLabel(TeleportInfo[id][Label]);
 	DestroyDynamicMapIcon(TeleportInfo[id][MapIcon]);
 
 	TeleportInfo[id][Pickup] = CreateDynamicPickup(TeleportInfo[id][PickupID], 1, TeleportInfo[id][eX], TeleportInfo[id][eY], TeleportInfo[id][eZ], \
 				TeleportInfo[id][eVw], TeleportInfo[id][eInt]);
+
+				
+	TeleportInfo[id][InnerPickup] = CreateDynamicPickup(19198, 1, TeleportInfo[id][iX], TeleportInfo[id][iY], TeleportInfo[id][iZ], \
+				TeleportInfo[id][iVw], TeleportInfo[id][iInt]);
 
 	new labelStr[128];
 
@@ -6078,6 +6080,7 @@ public OnLoadTeleports()
 		cache_get_value_name_int(i, "MapIcon", TeleportInfo[id][MapIconID]);
 		cache_get_value_name_int(i, "FreezeTime", TeleportInfo[id][FreezeTime]);
 		cache_get_value_name_int(i, "TeleportType", TeleportInfo[id][TeleportType]);
+		cache_get_value_name_int(i, "SideEntrance", TeleportInfo[id][SideEntrance]);
 
 		cache_get_value_name(i, "Name", TeleportInfo[id][Name], 64);
 		Iter_Add(Teleports, id);
@@ -6091,6 +6094,15 @@ public OnLoadTeleports()
 		UpdateTeleport(id);
     }
 	printf("[LS:CC] %d Teleports Loaded.", Iter_Count(Teleports));
+	return 1;
+}
+
+forward UpdatePickupModel(tpid, newmodel);
+public UpdatePickupModel(tpid, newmodel)
+{
+	TeleportInfo[tpid][InnerPickup] = CreateDynamicPickup(newmodel, 1, TeleportInfo[tpid][iX], TeleportInfo[tpid][iY], TeleportInfo[tpid][iZ], \
+		TeleportInfo[tpid][iVw], TeleportInfo[tpid][iInt]);	
+
 	return 1;
 }
 
@@ -9030,23 +9042,32 @@ CMD:enter(playerid)
 
 			SetPlayerInterior(playerid, TeleportInfo[i][iInt]);
 
-			PlayerInfo[playerid][InsideTp] = i;
-
-			if(IntRadioOn[i] == true)
+			if(TeleportInfo[i][SideEntrance] == -1)
 			{
-				PlayAudioStreamForPlayer(playerid, IntRadioURL[i]);
+				PlayerInfo[playerid][InsideTp] = i;
+			}
+			else
+			{
+				PlayerInfo[playerid][InsideTp] = TeleportInfo[i][SideEntrance];
 			}
 
-			if(TeleportInfo[i][Fee] != 0 && PlayerInfo[playerid][currentTeam] != 1 && PlayerInfo[playerid][Donator] < 4)
+			new tid = PlayerInfo[playerid][InsideTp]; // use this instead of "i" now
+
+			if(IntRadioOn[tid] == true)
 			{
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This teleport has a fee of %d tokens. It has been deducted from your tokens.", TeleportInfo[i][Fee]);
+				PlayAudioStreamForPlayer(playerid, IntRadioURL[tid]);
+			}
+
+			if(TeleportInfo[tid][Fee] != 0 && PlayerInfo[playerid][currentTeam] != 1 && PlayerInfo[playerid][Donator] < 4)
+			{
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This teleport has a fee of %d tokens. It has been deducted from your tokens.", TeleportInfo[tid][Fee]);
 			}
 
 			new msgTp[64];
 			strcat(msgTp, "[COMMANDS] /boombox"); // yeah anyone can use this i guess
 			if(PlayerInfo[playerid][currentTeam] == 2) strcat(msgTp, " , /barricade"); // if is fugitive
-			if(TeleportInfo[i][TeleportType] != 0 && isTeleportRobbed[i] == false && PlayerInfo[playerid][currentTeam] == 2) strcat(msgTp, " , /rob"); // if tp is robbable				
-			SendClientMessageEx(playerid, COLOR_DARKGREENLSRP, "|____________________[%s]____________________|", TeleportInfo[i][Name]);
+			if(TeleportInfo[tid][TeleportType] != 0 && isTeleportRobbed[i] == false && PlayerInfo[playerid][currentTeam] == 2) strcat(msgTp, " , /rob"); // if tp is robbable				
+			SendClientMessageEx(playerid, COLOR_DARKGREENLSRP, "|____________________[%s]____________________|", TeleportInfo[tid][Name]);
 			SendClientMessageEx(playerid, COLOR_GREY, msgTp);			
 
 			if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
@@ -9061,13 +9082,13 @@ CMD:enter(playerid)
 
 			foreach(new iff : Fugitives)
 			{
-				if(isRobbingTeleport[iff] == i)
+				if(isRobbingTeleport[iff] == tid)
 				{
 					SendClientMessageEx(playerid, COLOR_GREEN, "[ROBBERY]{ffffff} Your teammate, {ffff00}%s{ffffff}, is robbing this interior! Stay inside with them to get some loot!", PlayerName(iff, true));
 				}
 			}
 
-			if(Iter_Contains(Fugitives, playerid) && strfind(TeleportInfo[i][Name], "roof", true) == -1)
+			if(Iter_Contains(Fugitives, playerid) && strfind(TeleportInfo[tid][Name], "roof", true) == -1)
 			{
 				if(gameMap != 7)
 				{
@@ -9075,7 +9096,7 @@ CMD:enter(playerid)
 					{
 						SetPlayerCheckpoint(c, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], 2.0);
 		
-						if(Jammer[playerid] == false) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive %s last seen entering %s. GPS Set.", PlayerName(playerid, true), TeleportInfo[i][Name]);
+						if(Jammer[playerid] == false) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive %s last seen entering %s. GPS Set.", PlayerName(playerid, true), TeleportInfo[tid][Name]);
 					}
 				}
 			}
@@ -9160,6 +9181,8 @@ public breakIntoBuilding(playerid, tpid)
 		TogglePlayerControllable(playerid, true);
 		BarricadedDoor[tpid] = false;
 		DoorBeingRammed[tpid] = false;
+		DestroyDynamicPickup(TeleportInfo[tpid][InnerPickup]);
+		SetTimerEx("UpdatePickupModel", 2000, false, "ii", tpid, 19198);	
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You've successfully broken into this house, you may now /enter it.");
 		Action(playerid, "kicks the door until it breaks open.");
@@ -9200,6 +9223,10 @@ CMD:barricade(playerid, const params[])
 				BarricadedDoor[i] = true;
 				HasBeenBarricaded[i] = true;
 				DoorBeingRammed[i] = false;
+
+				DestroyDynamicPickup(TeleportInfo[i][InnerPickup]);
+				SetTimerEx("UpdatePickupModel", 2000, false, "ii", i, 19804);
+
 				Action(playerid, "nails some wooden planks on the door, barricading it.");
 				BarricadedText[i] = CreateDynamic3DTextLabel("** DOOR IS BARRICADED **", 0xFFFF00FF, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, TeleportInfo[i][iVw]);
 			}
@@ -9224,6 +9251,10 @@ CMD:barricade(playerid, const params[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Door barricade removed, you can now /exit.");
 				BarricadedDoor[i] = false;
 				DoorBeingRammed[i] = false;
+
+				DestroyDynamicPickup(TeleportInfo[i][InnerPickup]);
+				SetTimerEx("UpdatePickupModel", 2000, false, "ii", i, 19198);			
+
 				Action(playerid, "removes the wooden planks off the door.");
 				DestroyDynamic3DTextLabel(BarricadedText[i]);
 			}
@@ -10013,6 +10044,7 @@ public OnGameModeInit()
 				`Fee` int(11) NOT NULL DEFAULT '0', \
 				`FreezeTime` int(11) NOT NULL DEFAULT '0', \
 				`TeleportType` int(11) NOT NULL DEFAULT '0', \
+				`SideEntrance` int(11) NOT NULL DEFAULT '0', \
 				PRIMARY KEY (`ID`))", false);
 
 		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Clans` ( \
@@ -22390,7 +22422,7 @@ CMD:settp(playerid, const params[])
 
 	new id, variable[128], scmd[130];
 
-	if(sscanf(params, "ds[128]S()[130]", id, variable, scmd)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [exterior/interior/name/pickupmodel/fee/mapicon/freezetime/type]");
+	if(sscanf(params, "ds[128]S()[130]", id, variable, scmd)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [exterior/interior/name/pickupmodel/fee/mapicon/freezetime/type/sideentrance]");
 
 	if(!Iter_Contains(Teleports, id)) return SendClientMessageEx(playerid, COLOR_RED, "Invalid teleport id!");
 
@@ -22465,6 +22497,31 @@ CMD:settp(playerid, const params[])
 		if(type < 0 || type > 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid teleport type!");
 		TeleportInfo[id][TeleportType] = type;
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
+	}
+	else if(!strcmp(variable, "sideentrance"))
+	{
+		new type;
+		if(sscanf(scmd, "d", type))
+		{
+			SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [ID of tp whose side entrance this is]");
+			SendClientMessageEx(playerid, COLOR_GREY, "[EXAMPLE] If this is side entrance to teleport ID 50, set the side entrance to 50!");
+			SendClientMessageEx(playerid, COLOR_GREY, "Set this to -1 to disable side entrance aka make it a standalone interior.");
+			return 1;
+		}
+		if(type == id) return SendClientMessageEx(playerid, COLOR_RED, "You can't make side entrance same as teleport ID!");
+
+		if(type > Iter_Count(Teleports)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid teleport ID - doesn't exist yet!");
+
+		if(type == -1)
+		{
+			TeleportInfo[id][SideEntrance] = -1;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[#]{ffffff} You have disabled this teleport's side entrance!");
+		}
+		else
+		{
+			TeleportInfo[id][SideEntrance] = type;
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "You have set teleport ID %d to be side entrance for %s !", id, TeleportInfo[type][Name]);
+		}
 	}
 	else SendClientMessageEx(playerid, COLOR_GREY, "Invalid option!");
 	UpdateTeleport(id);
@@ -23284,6 +23341,8 @@ StopGame(reason)
 		BarricadedDoor[tpid] = false;
 		HasBeenBarricaded[tpid] = false;
 		DoorBeingRammed[tpid] = false;
+		DestroyDynamicPickup(TeleportInfo[tpid][InnerPickup]);
+		SetTimerEx("UpdatePickupModel", 2000, false, "ii",tpid, 19198);
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 	}
 
@@ -24095,7 +24154,10 @@ public SpawnBS()
 			GivePlayerWeapon(i, 31, 1000);
 
 			SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Head towards the terrorists and the ship, be careful!");
+			SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Use {ffff00}/e{ffffff} to turn the engine on!");
 			SetPlayerSkin(i, 287);
+
+			GameTextForPlayer(i, "~y~/e ~w~to turn engine on!", 5000, 4);
 
 			SetTimerEx("PutPlayerInVehicleDelayed", 250, false, "ddd", i, gameVehicle[i], 0);
 		}
@@ -32603,102 +32665,203 @@ public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
 		PlayerInfo[playerid][DonatorWheels] = 1073;
 		HideWheels(playerid);
 
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
     if(playertextid == TD_Wheels[playerid][4])
     {
 		PlayerInfo[playerid][DonatorWheels] = 1074;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][5])
     {
         PlayerInfo[playerid][DonatorWheels] = 1075;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][6])
     {
         PlayerInfo[playerid][DonatorWheels] = 1076;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][7])
     {
         PlayerInfo[playerid][DonatorWheels] = 1077;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][8])
     {
         PlayerInfo[playerid][DonatorWheels] = 1078;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][9])
     {
         PlayerInfo[playerid][DonatorWheels] = 1079;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][10])
     {
     	PlayerInfo[playerid][DonatorWheels] = 1080;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][11])
     {
         PlayerInfo[playerid][DonatorWheels] = 1081;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][12])
     {
         PlayerInfo[playerid][DonatorWheels] = 1082;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][13])
     {
         PlayerInfo[playerid][DonatorWheels] = 1083;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][14])
     {
         PlayerInfo[playerid][DonatorWheels] = 1084;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][15])
     {
         PlayerInfo[playerid][DonatorWheels] = 1085;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][16])
     {
         PlayerInfo[playerid][DonatorWheels] = 1025;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][17])
     {
         PlayerInfo[playerid][DonatorWheels] = 1096;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][18])
     {
         PlayerInfo[playerid][DonatorWheels] = 1097;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][19])
     {
         PlayerInfo[playerid][DonatorWheels] = 1098;
 		HideWheels(playerid);
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			AddVehicleComponent(GetPlayerVehicleID(playerid), PlayerInfo[playerid][DonatorWheels]);
+		}
+
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DONATOR WHEELS]{ffffff} You have selected wheels {ff0000}%d{ffffff} and will spawn next round with them.", PlayerInfo[playerid][DonatorWheels]);
 	}
 	if(playertextid == TD_Wheels[playerid][21])
@@ -37528,8 +37691,10 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} A brand new {ffff00}donator wheels{ffffff} system was implemented - you can now choose wheels, and they will save!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A brand new {ffff00}donator wheels{ffffff} system was implemented - you can now choose wheels, and they will save too!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Senior Admins+ can now properly create side entrances without any issues by using the 'sideentrance' parameter.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A pickup will now show inside interiors where the exit is.\n");
 	strcat(update, "Artik bazi oyunlar sizin icin turkce baslayacak ve gorevlerdeki amaclarinizi daha iyi anlayabileceksiniz.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
