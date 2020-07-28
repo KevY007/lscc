@@ -37699,6 +37699,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Car bombs can't be planted in the same car twice anymore.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
 
