@@ -350,6 +350,7 @@ AntiDeAMX()
 7		-		Deagle Only DM
 8		-		Fugitive Guns DM (LVPD), One Shot DM (RC Battlegrounds)
 10		-		Clan War arenas
+15,16	-		Karting Arenas
 256		-		Freeroam
 
 256-512	-		Freeroam Worlds
@@ -1768,7 +1769,12 @@ new bool:DefusingBomb[MAX_PLAYERS];
 
 new inKarting[MAX_PLAYERS];
 new bool:KartingArenaStarted[2]; // 2 karting arenas for now
-new PlayersInKarting[2];
+new bool:KartSpawnTaken[2][5];
+new PlayerKartSpawn[MAX_PLAYERS][2];
+new PlayerKart[MAX_PLAYERS];
+new KartingStartTimer[2];
+new KartingSeconds[2];
+new CurrentKartingCP[MAX_PLAYERS];
 
 new Float:KartingSpawns[5][4] =
 {
@@ -1780,8 +1786,25 @@ new Float:KartingSpawns[5][4] =
 };
 new Float:KartingNodes[18][3] =
 {
-	
-}
+	{-2432.4211,2233.4600,4.2681},
+	{-2429.9917,2323.3450,4.2713},
+	{-2305.0088,2340.4685,4.2683},
+	{-2299.6990,2278.9226,4.2615},
+	{-2209.3330,2297.6460,4.2681},
+	{-2228.6914,2368.1113,4.2713},
+	{-2299.9812,2432.5793,4.3702},
+	{-2434.2979,2477.4741,13.0728},
+	{-2435.8179,2524.6616,13.5632},
+	{-2486.5159,2525.1636,17.3462},
+	{-2484.3372,2476.7705,17.3185},
+	{-2435.2546,2473.0469,13.0728},
+	{-2436.7551,2436.8037,12.8333},
+	{-2503.9165,2421.3162,15.8817},
+	{-2466.4441,2333.0906,4.1202},
+	{-2563.2917,2328.5188,4.1197},
+	{-2463.1421,2246.7974,4.0727},
+	{-2389.3347,2216.7136,4.2681} // final and winning CP
+};
 
 new allowCopsShootTimer;
 new CollisionTimer;
@@ -3041,6 +3064,41 @@ public OnPlayerExitVehicle(playerid, vehicleid)
 
 public OnPlayerEnterRaceCheckpoint(playerid)
 {
+	switch(CurrentKartingCP[playerid])
+	{
+		case 0..15:
+		{
+            PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
+			DisablePlayerRaceCheckpoint(playerid);				
+			CurrentKartingCP[playerid]++;
+			SetPlayerRaceCheckpoint(playerid, 0, KartingNodes[CurrentKartingCP[playerid]][0], KartingNodes[CurrentKartingCP[playerid]][1], KartingNodes[CurrentKartingCP[playerid]][2],\
+				KartingNodes[CurrentKartingCP[playerid]+1][0], KartingNodes[CurrentKartingCP[playerid]+1][1], KartingNodes[CurrentKartingCP[playerid]+1][2], 2.5);
+		}
+		case 16:
+		{
+            PlayerPlaySound(playerid, 3200, 0.0, 0.0, 0.0);
+			DisablePlayerRaceCheckpoint(playerid);				
+			CurrentKartingCP[playerid]++;	
+			SetPlayerRaceCheckpoint(playerid, 1, KartingNodes[CurrentKartingCP[playerid]][0], KartingNodes[CurrentKartingCP[playerid]][1], KartingNodes[CurrentKartingCP[playerid]][2],\
+				KartingNodes[CurrentKartingCP[playerid]][0], KartingNodes[CurrentKartingCP[playerid]][1], KartingNodes[CurrentKartingCP[playerid]][2], 2.5);		
+		}
+		case 17:
+		{
+			PlayerInfo[playerid][Score] += 2;
+			ShowPlayerRewards(playerid, "+2 SCORE");
+
+			foreach(new i : Player)
+			{
+				if(inKarting[i] == inKarting[playerid])
+				{
+					SendClientMessageEx(i, COLOR_YELLOW, "[KARTING] %s{ffffff} reached the finish first and won!", PlayerName(playerid));
+
+					ForceToLobby(i); // to add: stopping and clearing karting when players leave, when someone wins, etc. ; also removing heli panels
+				}
+			}
+		}
+	}
+
 	switch(DakarPlayerCP[playerid])
 	{
 		case 1:
@@ -11712,6 +11770,14 @@ ForceToLobby(playerid)
 	}
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Lobby");
 	inDM[playerid] = -1;
+
+	if(inKarting[playerid] > -1)
+	{
+		DestroyVehicle(PlayerKart[playerid]);
+		KartSpawnTaken[inKarting[playerid]][PlayerKartSpawn[playerid][inKarting[playerid]]] = false;
+		PlayerKartSpawn[playerid][inKarting[playerid]] = -1;
+	}
+
 	inKarting[playerid] = -1;
 
 	
@@ -11826,6 +11892,14 @@ CMD:lobby(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sending you to the Lobby! ");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Auto Join has been turned {00FF33}ON{FFFFFF}.");
 	inDM[playerid] = -1;
+
+	if(inKarting[playerid] > -1)
+	{
+		DestroyVehicle(PlayerKart[playerid]);
+		KartSpawnTaken[inKarting[playerid]][PlayerKartSpawn[playerid][inKarting[playerid]]] = false;
+		PlayerKartSpawn[playerid][inKarting[playerid]] = -1;
+	}
+
 	inKarting[playerid] = -1;
 
 	
@@ -11934,6 +12008,127 @@ Dialog:DMARENA(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+Dialog:JOINKARTING(playerid, response, listitem, inputtext[]) 
+{
+	if(!response) return 1;
+	new KartArenaCount = 0;
+	foreach(new i : Player)
+	{
+		if(inKarting[i] == listitem){KartArenaCount++;}
+	}
+	if(KartArenaCount >= 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, this arena is full!");
+
+	PlayerInfo[playerid][InFreeroam] = false;
+	PlayerInfo[playerid][InParkour] = false;
+	inDM[playerid] = -1;
+
+	ResetPlayerWeapons(playerid);
+	inKarting[playerid] = listitem;
+
+	new SpawnLoc = 0;
+	for(new i = 0 ; i < 5 ; i++) // making sure they dont spawn in the same spot
+	{
+		if(!KartSpawnTaken[listitem][i])
+		{
+			SpawnLoc = i;
+			KartSpawnTaken[listitem][i] = true;
+			PlayerKartSpawn[playerid][listitem] = i;
+			break;
+		}
+	}
+
+	PlayerKart[playerid] = CreateVehicle(571, KartingSpawns[SpawnLoc][0], KartingSpawns[SpawnLoc][1], KartingSpawns[SpawnLoc][2], KartingSpawns[SpawnLoc][3], random(255), random(255), 360, 0);
+	SetPlayerPos(playerid, KartingSpawns[SpawnLoc][0], KartingSpawns[SpawnLoc][1], KartingSpawns[SpawnLoc][2]);
+	SetPlayerVirtualWorld(playerid, 15+listitem);
+	SetVehicleVirtualWorld(PlayerKart[playerid], 15+listitem);
+	SetTimerEx("PutPlayerInVehicleDelayedEx", 1000, false, "ddd", playerid, PlayerKart[playerid], 0);
+
+	if(KartArenaCount == 0) // if it was 0 before he joined, meaning if he's the first player to join
+	{
+		KartingStartTimer[listitem] = SetTimerEx("StartKarting", 1000, true, "i", listitem);
+		KartingSeconds[listitem] = 30;
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[KARTING]{ffffff} You were the first one to join this arena.");
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[KARTING]{ffffff} At least 2 players are required to start the race!");
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[KARTING]{ffffff} The race starts in 30 seconds if another player joins by then.");
+		GameTextForPlayer(playerid, sprintf("~b~~h~ %d", KartingSeconds[listitem]), 4, 1000);
+	}
+	foreach(new i : Player)
+	{
+		if(inKarting[i] == listitem) { SendClientMessageEx(i, 0xFFFF00FF, "There are now {ffffff}%d{ffff00} players in this arena!", KartArenaCount+1); }
+	}
+	
+	return 1;
+}
+
+forward StartKarting(arena);
+public StartKarting(arena)
+{
+	if(KartingSeconds[arena] > 0)
+	{
+		KartingSeconds[arena]--;
+		foreach(new i : Player)
+		{
+			if(inKarting[i] == arena)
+			{
+				GameTextForPlayer(i, sprintf("~b~~h~ %d", KartingSeconds[arena]), 4, 1000);
+				PlayerPlaySound(i, 1057, 0.0, 0.0, 0.0);
+			}
+		}
+	}
+	else
+	{		
+		// counting players phase
+		new enoughPlayers = 0;
+		foreach(new i : Player)
+		{
+			if(inKarting[i] == arena)
+			{
+				enoughPlayers++;
+			}
+		}
+		if(enoughPlayers < 2)
+		{
+			foreach(new i : Player)
+			{
+				if(inKarting[i] == arena)
+				{
+					SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} The race couldn't start due to lack of participants!");
+					ForceToLobby(i);
+				}
+			}
+			KillTimer(KartingStartTimer[arena]);	
+			return 1;		
+		}
+		else
+		{
+			foreach(new i : Player)
+			{
+				if(inKarting[i] == arena)
+				{
+					CurrentKartingCP[i] = 0;
+					SetPlayerRaceCheckpoint(i, 0, KartingNodes[CurrentKartingCP[i]][0], KartingNodes[CurrentKartingCP[i]][1], KartingNodes[CurrentKartingCP[i]][2],\
+						KartingNodes[CurrentKartingCP[i]+1][0], KartingNodes[CurrentKartingCP[i]+1][1], KartingNodes[CurrentKartingCP[i]+1][2], 2.5);
+
+					GameTextForPlayer(i, "~g~~h~~h~!!! GO GO GO !!!", 4, 1000);
+					PlayerPlaySound(i, 3200, 0.0, 0.0, 0.0);
+
+					TogglePlayerControllable(i, true);
+
+					new vid = GetPlayerVehicleID(i);
+					new engine, lights, alarm, doors, bonnet, boot, objective;
+					GetVehicleParamsEx(vid,engine,lights,alarm,doors,bonnet,boot,objective);
+					SetVehicleParamsEx(vid,true,true,alarm,doors,bonnet,boot,objective);
+
+				}
+			}
+			KartingArenaStarted[arena] = true;
+			KillTimer(KartingStartTimer[arena]);
+			return 1;
+		}
+	}
+	return 1;
+}
+
 CMD:karting(playerid)
 {
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
@@ -11941,9 +12136,24 @@ CMD:karting(playerid)
     if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(inKarting[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in /karting! Use /lobby to exit.");
+	if(inDM[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in deathmatch! Use /lobby to exit first.");
 
+	new KartArenaCount[2] = 0;
+	foreach(new i : Player)
+	{
+		if(inKarting[i] == 0){KartArenaCount[0]++;}
+		if(inKarting[i] == 1){KartArenaCount[1]++;}
+	}
+	Dialog_Show(playerid, JOINKARTING, DIALOG_STYLE_TABLIST_HEADERS, "Choose an arena:",\
+	sprintf("Arena ID\tPlayers\tStatus\n\
+	KARTING LOBBY 1\t%d/5\t%s\n\
+	KARTING LOBBY 2\t%d/5\t%s",\
+	KartArenaCount[0], KartingArenaStarted[0] == true ? "{ffff00}In Progress" : (KartArenaCount[0] < 5 ? "{00ff00}Joinable" : "{ff0000}Full!"),\
+	KartArenaCount[1], KartingArenaStarted[1] == true ? "{ffff00}In Progress" : (KartArenaCount[1] < 5 ? "{00ff00}Joinable" : "{ff0000}Full!")), "Join", "Cancel");
 
+	return 1;
 }
+
 
 CMD:dm(playerid, const params[])
 {
@@ -13938,6 +14148,10 @@ public OnPlayerConnect(playerid)
 
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
+
+	PlayerKartSpawn[playerid][0] = -1;
+	PlayerKartSpawn[playerid][1] = -1;
+	CurrentKartingCP[playerid] = 0;
 
 	WheelsMenuOpen[playerid] = false;
 	IsInTutorial[playerid] = false;
