@@ -350,7 +350,7 @@ AntiDeAMX()
 7		-		Deagle Only DM
 8		-		Fugitive Guns DM (LVPD), One Shot DM (RC Battlegrounds)
 10		-		Clan War arenas
-15,16	-		Karting Arenas
+15,16	-		Race Arenas
 256		-		Freeroam
 
 256-512	-		Freeroam Worlds
@@ -1767,43 +1767,101 @@ new BombSituationTimer; // will run every second
 new BombTime;
 new bool:DefusingBomb[MAX_PLAYERS];
 
-new inKarting[MAX_PLAYERS];
-new bool:KartingArenaStarted[2]; // 2 karting arenas for now
-new bool:KartSpawnTaken[2][5];
-new PlayerKartSpawn[MAX_PLAYERS][2];
-new PlayerKart[MAX_PLAYERS];
-new KartingStartTimer[2];
-new KartingSeconds[2];
-new CurrentKartingCP[MAX_PLAYERS];
+new inRace[MAX_PLAYERS];
+new bool:RaceArenaStarted[3]; // 2 Race arenas for now
+new bool:RaceSpawnTaken[3][5];
+new RaceVehSpawn[MAX_PLAYERS][3];
+new RaceVeh[MAX_PLAYERS];
+new RaceStartTimer[3];
+new RaceSeconds[3];
+new CurrentRaceCP[MAX_PLAYERS];
 
-new Float:KartingSpawns[5][4] =
+new Float:RaceSpawns[3][5][4] =
 {
-	{-2386.3516,2220.7876,4.2682,88.1035},
-	{-2386.4006,2218.6370,4.2681,89.6958},
-	{-2386.4023,2216.7153,4.2680,89.4648},
-	{-2386.4531,2214.6204,4.2680,88.2160},
-	{-2386.4539,2212.5735,4.2681,88.4300}
+	{	// BAYSIDE - GO KART
+		{-2386.3516,2220.7876,4.2682,88.1035},
+		{-2386.4006,2218.6370,4.2681,89.6958},
+		{-2386.4023,2216.7153,4.2680,89.4648},
+		{-2386.4531,2214.6204,4.2680,88.2160},
+		{-2386.4539,2212.5735,4.2681,88.4300}
+	},
+	{	// BACK O BEYOND - SANCHEZ
+		{-481.4984,-985.8888,24.7653,234.5907},
+		{-482.2853,-987.1813,24.7385,234.0435},
+		{-483.2187,-988.3138,24.7167,236.2893},
+		{-484.1596,-989.6991,24.6857,235.3646},
+		{-484.9703,-990.7089,24.6750,236.2576}
+	},
+	{	// BONE COUNTY - SANDKING
+		{421.2505,2484.5161,16.8340,87.7720},
+		{421.3780,2490.3120,16.8354,89.1270},
+		{421.7816,2496.1868,16.8464,87.8934},
+		{421.4663,2501.4331,16.8328,88.0842},
+		{421.5367,2506.2302,16.8326,89.8715}
+	}
 };
-new Float:KartingNodes[18][3] =
+new Float:RaceNodes[3][18][3] =
 {
-	{-2432.4211,2233.4600,4.2681},
-	{-2429.9917,2323.3450,4.2713},
-	{-2305.0088,2340.4685,4.2683},
-	{-2299.6990,2278.9226,4.2615},
-	{-2209.3330,2297.6460,4.2681},
-	{-2228.6914,2368.1113,4.2713},
-	{-2299.9812,2432.5793,4.3702},
-	{-2434.2979,2477.4741,13.0728},
-	{-2435.8179,2524.6616,13.5632},
-	{-2486.5159,2525.1636,17.3462},
-	{-2484.3372,2476.7705,17.3185},
-	{-2435.2546,2473.0469,13.0728},
-	{-2436.7551,2436.8037,12.8333},
-	{-2503.9165,2421.3162,15.8817},
-	{-2466.4441,2333.0906,4.1202},
-	{-2563.2917,2328.5188,4.1197},
-	{-2463.1421,2246.7974,4.0727},
-	{-2389.3347,2216.7136,4.2681} // final and winning CP
+	{	// BAYSIDE
+		{-2432.4211,2233.4600,4.2681},
+		{-2429.9917,2323.3450,4.2713},
+		{-2305.0088,2340.4685,4.2683},
+		{-2299.6990,2278.9226,4.2615},
+		{-2209.3330,2297.6460,4.2681},
+		{-2228.6914,2368.1113,4.2713},
+		{-2299.9812,2432.5793,4.3702},
+		{-2434.2979,2477.4741,13.0728},
+		{-2435.8179,2524.6616,13.5632},
+		{-2486.5159,2525.1636,17.3462},
+		{-2484.3372,2476.7705,17.3185},
+		{-2435.2546,2473.0469,13.0728},
+		{-2436.7551,2436.8037,12.8333},
+		{-2503.9165,2421.3162,15.8817},
+		{-2466.4441,2333.0906,4.1202},
+		{-2563.2917,2328.5188,4.1197},
+		{-2463.1421,2246.7974,4.0727},
+		{-2389.3347,2216.7136,4.2681} // final and winning CP
+	},
+	{	// BACK O BEYOND
+		{-365.4083,-1114.2834,69.2771},
+		{-181.9488,-996.8585,4.6471},
+		{-194.6652,-1104.1409,2.7079},
+		{-319.4003,-1243.8154,21.5513},
+		{-621.7189,-1237.1642,20.9357},
+		{-659.8622,-1594.8899,24.1635},
+		{-507.5513,-1647.6504,9.8582},
+		{-459.2646,-1415.6093,18.0621},
+		{-349.0460,-1379.0797,15.5333},
+		{-318.3572,-1245.1990,21.4733},
+		{-200.8894,-1111.2350,2.8281},
+		{-155.2780,-1017.7010,0.6883},
+		{-290.8004,-1053.7456,42.1707},
+		{-370.3651,-1111.2278,69.0896},
+		{-477.3600,-993.2960,24.5893},
+		{-513.2069,-1036.2390,23.8947},
+		{-550.9403,-1026.3718,23.7998},
+		{-586.8759,-1074.3923,23.0962}	
+	},
+	{	// BONE COUNTY
+		{-176.0262,2490.5496,23.5737},
+		{-401.1945,2462.4727,42.9850},
+		{-373.4731,2199.4546,42.4376},
+		{-448.1145,2043.2308,61.1713},
+		{-380.2089,2062.2822,61.4422},
+		{-482.2914,1921.7677,86.4321},
+		{-430.2010,1763.0315,72.3773},
+		{-412.1234,1918.7094,58.0283},
+		{-403.8190,1720.1855,41.2844},
+		{-441.4306,1451.9546,34.1729},
+		{-327.5660,1314.2877,52.9542},
+		{-373.8314,1462.6948,62.6669},
+		{-304.1377,1394.3601,72.6907},
+		{-298.8387,1515.5540,75.7160},
+		{-299.8345,1575.8208,75.7168},
+		{-384.0003,1562.0975,75.9603},
+		{-362.0764,1591.6394,77.2138},
+		{-346.9534,1626.3158,75.8255}
+	}
 };
 
 new allowCopsShootTimer;
@@ -3050,304 +3108,74 @@ public OnPlayerExitVehicle(playerid, vehicleid)
 {
 	if(CarRadioOn[vehicleid] == true) StopAudioStreamForPlayer(playerid);	
 
-	if(GetVehicleModel(vehicleid) == 495 && DakarPlayer[playerid])
+	if(GetVehicleModel(vehicleid) == 571 && inRace[playerid] > -1)
 	{
-		RepairVehicle(vehicleid);
-		SetVehicleToRespawn(vehicleid);
+		ForceToLobby(playerid);
 		DisablePlayerRaceCheckpoint(playerid);
-		DakarPlayer[playerid] = 0;
-		DakarPlayerCP[playerid] = 0;
-		SendClientMessage(playerid, COLOR_ORANGE, "[DAKAR EVENT]: You're kicked out of the event because you left the vehicle!");
+
+		SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have been disqualified from this race due to leaving your vehicle!");
 	}
 	return 1;
 }
 
 public OnPlayerEnterRaceCheckpoint(playerid)
 {
-	switch(CurrentKartingCP[playerid])
+	if(inRace[playerid] > -1)
 	{
-		case 0..15:
+		new arena = inRace[playerid];
+		switch(CurrentRaceCP[playerid])
 		{
-            PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);				
-			CurrentKartingCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, KartingNodes[CurrentKartingCP[playerid]][0], KartingNodes[CurrentKartingCP[playerid]][1], KartingNodes[CurrentKartingCP[playerid]][2],\
-				KartingNodes[CurrentKartingCP[playerid]+1][0], KartingNodes[CurrentKartingCP[playerid]+1][1], KartingNodes[CurrentKartingCP[playerid]+1][2], 2.5);
-		}
-		case 16:
-		{
-            PlayerPlaySound(playerid, 3200, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);				
-			CurrentKartingCP[playerid]++;	
-			SetPlayerRaceCheckpoint(playerid, 1, KartingNodes[CurrentKartingCP[playerid]][0], KartingNodes[CurrentKartingCP[playerid]][1], KartingNodes[CurrentKartingCP[playerid]][2],\
-				KartingNodes[CurrentKartingCP[playerid]][0], KartingNodes[CurrentKartingCP[playerid]][1], KartingNodes[CurrentKartingCP[playerid]][2], 2.5);		
-		}
-		case 17:
-		{
-			PlayerInfo[playerid][Score] += 2;
-			ShowPlayerRewards(playerid, "+2 SCORE");
-
-			foreach(new i : Player)
+			case 0..15:
 			{
-				if(inKarting[i] == inKarting[playerid])
+				PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
+				DisablePlayerRaceCheckpoint(playerid);				
+				CurrentRaceCP[playerid]++;
+				SetPlayerRaceCheckpoint(playerid, 0, RaceNodes[arena][CurrentRaceCP[playerid]][0], RaceNodes[arena][CurrentRaceCP[playerid]][1], RaceNodes[arena][CurrentRaceCP[playerid]][2],\
+					RaceNodes[arena][CurrentRaceCP[playerid]+1][0], RaceNodes[arena][CurrentRaceCP[playerid]+1][1], RaceNodes[arena][CurrentRaceCP[playerid]+1][2], 6.0);
+			}
+			case 16:
+			{
+				PlayerPlaySound(playerid, 3200, 0.0, 0.0, 0.0);
+				DisablePlayerRaceCheckpoint(playerid);				
+				CurrentRaceCP[playerid]++;	
+				SetPlayerRaceCheckpoint(playerid, 1, RaceNodes[arena][CurrentRaceCP[playerid]][0], RaceNodes[arena][CurrentRaceCP[playerid]][1], RaceNodes[arena][CurrentRaceCP[playerid]][2],\
+					RaceNodes[arena][CurrentRaceCP[playerid]][0], RaceNodes[arena][CurrentRaceCP[playerid]][1], RaceNodes[arena][CurrentRaceCP[playerid]][2], 6.0);		
+			}
+			case 17:
+			{
+				PlayerPlaySound(playerid, 1183, 0.0, 0.0, 0.0);				
+				switch(inRace[playerid])
 				{
-					SendClientMessageEx(i, COLOR_YELLOW, "[KARTING] %s{ffffff} reached the finish first and won!", PlayerName(playerid));
-
-					ForceToLobby(i); // to add: stopping and clearing karting when players leave, when someone wins, etc. ; also removing heli panels
+					case 0:
+					{
+						PlayerInfo[playerid][Score] += 2;
+						ShowPlayerRewards(playerid, "+2 SCORE");
+					}
+					case 1:
+					{
+						PlayerInfo[playerid][Score] += 4;
+						ShowPlayerRewards(playerid, "+4 SCORE");
+					}
+					case 2:
+					{
+						PlayerInfo[playerid][Score] += 3;
+						ShowPlayerRewards(playerid, "+3 SCORE");
+					}
 				}
+
+				foreach(new i : Player)
+				{
+					if(inRace[i] == inRace[playerid])
+					{
+						SendClientMessageEx(i, COLOR_YELLOW, "[RACE] %s{ffffff} reached the finish first and won!", PlayerName(playerid));
+					}
+				}
+
+				StopRace(inRace[playerid]);
 			}
 		}
 	}
-
-	switch(DakarPlayerCP[playerid])
-	{
-		case 1:
-		{
-			GameTextForPlayer(playerid, "~r~Wait here until the Dakar Event starts.", 5000, 3);
-			DisablePlayerRaceCheckpoint(playerid);
-		}
-		case 2:
-		{
-            PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, 184.5693,2501.4507,16.0462, -226.5221,2512.1274,28.5627, 20.0);
-		}
-		case 3:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -226.5221,2512.1274,28.5627, -699.5148,2517.5972,74.8462, 20.0);
-		}
-		case 4:
-		{
-            PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -699.5148,2517.5972,74.8462, -824.2711,2729.3931,45.1460, 20.0);
-		}
-		case 5:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -824.2711,2729.3931,45.1460, -1218.2679,2676.0330,45.7523, 20.0);
-		}
-		case 6:
-		{
-            PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -1218.2679,2676.0330,45.7523, -1100.4137,2366.9429,84.7633, 20.0);
-		}
-		case 7:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -1100.4137,2366.9429,84.7633, -1063.8564,2134.1338,87.2306, 20.0);
-		}
-		case 8:
-		{
-            PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -1063.8564,2134.1338,87.2306, -1272.4089,1994.5693,63.4255, 20.0);
-		}
-		case 9:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -1272.4089,1994.5693,63.4255, -1308.5040,1908.4788,50.8996, 20.0);
-		}
-		case 10:
-		{
-            PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -1308.5040,1908.4788,50.8996, -1174.9597,1675.0942,20.8654, 20.0);
-		}
-		case 11:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -1174.9597,1675.0942,20.8654, -1033.5931,1418.0524,38.4419, 20.0);
-		}
-		case 12:
-		{
-            PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -1033.5931,1418.0524,38.4419, -978.8105,1449.7777,36.8201, 20.0);
-		}
-		case 13:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -978.8105,1449.7777,36.8201, -856.0881,1491.8328,18.1211, 20.0);
-		}
-		case 14:
-		{
-            PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -856.0881,1491.8328,18.1211, -685.0940,1227.9476,12.2763, 20.0);
-		}
-		case 15:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -685.0940,1227.9476,12.2763, -459.9577,1044.6108,10.5958, 20.0);
-		}
-		case 16:
-		{
-            PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -459.9577,1044.6108,10.5958, -279.2259,793.0493,14.9276, 20.0);
-		}
-		case 17:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-			DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, -279.2259,793.0493,14.9276, 198.7271,953.8658,27.3410, 20.0);
-		}
-		case 18:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-            DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, 198.7271,953.8658,27.3410, 658.0703,1088.1443,27.9665, 20.0);
-		}
-		case 19:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-            DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, 658.0703,1088.1443,27.9665, 829.5692,1159.1196,27.5392, 20.0);
-		}
-		case 20:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-            DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, 829.5692,1159.1196,27.5392, 850.6667,1565.5934,17.3895, 20.0);
-		}
-		case 21:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-            DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, 850.6667,1565.5934,17.3895, 818.6127,2007.8622,9.3344, 20.0);
-		}
-		case 22:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-            DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, 818.6127,2007.8622,9.3344, 784.9023,2552.6687,29.1620, 20.0);
-		}
-		case 23:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-            DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, 784.9023,2552.6687,29.1620, 1062.3401,2788.1953,8.2695, 20.0);
-		}
-		case 24:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-            DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, 1062.3401,2788.1953,8.2695, 1333.0400,2826.5098,10.3820, 20.0);
-		}
-		case 25:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-            DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, 1333.0400,2826.5098,10.3820, 1475.9784,2816.8455,10.3815, 20.0);
-		}
-		case 26:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-            DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, 1475.9784,2816.8455,10.3815, 1547.7458,2684.4412,10.2458, 20.0);
-		}
-		case 27:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-            DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, 1547.7458,2684.4412,10.2458, 1595.4004,2590.4617,10.2803, 20.0);
-		}
-		case 28:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-            DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 0, 1595.4004,2590.4617,10.2803, 1785.4630,2616.5105,10.3818, 20.0);
-		}
-		case 29:
-		{
-			PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-			DisablePlayerRaceCheckpoint(playerid);
-            DakarPlayerCP[playerid]++;
-			SetPlayerRaceCheckpoint(playerid, 1, 1785.4630,2616.5105,10.3818, 1785.4630,2616.5105,10.3818, 20.0);
-		}
-		case 30:
-		{
-			PlayerPlaySound(playerid, 1185, 0.0, 0.0, 0.0);
-			SetTimerEx("StopFinishSound", 7000, 0, "i", playerid);
-			DisablePlayerRaceCheckpoint(playerid);
-			GameTextForPlayer(playerid, "~w~You finally ended Dakar Event~n~~r~Congratulations!", 5000, 3);
-			new name[MAX_PLAYER_NAME], string[128];
-			GetPlayerName(playerid, name, sizeof(name));
-			if(FirstDakarWinner == 999)
-		    {
-		        FirstDakarWinner = playerid;
-		        foreach(new i:Player)
-		        {
-	                    format(string, sizeof(string), "[DAKAR EVENT]: %s won the Dakar Event", name);
-	                    SendClientMessage(i, COLOR_ORANGE, string);
-	                    DakarPlayer[playerid] = 0;
-	                    DakarPlayerCP[playerid] = 0;
-				}
-		    }
-		    else if(SecondDakarWinner == 999)
-		    {
-		        SecondDakarWinner = playerid;
-		        foreach(new i:Player)
-		        {
-	                    format(string, sizeof(string), "[DAKAR EVENT]: %s won 2nd place in the Dakar Event", name);
-	                    SendClientMessage(i, COLOR_ORANGE, string);
-	                    DakarPlayer[playerid] = 0;
-	                    DakarPlayerCP[playerid] = 0;
-				}
-		    }
-		    else if(ThirdDakarWinner == 999)
-		    {
-		        ThirdDakarWinner = playerid;
-		        foreach(new i:Player)
-		        {
-	                   format(string, sizeof(string), "[DAKAR EVENT]: %s won 3rd place in the Dakar Event.", name);
-	                   SendClientMessage(i, COLOR_ORANGE, string);
-	                   DisablePlayerRaceCheckpoint(i);
-	                   DakarPlayer[i] = 0;
-	                   DakarPlayerCP[i] = 0;
-	                   DakarStarted = 0;
-		        }
-		    }
-		    return 1;
-		}
-	}   return 1;
+	return 1;
 }
 
 forward OnCountDown();
@@ -10548,7 +10376,7 @@ CMD:sendalltolobby(playerid, const params[])
 	PlayerInfo[id][inGame] = false;
 	PlayerInfo[id][currentTeam] = 0;
 	inDM[id] = -1;
-	inKarting[id] = -1;
+	inRace[id] = -1;
 	TogglePlayerSpectating(id, false);
 	gSpectateID[id] = INVALID_PLAYER_ID;
 	gSpectateType[id] = SPEC_TYPE_NONE;
@@ -11197,7 +11025,37 @@ CMD:sendtolobby(playerid, const params[])
 	PlayerInfo[id][inGame] = false;
 	PlayerInfo[id][currentTeam] = 0;
 	inDM[id] = -1;
-	inKarting[id] = -1;
+	if(inRace[id] > -1)
+	{
+		DestroyVehicle(RaceVeh[id]);
+		RaceSpawnTaken[inRace[id]][RaceVehSpawn[id][inRace[id]]] = false;
+		RaceVehSpawn[id][inRace[id]] = -1;
+
+		new leftoverInRace = 0;
+		foreach(new i : Player)
+		{
+			if(inRace[i] == inRace[id])
+			{
+				leftoverInRace++;
+			}
+		}
+
+		new myArena = inRace[id];
+		if(leftoverInRace < 2)
+		{
+			RaceArenaStarted[myArena] = false;
+			foreach(new i : Player)
+			{
+				if(inRace[i] == myArena)
+				{
+					SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} Race has been stopped because too many players left!");
+				}
+			}			
+			StopRace(myArena);
+		}
+	}
+
+	inRace[id] = -1;
 	TogglePlayerSpectating(id, false);
 	gSpectateID[id] = INVALID_PLAYER_ID;
 	gSpectateType[id] = SPEC_TYPE_NONE;
@@ -11480,7 +11338,7 @@ public CompletePlayerCuff(target, playerid)
 
 CMD:playerson(playerid, const params[])
 {
-	new totalplayers = 0, afkusers = 0, jailedusers = 0, freeroamusers = 0, parkourusers = 0, dmusers = 0, gameusers = 0, kartingusers = 0;
+	new totalplayers = 0, afkusers = 0, jailedusers = 0, freeroamusers = 0, parkourusers = 0, dmusers = 0, gameusers = 0, Raceusers = 0;
 	foreach(new i : Player)
 	{
 		totalplayers++;
@@ -11504,7 +11362,7 @@ CMD:playerson(playerid, const params[])
 		{
 			dmusers++;
 		}
-		if(inKarting[i] > -1)
+		if(inRace[i] > -1)
 		{
 			dmusers++;
 		}
@@ -11513,7 +11371,7 @@ CMD:playerson(playerid, const params[])
 			gameusers++;
 		}
 	}
-	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "There are %d player(s) online (%d AFK, %d jailed, %d in freeroam, %d in parkour, %d in DM, %d in Karting, %d in copchase).", totalplayers, afkusers, jailedusers, freeroamusers, parkourusers, dmusers, kartingusers, gameusers);
+	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "There are %d player(s) online (%d AFK, %d jailed, %d in freeroam, %d in parkour, %d in DM, %d in Race, %d in copchase).", totalplayers, afkusers, jailedusers, freeroamusers, parkourusers, dmusers, Raceusers, gameusers);
 	return 1;
 }
 
@@ -11771,14 +11629,37 @@ ForceToLobby(playerid)
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Lobby");
 	inDM[playerid] = -1;
 
-	if(inKarting[playerid] > -1)
+	if(inRace[playerid] > -1)
 	{
-		DestroyVehicle(PlayerKart[playerid]);
-		KartSpawnTaken[inKarting[playerid]][PlayerKartSpawn[playerid][inKarting[playerid]]] = false;
-		PlayerKartSpawn[playerid][inKarting[playerid]] = -1;
+		DestroyVehicle(RaceVeh[playerid]);
+		RaceSpawnTaken[inRace[playerid]][RaceVehSpawn[playerid][inRace[playerid]]] = false;
+		RaceVehSpawn[playerid][inRace[playerid]] = -1;
+
+		new leftoverInRace = 0;
+		foreach(new i : Player)
+		{
+			if(inRace[i] == inRace[playerid])
+			{
+				leftoverInRace++;
+			}
+		}
+
+		new myArena = inRace[playerid];
+		if(leftoverInRace < 2)
+		{
+			RaceArenaStarted[myArena] = false;
+			foreach(new i : Player)
+			{
+				if(inRace[i] == myArena)
+				{
+					SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} Race has been stopped because too many players left!");
+				}
+			}			
+			StopRace(myArena);
+		}
 	}
 
-	inKarting[playerid] = -1;
+	inRace[playerid] = -1;
 
 	
 	SetWantedLevel(playerid, 0);
@@ -11893,14 +11774,36 @@ CMD:lobby(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Auto Join has been turned {00FF33}ON{FFFFFF}.");
 	inDM[playerid] = -1;
 
-	if(inKarting[playerid] > -1)
+	if(inRace[playerid] > -1)
 	{
-		DestroyVehicle(PlayerKart[playerid]);
-		KartSpawnTaken[inKarting[playerid]][PlayerKartSpawn[playerid][inKarting[playerid]]] = false;
-		PlayerKartSpawn[playerid][inKarting[playerid]] = -1;
+		DestroyVehicle(RaceVeh[playerid]);
+		RaceSpawnTaken[inRace[playerid]][RaceVehSpawn[playerid][inRace[playerid]]] = false;
+		RaceVehSpawn[playerid][inRace[playerid]] = -1;
+
+		new leftoverInRace = 0;
+		foreach(new i : Player)
+		{
+			if(inRace[i] == inRace[playerid])
+			{
+				leftoverInRace++;
+			}
+		}
+		new myArena = inRace[playerid];
+		if(leftoverInRace < 2)
+		{
+			RaceArenaStarted[myArena] = false;
+			foreach(new i : Player)
+			{
+				if(inRace[i] == myArena)
+				{
+					SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} Race has been stopped because too many players left!");
+				}
+			}			
+			StopRace(myArena);
+		}
 	}
 
-	inKarting[playerid] = -1;
+	inRace[playerid] = -1;
 
 	
 	SetWantedLevel(playerid, 0);
@@ -11976,7 +11879,7 @@ CMD:freeroam(playerid, const params[])
 	{
 		SetPlayerVirtualWorld(playerid, 256);
 		inDM[playerid] = -1;
-		inKarting[playerid] = -1;
+		inRace[playerid] = -1;
 		PlayerInfo[playerid][InFreeroam] = true;
 		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Freeroam");
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sending you to freeroam. ");
@@ -12008,70 +11911,117 @@ Dialog:DMARENA(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
-Dialog:JOINKARTING(playerid, response, listitem, inputtext[]) 
+Dialog:JOINRace(playerid, response, listitem, inputtext[]) 
 {
 	if(!response) return 1;
-	new KartArenaCount = 0;
+	new RaceArenaCount = 0;
 	foreach(new i : Player)
 	{
-		if(inKarting[i] == listitem){KartArenaCount++;}
+		if(inRace[i] == listitem){RaceArenaCount++;}
 	}
-	if(KartArenaCount >= 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, this arena is full!");
+	if(RaceArenaCount >= 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, this arena is full!");
+	if(RaceArenaStarted[listitem]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, this Race race is already in progress!");
 
 	PlayerInfo[playerid][InFreeroam] = false;
 	PlayerInfo[playerid][InParkour] = false;
 	inDM[playerid] = -1;
 
 	ResetPlayerWeapons(playerid);
-	inKarting[playerid] = listitem;
+	inRace[playerid] = listitem;
 
 	new SpawnLoc = 0;
 	for(new i = 0 ; i < 5 ; i++) // making sure they dont spawn in the same spot
 	{
-		if(!KartSpawnTaken[listitem][i])
+		if(!RaceSpawnTaken[listitem][i])
 		{
 			SpawnLoc = i;
-			KartSpawnTaken[listitem][i] = true;
-			PlayerKartSpawn[playerid][listitem] = i;
+			RaceSpawnTaken[listitem][i] = true;
+			RaceVehSpawn[playerid][listitem] = i;
 			break;
 		}
 	}
 
-	PlayerKart[playerid] = CreateVehicle(571, KartingSpawns[SpawnLoc][0], KartingSpawns[SpawnLoc][1], KartingSpawns[SpawnLoc][2], KartingSpawns[SpawnLoc][3], random(255), random(255), 360, 0);
-	SetPlayerPos(playerid, KartingSpawns[SpawnLoc][0], KartingSpawns[SpawnLoc][1], KartingSpawns[SpawnLoc][2]);
-	SetPlayerVirtualWorld(playerid, 15+listitem);
-	SetVehicleVirtualWorld(PlayerKart[playerid], 15+listitem);
-	SetTimerEx("PutPlayerInVehicleDelayedEx", 1000, false, "ddd", playerid, PlayerKart[playerid], 0);
-
-	if(KartArenaCount == 0) // if it was 0 before he joined, meaning if he's the first player to join
+	switch(inRace[playerid])
 	{
-		KartingStartTimer[listitem] = SetTimerEx("StartKarting", 1000, true, "i", listitem);
-		KartingSeconds[listitem] = 30;
-		SendClientMessageEx(playerid, COLOR_YELLOW, "[KARTING]{ffffff} You were the first one to join this arena.");
-		SendClientMessageEx(playerid, COLOR_YELLOW, "[KARTING]{ffffff} At least 2 players are required to start the race!");
-		SendClientMessageEx(playerid, COLOR_YELLOW, "[KARTING]{ffffff} The race starts in 30 seconds if another player joins by then.");
-		GameTextForPlayer(playerid, sprintf("~b~~h~ %d", KartingSeconds[listitem]), 4, 1000);
+		case 0:	RaceVeh[playerid] = CreateVehicle(571, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2], RaceSpawns[listitem][SpawnLoc][3], random(255), random(255), 360, 0);
+		case 1:	RaceVeh[playerid] = CreateVehicle(468, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2], RaceSpawns[listitem][SpawnLoc][3], random(255), random(255), 360, 0);
+		case 2:	RaceVeh[playerid] = CreateVehicle(495, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2], RaceSpawns[listitem][SpawnLoc][3], random(255), random(255), 360, 0);
+	}
+	
+	SetPlayerPos(playerid, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2]);
+	SetPlayerVirtualWorld(playerid, 15+listitem);
+	SetVehicleVirtualWorld(RaceVeh[playerid], 15+listitem);
+	SetTimerEx("PutPlayerInVehicleDelayedEx", 1000, false, "ddd", playerid, RaceVeh[playerid], 0);
+
+	PlayerInfo[playerid][AutoJoin] = false;
+
+	if(RaceArenaCount == 0) // if it was 0 before he joined, meaning if he's the first player to join
+	{
+		RaceStartTimer[listitem] = SetTimerEx("StartRace", 1000, true, "i", listitem);
+		RaceSeconds[listitem] = 30;
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[RACE]{ffffff} You were the first one to join this arena.");
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[RACE]{ffffff} At least 2 players are required to start the race!");
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[RACE]{ffffff} The race starts in 30 seconds if another player joins by then.");
+		GameTextForPlayer(playerid, sprintf("~b~~h~ %d", RaceSeconds[listitem]), 1000, 4);
 	}
 	foreach(new i : Player)
 	{
-		if(inKarting[i] == listitem) { SendClientMessageEx(i, 0xFFFF00FF, "There are now {ffffff}%d{ffff00} players in this arena!", KartArenaCount+1); }
+		if(inRace[i] == listitem) { SendClientMessageEx(i, 0xFFFF00FF, "There are now {ffffff}%d{ffff00} players in this arena!", RaceArenaCount+1); }
 	}
 	
 	return 1;
 }
 
-forward StartKarting(arena);
-public StartKarting(arena)
+StopRace(arena)
 {
-	if(KartingSeconds[arena] > 0)
+	foreach(new i : Player)
 	{
-		KartingSeconds[arena]--;
+		if(inRace[i] == arena)
+		{
+			DisablePlayerRaceCheckpoint(i);
+			DestroyVehicle(RaceVeh[i]);
+			RaceVehSpawn[i][arena] = -1;
+			CurrentRaceCP[i] = 0;
+
+			inRace[i] = -1;
+			ForceToLobby(i);
+		}
+	}
+	for(new i = 0 ; i < 5 ; i++)
+	{
+		RaceSpawnTaken[arena][i] = false;
+	}
+	RaceArenaStarted[arena] = false;
+	RaceSeconds[arena] = 30;
+	KillTimer(RaceStartTimer[arena]);
+
+	return 1;
+}
+
+forward StartRace(arena);
+public StartRace(arena)
+{
+	if(RaceSeconds[arena] > 0)
+	{
+		RaceSeconds[arena]--;
 		foreach(new i : Player)
 		{
-			if(inKarting[i] == arena)
+			if(inRace[i] == arena)
 			{
-				GameTextForPlayer(i, sprintf("~b~~h~ %d", KartingSeconds[arena]), 4, 1000);
+				GameTextForPlayer(i, sprintf("~b~~h~ %d", RaceSeconds[arena]), 1000, 4);
 				PlayerPlaySound(i, 1057, 0.0, 0.0, 0.0);
+
+				TogglePlayerControllable(i, false);
+			}
+			else
+			{
+				if(RaceSeconds[arena] == 15)
+				{
+					if(PlayerInfo[i][currentTeam] != 1 && PlayerInfo[i][currentTeam] != 2)
+					{
+						SendClientMessageEx(i, COLOR_YELLOW, "[RACE]{ffffff} A race in {ffff00}arena ID %d{ffffff} will begin in 15 seconds - {ffff00}/race");
+					}
+				}
 			}
 		}
 	}
@@ -12081,7 +12031,7 @@ public StartKarting(arena)
 		new enoughPlayers = 0;
 		foreach(new i : Player)
 		{
-			if(inKarting[i] == arena)
+			if(inRace[i] == arena)
 			{
 				enoughPlayers++;
 			}
@@ -12090,24 +12040,24 @@ public StartKarting(arena)
 		{
 			foreach(new i : Player)
 			{
-				if(inKarting[i] == arena)
+				if(inRace[i] == arena)
 				{
-					SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} The race couldn't start due to lack of participants!");
-					ForceToLobby(i);
+					SendClientMessage(i, COLOR_ACMD, "[!]{ffffff} The race couldn't start due to lack of participants!");
 				}
 			}
-			KillTimer(KartingStartTimer[arena]);	
+			StopRace(arena);
+			KillTimer(RaceStartTimer[arena]);	
 			return 1;		
 		}
 		else
 		{
 			foreach(new i : Player)
 			{
-				if(inKarting[i] == arena)
+				if(inRace[i] == arena)
 				{
-					CurrentKartingCP[i] = 0;
-					SetPlayerRaceCheckpoint(i, 0, KartingNodes[CurrentKartingCP[i]][0], KartingNodes[CurrentKartingCP[i]][1], KartingNodes[CurrentKartingCP[i]][2],\
-						KartingNodes[CurrentKartingCP[i]+1][0], KartingNodes[CurrentKartingCP[i]+1][1], KartingNodes[CurrentKartingCP[i]+1][2], 2.5);
+					CurrentRaceCP[i] = 0;
+					SetPlayerRaceCheckpoint(i, 0, RaceNodes[arena][CurrentRaceCP[i]][0], RaceNodes[arena][CurrentRaceCP[i]][1], RaceNodes[arena][CurrentRaceCP[i]][2],\
+						RaceNodes[arena][CurrentRaceCP[i]+1][0], RaceNodes[arena][CurrentRaceCP[i]+1][1], RaceNodes[arena][CurrentRaceCP[i]+1][2], 6.0);
 
 					GameTextForPlayer(i, "~g~~h~~h~!!! GO GO GO !!!", 4, 1000);
 					PlayerPlaySound(i, 3200, 0.0, 0.0, 0.0);
@@ -12121,35 +12071,38 @@ public StartKarting(arena)
 
 				}
 			}
-			KartingArenaStarted[arena] = true;
-			KillTimer(KartingStartTimer[arena]);
+			RaceArenaStarted[arena] = true;
+			KillTimer(RaceStartTimer[arena]);
 			return 1;
 		}
 	}
 	return 1;
 }
 
-CMD:karting(playerid)
+CMD:race(playerid)
 {
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
     if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(inKarting[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in /karting! Use /lobby to exit.");
+	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in a /race! Use /lobby to exit.");
 	if(inDM[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in deathmatch! Use /lobby to exit first.");
 
-	new KartArenaCount[2] = 0;
+	new RaceArenaCount[3] = 0;
 	foreach(new i : Player)
 	{
-		if(inKarting[i] == 0){KartArenaCount[0]++;}
-		if(inKarting[i] == 1){KartArenaCount[1]++;}
+		if(inRace[i] == 0){RaceArenaCount[0]++;}
+		if(inRace[i] == 1){RaceArenaCount[1]++;}
+		if(inRace[i] == 2){RaceArenaCount[2]++;}
 	}
-	Dialog_Show(playerid, JOINKARTING, DIALOG_STYLE_TABLIST_HEADERS, "Choose an arena:",\
-	sprintf("Arena ID\tPlayers\tStatus\n\
-	KARTING LOBBY 1\t%d/5\t%s\n\
-	KARTING LOBBY 2\t%d/5\t%s",\
-	KartArenaCount[0], KartingArenaStarted[0] == true ? "{ffff00}In Progress" : (KartArenaCount[0] < 5 ? "{00ff00}Joinable" : "{ff0000}Full!"),\
-	KartArenaCount[1], KartingArenaStarted[1] == true ? "{ffff00}In Progress" : (KartArenaCount[1] < 5 ? "{00ff00}Joinable" : "{ff0000}Full!")), "Join", "Cancel");
+	Dialog_Show(playerid, JOINRace, DIALOG_STYLE_TABLIST_HEADERS, "Choose an arena:",\
+	sprintf("ID\tName\tPlayers\tStatus\n\
+	(0)\tBayside Karting\t%d/5\t%s\n\
+	(1)\tOff Road #1\t%d/5\t%s\n\
+	(2)\tOff Road #2\t%d/5\t%s",\
+	RaceArenaCount[0], RaceArenaStarted[0] == true ? "{ffff00}In Progress" : (RaceArenaCount[0] < 5 ? "{00ff00}Joinable" : "{ff0000}Full!"),\
+	RaceArenaCount[1], RaceArenaStarted[1] == true ? "{ffff00}In Progress" : (RaceArenaCount[1] < 5 ? "{00ff00}Joinable" : "{ff0000}Full!"),\
+	RaceArenaCount[2], RaceArenaStarted[2] == true ? "{ffff00}In Progress" : (RaceArenaCount[2] < 5 ? "{00ff00}Joinable" : "{ff0000}Full!")), "Join", "Cancel");
 
 	return 1;
 }
@@ -14149,9 +14102,10 @@ public OnPlayerConnect(playerid)
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
 
-	PlayerKartSpawn[playerid][0] = -1;
-	PlayerKartSpawn[playerid][1] = -1;
-	CurrentKartingCP[playerid] = 0;
+	RaceVehSpawn[playerid][0] = -1;
+	RaceVehSpawn[playerid][1] = -1;
+	RaceVehSpawn[playerid][2] = -1;
+	CurrentRaceCP[playerid] = 0;
 
 	WheelsMenuOpen[playerid] = false;
 	IsInTutorial[playerid] = false;
@@ -14585,7 +14539,7 @@ public OnPlayerConnect(playerid)
 
 	KillTimer(cuffTimer[playerid]);
 	inDM[playerid] = -1;
-	inKarting[playerid] = -1;
+	inRace[playerid] = -1;
 	tazerEquipped[playerid] = false;
 	tackleMode[playerid] = false;
 	PlayerInfo[playerid][JailTimeLeft] = 0;
@@ -17708,7 +17662,7 @@ public CrashCheck(playerid)
 		if(dini_Isset("CrashedPlayers.ini", sprintf("%s-Team", PlayerName(playerid, false))))
 		{
 			inDM[playerid] = -1;
-			inKarting[playerid] = -1;
+			inRace[playerid] = -1;
 			PlayerInfo[playerid][InFreeroam] = false;
 
 			PlayerInfo[playerid][currentTeam] = dini_Int("CrashedPlayers.ini", sprintf("%s-Team", PlayerName(playerid, false)));
@@ -17925,7 +17879,7 @@ public OnPlayerSpawn(playerid)
 		}
 		Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], playerid, 0.0, 0.0, 0.55);
 
-		if(inDM[playerid] > -1 || Iter_Contains(WarMembers, playerid) || inKarting[playerid] > -1) Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_RED, " ");
+		if(inDM[playerid] > -1 || Iter_Contains(WarMembers, playerid) || inRace[playerid] > -1) Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_RED, " ");
 
 	    SetPlayerWeatherEx(playerid, 0);
 	    SetPlayerTimeEx(playerid, 13, 1);
@@ -18021,7 +17975,7 @@ public OnPlayerSpawn(playerid)
 		    SetPlayerInterior(playerid, JAIL_INT);
 			SetPlayerVirtualWorld(playerid, 2);
 			inDM[playerid] = -1;
-			inKarting[playerid] = -1;
+			inRace[playerid] = -1;
 			PlayerInfo[playerid][InFreeroam] = false;
 			PlayerInfo[playerid][InParkour] = false;
 			HidePlayerFromMap(playerid);
@@ -18040,7 +17994,7 @@ public OnPlayerSpawn(playerid)
 	}
 	new bool: UnfreezeTimer = true;
 
-	if(inDM[playerid] > -1 || PlayerInfo[playerid][inGame] || inKarting[playerid] > -1) UnfreezeTimer = false;
+	if(inDM[playerid] > -1 || PlayerInfo[playerid][inGame] || inRace[playerid] > -1) UnfreezeTimer = false;
 	if(Iter_Contains(DerbyPlayers, playerid)) UnfreezeTimer = false;
 	if(gameStatus == 2) UnfreezeTimer = false;
 
@@ -20353,7 +20307,7 @@ CMD:jail(playerid, const params[])
 
    	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Jailed %s for %s (%d min).", TimeDate(), PlayerName(target), reason, time);
     inDM[target] = -1;
-	inKarting[target] = -1;
+	inRace[target] = -1;
 	return 1;
 }
 
@@ -21983,6 +21937,8 @@ CMD:copcarcolor(playerid, const params[])
 	
     return 1;
 }
+
+CMD:dw(playerid, const params[]) return cmd_donatorwheels(playerid, params);
 
 CMD:donatorwheels(playerid, const params[])
 {
@@ -32168,14 +32124,7 @@ AttachVehicleAttachments(vehicleid, playerid = -1, time = 0)
 	{
 		case 497:
 		{
-			VehicleAttachments[0][vehicleid] = CreateDynamicObject(19437,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-		    SetDynamicObjectMaterial(VehicleAttachments[0][vehicleid], 0, 16322, "a51_stores", "steel64", 0);
-		    AttachDynamicObjectToVehicle(VehicleAttachments[0][vehicleid], vehicleid, -1.726, 0.909, -1.023, -0.200, -90.499, 88.999);
-		    VehicleAttachments[1][vehicleid] = CreateDynamicObject(19437,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
-		    SetDynamicObjectMaterial(VehicleAttachments[1][vehicleid], 0, 16322, "a51_stores", "steel64", 0);
-		    SetDynamicObjectMaterial(VehicleAttachments[1][vehicleid], 1, 10778, "airportcpark_sfse", "ws_aircarparksign1", 0);
-		    SetDynamicObjectMaterial(VehicleAttachments[1][vehicleid], 2, -1, "none", "none", -16777216);
-		    AttachDynamicObjectToVehicle(VehicleAttachments[1][vehicleid], vehicleid, 1.623, 0.857, -1.033, -0.500, -89.999, 88.800);
+
 		}
 		case 469:
 		{
@@ -32446,7 +32395,7 @@ JoinDerby(playerid)
 	GPS[playerid] = false;
 	PlayerInfo[playerid][InFreeroam] = false;
 	inDM[playerid] = -1;
-	inKarting[playerid] = -1;
+	inRace[playerid] = -1;
 	Spawning[playerid] = false;
 
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
@@ -32658,7 +32607,7 @@ public TimeUpdate()
 					{
 						Iter_Remove(DerbyPlayers, i);
 				    	inDM[i] = -1;
-						inKarting[i] = -1;
+						inRace[i] = -1;
 				    	PlayerInfo[i][InFreeroam] = false;
 						SpawnPlayer(i);
 						TogglePlayerControllable(i, false);
@@ -33415,9 +33364,9 @@ public UpdatePlayerVariables()
 					if(HiddenFromMap[i] == true && GetPlayerVirtualWorld(i) >= 256 && GetPlayerVirtualWorld(i) <= 512) Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_RED, " ");
 				}
 	       		Attach3DTextLabelToPlayer(PlayerInfo[i][hasShotTag], i, 0.0, 0.0, 0.55);
-	       		if(inDM[i] > -1 || Iter_Contains(WarMembers, i) || inKarting[i] > -1) Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_RED, " ");
+	       		if(inDM[i] > -1 || Iter_Contains(WarMembers, i) || inRace[i] > -1) Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_RED, " ");
 			}
-			if((inDM[i] > -1 || inKarting[i] > -1) && !PlayerInfo[i][inGame])
+			if((inDM[i] > -1 || inRace[i] > -1) && !PlayerInfo[i][inGame])
 			{
 				if(isPlayerAFK(i, 5))
 				{
@@ -33425,14 +33374,14 @@ public UpdatePlayerVariables()
 					SetPlayerVirtualWorld(i, 1);
 					cmd_lobby(i, "");
 					inDM[i] = -1;
-					inKarting[i] = -1;
+					inRace[i] = -1;
 					SpawnPlayer(i);
 				}
 			}
 	    	if(PlayerInfo[i][Jailed] > 0)
 	        {
 	            if(inDM[i] > -1) inDM[i] = -1;
-				if(inKarting[i] > -1) inKarting[i] = -1;
+				if(inRace[i] > -1) inRace[i] = -1;
 	            if(!isPlayerAFK(i))
 	            {
 	                PlayerInfo[i][JailTimeLeft] -= 10;
@@ -38032,7 +37981,7 @@ CMD:resetderby(playerid)
 CMD:derby(playerid)
 {
 	if(Derby == false && PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Derby is temporarily locked due to crashes and instability.");
-	if(inDM[playerid] > -1 || inKarting[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
+	if(inDM[playerid] > -1 || inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a clan war!!!");
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
@@ -38159,10 +38108,11 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} NEW SIDE ACTIVITY ADDED: {ffff00}RACING{ffffff} - use {ffff00}/race{ffffff} to join a racing map!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] Clan war initiators can now {ffff00}change team sizes{ffffff} for wars!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a new textdraw-based tutorial to the server made by {ffff00}CroatiaGM.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a display textdraw showing how much score/tokens you received or lost.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} A brand new {ffff00}donator wheels{ffffff} system was implemented - you can now choose wheels, and they will save too!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A brand new {ffff00}donator wheels (/dw){ffffff} system was implemented - you can now choose wheels, and they will save too!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now spectate staff members who are in copchase in order to catch staff rule breakers.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Senior Admins+ can now properly create side entrances without any issues by using the 'sideentrance' parameter.\n");
@@ -38175,6 +38125,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed the side panels from helicopters due to too many bugs.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -40486,6 +40437,9 @@ CMD:engine(playerid)
     	new engine, lights, alarm, doors, bonnet, boot, objective;
    		GetVehicleParamsEx(vid,engine,lights,alarm,doors,bonnet,boot,objective);
    		if(vehicleTeam[vid] == 666) return SendClientMessageEx(playerid, COLOR_RED, "You cannot operate this vehicle!"), RemovePlayerFromVehicle(playerid);
+
+		if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a race!");
+
    		if(gameMap == 5)
 	    {
 	    	if(GetVehicleModel(vid) == 482 && robberyProgress != 2)
@@ -40832,6 +40786,7 @@ CMD:respawnme(playerid) return cmd_kill(playerid);
 CMD:kill(playerid)
 {
 	if(Iter_Contains(Fugitives, playerid) && playerWounded[playerid] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't do this right now.");
+	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a race! {c9c9c9}(use /lobby or exit your vehicle to leave)");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(beingCuffed[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while being cuffed!");
 	if(gameStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The copchase is about to start, you cannot use this.");
