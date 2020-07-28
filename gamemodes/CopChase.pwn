@@ -117,6 +117,12 @@ new bool:PlayerHiddenFor[MAX_PLAYERS][MAX_PLAYERS];
 new PlayerText:TD_Wheels[MAX_PLAYERS][23];
 new TD_Page[MAX_PLAYERS];
 
+// REWARDS HUD
+new PlayerText:RewardDisplayTD[MAX_PLAYERS];
+new RewardTD_Timer[MAX_PLAYERS];
+new bool:IsRewardShown[MAX_PLAYERS];
+
+
 // ANTI FAKE KILL
 new FakeKillCheckTimer[MAX_PLAYERS]; 
 new bool:FakeKillCheckOn[MAX_PLAYERS];
@@ -1374,6 +1380,7 @@ enum ePlayerData
 	MVPs,
 	Bounty,
 	bool:LoggedIn,
+	bool:HasReadTutorial,
 	CopSkin,
 	FugitiveSkin,
 	AdminSkin,
@@ -1759,6 +1766,22 @@ new BombSituationTimer; // will run every second
 new BombTime;
 new bool:DefusingBomb[MAX_PLAYERS];
 
+new inKarting[MAX_PLAYERS];
+new bool:KartingArenaStarted[2]; // 2 karting arenas for now
+new PlayersInKarting[2];
+
+new Float:KartingSpawns[5][4] =
+{
+	{-2386.3516,2220.7876,4.2682,88.1035},
+	{-2386.4006,2218.6370,4.2681,89.6958},
+	{-2386.4023,2216.7153,4.2680,89.4648},
+	{-2386.4531,2214.6204,4.2680,88.2160},
+	{-2386.4539,2212.5735,4.2681,88.4300}
+};
+new Float:KartingNodes[18][3] =
+{
+	
+}
 
 new allowCopsShootTimer;
 new CollisionTimer;
@@ -1790,6 +1813,9 @@ new VehicleELMPos[MAX_VEHICLES] = 0;
 new VehicleELMTimer[MAX_VEHICLES] = -1;
 new VehicleSirenObject[3][MAX_VEHICLES];
 new selectionID[MAX_PLAYERS] = 0;
+
+new bool:WheelsMenuOpen[MAX_PLAYERS] = false;
+new bool:IsInTutorial[MAX_PLAYERS] = false;
 
 
 new SwappingWith[MAX_PLAYERS];
@@ -5644,7 +5670,7 @@ public UpdatePlayerVariable(i)
 	        {
 	            SetPlayerProgressBarValue(i, escapeBar[i], escapeValue);
 	            new strperc[32];				
-				format(strperc, 32, "~r~~h~~h~ %d%%", floatround(escapeValue));
+				format(strperc, 32, "%d%%", floatround(escapeValue));
 	            PlayerTextDrawSetString(i, BarProgTD[i], strperc);
 	        }
 
@@ -6272,6 +6298,7 @@ public ClearClanWar()
 	{
 		WarTeam[p] = -1;
 		SetPVarInt(p, "RequestingWarWith", -1);
+		SetPVarInt(p, "RequestedWarMembers", 3);
 		diedInWar[p] = false;
 	}
 	printf("[CLAN WAR] Clan war has been cleared.");
@@ -8452,7 +8479,7 @@ SavePlayer(playerid, bool:disconnect = false)
 	if(PlayerInfo[playerid][LoggedIn] == false) return 0;
 	if(Iter_Contains(Bots, playerid)) return 0;
 
-    static DB_Query[10564];
+    static DB_Query[10600];
 
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
 	SET `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
@@ -8474,9 +8501,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
 	PlayerInfo[playerid][WeeklyKills]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `Anonymous` = %d, `Bounty` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `Anonymous` = %d, `Bounty` = %d, `HasReadTutorial` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
-	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][Bounty]);
+	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0);
 
 	new eCustomLoadoutStr[128];
 	format(eCustomLoadoutStr, sizeof eCustomLoadoutStr, 
@@ -8531,24 +8558,32 @@ CheckWarns(targetplayer)
 		SendClientMessageToAllEx(COLOR_ACMD, "[SERVER] %s has been jailed for 5 minutes and 10 percent (%d) tokens removed. Reason: 5 Warns", PlayerName(targetplayer, true), floatround(PlayerInfo[targetplayer][Tokens] * 10 / 100));
 	    JailPlayer(targetplayer, 5, "Exceeding 5 Warns");
 		PlayerInfo[targetplayer][Tokens] -= floatround(PlayerInfo[targetplayer][Tokens] * 10 / 100);
+
+		ShowPlayerRewards(targetplayer, sprintf("%d TOKENS", floatround(PlayerInfo[targetplayer][Tokens] * 10 / 100)), 3000, true);
 	}
 	if(PlayerInfo[targetplayer][Warns] == 10)
 	{
-		SendClientMessageToAllEx(COLOR_ACMD, "[SERVER] %s has been jailed for 15 minutes and 20 percent (%d) tokens removed. Reason: 10 Warns", PlayerName(targetplayer, true), floatround(PlayerInfo[targetplayer][Tokens] * 20 / 100));
-	    JailPlayer(targetplayer, 15, "Exceeding 10 Warns");
+		SendClientMessageToAllEx(COLOR_ACMD, "[SERVER] %s has been jailed for 7 minutes and 20 percent (%d) tokens removed. Reason: 10 Warns", PlayerName(targetplayer, true), floatround(PlayerInfo[targetplayer][Tokens] * 20 / 100));
+	    JailPlayer(targetplayer, 7, "Exceeding 10 Warns");
 		PlayerInfo[targetplayer][Tokens] -= floatround(PlayerInfo[targetplayer][Tokens] * 20 / 100);
+
+		ShowPlayerRewards(targetplayer, sprintf("%d TOKENS", floatround(PlayerInfo[targetplayer][Tokens] * 20 / 100)), 3000, true);
 	}
 	if(PlayerInfo[targetplayer][Warns] == 15)
 	{
-		SendClientMessageToAllEx(COLOR_ACMD, "[SERVER] %s has been jailed for 30 minutes, 40 percent (%d) tokens removed. Reason: 15 Warns.", PlayerName(targetplayer, true), floatround(PlayerInfo[targetplayer][Tokens] * 40 / 100));
+		SendClientMessageToAllEx(COLOR_ACMD, "[SERVER] %s has been jailed for 12 minutes, 40 percent (%d) tokens removed. Reason: 15 Warns.", PlayerName(targetplayer, true), floatround(PlayerInfo[targetplayer][Tokens] * 40 / 100));
 		PlayerInfo[targetplayer][Tokens] -= floatround(PlayerInfo[targetplayer][Tokens] * 40 / 100);
-	    JailPlayer(targetplayer, 30, "Exceeding 15 Warns");
+	    JailPlayer(targetplayer, 12, "Exceeding 15 Warns");
+		
+		ShowPlayerRewards(targetplayer, sprintf("%d TOKENS", floatround(PlayerInfo[targetplayer][Tokens] * 40 / 100)), 3000, true);
 	}
 	if(PlayerInfo[targetplayer][Warns] == 20)
 	{
-		SendClientMessageToAllEx(COLOR_ACMD, "[SERVER] %s has been jailed for 45 minutes, 50 percent (%d) tokens removed. Reason: 20 Warns.", PlayerName(targetplayer, true), floatround(PlayerInfo[targetplayer][Tokens] * 50 / 100));
+		SendClientMessageToAllEx(COLOR_ACMD, "[SERVER] %s has been jailed for 15 minutes, 50 percent (%d) tokens removed. Reason: 20 Warns.", PlayerName(targetplayer, true), floatround(PlayerInfo[targetplayer][Tokens] * 50 / 100));
 		PlayerInfo[targetplayer][Tokens] -= floatround(PlayerInfo[targetplayer][Tokens] * 50 / 100);
-	    JailPlayer(targetplayer, 45, "Exceeding 20 Warns");
+	    JailPlayer(targetplayer, 15, "Exceeding 20 Warns");
+		
+		ShowPlayerRewards(targetplayer, sprintf("%d TOKENS", floatround(PlayerInfo[targetplayer][Tokens] * 50 / 100)), 3000, true);
 	}
 	return 1;
 }
@@ -8577,6 +8612,8 @@ CMD:defusekit(playerid, const params[])
 
 		PlayerInfo[playerid][DefuseKits]++;
 		PlayerInfo[playerid][Tokens] -= 500;
+		ShowPlayerRewards(playerid, "-500 TOKENS", 3000, true);
+
 		SendClientMessage(playerid, COLOR_POWDERBLUE, ">>{ffffff} You have bought a defuse kit. Use it with /defusekit use .");
 		return 1;
 	}
@@ -8853,6 +8890,7 @@ CMD:enter(playerid)
 				if(PlayerInfo[playerid][Tokens] <= 100) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have enough tokens.");
 
 				PlayerInfo[playerid][Tokens] -= 100;
+				ShowPlayerRewards(playerid, "-100 TOKENS", 3000, true);
 
 				PayNSprays[id][Locked] = true;
 				
@@ -9014,7 +9052,11 @@ CMD:enter(playerid)
 					return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot afford to pay entrance fees.");
 				}
 
-				if(PlayerInfo[playerid][Donator] < 4) PlayerInfo[playerid][Tokens] -= TeleportInfo[i][Fee];
+				if(PlayerInfo[playerid][Donator] < 4)
+				{ 
+					PlayerInfo[playerid][Tokens] -= TeleportInfo[i][Fee];
+					ShowPlayerRewards(playerid, sprintf("%d TOKENS", TeleportInfo[i][Fee]), 3000, true);
+				}
 			}
 			if(PlayerInfo[playerid][currentTeam] != 2)
 			{
@@ -9446,6 +9488,7 @@ Dialog:BUYAMMO(playerid, response, listitem, inputtext[])
 
 			PlayerInfo[playerid][Tokens] -= 4000;
 			PlayerInfo[playerid][RifleAmmoBought] += 20;
+			ShowPlayerRewards(playerid, "-4000 TOKENS", 3000, true);
 			SendClientMessageEx(playerid, COLOR_LIMEGREEN, "[#] {FFFFFF}You have successfully bought +20 Assault Rifle Ammo.");
 			SavePlayer(playerid);
 		}
@@ -9459,6 +9502,7 @@ Dialog:BUYAMMO(playerid, response, listitem, inputtext[])
 
 			PlayerInfo[playerid][Tokens] -= 2000;
 			PlayerInfo[playerid][DeagleShotgunAmmoBought] += 10;
+			ShowPlayerRewards(playerid, "-2000 TOKENS", 3000, true);
 			SendClientMessageEx(playerid, COLOR_LIMEGREEN, "[#] {FFFFFF}You have successfully bought +10 Deagle & Shotgun Ammo.");
 			SavePlayer(playerid);
 		}
@@ -9785,6 +9829,7 @@ public LotteryTimer()
 				winners++;
 				SendClientMessageToAllEx(COLOR_YELLOW, "> %s [%d]", PlayerName(i, true), i);
 				PlayerInfo[i][Tokens] += LotteryPrize;
+				ShowPlayerRewards(i, sprintf("+%d TOKENS", LotteryPrize), 3000);
 				SendClientMessageEx(i, COLOR_YELLOW, ">> Congratulations! You won %d tokens from the lottery!", LotteryPrize);
 			}
 			pickedNumber[i] = -1;
@@ -9914,6 +9959,7 @@ public OnGameModeInit()
         		`Name` char(24) NOT NULL, \
         		`Password` char(65) NOT NULL, \
         		`Salt` char(11) NOT NULL, \
+				`HasReadTutorial` smallint(2) NOT NULL DEFAULT '0',\
         		`Score` int(11) NOT NULL DEFAULT '0', \
         		`Kills` int(11) NOT NULL DEFAULT '0',\
         		`Deaths` int(11) NOT NULL DEFAULT '0',\
@@ -10444,6 +10490,7 @@ CMD:sendalltolobby(playerid, const params[])
 	PlayerInfo[id][inGame] = false;
 	PlayerInfo[id][currentTeam] = 0;
 	inDM[id] = -1;
+	inKarting[id] = -1;
 	TogglePlayerSpectating(id, false);
 	gSpectateID[id] = INVALID_PLAYER_ID;
 	gSpectateType[id] = SPEC_TYPE_NONE;
@@ -11092,6 +11139,7 @@ CMD:sendtolobby(playerid, const params[])
 	PlayerInfo[id][inGame] = false;
 	PlayerInfo[id][currentTeam] = 0;
 	inDM[id] = -1;
+	inKarting[id] = -1;
 	TogglePlayerSpectating(id, false);
 	gSpectateID[id] = INVALID_PLAYER_ID;
 	gSpectateType[id] = SPEC_TYPE_NONE;
@@ -11346,6 +11394,7 @@ public CompletePlayerCuff(target, playerid)
 				PlayerInfo[playerid][Score] += 10;
 				PlayerInfo[playerid][Arrests]++;
 				GivePlayerTokens(playerid, 50);
+				ShowPlayerRewards(playerid, "+10 SCORE~n~+50 TOKENS~n~+1 ARREST", 4000);
 
 				if(PlayerInfo[playerid][Arrests] % 15 == 0)
 				{
@@ -11373,7 +11422,7 @@ public CompletePlayerCuff(target, playerid)
 
 CMD:playerson(playerid, const params[])
 {
-	new totalplayers = 0, afkusers = 0, jailedusers = 0, freeroamusers = 0, parkourusers = 0, dmusers = 0, gameusers = 0;
+	new totalplayers = 0, afkusers = 0, jailedusers = 0, freeroamusers = 0, parkourusers = 0, dmusers = 0, gameusers = 0, kartingusers = 0;
 	foreach(new i : Player)
 	{
 		totalplayers++;
@@ -11397,12 +11446,16 @@ CMD:playerson(playerid, const params[])
 		{
 			dmusers++;
 		}
+		if(inKarting[i] > -1)
+		{
+			dmusers++;
+		}
 		if(PlayerInfo[i][inGame] == true)
 		{
 			gameusers++;
 		}
 	}
-	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "There are %d player(s) online (%d AFK, %d jailed, %d in freeroam, %d in parkour, %d in DM, %d in copchase).", totalplayers, afkusers, jailedusers, freeroamusers, parkourusers, dmusers, gameusers);
+	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "There are %d player(s) online (%d AFK, %d jailed, %d in freeroam, %d in parkour, %d in DM, %d in Karting, %d in copchase).", totalplayers, afkusers, jailedusers, freeroamusers, parkourusers, dmusers, kartingusers, gameusers);
 	return 1;
 }
 
@@ -11659,6 +11712,7 @@ ForceToLobby(playerid)
 	}
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Lobby");
 	inDM[playerid] = -1;
+	inKarting[playerid] = -1;
 
 	
 	SetWantedLevel(playerid, 0);
@@ -11772,6 +11826,7 @@ CMD:lobby(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sending you to the Lobby! ");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Auto Join has been turned {00FF33}ON{FFFFFF}.");
 	inDM[playerid] = -1;
+	inKarting[playerid] = -1;
 
 	
 	SetWantedLevel(playerid, 0);
@@ -11847,6 +11902,7 @@ CMD:freeroam(playerid, const params[])
 	{
 		SetPlayerVirtualWorld(playerid, 256);
 		inDM[playerid] = -1;
+		inKarting[playerid] = -1;
 		PlayerInfo[playerid][InFreeroam] = true;
 		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Freeroam");
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sending you to freeroam. ");
@@ -11876,6 +11932,17 @@ Dialog:DMARENA(playerid, response, listitem, inputtext[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sending you to the DM arena.");
 	SpawnPlayer(playerid);
 	return 1;
+}
+
+CMD:karting(playerid)
+{
+	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
+	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
+    if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
+	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
+	if(inKarting[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in /karting! Use /lobby to exit.");
+
+
 }
 
 CMD:dm(playerid, const params[])
@@ -12224,7 +12291,11 @@ public OnPlayerModelSelection(playerid, response, listid, modelid)
 			PlayerInfo[playerid][FugitiveSkin] = modelid;
 			SendClientMessageEx(playerid, -1, "Your default fugitive skin has been set to {FFFF00}%d{ffffff}.", modelid);
 			SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} You can always change this with the {ffff00}/skin{ffffff} command.");
-			cmd_tutorial(playerid);
+			
+			ShowPlayerTutorial(playerid, 1); // starting tutorial
+			IsInTutorial[playerid] = true;
+			SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Please read this short tutorial to help you get started.");
+			SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Click NEXT once you read this panel.");
 	    }
 	    else 
 		{
@@ -13868,6 +13939,8 @@ public OnPlayerConnect(playerid)
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
 
+	WheelsMenuOpen[playerid] = false;
+	IsInTutorial[playerid] = false;
 	watchingAllCmds[playerid] = false;
 	WasInCopchase[playerid] = false;
 	FakeKillCheckOn[playerid] = false;
@@ -13894,6 +13967,7 @@ public OnPlayerConnect(playerid)
 
 	WarTeam[playerid] = -1;
 	SetPVarInt(playerid, "RequestingWarWith", -1);
+	SetPVarInt(playerid, "RequestedWarMembers", 3);
 
 	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 
@@ -13992,6 +14066,19 @@ public OnPlayerConnect(playerid)
 	PlayerTextDrawSetProportional(playerid, Hitmarker[playerid], 1);
 
 	HitmarkerOn[playerid] = false;
+
+	RewardDisplayTD[playerid] = CreatePlayerTextDraw(playerid, 561.000183, 245.266754, "DISPLAY REWARDS~n~EXAMPLE +10 SCORE");
+	PlayerTextDrawLetterSize(playerid, RewardDisplayTD[playerid], 0.342999, 1.458962);
+	PlayerTextDrawTextSize(playerid, RewardDisplayTD[playerid], 0.000000, 121.000000);
+	PlayerTextDrawAlignment(playerid, RewardDisplayTD[playerid], 2);
+	PlayerTextDrawColor(playerid, RewardDisplayTD[playerid], 0x3333FFFF);
+	PlayerTextDrawSetShadow(playerid, RewardDisplayTD[playerid], 0);
+	PlayerTextDrawSetOutline(playerid, RewardDisplayTD[playerid], 1);
+	PlayerTextDrawBackgroundColor(playerid, RewardDisplayTD[playerid], 255);
+	PlayerTextDrawFont(playerid, RewardDisplayTD[playerid], 1);
+	PlayerTextDrawSetProportional(playerid, RewardDisplayTD[playerid], 1);
+
+	IsRewardShown[playerid] = false;
 
 	PlayAudioStreamForPlayer(playerid, RandomSongURL[random(sizeof(RandomSongURL))]); // Play random music on connect
 	IsPlayerTurk[playerid] = false;
@@ -14284,6 +14371,7 @@ public OnPlayerConnect(playerid)
 
 	KillTimer(cuffTimer[playerid]);
 	inDM[playerid] = -1;
+	inKarting[playerid] = -1;
 	tazerEquipped[playerid] = false;
 	tackleMode[playerid] = false;
 	PlayerInfo[playerid][JailTimeLeft] = 0;
@@ -14934,6 +15022,8 @@ stock ShowWheels(playerid)
 	PlayerTextDrawSetString(playerid, TD_Wheels[playerid][22], "Next ~g~>");
 	PlayerTextDrawShow(playerid, TD_Wheels[playerid][21]);
 	TD_Page[playerid] = 1;
+
+	WheelsMenuOpen[playerid] = true;
 	
 	SelectTextDraw(playerid,0xFFFFFFFF);
 	return 1;
@@ -14964,6 +15054,9 @@ stock HideWheels(playerid)
 	PlayerTextDrawHide(playerid, TD_Wheels[playerid][21]);
 	PlayerTextDrawHide(playerid, TD_Wheels[playerid][22]);
 	TD_Page[playerid] = 0;
+
+	WheelsMenuOpen[playerid] = false;
+
 	CancelSelectTextDraw(playerid);
 	return 1;
 }
@@ -15176,6 +15269,11 @@ public OnPlayerEditAttachedObject( playerid, response, index, modelid, boneid,
 public OnPlayerDisconnect(playerid, reason)
 {
 	if(Lagged[playerid] == true) KillTimer(laggyTimer[playerid]);
+
+	if(IsRewardShown[playerid])
+	{
+		KillTimer(RewardTD_Timer[playerid]);
+	}
 
 	KillTimer(ClearClanTimer[playerid]);
 
@@ -15439,6 +15537,25 @@ public OnPlayerDisconnect(playerid, reason)
 	}
 
 	PlayerInfo[playerid][LoggedIn] = false;
+	return 1;
+}
+
+ShowPlayerRewards(playerid, const msg[], time = 3000, bool:deduct = false)
+{
+	new realMsg[128];
+	format(realMsg, 128, "%s%s", deduct == true ? "~r~~h~" : "~b~~h~", msg);
+	PlayerTextDrawSetString(playerid, RewardDisplayTD[playerid], realMsg);
+	PlayerTextDrawShow(playerid, RewardDisplayTD[playerid]);
+	IsRewardShown[playerid] = true;
+	RewardTD_Timer[playerid] = SetTimerEx("HidePlayerRewards", time + 1000, false, "i", playerid);
+	return 1;
+}
+forward HidePlayerRewards(playerid);
+public HidePlayerRewards(playerid)
+{
+	PlayerTextDrawHide(playerid, RewardDisplayTD[playerid]);
+	IsRewardShown[playerid] = false;
+	KillTimer(RewardTD_Timer[playerid]);
 	return 1;
 }
 
@@ -15769,6 +15886,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								TogglePlayerControllable(target, true);
 								ClearAnimations(playerid, 1);
 								GivePlayerTokens(playerid, 50);
+								ShowPlayerRewards(playerid, "+50 TOKENS");
 								SendClientMessageEx(playerid, COLOR_GREEN, "[REVIVE]{FFFFFF} You've received 50 tokens for reviving your teammate. (%s)", PlayerName(target));
 								SendClientMessageEx(target, COLOR_GREEN, "[REVIVE]{FFFFFF} You have received your weapon loadout back!");
 								GameTextForPlayer(target, "~b~You were revived", 3000, 4);
@@ -15877,6 +15995,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					}
 					SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} Cop %s has defused a carbomb planted by %s !", PlayerName(playerid, true), PlayerName(planter, true));
 					GivePlayerTokens(planter, 50);
+					ShowPlayerRewards(playerid, "+50 TOKENS");
 					SendClientMessage(planter, COLOR_GREEN, "[DEFUSE] You received 50 tokens for defusing this vehicle's bomb.");
 				}
 				case 7: // robbing car
@@ -15907,6 +16026,7 @@ public PlayerActionTimer(playerid, action_type, target)
 						{
 							new tokens = randomEx(50, 300);
 							PlayerInfo[playerid][Tokens] += tokens;
+							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens), 3000);
 							Action(playerid, sprintf("has found %d tokens in the %s's trunk.", tokens, GetVehicleNameFromModelEx((GetVehicleModel(target)), 1)));
 							SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You robbed %d tokens from the vehicle's trunk.", tokens);
 						}
@@ -16005,6 +16125,8 @@ public PlayerActionTimer(playerid, action_type, target)
 
 															PlayerInfo[playerid][Tokens] += robbed;
 															PlayerInfo[target][Tokens] -= robbed;
+															ShowPlayerRewards(playerid, sprintf("+%d TOKENS", robbed), 3000);
+															ShowPlayerRewards(target, sprintf("%d TOKENS", robbed), 3000, true);
 															Action(playerid, sprintf("has robbed %d tokens from %s.", robbed, PlayerName(target, true, true)));
 															SendClientMessageEx(playerid, COLOR_GREEN, "[PLAYER ROBBERY]{ffffff} You've robbed {ffff00}%d{ffffff} tokens from %s!", robbed, PlayerName(target, true, true));
 															SendClientMessageEx(target, COLOR_RED, "[PLAYER ROBBERY]{ffffff} %s has robbed {ffff00}%d{ffffff} tokens from you!", PlayerName(playerid, true, true), robbed);							
@@ -16182,6 +16304,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You robbed a medkit from the store!");
 							}
 							GivePlayerTokens(playerid, tokens);
+							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens));
 							SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You robbed %d tokens from the store!", tokens);
 
 							foreach(new f : Fugitives)
@@ -16189,6 +16312,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								if(PlayerInfo[f][InsideTp] == target && f != playerid)
 								{
 									GivePlayerTokens(f, cut);
+									ShowPlayerRewards(f, sprintf("+%d TOKENS", cut));
 									SendClientMessageEx(f, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You received a 50 percent cut (%d tokens) for assisting the robber!", cut);
 								}
 							}
@@ -16211,6 +16335,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You found a %s with 50 bullets in the house!", gName);
 							}
 							GivePlayerTokens(playerid, tokens);
+							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens));
 							SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You found %d tokens in the house!", tokens);
 
 							foreach(new f : Fugitives)
@@ -16218,6 +16343,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								if(PlayerInfo[f][InsideTp] == target && f != playerid)
 								{
 									GivePlayerTokens(f, cut);
+									ShowPlayerRewards(f, sprintf("+%d TOKENS", cut));
 									SendClientMessageEx(f, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You received a 50 percent cut (%d tokens) for assisting the robber!", cut);
 								}
 							}
@@ -16237,6 +16363,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You took a %s with %d bullets from the gun store!", gName, bullets);
 
 							GivePlayerTokens(playerid, tokens);
+							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens));
 							SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You also robbed %d tokens from the gun store!", tokens);
 
 							foreach(new f : Fugitives)
@@ -16244,6 +16371,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								if(PlayerInfo[f][InsideTp] == target && f != playerid)
 								{
 									GivePlayerTokens(f, tokens);
+									ShowPlayerRewards(f, sprintf("+%d TOKENS", tokens));
 									SendClientMessageEx(f, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You received %d tokens for assisting the robber!", tokens);
 								}
 							}
@@ -16256,6 +16384,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							new cut = floatround(tokens/2);
 
 							GivePlayerTokens(playerid, tokens);
+							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens));
 							SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You robbed %d tokens worth of chips from the casino!", tokens);
 
 							foreach(new f : Fugitives)
@@ -16263,6 +16392,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								if(PlayerInfo[f][InsideTp] == target && f != playerid)
 								{
 									GivePlayerTokens(f, cut);
+									ShowPlayerRewards(f, sprintf("+%d TOKENS", cut));
 									SendClientMessageEx(f, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You received a 50 percent cut (%d tokens) for assisting the robber!", cut);
 								}
 							}
@@ -16304,6 +16434,7 @@ Dialog:UPGRADEMEDKITS(playerid, response, listitem, inputtext[])
 	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[MEDKIT] {FFFFFF}You need %d tokens to purchase this upgrade!", price);
 
 	PlayerInfo[playerid][Tokens] -= price;
+	ShowPlayerRewards(playerid, sprintf("%d TOKENS", price), 3000, true);
 	PlayerInfo[playerid][MaxMedkits]++;
 
 	SendClientMessageEx(playerid, COLOR_GREEN, "[MEDKIT] You purchased a medkit upgrade for %d and can now carry %d medkits at once!", price, PlayerInfo[playerid][MaxMedkits]);
@@ -16326,6 +16457,7 @@ CMD:medkit(playerid, const params[])
 		if(PlayerInfo[playerid][Tokens] < (PlayerInfo[playerid][MedKit]*10) + 50) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need %d tokens to buy more medkits!", (PlayerInfo[playerid][MedKit]*10) + 50);
 		if(PlayerInfo[playerid][MedKit] >= PlayerInfo[playerid][MaxMedkits]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't have more than %d medkits on you at once! (/medkit upgrade)", PlayerInfo[playerid][MaxMedkits]);
 		PlayerInfo[playerid][Tokens] -= (PlayerInfo[playerid][MedKit]*10) + 50;
+		ShowPlayerRewards(playerid, sprintf("%d TOKENS", (PlayerInfo[playerid][MedKit]*10) + 50), 3000, true);
 		PlayerInfo[playerid][MedKit] += 1;
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've sucessfully bought one medkit for %d tokens! You now have [%d/%d] medkits!", (PlayerInfo[playerid][MedKit]*2) + 50, PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits]);
 	}
@@ -16451,6 +16583,7 @@ CMD:lockpick(playerid, const params[])
 		if(PlayerInfo[playerid][Lockpicks] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only carry three lockpicks.");
 
 		PlayerInfo[playerid][Tokens] -= 50;
+		ShowPlayerRewards(playerid, "-50 TOKENS", 3000, true);
 		PlayerInfo[playerid][Lockpicks]++;
 
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have bought a lockpick for 50 tokens. You now have [%d/3] lockpicks.", PlayerInfo[playerid][Lockpicks]);
@@ -16571,7 +16704,11 @@ CMD:nitrous(playerid, const params[])
 
 		if(vehicleNos[vehicleid] >= vehicleMaxNos[vehicleid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!} {FFFFFF}The vehicle's NOS gauge is at maximum capacity!");
 
-		if(PlayerInfo[playerid][Donator] < 4) PlayerInfo[playerid][Tokens] -= 100;
+		if(PlayerInfo[playerid][Donator] < 4)
+		{
+			PlayerInfo[playerid][Tokens] -= 100;
+			ShowPlayerRewards(playerid, "-100 TOKENS", 3000, true);
+		}
 
 		vehicleMaxNos[vehicleid] = 100; // 10 seconds, at the rate of 10 per 1 sec
 
@@ -16650,7 +16787,11 @@ CMD:hydraulics(playerid, const params[])
 
 	    if(!IsValidVehicle(vehicleid) || !IsVehicleCar(vehicleid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be close enough to a /compatible/ vehicle or inside it.");
 
-		if(PlayerInfo[playerid][Donator] < 4) PlayerInfo[playerid][Tokens] -= 250;
+		if(PlayerInfo[playerid][Donator] < 4)
+		{
+			PlayerInfo[playerid][Tokens] -= 250;			
+			ShowPlayerRewards(playerid, "-250 TOKENS", 3000, true);
+		}
 	
 		cmd_me(playerid, "pushes a button, activating the hydraulics in the vehicle.");
 
@@ -16682,6 +16823,7 @@ CMD:toolkit(playerid, const params[])
 	    if(PlayerInfo[playerid][ToolKitBuy] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have already bought 2 toolkits!");
 		PlayerInfo[playerid][ToolKitBuy] += 1; // This stores the user's variable on how many medikits he used.
 		PlayerInfo[playerid][Tokens] -= 50;
+		ShowPlayerRewards(playerid, "-50 TOKENS", 3000, true);
 		PlayerInfo[playerid][ToolKit] += 1;
 		cmd_me(playerid, "grabs a toolkit from the vehicle");
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've sucessfully bought one toolkit for 50 tokens!");
@@ -16734,6 +16876,7 @@ CMD:tirekit(playerid, const params[])
 	    if(PlayerInfo[playerid][TireKitsBought] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have already bought 2 tirekits for this round!");
 		PlayerInfo[playerid][TireKitsBought] += 1;
 		PlayerInfo[playerid][Tokens] -= 25;
+		ShowPlayerRewards(playerid, "-25 TOKENS", 3000, true);
 		PlayerInfo[playerid][TireKits] += 1;
 		cmd_me(playerid, "grabs out a tirekit from the vehicle.");
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've sucessfully bought one tirekit for 350 tokens!");
@@ -17351,6 +17494,7 @@ public CrashCheck(playerid)
 		if(dini_Isset("CrashedPlayers.ini", sprintf("%s-Team", PlayerName(playerid, false))))
 		{
 			inDM[playerid] = -1;
+			inKarting[playerid] = -1;
 			PlayerInfo[playerid][InFreeroam] = false;
 
 			PlayerInfo[playerid][currentTeam] = dini_Int("CrashedPlayers.ini", sprintf("%s-Team", PlayerName(playerid, false)));
@@ -17567,7 +17711,7 @@ public OnPlayerSpawn(playerid)
 		}
 		Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], playerid, 0.0, 0.0, 0.55);
 
-		if(inDM[playerid] > -1 || Iter_Contains(WarMembers, playerid)) Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_RED, " ");
+		if(inDM[playerid] > -1 || Iter_Contains(WarMembers, playerid) || inKarting[playerid] > -1) Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_RED, " ");
 
 	    SetPlayerWeatherEx(playerid, 0);
 	    SetPlayerTimeEx(playerid, 13, 1);
@@ -17663,6 +17807,7 @@ public OnPlayerSpawn(playerid)
 		    SetPlayerInterior(playerid, JAIL_INT);
 			SetPlayerVirtualWorld(playerid, 2);
 			inDM[playerid] = -1;
+			inKarting[playerid] = -1;
 			PlayerInfo[playerid][InFreeroam] = false;
 			PlayerInfo[playerid][InParkour] = false;
 			HidePlayerFromMap(playerid);
@@ -17681,7 +17826,7 @@ public OnPlayerSpawn(playerid)
 	}
 	new bool: UnfreezeTimer = true;
 
-	if(inDM[playerid] > -1 || PlayerInfo[playerid][inGame]) UnfreezeTimer = false;
+	if(inDM[playerid] > -1 || PlayerInfo[playerid][inGame] || inKarting[playerid] > -1) UnfreezeTimer = false;
 	if(Iter_Contains(DerbyPlayers, playerid)) UnfreezeTimer = false;
 	if(gameStatus == 2) UnfreezeTimer = false;
 
@@ -19162,6 +19307,15 @@ public OnPlayerLogin(playerid)
 		}
 	}
 
+	if(PlayerInfo[playerid][HasReadTutorial] == false)
+	{
+		ShowPlayerTutorial(playerid, 1); // starting tutorial
+		IsInTutorial[playerid] = true;
+		SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} You haven't read the new tutorial yet!");
+		SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Have a read through this, you might learn something new.");
+		SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Click NEXT to switch pages and close the tutorial.");
+	}
+
 	EvadeCheck(playerid);
 
 	return 1;
@@ -19985,6 +20139,7 @@ CMD:jail(playerid, const params[])
 
    	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Jailed %s for %s (%d min).", TimeDate(), PlayerName(target), reason, time);
     inDM[target] = -1;
+	inKarting[target] = -1;
 	return 1;
 }
 
@@ -22028,26 +22183,9 @@ CMD:donorperks(playerid)
 
 CMD:tutorial(playerid)
 {
-    static tutStr[6144];
-    format(tutStr, 6144, "{FFFFFF}Copchase, as the name says. This is a pursuit game.\n");
-    strcat(tutStr, "{FFFFFF}There are two teams, 1) Fugitive and 2) Cops.\n");
-    format(tutStr, 6144, "%s{FFFFFF}30%% of current players get selected for the role of Fugitives. Fugitives have to escape from Cops while Cops have to chase them down\n", tutStr);
-	strcat(tutStr, "{FFFFFF}Fugitive is shown on the map for 37 seconds after one minute so always be ready to move.\n");
-	strcat(tutStr, "{FFFFFF}Cops cannot shoot Fugitives until and unless Fugitives shoot first (taking out weapon does not count) this is so game does not end very quickly\n");
-	strcat(tutStr, "{FFFFFF}Cops can shoot tires only when its midgame or higher (midgame = when the bottom right blue bar is half or higher)\n");
-	strcat(tutStr, "{FFFFFF}Cops cannot block Fugitives path right at the start of match as this leaves Fugitives no way to escape early and they will loose right at the start.\n");
-	strcat(tutStr, "{FFFFFF}All cops have to stay at the back of the Fugitive at the start, but after the Fugitive starts speeding/escaping they can block whatever they want\n");
-	strcat(tutStr, "{FFFFFF}Be careful of cops as they can place down spikes using /placespike and remove them using /removespike.\n");
-	strcat(tutStr, "{FFFFFF}Non RP driving is also not allowed, for instance you cannot do stunts like speeding off ramps or driving down mid-air in sewers.\n");
-	strcat(tutStr, "{FFFFFF}Fugitives can use boats around the map as an alternative mean to escape if their vehicle is shut down by cops.\n");
-    strcat(tutStr, "{FFFFFF}At the bottom right, the blue bar is the escape progress for Fugitives. Once it is full after 7 minutes, Fugitives will win.\n");
-    strcat(tutStr, "{FFFF00}Please go through {FF0000}/rules and /cmds{FFFF00} thoroughly to learn the final steps on how to play this server.\n");
-    strcat(tutStr, "{FF0000}Anyone found breaking rules will be punished as stated in /rules.\n");
-    strcat(tutStr, "\n\n{00CCFF}Keys{FFFFFF}:\n");
-    strcat(tutStr, "{FF0000}N {FFFFFF}- {FFFF00}Toggles /gps as a Cop, allowing other cops and fugitives to see you on map. Use this if you have the lead on Fugitive's location.\n");
-    strcat(tutStr, "{FF0000}Y {FFFFFF}- {FFFF00}Toggles /taser as a Cop. Cops can use taser to tase close-by Fugitives. Do not use this in gunfights! /rules\n");
-   	strcat(tutStr, "{FF0000}LALT {FFFFFF}- {FFFF00}When in helicopter, press this to rappel down.\n");
-    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{0099FF}Copchase{FFFFFF} Tutorial", tutStr, "Okay", "");
+	IsInTutorial[playerid] = true;
+	ShowPlayerTutorial(playerid, 1);
+	SendClientMessage(playerid, COLOR_ACMD, "[#]{ffffff} Click NEXT to switch pages and close the tutorial.");
 	return 1;
 }
 
@@ -22362,7 +22500,11 @@ CMD:createclan(playerid, const params[])
 		SendClientMessageEx(playerid, COLOR_ACMD, "Server has reached maximum amount of clans, there can be no more space for clans.");
 		SendClientMessageEx(playerid, COLOR_ACMD, "If you still wish to make a clan, you can donate to get a reserved space immediately.");
 	}
-	else PlayerInfo[playerid][Tokens] -= 30000;
+	else 
+	{
+		PlayerInfo[playerid][Tokens] -= 30000;
+		ShowPlayerRewards(playerid, "-30 000 TOKENS", 3000, true);
+	}
 	return 1;
 }
 
@@ -23315,6 +23457,7 @@ RewardBestClan()
 		{
 			PlayerPlaySound(i, 182, 0.0, 0.0, 0.0);
 			PlayerInfo[i][Tokens] += prize;
+			ShowPlayerRewards(i, sprintf("+%d TOKENS", prize), 3000);
 			SendClientMessageEx(i, COLOR_YELLOW, "You have received %d tokens as a reward for being part of the best clan this week.", prize);
 		}
 	}
@@ -23442,12 +23585,32 @@ StopGame(reason)
 					UnlockAchievementForPlayer(i, PlayerInfo[i][Escapes]*10, sprintf("~y~%d escapes!~n~~w~Reward: %d tokens.", PlayerInfo[i][Escapes], PlayerInfo[i][Escapes]*10));
 					SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d escapes!", PlayerName(i, true), PlayerInfo[i][Escapes]);
 				}
-				PlayerInfo[i][Score] += 5;
-				GivePlayerTokens(i, 100);
-				if(gameMap == 5) PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 250);
-				if(gameMap == 7) PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 400);
-				if(gameMap == 8) PlayerInfo[i][Score] += 7, GivePlayerTokens(i, 300);
-				if(gameMap == 9) PlayerInfo[i][Score] += 9, GivePlayerTokens(i, 300);
+				if(gameMap != 5 && gameMap != 6 && gameMap != 7 && gameMap != 8 && gameMap != 9) 
+				{
+					GivePlayerTokens(i, 100);
+					PlayerInfo[i][Score] += 5;
+					ShowPlayerRewards(i, "+100 TOKENS~n~+5 SCORE", 4500);
+				}
+				if(gameMap == 5)
+				{
+					PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 250);					
+					ShowPlayerRewards(i, "+250 TOKENS~n~+5 SCORE", 4500);
+				}
+				if(gameMap == 7)
+				{
+					PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 400);					 
+					ShowPlayerRewards(i, "+400 TOKENS~n~+5 SCORE", 4500);
+				}
+				if(gameMap == 8)
+				{
+					PlayerInfo[i][Score] += 7, GivePlayerTokens(i, 300);					
+					ShowPlayerRewards(i, "+300 TOKENS~n~+7 SCORE", 4500);
+				}
+				if(gameMap == 9)
+				{
+					PlayerInfo[i][Score] += 9, GivePlayerTokens(i, 300);					
+					ShowPlayerRewards(i, "+300 TOKENS~n~+9 SCORE", 4500);
+				}
 			}
 		}
 		case 2:
@@ -23459,6 +23622,7 @@ StopGame(reason)
 			    {
 			        PlayerInfo[i][Score] += 10;
 			        GivePlayerTokens(i, 250);
+					ShowPlayerRewards(i, "+250 TOKENS~n~+10 SCORE", 4500);
 			    }
 			}
 			else if (gameMap == 6)
@@ -23482,9 +23646,13 @@ StopGame(reason)
 						SetPlayerCameraPos(i, 1751.929077, -1550.587768, 11.819462);
 						SetPlayerCameraLookAt(i, 1756.061401, -1547.817382, 11.321066);
 
-						PlayerInfo[i][Escapes]++;
-						PlayerInfo[i][Score] += 5;
-						GivePlayerTokens(i, 250);
+						if(PlayerInfo[i][currentTeam] == 2)
+						{
+							PlayerInfo[i][Escapes]++;
+							PlayerInfo[i][Score] += 5;
+							GivePlayerTokens(i, 250);
+							ShowPlayerRewards(i, "+250 TOKENS~n~+5 SCORE~n~+1 ESCAPE", 4500);
+						}
 					}
 					return 1;
 				}
@@ -23499,6 +23667,7 @@ StopGame(reason)
 				{
 					PlayerInfo[i][Score] += 1;
 					GivePlayerTokens(i, 50);
+					ShowPlayerRewards(i, "+50 TOKENS~n~+1 SCORE", 4500);
 				}
 			}
 			else if (gameMap == 8)
@@ -23508,6 +23677,7 @@ StopGame(reason)
 				{
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 300);
+					ShowPlayerRewards(i, "+300 TOKENS~n~+10 SCORE", 4500);
 				}
 			}
 			else if(gameMap == 9)
@@ -23517,6 +23687,7 @@ StopGame(reason)
 				{
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 300);
+					ShowPlayerRewards(i, "+300 TOKENS~n~+10 SCORE", 4500);
 				}				
 			}
 			else
@@ -23527,6 +23698,7 @@ StopGame(reason)
 			    	PlayerInfo[i][Escapes]++;
 			        PlayerInfo[i][Score] += 5;
 			        GivePlayerTokens(i, 100);
+					ShowPlayerRewards(i, "+100 TOKENS~n~+5 SCORE~n~+1 ESCAPE", 4500);
 			    }
 			}
 		}
@@ -23557,7 +23729,12 @@ StopGame(reason)
 			{
 			    PlayerInfo[i][Score] += 5;
 			    GivePlayerTokens(i, 100);
-			    if(gameMap == 5 || gameMap == 7 || gameMap == 8) PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 235;
+				ShowPlayerRewards(i, "+100 TOKENS~n~+5 SCORE", 4500);
+			    if(gameMap == 5 || gameMap == 7 || gameMap == 8)
+				{ 
+					PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 235; 
+					ShowPlayerRewards(i, "+235 TOKENS~n~+10 SCORE", 4500); 
+				}
 			}
 		}
 		case 7:
@@ -23569,6 +23746,7 @@ StopGame(reason)
 				{
 				    PlayerInfo[i][Score] += 10;
 				    GivePlayerTokens(i, 500);
+					ShowPlayerRewards(i, "+500 TOKENS~n~+10 SCORE", 4500);
 				}
 			}
 			else if(gameMap == 7)
@@ -23577,7 +23755,8 @@ StopGame(reason)
 				foreach(new i : Cops)
 				{
 				    PlayerInfo[i][Score] += 5;
-				    GivePlayerTokens(i, 500);				
+				    GivePlayerTokens(i, 500);	
+					ShowPlayerRewards(i, "+500 TOKENS~n~+5 SCORE", 4500);			
 				}
 			}
 			else if(gameMap == 8)
@@ -23586,7 +23765,8 @@ StopGame(reason)
 				foreach(new i : Fugitives)
 				{
 				    PlayerInfo[i][Score] += 5;
-				    GivePlayerTokens(i, 500);				
+				    GivePlayerTokens(i, 500);	
+					ShowPlayerRewards(i, "+500 TOKENS~n~+5 SCORE", 4500);			
 				}
 			}
 			else if(gameMap == 9)
@@ -23596,6 +23776,7 @@ StopGame(reason)
 				{
 				    PlayerInfo[i][Score] += 10;
 				    GivePlayerTokens(i, 350);
+					ShowPlayerRewards(i, "+350 TOKENS~n~+10 SCORE", 4500);
 				}				
 			}
 		}
@@ -23611,7 +23792,8 @@ StopGame(reason)
 				foreach(new i : Cops)
 				{
 				    PlayerInfo[i][Score] += 5;
-				    GivePlayerTokens(i, 500);				
+				    GivePlayerTokens(i, 500);	
+					ShowPlayerRewards(i, "+500 TOKENS~n~+5 SCORE", 4500);			
 				}
 			}
 		}
@@ -23624,6 +23806,7 @@ StopGame(reason)
 				{
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 250);
+					ShowPlayerRewards(i, "+250 TOKENS~n~+10 SCORE", 4500);
 				}
 			}
 			if(gameMap == 7 && ProtectPresidentStage > 0)
@@ -23633,6 +23816,7 @@ StopGame(reason)
 				{
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 450);
+					ShowPlayerRewards(i, "+450 TOKENS~n~+10 SCORE", 4500);
 				}				
 			}
 			if(gameMap != 5 && gameMap != 7 && gameMap != 8 && gameMap != 9)
@@ -23642,6 +23826,7 @@ StopGame(reason)
 				{
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 125);
+					ShowPlayerRewards(i, "+125 TOKENS~n~+10 SCORE", 4500);
 				}
 			}
 			else if(gameMap == 5)
@@ -23657,6 +23842,7 @@ StopGame(reason)
 					{
 						PlayerInfo[i][Score] += 10;
 						GivePlayerTokens(i, 250);
+						ShowPlayerRewards(i, "+250 TOKENS~n~+10 SCORE", 4500);
 					}
 				}
 			}
@@ -23667,6 +23853,7 @@ StopGame(reason)
 				{
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 375);
+					ShowPlayerRewards(i, "+375 TOKENS~n~+10 SCORE", 4500);
 				}
 			}
 			else if(gameMap == 9)
@@ -23676,6 +23863,7 @@ StopGame(reason)
 				{
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 350);
+					ShowPlayerRewards(i, "+350 TOKENS~n~+10 SCORE", 4500);
 				}
 			}
 		}
@@ -23845,8 +24033,9 @@ StopGame(reason)
 	if(MVP_kills > 0) 
 	{
 		Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
-		SetTimer("ClearMVPTextdraws", 13500, false);
+		SetTimerEx("ClearMVPTextdraws", 13500, false, "i", MVP_id);
 		PlayerInfo[MVP_id][MVPs]++;
+		PlayerInfo[MVP_id][Score] += 5;
 		GivePlayerTokens(MVP_id, 75);
 		SendClientMessageEx(MVP_id, COLOR_YELLOW, ">>{ffffff} You were MVP this round and received 75 tokens as reward!");
 		SendClientMessageEx(MVP_id, COLOR_GREEN, "TIP:{ffffff} You can use {ffff00}/musickit{ffffff} to change the music which plays when you're MVP!");
@@ -23864,8 +24053,8 @@ StopGame(reason)
 	return 1;
 }
 
-forward ClearMVPTextdraws();
-public ClearMVPTextdraws()
+forward ClearMVPTextdraws(MVPid);
+public ClearMVPTextdraws(MVPid)
 {
 	foreach(new i : Player)
 	{
@@ -23875,6 +24064,7 @@ public ClearMVPTextdraws()
 			TextDrawHideForPlayer(i, MVP_TD[td]);
 		}		
 	}
+	ShowPlayerRewards(MVPid, "+1 MVPs~n~+75 TOKENS~n~+5 SCORE", 4500);
 	return 1;
 }
 
@@ -25444,6 +25634,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					if(PlayerInfo[damagedid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(playerid, true), PlayerInfo[damagedid][Bounty], PlayerName(damagedid, true));
 					GivePlayerTokens(playerid, HappyHours == true ? floatround(PlayerInfo[damagedid][Bounty]/2) : PlayerInfo[damagedid][Bounty]);
+
+					ShowPlayerRewards(playerid, sprintf("%d TOKENS", HappyHours == true ? floatround(PlayerInfo[damagedid][Bounty]/2) : PlayerInfo[damagedid][Bounty]), 3000);
 					SendClientMessageEx(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[damagedid][Bounty]);
 					PlayerInfo[damagedid][Bounty] = 0;
 					SendClientMessage(damagedid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
@@ -25458,7 +25650,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					RoundKills[playerid][weaponid]++;
 					RoundKills[playerid][35]++;
 					PlayerInfo[playerid][Score]++;
-					GivePlayerTokens(playerid, 5);
+					GivePlayerTokens(playerid, 5);					
+					ShowPlayerRewards(playerid, "+1 SCORE~n~+5 TOKENS", 3000);
 					SetWantedLevel(playerid, 6);
 				}
 			}
@@ -25472,6 +25665,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					RoundKills[playerid][35]++;
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);
+					ShowPlayerRewards(playerid, "+1 SCORE~n~+5 TOKENS", 3000);
 					SetWantedLevel(damagedid, 0);
 
 					if(gameMap == 8)
@@ -26242,6 +26436,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 							SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} Your teammate %s healed you with a STIM shot.", PlayerName(playerid, true, true));
 							SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You healed your teammate %s with a STIM shot and received 25 tokens.", PlayerName(hitid, true, true));
 							GivePlayerTokens(playerid, 25);
+							ShowPlayerRewards(playerid, "+25 TOKENS", 3000);
 							GetPlayerHealth(hitid, HP);
 							SetPlayerHealth(hitid, HP+50.0);
 						}
@@ -26261,6 +26456,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 							SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} Your teammate %s shot you with a STIM shot, you are being revived...", PlayerName(playerid, true, true));
 							SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Your teammate %s is now being revived with the STIM shot.", PlayerName(hitid, true, true));
 							GivePlayerTokens(playerid, 35);
+							ShowPlayerRewards(playerid, "+35 TOKENS", 3000);
 						}
 						else
 						{
@@ -28184,6 +28380,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			{
 				SendClientMessageEx(i, COLOR_YELLOW, ">>{ffffff} Congratulations! You predicted the right team and won 200 tokens!");
 				PlayerInfo[i][Tokens] += 200;
+				ShowPlayerRewards(i, sprintf("+200 TOKENS"), 3000);
 			}
 			else
 			{
@@ -29184,6 +29381,7 @@ public DefuseBomb(playerid)
 	BombPlanted = false;
 	SendClientMessageToAllEx(COLOR_GOLD, "Soldier %s has defused the bomb!", PlayerName(playerid, true));
 	GivePlayerTokens(playerid, 35);
+	ShowPlayerRewards(playerid, "+35 TOKENS", 3000);
 	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You received additional 35 tokens for defusing the bomb!");
 	ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 
@@ -29299,6 +29497,7 @@ public OnPlayerEnterCheckpoint(playerid)
                 if(PlayerInfo[playboys][currentTeam] == 1)
                 {
 					GivePlayerTokens(playboys, 100);
+					ShowPlayerRewards(playboys, "+100 TOKENS", 3000);
 
                     SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Well done! Wait at the destination, backup will be here in a minute!");
 					SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Watch out though, the fugitives are still on their way!");
@@ -29465,6 +29664,7 @@ Dialog:BUYLOADOUT(playerid, response, listitem, inputtext[])
 	if(HasUnlockedLoadout(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_RED, "You have already unlocked this loadout!");
 	
 	PlayerInfo[playerid][Tokens] -= price;
+	ShowPlayerRewards(playerid, sprintf("%d TOKENS", price), 3000, true);
 
 	UnlockLoadoutForPlayer(playerid, selectionID[playerid]);
 
@@ -29915,6 +30115,7 @@ Dialog:SELLLOADOUT(playerid, response, listitem, inputtext[])
 	if(!HasUnlockedLoadout(playerid, selectionID[playerid])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You don't have this loadout!");
 	
 	PlayerInfo[playerid][Tokens] += price;
+	ShowPlayerRewards(playerid, sprintf("+%d TOKENS", price), 3000);
 
 	RemoveLoadoutFromPlayer(playerid, selectionID[playerid]);
 	PlayerInfo[playerid][LoadoutCop] = 0;
@@ -31320,6 +31521,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 			{
 				if(PlayerInfo[playerid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(killerid, true), PlayerInfo[playerid][Bounty], PlayerName(playerid));
 				GivePlayerTokens(killerid, HappyHours == true ? floatround(PlayerInfo[playerid][Bounty]/2) : PlayerInfo[playerid][Bounty]);
+				ShowPlayerRewards(killerid, sprintf("+%d TOKENS", HappyHours == true ? floatround(PlayerInfo[playerid][Bounty]/2) : PlayerInfo[playerid][Bounty]), 3000);
 				SendClientMessageEx(killerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[playerid][Bounty]);
 				PlayerInfo[playerid][Bounty] = 0;
 				SendClientMessage(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
@@ -32030,6 +32232,7 @@ JoinDerby(playerid)
 	GPS[playerid] = false;
 	PlayerInfo[playerid][InFreeroam] = false;
 	inDM[playerid] = -1;
+	inKarting[playerid] = -1;
 	Spawning[playerid] = false;
 
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
@@ -32241,6 +32444,7 @@ public TimeUpdate()
 					{
 						Iter_Remove(DerbyPlayers, i);
 				    	inDM[i] = -1;
+						inKarting[i] = -1;
 				    	PlayerInfo[i][InFreeroam] = false;
 						SpawnPlayer(i);
 						TogglePlayerControllable(i, false);
@@ -32657,6 +32861,32 @@ CMD:netstats(playerid, const params[])
 	return 1;
 }
 
+public OnPlayerClickTextDraw(playerid, Text:clickedid)
+{
+	if(clickedid == INVALID_TEXT_DRAW)
+	{
+		if(WheelsMenuOpen[playerid])
+		{
+			HideWheels(playerid);
+		}
+		if(IsInTutorial[playerid])
+		{
+			ShowPlayerTutorial(playerid, 1);
+			SendClientMessage(playerid, COLOR_RED, "YOU MUST READ THE TUTORIAL!");
+		}
+	}
+	if(clickedid == TutorialPanel1[18])
+	{
+		ShowPlayerTutorial(playerid, 2);
+	}
+	if(clickedid == TutorialPanel2[18])
+	{
+		CloseTutorialPanel(playerid);
+		PlayerInfo[playerid][HasReadTutorial] = true;
+		IsInTutorial[playerid] = false;
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Thank you for reading the tutorial! {c9c9c9}(Press ESC to hide the mouse)");
+	}
+}
 
 public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
 {
@@ -32971,9 +33201,9 @@ public UpdatePlayerVariables()
 					if(HiddenFromMap[i] == true && GetPlayerVirtualWorld(i) >= 256 && GetPlayerVirtualWorld(i) <= 512) Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_RED, " ");
 				}
 	       		Attach3DTextLabelToPlayer(PlayerInfo[i][hasShotTag], i, 0.0, 0.0, 0.55);
-	       		if(inDM[i] > -1 || Iter_Contains(WarMembers, i)) Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_RED, " ");
+	       		if(inDM[i] > -1 || Iter_Contains(WarMembers, i) || inKarting[i] > -1) Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_RED, " ");
 			}
-			if(inDM[i] > -1 && !PlayerInfo[i][inGame])
+			if((inDM[i] > -1 || inKarting[i] > -1) && !PlayerInfo[i][inGame])
 			{
 				if(isPlayerAFK(i, 5))
 				{
@@ -32981,12 +33211,14 @@ public UpdatePlayerVariables()
 					SetPlayerVirtualWorld(i, 1);
 					cmd_lobby(i, "");
 					inDM[i] = -1;
+					inKarting[i] = -1;
 					SpawnPlayer(i);
 				}
 			}
 	    	if(PlayerInfo[i][Jailed] > 0)
 	        {
 	            if(inDM[i] > -1) inDM[i] = -1;
+				if(inKarting[i] > -1) inKarting[i] = -1;
 	            if(!isPlayerAFK(i))
 	            {
 	                PlayerInfo[i][JailTimeLeft] -= 10;
@@ -34096,6 +34328,7 @@ Dialog:CLANBUYSLOTS(playerid, response, listitem, inputtext[])
 	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This operation costs %d tokens, you have %d.", price, PlayerInfo[playerid][Tokens]);
 
 	PlayerInfo[playerid][Tokens] -= price;
+	ShowPlayerRewards(playerid, sprintf("%d TOKENS", price), 3000, true);
 	ClanData[clanIter][MemberSlots] += target;
 	
 	foreach(new p : Player)
@@ -34932,6 +35165,8 @@ CMD:givetokens(playerid, const params[])
 	if(cash > PlayerInfo[playerid][Tokens]) return SendClientMessageEx(playerid, COLOR_RED, "You don't have that much tokens!");
 	PlayerInfo[target][Tokens] += cash;
 	PlayerInfo[playerid][Tokens] -= cash;
+	ShowPlayerRewards(playerid, sprintf("%d TOKENS", cash), 3000, true);
+	ShowPlayerRewards(target, sprintf("+%d TOKENS", cash), 3000, false);
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s has given you %d tokens. You have total of %d tokens now", PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] You have given %s %d tokens. You have %d tokens left now", PlayerName(target, true), cash, PlayerInfo[playerid][Tokens]);
 	Log("Givetokens", PlayerInfo[playerid][NameBeforeHide], "%s Gave %d tokens to %s. Sender has total of %d tokens now.", TimeDate(), cash, PlayerName(target), PlayerInfo[playerid][Tokens]);
@@ -34949,6 +35184,14 @@ CMD:agivetokens(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	PlayerInfo[target][Tokens] += cash;
+	if(cash > 0)
+	{
+		ShowPlayerRewards(target, sprintf("+%d TOKENS", cash), 3000);
+	}
+	else
+	{
+		ShowPlayerRewards(target, sprintf("%d TOKENS", cash), 3000, true);
+	}
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s {FFFFFF}%s has given you %d tokens. You have total of %d tokens now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] You have given %s %d tokens.", PlayerName(target, true), cash, PlayerInfo[playerid][Tokens]);
 	Log("Givetokens", PlayerInfo[playerid][NameBeforeHide], "%s Admin Gave %d tokens to %s. Sender has total of %d tokens now.", TimeDate(), cash, PlayerName(target), PlayerInfo[playerid][Tokens]);
@@ -34994,6 +35237,14 @@ CMD:agivetokenstoall(playerid, const params[])
 		if(PlayerInfo[target][LoggedIn] == false) continue;
 
 		PlayerInfo[target][Tokens] += cash;
+		if(cash > 0)
+		{
+			ShowPlayerRewards(playerid, sprintf("+%d TOKENS", cash), 3000);
+		}
+		else
+		{
+			ShowPlayerRewards(playerid, sprintf("%d TOKENS", cash), 3000, true);
+		}
 		SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s {FFFFFF}%s has given everyone %d tokens. You have total of %d tokens now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	}
 	return 1;
@@ -35028,6 +35279,7 @@ CMD:givetokenstoall(playerid, const params[])
 		if(PlayerInfo[target][LoggedIn] == false) continue;
 		if(PlayerInfo[playerid][Tokens] < 1) break;
 		PlayerInfo[target][Tokens] += cash;
+		ShowPlayerRewards(target, sprintf("+%d TOKENS", cash), 3000);
 		PlayerInfo[playerid][Tokens] -= cash;
 		SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s has given everyone %d tokens. You have total of %d tokens now", PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	}
@@ -35464,7 +35716,7 @@ PlayerSpectateID(playerid, target)
 CMD:spec(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][Admin] <= 0) return SendClientMessageEx(playerid, COLOR_RED, "You cannot use this command (You have to leave game using /kill)!");
-	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war!!");
+	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war!!");	
 
 	if(!strcmp(params, "off", true) && strlen(params) > 2)
 	{
@@ -35482,11 +35734,12 @@ CMD:spec(playerid, const params[])
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] spec <target id> or <off>");
 	
  	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
-	   
+	if(PlayerInfo[target][Admin] == 6) return SendClientMessageEx(playerid, COLOR_RED, "haha no");
+	if(Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot spec yourself!");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][Admin] && !PlayerInfo[playerid][Admin] && !PlayerInfo[target][Anonymous]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot spectate admins!");
+	if(PlayerInfo[target][Admin] && !PlayerInfo[playerid][Admin] && !PlayerInfo[target][Anonymous] && !PlayerInfo[target][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot spectate admins in lobby!");
 
 	if(Iter_Contains(Bots, target) && PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your lobby!");
 	if(PlayerInfo[target][inGame] == false && PlayerInfo[playerid][Admin] < 1)
@@ -37503,6 +37756,7 @@ CMD:mask(playerid)
 			if(PlayerInfo[playerid][Tokens] < 100) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You need 100 tokens to buy this!");
 
 			PlayerInfo[playerid][Tokens] -= 100;
+			ShowPlayerRewards(playerid, sprintf("-100 TOKENS"), 3000, true);
 			Masked[playerid] = true;
 
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You purchased a mask for 100 tokens. Players will not see your nametag.");
@@ -37564,7 +37818,7 @@ CMD:resetderby(playerid)
 CMD:derby(playerid)
 {
 	if(Derby == false && PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Derby is temporarily locked due to crashes and instability.");
-	if(inDM[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
+	if(inDM[playerid] > -1 || inKarting[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a clan war!!!");
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
@@ -37691,8 +37945,12 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] Clan war initiators can now {ffff00}change team sizes{ffffff} for wars!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a new textdraw-based tutorial to the server made by {ffff00}CroatiaGM.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a display textdraw showing how much score/tokens you received or lost.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A brand new {ffff00}donator wheels{ffffff} system was implemented - you can now choose wheels, and they will save too!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Players can now spectate staff members who are in copchase in order to catch staff rule breakers.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Senior Admins+ can now properly create side entrances without any issues by using the 'sideentrance' parameter.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A pickup will now show inside interiors where the exit is.\n");
 	strcat(update, "Artik bazi oyunlar sizin icin turkce baslayacak ve gorevlerdeki amaclarinizi daha iyi anlayabileceksiniz.\n");
@@ -37700,6 +37958,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Car bombs can't be planted in the same car twice anymore.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
 
@@ -37883,6 +38142,7 @@ Dialog:FIGHTINGSTYLE(playerid, response, listitem, inputtext[])
 			{
 				SetPlayerFightingStyle(playerid, FIGHT_STYLE_BOXING);
 				PlayerInfo[playerid][Tokens]-=25;
+				ShowPlayerRewards(playerid, "-25 TOKENS", 3000, true);
 				PlayerInfo[playerid][FightStyle] = 5;
 				SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Fighting style set to boxing!");
 			}
@@ -37894,6 +38154,7 @@ Dialog:FIGHTINGSTYLE(playerid, response, listitem, inputtext[])
 			{
 				SetPlayerFightingStyle(playerid, FIGHT_STYLE_KUNGFU);
 				PlayerInfo[playerid][Tokens]-=25;
+				ShowPlayerRewards(playerid, "-25 TOKENS", 3000, true);
 				PlayerInfo[playerid][FightStyle] = 6;
 				SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Fighting style set to kungfu!");
 			}
@@ -37905,6 +38166,7 @@ Dialog:FIGHTINGSTYLE(playerid, response, listitem, inputtext[])
 			{
 				SetPlayerFightingStyle(playerid, FIGHT_STYLE_KNEEHEAD);
 				PlayerInfo[playerid][Tokens]-=25;
+				ShowPlayerRewards(playerid, "-25 TOKENS", 3000, true);
 				PlayerInfo[playerid][FightStyle] = 7;
 				SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Fighting style set to kneehead!");
 			}
@@ -37916,6 +38178,7 @@ Dialog:FIGHTINGSTYLE(playerid, response, listitem, inputtext[])
 			{
 				SetPlayerFightingStyle(playerid, FIGHT_STYLE_ELBOW);
 				PlayerInfo[playerid][Tokens]-=25;
+				ShowPlayerRewards(playerid, "-25 TOKENS", 3000, true);
 				PlayerInfo[playerid][FightStyle] = 16;
 				SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Fighting style set to elbow!");
 			}
@@ -38225,6 +38488,7 @@ CMD:bounty(playerid, const params[])
 	if(!strcmp("normal", option))
 	{
 		PlayerInfo[playerid][Tokens] -= amount;
+		ShowPlayerRewards(playerid, sprintf("%d TOKENS", amount), 3000, true);
 		PlayerInfo[target][Bounty] += amount;
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "|______________________________[BOUNTY]______________________________|");
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "BY:{ffffff} %s", PlayerName(playerid, true));
@@ -38236,6 +38500,7 @@ CMD:bounty(playerid, const params[])
 	else if(!strcmp("anonymous", option))
 	{
 		PlayerInfo[playerid][Tokens] -= (amount + floatround((amount * 0.2))); // 20 percent extra fee for anonymous bounties
+		ShowPlayerRewards(playerid, sprintf("%d TOKENS", (amount + floatround((amount * 0.2)))), 3000, true);
 		PlayerInfo[target][Bounty] += amount;
 		SendAdminMessage(sprintf("Anonymous bounty on %s has been set by %s (%d) !", PlayerName(target), PlayerName(playerid), playerid), PlayerInfo[playerid][Admin]);
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "|______________________________[BOUNTY]______________________________|");
@@ -38282,6 +38547,7 @@ CMD:jammer(playerid)
 	if(PlayerInfo[playerid][Tokens] < 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} A jammer costs 50 tokens!");
 
 	PlayerInfo[playerid][Tokens] -= 50;
+	ShowPlayerRewards(playerid, sprintf("-50 TOKENS"), 3000, true);
 	Jammer[playerid] = true;
 	HidePlayerFromMap(playerid);
 	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You have activated a jammer for 50 tokens! Cops will not be able to see you on the map for 60 seconds!");
@@ -38344,6 +38610,7 @@ CMD:clearpeacehours(playerid)
 	if(cID == -1) return 1;
 
 	PlayerInfo[playerid][Tokens] -= 500;
+	ShowPlayerRewards(playerid, sprintf("-500 TOKENS"), 3000, true);
 	foreach(new i : Player)
 	{
 		if(PlayerInfo[i][ClanID] != -1)
@@ -38354,10 +38621,13 @@ CMD:clearpeacehours(playerid)
 	return 1;
 }
 
-CMD:warclans(playerid)
+CMD:warclans(playerid, const params[])
 {
 	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a clan to use this!");
 	
+	new teamSize;
+	if(sscanf(params, "i", teamSize)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] warclans [team size, default 3]");
+
 	new clanMembers[MAX_CLANS];
 	new bool:CanWar[MAX_CLANS];
 	new ClanLeader[MAX_CLANS] = -1;
@@ -38368,7 +38638,7 @@ CMD:warclans(playerid)
 		{
 			clanMembers[PlayerInfo[i][ClanID]]++;
 			if(PlayerInfo[i][ClanTier] == 0 || 1) ClanLeader[PlayerInfo[i][ClanID]] = i;
-			if(clanMembers[PlayerInfo[i][ClanID]] >= MINIMUM_WAR_MEMBERS) CanWar[PlayerInfo[i][ClanID]] = true;
+			if(clanMembers[PlayerInfo[i][ClanID]] >= teamSize) CanWar[PlayerInfo[i][ClanID]] = true;
 		}
 	}
 	new pDialog[1024];
@@ -38382,7 +38652,7 @@ CMD:warclans(playerid)
 		}
 	}
 	if(cnt <= 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No clans are currently able to go to war!");
-	else Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Clans that can go to war:", pDialog, "Thanks", "");
+	else Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("Clans that can go to war with team size %d:", teamSize), pDialog, "Thanks", "");
 
 	return 1;
 }
@@ -38399,6 +38669,10 @@ CMD:war(playerid, const params[])
 
 	if(GetClanBySQL(PlayerInfo[playerid][ClanID]) == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Your clan is invalid! Error 0xDE2");
 
+	new target = INVALID_PLAYER_ID, members = 3;
+	if(sscanf(params, "ui", target, members)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] war (ID of player whose clan you wish to battle with)(team size [default: 3])");
+	if(members < 2 || members > 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war team sizes can be between 2 and 10 members only!");
+
 	new enoughMembers = 1; // counting the playerid
 	foreach(new i : Player)
 	{
@@ -38407,14 +38681,12 @@ CMD:war(playerid, const params[])
 			if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID])
 			{
 				enoughMembers++;
-				if(enoughMembers >= MINIMUM_WAR_MEMBERS) break;
+				if(enoughMembers >= members) break;
 			}
 		}
 	}
-	if(enoughMembers < MINIMUM_WAR_MEMBERS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} At least %d of your clan members must be online!", MINIMUM_WAR_MEMBERS-1);
+	if(enoughMembers < members) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} At least %d of your clan members must be online to play with team size %d!", members-1, members);
 
-	new target = INVALID_PLAYER_ID;
-	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] war (ID of player whose clan you wish to battle with)");
 	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target not connected or logged in!");
 	if(PlayerInfo[target][inGame] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target is in copchase!");
 	if(target == playerid) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't go to war with yourself... or can you?");
@@ -38435,14 +38707,15 @@ CMD:war(playerid, const params[])
 			if(PlayerInfo[i][ClanID] == PlayerInfo[target][ClanID])
 			{
 				enoughMembers++;
-				if(enoughMembers >= MINIMUM_WAR_MEMBERS) break;
+				if(enoughMembers >= members) break;
 			}
 		}
 	}
-	if(enoughMembers < MINIMUM_WAR_MEMBERS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} At least %d of target clan's members must be online!", MINIMUM_WAR_MEMBERS-1);
+	if(enoughMembers < members) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} At least %d of target clan's members must be online for team size %d!", members-1, members);
 
 	SetPVarInt(playerid, "RequestingWarWith", target);
-	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s's clan wants to go to war with your clan! {ffff00}/acceptwar %d{ffffff} to accept.", PlayerName(playerid, true), playerid);
+	SetPVarInt(playerid, "RequestedWarMembers", members);
+	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s's clan wants to go to war with your clan, %d players per team! {ffff00}/acceptwar %d{ffffff} to accept.", PlayerName(playerid, true), members, playerid);
 	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} Request sent to %s. Please wait for them to accept it.", PlayerName(target, true));
 	
 	PlayerInfo[playerid][AutoJoin] = false;
@@ -38458,6 +38731,7 @@ public ClearWarRequest(pID, tID)
 
 	KillTimer(ClearClanTimer[pID]);
 	SetPVarInt(pID, "RequestingWarWith", -1);
+	SetPVarInt(pID, "RequestedWarMembers", 3);
 	SendClientMessageEx(pID, COLOR_ACMD, "[CLAN WAR]{ffffff} Time expired - %s did not respond to your request.", PlayerName(tID, true));
 	SendClientMessageEx(tID, COLOR_ACMD, "[CLAN WAR]{ffffff} You failed to respond to %s's request.", PlayerName(pID, true));
 	return 1;
@@ -38494,10 +38768,14 @@ CMD:acceptwar(playerid, const params[])
 	KillTimer(ClearClanTimer[initiator]);
 
 	PlayerInfo[playerid][Tokens] -= 1000;
+	ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 	PlayerInfo[initiator][Tokens] -= 1000;
+	ShowPlayerRewards(initiator, sprintf("-1000 TOKENS"), 3000, true);
 
 	PlayerInfo[playerid][AutoJoin] = false;
 	PlayerInfo[initiator][AutoJoin] = false;
+
+	MINIMUM_WAR_MEMBERS = GetPVarInt(initiator, "RequestedWarMembers");
 
 	if(MINIMUM_WAR_MEMBERS > 1)
 	{
@@ -39152,6 +39430,7 @@ AdvanceWarRound()
 						new diff = WarPoints[0]-WarPoints[1];
 						new reward = (diff * 750) + 250;
 						PlayerInfo[w][Tokens] += reward;
+						ShowPlayerRewards(w, sprintf("+%d TOKENS", reward), 3000);
 						SendClientMessageEx(w, COLOR_LIGHTYELLOW, "[CLAN WAR WIN]{ffffff} You received {ffff00}%d tokens{ffffff} for winning the clan war with %d points difference.", reward, diff);
 					}
 				}
@@ -39167,6 +39446,7 @@ AdvanceWarRound()
 						new diff = WarPoints[1]-WarPoints[0];
 						new reward = (diff * 750) + 250;
 						PlayerInfo[w][Tokens] += reward;
+						ShowPlayerRewards(w, sprintf("+%d TOKENS", reward), 3000);
 						SendClientMessageEx(w,  COLOR_LIGHTYELLOW, "[CLAN WAR WIN]{ffffff} You received {ffff00}%d tokens{ffffff} for winning the clan war with %d points difference.", reward, diff);
 					}
 				}
@@ -39179,6 +39459,7 @@ AdvanceWarRound()
 					if(WarTeam[w] == 1)
 					{
 						PlayerInfo[w][Tokens] += 100;
+						ShowPlayerRewards(w, sprintf("+100 TOKENS"), 3000);
 						SendClientMessageEx(w, COLOR_USAGE, "You received 100 tokens for participating in the war.");
 					}
 				}
@@ -39253,6 +39534,7 @@ CMD:lotto(playerid, const params[])
 
 	pickedNumber[playerid] = numba;
 	PlayerInfo[playerid][Tokens] -= 250;
+	ShowPlayerRewards(playerid, sprintf("-250 TOKENS"), 3000, true);
 	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} Thank you for participating. Your winning number is %d ", numba);
 
 	return 1;
@@ -39718,6 +40000,7 @@ Dialog:BUYCAREQUIPMENT(playerid, response, listitem, inputtext[])
 	if(HasUnlockedCarEquipment(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_RED, "You have already unlocked this car equipment!");
 	
 	PlayerInfo[playerid][Tokens] -= price;
+	ShowPlayerRewards(playerid, sprintf("%d TOKENS", price), 3000, true);
 
 	UnlockCarEquipmentForPlayer(playerid, selectionID[playerid]);
 
@@ -39970,6 +40253,7 @@ CMD:rentvehicle(playerid)
 
 	if(PlayerInfo[playerid][Tokens] < 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This action requires at least 500 tokens!");
 	PlayerInfo[playerid][Tokens] -= 500;
+	ShowPlayerRewards(playerid, sprintf("-500 TOKENS"), 3000, true);
 
 	SetPVarInt(playerid, "RentingVID", vehicleid);
 
@@ -40581,6 +40865,7 @@ Dialog:BUYCAR(playerid, response, listitem, inputtext[])
 	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_RED, "%s costs atleast %d Tokens!", GetVehicleNameFromModelEx(selectionID[playerid], 1), price);
 	if(HasUnlockedCarEx(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_RED, "You have already unlocked this car!");
 	PlayerInfo[playerid][Tokens] -= price;
+	ShowPlayerRewards(playerid, sprintf("%d TOKENS", price), 3000, true);
 	UnlockCarForPlayer(playerid, selectionID[playerid]);
 	SavePlayer(playerid);
 	SendClientMessageEx(playerid, COLOR_GREEN, "You have successfully bought %s!", GetVehicleNameFromModelEx(selectionID[playerid], 1));
@@ -40595,10 +40880,12 @@ Dialog:SELLCAR(playerid, response, listitem, inputtext[])
 	if(PlayerInfo[playerid][Donator] < 5)
 	{
 		PlayerInfo[playerid][Tokens] += floatround(price * 50 / 100);
+		ShowPlayerRewards(playerid, sprintf("+%d TOKENS", floatround(price * 50 / 100)), 3000);
 	}
 	else
 	{
 		PlayerInfo[playerid][Tokens] += floatround(price * 25 / 100);
+		ShowPlayerRewards(playerid, sprintf("+%d TOKENS", floatround(price * 25 / 100)), 3000);
 	}
 	RemoveCarFromPlayer(playerid, selectionID[playerid]);
 	SendClientMessageEx(playerid, COLOR_GREEN, "You have successfully sold your %s and got %d tokens!", GetVehicleNameFromModelEx(selectionID[playerid], 1), price);
@@ -40615,6 +40902,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 	    }
@@ -40623,6 +40911,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 	    }
@@ -40631,6 +40920,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 	    }
@@ -40639,6 +40929,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 	    }
@@ -40647,6 +40938,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 	    }
@@ -40655,6 +40947,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 	    }
@@ -40664,6 +40957,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			if(PlayerInfo[playerid][Donator] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "This skin is for donators only!");
 			PlayerInfo[playerid][Tokens] -= 5000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 	    }
@@ -40672,6 +40966,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 	    }
@@ -40680,6 +40975,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40688,6 +40984,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40696,6 +40993,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40704,6 +41002,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40712,6 +41011,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40720,6 +41020,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40728,6 +41029,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40736,6 +41038,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40744,6 +41047,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40752,6 +41056,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40760,6 +41065,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40768,6 +41074,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40776,6 +41083,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40784,6 +41092,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40792,6 +41101,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40800,6 +41110,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40808,6 +41119,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40816,6 +41128,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40824,6 +41137,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40832,6 +41146,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40840,6 +41155,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40848,6 +41164,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40856,6 +41173,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40864,6 +41182,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40872,6 +41191,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40880,6 +41200,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40888,6 +41209,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40896,6 +41218,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -40904,6 +41227,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 	    	if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -41000,6 +41324,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");
 		}
@@ -41008,6 +41333,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");			
 		}
@@ -41021,6 +41347,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");			
 		}
@@ -41029,6 +41356,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			if(PlayerInfo[playerid][Tokens] < 200000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 200,000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
 			PlayerInfo[playerid][Tokens] -= 200000;
+			ShowPlayerRewards(playerid, sprintf("-200 000 TOKENS"), 3000, true);
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}GG WELL PLAYED NIGGA!");
 			SendClientMessageToAllEx(COLOR_LIMEGREEN, "%s has bought the 200k-token Teletubby skin! :clown:", PlayerName(playerid));			
@@ -41044,6 +41372,7 @@ Dialog:BUYTOY(playerid, response, listitem, inputtext[])
     if(PlayerInfo[playerid][Tokens] < 500) return SendClientMessageEx(playerid, COLOR_RED, "This skin costs atleast 500 Tokens!");
 	if(HasUnlockedToy(playerid, ToyModelSelection[playerid]) == true) return SendClientMessageEx(playerid, COLOR_RED, "You have already unlocked this toy!");
 	PlayerInfo[playerid][Tokens] -= 500;
+	ShowPlayerRewards(playerid, sprintf("-500 TOKENS"), 3000, true);
 	UnlockToyForPlayer(playerid, ToyModelSelection[playerid]);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have successfully bought %s!", GetAttachmentName(ToyModelSelection[playerid]));
 	return 1;
@@ -41395,19 +41724,22 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 
 		SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
 
-		new tempDonorStatus, tempHitsounds, tempHitmarkers, tempDonorWeapons, tempNOS, tempANON;
+		new tempDonorStatus, tempHitsounds, tempHitmarkers, tempDonorWeapons, tempNOS, tempANON, tempTUT;
 		cache_get_value_name_int(0, "Hitsounds", tempHitsounds);
 		cache_get_value_name_int(0, "DonorStatus", tempDonorStatus);
 		cache_get_value_name_int(0, "Hitmarker", tempHitmarkers);
 		cache_get_value_name_int(0, "DonorWeapons", tempDonorWeapons);
 		cache_get_value_name_int(0, "AutoBuyNOS", tempNOS);
 		cache_get_value_name_int(0, "Anonymous", tempANON);
+		cache_get_value_name_int(0, "HasReadTutorial", tempTUT);
 
 		if(tempHitsounds > 0) DMHitsound[playerid] = true;
 		if(tempDonorStatus > 0) PlayerInfo[playerid][DonatorStatus] = true;
 		if(tempHitmarkers > 0) HitmarkerOn[playerid] = true;
 		if(tempNOS > 0) AutoBuyNOS[playerid] = true;
 		if(tempANON > 0) PlayerInfo[playerid][Anonymous] = true;
+		if(tempTUT > 0) PlayerInfo[playerid][HasReadTutorial] = true;
+		else PlayerInfo[playerid][HasReadTutorial] = false;
 		if(tempDonorWeapons == 0) useDonorM4[playerid] = false;
 		else useDonorM4[playerid] = true;
 
