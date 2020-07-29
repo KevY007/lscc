@@ -3132,6 +3132,8 @@ public OnPlayerEnterRaceCheckpoint(playerid)
 				CurrentRaceCP[playerid]++;
 				SetPlayerRaceCheckpoint(playerid, 0, RaceNodes[arena][CurrentRaceCP[playerid]][0], RaceNodes[arena][CurrentRaceCP[playerid]][1], RaceNodes[arena][CurrentRaceCP[playerid]][2],\
 					RaceNodes[arena][CurrentRaceCP[playerid]+1][0], RaceNodes[arena][CurrentRaceCP[playerid]+1][1], RaceNodes[arena][CurrentRaceCP[playerid]+1][2], 6.0);
+			
+				SendClientMessageEx(playerid, COLOR_YELLOW, "[RACE]{ffffff} %d/18 CHECKPOINTS", CurrentRaceCP[playerid]);
 			}
 			case 16:
 			{
@@ -3139,11 +3141,13 @@ public OnPlayerEnterRaceCheckpoint(playerid)
 				DisablePlayerRaceCheckpoint(playerid);				
 				CurrentRaceCP[playerid]++;	
 				SetPlayerRaceCheckpoint(playerid, 1, RaceNodes[arena][CurrentRaceCP[playerid]][0], RaceNodes[arena][CurrentRaceCP[playerid]][1], RaceNodes[arena][CurrentRaceCP[playerid]][2],\
-					RaceNodes[arena][CurrentRaceCP[playerid]][0], RaceNodes[arena][CurrentRaceCP[playerid]][1], RaceNodes[arena][CurrentRaceCP[playerid]][2], 6.0);		
+					RaceNodes[arena][CurrentRaceCP[playerid]][0], RaceNodes[arena][CurrentRaceCP[playerid]][1], RaceNodes[arena][CurrentRaceCP[playerid]][2], 6.0);	
+
+				SendClientMessageEx(playerid, COLOR_YELLOW, "[RACE]{ffffff} %d/18 CHECKPOINTS", CurrentRaceCP[playerid]);	
 			}
 			case 17:
 			{
-				PlayerPlaySound(playerid, 1183, 0.0, 0.0, 0.0);				
+				PlayerPlaySound(playerid, 3200, 0.0, 0.0, 0.0);				
 				switch(inRace[playerid])
 				{
 					case 0:
@@ -11911,7 +11915,7 @@ Dialog:DMARENA(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
-Dialog:JOINRace(playerid, response, listitem, inputtext[]) 
+Dialog:JOINRACE(playerid, response, listitem, inputtext[]) 
 {
 	if(!response) return 1;
 	new RaceArenaCount = 0;
@@ -11947,7 +11951,8 @@ Dialog:JOINRace(playerid, response, listitem, inputtext[])
 		case 1:	RaceVeh[playerid] = CreateVehicle(468, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2], RaceSpawns[listitem][SpawnLoc][3], random(255), random(255), 360, 0);
 		case 2:	RaceVeh[playerid] = CreateVehicle(495, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2], RaceSpawns[listitem][SpawnLoc][3], random(255), random(255), 360, 0);
 	}
-	
+	AddVehicleComponent(RaceVeh[playerid], 1010); // NOS
+
 	SetPlayerPos(playerid, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2]);
 	SetPlayerVirtualWorld(playerid, 15+listitem);
 	SetVehicleVirtualWorld(RaceVeh[playerid], 15+listitem);
@@ -12019,7 +12024,7 @@ public StartRace(arena)
 				{
 					if(PlayerInfo[i][currentTeam] != 1 && PlayerInfo[i][currentTeam] != 2)
 					{
-						SendClientMessageEx(i, COLOR_YELLOW, "[RACE]{ffffff} A race in {ffff00}arena ID %d{ffffff} will begin in 15 seconds - {ffff00}/race");
+						SendClientMessageEx(i, COLOR_YELLOW, "[RACE]{ffffff} A race in {ffff00}arena ID %d{ffffff} will begin in 15 seconds - {ffff00}/race", arena);
 					}
 				}
 			}
@@ -12095,14 +12100,14 @@ CMD:race(playerid)
 		if(inRace[i] == 1){RaceArenaCount[1]++;}
 		if(inRace[i] == 2){RaceArenaCount[2]++;}
 	}
-	Dialog_Show(playerid, JOINRace, DIALOG_STYLE_TABLIST_HEADERS, "Choose an arena:",\
+	Dialog_Show(playerid, JOINRACE, DIALOG_STYLE_TABLIST_HEADERS, "Choose an arena:",\
 	sprintf("ID\tName\tPlayers\tStatus\n\
 	(0)\tBayside Karting\t%d/5\t%s\n\
 	(1)\tOff Road #1\t%d/5\t%s\n\
-	(2)\tOff Road #2\t%d/5\t%s",\
-	RaceArenaCount[0], RaceArenaStarted[0] == true ? "{ffff00}In Progress" : (RaceArenaCount[0] < 5 ? "{00ff00}Joinable" : "{ff0000}Full!"),\
-	RaceArenaCount[1], RaceArenaStarted[1] == true ? "{ffff00}In Progress" : (RaceArenaCount[1] < 5 ? "{00ff00}Joinable" : "{ff0000}Full!"),\
-	RaceArenaCount[2], RaceArenaStarted[2] == true ? "{ffff00}In Progress" : (RaceArenaCount[2] < 5 ? "{00ff00}Joinable" : "{ff0000}Full!")), "Join", "Cancel");
+	(2)\tOff Road #2\t%d/5\t%s\n",\
+	RaceArenaCount[0], RaceArenaStarted[0] == true ? "{ffff00}In Progress" : (RaceArenaCount[0] < 5 ? "{00ff00}Free" : "{ff0000}Full!"),\
+	RaceArenaCount[1], RaceArenaStarted[1] == true ? "{ffff00}In Progress" : (RaceArenaCount[1] < 5 ? "{00ff00}Free" : "{ff0000}Full!"),\
+	RaceArenaCount[2], RaceArenaStarted[2] == true ? "{ffff00}In Progress" : (RaceArenaCount[2] < 5 ? "{00ff00}Free" : "{ff0000}Full!")), "Join", "Cancel");
 
 	return 1;
 }

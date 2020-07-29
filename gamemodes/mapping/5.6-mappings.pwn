@@ -2098,7 +2098,7 @@ CreateV56Mapping()
 	LOBBY_56 = CreateDynamicObject(19482,1511.475,-1073.395,153.595,0.000,0.000,135.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterialText(LOBBY_56, 0, "{ffffff}LOS SANTOS COPCHASE", 120, "Segoe Keycaps", 20, 1, 0x00000000, 0x00000000, 0);
 	LOBBY_56 = CreateDynamicObject(19482,1512.642,-1072.228,153.815,0.000,0.000,135.000,1,-1,-1,300.000,300.000);
-	SetDynamicObjectMaterialText(LOBBY_56, 0, "{ffffff}If you are new:\n{ffff88}/tutorial ; /help\n\n{ffffff}If you're bored:\n{ffff88}/dm ; /parkour ; /spec", 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
+	SetDynamicObjectMaterialText(LOBBY_56, 0, "{ffffff}If you are new:\n{ffff88}/tutorial ; /help\n\n{ffffff}If you're bored:\n{ffff88}/dm ; /parkour ; /race", 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
 	LOBBY_56 = CreateDynamicObject(19426,1509.443,-1082.582,153.005,0.000,0.000,90.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, 6284, "bev_law2", "studwalltop_law", 0x00000000);
 	LOBBY_56 = CreateDynamicObject(19366,1509.136,-1082.579,154.595,0.000,0.000,270.000,1,-1,-1,300.000,300.000);
