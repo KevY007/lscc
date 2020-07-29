@@ -26572,7 +26572,10 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			}
 			else if(RELEASED(KEY_HANDBRAKE))
 			{
-			    UpdatePlayerToys(playerid);
+			    if( GetPlayerWeapon(playerid) == 34 || GetPlayerWeapon(playerid) == 35 || GetPlayerWeapon(playerid) == 36)
+			    {
+					UpdatePlayerToys(playerid);
+				}
 			}
 		}
 		if(GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
