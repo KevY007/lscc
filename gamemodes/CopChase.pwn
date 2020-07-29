@@ -67,6 +67,7 @@
 #include <garage_block>
 #include <easyDialog>
 #include <linegen>
+#include <timerfix>
 
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
@@ -74,7 +75,8 @@
 //#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
-#include "tutorialTDs.pwn"
+#include "textdraws\tutorialTDs.pwn"
+#include "textdraws\MinigameTDs.pwn"
 
 #include "mapping\objectcounter.pwn"
 #include "mapping\old_lobby.pwn" 
@@ -14252,6 +14254,8 @@ public OnPlayerConnect(playerid)
 	PlayerTextDrawSetProportional(playerid, RewardDisplayTD[playerid], 1);
 
 	IsRewardShown[playerid] = false;
+
+	CreateMinigameTextdraws(playerid);
 
 	PlayAudioStreamForPlayer(playerid, RandomSongURL[random(sizeof(RandomSongURL))]); // Play random music on connect
 	IsPlayerTurk[playerid] = false;
