@@ -24481,22 +24481,6 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 		}
 	}
 
-	if((inRace[playerid] > -1) && (newstate == PLAYER_STATE_ONFOOT && oldstate == PLAYER_STATE_DRIVER))
-	{
-		if(IsValidVehicle(RaceVeh[playerid]))
-		{
-			SetTimerEx("PutPlayerInVehicleDelayedEx", 1000, false, "iii", playerid, RaceVeh[playerid], 0);
-			SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Do not exit your vehicle! {c9c9c9}(you'll be returned in a second)");
-
-		 	if(HUDStatus[playerid]){ ToggleRaceTextdraws(playerid, true); }
-		}
-		else
-		{
-			ForceToLobby(playerid);
-			SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have been disqualified from the race due to destroying your vehicle.");			
-		}
-	}
-
 	if(newstate == PLAYER_STATE_PASSENGER || newstate == PLAYER_STATE_DRIVER)
 	{
 		new vid = GetPlayerVehicleID(playerid);
@@ -24650,6 +24634,30 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 			printf("%s derby: opst update 4", PlayerName(playerid, true));
 		}
 	}
+
+	if((inRace[playerid] > -1))
+	{
+		if(newstate == PLAYER_STATE_ONFOOT && oldstate == PLAYER_STATE_DRIVER)
+		{
+			if(IsValidVehicle(RaceVeh[playerid]))
+			{
+				SetTimerEx("PutPlayerInVehicleDelayedEx", 1000, false, "iii", playerid, RaceVeh[playerid], 0);
+				SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Do not exit your vehicle! {c9c9c9}(you'll be returned in a second)");
+
+				if(HUDStatus[playerid]){ ToggleRaceTextdraws(playerid, true); }
+			}
+			else
+			{
+				ForceToLobby(playerid);
+				SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have been disqualified from the race due to destroying your vehicle.");			
+			}
+		}
+		if(newstate == PLAYER_STATE_DRIVER && oldstate == PLAYER_STATE_ONFOOT)
+		{
+			if(HUDStatus[playerid]){ ToggleRaceTextdraws(playerid, true); }
+		}
+	}
+
 	#if defined ANTICHEAT
 	if(IsPlayerInAnyVehicle(playerid) || newstate == PLAYER_STATE_DRIVER || newstate == PLAYER_STATE_PASSENGER)
  	{
