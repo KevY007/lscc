@@ -26,7 +26,8 @@ CreateRaceTextdraws(playerid)
     RaceTDs[playerid][1] = CreatePlayerTextDraw(playerid, 523.366333, 268.911315, "");
     PlayerTextDrawTextSize(playerid, RaceTDs[playerid][1], 90.000000, 90.000000);
     PlayerTextDrawAlignment(playerid, RaceTDs[playerid][1], 1);
-    PlayerTextDrawColor(playerid, RaceTDs[playerid][1], 255);
+    PlayerTextDrawColor(playerid, RaceTDs[playerid][1], 0x00000000);
+    PlayerTextDrawBackgroundColor(playerid, RaceTDs[playerid][0], 0x00000000);
     PlayerTextDrawSetShadow(playerid, RaceTDs[playerid][1], 0);
     PlayerTextDrawFont(playerid, RaceTDs[playerid][1], 5);
     PlayerTextDrawSetProportional(playerid, RaceTDs[playerid][1], 0);

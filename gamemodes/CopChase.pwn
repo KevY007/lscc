@@ -67,7 +67,6 @@
 #include <garage_block>
 #include <easyDialog>
 #include <linegen>
-#include <timerfix>
 
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
@@ -1770,15 +1769,24 @@ new BombTime;
 new bool:DefusingBomb[MAX_PLAYERS];
 
 new inRace[MAX_PLAYERS];
-new bool:RaceArenaStarted[3]; // 2 Race arenas for now
-new bool:RaceSpawnTaken[3][5];
-new RaceVehSpawn[MAX_PLAYERS][3];
+new bool:RaceArenaStarted[4]; // 2 Race arenas for now
+new bool:RaceSpawnTaken[4][5];
+new RaceVehSpawn[MAX_PLAYERS][4];
 new RaceVeh[MAX_PLAYERS];
-new RaceStartTimer[3];
-new RaceSeconds[3];
+new RaceStartTimer[4];
+new RaceSeconds[4];
 new CurrentRaceCP[MAX_PLAYERS];
+new RaceTime[MAX_PLAYERS];
 
-new Float:RaceSpawns[3][5][4] =
+new RaceArenaNames[4][] =
+{
+	"Bayside Karting",
+	"Sanchez Off Road",
+	"Sandking Off Road",
+	"Hunter Quarry"
+};
+
+new Float:RaceSpawns[4][5][4] =
 {
 	{	// BAYSIDE - GO KART
 		{-2386.3516,2220.7876,4.2682,88.1035},
@@ -1800,9 +1808,16 @@ new Float:RaceSpawns[3][5][4] =
 		{421.7816,2496.1868,16.8464,87.8934},
 		{421.4663,2501.4331,16.8328,88.0842},
 		{421.5367,2506.2302,16.8326,89.8715}
+	},
+	{	// HUNTER QUARRY - QUAD
+		{586.7579,850.3832,-43.2603,81.0454},
+		{587.3333,852.8354,-43.3167,79.2370},
+		{587.7510,854.7687,-43.4846,79.5874},
+		{588.2802,857.1796,-43.5328,83.9916},
+		{588.7297,859.6015,-43.4234,87.5704}		
 	}
 };
-new Float:RaceNodes[3][18][3] =
+new Float:RaceNodes[4][18][3] =
 {
 	{	// BAYSIDE
 		{-2432.4211,2233.4600,4.2681},
@@ -1863,6 +1878,26 @@ new Float:RaceNodes[3][18][3] =
 		{-384.0003,1562.0975,75.9603},
 		{-362.0764,1591.6394,77.2138},
 		{-346.9534,1626.3158,75.8255}
+	},
+	{	// HUNTER QUARRY
+		{499.7310,874.5269,-33.1068},
+		{530.0652,934.3158,-24.8864},
+		{683.9091,937.4173,-30.7260},
+		{710.3883,813.9047,-30.7587},
+		{554.6073,806.9104,-27.4867},
+		{518.3674,789.5031,-22.1125},
+		{680.7464,744.9380,-5.7547},
+		{761.3099,775.5548,-1.9743},
+		{789.1193,835.9136,5.4923},
+		{897.2039,895.4795,12.8327},
+		{860.3103,1077.6700,24.9147},
+		{813.1343,1139.5474,27.8951},
+		{370.5952,1013.1101,28.0283},
+		{353.3814,894.4198,19.8878},
+		{345.5696,819.8610,17.6891},
+		{526.6389,738.0613,11.3317},
+		{658.5441,654.6489,7.0065},
+		{972.1663,738.3248,10.1907}
 	}
 };
 
@@ -3109,14 +3144,6 @@ stock CreateDakarVehicles()
 public OnPlayerExitVehicle(playerid, vehicleid)
 {
 	if(CarRadioOn[vehicleid] == true) StopAudioStreamForPlayer(playerid);	
-
-	if(GetVehicleModel(vehicleid) == 571 && inRace[playerid] > -1)
-	{
-		ForceToLobby(playerid);
-		DisablePlayerRaceCheckpoint(playerid);
-
-		SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have been disqualified from this race due to leaving your vehicle!");
-	}
 	return 1;
 }
 
@@ -3133,9 +3160,9 @@ public OnPlayerEnterRaceCheckpoint(playerid)
 				DisablePlayerRaceCheckpoint(playerid);				
 				CurrentRaceCP[playerid]++;
 				SetPlayerRaceCheckpoint(playerid, 0, RaceNodes[arena][CurrentRaceCP[playerid]][0], RaceNodes[arena][CurrentRaceCP[playerid]][1], RaceNodes[arena][CurrentRaceCP[playerid]][2],\
-					RaceNodes[arena][CurrentRaceCP[playerid]+1][0], RaceNodes[arena][CurrentRaceCP[playerid]+1][1], RaceNodes[arena][CurrentRaceCP[playerid]+1][2], 6.0);
-			
-				SendClientMessageEx(playerid, COLOR_YELLOW, "[RACE]{ffffff} %d/18 CHECKPOINTS", CurrentRaceCP[playerid]);
+					RaceNodes[arena][CurrentRaceCP[playerid]+1][0], RaceNodes[arena][CurrentRaceCP[playerid]+1][1], RaceNodes[arena][CurrentRaceCP[playerid]+1][2], 8.0);
+
+				UpdateRaceTDs(playerid);
 			}
 			case 16:
 			{
@@ -3143,9 +3170,9 @@ public OnPlayerEnterRaceCheckpoint(playerid)
 				DisablePlayerRaceCheckpoint(playerid);				
 				CurrentRaceCP[playerid]++;	
 				SetPlayerRaceCheckpoint(playerid, 1, RaceNodes[arena][CurrentRaceCP[playerid]][0], RaceNodes[arena][CurrentRaceCP[playerid]][1], RaceNodes[arena][CurrentRaceCP[playerid]][2],\
-					RaceNodes[arena][CurrentRaceCP[playerid]][0], RaceNodes[arena][CurrentRaceCP[playerid]][1], RaceNodes[arena][CurrentRaceCP[playerid]][2], 6.0);	
+					RaceNodes[arena][CurrentRaceCP[playerid]][0], RaceNodes[arena][CurrentRaceCP[playerid]][1], RaceNodes[arena][CurrentRaceCP[playerid]][2], 8.0);		
 
-				SendClientMessageEx(playerid, COLOR_YELLOW, "[RACE]{ffffff} %d/18 CHECKPOINTS", CurrentRaceCP[playerid]);	
+				UpdateRaceTDs(playerid);
 			}
 			case 17:
 			{
@@ -3167,19 +3194,77 @@ public OnPlayerEnterRaceCheckpoint(playerid)
 						PlayerInfo[playerid][Score] += 3;
 						ShowPlayerRewards(playerid, "+3 SCORE");
 					}
+					case 3:
+					{
+						PlayerInfo[playerid][Score] += 3;
+						ShowPlayerRewards(playerid, "+3 SCORE");
+					}
 				}
+
+				new day, hour, minute, second;
+				new elapsed = gettime() - RaceTime[playerid];
+				StoDHMS(elapsed, day, hour, minute, second);
+
+				CheckForRaceRecord(playerid, inRace[playerid], elapsed);
 
 				foreach(new i : Player)
 				{
 					if(inRace[i] == inRace[playerid])
 					{
-						SendClientMessageEx(i, COLOR_YELLOW, "[RACE] %s{ffffff} reached the finish first and won!", PlayerName(playerid));
+						SendClientMessageEx(i, COLOR_YELLOW, "[RACE] %s{ffffff} reached the finish first in {ffff00}%d minutes and %d seconds{ffffff}!", PlayerName(playerid), minute, second);
 					}
 				}
 
 				StopRace(inRace[playerid]);
 			}
 		}
+	}
+	return 1;
+}
+
+CheckForRaceRecord(playerid, trackID, seconds)
+{
+	static raceQuery[150];
+	format(raceQuery, 150, "");
+	mysql_format(Database, raceQuery, sizeof(raceQuery), "SELECT * FROM `RaceRecords` WHERE `TrackID` = %d", trackID);
+	new Cache:raceCache = mysql_query(Database, raceQuery, true);
+
+	if(cache_num_rows() > 0)
+	{
+		new currRecord, recordHolder[24];
+		cache_get_value_name(0, "RecordHolder", recordHolder, sizeof(recordHolder));
+		cache_get_value_name_int(0, "RecordTime", currRecord);
+
+		if(seconds >= currRecord) // record wasn't beaten
+		{
+			cache_delete(raceCache);
+			return 1;
+		}
+		else
+		{
+			static newRecord[169];
+			format(newRecord, 169, "");
+			mysql_format(Database, newRecord, sizeof(newRecord), "UPDATE `RaceRecords` SET `RecordHolder` = '%e' , `RecordTime` = %d WHERE `TrackID` = %d", PlayerName(playerid), seconds, trackID);
+			mysql_tquery(Database, newRecord);
+
+			SendClientMessageToAllEx(COLOR_YELLOW, "[RACE RECORD] {00ff00}%s{ffffff} has finished {ffff00}race in %s{ffffff} in {ffff00}%d{ffffff} seconds!", PlayerName(playerid), RaceArenaNames[trackID], seconds);
+			if(strcmp(recordHolder, "NaN"))
+			{
+				SendClientMessageToAllEx(COLOR_YELLOW, "[RACE RECORD] They have beaten {c9c9c9}%s's{ffffff} record of {c9c9c9}%d{ffffff} seconds!{00ff00} Congratulations!", recordHolder, currRecord);
+			}
+
+			PlayerInfo[playerid][Score] += 10;
+			PlayerInfo[playerid][Tokens] += 150;
+			ShowPlayerRewards(playerid, "+150 TOKENS~n~+10 SCORE");
+
+			GameTextForPlayer(playerid, "~w~You are now the ~y~record holder!", 4000, 4);
+
+			cache_delete(raceCache);
+		}
+	}
+	else
+	{
+		printf("[MYSQL] Attempted to check race record for non-existent arena ID %d !", trackID);
 	}
 	return 1;
 }
@@ -5435,7 +5520,6 @@ public TextdrawStatusHandler(playerid)
 				PlayerTextDrawShow(playerid, BarProgTD[playerid]);
 			}
 		}
-
 		if(IsPlayerInAnyVehicle(playerid) || \
 			(GetPlayerState(playerid) == PLAYER_STATE_SPECTATING && IsPlayerInAnyVehicle(gSpectateID[playerid]) \
 				&& IsPlayerInAnyVehicle(gSpectateID[playerid])))
@@ -5485,6 +5569,12 @@ public TextdrawStatusHandler(playerid)
 		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][0]);
 		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][1]);
 	}
+	
+	if(inRace[playerid] > -1 && RaceArenaStarted[inRace[playerid]])
+	{
+		ToggleRaceTextdraws(playerid, false);
+	}
+
 	if(GetPlayerState(playerid) == PLAYER_STATE_SPECTATING && IsPlayerConnected(gSpectateID[playerid]) && PlayerInfo[playerid][Admin])
 	{
 		PlayerTextDrawShow(playerid, SpecStatText[playerid]);
@@ -9938,6 +10028,11 @@ public OnGameModeInit()
 				`IP` char(17) NOT NULL, \
 				`Time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP)", false);
 
+		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `RaceRecords` ( \
+        		`TrackID` int(11) NOT NULL, \
+				`RecordHolder` varchar(24) NOT NULL DEFAULT 'NaN', \
+				`RecordTime` int(11) NOT NULL DEFAULT '0')", false);
+
 		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `AdminRecords` ( \
         		`ID` int(11) NOT NULL, \
 				`Record` char(255) NOT NULL, \
@@ -10373,20 +10468,53 @@ CMD:sendalltolobby(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	foreach(new id : Player)
 	{
-	if(Iter_Contains(Fugitives, id)) Iter_Remove(Fugitives, id);
-    if(Iter_Contains(Cops, id)) Iter_Remove(Cops, id);
-    if(Iter_Contains(DerbyPlayers, id)) Iter_Remove(DerbyPlayers, id);
+		if(Iter_Contains(Fugitives, id)) Iter_Remove(Fugitives, id);
+		if(Iter_Contains(Cops, id)) Iter_Remove(Cops, id);
+		if(Iter_Contains(DerbyPlayers, id)) Iter_Remove(DerbyPlayers, id);
 
-	SetPlayerTeam(playerid, 0);
+		SetPlayerTeam(playerid, 0);
 
-	PlayerInfo[id][inGame] = false;
-	PlayerInfo[id][currentTeam] = 0;
-	inDM[id] = -1;
-	inRace[id] = -1;
-	TogglePlayerSpectating(id, false);
-	gSpectateID[id] = INVALID_PLAYER_ID;
-	gSpectateType[id] = SPEC_TYPE_NONE;
-	SpawnPlayer(id);
+		PlayerInfo[id][inGame] = false;
+		PlayerInfo[id][currentTeam] = 0;
+		inDM[id] = -1;
+		if(inRace[id] > -1)
+		{
+			DestroyVehicle(RaceVeh[id]);
+			RaceSpawnTaken[inRace[id]][RaceVehSpawn[id][inRace[id]]] = false;
+			RaceVehSpawn[id][inRace[id]] = -1;
+			ToggleRaceTextdraws(id, false);
+			DisableRemoteVehicleCollisions(id, 0);
+			DisablePlayerRaceCheckpoint(id);
+
+			new leftoverInRace = 0;
+			foreach(new i : Player)
+			{
+				if(inRace[i] == inRace[id])
+				{
+					leftoverInRace++;
+				}
+			}
+
+			new myArena = inRace[id];
+			if(leftoverInRace < 2)
+			{
+				RaceArenaStarted[myArena] = false;
+				foreach(new i : Player)
+				{
+					if(inRace[i] == myArena)
+					{
+						SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} Race has been stopped because too many players left!");
+					}
+				}			
+				StopRace(myArena);
+			}
+		}
+
+		inRace[id] = -1;
+		TogglePlayerSpectating(id, false);
+		gSpectateID[id] = INVALID_PLAYER_ID;
+		gSpectateType[id] = SPEC_TYPE_NONE;
+		SpawnPlayer(id);
 	}
 	SendAdminMessage(sprintf("%s sent all players to lobby.", PlayerName(playerid, true)));
 	return 1;
@@ -11036,6 +11164,9 @@ CMD:sendtolobby(playerid, const params[])
 		DestroyVehicle(RaceVeh[id]);
 		RaceSpawnTaken[inRace[id]][RaceVehSpawn[id][inRace[id]]] = false;
 		RaceVehSpawn[id][inRace[id]] = -1;
+		ToggleRaceTextdraws(id, false);
+		DisableRemoteVehicleCollisions(id, 0);
+		DisablePlayerRaceCheckpoint(id);
 
 		new leftoverInRace = 0;
 		foreach(new i : Player)
@@ -11640,6 +11771,9 @@ ForceToLobby(playerid)
 		DestroyVehicle(RaceVeh[playerid]);
 		RaceSpawnTaken[inRace[playerid]][RaceVehSpawn[playerid][inRace[playerid]]] = false;
 		RaceVehSpawn[playerid][inRace[playerid]] = -1;
+		ToggleRaceTextdraws(playerid, false);
+		DisableRemoteVehicleCollisions(playerid, 0);
+		DisablePlayerRaceCheckpoint(playerid);
 
 		new leftoverInRace = 0;
 		foreach(new i : Player)
@@ -11785,6 +11919,9 @@ CMD:lobby(playerid, const params[])
 		DestroyVehicle(RaceVeh[playerid]);
 		RaceSpawnTaken[inRace[playerid]][RaceVehSpawn[playerid][inRace[playerid]]] = false;
 		RaceVehSpawn[playerid][inRace[playerid]] = -1;
+		ToggleRaceTextdraws(playerid, false);
+		DisableRemoteVehicleCollisions(playerid, 0);
+		DisablePlayerRaceCheckpoint(playerid);
 
 		new leftoverInRace = 0;
 		foreach(new i : Player)
@@ -11920,13 +12057,20 @@ Dialog:DMARENA(playerid, response, listitem, inputtext[])
 Dialog:JOINRACE(playerid, response, listitem, inputtext[]) 
 {
 	if(!response) return 1;
+	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
+	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
+    if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
+	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
+	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in a /race! Use /lobby to exit.");
+	if(inDM[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in deathmatch! Use /lobby to exit first.");
+
 	new RaceArenaCount = 0;
 	foreach(new i : Player)
 	{
 		if(inRace[i] == listitem){RaceArenaCount++;}
 	}
 	if(RaceArenaCount >= 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, this arena is full!");
-	if(RaceArenaStarted[listitem]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, this Race race is already in progress!");
+	if(RaceArenaStarted[listitem]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, this race is already in progress!");
 
 	PlayerInfo[playerid][InFreeroam] = false;
 	PlayerInfo[playerid][InParkour] = false;
@@ -11952,8 +12096,10 @@ Dialog:JOINRACE(playerid, response, listitem, inputtext[])
 		case 0:	RaceVeh[playerid] = CreateVehicle(571, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2], RaceSpawns[listitem][SpawnLoc][3], random(255), random(255), 360, 0);
 		case 1:	RaceVeh[playerid] = CreateVehicle(468, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2], RaceSpawns[listitem][SpawnLoc][3], random(255), random(255), 360, 0);
 		case 2:	RaceVeh[playerid] = CreateVehicle(495, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2], RaceSpawns[listitem][SpawnLoc][3], random(255), random(255), 360, 0);
+		case 3:	RaceVeh[playerid] = CreateVehicle(471, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2], RaceSpawns[listitem][SpawnLoc][3], random(255), random(255), 360, 0);
 	}
-	AddVehicleComponent(RaceVeh[playerid], 1010); // NOS
+	vehicleNos[RaceVeh[playerid]] = 100;
+	AddVehicleComponent(RaceVeh[playerid], 1009); // NOS
 
 	SetPlayerPos(playerid, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2]);
 	SetPlayerVirtualWorld(playerid, 15+listitem);
@@ -11985,11 +12131,13 @@ StopRace(arena)
 	{
 		if(inRace[i] == arena)
 		{
+			ToggleRaceTextdraws(i, false);
+			DisableRemoteVehicleCollisions(i, 0);
 			DisablePlayerRaceCheckpoint(i);
 			DestroyVehicle(RaceVeh[i]);
 			RaceVehSpawn[i][arena] = -1;
 			CurrentRaceCP[i] = 0;
-
+			RaceTime[i] = 0;
 			inRace[i] = -1;
 			ForceToLobby(i);
 		}
@@ -12026,7 +12174,7 @@ public StartRace(arena)
 				{
 					if(PlayerInfo[i][currentTeam] != 1 && PlayerInfo[i][currentTeam] != 2)
 					{
-						SendClientMessageEx(i, COLOR_YELLOW, "[RACE]{ffffff} A race in {ffff00}arena ID %d{ffffff} will begin in 15 seconds - {ffff00}/race", arena);
+						SendClientMessageEx(i, COLOR_YELLOW, "[RACE]{ffffff} A race in {ffff00}%s{ffffff} will begin in 15 seconds - {ffff00}/race", RaceArenaNames[arena]);
 					}
 				}
 			}
@@ -12062,9 +12210,12 @@ public StartRace(arena)
 			{
 				if(inRace[i] == arena)
 				{
+					DisableRemoteVehicleCollisions(i, 1);
+
 					CurrentRaceCP[i] = 0;
+					RaceTime[i] = gettime();
 					SetPlayerRaceCheckpoint(i, 0, RaceNodes[arena][CurrentRaceCP[i]][0], RaceNodes[arena][CurrentRaceCP[i]][1], RaceNodes[arena][CurrentRaceCP[i]][2],\
-						RaceNodes[arena][CurrentRaceCP[i]+1][0], RaceNodes[arena][CurrentRaceCP[i]+1][1], RaceNodes[arena][CurrentRaceCP[i]+1][2], 6.0);
+						RaceNodes[arena][CurrentRaceCP[i]+1][0], RaceNodes[arena][CurrentRaceCP[i]+1][1], RaceNodes[arena][CurrentRaceCP[i]+1][2], 8.0);
 
 					GameTextForPlayer(i, "~g~~h~~h~!!! GO GO GO !!!", 4, 1000);
 					PlayerPlaySound(i, 3200, 0.0, 0.0, 0.0);
@@ -12076,6 +12227,7 @@ public StartRace(arena)
 					GetVehicleParamsEx(vid,engine,lights,alarm,doors,bonnet,boot,objective);
 					SetVehicleParamsEx(vid,true,true,alarm,doors,bonnet,boot,objective);
 
+					if(HUDStatus[i]){ ToggleRaceTextdraws(i, true); }
 				}
 			}
 			RaceArenaStarted[arena] = true;
@@ -12084,6 +12236,37 @@ public StartRace(arena)
 		}
 	}
 	return 1;
+}
+
+UpdateRaceTDs(playerid)
+{
+	new day, hour, minute, second;
+	new elapsed = gettime() - RaceTime[playerid];
+	StoDHMS(elapsed, day, hour, minute, second);
+
+	PlayerTextDrawSetString(playerid, RaceTDs[playerid][4], sprintf("%d/18", CurrentRaceCP[playerid]));
+	PlayerTextDrawSetString(playerid, RaceTDs[playerid][6], sprintf("%02d:%02d", minute, second));
+	return 1;
+}
+
+ToggleRaceTextdraws(playerid, bool:on)
+{
+    if(on)
+    {
+		UpdateRaceTDs(playerid);
+
+        for(new i = 0 ; i < 9 ; i++)
+        {
+            PlayerTextDrawShow(playerid, RaceTDs[playerid][i]);
+        }
+    }
+	else
+	{
+        for(new i = 0 ; i < 9 ; i++)
+        {
+            PlayerTextDrawHide(playerid, RaceTDs[playerid][i]);
+        }		
+	}
 }
 
 CMD:race(playerid)
@@ -12095,21 +12278,23 @@ CMD:race(playerid)
 	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in a /race! Use /lobby to exit.");
 	if(inDM[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in deathmatch! Use /lobby to exit first.");
 
-	new RaceArenaCount[3] = 0;
+	new RaceArenaCount[4] = 0;
 	foreach(new i : Player)
 	{
 		if(inRace[i] == 0){RaceArenaCount[0]++;}
 		if(inRace[i] == 1){RaceArenaCount[1]++;}
 		if(inRace[i] == 2){RaceArenaCount[2]++;}
+		if(inRace[i] == 3){RaceArenaCount[3]++;}
 	}
-	Dialog_Show(playerid, JOINRACE, DIALOG_STYLE_TABLIST_HEADERS, "Choose an arena:",\
-	sprintf("ID\tName\tPlayers\tStatus\n\
-	(0)\tBayside Karting\t%d/5\t%s\n\
-	(1)\tOff Road #1\t%d/5\t%s\n\
-	(2)\tOff Road #2\t%d/5\t%s\n",\
-	RaceArenaCount[0], RaceArenaStarted[0] == true ? "{ffff00}In Progress" : (RaceArenaCount[0] < 5 ? "{00ff00}Free" : "{ff0000}Full!"),\
-	RaceArenaCount[1], RaceArenaStarted[1] == true ? "{ffff00}In Progress" : (RaceArenaCount[1] < 5 ? "{00ff00}Free" : "{ff0000}Full!"),\
-	RaceArenaCount[2], RaceArenaStarted[2] == true ? "{ffff00}In Progress" : (RaceArenaCount[2] < 5 ? "{00ff00}Free" : "{ff0000}Full!")), "Join", "Cancel");
+
+	new RaceSelectDialog[1024];
+	strcat(RaceSelectDialog, sprintf("ID\tName\tPlayers\tStatus\n"));
+	strcat(RaceSelectDialog, sprintf("(0)\t%s\t%d/5\t%s\n", RaceArenaNames[0], RaceArenaCount[0], RaceArenaStarted[0] == true ? "{ffff00}In Progress" : (RaceArenaCount[0] < 5 ? "{00ff00}Free" : "{ff0000}Full!")));
+	strcat(RaceSelectDialog, sprintf("(1)\t%s\t%d/5\t%s\n", RaceArenaNames[1], RaceArenaCount[1], RaceArenaStarted[1] == true ? "{ffff00}In Progress" : (RaceArenaCount[1] < 5 ? "{00ff00}Free" : "{ff0000}Full!")));
+	strcat(RaceSelectDialog, sprintf("(2)\t%s\t%d/5\t%s\n", RaceArenaNames[2], RaceArenaCount[2], RaceArenaStarted[2] == true ? "{ffff00}In Progress" : (RaceArenaCount[2] < 5 ? "{00ff00}Free" : "{ff0000}Full!")));
+	strcat(RaceSelectDialog, sprintf("(3)\t%s\t%d/5\t%s\n", RaceArenaNames[3], RaceArenaCount[3], RaceArenaStarted[3] == true ? "{ffff00}In Progress" : (RaceArenaCount[3] < 5 ? "{00ff00}Free" : "{ff0000}Full!")));
+
+	Dialog_Show(playerid, JOINRACE, DIALOG_STYLE_TABLIST_HEADERS, "Choose an arena:", RaceSelectDialog,"Join", "Cancel");
 
 	return 1;
 }
@@ -14109,10 +14294,12 @@ public OnPlayerConnect(playerid)
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
 
-	RaceVehSpawn[playerid][0] = -1;
-	RaceVehSpawn[playerid][1] = -1;
-	RaceVehSpawn[playerid][2] = -1;
+	for(new i = 0 ; i < 4 ; i++)
+	{
+		RaceVehSpawn[playerid][i] = -1;
+	}
 	CurrentRaceCP[playerid] = 0;
+	RaceTime[playerid] = 0;
 
 	WheelsMenuOpen[playerid] = false;
 	IsInTutorial[playerid] = false;
@@ -16187,8 +16374,12 @@ public PlayerActionTimer(playerid, action_type, target)
 					if(carWasRobbed[target] == true) return SendClientMessage(playerid, COLOR_ACMD, "[CAR ROBBERY]{ffffff} Failed to rob vehicle - vehicle was already robbed!");
 
 					carWasRobbed[target] = true;
-					ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-					TogglePlayerControllable(playerid, true);
+
+					if(playerWounded[playerid] <= 0)
+					{
+						ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+						TogglePlayerControllable(playerid, true);
+					}
 					SetPlayerShot(playerid, "Police cruiser robbery");
 					PlayerInfo[playerid][CarsRobbed]++;		
 					if(PlayerInfo[playerid][CarsRobbed] % 15 == 0)
@@ -24290,6 +24481,22 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 		}
 	}
 
+	if((inRace[playerid] > -1) && (newstate == PLAYER_STATE_ONFOOT && oldstate == PLAYER_STATE_DRIVER))
+	{
+		if(IsValidVehicle(RaceVeh[playerid]))
+		{
+			SetTimerEx("PutPlayerInVehicleDelayedEx", 1000, false, "iii", playerid, RaceVeh[playerid], 0);
+			SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Do not exit your vehicle! {c9c9c9}(you'll be returned in a second)");
+
+		 	if(HUDStatus[playerid]){ ToggleRaceTextdraws(playerid, true); }
+		}
+		else
+		{
+			ForceToLobby(playerid);
+			SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have been disqualified from the race due to destroying your vehicle.");			
+		}
+	}
+
 	if(newstate == PLAYER_STATE_PASSENGER || newstate == PLAYER_STATE_DRIVER)
 	{
 		new vid = GetPlayerVehicleID(playerid);
@@ -31541,6 +31748,12 @@ public OnPlayerDeath(playerid, killerid, reason)
 		}
 	}
 
+	if(inRace[playerid] > -1)
+	{
+		ForceToLobby(playerid);
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You (somehow) died and have been disqualified from the race!");
+	}
+
 	if(inDM[playerid] > -1 && inDM[killerid] > -1)
 	{
 		new deathText[70];
@@ -38133,6 +38346,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Car bombs can't be planted in the same car twice anymore.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bug fixes, such as dead players getting unfrozen, etc.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed the side panels from helicopters due to too many bugs.\n");
 
@@ -40795,7 +41009,7 @@ CMD:respawnme(playerid) return cmd_kill(playerid);
 CMD:kill(playerid)
 {
 	if(Iter_Contains(Fugitives, playerid) && playerWounded[playerid] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't do this right now.");
-	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a race! {c9c9c9}(use /lobby or exit your vehicle to leave)");
+	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a race! {c9c9c9}(use /lobby to leave)");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(beingCuffed[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while being cuffed!");
 	if(gameStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The copchase is about to start, you cannot use this.");
