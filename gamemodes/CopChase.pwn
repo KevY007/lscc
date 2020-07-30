@@ -36352,13 +36352,26 @@ CMD:ann(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
   	new iText[ 256 ];
-  	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ann(ounce) (text)");
+  	if(sscanf(params, "s[256]", iText))
+	{
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ann(ounce) (text)");
+		SendClientMessageEx(playerid, COLOR_USAGE, "[TIP] You can change text colors! Note that changing them a lot can cut off text.");
+		SendClientMessageEx(playerid, -1, "~r~ => {ff0000}RED{ffffff} | ~b~ => {3333ff}BLUE{ffffff} | ~g~ => {00ff00}GREEN{ffffff} | ~y~ => {ffff00}YELLOW{ffffff} | ~w~ => WHITE");
+		return 1;
+	}
 	new text[256];
 
 	new name[64] = "Player";
 
 	if(PlayerInfo[playerid][Donator]) name = DonatorLevelName(playerid, true);
 	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null")) name = AdminLevelName(playerid, true);
+
+	/*	COLOR CODES IN ANNOUNCEMENTS - BASIC COLORS ONLY	*/
+	if(strfind(iText, "~r~", true) != -1){ strreplace(iText, "~r~", "{FF0000}"); }
+	if(strfind(iText, "~b~", true) != -1){ strreplace(iText, "~b~", "{3333FF}"); }
+	if(strfind(iText, "~w~", true) != -1){ strreplace(iText, "~w~", "{FFFFFF}"); }
+	if(strfind(iText, "~g~", true) != -1){ strreplace(iText, "~g~", "{00FF00}"); }
+	if(strfind(iText, "~y~", true) != -1){ strreplace(iText, "~y~", "{FFFF00}"); }
 
 	format(text, 256, "{8bbc8b}[ ANNOUNCEMENT ]  {FFFFFF}%s {FFFFFF}%s: %s", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), iText);
   	new
@@ -38400,6 +38413,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
 	if(IsPlayerTurk[playerid]) strcat(update, "Artik bazi oyunlar sizin icin turkce baslayacak ve gorevlerdeki amaclarinizi daha iyi anlayabileceksiniz.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now spectate staff members who are in copchase in order to catch staff rule breakers.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Staff members can now change colors of announcement messages! {c9c9c9}(use /ann without any parameters for color list)\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Senior Admins+ can now properly create side entrances without any issues by using the 'sideentrance' parameter.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A pickup will now show inside interiors where the exit is.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
