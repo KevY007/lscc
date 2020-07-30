@@ -151,6 +151,7 @@ stock PlaySoundNear(soundid, Float:range, Float:soundx, Float:soundy, Float:soun
 }
 
 new YoutuberStartEvent = true;
+new PlayerVotedMap = 0;
 
 new bool:IsPlayerTurk[MAX_PLAYERS];
 
@@ -9772,6 +9773,11 @@ forward HourUpdateTimer();
 public HourUpdateTimer()
 {
 	if(!YoutuberStartEvent) YoutuberStartEvent = true; // allowing them to start events again
+	if(PlayerVotedMap > 0) 
+	{
+		PlayerVotedMap--; // decreasing time before players can vote for next map
+		if(PlayerVotedMap == 0) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, "Six hours have passed, players can now use {ffff00}/selectnextmap");
+	}
 	UpdateLobbyLeaderboard();
 	foreach(new i : Clans)
 	{
@@ -9854,6 +9860,8 @@ public OnGameModeInit()
 	SetTimer("HourUpdateTimer", 3600000, true);
 	ClanWarOn = false;
 	BombPlanted = false;
+
+	PlayerVotedMap = 0;
 
 	N_word_count = 0;
 
@@ -16019,6 +16027,15 @@ CMD:requestcar(playerid)
 	GetPlayerPos(playerid, playX, playY, playZ);
 	if(PlayerInfo[playerid][currentTeam] == 1)
 	{
+
+		foreach(new f : Fugitives)
+		{
+			if(IsPlayerInRangeOfPoint(f, 35.0, playX, playY, playZ))
+			{
+				return SendClientMessage(playerid, COLOR_YELLOW, "Mechanic (phone): Unfortunately, we can't deliver the vehicle right now since the fugitives are too close!");
+			}
+		}
+
 		if(PlayerInfo[playerid][Donator] < 5 && PlayerInfo[playerid][CopCar] == 411)
 		{
 			carToSpawn = 596;
@@ -34127,6 +34144,7 @@ CMD:a(playerid, const params[])
     new iStr[256];
 	if(sscanf(params, "s[256]", iStr)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] a(dmin) <text>");
 
+	if(strfind(iStr, "`", true) != -1){ strreplace(iStr, "`", "'"); }
 
 	new prntStr[256];
 	format(prntStr, 256, "[A] %s: %s", PlayerName(playerid, true), iStr);
@@ -34497,13 +34515,38 @@ CMD:c(playerid, const params[])
 {
 	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any clan!");
 	if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
-	new iText[100];
-	if(sscanf(params, "s[100]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] c [Text]");
+	new iText[256];
+	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] c [Text]");
+	
+	new text[256];
+	format(text, sizeof(text),"[%s] %s: %s", PlayerInfo[playerid][ClanRank], PlayerName(playerid, true), iText);
+	new string2[135], splitpos;
+	new len = strlen(text);
+	if(len > 135)
+	{
+		for(new c = 135; c > 0; c--)
+		{
+			if(text[c] == ' ' || text[c] ==  ',' || text[c] ==  '.')
+			{
+				splitpos = c;
+				break;
+			}
+		}
+		strcat(string2, sprintf("[%s] %s: ..", PlayerInfo[playerid][ClanRank], PlayerName(playerid, true)));
+		strcat(string2, text[splitpos]);
+		text[splitpos] = EOS;
+	}	
+
 	foreach(new p : Player)
 	{
 		if(PlayerInfo[p][LoggedIn] && PlayerInfo[p][ClanID] == PlayerInfo[playerid][ClanID])
 		{
-			SendClientMessageEx(p, 0x189A0EFF, "[%s] %s: %s", PlayerInfo[playerid][ClanRank], PlayerName(playerid, true), iText);
+			if(len > 128)
+			{
+				SendClientMessageEx(p, 0x189A0EFF, text);
+				SendClientMessageEx(p, 0x189A0EFF, string2);
+			}
+			else SendClientMessageEx(p, 0x189A0EFF, text);		
 		}
 		if(SpyType[p] == SPY_TYPE_CLAN && SpyID[p] == PlayerInfo[playerid][ClanID])
 		{
@@ -35438,10 +35481,17 @@ CMD:makeyoutuber(playerid, const params[])
 CMD:snm(playerid)return cmd_selectnextmap(playerid);
 CMD:selectnextmap(playerid)
 {
-	if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
-	if(PlayerInfo[playerid][Admin] <= 0 && PlayerInfo[playerid][Youtuber] >= 1)
+	//if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(PlayerInfo[playerid][Admin] <= 0)
 	{
-		if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
+		if(PlayerInfo[playerid][Youtuber] >= 1)
+		{
+			if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
+		}
+		else
+		{
+			if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
+		}
 	}
 	static strDlg[6144];
 	format(strDlg, 6144, "{FFFFFF}Map ID\t{FFFFFF}Map Name\tStatus\n");
@@ -36200,6 +36250,7 @@ CMD:o(playerid, const params[])
 
 	if(strfind(iText, "nigger", true) != -1) strreplace(iText, "nigger", "cool guy");
 	if(strfind(iText, "nigga", true) != -1){ N_word_count++; }
+	if(strfind(iText, "`", true) != -1){ strreplace(iText, "`", "'"); }
 
 	new text[256];
 	new name[64] = "Player";
@@ -36207,7 +36258,8 @@ CMD:o(playerid, const params[])
 	name = DonatorLevelName(playerid, true);
 	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null")) name = AdminLevelName(playerid, true);
 
-	format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
+	//format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
+	format(text, 256, "(( [OOC] %s {FFFFFF}%s (%d): %s ))", name, PlayerName(playerid, true), playerid, iText);
 
   	new
 			string2[135],
@@ -36224,7 +36276,8 @@ CMD:o(playerid, const params[])
 			    break;
 			}
 		}
-		strcat(string2, sprintf("{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: ..", name, PlayerName(playerid, true), playerid));
+		//strcat(string2, sprintf("{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: ..", name, PlayerName(playerid, true), playerid));
+		strcat(string2, sprintf("(( [OOC] %s {FFFFFF}%s (%d): ..", name, PlayerName(playerid, true), playerid));
 		strcat(string2, text[splitpos]);
 		text[splitpos] = EOS;
 	}
@@ -36236,7 +36289,7 @@ CMD:o(playerid, const params[])
 			if(IsPlayerTurk[f]){
 				if(PlayerInfo[f][OOCStatus] == false) continue;
 
-				if(len > 128)
+				if(len > 135)
 				{
 					SendClientMessageEx(f, -1, text);
 					SendClientMessageEx(f, -1, string2);
@@ -36252,7 +36305,7 @@ CMD:o(playerid, const params[])
 			if(!IsPlayerTurk[f]){
 				if(PlayerInfo[f][OOCStatus] == false) continue;
 
-				if(len > 128)
+				if(len > 135)
 				{
 					SendClientMessageEx(f, -1, text);
 					SendClientMessageEx(f, -1, string2);
@@ -38341,17 +38394,20 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] Clan war initiators can now {ffff00}change team sizes{ffffff} for wars!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a new textdraw-based tutorial to the server made by {ffff00}CroatiaGM.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a display textdraw showing how much score/tokens you received or lost.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Normal players without ranks can now {ffff00}select the next map every six hours!{ffffff} (the timer is global, m\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Cops can no longer /requestcar if a fugitive is less than 35 meters away from them.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A brand new {ffff00}donator wheels (/dw){ffffff} system was implemented - you can now choose wheels, and they will save too!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
+	if(IsPlayerTurk[playerid]) strcat(update, "Artik bazi oyunlar sizin icin turkce baslayacak ve gorevlerdeki amaclarinizi daha iyi anlayabileceksiniz.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now spectate staff members who are in copchase in order to catch staff rule breakers.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Senior Admins+ can now properly create side entrances without any issues by using the 'sideentrance' parameter.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A pickup will now show inside interiors where the exit is.\n");
-	strcat(update, "Artik bazi oyunlar sizin icin turkce baslayacak ve gorevlerdeki amaclarinizi daha iyi anlayabileceksiniz.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Car bombs can't be planted in the same car twice anymore.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan chat text will now go into next line instead of cutting off if too long. Similar issue with OOC chat was fixed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bug fixes, such as dead players getting unfrozen, etc.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
@@ -38680,10 +38736,10 @@ CMD:settag(playerid, const params[])
 CMD:tag(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Donator] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, gold donators+ only!");
-	new tag[30];
-	if(sscanf(params, "s[30]", tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /tag <tag name | 'null' to disable>");
-	if(strlen(tag) > 30) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Maximum 30 characters allowed!");
-	format(CustomDonorTag[playerid], 30, "%s", tag);
+	new tag[16];
+	if(sscanf(params, "s[16]", tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /tag <tag name | 'null' to disable>");
+	if(strlen(tag) > 16) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Maximum 16 characters allowed!");
+	format(CustomDonorTag[playerid], 16, "%s", tag);
 	if(!strcmp(tag, "null")) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have disabled your custom donator tag!");
 	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Donator tag set to %s !", tag);
 	return 1;
@@ -41950,12 +42006,22 @@ CMD:nextmap(playerid)
 Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
-	if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	//if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
     if(listitem > sizeof(mapLocations) || listitem < 0) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
 	if(EnabledMap[listitem] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This map is currently disabled!");
 	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	nextGameMap = listitem;
-	if(PlayerInfo[playerid][Youtuber] >= 1 && PlayerInfo[playerid][Admin] <= 0) YoutuberStartEvent = false;
+	if(PlayerInfo[playerid][Admin] <= 0)
+	{
+		if(PlayerInfo[playerid][Youtuber] >= 1)
+		{
+			YoutuberStartEvent = false;
+		}
+		else
+		{
+			PlayerVotedMap = 6;
+		}
+	}
 	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", TimeDate(), mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	return 1;
 }
