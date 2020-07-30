@@ -36199,11 +36199,7 @@ CMD:o(playerid, const params[])
   	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] o(oc) (text)");
 
 	if(strfind(iText, "nigger", true) != -1) strreplace(iText, "nigger", "cool guy");
-	if(strfind(iText, "nigga", true) != -1){ strreplace(iText, "nigga", "infant"); N_word_count++; }
-	if(strfind(iText, "retard", true) != -1) strreplace(iText, "retard", "spongebob");
-	if(strfind(iText, "pussy", true) != -1) strreplace(iText, "pussy", "cupcake");
-	if(strfind(iText, "pussies", true) != -1) strreplace(iText, "pussies", "cupcakes");
-	if(strfind(iText, "shit", true) != -1) strreplace(iText, "shit", "the brown stuff");
+	if(strfind(iText, "nigga", true) != -1){ N_word_count++; }
 
 	new text[256];
 	new name[64] = "Player";
@@ -37647,7 +37643,7 @@ CMD:playerstatus(playerid, const params[])
 
 	new Float:HP, Float:AR;
 	GetPlayerHealth(target, HP);
-	GetPlayerHealth(target, AR);
+	GetPlayerArmour(target, AR);
 
 	new tpName[65];
 	if(PlayerInfo[target][InsideTp] > -1) format(tpName, sizeof(tpName), "%s", TeleportInfo[PlayerInfo[target][InsideTp]][Name]);
@@ -38359,6 +38355,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bug fixes, such as dead players getting unfrozen, etc.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed swear word censorships {c9c9c9}(they were only a joke, nothing else)\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed the side panels from helicopters due to too many bugs.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
