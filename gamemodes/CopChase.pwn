@@ -613,7 +613,16 @@ enum ReportData
 new ReportInfo[MAX_REPORTS][ReportData];
 new ReportTimer[MAX_PLAYERS];
 
-new TagColor[MAX_PLAYERS][8];
+new DonorColors[6][] =
+{
+	"{FF0000}",
+	"{FFFF00}",
+	"{00FF00}",
+	"{8888FF}",
+	"{000000}",
+	"{FFFFFF}"
+};
+new TagColor[MAX_PLAYERS];
 
 enum VoteKickData
 {
@@ -5832,7 +5841,7 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 			}
 			else if(color)
 			{
-				if(strcmp(TagColor[playerid], "NOCOLOR!"))
+				if(TagColor[playerid] == -1)
 				{
 					switch(PlayerInfo[playerid][Donator])
 					{
@@ -5844,7 +5853,7 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 				}
 				else
 				{
-					format(name, sizeof(name), "%s%s", TagColor[playerid], CustomDonorTag[playerid]);
+					format(name, sizeof(name), "%s%s", DonorColors[TagColor[playerid]], CustomDonorTag[playerid]);
 				}
 			}		
 		}
@@ -5858,7 +5867,7 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 		}
 		else if(color)
 		{
-			if(strcmp(TagColor[playerid], "NOCOLOR!"))
+			if(TagColor[playerid] == -1)
 			{
 				switch(PlayerInfo[playerid][Donator])
 				{
@@ -5870,7 +5879,7 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 			}
 			else
 			{
-				format(name, sizeof(name), "%s%s", TagColor[playerid], CustomDonorTag[playerid]);
+				format(name, sizeof(name), "%s%s", DonorColors[TagColor[playerid]], CustomDonorTag[playerid]);
 			}
 		}			
 	}
@@ -14345,7 +14354,7 @@ public OnPlayerConnect(playerid)
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
 
-	format(TagColor[playerid], 8, "NOCOLOR!");
+	TagColor[playerid] = -1;
 
 	for(new i = 0 ; i < 4 ; i++)
 	{
@@ -28747,7 +28756,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 	locationCount = 1;
 
 	KillTimer(allowCopsShootTimer);
-	allowCopsShootTimer = SetTimer("allowCopsToShoot", 25000, false);
+	allowCopsShootTimer = SetTimer("allowCopsToShoot", 120000, false);
 	
 	KillTimer(CollisionTimer);
 	CollisionCount = 0;
@@ -38449,11 +38458,14 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan chat text will now go into next line instead of cutting off if too long. Similar issue with OOC chat was fixed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Extra AR loadout for both teams decreased to 255 armour. It has also been fixed to work properly now.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bug fixes, such as dead players getting unfrozen, etc.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed swear word censorships {c9c9c9}(they were only a joke, nothing else)\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed the side panels from helicopters due to too many bugs.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
@@ -38491,9 +38503,8 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Staff members can now change colors of announcement messages! {c9c9c9}(use /ann without any parameters for color list)\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Senior Admins+ can now properly create side entrances without any issues by using the 'sideentrance' parameter.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A pickup will now show inside interiors where the exit is.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players in copchase will now receive weapons after {ffff00}two minutes{ffffff} instead of 25 seconds...\n");
+	strcat(update, "... meaning you will have to focus on driving and evading a bit more. If you enter an interior, you instantly receive guns.");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -38820,24 +38831,25 @@ CMD:tagcolor(playerid, const params[])
 	new input[12];
 	if(sscanf(params, "s[12]", input))
 	{
-		SendClientMessage(playerid, COLOR_ACMD, "[#]{ffffff} You can enter {c9c9c9}/tagcolor remove{ffffff} to set it back to default.");
-
-		Dialog_Show(playerid, CHANGETAGCOLOR, DIALOG_STYLE_INPUT, "Enter a color hex code.",\
-		"{ffffff}Enter a HEX code for your tag color in the box below - you can choose ANY color.\n\n\
-		{00FF00}TIP:{ffffff} You can use {ffff00}htmlcolorcodes.com/color-picker/{ffffff} to pick a colour.\n\
-		The hex colour format is {ff0000}RR{00ff00}GG{0000ff}BB {ffffff} - copy it and paste it below.\n\n\
-		{ff0000}NOTE:{ffffff} This only works with custom /tag. Also, attempting to impersonate staff with this command\n\
-		will result in a ban or even instant removal of your VIP status!", "Enter", "Cancel");
+		new colDialog[256];
+		for(new i = 0 ; i < sizeof(DonorColors) ; i++)
+		{
+			strcat(colDialog, sprintf("%s%s\n", DonorColors[i], CustomDonorTag[playerid]));
+		}
+		Dialog_Show(playerid, CHANGETAGCOLOR, DIALOG_STYLE_LIST, "Choose a color:", colDialog, "Select", "Close");
+		SendClientMessage(playerid, COLOR_ACMD, "[#]{ffffff} You can use {c9c9c9}/tagcolor reset{ffffff} to change to default.");
 	}
 	else
 	{
-		if(!strcmp(input, "remove"))
+		if(!strcmp(input, "reset"))
 		{
-			format(TagColor[playerid], 8, "NOCOLOR!");
-			SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You set your custom tag color back to default!");
+			TagColor[playerid] = -1;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have reset your tag color to default!");
 		}
-		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Invalid option! Valid option is {ffff00}remove{ffffff}.");
+		else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} /tagcolor reset!");
 	}
+
+
 	return 1;
 }
 Dialog:CHANGETAGCOLOR(playerid, response, listitem, inputtext[])
@@ -38845,11 +38857,8 @@ Dialog:CHANGETAGCOLOR(playerid, response, listitem, inputtext[])
 	if(!response) return 0;
 	if(PlayerInfo[playerid][Donator] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, platinum donators+ only!");
 
-	new len = strlen(inputtext);
-	if(len != 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} HEX color can have 6 characters only! No more, no less.");
-
-	format(TagColor[playerid], 8, "{%s}", inputtext);
-	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "You have set your custom tag colour to this: %s", DonatorLevelName(playerid, true));
+	TagColor[playerid] = listitem;
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You've changed your donator color to this: %s%s", DonorColors[TagColor[playerid]], CustomDonorTag[playerid]);
 	return 1;
 }
 
