@@ -169,7 +169,9 @@ enum pAFKPos
 }
 new PlayerLastPos[MAX_PLAYERS][pAFKPos];
 
-new MINIMUM_WAR_MEMBERS = 3; // will be adjustable ingame for debug purposes ; used to adjust how many players are required for war
+new MINIMUM_WAR_MEMBERS = 3; // can be adjusted by normal players now
+new WAR_ROUNDS = 5;	// can be selected upon starting the war
+new CURRENT_WAR_MAP = 0; // idenfitying which random map is being played, for /addtowar and shit
 
 ShowPlayerOnScoreBoard(playerid, toplayerid, bool:show)
 {
@@ -610,6 +612,8 @@ enum ReportData
 }
 new ReportInfo[MAX_REPORTS][ReportData];
 new ReportTimer[MAX_PLAYERS];
+
+new TagColor[MAX_PLAYERS][8];
 
 enum VoteKickData
 {
@@ -1062,6 +1066,7 @@ new bool: botPMMsg = true;
 
 new bool:ClanWarOn = false; // is a clan war being led now
 new Iterator:WarMembers<MAX_PLAYERS>;
+new Iterator:WarMapsPlayed<8>;
 new WarTeam[MAX_PLAYERS] = -1;
 new WarClan[2]; // 0 - initiating clan ; 1 - accepting clan
 new WarRound = -1;
@@ -1070,7 +1075,7 @@ new WarMembers[2]; // shows how many members each team has
 new bool:diedInWar[MAX_PLAYERS] = false;
 new ClanTimer; // clan war handler
 
-new Float:WarLocs1[7][3][4] = // spawn locations for initiating team
+new Float:WarLocs1[8][3][4] = // spawn locations for initiating team
 {
 	// X - Y - Z - A 
 	// RC Battlegrounds - INT 10
@@ -1114,9 +1119,15 @@ new Float:WarLocs1[7][3][4] = // spawn locations for initiating team
 		{-1535.2992,1673.6040,5177.5210,1.2184},
 		{-1538.6678,1673.9091,5177.5210,359.7300},
 		{-1541.4362,1674.2301,5177.5210,359.3384}		
+	},
+	// kriminal - LV Warzone - INT 0
+	{
+		{1110.9539,1767.2373,10.8203,101.2099},
+		{1111.7933,1749.4990,10.8203,6.9328},
+		{1114.0385,1786.3848,10.8203,177.5549}		
 	}
 };
-new Float:WarLocs2[7][3][4] = // spawn locations for accepting team
+new Float:WarLocs2[8][3][4] = // spawn locations for accepting team
 {
 	// X - Y - Z - A 
 	// RC Battlegrounds - INT 10
@@ -1160,6 +1171,12 @@ new Float:WarLocs2[7][3][4] = // spawn locations for accepting team
 		{-1631.3987,1749.8713,5177.5210,272.7167},
 		{-1631.4911,1752.8933,5177.5210,270.7192},
 		{-1631.1715,1756.2911,5177.5210,270.7192}		
+	},
+	// kriminal - LV Warzone
+	{
+		{1028.1071,1754.2594,10.8203,276.4417},
+		{1022.6995,1735.8281,10.8203,329.6603},
+		{1022.5002,1772.0891,10.8203,192.3064}		
 	}
 };
 
@@ -5772,6 +5789,7 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 			}
 			else if(color)
 			{
+
 				switch(PlayerInfo[playerid][Donator])
 				{
 					case 1: format(name, sizeof(name), "{CD7F32}Bronze Donator");
@@ -5814,12 +5832,19 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 			}
 			else if(color)
 			{
-				switch(PlayerInfo[playerid][Donator])
+				if(strcmp(TagColor[playerid], "NOCOLOR!"))
 				{
-					case 3:format(name, sizeof(name), "{FFD70F}%s", CustomDonorTag[playerid]);
-					case 4:format(name, sizeof(name), "{9DB7C9}%s", CustomDonorTag[playerid]);
-					case 5:format(name, sizeof(name), "{e0115f}%s", CustomDonorTag[playerid]);
-					default:format(name, sizeof(name), "{ff0000}%s", CustomDonorTag[playerid]);
+					switch(PlayerInfo[playerid][Donator])
+					{
+						case 3:format(name, sizeof(name), "{FFD70F}%s", CustomDonorTag[playerid]);
+						case 4:format(name, sizeof(name), "{9DB7C9}%s", CustomDonorTag[playerid]);
+						case 5:format(name, sizeof(name), "{e0115f}%s", CustomDonorTag[playerid]);
+						default:format(name, sizeof(name), "{ff0000}%s", CustomDonorTag[playerid]);
+					}
+				}
+				else
+				{
+					format(name, sizeof(name), "%s%s", TagColor[playerid], CustomDonorTag[playerid]);
 				}
 			}		
 		}
@@ -5833,12 +5858,19 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 		}
 		else if(color)
 		{
-			switch(PlayerInfo[playerid][Donator])
+			if(strcmp(TagColor[playerid], "NOCOLOR!"))
 			{
-				case 3:format(name, sizeof(name), "{FFD70F}%s", CustomDonorTag[playerid]);
-				case 4:format(name, sizeof(name), "{9DB7C9}%s", CustomDonorTag[playerid]);
-				case 5:format(name, sizeof(name), "{e0115f}%s", CustomDonorTag[playerid]);
-				default:format(name, sizeof(name), "{ff0000}%s", CustomDonorTag[playerid]);
+				switch(PlayerInfo[playerid][Donator])
+				{
+					case 3:format(name, sizeof(name), "{FFD70F}%s", CustomDonorTag[playerid]);
+					case 4:format(name, sizeof(name), "{9DB7C9}%s", CustomDonorTag[playerid]);
+					case 5:format(name, sizeof(name), "{e0115f}%s", CustomDonorTag[playerid]);
+					default:format(name, sizeof(name), "{ff0000}%s", CustomDonorTag[playerid]);
+				}
+			}
+			else
+			{
+				format(name, sizeof(name), "%s%s", TagColor[playerid], CustomDonorTag[playerid]);
 			}
 		}			
 	}
@@ -6264,11 +6296,13 @@ forward ClearClanWar();
 public ClearClanWar()
 {
 	ClanWarOn = false;
+	MINIMUM_WAR_MEMBERS = 3;
 	foreach(new w : WarMembers)
 	{
 		SetPlayerHealth(w, 0.0);
 	}
 	Iter_Clear(WarMembers);
+	Iter_Clear(WarMapsPlayed);
 	WarClan[0] = -1;
 	WarClan[1] = -1;
 	WarRound = -1;
@@ -6282,6 +6316,7 @@ public ClearClanWar()
 		WarTeam[p] = -1;
 		SetPVarInt(p, "RequestingWarWith", -1);
 		SetPVarInt(p, "RequestedWarMembers", 3);
+		SetPVarInt(p, "RequestedWarRounds", 5);
 		diedInWar[p] = false;
 	}
 	printf("[CLAN WAR] Clan war has been cleared.");
@@ -10095,7 +10130,7 @@ public OnGameModeInit()
 				`TotalKills` int(11) NOT NULL DEFAULT '0', \
 				`TotalDeaths` int(11) NOT NULL DEFAULT '0', \
 				`ClanMOTD` char(127) NOT NULL DEFAULT 'N/A', \
-				`ClanSkin` int(11) NOT NULL DEFAULT '264', \
+				`ClanSkin` int(11) NOT NULL DEFAULT '285', \
 				`CarsUnlocked` varchar(1024) NOT NULL DEFAULT '0|', \
 				`WarWins` int(11) NOT NULL DEFAULT '0', \
 				PRIMARY KEY (`ID`))", false);
@@ -11247,6 +11282,7 @@ CMD:animhelp(playerid, const params[]) return cmd_animlist(playerid, params);
 CMD:stats(playerid, const params[])
 {
 	ShowStats(playerid, playerid);
+	HidePlayerRewards(playerid);
 	return 1;
 }
 
@@ -11809,6 +11845,7 @@ ForceToLobby(playerid)
 
 	inRace[playerid] = -1;
 
+	ToggleWarTextdraws(playerid, false);
 	
 	SetWantedLevel(playerid, 0);
 	PlayerInfo[playerid][inGame] = false;
@@ -11920,6 +11957,9 @@ CMD:lobby(playerid, const params[])
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Lobby");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sending you to the Lobby! ");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Auto Join has been turned {00FF33}ON{FFFFFF}.");
+
+	HidePlayerRewards(playerid);
+
 	inDM[playerid] = -1;
 
 	if(inRace[playerid] > -1)
@@ -12324,6 +12364,9 @@ CMD:dm(playerid, const params[])
 	    {
 	    	if(!Iter_Contains(DerbyVehicles, gameVehicle[playerid]) && !Iter_Contains(GameVehicles, gameVehicle[playerid])) DestroyVehicle(gameVehicle[playerid]), gameVehicle[playerid] = INVALID_VEHICLE_ID;
 	    }
+
+		HidePlayerRewards(playerid);
+
 		static dmArenas[1024];
 		format(dmArenas, 1024, "Arena Name\tPlayers\tStatus\n");
 		new arenaPlayers[sizeof(DMArenas)];
@@ -14302,6 +14345,8 @@ public OnPlayerConnect(playerid)
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
 
+	format(TagColor[playerid], 8, "NOCOLOR!");
+
 	for(new i = 0 ; i < 4 ; i++)
 	{
 		RaceVehSpawn[playerid][i] = -1;
@@ -14338,6 +14383,7 @@ public OnPlayerConnect(playerid)
 	WarTeam[playerid] = -1;
 	SetPVarInt(playerid, "RequestingWarWith", -1);
 	SetPVarInt(playerid, "RequestedWarMembers", 3);
+	SetPVarInt(playerid, "RequestedWarRounds", 3);
 
 	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 
@@ -17708,6 +17754,7 @@ CMD:setteam(playerid, const params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_RED, "Target is not spawned!");
 	if(gameStatus != 1) return SendClientMessageEx(playerid, COLOR_RED, "There is no current ongoing game!");
+	if(inRace[target] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is in a race! Send them to the lobby fist.");
 	if(Iter_Contains(Cops, target)) Iter_Remove(Cops, target);
 	if(Iter_Contains(Fugitives, target)) Iter_Remove(Fugitives, target);
 
@@ -17804,6 +17851,12 @@ CMD:setteam(playerid, const params[])
 		UpdatePlayerToys(target);
 		UpdatePlayerVariable(target);
 		HidePlayerFromMap(target);
+
+		SetPlayerTeam(target, PlayerInfo[target][currentTeam]);
+
+		SendAdminMessage(sprintf("%s set %s's team to %s.", PlayerName(playerid, true), PlayerName(target, true), 
+		(PlayerInfo[target][currentTeam] == 1 ? "Cop" : "Fugitive")));
+		Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Set %s's team to %s.", TimeDate(), PlayerName(playerid, true), PlayerName(target, true));
 		return 1;
 	}
 	else if(!strcmp(team, "fugitive"))
@@ -17859,16 +17912,15 @@ CMD:setteam(playerid, const params[])
 		ShowPlayerOnMap(target);
 
 		GiveFugitiveWeapons(target);
+
+		SetPlayerTeam(target, PlayerInfo[target][currentTeam]);
+
+		SendAdminMessage(sprintf("%s set %s's team to %s.", PlayerName(playerid, true), PlayerName(target, true), 
+		(PlayerInfo[target][currentTeam] == 1 ? "Cop" : "Fugitive")));
+		Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Set %s's team to %s.", TimeDate(), PlayerName(playerid, true), PlayerName(target, true));
 		return 1;
 	}
-	else SendClientMessageEx(playerid, COLOR_USAGE, "There is only cop or fugitive team!");
-
-	SetPlayerTeam(target, PlayerInfo[target][currentTeam]);
-
-	SendAdminMessage(sprintf("%s set %s's team to %s.", PlayerName(playerid, true), PlayerName(target, true), 
-	(PlayerInfo[target][currentTeam] == 1 ? "Cop" : "Fugitive")));
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Set %s's team to %s.", TimeDate(), PlayerName(playerid, true), PlayerName(target, true));
-	return 1;
+	else return SendClientMessageEx(playerid, COLOR_USAGE, "There is only cop or fugitive team!");
 }
 
 forward CrashCheck(playerid);
@@ -19196,6 +19248,8 @@ public RepairVehicleTires(vehicleid)
 forward public Unfreeze(playerid);
 public Unfreeze(playerid)
 {
+	HidePlayerRewards(playerid);
+
 	if(PlayerInfo[playerid][inGame] && playerWounded[playerid])
 	{
 		TogglePlayerControllable(playerid, false);
@@ -24747,7 +24801,7 @@ public SpawnBS()
 			SetPlayerFacingAngle(i, mapLocations[gameMap][rand][3]);
 
 			SetPlayerHealth(i, 150);
-			SetPlayerArmour(i, 400);
+			SetPlayerArmour(i, 255);
 
 			GivePlayerWeapon(i, 24, 100);
 			GivePlayerWeapon(i, 25, 100);
@@ -27519,6 +27573,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		{
 			RoundKills[i][wep] = 0;
 		}
+
+		HidePlayerRewards(i);
 
 		Iter_Clear(VehicleKeys[i]);
 
@@ -30484,7 +30540,7 @@ Dialog:LOADOUT_COP_SELL(playerid, response, listitem, inputtext[])
 			{
 				selectionID[playerid] = 10;
 				Dialog_Show(playerid, SELLLOADOUT, DIALOG_STYLE_MSGBOX, "Sell Loadout",\
-				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nSWAT Armour (300 AR), Shotgun, Deagle", "Sell", "Close");
+				"{ffff00}You will receive {00ff00}1/2 {ffff00}of the price you paid for this loadout:\nSWAT Armour (255 AR), Shotgun, Deagle", "Sell", "Close");
 			}
 		}
 		case 6:
@@ -31082,7 +31138,7 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
 				1s to deploy beanbag\t%s60 Arrests\r\n\
 				+10m Beanbag Range\t%s75 Arrests\r\n\
-				Heavy Armour (300 AR) & Bomb Suit\t%s100 Arrests\r\n\
+				Heavy Armour (255 AR) & Bomb Suit\t%s100 Arrests\r\n\
 				+1 STIM shot\t%s3000 Score\r\n", PlayerInfo[playerid][Arrests] >= 60 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Arrests] >= 75 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Arrests] >= 100 ? availCol : unavailCol,
@@ -31123,7 +31179,7 @@ CMD:loadout(playerid, const params[])
 			5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
 			6\tSilenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
 			7\tDeagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
-			10\tSWAT Armour (300 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
+			10\tSWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
 			12\tBomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");
 	}
 	else if(!strcmp(option, "fugitive"))
@@ -31163,7 +31219,7 @@ CMD:loadout(playerid, const params[])
 				5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
 				6\tSilenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
 				7\tDeagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
-				10\tSWAT Armour (300 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
+				10\tSWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
 				12\tBomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");			
 		}
 		else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout sell <cop/fugitive>");
@@ -31343,7 +31399,7 @@ GiveFugitiveWeapons(f)
 			}
 			case 11:
 			{
-				SetPlayerArmour(f, 500.0);
+				SetPlayerArmour(f, 255.0);
 				GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
 				GivePlayerWeapon(f, 24, 20 + (extraDglShotAmmo / 2));
 
@@ -31459,7 +31515,7 @@ GiveCopWeapons(c)
 					}
 					switch(PlayerInfo[c][CustomLoadoutCop][3])
 					{
-						case 3: SetPlayerArmour(c, 300.0);
+						case 3: SetPlayerArmour(c, 255.0);
 						case 4: 
 						{
 							PlayerInfo[c][STIMBullets]++;
@@ -31500,7 +31556,7 @@ GiveCopWeapons(c)
 				}
 				case 10:
 				{
-					SetPlayerArmour(c, 450.0);
+					SetPlayerArmour(c, 255.0);
 					GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
 					GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
 
@@ -32801,6 +32857,8 @@ public TimeUpdate()
 	{
 		foreach(new i : Player)
 		{
+			HidePlayerRewards(i);
+
 			if(isPlayerAFK(i, 10 * 60) && PlayerInfo[i][LoggedIn] == true && !PlayerInfo[i][Admin]) 
 			{
 				if(GetTickDiff(GetTickCount(), PlayerInfo[i][LoginTick]) > 2500 && PlayerInfo[i][LoginTick] != 0)
@@ -37050,6 +37108,7 @@ CMD:anonymous(playerid, const params[])
 CMD:autojoin(playerid, const params[])
 {
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a clan war!!!");
+	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a race!");
 
 	if(PlayerInfo[playerid][AutoJoin] == false)
 	{
@@ -37573,7 +37632,8 @@ CMD:addtowar(playerid, const params[])
 	Iter_Add(WarMembers, target);
 	WarTeam[target] = team;
 	WarMembers[team]++;
-	SetTimerEx("PutPlayerInWar", 500, false, "i", target);
+	ToggleWarTextdraws(target, true);
+	SetTimerEx("PutPlayerInWar", 500, false, "ii", target, CURRENT_WAR_MAP);
 
 	SendAdminMessage(sprintf("%s %s has added %s (%d) to clan war team %s.", AdminLevelName(playerid), PlayerName(playerid), PlayerName(target), target, ClanData[GetClanBySQL(WarClan[team])][Name]));
 	foreach(new w : WarMembers)
@@ -38368,14 +38428,14 @@ CMD:warinfo(playerid)
 {
 	static tutStr[1975];
     format(tutStr, 1975, "{FFD70F}Only tier 0 and tier 1 can invite a clan to a war.\n");
-    strcat(tutStr, sprintf("{FFD70F}The clan war initiator and acceptor will have to choose %d members to bring to the war.\n", MINIMUM_WAR_MEMBERS-1));
-    strcat(tutStr, "{FFD70F}The clan war is played in seven rounds, each in a different map with different weapons.\n");
-    strcat(tutStr, "{FFD70F}At the end of seventh round, winning clan receives reward based on the points difference.\n");
+    strcat(tutStr, sprintf("{FFD70F}The clan war initiator chooses how many members and rounds the war's played with.\n"));
+    strcat(tutStr, "{FFD70F}The clan war is played in three to eight, each in a different map with different weapons.\n");
+    strcat(tutStr, "{FFD70F}At the end of war, winning clan receives reward based on the points difference.\n");
     strcat(tutStr, "{FFD70F}After being in a war, a clan has to wait 1 hour before it can participate in another one, or a member can use /clearpeacehours.\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Clan War Help", tutStr, "Okay", "");		
 }
 
-/*
+
 Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
@@ -38383,13 +38443,23 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	new update[2150];
 	format(update, 2150, "");
 
-	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Mistyping the team in /setteam will now return an error instead of setting team to fugitive.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Car bombs can't be planted in the same car twice anymore.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan chat text will now go into next line instead of cutting off if too long. Similar issue with OOC chat was fixed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Extra AR loadout for both teams decreased to 255 armour. It has also been fixed to work properly now.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bug fixes, such as dead players getting unfrozen, etc.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed swear word censorships {c9c9c9}(they were only a joke, nothing else)\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed the side panels from helicopters due to too many bugs.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
-}*/
+}
 
 CMD:n_word_count(playerid)
 {
@@ -38402,12 +38472,17 @@ CMD:update(playerid)
 	new update[2500];
 	format(update, 2500, "");
 
-	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} NEW SIDE ACTIVITY ADDED: {ffff00}RACING{ffffff} - use {ffff00}/race{ffffff} to join a racing map!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] Clan war initiators can now {ffff00}change team sizes{ffffff} for wars!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] Clan war initiators can now also {ffff00}choose how many rounds the war is played in!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] Each clan war round will have a random map now, they are no longer in specific order!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] New clan war map made by {ffff00}kriminal{ffffff}!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] Added a UI display in clan war which shows clan war rounds, and each team's points by {ffff00}CroatiaGM.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a new textdraw-based tutorial to the server made by {ffff00}CroatiaGM.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a display textdraw showing how much score/tokens you received or lost.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Normal players without ranks can now {ffff00}select the next map every six hours!{ffffff} (the timer is global, m\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [DONATOR] Platinum Donator+ can now use {ffff00}/tagcolor{ffffff} to change their custom tag colour!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Normal players without ranks can now {ffff00}select the next map every six hours!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Cops can no longer /requestcar if a fugitive is less than 35 meters away from them.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A brand new {ffff00}donator wheels (/dw){ffffff} system was implemented - you can now choose wheels, and they will save too!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
@@ -38419,19 +38494,11 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Car bombs can't be planted in the same car twice anymore.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan chat text will now go into next line instead of cutting off if too long. Similar issue with OOC chat was fixed.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bug fixes, such as dead players getting unfrozen, etc.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed swear word censorships {c9c9c9}(they were only a joke, nothing else)\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed the side panels from helicopters due to too many bugs.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
-	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Nice!", "Nice!");
+	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Next", "Close");
 	return 1;
 }
 
@@ -38744,6 +38811,45 @@ CMD:settag(playerid, const params[])
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} %s's custom tag set to %s !", PlayerName(target, true), tag);
 		adminSetTag[target] = true;
 	}
+	return 1;
+}
+
+CMD:tagcolor(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Donator] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, platinum donators+ only!");
+	new input[12];
+	if(sscanf(params, "s[12]", input))
+	{
+		SendClientMessage(playerid, COLOR_ACMD, "[#]{ffffff} You can enter {c9c9c9}/tagcolor remove{ffffff} to set it back to default.");
+
+		Dialog_Show(playerid, CHANGETAGCOLOR, DIALOG_STYLE_INPUT, "Enter a color hex code.",\
+		"{ffffff}Enter a HEX code for your tag color in the box below - you can choose ANY color.\n\n\
+		{00FF00}TIP:{ffffff} You can use {ffff00}htmlcolorcodes.com/color-picker/{ffffff} to pick a colour.\n\
+		The hex colour format is {ff0000}RR{00ff00}GG{0000ff}BB {ffffff} - copy it and paste it below.\n\n\
+		{ff0000}NOTE:{ffffff} This only works with custom /tag. Also, attempting to impersonate staff with this command\n\
+		will result in a ban or even instant removal of your VIP status!", "Enter", "Cancel");
+	}
+	else
+	{
+		if(!strcmp(input, "remove"))
+		{
+			format(TagColor[playerid], 8, "NOCOLOR!");
+			SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You set your custom tag color back to default!");
+		}
+		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Invalid option! Valid option is {ffff00}remove{ffffff}.");
+	}
+	return 1;
+}
+Dialog:CHANGETAGCOLOR(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 0;
+	if(PlayerInfo[playerid][Donator] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, platinum donators+ only!");
+
+	new len = strlen(inputtext);
+	if(len != 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} HEX color can have 6 characters only! No more, no less.");
+
+	format(TagColor[playerid], 8, "{%s}", inputtext);
+	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "You have set your custom tag colour to this: %s", DonatorLevelName(playerid, true));
 	return 1;
 }
 
@@ -39123,6 +39229,37 @@ CMD:warclans(playerid, const params[])
 	return 1;
 }
 
+ToggleWarTextdraws(playerid, bool:on)
+{
+    if(on)
+    {
+		if(!HUDStatus[playerid]) return 1;
+
+		UpdateWarTDs(playerid);
+
+        for(new i = 0 ; i < 9 ; i++)
+        {
+            PlayerTextDrawShow(playerid, ClanWarTD[playerid][i]);
+        }
+    }
+	else
+	{
+        for(new i = 0 ; i < 9 ; i++)
+        {
+            PlayerTextDrawHide(playerid,ClanWarTD[playerid][i]);
+        }		
+	}
+	return 1;
+}
+UpdateWarTDs(playerid)
+{
+	PlayerTextDrawSetString(playerid, ClanWarTD[playerid][2], sprintf("%d/%d", WarRound+1, WAR_ROUNDS));
+	PlayerTextDrawSetString(playerid, ClanWarTD[playerid][7], sprintf("%d", WarPoints[WarTeam[playerid]]));
+
+	if(WarTeam[playerid] == 0) PlayerTextDrawSetString(playerid, ClanWarTD[playerid][8], sprintf("%d", WarPoints[1]));
+	else PlayerTextDrawSetString(playerid, ClanWarTD[playerid][8], sprintf("%d", WarPoints[0]));
+}
+
 CMD:war(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't do this in copchase!");
@@ -39135,9 +39272,10 @@ CMD:war(playerid, const params[])
 
 	if(GetClanBySQL(PlayerInfo[playerid][ClanID]) == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Your clan is invalid! Error 0xDE2");
 
-	new target = INVALID_PLAYER_ID, members = 3;
-	if(sscanf(params, "ui", target, members)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] war (ID of player whose clan you wish to battle with)(team size [default: 3])");
-	if(members < 2 || members > 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war team sizes can be between 2 and 10 members only!");
+	new target = INVALID_PLAYER_ID, members = 3, rounds = 5;
+	if(sscanf(params, "uii", target, members, rounds)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] war (ID - /warclans)(team size [default: 3])(rounds [default: 5])");
+	if(members < 1 || members > 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war team sizes can be between 2 and 10 members only!");
+	if(rounds < 3 || rounds > 8) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war can be between 3 and 8 rounds only!");
 
 	new enoughMembers = 1; // counting the playerid
 	foreach(new i : Player)
@@ -39181,7 +39319,8 @@ CMD:war(playerid, const params[])
 
 	SetPVarInt(playerid, "RequestingWarWith", target);
 	SetPVarInt(playerid, "RequestedWarMembers", members);
-	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s's clan wants to go to war with your clan, %d players per team! {ffff00}/acceptwar %d{ffffff} to accept.", PlayerName(playerid, true), members, playerid);
+	SetPVarInt(playerid, "RequestedWarRounds", rounds);
+	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s's clan wants to go to war %d rounds with your clan, %d players per team! {ffff00}/acceptwar %d{ffffff} to accept.", PlayerName(playerid, true), rounds, members, playerid);
 	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} Request sent to %s. Please wait for them to accept it.", PlayerName(target, true));
 	
 	PlayerInfo[playerid][AutoJoin] = false;
@@ -39198,6 +39337,7 @@ public ClearWarRequest(pID, tID)
 	KillTimer(ClearClanTimer[pID]);
 	SetPVarInt(pID, "RequestingWarWith", -1);
 	SetPVarInt(pID, "RequestedWarMembers", 3);
+	SetPVarInt(pID, "RequestedWarRounds", 5);
 	SendClientMessageEx(pID, COLOR_ACMD, "[CLAN WAR]{ffffff} Time expired - %s did not respond to your request.", PlayerName(tID, true));
 	SendClientMessageEx(tID, COLOR_ACMD, "[CLAN WAR]{ffffff} You failed to respond to %s's request.", PlayerName(pID, true));
 	return 1;
@@ -39242,6 +39382,7 @@ CMD:acceptwar(playerid, const params[])
 	PlayerInfo[initiator][AutoJoin] = false;
 
 	MINIMUM_WAR_MEMBERS = GetPVarInt(initiator, "RequestedWarMembers");
+	WAR_ROUNDS = GetPVarInt(initiator, "RequestedWarRounds");
 
 	if(MINIMUM_WAR_MEMBERS > 1)
 	{
@@ -39356,6 +39497,8 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 		ShowWarDialog(playerid);
 		return 1;
 	}		
+
+	HidePlayerRewards(playerid);
 
 	Iter_Add(WarMembers, target);
 	if(PlayerInfo[target][ClanID] == WarClan[0]) 
@@ -39545,10 +39688,14 @@ public AntiCWCamp()
 	return 1;
 }
 
-forward PutPlayerInWar(w);
-public PutPlayerInWar(w)
+forward PutPlayerInWar(w, map);
+public PutPlayerInWar(w, map)
 {
-	switch(WarRound)
+	if(WarRound > 8) return printf("[CLAN WAR] Attempted to put player %s (%d) in war round but failed - invalid round (possible war end)!", PlayerName(w), w);
+
+	CURRENT_WAR_MAP = map;
+	UpdateWarTDs(w);
+	switch(map)
 	{
 		case 0:
 		{
@@ -39558,7 +39705,9 @@ public PutPlayerInWar(w)
 			AntiCWCampCount = 0;
 			AntiCWCampTimer = SetTimer("AntiCWCamp", 60000, true);
 
-			GameTextForPlayer(w, "~y~~h~ROUND 1", 3000, 6);
+			HidePlayerRewards(w);
+
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound+1, WAR_ROUNDS), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 10);
 			SetPlayerVirtualWorld(w, 10);
@@ -39568,6 +39717,11 @@ public PutPlayerInWar(w)
 
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
+
+			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
+			{
+				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
+			}
 
 			GivePlayerWeapon(w, randomEx(30, 31), 250);
 			GivePlayerWeapon(w, 25, 25);
@@ -39604,7 +39758,7 @@ public PutPlayerInWar(w)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[0])][Name], WarPoints[0]);
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
-			GameTextForPlayer(w, "~y~~h~ROUND 2", 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound+1, WAR_ROUNDS), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 5);
 			SetPlayerVirtualWorld(w, 10);
@@ -39616,6 +39770,11 @@ public PutPlayerInWar(w)
 
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
+
+			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
+			{
+				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
+			}
 
 			GivePlayerWeapon(w, randomEx(22, 24), 75);
 			GivePlayerWeapon(w, 25, 25);
@@ -39644,7 +39803,7 @@ public PutPlayerInWar(w)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 
-			GameTextForPlayer(w, "~y~~h~ROUND 3", 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound+1, WAR_ROUNDS), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 0);
 			SetPlayerVirtualWorld(w, 10);
@@ -39654,6 +39813,11 @@ public PutPlayerInWar(w)
 
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
+
+			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
+			{
+				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
+			}
 
 			GivePlayerWeapon(w, 32, 400);
 			GivePlayerWeapon(w, 25, 25);
@@ -39684,7 +39848,7 @@ public PutPlayerInWar(w)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 				
-			GameTextForPlayer(w, "~y~~h~ROUND 4", 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound+1, WAR_ROUNDS), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 15);
 			SetPlayerVirtualWorld(w, 10);
@@ -39694,6 +39858,11 @@ public PutPlayerInWar(w)
 
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
+
+			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
+			{
+				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
+			}
 
 			GivePlayerWeapon(w, 25, 75);
 			GivePlayerWeapon(w, 23, 75);
@@ -39723,7 +39892,7 @@ public PutPlayerInWar(w)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 				
-			GameTextForPlayer(w, "~y~~h~ROUND 5", 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound+1, WAR_ROUNDS), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 1);
 			SetPlayerVirtualWorld(w, 10);
@@ -39733,6 +39902,11 @@ public PutPlayerInWar(w)
 
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
+
+			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
+			{
+				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
+			}
 
 			GivePlayerWeapon(w, 24, 75);
 			GivePlayerWeapon(w, 27, 100);
@@ -39762,7 +39936,7 @@ public PutPlayerInWar(w)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 				
-			GameTextForPlayer(w, "~y~~h~ROUND 6", 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound+1, WAR_ROUNDS), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 1);
 			SetPlayerVirtualWorld(w, 10);
@@ -39772,6 +39946,11 @@ public PutPlayerInWar(w)
 
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
+
+			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
+			{
+				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
+			}
 
 			GivePlayerWeapon(w, 30, 500);
 			GivePlayerWeapon(w, 24, 50);
@@ -39800,7 +39979,7 @@ public PutPlayerInWar(w)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 				
-			GameTextForPlayer(w, "~y~~h~FINAL ROUND", 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound+1, WAR_ROUNDS), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 1);
 			SetPlayerVirtualWorld(w, 10);
@@ -39810,6 +39989,11 @@ public PutPlayerInWar(w)
 
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
+
+			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
+			{
+				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
+			}
 
 			GivePlayerWeapon(w, 24, 25);
 			GivePlayerWeapon(w, 25, 40);
@@ -39830,7 +40014,51 @@ public PutPlayerInWar(w)
 				SetPlayerFacingAngle(w, WarLocs2[6][loc][3]);
 			}
 			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
-		}	
+		}		
+		case 7:
+		{
+			if(PlayerInfo[w][Admin] < 3) Masked[w] = false;
+			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
+			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[0])][Name], WarPoints[0]);
+			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1])][Name], WarPoints[1]);
+			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
+				
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound+1, WAR_ROUNDS), 3000, 6);
+			ResetPlayerWeapons(w);
+			SetPlayerInterior(w, 0);
+			SetPlayerVirtualWorld(w, 10);
+			TogglePlayerControllable(w, false);
+			SetTimerEx("Unfreeze", 3000, false, "i", w);
+			diedInWar[w] = false;
+
+			SetPlayerHealth(w, 100.0);
+			SetPlayerArmour(w, 100.0);
+
+			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
+			{
+				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
+			}
+
+			GivePlayerWeapon(w, 24, 25);
+			GivePlayerWeapon(w, 25, 25);
+			GivePlayerWeapon(w, 31, 300);
+
+			new loc = random(2);
+
+			if(WarTeam[w] == 0)
+			{
+				SetPlayerColor(w, 0xFFFF0000);
+				SetPlayerPos(w, WarLocs1[7][loc][0], WarLocs1[7][loc][1], WarLocs1[7][loc][2]);
+				SetPlayerFacingAngle(w, WarLocs1[7][loc][3]);
+			}
+			else if(WarTeam[w] == 1)
+			{
+				SetPlayerColor(w, 0xFF413B00);
+				SetPlayerPos(w, WarLocs2[7][loc][0], WarLocs2[7][loc][1], WarLocs2[7][loc][2]);
+				SetPlayerFacingAngle(w, WarLocs2[7][loc][3]);
+			}
+			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
+		}
 		default: 
 		{
 			printf("[CLAN WAR] Attempted to put player %s (%d) in war round but failed - invalid round (possible war end)!", PlayerName(w), w);
@@ -39857,21 +40085,32 @@ AdvanceWarRound()
 		return 0; // prevent round advance
 	}
 
+	if(WarRound == WAR_ROUNDS) WarRound = 10; // in case all rounds have passed make it end
+
 	switch(WarRound)
 	{
 		case 0:
 		{	
 			return 0;
 		}
-		case 1..6:
+		case 1..7:
 		{
 			KillTimer(AntiCWCampTimer);
 			AntiCWCampCount = 0;
 			AntiCWCampTimer = SetTimer("AntiCWCamp", 60000, true);
 
+			new map = 0;
+			do
+			{
+				map = random(8);
+			}
+			while(Iter_Contains(WarMapsPlayed, map));
+
+			Iter_Add(WarMapsPlayed, map);
+
 			foreach(new w : WarMembers)
 			{ 
-				SetTimerEx("PutPlayerInWar", (!IsPlayerSpawned(w) ? randomEx(5000, 6000) : randomEx(2000, 3000)), false, "i", w); 
+				SetTimerEx("PutPlayerInWar", (!IsPlayerSpawned(w) ? randomEx(5000, 6000) : randomEx(2000, 3000)), false, "ii", w, map); 
 			}
 		}
 		default: // war end
@@ -39932,6 +40171,7 @@ AdvanceWarRound()
 			}
 			foreach(new w : WarMembers)
 			{
+				ToggleWarTextdraws(w, false);
 				ForceToLobby(w);
 			}			
 			SaveClans();
@@ -39951,7 +40191,16 @@ public StartClanWar()
 	WarRound = 0;
 	ClanTimer = SetTimerEx("ClanWarHandler", 15000, true, "ii", WarClan[0], WarClan[1]);
 
-	foreach(new w : WarMembers){ SetTimerEx("PutPlayerInWar", randomEx(4000, 5000), false, "i", w); }
+	new map = 0;
+	do
+	{
+		map = random(8);
+	}
+	while(Iter_Contains(WarMapsPlayed, map));
+
+	Iter_Add(WarMapsPlayed, map);
+
+	foreach(new w : WarMembers){ SetTimerEx("PutPlayerInWar", randomEx(4000, 5000), false, "ii", w, map); ToggleWarTextdraws(w, true); }
 
 	return 1;
 }
