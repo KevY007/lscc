@@ -15356,7 +15356,7 @@ public OnPlayerConnect(playerid)
 
 	new CamPos = random(sizeof(ConnectCameras));
 
-	SetPlayerPos(playerid, ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]);
+	SetPlayerPos(playerid, ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]+10.0);
 	SetPlayerCameraPos(playerid,  ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]);
 	SetPlayerCameraLookAt(playerid, ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]);
 
