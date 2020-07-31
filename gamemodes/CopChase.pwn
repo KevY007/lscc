@@ -38387,7 +38387,13 @@ CMD:warinfo(playerid)
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Clan War Help", tutStr, "Okay", "");		
 }
 
+CMD:n_word_count(playerid)
+{
+	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER:{ffffff} The N-word was said {ffff00}%d{ffffff} times from last server restart, my nigga.", N_word_count);
+	return 1;
+}
 
+/*
 Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
@@ -38418,11 +38424,6 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
-CMD:n_word_count(playerid)
-{
-	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER:{ffffff} The N-word was said {ffff00}%d{ffffff} times from last server restart, my nigga.", N_word_count);
-	return 1;
-}
 
 CMD:update(playerid)
 {
@@ -38455,6 +38456,140 @@ CMD:update(playerid)
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Next", "Close");
+	return 1;
+}*/
+
+stock Update_ShowClanWars(playerid)
+{
+	new update[2500];
+	format(update, 2500, "");
+
+	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Clan War Changes \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} Clan war initiators can now {ffff00}change team sizes{ffffff} for wars!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Clan war initiators can now also {ffff00}choose how many rounds the war is played in!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Each clan war round will have a random map now, they are no longer in specific order!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} New clan war map made by {ffff00}kriminal{ffffff}!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a UI display in clan war which shows clan war rounds, and each team's points by {ffff00}CroatiaGM.\n");
+
+	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
+	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
+
+	Dialog_Show(playerid, SHOWNUPDATE, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Close", "Back");
+	return 1;	
+}
+stock Update_ShowCopChase(playerid)
+{
+	new update[2500];
+	format(update, 2500, "");
+
+	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Copchase Changes \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Cops can no longer /requestcar if a fugitive is less than 35 meters away from them.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Players can now spectate staff members who are in copchase in order to catch staff rule breakers.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players in copchase will now receive weapons after {ffff00}two minutes{ffffff} instead of 25 seconds...\n");
+	strcat(update, "... meaning you will have to focus on driving and evading a bit more. If you enter an interior, you instantly receive guns.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Car bombs can't be planted in the same car twice anymore.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} {ffff00}HIGH SPEED POLICE VEHICLES{ffffff} (Bullet, Buffalo, Infernus, Cheetah, PCJ) for cops removed, voted by players.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed the side panels from helicopters due to too many bugs.\n");
+
+	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
+	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
+
+	Dialog_Show(playerid, SHOWNUPDATE, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Close", "Back");
+	return 1;	
+}
+stock Update_ShowStaffChange(playerid)
+{
+	new update[1024];
+	format(update, 1024, "");
+
+	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Staff Changes \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} Staff members can now change colors of announcement messages! {c9c9c9}(use /ann without any parameters for color list)\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Senior Admins+ can now properly create side entrances without any issues by using the 'sideentrance' parameter.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Mistyping the team in /setteam will now return an error instead of setting team to fugitive.\n");
+
+	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
+	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
+
+	Dialog_Show(playerid, SHOWNUPDATE, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Close", "Back");
+	return 1;	
+}
+stock Update_ShowGeneralChanges(playerid)
+{
+	new update[2500];
+	format(update, 2500, "");
+
+	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | General Changes \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{FFFF00}[~]{FFFFFF} The /update has a new menu now showing changes for each category - better organisation.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Increased score & token requirements for the Sultan for both fugitives and cops.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Extra AR loadout for both teams decreased to 255 armour. It has also been fixed to work properly now.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan chat text will now go into next line instead of cutting off if too long. Similar issue with OOC chat was fixed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bug fixes, such as dead players getting unfrozen, etc.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed swear word censorships {c9c9c9}(they were only a joke, nothing else)\n");
+
+	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
+	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
+
+	Dialog_Show(playerid, SHOWNUPDATE, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Close", "Back");
+	return 1;	
+}
+stock Update_ShowNewFeatures(playerid)
+{
+	new update[2500];
+	format(update, 2500, "");
+
+	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | New Features \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} NEW SIDE ACTIVITY ADDED: {ffff00}RACING{ffffff} - use {ffff00}/race{ffffff} to join a racing map!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a new textdraw-based tutorial to the server made by {ffff00}CroatiaGM.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added a display textdraw showing how much score/tokens you received or lost.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [DONATOR] Platinum Donator+ can now use {ffff00}/tagcolor{ffffff} to change their custom tag colour!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Normal players without ranks can now {ffff00}select the next map every ten hours!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} [DONATOR] A brand new {ffff00}donator wheels (/dw){ffffff} system was implemented - you can now choose wheels, and they will save too!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} A pickup will now show inside interiors where the exit is.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
+	if(IsPlayerTurk[playerid]) strcat(update, "Artik bazi oyunlar sizin icin turkce baslayacak ve gorevlerdeki amaclarinizi daha iyi anlayabileceksiniz.\n");
+
+	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
+	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
+
+	Dialog_Show(playerid, SHOWNUPDATE, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Close", "Back");
+	return 1;	
+}
+Dialog:UPDATE_MENU(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 0;	
+
+	switch(listitem)
+	{
+		case 0: Update_ShowNewFeatures(playerid);
+		case 1: Update_ShowGeneralChanges(playerid);
+		case 2: Update_ShowCopChase(playerid);
+		case 3: Update_ShowClanWars(playerid);
+		case 4: Update_ShowStaffChange(playerid);
+	}
+	return 1;
+}
+Dialog:SHOWNUPDATE(playerid, response, listitem, inputtext[])
+{
+	if(!response) return cmd_update(playerid);
+	return 1;
+}
+
+CMD:update(playerid)
+{
+	new updateLogs[512];
+	strcat(updateLogs, "{00ff00}New Features\n");
+	strcat(updateLogs, "{ffffff}General Changes\n");
+	strcat(updateLogs, "{9999ff}Cop Chase\n");
+	strcat(updateLogs, "{ffff77}Clan Wars\n");
+	if(PlayerInfo[playerid][Admin] > 0) strcat(updateLogs, "{ff6347}Staff Only");
+
+	Dialog_Show(playerid, UPDATE_MENU, DIALOG_STYLE_LIST, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), updateLogs, "Open", "Close");
 	return 1;
 }
 
