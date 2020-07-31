@@ -2422,7 +2422,6 @@ realRepairVehicle(vehicleid)
 		{
 			case 490: SetVehicleHealth(vehicleid, 2500.0);
 			case 411: SetVehicleHealth(vehicleid, 1250.0);
-			case 415: SetVehicleHealth(vehicleid, 1250.0);
 			case 562: SetVehicleHealth(vehicleid, 1200.0);
 			case 528: SetVehicleHealth(vehicleid, 2500.0);
 			case 482: SetVehicleHealth(vehicleid, 2250.0);
@@ -6824,6 +6823,7 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 	return 1;
 }
 
+/*		== OLD COP CAR ARRAY WITH FAST VEHICLES ==
 new buyCopCarArray[] =
 {
 	597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470, 427, 469, 421
@@ -6832,6 +6832,15 @@ new buyCopCarArray[] =
 new copCarArray[] =
 {
 	596, 598, 599, 597, 497, 560, 426, 415, 490, 528, 402, 523, 461, 541, 411, 470, 427, 469, 421
+};*/
+new buyCopCarArray[] =
+{
+	597, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421
+};
+
+new copCarArray[] =
+{
+	596, 598, 599, 597, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421
 };
 
 new buyFugitiveCarArray[] =
@@ -6855,19 +6864,14 @@ VehiclePrice(modelid)
 	new price = 100000000;
 	switch(modelid)
 	{
-		case 560: price = 10000;
-		case 411: price = 100000; // infernus actually costs 25k because ruby donors get vehicles at a 4x lower price, and normal players cant buy the infernus
-		case 415: price = 40000;
+		case 560: price = 50000;
 		case 497: price = 5000;
 		case 597: price = 2000;
 		case 490: price = 20000;
 		case 528: price = 60000;
-		case 402: price = 60000;
 		case 426: price = 12500;
 		case 523: price = 3000;
 		case 469: price = 5750;
-		case 461: price = 10000;
-		case 541: price = 50000;
 		case 470: price = 22500;
 		case 427: price = 13500;
 		case 421: price = 4500;
@@ -12464,14 +12468,11 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 	    	{
 	    		if(modelid == buyCopCarArray[index] && HasUnlockedCar(playerid, buyCopCarArray[index]) == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not unlocked this car! You have to buy it with /buycar");
 	    	}
-	    	if(modelid == 402 && PlayerInfo[playerid][Donator] < 1) return SendClientMessageEx(playerid, COLOR_RED, "This vehicle is reserved for donators!");
-	    	if(modelid == 411 && PlayerInfo[playerid][Donator] < 5) return SendClientMessageEx(playerid, COLOR_RED, "This vehicle is reserved for ruby donators!");
 	    	if(modelid == 598 && PlayerInfo[playerid][Score] < 200) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 200 score for LVPD Cruiser");
 	  		if(modelid == 599 && PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 500 score for Police Rancher");
-	  		if(modelid == 541 && PlayerInfo[playerid][Score] < 10000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 10000 score for Bullet");
 	  		if(modelid == 540 && PlayerInfo[playerid][Score] < 7000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 7000 score for Patriot");
 	  		if(modelid == 528 && PlayerInfo[playerid][Score] < 9000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 9000 score for FBI Truck");
-	  		if(modelid == 560 && PlayerInfo[playerid][Score] < 4000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 4000 score for Sultan");
+	  		if(modelid == 560 && PlayerInfo[playerid][Score] < 10000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 10,000 score for Sultan");
 	        SendClientMessageEx(playerid, COLOR_GREEN, "Cop vehicle changed to %s", GetVehicleNameFromModelEx(modelid, 1));
 	        PlayerInfo[playerid][CopCar] = modelid;
 	    }
@@ -12483,14 +12484,6 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 		if(!response) return SendClientMessageEx(playerid, 0xFF0000FF, "Canceled Car Buy menu");
 		if(HasUnlockedCarEx(playerid, modelid) == true) return SendClientMessageEx(playerid, COLOR_RED, "Already unlocked this car!");
 		selectionID[playerid] = modelid;
-		if(modelid == 411)
-		{
-			if(PlayerInfo[playerid][Donator] < 5) return SendClientMessageEx(playerid, COLOR_RED, "This vehicle is reserved for ruby donators+!");
-		}
-		if(modelid == 402 || modelid == 461)
-		{
-			if(PlayerInfo[playerid][Donator] < 1) return SendClientMessageEx(playerid, COLOR_RED, "This vehicle is reserved for donators!");
-		}
 		new szMsg[256];
 
 		if(PlayerInfo[playerid][Donator] < 5)
@@ -12587,8 +12580,6 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 
 		if(!IsPlayerConnected(PlayerInfo[playerid][VehicleOfferedTo])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 		if(PlayerInfo[PlayerInfo[playerid][VehicleOfferedTo]][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
-
-		if(modelid == 411 && PlayerInfo[PlayerInfo[playerid][VehicleOfferedTo]][Donator] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't sell this vehicle to normal players!");
 		
 		if(PlayerInfo[playerid][VehicleOfferedPrice] > PlayerInfo[PlayerInfo[playerid][VehicleOfferedTo]][Tokens]) 
 			return SendClientMessageEx(playerid, COLOR_RED, "The person you are trying to sell a car to is broke.");
@@ -16082,7 +16073,6 @@ CMD:requestcar(playerid)
 	GetPlayerPos(playerid, playX, playY, playZ);
 	if(PlayerInfo[playerid][currentTeam] == 1)
 	{
-
 		foreach(new f : Fugitives)
 		{
 			if(IsPlayerInRangeOfPoint(f, 35.0, playX, playY, playZ))
@@ -16091,14 +16081,7 @@ CMD:requestcar(playerid)
 			}
 		}
 
-		if(PlayerInfo[playerid][Donator] < 5 && PlayerInfo[playerid][CopCar] == 411)
-		{
-			carToSpawn = 596;
-		}
-		else
-		{
-			carToSpawn = PlayerInfo[playerid][CopCar];
-		}
+		carToSpawn = PlayerInfo[playerid][CopCar];
 	}
 	else if(PlayerInfo[playerid][currentTeam] == 2)
 	{
@@ -17711,14 +17694,11 @@ CMD:joincopchase(playerid)
 	  	if(PlayerInfo[target][CopCar] == buyCopCarArray[index] && HasUnlockedCar(target, buyCopCarArray[index]) == false) model = -1;
 	}
 
-	if(model == 402 && PlayerInfo[target][Donator] < 1) model = -1;
-	if(model == 411 && PlayerInfo[target][Donator] < 5) model = -1;
 	if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
 	if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
-	if(model == 541 && PlayerInfo[target][Score] < 10000) model = -1;
 	if(model == 540 && PlayerInfo[target][Score] < 7000) model = -1;
 	if(model == 528 && PlayerInfo[target][Score] < 9000) model = -1;
-	if(model == 560 && PlayerInfo[target][Score] < 4000) model = -1;
+	if(model == 560 && PlayerInfo[target][Score] < 10000) model = -1;
    		
    	if(model < 400 || model > 611) model = 596;
 
@@ -17820,14 +17800,11 @@ CMD:setteam(playerid, const params[])
 				if(PlayerInfo[target][CopCar] == buyCopCarArray[index] && HasUnlockedCar(target, buyCopCarArray[index]) == false) model = -1;
 			}
 
-			if(model == 402 && PlayerInfo[target][Donator] < 1) model = -1;
-			if(model == 411 && PlayerInfo[target][Donator] < 5) model = -1;
 			if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
 			if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
-			if(model == 541 && PlayerInfo[target][Score] < 10000) model = -1;
 			if(model == 540 && PlayerInfo[target][Score] < 7000) model = -1;
 			if(model == 528 && PlayerInfo[target][Score] < 9000) model = -1;
-			if(model == 560 && PlayerInfo[target][Score] < 4000) model = -1;
+			if(model == 560 && PlayerInfo[target][Score] < 10000) model = -1;
 			
 			if(model < 400 || model > 611) model = 596;
 
@@ -25839,14 +25816,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					damage = damage / 5;
 					penetration = 0.0;
 				}
-				case 541:
-				{
-					new Float: vHp;
-					GetVehicleHealth(vehicleid, vHp);
-					SetVehicleHealth(vehicleid, (vHp - (damage * 1.8)));
-					damage = damage / 2;
-					penetration = penetration / 2;
-				}
 				case 470:
 				{
 					new Float: vHp;
@@ -25862,15 +25831,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					SetVehicleHealth(vehicleid, (vHp - (damage * 3.5)));
 					damage = damage / 2;
 					penetration = penetration / 2;
-				}
-				case 415:
-				{
-					new Float: vHp;
-					GetVehicleHealth(vehicleid, vHp);
-					SetVehicleHealth(vehicleid, (vHp - (damage * 6.0)));
-					damage = damage / 5;
-					penetration = 0.0;
-				}    
+				}   
 			}
 		}
 
@@ -27866,14 +27827,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			if(PlayerInfo[player][CopCar] == buyCopCarArray[index] && HasUnlockedCar(player, buyCopCarArray[index]) == false) model = -1;
 		}
 
-		if(model == 402 && PlayerInfo[player][Donator] < 1) model = -1;
-		if(model == 411 && PlayerInfo[player][Donator] < 5) model = -1;
 		if(model == 598 && PlayerInfo[player][Score] < 200) model = -1;
 		if(model == 599 && PlayerInfo[player][Score] < 500) model = -1;
-		if(model == 541 && PlayerInfo[player][Score] < 10000) model = -1;
 		if(model == 540 && PlayerInfo[player][Score] < 7000) model = -1;
 		if(model == 528 && PlayerInfo[player][Score] < 9000) model = -1;
-		if(model == 560 && PlayerInfo[player][Score] < 4000) model = -1;
+		if(model == 560 && PlayerInfo[player][Score] < 10000) model = -1;
 		
 		if(model < 400 || model > 611) model = 596;
 
@@ -27886,7 +27844,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			model = 531;
 		}
 
-		if(model == 415 || model == 402 || model == 560) hsiuVehs++;
+		if(model == 560) hsiuVehs++;
 
 		new arrLoc = locs;
 		if(locs >= sizeof(mapLocations[]))
@@ -32467,20 +32425,10 @@ AttachSirens(vehicleid)
 
 	DestroySirens(vehicleid);
 
-	if(GetVehicleModel(vehicleid) == 415)
-    {
-        VehicleSirenObject[0][vehicleid] = CreateDynamicObject(18646, 10.0, 10.0, 10.0, 0, 0, 0);
-        AttachDynamicObjectToVehicle(VehicleSirenObject[0][vehicleid], vehicleid, -0.3, -0.2, 0.65, 0.0, 0.1, 0.0);
-    }
-    else if(GetVehicleModel(vehicleid) == 426)
+    if(GetVehicleModel(vehicleid) == 426)
     {
     	VehicleSirenObject[0][vehicleid] = CreateDynamicObject(18646, 10.0, 10.0, 10.0, 0, 0, 0);
         AttachDynamicObjectToVehicle(VehicleSirenObject[0][vehicleid], vehicleid, -0.000000, 0.834999, 0.344999, 0.000000, 0.000000, 0.000000);
-    }
-    else if(GetVehicleModel(vehicleid) == 402)
-    {
-    	VehicleSirenObject[0][vehicleid] = CreateDynamicObject(19419, 10.0, 10.0, 10.0, 0, 0, 0);
-        AttachDynamicObjectToVehicle(VehicleSirenObject[0][vehicleid], vehicleid, 0.000000, 0.608499, 0.184999, 0.000000, 0.000000, 0.000000);
     }
     else if(GetVehicleModel(vehicleid) == 490)
     {
@@ -32511,11 +32459,6 @@ AttachSirens(vehicleid)
         AttachObjectToVehicle(VehicleSirenObject[1][vehicleid], vehicleid, 0.000000, 0.799999, 0.444999, 0.100498, -0.000000, -0.000001);
         VehicleSirenObject[2][vehicleid] = CreateObject(19419, 10.0, 10.0, 10.0, 0, 0, 0);
         AttachObjectToVehicle(VehicleSirenObject[2][vehicleid], vehicleid, 0.000000, 2.560011, -0.544999, 0.100498, -0.000000, -0.000001);*/
-    }
-	else if(GetVehicleModel(vehicleid) == 541)
-    {
-    	VehicleSirenObject[0][vehicleid] = CreateDynamicObject(18646, 10.0, 10.0, 10.0, 0, 0, 0);
-        AttachDynamicObjectToVehicle(VehicleSirenObject[0][vehicleid], vehicleid, 0.000000, 0.000000, 0.669999, 0.000000, 0.000000, 0.000000);
     }
     else
     {
@@ -38455,6 +38398,7 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Mistyping the team in /setteam will now return an error instead of setting team to fugitive.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Car bombs can't be planted in the same car twice anymore.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Increased score & token requirements for the Sultan for both fugitives and cops.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan chat text will now go into next line instead of cutting off if too long. Similar issue with OOC chat was fixed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
@@ -38462,10 +38406,11 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	strcat(update, "{FFFF00}[~]{FFFFFF} Extra AR loadout for both teams decreased to 255 armour. It has also been fixed to work properly now.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bug fixes, such as dead players getting unfrozen, etc.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed swear word censorships {c9c9c9}(they were only a joke, nothing else)\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed the side panels from helicopters due to too many bugs.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} {ffff00}HIGH SPEED POLICE VEHICLES{ffffff} (Bullet, Buffalo, Infernus, Cheetah, PCJ) for cops removed, voted by players.\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed swear word censorships {c9c9c9}(they were only a joke, nothing else)\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed the side panels from helicopters due to too many bugs.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
@@ -38494,7 +38439,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a new textdraw-based tutorial to the server made by {ffff00}CroatiaGM.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a display textdraw showing how much score/tokens you received or lost.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [DONATOR] Platinum Donator+ can now use {ffff00}/tagcolor{ffffff} to change their custom tag colour!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Normal players without ranks can now {ffff00}select the next map every six hours!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Normal players without ranks can now {ffff00}select the next map every ten hours!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Cops can no longer /requestcar if a fugitive is less than 35 meters away from them.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A brand new {ffff00}donator wheels (/dw){ffffff} system was implemented - you can now choose wheels, and they will save too!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
@@ -42291,7 +42236,7 @@ Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 		}
 		else
 		{
-			PlayerVotedMap = 6;
+			PlayerVotedMap = 10;
 		}
 	}
 	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", TimeDate(), mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
