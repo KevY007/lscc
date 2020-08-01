@@ -36223,7 +36223,7 @@ CMD:spec(playerid, const params[])
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] spec <target id> or <off>");
 	
  	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
-	if(PlayerInfo[target][Admin] == 6) return SendClientMessageEx(playerid, COLOR_RED, "haha no");
+	if(PlayerInfo[target][Admin] == 6 && PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_RED, "haha no");
 	if(Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot spec yourself!");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
@@ -37536,7 +37536,7 @@ CMD:playertoplayer(playerid, const params[]) return cmd_p2p(playerid, params);
 
 CMD:p2p(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 
 	new who, to;
 
@@ -37658,7 +37658,7 @@ CMD:acmds(playerid)
    	if(PlayerInfo[playerid][Admin] >= 1)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/acmds /a(dmin) /kick /forcerules /slap /mute(l) /unmute /jail /unjail", AdminLevelNameEx(1, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/warn /showadminrecord /oshowadminrecord /goto /bring /putinveh /fix ", AdminLevelNameEx(1, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/warn /showadminrecord /oshowadminrecord /goto /p2p /bring /putinveh /fix ", AdminLevelNameEx(1, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(un)freeze /(un)freezeteam /sethp /setar /setvw /setinterior /gotopos /aveh", AdminLevelNameEx(1, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bancheck /unfreezeall /trashreport /freezeall /aremovespike(s) /forcetutorial", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteam /tptopos /aremoveroadblock(s) /flip /forceautojoin /removeavehs", AdminLevelNameEx(1, true)));
@@ -37673,7 +37673,7 @@ CMD:acmds(playerid)
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /r(ange)freeze /p2p /p2c /gotoloc /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /r(ange)freeze /p2c /gotoloc /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ounjail /ocheckplayer /setskin /removeguns /(o)disableacc /enableacc", AdminLevelNameEx(2, true)));
@@ -38542,6 +38542,7 @@ stock Update_ShowStaffChange(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} Staff members can now change colors of announcement messages! {c9c9c9}(use /ann without any parameters for color list)\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Senior Admins+ can now properly create side entrances without any issues by using the 'sideentrance' parameter.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Mistyping the team in /setteam will now return an error instead of setting team to fugitive.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Lowered {ffff00}/p2p (/playertoplayer){ffffff} permissions so now Moderators can use it.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -38579,6 +38580,7 @@ stock Update_ShowNewFeatures(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} NEW SIDE ACTIVITY ADDED: {ffff00}RACING{ffffff} - use {ffff00}/race{ffffff} to join a racing map!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a new textdraw-based tutorial to the server made by {ffff00}CroatiaGM.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a display textdraw showing how much score/tokens you received or lost.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/jammerall{ffffff} which purchases a jammer for all occupants in your vehicle.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} [DONATOR] Platinum Donator+ can now use {ffff00}/tagcolor{ffffff} to change their custom tag colour!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Normal players without ranks can now {ffff00}select the next map every ten hours!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
@@ -39243,6 +39245,49 @@ CMD:myweather(playerid, const params[])
 	weatherActive[playerid] = false;
 	if(wID != 0) SendClientMessageEx(playerid, COLOR_ORANGE, "You have set your weather to ID %d .", wID);
 	else SendClientMessageEx(playerid, COLOR_ORANGE, "You have disabled custom weather.", wID);
+	return 1;
+}
+
+CMD:jammerall(playerid)
+{
+	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Only fugitives can utilize jammers!");
+	if(Jammer[playerid] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't use this while having a jammer active!");
+	if(PlayerInfo[playerid][Tokens] < 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Jammer for all costs 250 tokens!");
+	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in a vehicle to purchase jammer for multiple people!");
+
+	if(TrackedCar[GetPlayerVehicleID(playerid)])
+	{
+		new engine, lights, alarm, doors, bonnet, boot, objective;
+		GetVehicleParamsEx(GetPlayerVehicleID(playerid),engine,lights,alarm,doors,bonnet,boot,objective);
+		SetVehicleParamsEx(GetPlayerVehicleID(playerid), engine, lights, alarm, doors, bonnet, boot, false);
+	}
+
+	new cnt = 0;
+	foreach(new f : Fugitives)
+	{
+		if(IsPlayerInAnyVehicle(f))
+		{
+			if(GetPlayerVehicleID(f) == GetPlayerVehicleID(playerid))
+			{
+				cnt++;
+				Jammer[f] = true;
+				HidePlayerFromMap(f);	
+				new jammerLevel = 1;
+				if(PlayerInfo[f][LoadoutFugitive] == -1)
+				{
+					if(PlayerInfo[f][CustomLoadoutFugi][2] == 6) jammerLevel++;
+					if(PlayerInfo[f][CustomLoadoutFugi][3] == 4) jammerLevel++;
+				}
+				JammerTimer[f] = SetTimerEx("JammerOff", jammerLevel * 60000, false, "i", f);		
+
+				if(f != playerid){ SendClientMessageEx(f, COLOR_ACMD, "[#]{ffffff} %s has purchased a jammer for all vehicle occupants. It will last %d minute(s) for you.", PlayerName(playerid, true, true), jammerLevel); }					
+			}
+		}
+	}
+	SendClientMessageEx(playerid, COLOR_ACMD, "[#]{ffffff} You've purchased a jammer for %d vehicle occupants (including you), and gained 2 score for teamwork.");
+	PlayerInfo[playerid][Score] += 2;
+	PlayerInfo[playerid][Tokens] -= 250;
+	ShowPlayerRewards(playerid, sprintf("~b~+2 SCORE~n~-250 TOKENS"), 3000, true);
 	return 1;
 }
 
@@ -40971,7 +41016,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun /swapseats");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /hydraulics /carequipment ; /reload - for loadout perks ; /view");
 
-	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer /eject /rob /robcar /steal");
+	strcat(cmdStr, "\n\n{AA3333}[FUGITIVE] /wt /carbomb /barricade /jammer(all) /eject /rob /robcar /steal");
 
 	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /cartake /placespike /placeroadblock /removeroadblock /r /m(egaphone) /tr(acker)");
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram /defusekit");
