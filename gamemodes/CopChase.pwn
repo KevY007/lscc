@@ -172,6 +172,7 @@ new PlayerLastPos[MAX_PLAYERS][pAFKPos];
 new MINIMUM_WAR_MEMBERS = 3; // can be adjusted by normal players now
 new WAR_ROUNDS = 5;	// can be selected upon starting the war
 new CURRENT_WAR_MAP = 0; // idenfitying which random map is being played, for /addtowar and shit
+new WAR_ROUND_TIME = 5; // can be selected (in minutes) how much each round lasts
 
 ShowPlayerOnScoreBoard(playerid, toplayerid, bool:show)
 {
@@ -1979,6 +1980,7 @@ new gPlayerUsingLoopingAnim[MAX_PLAYERS];
 new gPlayerAnimLibsPreloaded[MAX_PLAYERS];
 new bool:CanUseTaser[MAX_PLAYERS];
 new bool:HUDStatus[MAX_PLAYERS];
+new bool:CarHUDStatus[MAX_PLAYERS];
 
 new bool:DonatorChatOn[MAX_PLAYERS];
 
@@ -5546,20 +5548,32 @@ public TextdrawStatusHandler(playerid)
 				PlayerTextDrawShow(playerid, BarProgTD[playerid]);
 			}
 		}
-		if(IsPlayerInAnyVehicle(playerid) || \
-			(GetPlayerState(playerid) == PLAYER_STATE_SPECTATING && IsPlayerInAnyVehicle(gSpectateID[playerid]) \
-				&& IsPlayerInAnyVehicle(gSpectateID[playerid])))
+		if(CarHUDStatus[playerid])
 		{
-			PlayerTextDrawShow(playerid, SpeedTD[playerid][0]);
-			PlayerTextDrawShow(playerid, SpeedTD[playerid][1]);
-			PlayerTextDrawShow(playerid, SpeedTD[playerid][2]);
-			PlayerTextDrawShow(playerid, SpeedTD[playerid][3]);
+			if(IsPlayerInAnyVehicle(playerid) || \
+				(GetPlayerState(playerid) == PLAYER_STATE_SPECTATING && IsPlayerInAnyVehicle(gSpectateID[playerid]) \
+					&& IsPlayerInAnyVehicle(gSpectateID[playerid])))
+			{
+				PlayerTextDrawShow(playerid, SpeedTD[playerid][0]);
+				PlayerTextDrawShow(playerid, SpeedTD[playerid][1]);
+				PlayerTextDrawShow(playerid, SpeedTD[playerid][2]);
+				PlayerTextDrawShow(playerid, SpeedTD[playerid][3]);
 
-			if(IsVehicleCar(GetPlayerVehicleID(playerid))) {
-				PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
-				ShowPlayerProgressBar(playerid, NOSBar[playerid]);
+				if(IsVehicleCar(GetPlayerVehicleID(playerid))) {
+					PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
+					ShowPlayerProgressBar(playerid, NOSBar[playerid]);
+				}
+				else {
+					PlayerTextDrawHide(playerid, SpeedTD[playerid][4]);
+					HidePlayerProgressBar(playerid, NOSBar[playerid]);
+				}
 			}
-			else {
+			else
+			{
+				PlayerTextDrawHide(playerid, SpeedTD[playerid][0]);
+				PlayerTextDrawHide(playerid, SpeedTD[playerid][1]);
+				PlayerTextDrawHide(playerid, SpeedTD[playerid][2]);
+				PlayerTextDrawHide(playerid, SpeedTD[playerid][3]);
 				PlayerTextDrawHide(playerid, SpeedTD[playerid][4]);
 				HidePlayerProgressBar(playerid, NOSBar[playerid]);
 			}
@@ -5571,7 +5585,7 @@ public TextdrawStatusHandler(playerid)
 			PlayerTextDrawHide(playerid, SpeedTD[playerid][2]);
 			PlayerTextDrawHide(playerid, SpeedTD[playerid][3]);
 			PlayerTextDrawHide(playerid, SpeedTD[playerid][4]);
-			HidePlayerProgressBar(playerid, NOSBar[playerid]);
+			HidePlayerProgressBar(playerid, NOSBar[playerid]);			
 		}
 	}
 	else
@@ -6325,6 +6339,7 @@ public ClearClanWar()
 		SetPVarInt(p, "RequestingWarWith", -1);
 		SetPVarInt(p, "RequestedWarMembers", 3);
 		SetPVarInt(p, "RequestedWarRounds", 5);
+		SetPVarInt(p, "RequestedWarTime", 5);
 		diedInWar[p] = false;
 	}
 	printf("[CLAN WAR] Clan war has been cleared.");
@@ -14384,6 +14399,7 @@ public OnPlayerConnect(playerid)
 	SetPVarInt(playerid, "RequestingWarWith", -1);
 	SetPVarInt(playerid, "RequestedWarMembers", 3);
 	SetPVarInt(playerid, "RequestedWarRounds", 3);
+	SetPVarInt(playerid, "RequestedWarTime", 5);
 
 	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 
@@ -14714,6 +14730,7 @@ public OnPlayerConnect(playerid)
 	Pulsating[playerid] = false;
 	PulsateSide[playerid] = 0;
 	HUDStatus[playerid] = true;
+	CarHUDStatus[playerid] = true;
 	PlayerInfo[playerid][Reconnecting] = false;
 	playerBypassMute[playerid] = false;
 	format(PlayerInfo[playerid][LanguageSelected], 64, "NaN");
@@ -22346,6 +22363,22 @@ CMD:tog(playerid, params[])
 		{
 			HUDStatus[playerid] = true;
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}HUD is now enabled");
+
+			TextdrawStatusHandler(playerid);
+		}
+	}
+	else if(!strcmp(option, "carhud"))
+	{
+		if(CarHUDStatus[playerid] == true)
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Car HUD is now disabled");
+			CarHUDStatus[playerid] = false;
+			TextdrawStatusHandler(playerid);
+		}
+		else
+		{
+			CarHUDStatus[playerid] = true;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Car HUD is now enabled");
 
 			TextdrawStatusHandler(playerid);
 		}
@@ -38381,7 +38414,7 @@ CMD:warinfo(playerid)
 	static tutStr[1975];
     format(tutStr, 1975, "{FFD70F}Only tier 0 and tier 1 can invite a clan to a war.\n");
     strcat(tutStr, sprintf("{FFD70F}The clan war initiator chooses how many members and rounds the war's played with.\n"));
-    strcat(tutStr, "{FFD70F}The clan war is played in three to eight, each in a different map with different weapons.\n");
+    strcat(tutStr, "{FFD70F}The clan war is played in three to eight rounds, each in a different map with different weapons.\n");
     strcat(tutStr, "{FFD70F}At the end of war, winning clan receives reward based on the points difference.\n");
     strcat(tutStr, "{FFD70F}After being in a war, a clan has to wait 1 hour before it can participate in another one, or a member can use /clearpeacehours.\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Clan War Help", tutStr, "Okay", "");		
@@ -38467,6 +38500,7 @@ stock Update_ShowClanWars(playerid)
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Clan War Changes \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan war initiators can now {ffff00}change team sizes{ffffff} for wars!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Clan war initiators can now also {ffff00}choose how many rounds the war is played in!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Guess what? Clan war initiators can now also {ffff00}choose how long each war round will last!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Each clan war round will have a random map now, they are no longer in specific order!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} New clan war map made by {ffff00}kriminal{ffffff}!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a UI display in clan war which shows clan war rounds, and each team's points by {ffff00}CroatiaGM.\n");
@@ -38551,6 +38585,7 @@ stock Update_ShowNewFeatures(playerid)
 	strcat(update, "{00FF00}[+]{FFFFFF} [DONATOR] A brand new {ffff00}donator wheels (/dw){ffffff} system was implemented - you can now choose wheels, and they will save too!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} A pickup will now show inside interiors where the exit is.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} Players can now toggle the vehicle HUD on/off by using {ffff00}/tog carhud{ffffff}!\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
 	if(IsPlayerTurk[playerid]) strcat(update, "Artik bazi oyunlar sizin icin turkce baslayacak ve gorevlerdeki amaclarinizi daha iyi anlayabileceksiniz.\n");
 
@@ -38912,9 +38947,19 @@ CMD:tagcolor(playerid, const params[])
 	if(sscanf(params, "s[12]", input))
 	{
 		new colDialog[256];
-		for(new i = 0 ; i < sizeof(DonorColors) ; i++)
+		if(strcmp(CustomDonorTag[playerid], "null"))
 		{
-			strcat(colDialog, sprintf("%s%s\n", DonorColors[i], CustomDonorTag[playerid]));
+			for(new i = 0 ; i < sizeof(DonorColors) ; i++)
+			{
+				strcat(colDialog, sprintf("%s%s\n", DonorColors[i], CustomDonorTag[playerid]));
+			}
+		}
+		else
+		{
+			for(new i = 0 ; i < sizeof(DonorColors) ; i++)
+			{
+				strcat(colDialog, sprintf("%sSet a custom /tag!\n", DonorColors[i]));
+			}			
 		}
 		Dialog_Show(playerid, CHANGETAGCOLOR, DIALOG_STYLE_LIST, "Choose a color:", colDialog, "Select", "Close");
 		SendClientMessage(playerid, COLOR_ACMD, "[#]{ffffff} You can use {c9c9c9}/tagcolor reset{ffffff} to change to default.");
@@ -39318,6 +39363,8 @@ CMD:warclans(playerid, const params[])
 	return 1;
 }
 
+new AntiCWCampCount = 0;
+
 ToggleWarTextdraws(playerid, bool:on)
 {
     if(on)
@@ -39342,7 +39389,8 @@ ToggleWarTextdraws(playerid, bool:on)
 }
 UpdateWarTDs(playerid)
 {
-	PlayerTextDrawSetString(playerid, ClanWarTD[playerid][2], sprintf("%d/%d", WarRound+1, WAR_ROUNDS));
+	//PlayerTextDrawSetString(playerid, ClanWarTD[playerid][2], sprintf("%d/%d", WarRound+1, WAR_ROUNDS));
+	PlayerTextDrawSetString(playerid, ClanWarTD[playerid][2], sprintf("%d MIN. LEFT", WAR_ROUND_TIME - AntiCWCampCount));
 	PlayerTextDrawSetString(playerid, ClanWarTD[playerid][7], sprintf("%d", WarPoints[WarTeam[playerid]]));
 
 	if(WarTeam[playerid] == 0) PlayerTextDrawSetString(playerid, ClanWarTD[playerid][8], sprintf("%d", WarPoints[1]));
@@ -39361,10 +39409,11 @@ CMD:war(playerid, const params[])
 
 	if(GetClanBySQL(PlayerInfo[playerid][ClanID]) == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Your clan is invalid! Error 0xDE2");
 
-	new target = INVALID_PLAYER_ID, members = 3, rounds = 5;
-	if(sscanf(params, "uii", target, members, rounds)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] war (ID - /warclans)(team size [default: 3])(rounds [default: 5])");
+	new target = INVALID_PLAYER_ID, members = 3, rounds = 5, rtime = 5;
+	if(sscanf(params, "uiii", target, members, rounds, rtime)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] war (ID - /warclans)(team size [default: 3])(rounds [default: 5])(round time [in minutes, default 5]");
 	if(members < 1 || members > 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war team sizes can be between 2 and 10 members only!");
 	if(rounds < 3 || rounds > 8) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war can be between 3 and 8 rounds only!");
+	if(rtime < 3 || rtime > 15) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war rounds can last between 3 and 15 minutes only!");
 
 	new enoughMembers = 1; // counting the playerid
 	foreach(new i : Player)
@@ -39409,7 +39458,8 @@ CMD:war(playerid, const params[])
 	SetPVarInt(playerid, "RequestingWarWith", target);
 	SetPVarInt(playerid, "RequestedWarMembers", members);
 	SetPVarInt(playerid, "RequestedWarRounds", rounds);
-	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s's clan wants to go to war %d rounds with your clan, %d players per team! {ffff00}/acceptwar %d{ffffff} to accept.", PlayerName(playerid, true), rounds, members, playerid);
+	SetPVarInt(playerid, "RequestedWarTime", rtime);
+	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s's clan wants to go to war %d %d-minute rounds with your clan, %d players per team! {ffff00}/acceptwar %d{ffffff} to accept.", PlayerName(playerid, true), rounds, rtime, members, playerid);
 	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} Request sent to %s. Please wait for them to accept it.", PlayerName(target, true));
 	
 	PlayerInfo[playerid][AutoJoin] = false;
@@ -39427,6 +39477,7 @@ public ClearWarRequest(pID, tID)
 	SetPVarInt(pID, "RequestingWarWith", -1);
 	SetPVarInt(pID, "RequestedWarMembers", 3);
 	SetPVarInt(pID, "RequestedWarRounds", 5);
+	SetPVarInt(pID, "RequestedWarTime", 5);
 	SendClientMessageEx(pID, COLOR_ACMD, "[CLAN WAR]{ffffff} Time expired - %s did not respond to your request.", PlayerName(tID, true));
 	SendClientMessageEx(tID, COLOR_ACMD, "[CLAN WAR]{ffffff} You failed to respond to %s's request.", PlayerName(pID, true));
 	return 1;
@@ -39472,6 +39523,7 @@ CMD:acceptwar(playerid, const params[])
 
 	MINIMUM_WAR_MEMBERS = GetPVarInt(initiator, "RequestedWarMembers");
 	WAR_ROUNDS = GetPVarInt(initiator, "RequestedWarRounds");
+	WAR_ROUND_TIME = GetPVarInt(initiator, "RequestedWarTime");
 
 	if(MINIMUM_WAR_MEMBERS > 1)
 	{
@@ -39717,23 +39769,23 @@ public ClanWarHandler(init, accept)
 
 
 new AntiCWCampTimer;
-new AntiCWCampCount = 0;
 forward AntiCWCamp();
 public AntiCWCamp()
 {
-	if(AntiCWCampCount < 7)
+	if(AntiCWCampCount < WAR_ROUND_TIME)
 	{
 		AntiCWCampCount++;
 		foreach(new w : WarMembers)
 		{
-			SendClientMessageEx(w, COLOR_ACMD, "[ANTI CW CAMP]{ffffff} %d seconds remaining until the round ends!", (420 - (AntiCWCampCount*60)));
-			if(AntiCWCampCount == 6)
+			UpdateWarTDs(w);
+			//SendClientMessageEx(w, COLOR_ACMD, "[ANTI CW CAMP]{ffffff} %d seconds remaining until the round ends!", ((WAR_ROUND_TIME*60) - (AntiCWCampCount*60)));
+			if(AntiCWCampCount == WAR_ROUND_TIME-1)
 			{
 				SendClientMessageEx(w, COLOR_ACMD, "[!]{ffffff} You will die when the round ends and both teams' points will be decreased! {ffff00}You've been warned.");
 				GivePlayerWeapon(w, 33, 3);
-				AntiCWCampCount = 7;
 			}
 		}
+		if(AntiCWCampCount == WAR_ROUND_TIME-1) AntiCWCampCount = WAR_ROUND_TIME; // putting it here to prevent "0 seconds remaining" bug
 	}
 	else
 	{
