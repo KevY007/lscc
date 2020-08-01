@@ -66,6 +66,7 @@
 #include <xml>
 #include <garage_block>
 #include <easyDialog>
+#include <DialogCenter>
 #include <linegen>
 
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
@@ -1429,6 +1430,8 @@ enum ePlayerData
 	bool:inGame,
 	currentTeam,
 	Banned,
+	DailyMinutes,
+	LastMinuteUpdate,
 	Float:PlayTime,
 	Float:DonatorTime,
 	BanTime,
@@ -8537,9 +8540,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit], PlayerInfo[playerid][Disabled], PlayerInfo[playerid][DisabledTime], PlayerInfo[playerid][DisabledReason]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Youtuber` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
-	`MuteReason` = '%e', `PlayTime` = %f, `DonatorTime` = %f, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
+	`MuteReason` = '%e', `PlayTime` = %f, `DailyMinutes` = %d, `DonatorTime` = %f, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
 	PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
-	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][DonatorTime], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
+	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][DailyMinutes], PlayerInfo[playerid][DonatorTime], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
 	PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `FugitiveCarColor1` = %d, `FugitiveCarColor2` = %d, `MOTD` = 'N/A', \
@@ -14357,6 +14360,8 @@ public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
+	PlayerInfo[playerid][LastMinuteUpdate] = gettime();
+
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
 
@@ -18559,6 +18564,12 @@ public PlayerUpdateTimer(playerid)
 {
 	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 4) HidePlayerFromMap(playerid);
 
+	if(gettime() - PlayerInfo[playerid][LastMinuteUpdate] >= 60)
+	{
+		PlayerInfo[playerid][LastMinuteUpdate] += 60;
+		PlayerInfo[playerid][DailyMinutes]++;
+	}
+
 	if(Iter_Contains(Bots, playerid))
 	{
 		new botid = playerid;
@@ -19332,6 +19343,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][LobbySkin] = 0;
 	PlayerInfo[playerid][DJ] = 0;
 	PlayerInfo[playerid][Disabled] = 0;
+	PlayerInfo[playerid][DailyMinutes] = 0;
 	PlayerInfo[playerid][MaxMedkits] = 5;
 	PlayerInfo[playerid][DisabledTime] = 0;
 	PlayerInfo[playerid][Youtuber] = 0;
@@ -41016,6 +41028,35 @@ Dialog:MUSICKIT_CUSTOM(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+CMD:activity(playerid)
+{
+	ShowActivityRewards(playerid);
+	return 1;
+}
+ShowActivityRewards(playerid)
+{
+	new activityDialog[2048];
+	strcat(activityDialog, "\\c{ffa8f8}ACTIVITY REWARDS\n\n");
+	strcat(activityDialog, "\\c{ffff66}ABOUT\n");
+	strcat(activityDialog, "{ffffff}We want to reward LS-CC players who show extraordinary activity every day\n");
+	strcat(activityDialog, "{ffffff}by giving them special rewards. This is why we implemented the {ffff00}activity rewards{ffffff} system.\n");
+	strcat(activityDialog, "{ffffff}Every day at around 00:00 server time the play time resets and all players who meet the requirements below\n");
+	strcat(activityDialog, "{ffffff}are rewarded no matter if online or offline. {ff0000}NOTE:{ffffff} Rewards do NOT stack!\n");
+	strcat(activityDialog, "{ffffff}The highlighted green text indicates the reward you can receive for your current play time.\n\n");
+	strcat(activityDialog, "\\c{ffff66}REWARDS\n");
+	strcat(activityDialog, sprintf("%s> 1 HOUR - +500 tokens, +5 score\n", (PlayerInfo[playerid][DailyMinutes] >= 60 && PlayerInfo[playerid][DailyMinutes] < 120) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("%s> 2 HOURS - +1,250 tokens, +13 score\n", (PlayerInfo[playerid][DailyMinutes] >= 120 && PlayerInfo[playerid][DailyMinutes] < 180) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("%s> 3 HOURS - +2,000 tokens, +18 score\n", (PlayerInfo[playerid][DailyMinutes] >= 180 && PlayerInfo[playerid][DailyMinutes] < 300) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("%s> 5 HOURS - +7,500 tokens, +25 score\n", (PlayerInfo[playerid][DailyMinutes] >= 300 && PlayerInfo[playerid][DailyMinutes] < 420) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("%s> 7 HOURS - +9,000 tokens, +35 score, +1h Donator Time\n", (PlayerInfo[playerid][DailyMinutes] >= 420 && PlayerInfo[playerid][DailyMinutes] < 600) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("%s> 10 HOURS - +11,000 tokens, +50 score\n", (PlayerInfo[playerid][DailyMinutes] >= 600 && PlayerInfo[playerid][DailyMinutes] < 900) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("%s> 15 HOURS - +15,000 tokens, +75 score\n", (PlayerInfo[playerid][DailyMinutes] >= 900 && PlayerInfo[playerid][DailyMinutes] < 1380) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("%s> 23 HOURS - +25,000 tokens, +250 score, +8h Donator Time\n", (PlayerInfo[playerid][DailyMinutes] > 1380) ? "{00ff00}" : "{ff0000}"));
+
+	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Activity - Rewards List", activityDialog, "Okay", "Close");
+	return 1;
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8220];
@@ -41035,7 +41076,7 @@ CMD:cmds(playerid)
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
-	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit");
+	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit /activity");
 
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /blindfold /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime /cancel");
@@ -42633,6 +42674,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "Namechanges", PlayerInfo[playerid][Namechanges]);
 		cache_get_value_name_int(0, "Language", PlayerInfo[playerid][Language]);
 		cache_get_value_name_float(0, "PlayTime", PlayerInfo[playerid][PlayTime]);
+		cache_get_value_name_int(0, "DailyMinutes", PlayerInfo[playerid][DailyMinutes]);
 		cache_get_value_name_float(0, "DonatorTime", PlayerInfo[playerid][DonatorTime]);
 		cache_get_value_name_int(0, "AdminPin", PlayerInfo[playerid][AdminPin]);
 		cache_get_value_name_int(0, "SpecialFlags", PlayerInfo[playerid][SpecialFlags]);
