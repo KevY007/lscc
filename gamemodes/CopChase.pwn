@@ -28757,7 +28757,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 	locationCount = 1;
 
 	KillTimer(allowCopsShootTimer);
-	allowCopsShootTimer = SetTimer("allowCopsToShoot", 120000, false);
+	allowCopsShootTimer = SetTimer("allowCopsToShoot", 60000, false);
 	
 	KillTimer(CollisionTimer);
 	CollisionCount = 0;
@@ -38530,7 +38530,7 @@ stock Update_ShowCopChase(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Cops can no longer /requestcar if a fugitive is less than 35 meters away from them.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now spectate staff members who are in copchase in order to catch staff rule breakers.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players in copchase will now receive weapons after {ffff00}two minutes{ffffff} instead of 25 seconds...\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players in copchase will now receive weapons after {ffff00}one minute{ffffff} instead of 25 seconds...\n");
 	strcat(update, "... meaning you will have to focus on driving and evading a bit more. If you enter an interior, you instantly receive guns.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Car bombs can't be planted in the same car twice anymore.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
