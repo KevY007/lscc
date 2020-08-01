@@ -39411,7 +39411,7 @@ CMD:war(playerid, const params[])
 
 	new target = INVALID_PLAYER_ID, members = 3, rounds = 5, rtime = 5;
 	if(sscanf(params, "uiii", target, members, rounds, rtime)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] war (ID - /warclans)(team size [default: 3])(rounds [default: 5])(round time [in minutes, default 5]");
-	if(members < 1 || members > 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war team sizes can be between 2 and 10 members only!");
+	if(members < 2 || members > 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war team sizes can be between 2 and 10 members only!");
 	if(rounds < 3 || rounds > 8) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war can be between 3 and 8 rounds only!");
 	if(rtime < 3 || rtime > 15) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war rounds can last between 3 and 15 minutes only!");
 
@@ -40198,7 +40198,7 @@ public PutPlayerInWar(w, map)
 				SetPlayerPos(w, WarLocs2[7][loc][0], WarLocs2[7][loc][1], WarLocs2[7][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[7][loc][3]);
 			}
-			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
+			SetPlayerWorldBounds(w, 1115.2135, 1018.2152, 1796.1735, 1725.0566);
 		}
 		default: 
 		{
