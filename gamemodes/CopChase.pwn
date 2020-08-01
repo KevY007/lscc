@@ -16257,15 +16257,17 @@ public PlayerActionTimer(playerid, action_type, target)
 						BodypartHits[playerid][5] = 0;
 						SendClientMessageEx(playerid, COLOR_GREEN, "[MEDKIT] {FFFFFF}Your leg wounds have also been healed - you can now sprint and jump again!");
 					}
+					return 1;
 				}
 				case 1:
 				{
-					new vehicleid = GetPVarInt(playerid, "UnlockingVehicle");
+					new vehicleid = target;
 
 					new engine, lights, alarm, doors, bonnet, boot, objective;
 					GetVehicleParamsEx(vehicleid, engine, lights, alarm, doors, bonnet, boot, objective);
 					SetVehicleParamsEx(vehicleid, engine, lights, alarm, false, bonnet, boot, objective);
 					SendClientMessageEx(playerid, COLOR_GREEN, "[LOCKPICK] {FFFFFF}You've successfully broke into this vehicle!");
+					return 1;
 				}
 				case 2:
 				{
@@ -16282,11 +16284,13 @@ public PlayerActionTimer(playerid, action_type, target)
 						SetVehicleParamsEx(vehicleid, true, lights, alarm, doors, bonnet, boot, objective);
 						SendClientMessageEx(playerid, COLOR_GREEN, "[TOOLKIT] {FFFFFF}You have used up a toolkit and gained +300 health on the vehicle.");
 					}
+					return 1;
 				}
 				case 3:
 				{
 					new vehicleid = GetPVarInt(playerid, "RepairingTires");
 					RepairVehicleTires(vehicleid);
+					return 1;
 				}
 				case 4:
 				{
@@ -16358,7 +16362,8 @@ public PlayerActionTimer(playerid, action_type, target)
 						SendClientMessageEx(target, COLOR_ACMD, "[REVIVE]{FFFFFF} %s was too far from you and failed to revive you!", PlayerName(playerid));
 						SendClientMessageEx(playerid, COLOR_ACMD, "[REVIVE]{FFFFFF} You moved away too far from %s and failed to revive them!", PlayerName(target));						
 						ApplyAnimation(target, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-					}				
+					}	
+					return 1;			
 				}
 				case 5: // target = vehicle ID
 				{
@@ -16410,6 +16415,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							PutPlayerInVehicle(playerid, target, 0);					
 						}
 					}
+					return 1;
 				}
 				case 6:
 				{
@@ -16433,6 +16439,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					GivePlayerTokens(planter, 50);
 					ShowPlayerRewards(playerid, "+50 TOKENS");
 					SendClientMessage(planter, COLOR_GREEN, "[DEFUSE] You received 50 tokens for defusing this vehicle's bomb.");
+					return 1;
 				}
 				case 7: // robbing car
 				{
@@ -16518,6 +16525,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You didn't find anything in the vehicle's trunk.");
 						}
 					}
+					return 1;
 				}
 				case 8: // robbing dead cops
 				{
@@ -16708,6 +16716,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							TogglePlayerControllable(playerid, true);												
 						}
 					}
+					return 1;
 				}
 				case 9: // interior robbery
 				{
@@ -16844,6 +16853,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							return SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: An error was detected (0x69FCUK) - contact the developers.");
 						}
 					}
+					return 1;
 				}
 				case 10:
 				{
@@ -16858,6 +16868,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					
 					ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop", 4.1, 0, 1, 1, 1, 0, 1);
 					ShowPlayerCorpseInventory(playerid, target);
+					return 1;
 				}
 			}
 		}
@@ -16932,7 +16943,7 @@ CMD:medkit(playerid, const params[])
 		else ActionTime[playerid] = 4;
 
 		cancelledAction[playerid] = false;
-		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "dd", playerid, 0);
+		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 0, playerid);
 
 		cmd_me(playerid, "sterilizes his wounds and bandages himself up.");
 		Cooldown[playerid] = gettime() + 30 * 1;
@@ -17054,8 +17065,7 @@ CMD:lockpick(playerid, const params[])
 		
 		ActionTime[playerid] = 8;
 		cancelledAction[playerid] = false;
-		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "dd", playerid, 1);
-		SetPVarInt(playerid, "UnlockingVehicle", vehicleid);
+		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 1, vehicleid);
 
 		cmd_me(playerid, sprintf("reaches for the lock of the %s. Lockpicking it carefully.", GetVehicleNameFromModel(GetVehicleModel(vehicleid))));
 		Cooldown[playerid] = gettime() + 15; // 15 sec cooldown
@@ -38561,6 +38571,7 @@ stock Update_ShowGeneralChanges(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} Extra AR loadout for both teams decreased to 255 armour. It has also been fixed to work properly now.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan chat text will now go into next line instead of cutting off if too long. Similar issue with OOC chat was fixed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a major bug where using medkits would fail and return a random message (e.g. 'you can't rob this car right now').\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bug fixes, such as dead players getting unfrozen, etc.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed swear word censorships {c9c9c9}(they were only a joke, nothing else)\n");
