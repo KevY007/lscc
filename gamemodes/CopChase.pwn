@@ -837,16 +837,6 @@ new bool:HitmarkerOn[MAX_PLAYERS];
 
 new PlayerText:TokenDisplayTD[MAX_PLAYERS][2];
 
-// All music is taken from "https://www.internet-radio.com/" - in case a link doesn't work, it's their fault.
-
-new RandomSongURL[][] =
-{
-	{"https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://us4.internet-radio.com:8258/listen.pls&t=.pls"}, // Florida Rock
-	{"https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk2.internet-radio.com:8024/listen.pls&t=.pls"}, // UK Music some shit
-	{"https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://www.partyviberadio.com:8016/listen.pls?sid=2&t=.pls"}, // PARTY VIBE RADIO - Hip Hop
-	{"https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://us2.internet-radio.com:8072/listen.pls&t=.pls"}, // Beethoven music because it's cool
-	{"https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk4.internet-radio.com:8049/listen.pls&t=.pls"} // EDM - some crazy dance music
-};
 
 new PlayerText:Indicator[MAX_PLAYERS];
 new PlayerText:IndicatorBox[MAX_PLAYERS];
@@ -5399,6 +5389,8 @@ new RandomMSG[][] =
     "Use /rules to see the server rules.",
     "Use /cmds to see the server commands.",
     "Have you seen someone cheating? Please, contact an administrator ASAP.",
+    "You can earn rewards for playing actively! Check out (/activity) for more info.",
+    "Bored of waiting in the lobby? Check out our side activities - /dm , /race , /parkour...",
 	"You can toggle random weather in copchase with the (/tog weather) command.",
 	"Want to earn some tokens? Kill players with (/bounties) on their heads!",
 	"Foreign language in public chats is not allowed. Please use (/languages) and (/L) for that.",
@@ -5410,10 +5402,10 @@ new RandomMSG[][] =
 
 new RandomHostnames[][] =
 {
-	"[0.3.DL] Los Santos Copchase - MAJOR UPDATE 5.6.6",
+	"[0.3.DL] Los Santos Copchase - UPDATE 5.6.6",
 	"[0.3.DL] Los Santos Copchase - DYNAMIC CLAN WARS",
 	"[0.3.DL] Los Santos Copchase - NEW RACING EVENT",
-	"[0.3.DL] Los Santos Copchase - OP DONATOR NERFED"
+	"[0.3.DL] Los Santos Copchase - OP DONATOR NERF"
 };
 
 AdminMsgToAll(msg[])
@@ -12697,6 +12689,8 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 					return 1;
 				}
 	        }
+			if(modelid == 92 || modelid == 99) return SendClientMessageEx(playerid, COLOR_RED, "Sorry, skater skins are not allowed to be used!");
+
 		    SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You've sucessfully set your skin to %d!", modelid);
 			PlayerInfo[playerid][CopSkin] = modelid;
 			if(PlayerInfo[playerid][LobbySkin] == 0) SetPlayerSkin(playerid, PlayerInfo[playerid][CopSkin]);
@@ -14521,7 +14515,6 @@ public OnPlayerConnect(playerid)
 
 	CreateMinigameTextdraws(playerid);
 
-	PlayAudioStreamForPlayer(playerid, RandomSongURL[random(sizeof(RandomSongURL))]); // Play random music on connect
 	IsPlayerTurk[playerid] = false;
 
 	DakarPlayer[playerid] = 0;
@@ -25560,9 +25553,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 22:
 			{
-				damage = 30.5;
+				damage = 25.5;
 				penetration = 0.0;
-				if(bodypart == 9) damage += 20.6;
+				if(bodypart == 9) damage += 17.6;
 			}
 			case 23:
 			{
@@ -25720,9 +25713,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 29:
 			{
-				damage = 22.5;
-				penetration = 60.0;
-				if(bodypart == 9) { damage += 6.5; penetration = 75.0; }
+				damage = 20.5;
+				penetration = 45.0;
+				if(bodypart == 9) { damage += 5.5; penetration = 60.0; }
 			}
 			case 32:
 			{
@@ -25758,8 +25751,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 24:
 			{
-				damage = 45.0;
-				penetration = 35.0;
+				damage = 47.5;
+				penetration = 40.0;
 				switch(bodypart)
 				{
 					case 7, 8: 
@@ -25769,7 +25762,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					}
 					case 9: 
 					{ 
-						damage += 32.5; 
+						damage += 30.5; 
 						penetration = 90.0; 
 					}
 					case 5, 6: 
@@ -27804,18 +27797,18 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			{
 				case 2:
 				{
-					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}Chance %d/9 (Need <= to 2 to spawn as fugitive)", chance);
+					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}You are silver donator and have 20 percent chance to be fugitive!");
 					if(chance <= 2) guy = donor;
 				}
 				case 3:
 				{
-					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}Chance %d/9 (Need <= to 4 to spawn as fugitive)", chance);
-					if(chance <= 4) guy = donor;
+					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}You are gold donator and have 30 percent chance to be fugitive!");
+					if(chance <= 3) guy = donor;
 				}
 				case 4..5:
 				{
-					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}Chance %d/9 (Need <= to 6 to spawn as fugitive)", chance);
-					if(chance <= 6) guy = donor;
+					SendClientMessageEx(donor, COLOR_ORANGE, "[Donator Spawning] {FFFFFF}You are platinum donator+ and have 40 percent chance to be fugitive!");
+					if(chance <= 4) guy = donor;
 				}
 			}
 		}
@@ -38571,6 +38564,7 @@ stock Update_ShowCopChase(playerid)
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Copchase Changes \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] Donator spawning fugitive chances lowered slightly for all donator levels.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Cops can no longer /requestcar if a fugitive is less than 35 meters away from them.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now spectate staff members who are in copchase in order to catch staff rule breakers.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players in copchase will now receive weapons after {ffff00}one minute{ffffff} instead of 25 seconds...\n");
@@ -38612,12 +38606,15 @@ stock Update_ShowGeneralChanges(playerid)
 	strcat(update, "{FFFF00}[~]{FFFFFF} The /update has a new menu now showing changes for each category - better organisation.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Increased score & token requirements for the Sultan for both fugitives and cops.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Extra AR loadout for both teams decreased to 255 armour. It has also been fixed to work properly now.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Colt 45 and MP5 slightly nerfed ; Desert Eagle base damage slightly buffed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan chat text will now go into next line instead of cutting off if too long. Similar issue with OOC chat was fixed.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a major bug where using medkits would fail and return a random message (e.g. 'you can't rob this car right now').\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bug fixes, such as dead players getting unfrozen, etc.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
 	strcat(update, "{FF0000}[-]{FFFFFF} Removed swear word censorships {c9c9c9}(they were only a joke, nothing else)\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Rollerskater skins can no longer be used due to abuse (can run same speed as normal sprint, but w/o any stamina loss).\n");
+	strcat(update, "{FF0000}[-]{FFFFFF} Removed random radio station playing upon connecting because it caused crashes for some people.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -41080,15 +41077,15 @@ ShowActivityRewards(playerid)
 	strcat(activityDialog, "{ffffff}...are rewarded no matter if online or offline. {ff0000}NOTE:{ffffff} Rewards do NOT stack!\n");
 	strcat(activityDialog, "{ffffff}The highlighted green text indicates the reward you can receive for your current play time.\n\n");
 	strcat(activityDialog, "\\c{ffff66}REWARDS\n");
-	strcat(activityDialog, sprintf("\\c{ffff99}Next activity reward will be in:{ffffff} %d hours, %d minutes, %d seconds.\n", hour, minute, second));
-	strcat(activityDialog, sprintf("\\c%s> 1 HOUR - +500 tokens, +5 score\n", (PlayerInfo[playerid][DailyMinutes] >= 60 && PlayerInfo[playerid][DailyMinutes] < 120) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("\\c%s> 2 HOURS - +1,250 tokens, +13 score\n", (PlayerInfo[playerid][DailyMinutes] >= 120 && PlayerInfo[playerid][DailyMinutes] < 180) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("\\c%s> 3 HOURS - +2,000 tokens, +18 score\n", (PlayerInfo[playerid][DailyMinutes] >= 180 && PlayerInfo[playerid][DailyMinutes] < 300) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("\\c%s> 5 HOURS - +7,500 tokens, +25 score\n", (PlayerInfo[playerid][DailyMinutes] >= 300 && PlayerInfo[playerid][DailyMinutes] < 420) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("\\c%s> 7 HOURS - +9,000 tokens, +35 score\n", (PlayerInfo[playerid][DailyMinutes] >= 420 && PlayerInfo[playerid][DailyMinutes] < 600) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("\\c%s> 10 HOURS - +11,000 tokens, +50 score\n", (PlayerInfo[playerid][DailyMinutes] >= 600 && PlayerInfo[playerid][DailyMinutes] < 900) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("\\c%s> 15 HOURS - +15,000 tokens, +75 score\n", (PlayerInfo[playerid][DailyMinutes] >= 900 && PlayerInfo[playerid][DailyMinutes] < 1380) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("\\c%s> 23 HOURS - +25,000 tokens, +250 score\n", (PlayerInfo[playerid][DailyMinutes] > 1380) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c{ffff99}Next activity reward will be in:{ffffff} %d hours, %d minutes, %d seconds {ff0000} | {ffff99}So far you played for {ffffff}%d minutes!\n", hour, minute, second, PlayerInfo[playerid][DailyMinutes]));
+	strcat(activityDialog, sprintf("\\c %s> 1 HOUR - +500 tokens, +5 score\n", (PlayerInfo[playerid][DailyMinutes] >= 60 && PlayerInfo[playerid][DailyMinutes] < 120) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c %s> 2 HOURS - +1,250 tokens, +13 score\n", (PlayerInfo[playerid][DailyMinutes] >= 120 && PlayerInfo[playerid][DailyMinutes] < 180) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c %s> 3 HOURS - +2,000 tokens, +18 score\n", (PlayerInfo[playerid][DailyMinutes] >= 180 && PlayerInfo[playerid][DailyMinutes] < 300) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c %s> 5 HOURS - +5,500 tokens, +25 score\n", (PlayerInfo[playerid][DailyMinutes] >= 300 && PlayerInfo[playerid][DailyMinutes] < 420) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c %s> 7 HOURS - +7,000 tokens, +35 score\n", (PlayerInfo[playerid][DailyMinutes] >= 420 && PlayerInfo[playerid][DailyMinutes] < 600) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c %s> 10 HOURS - +9,000 tokens, +50 score\n", (PlayerInfo[playerid][DailyMinutes] >= 600 && PlayerInfo[playerid][DailyMinutes] < 900) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c %s> 15 HOURS - +13,000 tokens, +75 score\n", (PlayerInfo[playerid][DailyMinutes] >= 900 && PlayerInfo[playerid][DailyMinutes] < 1380) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c %s> 23 HOURS - +25,000 tokens, +250 score\n", (PlayerInfo[playerid][DailyMinutes] > 1380) ? "{00ff00}" : "{ff0000}"));
 
 	dcenter_ShowPlayerDialog(playerid, 69420, DIALOG_STYLE_MSGBOX, "Activity - Rewards List", activityDialog, "Okay", "Close");
 	return 1;
@@ -41102,10 +41099,10 @@ TriggerActivityRewards()
 	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 500 tokens and 5 score as an activity reward!', `Tokens` = `Tokens` + 500, `Score` = `Score` + 5, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 60 AND `DailyMinutes` < 120");
 	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 1,250 tokens and 13 score as an activity reward!', `Tokens` = `Tokens` + 1250, `Score` = `Score` + 13, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 120 AND `DailyMinutes` < 180");
 	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 2,000 tokens and 18 score as an activity reward!', `Tokens` = `Tokens` + 2000, `Score` = `Score` + 18, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 180 AND `DailyMinutes` < 300");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 7,500 tokens and 25 score as an activity reward!', `Tokens` = `Tokens` + 7500, `Score` = `Score` + 25, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 300 AND `DailyMinutes` < 420");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 9,000 tokens and 35 score as an activity reward!', `Tokens` = `Tokens` + 9000, `Score` = `Score` + 35, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 420 AND `DailyMinutes` < 600");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 11,000 tokens and 50 score as an activity reward!', `Tokens` = `Tokens` + 11000, `Score` = `Score` + 50, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 600 AND `DailyMinutes` < 900");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 15,000 tokens and 75 score as an activity reward!', `Tokens` = `Tokens` + 15000, `Score` = `Score` + 75, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 900 AND `DailyMinutes` < 1380");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 5,500 tokens and 25 score as an activity reward! Thanks for keeping LS-CC alive!', `Tokens` = `Tokens` + 5500, `Score` = `Score` + 25, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 300 AND `DailyMinutes` < 420");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 7,000 tokens and 35 score as an activity reward! Thanks for keeping LS-CC alive!', `Tokens` = `Tokens` + 7000, `Score` = `Score` + 35, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 420 AND `DailyMinutes` < 600");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 9,000 tokens and 50 score as an activity reward! Thanks for keeping LS-CC alive!', `Tokens` = `Tokens` + 9000, `Score` = `Score` + 50, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 600 AND `DailyMinutes` < 900");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 13,000 tokens and 75 score as an activity reward! Thanks for keeping LS-CC alive!', `Tokens` = `Tokens` + 13000, `Score` = `Score` + 75, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 900 AND `DailyMinutes` < 1380");
 	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'Insane! You played for 23 hours and received 25,000 tokens and 250 score!', `Tokens` = `Tokens` + 25000, `Score` = `Score` + 250, `DailyMinutes` = 0 WHERE `DailyMinutes` > 1380");
 
 	/*		STAGE 2 - Rewarding Online Players		*/
@@ -41133,27 +41130,27 @@ TriggerActivityRewards()
 			}
 			case 300..419:
 			{
-				PlayerInfo[i][Tokens] += 7500, PlayerInfo[i][Score] += 25;
+				PlayerInfo[i][Tokens] += 5500, PlayerInfo[i][Score] += 25;
 				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} You received an activity reward for playing {ffff00}%d minutes{ffffff} today! {c9c9c9}(/activity)", PlayerInfo[i][DailyMinutes]);
-				ShowPlayerRewards(i, "+7500 TOKENS~n~+25 SCORE");				
+				ShowPlayerRewards(i, "+5500 TOKENS~n~+25 SCORE");				
 			}
 			case 420..599:
 			{
-				PlayerInfo[i][Tokens] += 9000, PlayerInfo[i][Score] += 35;
+				PlayerInfo[i][Tokens] += 7000, PlayerInfo[i][Score] += 35;
 				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} You received an activity reward for playing {ffff00}%d minutes{ffffff} today! {c9c9c9}(/activity)", PlayerInfo[i][DailyMinutes]);
-				ShowPlayerRewards(i, "+9000 TOKENS~n~+35 SCORE");				
+				ShowPlayerRewards(i, "+7000 TOKENS~n~+35 SCORE");				
 			}
 			case 600..899:
 			{
-				PlayerInfo[i][Tokens] += 11000, PlayerInfo[i][Score] += 50;
+				PlayerInfo[i][Tokens] += 9000, PlayerInfo[i][Score] += 50;
 				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} You received an activity reward for playing {ffff00}%d minutes{ffffff} today! {c9c9c9}(/activity)", PlayerInfo[i][DailyMinutes]);
-				ShowPlayerRewards(i, "+11000 TOKENS~n~+50 SCORE");				
+				ShowPlayerRewards(i, "+9000 TOKENS~n~+50 SCORE");				
 			}
 			case 900..1379:
 			{
-				PlayerInfo[i][Tokens] += 15000, PlayerInfo[i][Score] += 75;
+				PlayerInfo[i][Tokens] += 13000, PlayerInfo[i][Score] += 75;
 				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} You received an activity reward for playing {ffff00}%d minutes{ffffff} today! {c9c9c9}(/activity)", PlayerInfo[i][DailyMinutes]);
-				ShowPlayerRewards(i, "+15000 TOKENS~n~+75 SCORE");				
+				ShowPlayerRewards(i, "+13000 TOKENS~n~+75 SCORE");				
 			}
 			case 1380..1440:
 			{
