@@ -71,6 +71,8 @@
 
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+
 #if !defined TEST_ENV
 //#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
@@ -23983,8 +23985,10 @@ StopGame(reason)
 	}
 	if(gettime() - dini_Int("Server.ini", "LastActivityReward") >= 86400)
 	{
+		#if !defined TEST_SERVER
 		TriggerActivityRewards();
 		dini_IntSet("Server.ini", "LastActivityReward", gettime());
+		#endif
 	}
 	
 	if(dini_Int("Server.ini", "LastClanRewarding") <= 0)
@@ -23994,8 +23998,10 @@ StopGame(reason)
 
 	if(gettime() - dini_Int("Server.ini", "LastClanRewarding") >= 604800)
 	{
+		#if !defined TEST_SERVER
 		RewardBestClan();
 		dini_IntSet("Server.ini", "LastClanRewarding", gettime());
+		#endif
 	}
 	
 
@@ -37737,12 +37743,26 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 6)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /grantfugitive /motd /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber /rewardactivity", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /explode /bigboom /wardebug /bombdebug /weaponac", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+CMD:rewardclans(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Play, niBBa, don't cheat!");
+
+	RewardBestClan();
+	return 1;
+}
+CMD:rewardactivity(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Play, niBBa, don't cheat!");
+
+	TriggerActivityRewards();
 	return 1;
 }
 
@@ -38612,6 +38632,7 @@ stock Update_ShowNewFeatures(playerid)
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | New Features \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{FFFFFF} NEW SIDE ACTIVITY ADDED: {ffff00}RACING{ffffff} - use {ffff00}/race{ffffff} to join a racing map!\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} NEW {FFFF00}ACTIVITY REWARDS{FFFFFF} SYSTEM - Get rewards for playing more - {ffff00}/activity\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a new textdraw-based tutorial to the server made by {ffff00}CroatiaGM.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added a display textdraw showing how much score/tokens you received or lost.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/jammerall{ffffff} which purchases a jammer for all occupants in your vehicle.\n");
@@ -41047,7 +41068,7 @@ CMD:activity(playerid)
 ShowActivityRewards(playerid)
 {
 	new day, hour, minute, second;
-	new timeleft = gettime() - dini_Int("Server.ini", "LastActivityReward");
+	new timeleft = 86400 - (gettime() - dini_Int("Server.ini", "LastActivityReward"));
 	StoDHMS(timeleft, day, hour, minute, second);
 
 	new activityDialog[2048];
@@ -41060,16 +41081,16 @@ ShowActivityRewards(playerid)
 	strcat(activityDialog, "{ffffff}The highlighted green text indicates the reward you can receive for your current play time.\n\n");
 	strcat(activityDialog, "\\c{ffff66}REWARDS\n");
 	strcat(activityDialog, sprintf("\\c{ffff99}Next activity reward will be in:{ffffff} %d hours, %d minutes, %d seconds.\n", hour, minute, second));
-	strcat(activityDialog, sprintf("%s> 1 HOUR - +500 tokens, +5 score\n", (PlayerInfo[playerid][DailyMinutes] >= 60 && PlayerInfo[playerid][DailyMinutes] < 120) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("%s> 2 HOURS - +1,250 tokens, +13 score\n", (PlayerInfo[playerid][DailyMinutes] >= 120 && PlayerInfo[playerid][DailyMinutes] < 180) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("%s> 3 HOURS - +2,000 tokens, +18 score\n", (PlayerInfo[playerid][DailyMinutes] >= 180 && PlayerInfo[playerid][DailyMinutes] < 300) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("%s> 5 HOURS - +7,500 tokens, +25 score\n", (PlayerInfo[playerid][DailyMinutes] >= 300 && PlayerInfo[playerid][DailyMinutes] < 420) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("%s> 7 HOURS - +9,000 tokens, +35 score\n", (PlayerInfo[playerid][DailyMinutes] >= 420 && PlayerInfo[playerid][DailyMinutes] < 600) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("%s> 10 HOURS - +11,000 tokens, +50 score\n", (PlayerInfo[playerid][DailyMinutes] >= 600 && PlayerInfo[playerid][DailyMinutes] < 900) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("%s> 15 HOURS - +15,000 tokens, +75 score\n", (PlayerInfo[playerid][DailyMinutes] >= 900 && PlayerInfo[playerid][DailyMinutes] < 1380) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("%s> 23 HOURS - +25,000 tokens, +250 score\n", (PlayerInfo[playerid][DailyMinutes] > 1380) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c%s> 1 HOUR - +500 tokens, +5 score\n", (PlayerInfo[playerid][DailyMinutes] >= 60 && PlayerInfo[playerid][DailyMinutes] < 120) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c%s> 2 HOURS - +1,250 tokens, +13 score\n", (PlayerInfo[playerid][DailyMinutes] >= 120 && PlayerInfo[playerid][DailyMinutes] < 180) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c%s> 3 HOURS - +2,000 tokens, +18 score\n", (PlayerInfo[playerid][DailyMinutes] >= 180 && PlayerInfo[playerid][DailyMinutes] < 300) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c%s> 5 HOURS - +7,500 tokens, +25 score\n", (PlayerInfo[playerid][DailyMinutes] >= 300 && PlayerInfo[playerid][DailyMinutes] < 420) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c%s> 7 HOURS - +9,000 tokens, +35 score\n", (PlayerInfo[playerid][DailyMinutes] >= 420 && PlayerInfo[playerid][DailyMinutes] < 600) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c%s> 10 HOURS - +11,000 tokens, +50 score\n", (PlayerInfo[playerid][DailyMinutes] >= 600 && PlayerInfo[playerid][DailyMinutes] < 900) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c%s> 15 HOURS - +15,000 tokens, +75 score\n", (PlayerInfo[playerid][DailyMinutes] >= 900 && PlayerInfo[playerid][DailyMinutes] < 1380) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c%s> 23 HOURS - +25,000 tokens, +250 score\n", (PlayerInfo[playerid][DailyMinutes] > 1380) ? "{00ff00}" : "{ff0000}"));
 
-	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Activity - Rewards List", activityDialog, "Okay", "Close");
+	dcenter_ShowPlayerDialog(playerid, 69420, DIALOG_STYLE_MSGBOX, "Activity - Rewards List", activityDialog, "Okay", "Close");
 	return 1;
 }
 
@@ -41078,14 +41099,14 @@ TriggerActivityRewards()
 	dini_IntSet("Server.ini", "LastActivityReward", gettime());
 
 	/*		STAGE 1 - Rewarding Offline Players		*/
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 500 tokens and 5 score as an activity reward!' `Tokens` = `Tokens` + 500, `Score` = `Score` + 5, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 60 AND `DailyMinutes` < 120");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 1,250 tokens and 13 score as an activity reward!' `Tokens` = `Tokens` + 1250, `Score` = `Score` + 13, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 120 AND `DailyMinutes` < 180");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 2,000 tokens and 18 score as an activity reward!' `Tokens` = `Tokens` + 2000, `Score` = `Score` + 18, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 180 AND `DailyMinutes` < 300");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 7,500 tokens and 25 score as an activity reward!' `Tokens` = `Tokens` + 7500, `Score` = `Score` + 25, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 300 AND `DailyMinutes` < 420");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 9,000 tokens and 35 score as an activity reward!' `Tokens` = `Tokens` + 9000, `Score` = `Score` + 35, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 420 AND `DailyMinutes` < 600");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 11,000 tokens and 50 score as an activity reward!' `Tokens` = `Tokens` + 11000, `Score` = `Score` + 50, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 600 AND `DailyMinutes` < 900");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 15,000 tokens and 75 score as an activity reward!' `Tokens` = `Tokens` + 15000, `Score` = `Score` + 75, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 900 AND `DailyMinutes` < 1380");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'Insane! You played for 23 hours and received 25,000 tokens and 250 score!' `Tokens` = `Tokens` + 25000, `Score` = `Score` + 250, `DailyMinutes` = 0 WHERE `DailyMinutes` > 1380");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 500 tokens and 5 score as an activity reward!', `Tokens` = `Tokens` + 500, `Score` = `Score` + 5, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 60 AND `DailyMinutes` < 120");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 1,250 tokens and 13 score as an activity reward!', `Tokens` = `Tokens` + 1250, `Score` = `Score` + 13, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 120 AND `DailyMinutes` < 180");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 2,000 tokens and 18 score as an activity reward!', `Tokens` = `Tokens` + 2000, `Score` = `Score` + 18, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 180 AND `DailyMinutes` < 300");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 7,500 tokens and 25 score as an activity reward!', `Tokens` = `Tokens` + 7500, `Score` = `Score` + 25, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 300 AND `DailyMinutes` < 420");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 9,000 tokens and 35 score as an activity reward!', `Tokens` = `Tokens` + 9000, `Score` = `Score` + 35, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 420 AND `DailyMinutes` < 600");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 11,000 tokens and 50 score as an activity reward!', `Tokens` = `Tokens` + 11000, `Score` = `Score` + 50, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 600 AND `DailyMinutes` < 900");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 15,000 tokens and 75 score as an activity reward!', `Tokens` = `Tokens` + 15000, `Score` = `Score` + 75, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 900 AND `DailyMinutes` < 1380");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'Insane! You played for 23 hours and received 25,000 tokens and 250 score!', `Tokens` = `Tokens` + 25000, `Score` = `Score` + 250, `DailyMinutes` = 0 WHERE `DailyMinutes` > 1380");
 
 	/*		STAGE 2 - Rewarding Online Players		*/
 	foreach(new i : Player)
