@@ -41059,7 +41059,7 @@ ShowActivityRewards(playerid)
 	new timeleft = 86400 - (gettime() - dini_Int("Server.ini", "LastActivityReward"));
 	StoDHMS(timeleft, day, hour, minute, second);
 
-	new activityDialog[2048];
+	new activityDialog[2500];
 	strcat(activityDialog, "\\c{ffa8f8}ACTIVITY REWARDS\n\n");
 	strcat(activityDialog, "\\c{ffff66}ABOUT\n");
 	strcat(activityDialog, "{ffffff}We want to reward LS-CC players who show extraordinary activity every day\n");
@@ -41068,7 +41068,7 @@ ShowActivityRewards(playerid)
 	strcat(activityDialog, "{ffffff}...are rewarded no matter if online or offline. {ff0000}NOTE:{ffffff} Rewards do NOT stack!\n");
 	strcat(activityDialog, "{ffffff}The highlighted green text indicates the reward you can receive for your current play time.\n\n");
 	strcat(activityDialog, "\\c{ffff66}REWARDS\n");
-	strcat(activityDialog, sprintf("\\c{ffff99}Next activity reward will be in:{ffffff} %d hours, %d minutes, %d seconds {ff0000} | {ffff99}So far you played for {ffffff}%d minutes!\n", hour, minute, second, PlayerInfo[playerid][DailyMinutes]));
+	strcat(activityDialog, sprintf("\\c{ffff99}Next activity reward will be in:{ffffff} %d hours, %d minutes, %d seconds {ff0000}\n{ffff99}So far you played for {ffffff}%d minutes!\n", hour, minute, second, PlayerInfo[playerid][DailyMinutes]));
 	strcat(activityDialog, sprintf("\\c %s> 1 HOUR - +500 tokens, +5 score\n", (PlayerInfo[playerid][DailyMinutes] >= 60 && PlayerInfo[playerid][DailyMinutes] < 120) ? "{00ff00}" : "{ff0000}"));
 	strcat(activityDialog, sprintf("\\c %s> 2 HOURS - +1,250 tokens, +13 score\n", (PlayerInfo[playerid][DailyMinutes] >= 120 && PlayerInfo[playerid][DailyMinutes] < 180) ? "{00ff00}" : "{ff0000}"));
 	strcat(activityDialog, sprintf("\\c %s> 3 HOURS - +2,000 tokens, +18 score\n", (PlayerInfo[playerid][DailyMinutes] >= 180 && PlayerInfo[playerid][DailyMinutes] < 300) ? "{00ff00}" : "{ff0000}"));
@@ -41076,7 +41076,8 @@ ShowActivityRewards(playerid)
 	strcat(activityDialog, sprintf("\\c %s> 7 HOURS - +7,000 tokens, +35 score\n", (PlayerInfo[playerid][DailyMinutes] >= 420 && PlayerInfo[playerid][DailyMinutes] < 600) ? "{00ff00}" : "{ff0000}"));
 	strcat(activityDialog, sprintf("\\c %s> 10 HOURS - +9,000 tokens, +50 score\n", (PlayerInfo[playerid][DailyMinutes] >= 600 && PlayerInfo[playerid][DailyMinutes] < 900) ? "{00ff00}" : "{ff0000}"));
 	strcat(activityDialog, sprintf("\\c %s> 15 HOURS - +13,000 tokens, +75 score\n", (PlayerInfo[playerid][DailyMinutes] >= 900 && PlayerInfo[playerid][DailyMinutes] < 1380) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("\\c %s> 23 HOURS - +25,000 tokens, +250 score\n", (PlayerInfo[playerid][DailyMinutes] > 1380) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("\\c %s> 23 HOURS - +25,000 tokens, +250 score\n\n", (PlayerInfo[playerid][DailyMinutes] > 1380) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("P.S. Your daily play time saves and gets reset every time players are rewarded.", (PlayerInfo[playerid][DailyMinutes] > 1380) ? "{00ff00}" : "{ff0000}"));
 
 	dcenter_ShowPlayerDialog(playerid, 69420, DIALOG_STYLE_MSGBOX, "Activity - Rewards List", activityDialog, "Okay", "Close");
 	return 1;
