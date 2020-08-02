@@ -39970,11 +39970,8 @@ public PutPlayerInWar(w, map)
 
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
-
-			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
-			{
-				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
-			}
+			
+			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w]])][ClanSkin]);
 
 			GivePlayerWeapon(w, randomEx(30, 31), 250);
 			GivePlayerWeapon(w, 25, 25);
@@ -40024,10 +40021,7 @@ public PutPlayerInWar(w, map)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
-			{
-				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
-			}
+			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w]])][ClanSkin]);
 
 			GivePlayerWeapon(w, randomEx(22, 24), 75);
 			GivePlayerWeapon(w, 25, 25);
@@ -40067,10 +40061,7 @@ public PutPlayerInWar(w, map)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
-			{
-				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
-			}
+			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w]])][ClanSkin]);
 
 			GivePlayerWeapon(w, 32, 400);
 			GivePlayerWeapon(w, 25, 25);
@@ -40112,10 +40103,7 @@ public PutPlayerInWar(w, map)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
-			{
-				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
-			}
+			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w]])][ClanSkin]);
 
 			GivePlayerWeapon(w, 25, 75);
 			GivePlayerWeapon(w, 23, 75);
@@ -40156,10 +40144,7 @@ public PutPlayerInWar(w, map)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
-			{
-				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
-			}
+			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w]])][ClanSkin]);
 
 			GivePlayerWeapon(w, 24, 75);
 			GivePlayerWeapon(w, 27, 100);
@@ -40200,10 +40185,7 @@ public PutPlayerInWar(w, map)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
-			{
-				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
-			}
+			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w]])][ClanSkin]);
 
 			GivePlayerWeapon(w, 30, 500);
 			GivePlayerWeapon(w, 24, 50);
@@ -40243,10 +40225,7 @@ public PutPlayerInWar(w, map)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
-			{
-				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
-			}
+			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w]])][ClanSkin]);
 
 			GivePlayerWeapon(w, 24, 25);
 			GivePlayerWeapon(w, 25, 40);
@@ -40287,10 +40266,7 @@ public PutPlayerInWar(w, map)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 
-			if(ClanData[WarClan[WarTeam[w]]][ClanSkin] != -1)
-			{
-				SetPlayerSkin(w, ClanData[WarClan[WarTeam[w]]][ClanSkin]);
-			}
+			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w]])][ClanSkin]);
 
 			GivePlayerWeapon(w, 24, 25);
 			GivePlayerWeapon(w, 25, 25);
