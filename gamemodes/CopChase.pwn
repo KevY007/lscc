@@ -71,10 +71,10 @@
 
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -39525,7 +39525,7 @@ CMD:war(playerid, const params[])
 	if(sscanf(params, "uiii", target, members, rounds, rtime)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] war (ID - /warclans)(team size [default: 3])(rounds [default: 5])(round time [in minutes, default 5]");
 	if(members < 2 || members > 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war team sizes can be between 2 and 10 members only!");
 	if(rounds < 3 || rounds > 8) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war can be between 3 and 8 rounds only!");
-	if(rtime < 3 || rtime > 15) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war rounds can last between 3 and 15 minutes only!");
+	if(rtime < 3 || rtime > 8) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war rounds can last between 3 and 8 minutes only!");
 
 	new enoughMembers = 1; // counting the playerid
 	foreach(new i : Player)
