@@ -309,7 +309,7 @@ InitMappings(playerid)
 new AreRoadblocksOn;
 new admin_picked_RB;
 
-new bool:RandomHostnamesEnabled = false;
+new bool:RandomHostnamesEnabled = true;
  
 #pragma unused GetCoord3DZone
 #pragma unused IsVehicleCar
@@ -5408,10 +5408,10 @@ new RandomMSG[][] =
 
 new RandomHostnames[][] =
 {
-	"[0.3.DL] Los Santos Copchase - BIG UPDATE LIVE",
-	"[0.3.DL] Los Santos Copchase - CLAN WARS",
-	"[0.3.DL] Los Santos Copchase - UPDATE 5.6 LIVE",
-	"[0.3.DL] Los Santos Copchase - CUSTOM LOADOUTS"
+	"[0.3.DL] Los Santos Copchase - MAJOR UPDATE 5.6.6",
+	"[0.3.DL] Los Santos Copchase - DYNAMIC CLAN WARS",
+	"[0.3.DL] Los Santos Copchase - NEW RACING EVENT",
+	"[0.3.DL] Los Santos Copchase - OP DONATOR NERFED"
 };
 
 AdminMsgToAll(msg[])
@@ -9934,7 +9934,7 @@ public OnGameModeInit()
 	WeaponAC_Enabled = true;
 	ClearVoteKick(4);
 
-	RandomHostnamesEnabled = false;
+	RandomHostnamesEnabled = true;
 	YoutuberStartEvent = true;
 
 	canPrisonersExit = false;
@@ -23974,6 +23974,17 @@ StopGame(reason)
 	if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 1209600)
 	{
 		ClearLogs();
+	}
+
+	/*		ACTIVITY REWARDS - TRIGGERED EVERY 24 HOURS		*/
+	if(dini_Int("Server.ini", "LastActivityReward") <= 0)
+	{
+		dini_IntSet("Server.ini", "LastActivityReward", gettime());
+	}
+	if(gettime() - dini_Int("Server.ini", "LastActivityReward") >= 86400)
+	{
+		TriggerActivityRewards();
+		dini_IntSet("Server.ini", "LastActivityReward", gettime());
 	}
 	
 	if(dini_Int("Server.ini", "LastClanRewarding") <= 0)
@@ -41035,25 +41046,103 @@ CMD:activity(playerid)
 }
 ShowActivityRewards(playerid)
 {
+	new day, hour, minute, second;
+	new timeleft = gettime() - dini_Int("Server.ini", "LastActivityReward");
+	StoDHMS(timeleft, day, hour, minute, second);
+
 	new activityDialog[2048];
 	strcat(activityDialog, "\\c{ffa8f8}ACTIVITY REWARDS\n\n");
 	strcat(activityDialog, "\\c{ffff66}ABOUT\n");
 	strcat(activityDialog, "{ffffff}We want to reward LS-CC players who show extraordinary activity every day\n");
 	strcat(activityDialog, "{ffffff}by giving them special rewards. This is why we implemented the {ffff00}activity rewards{ffffff} system.\n");
-	strcat(activityDialog, "{ffffff}Every day at around 00:00 server time the play time resets and all players who meet the requirements below\n");
-	strcat(activityDialog, "{ffffff}are rewarded no matter if online or offline. {ff0000}NOTE:{ffffff} Rewards do NOT stack!\n");
+	strcat(activityDialog, "{ffffff}Every day at a specific time all players will be rewarded for their daily activity. All players...\n");
+	strcat(activityDialog, "{ffffff}...are rewarded no matter if online or offline. {ff0000}NOTE:{ffffff} Rewards do NOT stack!\n");
 	strcat(activityDialog, "{ffffff}The highlighted green text indicates the reward you can receive for your current play time.\n\n");
 	strcat(activityDialog, "\\c{ffff66}REWARDS\n");
+	strcat(activityDialog, sprintf("\\c{ffff99}Next activity reward will be in:{ffffff} %d hours, %d minutes, %d seconds.\n", hour, minute, second));
 	strcat(activityDialog, sprintf("%s> 1 HOUR - +500 tokens, +5 score\n", (PlayerInfo[playerid][DailyMinutes] >= 60 && PlayerInfo[playerid][DailyMinutes] < 120) ? "{00ff00}" : "{ff0000}"));
 	strcat(activityDialog, sprintf("%s> 2 HOURS - +1,250 tokens, +13 score\n", (PlayerInfo[playerid][DailyMinutes] >= 120 && PlayerInfo[playerid][DailyMinutes] < 180) ? "{00ff00}" : "{ff0000}"));
 	strcat(activityDialog, sprintf("%s> 3 HOURS - +2,000 tokens, +18 score\n", (PlayerInfo[playerid][DailyMinutes] >= 180 && PlayerInfo[playerid][DailyMinutes] < 300) ? "{00ff00}" : "{ff0000}"));
 	strcat(activityDialog, sprintf("%s> 5 HOURS - +7,500 tokens, +25 score\n", (PlayerInfo[playerid][DailyMinutes] >= 300 && PlayerInfo[playerid][DailyMinutes] < 420) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("%s> 7 HOURS - +9,000 tokens, +35 score, +1h Donator Time\n", (PlayerInfo[playerid][DailyMinutes] >= 420 && PlayerInfo[playerid][DailyMinutes] < 600) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("%s> 7 HOURS - +9,000 tokens, +35 score\n", (PlayerInfo[playerid][DailyMinutes] >= 420 && PlayerInfo[playerid][DailyMinutes] < 600) ? "{00ff00}" : "{ff0000}"));
 	strcat(activityDialog, sprintf("%s> 10 HOURS - +11,000 tokens, +50 score\n", (PlayerInfo[playerid][DailyMinutes] >= 600 && PlayerInfo[playerid][DailyMinutes] < 900) ? "{00ff00}" : "{ff0000}"));
 	strcat(activityDialog, sprintf("%s> 15 HOURS - +15,000 tokens, +75 score\n", (PlayerInfo[playerid][DailyMinutes] >= 900 && PlayerInfo[playerid][DailyMinutes] < 1380) ? "{00ff00}" : "{ff0000}"));
-	strcat(activityDialog, sprintf("%s> 23 HOURS - +25,000 tokens, +250 score, +8h Donator Time\n", (PlayerInfo[playerid][DailyMinutes] > 1380) ? "{00ff00}" : "{ff0000}"));
+	strcat(activityDialog, sprintf("%s> 23 HOURS - +25,000 tokens, +250 score\n", (PlayerInfo[playerid][DailyMinutes] > 1380) ? "{00ff00}" : "{ff0000}"));
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Activity - Rewards List", activityDialog, "Okay", "Close");
+	return 1;
+}
+
+TriggerActivityRewards()
+{
+	dini_IntSet("Server.ini", "LastActivityReward", gettime());
+
+	/*		STAGE 1 - Rewarding Offline Players		*/
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 500 tokens and 5 score as an activity reward!' `Tokens` = `Tokens` + 500, `Score` = `Score` + 5, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 60 AND `DailyMinutes` < 120");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 1,250 tokens and 13 score as an activity reward!' `Tokens` = `Tokens` + 1250, `Score` = `Score` + 13, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 120 AND `DailyMinutes` < 180");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 2,000 tokens and 18 score as an activity reward!' `Tokens` = `Tokens` + 2000, `Score` = `Score` + 18, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 180 AND `DailyMinutes` < 300");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 7,500 tokens and 25 score as an activity reward!' `Tokens` = `Tokens` + 7500, `Score` = `Score` + 25, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 300 AND `DailyMinutes` < 420");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 9,000 tokens and 35 score as an activity reward!' `Tokens` = `Tokens` + 9000, `Score` = `Score` + 35, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 420 AND `DailyMinutes` < 600");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 11,000 tokens and 50 score as an activity reward!' `Tokens` = `Tokens` + 11000, `Score` = `Score` + 50, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 600 AND `DailyMinutes` < 900");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 15,000 tokens and 75 score as an activity reward!' `Tokens` = `Tokens` + 15000, `Score` = `Score` + 75, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 900 AND `DailyMinutes` < 1380");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'Insane! You played for 23 hours and received 25,000 tokens and 250 score!' `Tokens` = `Tokens` + 25000, `Score` = `Score` + 250, `DailyMinutes` = 0 WHERE `DailyMinutes` > 1380");
+
+	/*		STAGE 2 - Rewarding Online Players		*/
+	foreach(new i : Player)
+	{
+		switch(PlayerInfo[i][DailyMinutes])
+		{
+			case 60..119:
+			{
+				PlayerInfo[i][Tokens] += 500, PlayerInfo[i][Score] += 5;
+				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} You received an activity reward for playing {ffff00}%d minutes{ffffff} today! {c9c9c9}(/activity)", PlayerInfo[i][DailyMinutes]);
+				ShowPlayerRewards(i, "+500 TOKENS~n~+5 SCORE");
+			}
+			case 120..179:
+			{
+				PlayerInfo[i][Tokens] += 1250, PlayerInfo[i][Score] += 13;
+				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} You received an activity reward for playing {ffff00}%d minutes{ffffff} today! {c9c9c9}(/activity)", PlayerInfo[i][DailyMinutes]);
+				ShowPlayerRewards(i, "+1250 TOKENS~n~+13 SCORE");				
+			}
+			case 180..299:
+			{
+				PlayerInfo[i][Tokens] += 2000, PlayerInfo[i][Score] += 18;
+				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} You received an activity reward for playing {ffff00}%d minutes{ffffff} today! {c9c9c9}(/activity)", PlayerInfo[i][DailyMinutes]);
+				ShowPlayerRewards(i, "+2000 TOKENS~n~+18 SCORE");				
+			}
+			case 300..419:
+			{
+				PlayerInfo[i][Tokens] += 7500, PlayerInfo[i][Score] += 25;
+				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} You received an activity reward for playing {ffff00}%d minutes{ffffff} today! {c9c9c9}(/activity)", PlayerInfo[i][DailyMinutes]);
+				ShowPlayerRewards(i, "+7500 TOKENS~n~+25 SCORE");				
+			}
+			case 420..599:
+			{
+				PlayerInfo[i][Tokens] += 9000, PlayerInfo[i][Score] += 35;
+				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} You received an activity reward for playing {ffff00}%d minutes{ffffff} today! {c9c9c9}(/activity)", PlayerInfo[i][DailyMinutes]);
+				ShowPlayerRewards(i, "+9000 TOKENS~n~+35 SCORE");				
+			}
+			case 600..899:
+			{
+				PlayerInfo[i][Tokens] += 11000, PlayerInfo[i][Score] += 50;
+				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} You received an activity reward for playing {ffff00}%d minutes{ffffff} today! {c9c9c9}(/activity)", PlayerInfo[i][DailyMinutes]);
+				ShowPlayerRewards(i, "+11000 TOKENS~n~+50 SCORE");				
+			}
+			case 900..1379:
+			{
+				PlayerInfo[i][Tokens] += 15000, PlayerInfo[i][Score] += 75;
+				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} You received an activity reward for playing {ffff00}%d minutes{ffffff} today! {c9c9c9}(/activity)", PlayerInfo[i][DailyMinutes]);
+				ShowPlayerRewards(i, "+15000 TOKENS~n~+75 SCORE");				
+			}
+			case 1380..1440:
+			{
+				PlayerInfo[i][Tokens] += 25000, PlayerInfo[i][Score] += 250;
+				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} Thank you for keeping LS-CC alive! You've played over 23 hours today... crazy nigga!");
+				ShowPlayerRewards(i, "+25000 TOKENS~n~+250 SCORE");				
+			}
+		}
+		PlayerInfo[i][DailyMinutes] = 0;
+	}
 	return 1;
 }
 
