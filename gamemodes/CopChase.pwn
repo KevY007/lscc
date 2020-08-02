@@ -6861,7 +6861,7 @@ new buyFugitiveCarArray[] =
 	401, 404, 412, 413, 419, 421, 426, 436, 438, 439, 458, 466, 467, 
 	474, 475, 491, 496, 500, 516, 517, 518, 526, 527, 529, 533, 534,
 	535, 536, 540, 542, 543, 545, 546, 547, 549, 551, 555, 558, 559, 560, 
-	561, 562, 575, 576, 580, 587, 589, 602, 603, 424, 445, 462
+	561, 562, 575, 576, 580, 587, 589, 602, 603, 424, 445, 462, 566
 };
 
 new fugitiveCarArray[] =
@@ -6869,7 +6869,7 @@ new fugitiveCarArray[] =
 	18631, 401, 404, 412, 413, 419, 421, 426, 436, 438, 439, 458, 466, 467, 
 	474, 475, 491, 496, 500, 516, 517, 518, 526, 527, 529, 533, 534,
 	535, 536, 540, 542, 543, 545, 546, 547, 549, 551, 555, 558, 559, 560, 
-	561, 562, 575, 576, 580, 587, 589, 602, 603, 424, 445, 462
+	561, 562, 575, 576, 580, 587, 589, 602, 603, 424, 445, 462, 566
 };
 
 VehiclePrice(modelid)
@@ -6918,6 +6918,7 @@ VehiclePrice(modelid)
 		case 529: price = 1000;
 		case 533: price = 5000;
 		case 534: price = 2000;
+		case 566: price = 4500;
 		case 535: price = 5000;
 		case 536: price = 4500;
 		case 540: price = 1500;
@@ -10872,9 +10873,9 @@ CMD:fix(playerid, const params[])
 			{
 				foreach(new f : Fugitives)
 				{
-					if(IsPlayerInRangeOfPoint(f, 300.0, donorPos[0], donorPos[1], donorPos[2]))
+					if(IsPlayerInRangeOfPoint(f, 250.0, donorPos[0], donorPos[1], donorPos[2]))
 					{
-						return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You can't use /fix if a fugitive is less than {ffff00}300 meters{ffffff} away from you!");
+						return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You can't use /fix if a fugitive is less than {ffff00}250 meters{ffffff} away from you!");
 					}
 				}
 			}
@@ -22814,7 +22815,7 @@ CMD:rewards(playerid)
  	strcat(tutStr, "{00CCFF}Arresting a Fugitive {FF0000}: {FFFFFF}+10 Score & +50 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Killing all Cops {FF0000}: {FFFFFF}+5 Score & +100 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Escaping/Timer full {FF0000}: {FFFFFF}+10 Score & +100 Tokens.\n");
- 	strcat(tutStr, "{00CCFF}Stashing Moonbeam in Bank Robbery {FF0000}: {FFFFFF}+10 Score & +500 Tokens.\n");
+ 	strcat(tutStr, "{00CCFF}Stashing Burrito in Bank Robbery {FF0000}: {FFFFFF}+10 Score & +500 Tokens.\n");
 	strcat(tutStr, "{00CCFF}Transporting President to the City Hall {FF0000}: {FFFFFF}+5 Score & +500 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Killing all Fugitives {FF0000}: {FFFFFF}+10 Score & +125 Tokens.\n");
 
@@ -24247,7 +24248,7 @@ StopGame(reason)
 		{
 			if(gameMap == 5)
 			{
-				SendClientMessageToAllEx(COLOR_GOLD, "The heist has been successful. Fugitives stashed the Moonbeam loaded with cash.");
+				SendClientMessageToAllEx(COLOR_GOLD, "The heist has been successful. Fugitives stashed the Burrito loaded with cash.");
 				foreach(new i : Fugitives)
 				{
 				    PlayerInfo[i][Score] += 10;
@@ -28166,14 +28167,14 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			robberyProgress = 0;
 			KillTimer(allowCopsShootTimer);
 
-			Iter_Add(GameVehicles, CreateVehicle(418, 1426.0145,-1140.9554,24.0763,159.7688, 0, 0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(418, 1422.4261,-1139.8147,24.0446,160.1007, 0, 0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(418, 11418.1326,-1138.7039,24.0254,151.0602, 0, 0, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(482, 1426.0145,-1140.9554,24.0763,159.7688, 0, 0, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(482, 1422.4261,-1139.8147,24.0446,160.1007, 0, 0, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(482, 1418.1326,-1138.7039,24.0254,151.0602, 0, 0, -1, 0));
 			Iter_Add(GameVehicles, CreateVehicle(468, 1554.6572,-1041.0154,48.3370,215.1121, 0, 0, -1, 0));
 
 			foreach(new v : GameVehicles)
 			{
-				if(GetVehicleModel(v) == 418 || GetVehicleModel(v) == 468)
+				if(GetVehicleModel(v) == 482 || GetVehicleModel(v) == 468)
 				{
 					vehicleTeam[v] = 2;
 					SetVehicleParamsEx(v, false, false, false, true, false, false, false);
@@ -29510,7 +29511,7 @@ public SendStrangerMessage()
 	if(gameMap != 5) return 1;
 	foreach(new p : Fugitives) 
 	{
-		SendClientMessageEx(p, COLOR_GOLD, "{FFEC8B}**[CH:69420, S:1] Stranger: Get to the Moonbeams, the sooner you do, the easier it'll be to escape! Kill the cops if you need to!");
+		SendClientMessageEx(p, COLOR_GOLD, "{FFEC8B}**[CH:69420, S:1] Stranger: Get to the Burritos, the sooner you do, the easier it'll be to escape! Kill the cops if you need to!");
 	}
 	return 1;
 }
@@ -30041,16 +30042,16 @@ public OnPlayerEnterCheckpoint(playerid)
 					if(playerid == RobberySquadLeader)
 					{
 						new vid = GetPlayerVehicleID(playerid);
-						if(GetVehicleModel(vid) == 418)
+						if(GetVehicleModel(vid) == 482)
 						{
 							DisablePlayerCheckpoint(playerid);
 							StopGame(7);
 						}
-						else SendClientMessageEx(playerid, COLOR_RED, "You must be in a Moonbeam!");
+						else SendClientMessageEx(playerid, COLOR_RED, "You must be in a Burrito!");
 					}
 					else SendClientMessageEx(playerid, COLOR_RED, "Please wait for your Heist Leader (%s) to get in the checkpoint now!", PlayerName(RobberySquadLeader, true));
 				}
-				else SendClientMessageEx(playerid, COLOR_RED, "You must be in a Moonbeam!");
+				else SendClientMessageEx(playerid, COLOR_RED, "You must be in a Burrito!");
 			}
 		}
 		if(IsPlayerInRangeOfPoint(playerid, 6.0, 1462.4130, -1010.6805, 26.8438)) 
@@ -30088,7 +30089,7 @@ public OnPlayerEnterCheckpoint(playerid)
 					{
 						foreach(new f : Fugitives)
 						{
-							SendClientMessageEx(f, COLOR_GREEN, "NEW OBJECTIVE: {FFFFFF}Help %s take the Moonbeam to the hideout North of Verdant Meadows and stash it there.", PlayerName(RobberySquadLeader, true));
+							SendClientMessageEx(f, COLOR_GREEN, "NEW OBJECTIVE: {FFFFFF}Help %s take the Burrito to the hideout North of Verdant Meadows and stash it there.", PlayerName(RobberySquadLeader, true));
 							SetPlayerCheckpoint(f, 266.4846,2884.6399,11.7182, 15.0);
 						}
 					}
@@ -38577,11 +38578,12 @@ stock Update_ShowCopChase(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Copchase Changes \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} Added Tahoma as a new fugitive vehicle.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] Donator spawning fugitive chances lowered slightly for all donator levels.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Cops can no longer /requestcar if a fugitive is less than 35 meters away from them.\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} Players can now spectate staff members who are in copchase in order to catch staff rule breakers.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} BANK ROBBERY: Burritos replaced with Moonbeams, money drop-off location changed, cop locations spread around the city.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} BANK ROBBERY: Burritos replaced with Burritos, money drop-off location changed, cop locations spread around the city.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players in copchase will now receive weapons after {ffff00}one minute{ffffff} instead of 25 seconds...\n");
 	strcat(update, "... meaning you will have to focus on driving and evading a bit more. If you enter an interior, you instantly receive guns.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Car bombs can't be planted in the same car twice anymore.\n");
@@ -41329,9 +41331,9 @@ CMD:engine(playerid)
 
    		if(gameMap == 5)
 	    {
-	    	if(GetVehicleModel(vid) == 418 && robberyProgress != 2)
+	    	if(GetVehicleModel(vid) == 482 && robberyProgress != 2)
 	    	{
-	    		return SendClientMessageEx(playerid, COLOR_RED, "You cannot use the Moonbeam until the robbery has been completed!");
+	    		return SendClientMessageEx(playerid, COLOR_RED, "You cannot use the Burrito until the robbery has been completed!");
 	    	}
 	    }
    		if(GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not the driver!");
@@ -41433,11 +41435,11 @@ CMD:lock(playerid)
     new engine, lights, alarm, doors, bonnet, boot, objective;
     GetVehicleParamsEx(vid,engine,lights,alarm,doors,bonnet,boot,objective);
     if(vehicleTeam[vid] == 666) return SendClientMessageEx(playerid, COLOR_RED, "You cannot operate this vehicle!"), RemovePlayerFromVehicle(playerid);
-    if(gameMap == 5 && GetVehicleModel(vid) == 418)
+    if(gameMap == 5 && GetVehicleModel(vid) == 482)
     {
     	if(robberyProgress != 2)
     	{
-    		return SendClientMessageEx(playerid, COLOR_RED, "You cannot use the Moonbeam until the robbery has been completed!");
+    		return SendClientMessageEx(playerid, COLOR_RED, "You cannot use the Burrito until the robbery has been completed!");
     	}
     }
     if(doors == 1) 
@@ -42501,7 +42503,7 @@ CMD:mapinfo(playerid)
 	{
 		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You will spawn at the bank. One player will be the heist leader who must go to the safe and rob the bank (/robbank).\n");
 		strcat(dick, "{FFFFFF}One player will be selected to be the sniper. The rest are here to help the heist leader rob the bank and bring it to the hideout using\n");
-		strcat(dick, "{ffffff}the Moonbeams which will be waiting for them near the bank. Watch out, though! Cops are allowed to shoot you even if you don't shoot at them first!\n\n");
+		strcat(dick, "{ffffff}the Burrito which will be waiting for them near the bank. Watch out, though! Cops are allowed to shoot you even if you don't shoot at them first!\n\n");
 		strcat(dick, "{9999FF}COPS:{ffffff} You will spawn at the Los Santos Docks. Your mission is to stop the bank robbery by neutralizing the heist leader.");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Bank Robbery", dick, "OK", "");
 	}
@@ -42551,7 +42553,7 @@ CMD:nextmap(playerid)
 	{
 		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You will spawn at the bank. One player will be the heist leader who must go to the safe and rob the bank (/robbank).\n");
 		strcat(dick, "{FFFFFF}One player will be selected to be the sniper. The rest are here to help the heist leader rob the bank and bring it to the hideout using\n");
-		strcat(dick, "{ffffff}the Moonbeam which will be waiting for them near the bank. Watch out, though! Cops are allowed to shoot you even if you don't shoot at them first!\n\n");
+		strcat(dick, "{ffffff}the Burrito which will be waiting for them near the bank. Watch out, though! Cops are allowed to shoot you even if you don't shoot at them first!\n\n");
 		strcat(dick, "{9999FF}COPS:{ffffff} You will spawn at the Los Santos Docks. Your mission is to stop the bank robbery by neutralizing the heist leader.");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Bank Robbery", dick, "OK", "");
 	}
