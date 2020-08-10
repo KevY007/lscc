@@ -890,7 +890,6 @@ enum eTeleportInfo
 {
 	Text3D: Label,
 	Pickup,
-	InnerPickup,
 	MapIcon,
 
 	SQLID,
@@ -6040,7 +6039,6 @@ SaveTeleports()
 UnloadTeleportSafe(teleportid, &next)
 {
 	DestroyDynamicPickup(TeleportInfo[teleportid][Pickup]);
-	DestroyDynamicPickup(TeleportInfo[teleportid][InnerPickup]);
 	DestroyDynamic3DTextLabel(TeleportInfo[teleportid][Label]);
 	DestroyDynamicMapIcon(TeleportInfo[teleportid][MapIcon]);
 	Iter_SafeRemove(Teleports, teleportid, next);
@@ -6068,16 +6066,11 @@ UpdateTeleport(id)
 	if(!Iter_Contains(Teleports, id)) return 0;
 
 	DestroyDynamicPickup(TeleportInfo[id][Pickup]);
-	DestroyDynamicPickup(TeleportInfo[id][InnerPickup]);
 	DestroyDynamic3DTextLabel(TeleportInfo[id][Label]);
 	DestroyDynamicMapIcon(TeleportInfo[id][MapIcon]);
 
 	TeleportInfo[id][Pickup] = CreateDynamicPickup(TeleportInfo[id][PickupID], 1, TeleportInfo[id][eX], TeleportInfo[id][eY], TeleportInfo[id][eZ], \
 				TeleportInfo[id][eVw], TeleportInfo[id][eInt]);
-
-				
-	TeleportInfo[id][InnerPickup] = CreateDynamicPickup(19198, 1, TeleportInfo[id][iX], TeleportInfo[id][iY], TeleportInfo[id][iZ], \
-				TeleportInfo[id][iVw], TeleportInfo[id][iInt]);
 
 	new labelStr[128];
 
@@ -6155,15 +6148,6 @@ public OnLoadTeleports()
 		UpdateTeleport(id);
     }
 	printf("[LS:CC] %d Teleports Loaded.", Iter_Count(Teleports));
-	return 1;
-}
-
-forward UpdatePickupModel(tpid, newmodel);
-public UpdatePickupModel(tpid, newmodel)
-{
-	TeleportInfo[tpid][InnerPickup] = CreateDynamicPickup(newmodel, 1, TeleportInfo[tpid][iX], TeleportInfo[tpid][iY], TeleportInfo[tpid][iZ], \
-		TeleportInfo[tpid][iVw], TeleportInfo[tpid][iInt]);	
-
 	return 1;
 }
 
@@ -9268,8 +9252,6 @@ public breakIntoBuilding(playerid, tpid)
 		TogglePlayerControllable(playerid, true);
 		BarricadedDoor[tpid] = false;
 		DoorBeingRammed[tpid] = false;
-		DestroyDynamicPickup(TeleportInfo[tpid][InnerPickup]);
-		SetTimerEx("UpdatePickupModel", 2000, false, "ii", tpid, 19198);	
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You've successfully broken into this house, you may now /enter it.");
 		Action(playerid, "kicks the door until it breaks open.");
@@ -9311,9 +9293,6 @@ CMD:barricade(playerid, const params[])
 				HasBeenBarricaded[i] = true;
 				DoorBeingRammed[i] = false;
 
-				DestroyDynamicPickup(TeleportInfo[i][InnerPickup]);
-				SetTimerEx("UpdatePickupModel", 2000, false, "ii", i, 19804);
-
 				Action(playerid, "nails some wooden planks on the door, barricading it.");
 				BarricadedText[i] = CreateDynamic3DTextLabel("** DOOR IS BARRICADED **", 0xFFFF00FF, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, TeleportInfo[i][iVw]);
 			}
@@ -9337,10 +9316,7 @@ CMD:barricade(playerid, const params[])
 
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Door barricade removed, you can now /exit.");
 				BarricadedDoor[i] = false;
-				DoorBeingRammed[i] = false;
-
-				DestroyDynamicPickup(TeleportInfo[i][InnerPickup]);
-				SetTimerEx("UpdatePickupModel", 2000, false, "ii", i, 19198);			
+				DoorBeingRammed[i] = false;	
 
 				Action(playerid, "removes the wooden planks off the door.");
 				DestroyDynamic3DTextLabel(BarricadedText[i]);
@@ -23976,8 +23952,7 @@ StopGame(reason)
 		BarricadedDoor[tpid] = false;
 		HasBeenBarricaded[tpid] = false;
 		DoorBeingRammed[tpid] = false;
-		DestroyDynamicPickup(TeleportInfo[tpid][InnerPickup]);
-		SetTimerEx("UpdatePickupModel", 2000, false, "ii",tpid, 19198);
+
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 	}
 
