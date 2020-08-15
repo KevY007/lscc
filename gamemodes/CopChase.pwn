@@ -367,7 +367,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.6"
+#define SCRIPT_VERSION             			"5.6.6 - REBOOT"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -383,7 +383,7 @@ AntiDeAMX()
 
 
 #define MYSQL_HOSTNAME						"localhost"
-#define MYSQL_USERNAME						"REMOVED"
+#define MYSQL_USERNAME						"root"
 #define MYSQL_PASSWORD						"REMOVED"
 #define MYSQL_DATABASE						"REMOVED"
 
@@ -890,7 +890,6 @@ enum eTeleportInfo
 {
 	Text3D: Label,
 	Pickup,
-	InnerPickup,
 	MapIcon,
 
 	SQLID,
@@ -5403,10 +5402,8 @@ new RandomMSG[][] =
 
 new RandomHostnames[][] =
 {
-	"[0.3.DL] Los Santos Copchase - UPDATE 5.6.6",
-	"[0.3.DL] Los Santos Copchase - DYNAMIC CLAN WARS",
-	"[0.3.DL] Los Santos Copchase - NEW RACING EVENT",
-	"[0.3.DL] Los Santos Copchase - OP DONATOR NERF"
+	"[0.3.DL] Los Santos Copchase - GLOBAL RESTART",
+	"[0.3.DL] Los Santos Copchase"
 };
 
 AdminMsgToAll(msg[])
@@ -6040,7 +6037,6 @@ SaveTeleports()
 UnloadTeleportSafe(teleportid, &next)
 {
 	DestroyDynamicPickup(TeleportInfo[teleportid][Pickup]);
-	DestroyDynamicPickup(TeleportInfo[teleportid][InnerPickup]);
 	DestroyDynamic3DTextLabel(TeleportInfo[teleportid][Label]);
 	DestroyDynamicMapIcon(TeleportInfo[teleportid][MapIcon]);
 	Iter_SafeRemove(Teleports, teleportid, next);
@@ -6068,16 +6064,11 @@ UpdateTeleport(id)
 	if(!Iter_Contains(Teleports, id)) return 0;
 
 	DestroyDynamicPickup(TeleportInfo[id][Pickup]);
-	DestroyDynamicPickup(TeleportInfo[id][InnerPickup]);
 	DestroyDynamic3DTextLabel(TeleportInfo[id][Label]);
 	DestroyDynamicMapIcon(TeleportInfo[id][MapIcon]);
 
 	TeleportInfo[id][Pickup] = CreateDynamicPickup(TeleportInfo[id][PickupID], 1, TeleportInfo[id][eX], TeleportInfo[id][eY], TeleportInfo[id][eZ], \
 				TeleportInfo[id][eVw], TeleportInfo[id][eInt]);
-
-				
-	TeleportInfo[id][InnerPickup] = CreateDynamicPickup(19198, 1, TeleportInfo[id][iX], TeleportInfo[id][iY], TeleportInfo[id][iZ], \
-				TeleportInfo[id][iVw], TeleportInfo[id][iInt]);
 
 	new labelStr[128];
 
@@ -6155,15 +6146,6 @@ public OnLoadTeleports()
 		UpdateTeleport(id);
     }
 	printf("[LS:CC] %d Teleports Loaded.", Iter_Count(Teleports));
-	return 1;
-}
-
-forward UpdatePickupModel(tpid, newmodel);
-public UpdatePickupModel(tpid, newmodel)
-{
-	TeleportInfo[tpid][InnerPickup] = CreateDynamicPickup(newmodel, 1, TeleportInfo[tpid][iX], TeleportInfo[tpid][iY], TeleportInfo[tpid][iZ], \
-		TeleportInfo[tpid][iVw], TeleportInfo[tpid][iInt]);	
-
 	return 1;
 }
 
@@ -9268,7 +9250,6 @@ public breakIntoBuilding(playerid, tpid)
 		TogglePlayerControllable(playerid, true);
 		BarricadedDoor[tpid] = false;
 		DoorBeingRammed[tpid] = false;
-		DestroyDynamicPickup(TeleportInfo[tpid][InnerPickup]);
 		SetTimerEx("UpdatePickupModel", 2000, false, "ii", tpid, 19198);	
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You've successfully broken into this house, you may now /enter it.");
@@ -9311,7 +9292,6 @@ CMD:barricade(playerid, const params[])
 				HasBeenBarricaded[i] = true;
 				DoorBeingRammed[i] = false;
 
-				DestroyDynamicPickup(TeleportInfo[i][InnerPickup]);
 				SetTimerEx("UpdatePickupModel", 2000, false, "ii", i, 19804);
 
 				Action(playerid, "nails some wooden planks on the door, barricading it.");
@@ -9339,7 +9319,6 @@ CMD:barricade(playerid, const params[])
 				BarricadedDoor[i] = false;
 				DoorBeingRammed[i] = false;
 
-				DestroyDynamicPickup(TeleportInfo[i][InnerPickup]);
 				SetTimerEx("UpdatePickupModel", 2000, false, "ii", i, 19198);			
 
 				Action(playerid, "removes the wooden planks off the door.");
@@ -23976,7 +23955,6 @@ StopGame(reason)
 		BarricadedDoor[tpid] = false;
 		HasBeenBarricaded[tpid] = false;
 		DoorBeingRammed[tpid] = false;
-		DestroyDynamicPickup(TeleportInfo[tpid][InnerPickup]);
 		SetTimerEx("UpdatePickupModel", 2000, false, "ii",tpid, 19198);
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 	}
