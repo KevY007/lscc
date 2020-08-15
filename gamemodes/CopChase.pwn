@@ -13988,7 +13988,7 @@ Dialog:DJ_SETSTATION(playerid, response, listitem, inputtext[])
 	SendClientMessage(playerid, COLOR_LIGHTBLUE, "Station set! It should start playing in the next 2-3 seconds.");
 	return 1;
 }
-
+/*
 #if !defined TEST_ENV
 new SERVER_DOWNLOAD[] = "http://0.0.0.0/game_models";
 public OnPlayerRequestDownload(playerid, type, crc)
@@ -14011,6 +14011,7 @@ public OnPlayerRequestDownload(playerid, type, crc)
 	return 1;
 }
 #endif
+*/
 
 public OnPlayerFinishedDownloading(playerid, virtualworld)
 {
