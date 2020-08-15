@@ -25,7 +25,7 @@ DISCORD:shotstats(DCC_Channel: channel, DCC_User: author, const params[])
         
 	new target;
 	if(sscanf(params, "u", target)) return DCC_SendChannelMessage(channel, "USAGE: shotstats [playerid]");
-	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Target is not connected!");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Taj igrac nije na serveru!");
 
 	new Float: hitPercent = floatmul(floatdiv(float(PlayerShotsHit[target]), float(PlayerShotsTotal[target])), 100.0);
 	new Float: headshotPercent = floatmul(floatdiv(float(PlayerShotsHeads[target]), float(PlayerShotsHit[target])), 100.0);
@@ -35,7 +35,7 @@ DISCORD:shotstats(DCC_Channel: channel, DCC_User: author, const params[])
 	format(strMsg, 512, "%s\nTotal Hits: [%d]\nHits: [%d]\nHeadshots: [%d]", strMsg, PlayerShotsTotal[target], \
 		PlayerShotsHit[target], PlayerShotsHeads[target]);
 
-	format(strMsg, 512, "%s\nAccuracy: [%0.2f%%]\nHead Accuracy: [%0.2f%%]", strMsg, hitPercent, headshotPercent);
+	format(strMsg, 512, "%s\nPreciznost: [%0.2f%%]\nHead Preciznost: [%0.2f%%]", strMsg, hitPercent, headshotPercent);
 
 	format(strMsg, 512, "%s```", strMsg);
 
@@ -53,13 +53,13 @@ DISCORD:resetshotstats(DCC_Channel: channel, DCC_User: author, const params[])
         
 	new target;
 	if(sscanf(params, "u", target)) return DCC_SendChannelMessage(channel, "USAGE: resetshotstats [playerid]");
-	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Target is not connected!");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Taj igrac nije na serveru!");
 
 	PlayerShotsHeads[target] = 0;
 	PlayerShotsTotal[target] = 0;
 	PlayerShotsHit[target] = 0;
 
- 	DCC_SendChannelMessage(channel, "***Target /shotstats reset!***");
+ 	DCC_SendChannelMessage(channel, "***Igracev /shotstats resetiran!***");
 	return 1;
 }
 
@@ -100,65 +100,65 @@ DISCORD:bancheck(DCC_Channel: channel, DCC_User: author, const params[])
 			strreplace(name, "_", " ");
 			if(banned == 1)
 			{
-				format(msgString, 512, "```\n%s (Account ID %d) is banned.\n", name, accid);
+				format(msgString, 512, "```\n%s (Account ID %d) je banovan.\n", name, accid);
 				strcat(msgString, sprintf("Account ID: %d\n", accid));
-				strcat(msgString, sprintf("Banned By: %s\n", banner));
-				strcat(msgString, sprintf("Ban Date: %s\n", bandate));
-				strcat(msgString, sprintf("Ban Reason: %s\n", banreason));
+				strcat(msgString, sprintf("Banovan Od: %s\n", banner));
+				strcat(msgString, sprintf("Datum: %s\n", bandate));
+				strcat(msgString, sprintf("Razlog: %s\n", banreason));
 				new RemainingBanTime = bantime - gettime();
-				new Days, Hours, Minutes, Seconds;
-				StoDHMS(RemainingBanTime, Days, Hours, Minutes, Seconds);
-				if(Days > 0)
+				new dana, Hours, Minutes, Seconds;
+				StoDHMS(RemainingBanTime, dana, Hours, Minutes, Seconds);
+				if(dana > 0)
 				{
-					if(Days == 1) strcat(msgString, sprintf("Ban Expires: %d day %d hours\n", Days, Hours));
-					else strcat(msgString, sprintf("Ban Expires: %d days %d hours\n", Days, Hours));
+					if(dana == 1) strcat(msgString, sprintf("Ban Istice: %d dan %d sati\n", dana, Hours));
+					else strcat(msgString, sprintf("Ban Istice: %d dana %d sati\n", dana, Hours));
 				}
 				else
 				{
 			 		if(Hours > 0)
 					{
-			  			if(Hours == 1) strcat(msgString, sprintf("Ban Expires: %d hour %d minutes\n", Hours, Minutes));
-				    	else strcat(msgString, sprintf("Ban Expires: %d hours %d minutes\n", Hours, Minutes));
+			  			if(Hours == 1) strcat(msgString, sprintf("Ban Istice: %d sat %d minutes\n", Hours, Minutes));
+				    	else strcat(msgString, sprintf("Ban Istice: %d sati %d minutes\n", Hours, Minutes));
 					}
 					else
 					{
 			  			if(Minutes > 0)
 				    	{
-			      			if(Minutes == 1) strcat(msgString, sprintf("Ban Expires: %d minute %d seconds\n", Minutes, Seconds));
-				    		else strcat(msgString, sprintf("Ban Expires: %d minutes %d seconds\n", Minutes, Seconds));
+			      			if(Minutes == 1) strcat(msgString, sprintf("Ban Istice: %d minuta %d sekundi\n", Minutes, Seconds));
+				    		else strcat(msgString, sprintf("Ban Istice: %d minuta %d sekundi\n", Minutes, Seconds));
 					    }
 					    else
 					    {
-			      			if(Seconds > 1) strcat(msgString, sprintf("Ban Expires: %d seconds\n", Seconds));
-				        	else strcat(msgString, sprintf("Ban Expires: Now\n"));
+			      			if(Seconds > 1) strcat(msgString, sprintf("Ban Istice: %d sekundi\n", Seconds));
+				        	else strcat(msgString, sprintf("Ban Istice: Sada\n"));
 					    }
 					}
 				}
-				strcat(msgString, sprintf("Last IP: %s\n", lIP));
-				strcat(msgString, sprintf("IP Banned: No\n```"));
+				strcat(msgString, sprintf("Zadnji IP: %s\n", lIP));
+				strcat(msgString, sprintf("IP Banned: Ne\n```"));
 				DCC_SendChannelMessage(channel, msgString);
 			}
 			if(banned >= 2)
 			{
-			    strcat(msgString, sprintf("```\n%s (Account ID %d) is banned.\n", name, accid));
+			    strcat(msgString, sprintf("```\n%s (Account ID %d) je banovan\n", name, accid));
 				strcat(msgString, sprintf("Account ID: %d\n", accid));
-				strcat(msgString, sprintf("Banned By: %s\n", banner));
-				strcat(msgString, sprintf("Ban Date: %s\n", bandate));
-				strcat(msgString, sprintf("Ban Reason: %s\n", banreason));
-				strcat(msgString, sprintf("Last IP: %s\n", lIP));
-				strcat(msgString, sprintf("IP Banned: Yes\n```"));
+				strcat(msgString, sprintf("Banovan Od: %s\n", banner));
+				strcat(msgString, sprintf("Datum: %s\n", bandate));
+				strcat(msgString, sprintf("Razlog %s\n", banreason));
+				strcat(msgString, sprintf("LZadnji IP: %s\n", lIP));
+				strcat(msgString, sprintf("IP Banned: Da\n```"));
 				DCC_SendChannelMessage(channel, msgString);
 			}
-			if(banned == 0) DCC_SendChannelMessage(channel, sprintf("**%s (Account ID %d) is not banned!**", name, accid));
+			if(banned == 0) DCC_SendChannelMessage(channel, sprintf("**%s (Account ID %d) nije banovan!**", name, accid));
 		}
 		else
 		{
-			DCC_SendChannelMessage(channel, "**Any account with that name was not found!**");
+			DCC_SendChannelMessage(channel, "**Nema accounta s tim imenom!**");
 		}
 		cache_delete(cache);
 		return 1;
 	}
-	DCC_SendChannelMessage(channel, "USAGE: bancheck (player name)");
+	DCC_SendChannelMessage(channel, "USAGE: bancheck (ime igraca)");
 	return 1;
 }
 
@@ -204,7 +204,7 @@ DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
 			cache_set_active(cache);
 
 			new playas[1024];
-			strcat(playas, sprintf("```\nAccounts on the IP: %s", lIP));
+			strcat(playas, sprintf("```\nAccountovi na IP adresi: %s", lIP));
 			
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
@@ -238,22 +238,22 @@ DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
 				strreplace(banner, "_", " ");
 				if(banned == 0)
 				{
-					strcat(playas, sprintf("\n\nName: %s (%d) (Not Banned)", name, accid));
+					strcat(playas, sprintf("\n\nName: %s (%d) (Nije banovan)", name, accid));
 				}
 				if(banned == 1)
 				{
-	   				strcat(playas, sprintf("\n\n%s (%d) (Banned)", name, accid));
-	   				strcat(playas, sprintf("\nReason: %s (%s)", reason, banner));
+	   				strcat(playas, sprintf("\n\n%s (%d) (Banovan)", name, accid));
+	   				strcat(playas, sprintf("\nRazlog: %s (%s)", reason, banner));
 				}
 				if(banned >= 2)
 				{
-	   				strcat(playas, sprintf("\n\n%s (%d) (Permanently Banned)", name, accid));
-	   				strcat(playas, sprintf("\nReason: %s (%s)", reason, banner));
+	   				strcat(playas, sprintf("\n\n%s (%d) (Perma Banovan)", name, accid));
+	   				strcat(playas, sprintf("\nRazlog: %s (%s)", reason, banner));
 				}
 				if(disabled > 0)
 				{
-	   				strcat(playas, sprintf("\n\n%s (%d) (Disabled)", name, accid));
-	   				strcat(playas, sprintf("\nReason: %s", disablereason));
+	   				strcat(playas, sprintf("\n\n%s (%d) (Ugasen)", name, accid));
+	   				strcat(playas, sprintf("\nRazlog: %s", disablereason));
 				}
 			}
 
@@ -264,18 +264,18 @@ DISCORD:checkplayer(DCC_Channel: channel, DCC_User: author, const params[])
 			}
 		    else if(matches == 0)
 			{
-				DCC_SendChannelMessage(channel, "**[!] There are no accounts on target's IP!**");
+				DCC_SendChannelMessage(channel, "**[!] Nema accountova na toj IP adresi!**");
 			}
 			cache_delete(cache);
 		}
 		else
 		{
-			DCC_SendChannelMessage(channel, "**[!] Any account with that name was not found!**");
+			DCC_SendChannelMessage(channel, "**[!] Nema accountova s tim imenom!**");
 		}
 		cache_delete(cache);
 		return 1;
 	}
-	DCC_SendChannelMessage(channel, "USAGE: checkplayer (full player name)");
+	DCC_SendChannelMessage(channel, "USAGE: checkplayer (ime igraca)");
 	return 1;
 }
 
@@ -290,22 +290,22 @@ DISCORD:kick(DCC_Channel: channel, DCC_User: author, const params[])
         
 	new target, reason[128];
 	if(sscanf(params, "us[128]", target, reason)) return DCC_SendChannelMessage(channel, "USAGE: kick [playerid] [reason]");
-	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Target is not connected!");
-	if(PlayerInfo[target][Admin] >= 5) return DCC_SendChannelMessage(channel, "ERROR: Really nigga?");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Taj igrac nije na serveru!");
+	if(PlayerInfo[target][Admin] >= 5) return DCC_SendChannelMessage(channel, "ERROR: Odjebi.");
 	new prntStr[512];
-	format(prntStr, 512, COLOR_ADMINCOMMAND"[DISCORD] %s has kicked %s for %s", user, PlayerName(target, true), reason);
+	format(prntStr, 512, COLOR_ADMINCOMMAND"[DISCORD] %s je kickovao %s za %s", user, PlayerName(target, true), reason);
 	foreach(new i : Player) SendClientMessageEx(i, COLOR_WHITE, prntStr);
 
 
 	if(PlayerInfo[target][LoggedIn] == true) 
 	{
-		AddToAdminRecord(target, sprintf("DC: %s", user), "Kicked for %s.", reason);
+		AddToAdminRecord(target, sprintf("DC: %s", user), "Kickovan za %s.", reason);
 		SavePlayer(target);
 	}
 
 	SetTimerEx("KickPlayerEx", 1000, false, "i", target);
 
- 	DCC_SendChannelMessage(channel, "***Target kicked!***");
+ 	DCC_SendChannelMessage(channel, "***UIgrac kickovan!***");
 	return 1;
 }
 
@@ -319,20 +319,20 @@ DISCORD:ban(DCC_Channel: channel, DCC_User: author, const params[])
 
 	new target, reason[128], hours;
 	if(sscanf(params, "uds[127]", target, hours, reason)) return DCC_SendChannelMessage(channel, "USAGE: ban [playerid] [hours] [reason]");
-	if(hours < 1 || hours > 8760) return DCC_SendChannelMessage(channel, "Ban time cannot be less than 1 or more than 8760 hours!");
-	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Target is not connected");
-    if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "ERROR: Really nigga?");
+	if(hours < 1 || hours > 8760) return DCC_SendChannelMessage(channel, "Ban vrijeme mora biti izmedju 1 i 8760 sati!");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Taj igrac nije na serveru");
+    if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "ERROR: Malo sutra?");
 
-    Log("Admin", PlayerName(target), "%s Banned By DC: %s for %s (%d hours).", TimeDate(), user, reason, hours);
+    Log("Admin", PlayerName(target), "%s Banovan od %s DC: %s za %s (%d sati).", TimeDate(), user, reason, hours);
 
 	if(PlayerInfo[target][LoggedIn] == true) 
 	{
-		AddToAdminRecord(target, sprintf("DC: %s", user), "Banned for %d hours: %s", hours, reason);
+		AddToAdminRecord(target, sprintf("DC: %s", user), "Banovan na %d sati: %s", hours, reason);
 	}
 
 	BanPlayer(sprintf("DC: %s", user), target, reason, false, hours, false);
 
-    DCC_SendChannelMessage(channel, "***Target banned!***");
+    DCC_SendChannelMessage(channel, "***Igrac banovan!***");
 	return 1;
 }
 
@@ -346,16 +346,16 @@ DISCORD:mute(DCC_Channel: channel, DCC_User: author, const params[])
 
 	new target, time, reason[128];
 	if(sscanf(params, "uds[127]", target, time, reason)) return DCC_SendChannelMessage(channel, "USAGE: mute [playerid] [time] [reason]");		
-	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Taj igrac nije na serveru*");
     if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "*ERROR: Really nigga?*");
-    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Igrac nije prijavljen.*");
 
 	PlayerInfo[target][Muted] = 1;
 	PlayerInfo[target][MuteTimeLeft] += 60 * time;
 	format(PlayerInfo[target][MuteReason], 128, reason);
 
 	new prntStr[512];
-	format(prntStr, 512, "AdmCmd: %s was muted by [DC] %s for %d minutes, reason: %s", PlayerName(target, true), user, time, reason);
+	format(prntStr, 512, "AdmCmd: %s je mutiran od strane [DC] %s na %d minuta, Razlog: %s", PlayerName(target, true), user, time, reason);
 	
 	new len = strlen(prntStr);
 	new string2[128];
@@ -385,8 +385,8 @@ DISCORD:mute(DCC_Channel: channel, DCC_User: author, const params[])
 		if(len > 128) SendClientMessageEx(i, COLOR_ACMD, string2);
 	}
 
-    AddToAdminRecord(target, sprintf("[DC] %s", user), "Muted for %s. (%d minutes)", reason, time);
-	DCC_SendChannelMessage(channel, "*Target muted!*");
+    AddToAdminRecord(target, sprintf("[DC] %s", user), "Muted na %s. (%d minuta)", reason, time);
+	DCC_SendChannelMessage(channel, "*Igrac mutiran!*");
 	return 1;
 }
 
@@ -400,16 +400,16 @@ DISCORD:unmute(DCC_Channel: channel, DCC_User: author, const params[])
 
 	new target;
 	if(sscanf(params, "u", target)) return DCC_SendChannelMessage(channel, "USAGE: unmute [playerid]");		
-	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Taj igrac nije na serveru*");
     if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "*ERROR: Really nigga?*");
-    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Igrac nije prijavljen.*");
 
-    if(PlayerInfo[target][Muted] == 0) return DCC_SendChannelMessage(channel, "*ERROR: Target not muted.*");
+    if(PlayerInfo[target][Muted] == 0) return DCC_SendChannelMessage(channel, "*ERROR: Igrac nije mutiran.*");
 	PlayerInfo[target][Muted] = 0;
 	PlayerInfo[target][MuteTimeLeft] = 0;
 
-	foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by {FF5A3D}[DC] %s", PlayerName(target, true), user));
-	DCC_SendChannelMessage(channel, "*Target unmuted!*");
+	foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s je odmutiran od strane {FF5A3D}[DC] %s", PlayerName(target, true), user));
+	DCC_SendChannelMessage(channel, "*Igrac odmutiran!*");
 	return 1;
 }
 
@@ -423,14 +423,14 @@ DISCORD:jail(DCC_Channel: channel, DCC_User: author, const params[])
 
 	new target, reason[128], time;
 	if(sscanf(params, "uds[127]", target, time, reason)) return DCC_SendChannelMessage(channel, "USAGE: jail [playerid] [time] [reason]");		
-	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Taj igrac nije na serveru*");
     if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "*ERROR: Really nigga?*");
-    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Igrac nije prijavljen.*");
 
 	JailPlayer(target, time, reason);
 
 	new prntStr[512];
-	format(prntStr, 512, "AdmCmd: %s was jailed by [DC] %s for %d minutes, reason: %s", PlayerName(target, true), user, time, reason);
+	format(prntStr, 512, "AdmCmd: %s je zatvoren od [DC] %s na %d minuta, Razlog: %s", PlayerName(target, true), user, time, reason);
 	
 	new len = strlen(prntStr);
 	new string2[128];
@@ -460,10 +460,10 @@ DISCORD:jail(DCC_Channel: channel, DCC_User: author, const params[])
 		if(len > 128) SendClientMessageEx(i, COLOR_ACMD, string2);
 	}
 
-    AddToAdminRecord(target, sprintf("[DC] %s", user), "Jailed for %s for %d minutes.", reason, time);
+    AddToAdminRecord(target, sprintf("[DC] %s", user), "Zatvoren za %s na %d minuta.", reason, time);
 	
 	inDM[target] = -1;
-	DCC_SendChannelMessage(channel, "*Target jailed!*");
+	DCC_SendChannelMessage(channel, "*Igrac zatvoren!*");
 	return 1;
 }
 
@@ -477,14 +477,14 @@ DISCORD:warn(DCC_Channel: channel, DCC_User: author, const params[])
 
 	new target, reason[128];
 	if(sscanf(params, "us[127]", target, reason)) return DCC_SendChannelMessage(channel, "USAGE: warn [playerid] [reason]");		
-	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Taj igrac nije na serveru*");
     if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "*ERROR: Really nigga?*");
-    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Igrac nije prijavljen.*");
 
 	PlayerInfo[target][Warns]++;
 	format(PlayerInfo[target][LastWarnReason], 127, reason);
 	new prntStr[512];
-	format(prntStr, 512, "AdmCmd: %s was warned by [DC] %s, reason: %s", PlayerName(target, true), user, reason);
+	format(prntStr, 512, "AdmCmd: %s je upozoren od [DC] %s, Razlog: %s", PlayerName(target, true), user, reason);
 
 	new len = strlen(prntStr);
 	new string2[128];
@@ -514,10 +514,10 @@ DISCORD:warn(DCC_Channel: channel, DCC_User: author, const params[])
 		if(len > 128) SendClientMessageEx(i, COLOR_ACMD, string2);
 	}
 
-    AddToAdminRecord(target, sprintf("[DISCORD] %s", user),  "Warned for %s. (Total: %d)", reason, PlayerInfo[target][Warns]);
+    AddToAdminRecord(target, sprintf("[DISCORD] %s", user),  "Upozoren za %s. (Total: %d)", reason, PlayerInfo[target][Warns]);
     SavePlayer(target);
 	CheckWarns(target);
-    DCC_SendChannelMessage(channel, "**Target warned!**");
+    DCC_SendChannelMessage(channel, "**Igrac upozoren!**");
 	return 1;
 }
 
@@ -531,16 +531,16 @@ DISCORD:unjail(DCC_Channel: channel, DCC_User: author, const params[])
 
 	new target;
 	if(sscanf(params, "u", target)) return DCC_SendChannelMessage(channel, "USAGE: unjail [playerid]");		
-	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Taj igrac nije na serveru*");
     if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "*ERROR: Really nigga?*");
-    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
-    if(PlayerInfo[target][Jailed] == 0) return DCC_SendChannelMessage(channel, "You cannot unjail someone who is not jailed!");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Igrac nije prijavljen.*");
+    if(PlayerInfo[target][Jailed] == 0) return DCC_SendChannelMessage(channel, "Taj igrac nije zatvoren!");
 	PlayerInfo[target][Jailed] = 0;
 	PlayerInfo[target][JailTimeLeft] = 0;
 
 	SpawnPlayer(target);
-	AdminMsgToAll(sprintf("{FF5A3D}%s was unjailed by [DC] %s", PlayerName(target, true), user));
-    DCC_SendChannelMessage(channel, "**Target unjailed!**");
+	AdminMsgToAll(sprintf("{FF5A3D}%s je pusten iz zatvora od [DC] %s", PlayerName(target, true), user));
+    DCC_SendChannelMessage(channel, "**Igrac pusten iz zatvora!**");
 	return 1;
 }
 
@@ -557,36 +557,36 @@ DISCORD:game(DCC_Channel: channel, DCC_User: author, const params[])
 
 	if(!strcmp(option, "start"))
 	{
-		if(gameStatus == 3) return DCC_SendChannelMessage(channel, "**[!] You can't do this right now!**");
+		if(gameStatus == 3) return DCC_SendChannelMessage(channel, "**[!] Ne mozes to trenutno!**");
 
-	    if(StartGame()) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been started by [DC] %s.", user));
-		else DCC_SendChannelMessage(channel, "**[!] Couldn't start the copchase! Is one already in progress?**");
+	    if(StartGame()) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase runda zapoceta od [DC] %s.", user));
+		else DCC_SendChannelMessage(channel, "**[!] Ne mozes zapoceti rundu - mozda je vec jedna u tijeku?**");
 
-		LogInstant("Game", "Server", "%s Force game start attempt by [DC] %s.", TimeDate(), user);		
+		LogInstant("Game", "Server", "%s Copchase runda zapoceta od [DC] %s.", TimeDate(), user);		
 	}
 	else if(!strcmp(option, "stop"))
 	{
-		if(gameStatus == 3) return DCC_SendChannelMessage(channel, "**[!] You can't do this right now!**");
+		if(gameStatus == 3) return DCC_SendChannelMessage(channel, "**[!] Ne mozes to trenutno!**");
 
-	    if(StopGame(3)) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been stopped by [DC] %s.", user));
-		else DCC_SendChannelMessage(channel, "**[!] Couldn't stop the copchase! Is one even in progress?**");
-		LogInstant("Game", "Server", "%s Force game stop attempt by [DC] %s.", TimeDate(), user);		
+	    if(StopGame(3)) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase runda zaustavljena od [DC] %s.", user));
+		else DCC_SendChannelMessage(channel, "**[!] Ne mozes stopirati rundu - nijedna nije u tijeku?**");
+		LogInstant("Game", "Server", "%s Copchase runda zaustavljena [DC] %s.", TimeDate(), user);		
 	}
 	else if(!strcmp(option, "autostart"))
 	{
 		if(copChaseManual)
 		{
 		    copChaseManual = false;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Auto copchase start has been enabled by [DC] %s.", user));
-			DCC_SendChannelMessage(channel, "Copchase autostart enabled!");
-			LogInstant("Game", "Server", "%s Auto start turned ON by [DC] %s.", TimeDate(), user);
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Autostart copchase runde upaljen od [DC] %s.", user));
+			DCC_SendChannelMessage(channel, "Copchase autostart upaljen!");
+			LogInstant("Game", "Server", "%s Auto start UPALJEN od strane [DC] %s.", TimeDate(), user);
 		}
 		else
 		{
 		    copChaseManual = true;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Auto copchase start has been disabled by [DC] %s.", user));
-			DCC_SendChannelMessage(channel, "Copchase autostart disabled!");
-			LogInstant("Game", "Server", "%s Auto start turned OFF by [DC] %s.", TimeDate(), user);
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Autostart copchase runde ugasen od [DC] %s.", user));
+			DCC_SendChannelMessage(channel, "Copchase autostart ugasen!");
+			LogInstant("Game", "Server", "%s Auto start UGASEN od strane [DC] %s.", TimeDate(), user);
 		}		
 	}
 	else if(!strcmp(option, "ooc"))
@@ -594,18 +594,18 @@ DISCORD:game(DCC_Channel: channel, DCC_User: author, const params[])
 		if(OOC)
 		{
 		    OOC = false;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat has been disabled by [DC] %s.", user));
-			DCC_SendChannelMessage(channel, "OOC chat disabled!");
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat je bio ugasen od strane [DC] %s.", user));
+			DCC_SendChannelMessage(channel, "OOC chat ugasen!");
 		}
 		else
 		{
 		    OOC = true;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat has been enabled by [DC] %s.", user));
-			DCC_SendChannelMessage(channel, "OOC chat enabled!");
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat je bio upaljen od strane [DC] %s.", user));
+			DCC_SendChannelMessage(channel, "OOC chat upaljen!");
 		}
 		LogInstant("Game", "Server", "%s OOC toggle (%d) [DC] %s.", TimeDate(), OOC, user);
 	}
-	else DCC_SendChannelMessage(channel, "**Man, you so crazy, that's not even an option!**");
+	else DCC_SendChannelMessage(channel, "**Ti nisi normalan - ta opcija ne postoji!**");
 
 	return 1;
 }
@@ -620,16 +620,16 @@ DISCORD:ipban(DCC_Channel: channel, DCC_User: author, const params[])
 
 	new target, reason[128];
 	if(sscanf(params, "us[127]", target, reason)) return DCC_SendChannelMessage(channel, "USAGE: ipban [playerid] [reason]");		
-	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Taj igrac nije na serveru*");
     if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "*ERROR: Really nigga?*");
-    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Igrac nije prijavljen.*");
 
 	BanPlayer(sprintf("DC: %s", user), target, reason, true);
-	AddToAdminRecord(target, sprintf("DC: %s", user), "IP-Banned for %s.", reason);
+	AddToAdminRecord(target, sprintf("DC: %s", user), "IP-Banned za %s.", reason);
 	
-	Log("Admin", PlayerName(target), "%s ipbanned by DC: %s for %s.", TimeDate(), user, reason);
+	Log("Admin", PlayerName(target), "%s ipbanned by DC: %s za %s.", TimeDate(), user, reason);
 
-    DCC_SendChannelMessage(channel, "**Target permanently banned!**");
+    DCC_SendChannelMessage(channel, "**Target perma-banovan!**");
 	return 1;
 }
 
@@ -667,19 +667,19 @@ DISCORD:unban(DCC_Channel: channel, DCC_User: author, const params[])
 
 				mysql_tquery(Database, Query);
 
-				DCC_SendChannelMessage(channel, "**Target unbanned!**");
+				DCC_SendChannelMessage(channel, "**Igrac unbanovan!**");
 				new cmd[128];
 				format(cmd, 128, "unbanip %s", lIP);
 				SendRconCommand(cmd);
 
-				format(cmd, 128, "[DC] %s has unbanned %s", user, name);
+				format(cmd, 128, "[DC] %s je unbanovao %s", user, name);
 				AdminMsgToAll(cmd);
 		    }
-			if(banned == 0) DCC_SendChannelMessage(channel, "*Target is not banned!*");
+			if(banned == 0) DCC_SendChannelMessage(channel, "*Igrac nije banovan!*");
 		}
 		else
 		{				
-			DCC_SendChannelMessage(channel, "**Target name account not found!**");
+			DCC_SendChannelMessage(channel, "**Ne postoji igrac s tim imenom!**");
 		}
 	    cache_delete(cache);
 		return 1;
@@ -714,33 +714,33 @@ DISCORD:oipban(DCC_Channel: channel, DCC_User: author, const params[])
 			cache_get_value_name_int(0, "Banned", banned);
 			cache_get_value_name_int(0, "ID", accid);
             cache_get_value_name_int(0, "Admin", cLevel);
-			if(cLevel >= 3) return DCC_SendChannelMessage(channel, "**You cannot ban admins above level 3 or equal in discord.**"), cache_delete(cache);
+			if(cLevel >= 3) return DCC_SendChannelMessage(channel, "**Taj admin je level 3+ i ne mozes ga banati na Discordu.**"), cache_delete(cache);
 
 			strreplace(name, "_", " ");
-			if(banned == 2) DCC_SendChannelMessage(channel, "**Target is already banned!**");
+			if(banned == 2) DCC_SendChannelMessage(channel, "**Igrac je vec banovan!**");
 		    else
 		    {
-		        AddToAdminRecordEx(accid, sprintf("[DC] %s", user), "Offline-IP banned for %s", reason);
+		        AddToAdminRecordEx(accid, sprintf("[DC] %s", user), "Offline-IP banned za %s", reason);
 		        
 		        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
 				`Banned` = %d, `Banner` = '[DC] %e', `BanReason` = '%e', `BanDate` = '%e' WHERE `ID` = %d",\
 				2, user, reason, TimeDate(), accid);
 
-				DCC_SendChannelMessage(channel, "**Target has been offline banned!**");
+				DCC_SendChannelMessage(channel, "**Igrac je bio off-banovan!**");
 
 				mysql_query(Database, string);
 				new prntStr[512];
-				format(prntStr, 512, "AdmCmd: %s was offline-permanently banned by [DC] %s, reason: %s", name, user, reason);
+				format(prntStr, 512, "AdmCmd: %s je bio offline-perma banovna od strane [DC] %s, Razlog: %s", name, user, reason);
 				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 				new cmd[128];
 				format(cmd, 128, "banip %s", lIP);
 				SendRconCommand(cmd);
-				Log("Admin", nStore, "%s O-IPBanned By [DC] %s for %s. (%d hours)", TimeDate(), user, reason);
+				Log("Admin", nStore, "%s O-IPBanned Od [DC] %s za %s. (%d sati)", TimeDate(), user, reason);
 		    }
 		}
 		else
 		{
-			DCC_SendChannelMessage(channel, "*Any account with that name was not found!*");
+			DCC_SendChannelMessage(channel, "*Nema accounta s tim imenom!*");
 		}
 		cache_delete(cache);
 		return 1;
@@ -773,11 +773,11 @@ DISCORD:event(DCC_Channel: channel, DCC_User: author, const params[])
 	{
 		new msg[256];
 		strcat(msg, "USAGE: event (name)");
-		strcat(msg, "\n```bank -> Bank Robbery");
-		strcat(msg, "\nprison -> Prison Break");
-		strcat(msg, "\npresident -> Protect The President");
-		strcat(msg, "\nimmigrant -> Immigrant Escape");
-		strcat(msg, "\nhood -> Hood Defense```");
+		strcat(msg, "\n```bank -> Pljacka Banke");
+		strcat(msg, "\nprison -> Bijeg iz Zatvora");
+		strcat(msg, "\npresident -> Zastita Predsjednika");
+		strcat(msg, "\nbomb -> Teroristicki Napad");
+		strcat(msg, "\nhood -> Zastita Bloka```");
 		DCC_SendChannelMessage(channel, msg);
 	}
 	else
@@ -785,34 +785,34 @@ DISCORD:event(DCC_Channel: channel, DCC_User: author, const params[])
 		if(!strcmp(params, "bank"))
 		{
 			nextGameMap = 5;
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by [DC] %s. {99cc00}(/nextmap)", mapNames[nextGameMap], user);
-			DCC_SendChannelMessage(channel, sprintf("Next round's event set: ** %s **", mapNames[nextGameMap]));
+			SendClientMessageToAllEx(COLOR_GOLD, "Mapa za slijedecu rundu promjenjena na {99cc00}%s{FFD700} od strane [DC] %s.", mapNames[nextGameMap], user);
+			DCC_SendChannelMessage(channel, sprintf("Event slijedece runde postavljen: ** %s **", mapNames[nextGameMap]));
 		}
 		else if(!strcmp(params, "prison"))
 		{
 			nextGameMap = 6;
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by [DC] %s. {99cc00}(/nextmap)", mapNames[nextGameMap], user);	
-			DCC_SendChannelMessage(channel, sprintf("Next round's event set: ** %s **", mapNames[nextGameMap]));	
+			SendClientMessageToAllEx(COLOR_GOLD, "Mapa za slijedecu rundu promjenjena na {99cc00}%s{FFD700} od strane [DC] %s.", mapNames[nextGameMap], user);	
+			DCC_SendChannelMessage(channel, sprintf("Event slijedece runde postavljen: ** %s **", mapNames[nextGameMap]));	
 		}
 		else if(!strcmp(params, "president"))
 		{
 			nextGameMap = 7;
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by [DC] %s. {99cc00}(/nextmap)", mapNames[nextGameMap], user);	
-			DCC_SendChannelMessage(channel, sprintf("Next round's event set: ** %s **", mapNames[nextGameMap]));		
+			SendClientMessageToAllEx(COLOR_GOLD, "Mapa za slijedecu rundu promjenjena na {99cc00}%s{FFD700} od strane [DC] %s.", mapNames[nextGameMap], user);	
+			DCC_SendChannelMessage(channel, sprintf("Event slijedece runde postavljen: ** %s **", mapNames[nextGameMap]));		
 		}
-		else if(!strcmp(params, "immigrant"))
+		else if(!strcmp(params, "bomb"))
 		{
 			nextGameMap = 8;
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by [DC] %s. {99cc00}(/nextmap)", mapNames[nextGameMap], user);	
-			DCC_SendChannelMessage(channel, sprintf("Next round's event set: ** %s **", mapNames[nextGameMap]));		
+			SendClientMessageToAllEx(COLOR_GOLD, "Mapa za slijedecu rundu promjenjena na {99cc00}%s{FFD700} od strane [DC] %s.", mapNames[nextGameMap], user);	
+			DCC_SendChannelMessage(channel, sprintf("Event slijedece runde postavljen: ** %s **", mapNames[nextGameMap]));		
 		}
 		else if(!strcmp(params, "hood"))
 		{
 			nextGameMap = 9;
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by [DC] %s. {99cc00}(/nextmap)", mapNames[nextGameMap], user);	
-			DCC_SendChannelMessage(channel, sprintf("Next round's event set: ** %s **", mapNames[nextGameMap]));		
+			SendClientMessageToAllEx(COLOR_GOLD, "Mapa za slijedecu rundu promjenjena na {99cc00}%s{FFD700} od strane [DC] %s.", mapNames[nextGameMap], user);	
+			DCC_SendChannelMessage(channel, sprintf("Event slijedece runde postavljen: ** %s **", mapNames[nextGameMap]));		
 		}
-		else DCC_SendChannelMessage(channel, "**That event does not exist yet, cry to the devs.**");
+		else DCC_SendChannelMessage(channel, "**Taj event ne postoji, zali se developerima.**");
 	}
 	return 1;
 }
@@ -826,7 +826,7 @@ DISCORD:forcebanevaders(DCC_Channel: channel, DCC_User: author, const params[])
 	{
 		EvadeCheck(p, true);
 	}
-	DCC_SendChannelMessage(channel, "`Checking all players for ban evading...`");
+	DCC_SendChannelMessage(channel, "`Provjeravas sve igrace za ban evade...`");
 
 	return 1;
 }
@@ -844,7 +844,7 @@ DISCORD:admins(DCC_Channel: channel, DCC_User: author, const params[])
 	    count++;
 	    if(count == 1)
 		{
-			SendDCByName(CHAN_STAFF, "`Name    -    Score    -    Ping`\n");
+			SendDCByName(CHAN_STAFF, "`Ime    -    Score    -    Ping`\n");
 		}
 		if(PlayerInfo[i][Admin] > 0)
 		{
@@ -862,7 +862,7 @@ DISCORD:admins(DCC_Channel: channel, DCC_User: author, const params[])
 
 	if(admincount == 0)
 	{
-		DCC_SendChannelMessage(channel, "`No admins are currently online!`");
+		DCC_SendChannelMessage(channel, "`Nema admina online!`");
 	}
 	else 
 	{
@@ -881,14 +881,14 @@ DISCORD:pm(DCC_Channel: channel, DCC_User: author, const params[])
 
 	new iPlayer, iText[128];
  	if( sscanf ( params, "us[128]", iPlayer, iText)) return DCC_SendChannelMessage(channel, "USAGE: pm [playerid] [msg]");
-  	if(!IsPlayerConnected(iPlayer)) return DCC_SendChannelMessage(channel, "Target not connected");
-  	if(PlayerInfo[iPlayer][LoggedIn] == false) return DCC_SendChannelMessage(channel, "Target not logged in");
+  	if(!IsPlayerConnected(iPlayer)) return DCC_SendChannelMessage(channel, "Igrac nije povezan.");
+  	if(PlayerInfo[iPlayer][LoggedIn] == false) return DCC_SendChannelMessage(channel, "Igrac nije prijavljen.");
    	SendClientMessageEx(iPlayer, COLOR_ACMD, "(( %s [DISCORD]: {ffff00}%s {FF5A3D}))", user, iText);
-    DCC_SendChannelMessage(channel, "**Message sent!**");
+    DCC_SendChannelMessage(channel, "**Poruka poslata!**");
 
     if(GetPVarInt(iPlayer, "DC_PM_CD") == 0)
     {
-   		SendClientMessageEx(iPlayer, COLOR_GREEN, "TIP: {ffffff}You can use {ffff00}/dchat{ffffff} to reply.");
+   		SendClientMessageEx(iPlayer, COLOR_GREEN, "TIP: {ffffff}Mozes koristiti {ffff00}/dchat{ffffff} da odgovoris.");
         SetPVarInt(iPlayer, "DC_PM_CD", gettime() - 1);
     }
 	return 1;
@@ -911,7 +911,7 @@ DISCORD:players(DCC_Channel: channel, DCC_User: author, const params[])
 	    count++;
 	    if(count == 1)
 		{
-			SendDCByName(CHAN_STAFF, "`Name    -    Score    -    Ping`\n");
+			SendDCByName(CHAN_STAFF, "`Ime    -    Score    -    Ping`\n");
 		}
 	    if(PlayerInfo[i][LoggedIn] == true)
 	    {
@@ -922,13 +922,13 @@ DISCORD:players(DCC_Channel: channel, DCC_User: author, const params[])
 	    }
 	    else
 	    {
-	        format(szString, sizeof szString, "%s\n%s (%d) - Logging In - %d", szString, PlayerName(i, true), i, GetPlayerPing(i));
+	        format(szString, sizeof szString, "%s\n%s (%d) - Logira Se - %d", szString, PlayerName(i, true), i, GetPlayerPing(i));
 	    }
 	}
 	strcat(szString, "```");
 
 	if(count == 0)
-		DCC_SendChannelMessage(channel, "`No players are currently online!`");
+		DCC_SendChannelMessage(channel, "`Nema igraca na serveru!`");
 	else 
 		DCC_SendChannelMessage(channel, szString);
 
@@ -942,12 +942,12 @@ DISCORD:status(DCC_Channel: channel, DCC_User: author, const params[])
 
 	if(gameStatus == 0 || gameStatus == 2)
 	{
-		return DCC_SendChannelMessage(channel, "```html\nCopchase is not running.```");
+		return DCC_SendChannelMessage(channel, "```html\nCopchase runda nije u tijeku```");
 	}
 	if(gameStatus == 1)
 	{
 		new szString[1024] = "```html\n";
-		format(szString, sizeof szString, "%sCopchase is running right now on %s.\n\n", szString, mapNames[gameMap]);
+		format(szString, sizeof szString, "%sCopchase runda je u tijeku na mapi %s.\n\n", szString, mapNames[gameMap]);
 
 		new teamPlayers[2];
 		teamPlayers[0] = 0;
@@ -1076,7 +1076,7 @@ DISCORD:unbanip(DCC_Channel: channel, DCC_User: author, const params[])
 	SendRconCommand(cmd);
 	SendRconCommand("reloadbans");
 
-	DCC_SendChannelMessage(channel, "**IP has been successfully unbanned!**");	
+	DCC_SendChannelMessage(channel, "**IP uspjesno unbanovan!**");	
 	return 1;
 }
 
@@ -1101,7 +1101,7 @@ public OnDiscordCommandPerformed(DCC_Channel: channel, DCC_User: author, bool: s
         return 1;
 
 	if (!success) {
-		return DCC_SendChannelMessage(channel, ":x: The command you specified doesn't exist.");
+		return DCC_SendChannelMessage(channel, ":x: Ta komanda ne postoji - koristi !cmds ili !help.");
 	}
 
 	return 1;

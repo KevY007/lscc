@@ -129,7 +129,7 @@ CreateTutorialPanel2()
     TextDrawSetPreviewRot(TutorialPanel2[4], -10.000000, 0.000000, -33.000000, 1.000000);
     TextDrawSetPreviewVehCol(TutorialPanel2[4], 1, 1);
 
-    TutorialPanel2[5] = TextDrawCreate(268.000000, 120.000000, "Los Santos Copchase");
+    TutorialPanel2[5] = TextDrawCreate(268.000000, 120.000000, "Balkan Copchase");
     TextDrawFont(TutorialPanel2[5], 0);
     TextDrawLetterSize(TutorialPanel2[5], 0.420832, 1.600000);
     TextDrawTextSize(TutorialPanel2[5], 400.000000, 177.500000);
@@ -143,7 +143,7 @@ CreateTutorialPanel2()
     TextDrawSetProportional(TutorialPanel2[5], 1);
     TextDrawSetSelectable(TutorialPanel2[5], 0);
 
-    TutorialPanel2[6] = TextDrawCreate(285.000000, 144.000000, "~w~As a police officer, your main goal is to ~y~stop the fugitives.");
+    TutorialPanel2[6] = TextDrawCreate(285.000000, 144.000000, "~w~Kao policajac, vasa misija je ~y~zaustaviti kriminalce (fugitive).");
     TextDrawFont(TutorialPanel2[6], 1);
     TextDrawLetterSize(TutorialPanel2[6], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel2[6], 298.500000, 265.000000);
@@ -157,7 +157,7 @@ CreateTutorialPanel2()
     TextDrawSetProportional(TutorialPanel2[6], 1);
     TextDrawSetSelectable(TutorialPanel2[6], 0);
 
-    TutorialPanel2[7] = TextDrawCreate(288.000000, 159.000000, "~w~If a fugitive has not shot yet, you can ~y~arrest them ~w~by using the tazer or beanbag, or tackling them, and then ~b~~h~/cuff ");
+    TutorialPanel2[7] = TextDrawCreate(288.000000, 159.000000, "~w~Ako fugitive nije pucao, mozete ga ~y~uhapsiti ~w~koristeci tazer ili beanbag, ili obaranjem, te zatim ~b~~h~/cuff ");
     TextDrawFont(TutorialPanel2[7], 1);
     TextDrawLetterSize(TutorialPanel2[7], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel2[7], 298.500000, 265.000000);
@@ -171,7 +171,7 @@ CreateTutorialPanel2()
     TextDrawSetProportional(TutorialPanel2[7], 1);
     TextDrawSetSelectable(TutorialPanel2[7], 0);
 
-    TutorialPanel2[8] = TextDrawCreate(286.000000, 169.000000, "tackling them, and then ~b~~h~/cuff ~w~ing them.");
+    TutorialPanel2[8] = TextDrawCreate(286.000000, 169.000000, "ili obaramnem. te zatim ~b~~h~/cuff ~w~anjem.");
     TextDrawFont(TutorialPanel2[8], 1);
     TextDrawLetterSize(TutorialPanel2[8], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel2[8], 298.500000, 265.000000);
@@ -185,7 +185,7 @@ CreateTutorialPanel2()
     TextDrawSetProportional(TutorialPanel2[8], 1);
     TextDrawSetSelectable(TutorialPanel2[8], 0);
 
-    TutorialPanel2[9] = TextDrawCreate(291.000000, 186.000000, "~w~If a fugitive has opened fire, you must ~y~neutralize them ~w~, aka open fire back");
+    TutorialPanel2[9] = TextDrawCreate(291.000000, 186.000000, "~w~Ako je fugitive pucao, moras ih ~y~neutralizirati ~w~, tj. pucati nazad");
     TextDrawFont(TutorialPanel2[9], 1);
     TextDrawLetterSize(TutorialPanel2[9], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel2[9], 298.500000, 265.000000);
@@ -199,7 +199,7 @@ CreateTutorialPanel2()
     TextDrawSetProportional(TutorialPanel2[9], 1);
     TextDrawSetSelectable(TutorialPanel2[9], 0);
 
-    TutorialPanel2[10] = TextDrawCreate(285.000000, 197.000000, "at them until they are wounded and/or ~r~dead~w~.");
+    TutorialPanel2[10] = TextDrawCreate(285.000000, 197.000000, "dok nisu ozlijedjeni i/ili ~r~mrtvi~w~.");
     TextDrawFont(TutorialPanel2[10], 1);
     TextDrawLetterSize(TutorialPanel2[10], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel2[10], 298.500000, 265.000000);
@@ -213,7 +213,7 @@ CreateTutorialPanel2()
     TextDrawSetProportional(TutorialPanel2[10], 1);
     TextDrawSetSelectable(TutorialPanel2[10], 0);
 
-    TutorialPanel2[11] = TextDrawCreate(287.000000, 214.000000, "Cops have a ~y~wide array of tools ~w~to help them stop the fugitives, such as ~y~roadblocks, spikes, etc.");
+    TutorialPanel2[11] = TextDrawCreate(287.000000, 214.000000, "Policija ima ~y~puno alata ~w~da lakse zaustave fugitivese, poput ~y~roadblocksa, spikeova, itd.");
     TextDrawFont(TutorialPanel2[11], 1);
     TextDrawLetterSize(TutorialPanel2[11], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel2[11], 298.500000, 265.000000);
@@ -227,7 +227,7 @@ CreateTutorialPanel2()
     TextDrawSetProportional(TutorialPanel2[11], 1);
     TextDrawSetSelectable(TutorialPanel2[11], 0);
 
-    TutorialPanel2[12] = TextDrawCreate(294.000000, 241.000000, "You can place down roadblocks or spikes by using ~b~~h~/place (sp/rb) ~w~, or remove them by using ~b~~h~/remove (sp/rb) ~w~.");
+    TutorialPanel2[12] = TextDrawCreate(294.000000, 241.000000, "Mozes postaviti barikade pomocu ~b~~h~/place (sp/rb) ~w~, i ukloniti ih pomocu ~b~~h~/remove (sp/rb) ~w~.");
     TextDrawFont(TutorialPanel2[12], 1);
     TextDrawLetterSize(TutorialPanel2[12], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel2[12], 298.500000, 265.000000);
@@ -241,7 +241,7 @@ CreateTutorialPanel2()
     TextDrawSetProportional(TutorialPanel2[12], 1);
     TextDrawSetSelectable(TutorialPanel2[12], 0);
 
-    TutorialPanel2[13] = TextDrawCreate(293.000000, 273.000000, "Another specialty cops have is being able to ~y~rappel from a helicopter~w~ by using ~b~~h~/rappel~w~ while in a Police Maverick");
+    TutorialPanel2[13] = TextDrawCreate(293.000000, 273.000000, "Policajci se takodjer mogu ~y~rappelati iz helikoptera~w~ koristeci ~b~~h~/rappel~w~ dok su u Mavericku");
     TextDrawFont(TutorialPanel2[13], 1);
     TextDrawLetterSize(TutorialPanel2[13], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel2[13], 298.500000, 265.000000);
@@ -255,7 +255,7 @@ CreateTutorialPanel2()
     TextDrawSetProportional(TutorialPanel2[13], 1);
     TextDrawSetSelectable(TutorialPanel2[13], 0);
 
-    TutorialPanel2[14] = TextDrawCreate(291.000000, 298.000000, "which you can buy by using ~b~~h~/car cop~w~.");
+    TutorialPanel2[14] = TextDrawCreate(291.000000, 298.000000, "koji mozes kupiti pomocu ~b~~h~/car cop~w~.");
     TextDrawFont(TutorialPanel2[14], 1);
     TextDrawLetterSize(TutorialPanel2[14], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel2[14], 298.500000, 265.000000);
@@ -269,7 +269,7 @@ CreateTutorialPanel2()
     TextDrawSetProportional(TutorialPanel2[14], 1);
     TextDrawSetSelectable(TutorialPanel2[14], 0);
 
-    TutorialPanel2[15] = TextDrawCreate(291.000000, 315.000000, "You win the round once all fugitives are either arrested or dead. Please note that ~y~arresting fugitives rather than killing");
+    TutorialPanel2[15] = TextDrawCreate(291.000000, 315.000000, "Pobjedjujes rundu kada su svi kriminalci uhapseni ili mrtvi. ~y~Hapsenje daje bolje nagrade od ubijanja");
     TextDrawFont(TutorialPanel2[15], 1);
     TextDrawLetterSize(TutorialPanel2[15], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel2[15], 298.500000, 265.000000);
@@ -283,7 +283,7 @@ CreateTutorialPanel2()
     TextDrawSetProportional(TutorialPanel2[15], 1);
     TextDrawSetSelectable(TutorialPanel2[15], 0);
 
-    TutorialPanel2[16] = TextDrawCreate(291.000000, 338.000000, " ~y~them is more rewarding~w~ since you earn more score and can unlock more loadouts.");
+    TutorialPanel2[16] = TextDrawCreate(291.000000, 338.000000, "~w~ jer od toga dobivas vise score/tokena za nove loadoutove/aute.");
     TextDrawFont(TutorialPanel2[16], 1);
     TextDrawLetterSize(TutorialPanel2[16], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel2[16], 298.500000, 265.000000);
@@ -405,7 +405,7 @@ CreateTutorialPanel1()
     TextDrawSetPreviewRot(TutorialPanel1[4], -10.000000, 0.000000, -33.000000, 1.000000);
     TextDrawSetPreviewVehCol(TutorialPanel1[4], 1, 1);
 
-    TutorialPanel1[5] = TextDrawCreate(268.000000, 120.000000, "Los Santos Copchase");
+    TutorialPanel1[5] = TextDrawCreate(268.000000, 120.000000, "Balkan Copchase");
     TextDrawFont(TutorialPanel1[5], 0);
     TextDrawLetterSize(TutorialPanel1[5], 0.420832, 1.600000);
     TextDrawTextSize(TutorialPanel1[5], 400.000000, 177.500000);
@@ -419,7 +419,7 @@ CreateTutorialPanel1()
     TextDrawSetProportional(TutorialPanel1[5], 1);
     TextDrawSetSelectable(TutorialPanel1[5], 0);
 
-    TutorialPanel1[6] = TextDrawCreate(259.000000, 144.000000, "As a fugitive, you have to options: ~y~escape~w~ or ~y~kill all cops~w~.");
+    TutorialPanel1[6] = TextDrawCreate(259.000000, 144.000000, "Kao fugitive imas dvije opcije: ~y~pobjeci~w~ ili ~y~ubiti sve policajce~w~.");
     TextDrawFont(TutorialPanel1[6], 1);
     TextDrawLetterSize(TutorialPanel1[6], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel1[6], 298.500000, 265.000000);
@@ -433,7 +433,7 @@ CreateTutorialPanel1()
     TextDrawSetProportional(TutorialPanel1[6], 1);
     TextDrawSetSelectable(TutorialPanel1[6], 0);
 
-    TutorialPanel1[7] = TextDrawCreate(288.000000, 159.000000, "You can escape by ~b~~h~~h~evading the police for a specific period of time~w~ and not letting them arrest you. However, please");
+    TutorialPanel1[7] = TextDrawCreate(288.000000, 159.000000, "Mozes pobjeci ~b~~h~~h~voznjom dalje od policije dosta dugo~w~ i ne dopustiti im da te uhapse. Pazite se");
     TextDrawFont(TutorialPanel1[7], 1);
     TextDrawLetterSize(TutorialPanel1[7], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel1[7], 298.500000, 265.000000);
@@ -447,7 +447,7 @@ CreateTutorialPanel1()
     TextDrawSetProportional(TutorialPanel1[7], 1);
     TextDrawSetSelectable(TutorialPanel1[7], 0);
 
-    TutorialPanel1[8] = TextDrawCreate(288.000000, 181.000000, "note that cops will be ~r~~h~authorized to shoot you~w~ after a certain amount of time.");
+    TutorialPanel1[8] = TextDrawCreate(288.000000, 181.000000, "posto policija dobiva ~r~~h~dozvolu za pucanje~w~ nakon nekog vremena.");
     TextDrawFont(TutorialPanel1[8], 1);
     TextDrawLetterSize(TutorialPanel1[8], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel1[8], 298.500000, 265.000000);
@@ -461,7 +461,7 @@ CreateTutorialPanel1()
     TextDrawSetProportional(TutorialPanel1[8], 1);
     TextDrawSetSelectable(TutorialPanel1[8], 0);
 
-    TutorialPanel1[9] = TextDrawCreate(293.000000, 212.000000, "After a specific amount of time, you will ~y~receive your weapons~w~ which you can use to attack or defend yourself");
+    TutorialPanel1[9] = TextDrawCreate(293.000000, 212.000000, "Nakon nekog vremena, dobiti ces ~y~oruzije~w~ kojim se mozes obraniti ili napasti policiju.");
     TextDrawFont(TutorialPanel1[9], 1);
     TextDrawLetterSize(TutorialPanel1[9], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel1[9], 298.500000, 265.000000);
@@ -475,7 +475,7 @@ CreateTutorialPanel1()
     TextDrawSetProportional(TutorialPanel1[9], 1);
     TextDrawSetSelectable(TutorialPanel1[9], 0);
 
-    TutorialPanel1[10] = TextDrawCreate(290.000000, 233.000000, "from the cops. If you manage to kill all cops, you will win the round.");
+    TutorialPanel1[10] = TextDrawCreate(290.000000, 233.000000, "Ako napadnete i ubijete sve policajce, pobijedjujete rundu.");
     TextDrawFont(TutorialPanel1[10], 1);
     TextDrawLetterSize(TutorialPanel1[10], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel1[10], 298.500000, 265.000000);
@@ -489,7 +489,7 @@ CreateTutorialPanel1()
     TextDrawSetProportional(TutorialPanel1[10], 1);
     TextDrawSetSelectable(TutorialPanel1[10], 0);
 
-    TutorialPanel1[11] = TextDrawCreate(291.000000, 249.000000, "As a fugitive, you also have some ~g~~h~side activities~w~ such as, but not limited to: ~y~robbing interiors ~g~(/rob)");
+    TutorialPanel1[11] = TextDrawCreate(291.000000, 249.000000, "Kao fugitive imas neke ~g~~h~aktivnosti~w~ poput: ~y~pljackanje enterijera ~g~(/rob)");
     TextDrawFont(TutorialPanel1[11], 1);
     TextDrawLetterSize(TutorialPanel1[11], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel1[11], 298.500000, 265.000000);
@@ -503,7 +503,7 @@ CreateTutorialPanel1()
     TextDrawSetProportional(TutorialPanel1[11], 1);
     TextDrawSetSelectable(TutorialPanel1[11], 0);
 
-    TutorialPanel1[12] = TextDrawCreate(291.000000, 272.000000, "~y~robbing police cars ~g~(/robcar)~y~, robbing corpses ~g~(/steal or /view)~y~, etc.");
+    TutorialPanel1[12] = TextDrawCreate(291.000000, 272.000000, "~y~pljackanje policijskih kola ~g~(/robcar)~y~, pljackanje tijela ~g~(/steal or /view)~y~, itd.");
     TextDrawFont(TutorialPanel1[12], 1);
     TextDrawLetterSize(TutorialPanel1[12], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel1[12], 298.500000, 265.000000);
@@ -517,7 +517,7 @@ CreateTutorialPanel1()
     TextDrawSetProportional(TutorialPanel1[12], 1);
     TextDrawSetSelectable(TutorialPanel1[12], 0);
 
-    TutorialPanel1[13] = TextDrawCreate(291.000000, 291.000000, "You also have some tools to help you escape the police, such as ~y~barricades~w~ which you can place on doors");
+    TutorialPanel1[13] = TextDrawCreate(291.000000, 291.000000, "Takodjer imate razne alate poput ~y~barikadi~w~ koje mozes postaviti na vrata");
     TextDrawFont(TutorialPanel1[13], 1);
     TextDrawLetterSize(TutorialPanel1[13], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel1[13], 298.500000, 265.000000);
@@ -531,7 +531,7 @@ CreateTutorialPanel1()
     TextDrawSetProportional(TutorialPanel1[13], 1);
     TextDrawSetSelectable(TutorialPanel1[13], 0);
 
-    TutorialPanel1[14] = TextDrawCreate(291.000000, 313.000000, "with ~g~/barricade buy~y~, car bombs~w~ which you get through ~g~~h~loadouts~w~, etc.");
+    TutorialPanel1[14] = TextDrawCreate(291.000000, 313.000000, "pomocu ~g~/barricade buy~y~, bombe za auto~w~ koje dobivas u ~g~~h~loadoutovima~w~, itd.");
     TextDrawFont(TutorialPanel1[14], 1);
     TextDrawLetterSize(TutorialPanel1[14], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel1[14], 298.500000, 265.000000);
@@ -545,7 +545,7 @@ CreateTutorialPanel1()
     TextDrawSetProportional(TutorialPanel1[14], 1);
     TextDrawSetSelectable(TutorialPanel1[14], 0);
 
-    TutorialPanel1[15] = TextDrawCreate(291.000000, 331.000000, "~r~~h~NOTE:~w~ Many players hate it when you shoot at the very beginning of the game because the cops can then shoot back");
+    TutorialPanel1[15] = TextDrawCreate(291.000000, 331.000000, "~r~~h~NOTE:~w~ Mnogi igraci mrze ako pucas na pocetku runde posto vas onda policija moze napasti");
     TextDrawFont(TutorialPanel1[15], 1);
     TextDrawLetterSize(TutorialPanel1[15], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel1[15], 298.500000, 265.000000);
@@ -559,7 +559,7 @@ CreateTutorialPanel1()
     TextDrawSetProportional(TutorialPanel1[15], 1);
     TextDrawSetSelectable(TutorialPanel1[15], 0);
 
-    TutorialPanel1[16] = TextDrawCreate(291.000000, 353.000000, "and disable your vehicle!");
+    TutorialPanel1[16] = TextDrawCreate(291.000000, 353.000000, "i tako unistiti vase vozilo!");
     TextDrawFont(TutorialPanel1[16], 1);
     TextDrawLetterSize(TutorialPanel1[16], 0.191666, 1.350003);
     TextDrawTextSize(TutorialPanel1[16], 298.500000, 265.000000);
