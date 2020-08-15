@@ -2114,7 +2114,7 @@ CreateV56Mapping()
 	SetDynamicObjectMaterial(LOBBY_56, 1, 15034, "genhotelsave", "bathtile05_int", 0x00000000);
 	SetDynamicObjectMaterial(LOBBY_56, 2, 19597, "lsbeachside", "wall7-256x256", 0x00000000);
 	LOBBY_56 = CreateDynamicObject(19604,1503.409,-1074.946,160.245,90.000,0.000,180.000,1,-1,-1,300.000,300.000);
-	SetDynamicObjectMaterialText(LOBBY_56, 0, "{ffffff}Balkan\n{9999ff}Copchase", 100, "Fixedsys", 40, 1, 0x00000000, 0x00000000, 1);
+	SetDynamicObjectMaterialText(LOBBY_56, 0, "{ffffff}Los Santos\n{9999ff}Copchase", 100, "Fixedsys", 40, 1, 0x00000000, 0x00000000, 1);
 	LOBBY_56 = CreateDynamicObject(18769,1493.179,-1075.372,147.471,0.000,90.000,630.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, 18031, "cj_exp", "mp_cloth_wall", 0xFFFFFFFF);
 	SetDynamicObjectMaterial(LOBBY_56, 1, 18031, "cj_exp", "mp_cloth_wall", 0x00000000);
@@ -2210,13 +2210,13 @@ CreateV56Mapping()
 	LOBBY_56 = CreateDynamicObject(3077,1512.652,-1072.282,151.995,0.000,0.000,45.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, -1, "none", "none", 0xFFFFFFFF);
 	LOBBY_56 = CreateDynamicObject(19482,1511.475,-1073.395,153.595,0.000,0.000,135.000,1,-1,-1,300.000,300.000);
-	SetDynamicObjectMaterialText(LOBBY_56, 0, "     {ffffff}BALKAN COPCHASE", 120, "Segoe Keycaps", 20, 1, 0x00000000, 0x00000000, 0);
+	SetDynamicObjectMaterialText(LOBBY_56, 0, "{ffffff}LOS SANTOS COPCHASE", 120, "Segoe Keycaps", 20, 1, 0x00000000, 0x00000000, 0);
 	LOBBY_56 = CreateDynamicObject(19482,1512.642,-1072.228,153.815,0.000,0.000,135.000,1,-1,-1,300.000,300.000);
-	SetDynamicObjectMaterialText(LOBBY_56, 0, "{ffffff}Ako si novi igrac:\n{ffff88}/tutorial ; /help\n\n{ffffff}Ako ti je dosadno:\n{ffff88}/dm ; /parkour ; /race", 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
+	SetDynamicObjectMaterialText(LOBBY_56, 0, "{ffffff}If you are new:\n{ffff88}/tutorial ; /help\n\n{ffffff}If you're bored:\n{ffff88}/dm ; /parkour ; /race", 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
 	LOBBY_56 = CreateDynamicObject(19426,1509.443,-1082.582,153.005,0.000,0.000,90.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, 6284, "bev_law2", "studwalltop_law", 0x00000000);
 	LOBBY_56 = CreateDynamicObject(19366,1509.136,-1082.579,154.595,0.000,0.000,270.000,1,-1,-1,300.000,300.000);
-	SetDynamicObjectMaterialText(LOBBY_56, 0, "{000000}TRENING POLIGON", 100, "Quartz MS", 20, 1, 0x00000000, 0x00000000, 1);
+	SetDynamicObjectMaterialText(LOBBY_56, 0, "{000000}TRAINING POLYGON", 100, "Quartz MS", 20, 1, 0x00000000, 0x00000000, 1);
 	LOBBY_56 = CreateDynamicObject(18762,1504.200,-1079.161,154.425,360.000,0.000,0.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, 3437, "ballypillar01", "ballywall01_64", 0xFFFFFFFF);
 	SetDynamicObjectMaterial(LOBBY_56, 1, 13060, "ce_fact01", "puttywall1", 0x00000000);
@@ -2243,11 +2243,11 @@ CreateV56Mapping()
 	LOBBY_56 = CreateDynamicObject(19426,1519.614,-1075.951,153.005,0.000,0.000,90.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, 6284, "bev_law2", "studwalltop_law", 0x00000000);
 	LOBBY_56 = CreateDynamicObject(19366,1519.616,-1075.978,154.595,0.000,0.000,90.000,1,-1,-1,300.000,300.000);
-	SetDynamicObjectMaterialText(LOBBY_56, 0, "{000000}TOALETI", 100, "Quartz MS", 20, 1, 0x00000000, 0x00000000, 1);
+	SetDynamicObjectMaterialText(LOBBY_56, 0, "{000000}TOILETS", 100, "Quartz MS", 20, 1, 0x00000000, 0x00000000, 1);
 	LOBBY_56 = CreateDynamicObject(19426,1519.614,-1082.582,153.005,0.000,0.000,90.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, 6284, "bev_law2", "studwalltop_law", 0x00000000);
 	LOBBY_56 = CreateDynamicObject(19366,1519.616,-1082.579,154.595,0.000,0.000,270.000,1,-1,-1,300.000,300.000);
-	SetDynamicObjectMaterialText(LOBBY_56, 0, "{000000}ORMARICI", 100, "Quartz MS", 20, 1, 0x00000000, 0x00000000, 1);
+	SetDynamicObjectMaterialText(LOBBY_56, 0, "{000000}LOCKERS", 100, "Quartz MS", 20, 1, 0x00000000, 0x00000000, 1);
 	LOBBY_56 = CreateDynamicObject(640,1509.365,-1074.480,152.685,0.000,0.000,90.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, -1, "none", "none", 0xFFFFFFFF);
 	LOBBY_56 = CreateDynamicObject(640,1499.986,-1074.480,152.685,0.000,0.000,90.000,1,-1,-1,300.000,300.000);
@@ -2293,7 +2293,7 @@ CreateV56Mapping()
 	LOBBY_56 = CreateDynamicObject(14532,1513.516,-1069.973,152.945,0.000,0.000,32.500,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 2, 7009, "vgndwntwn1", "newpolice_sa", 0x00000000);
 	LOBBY_56 = CreateDynamicObject(19366,1500.317,-1082.579,154.595,0.000,0.000,270.000,1,-1,-1,300.000,300.000);
-	SetDynamicObjectMaterialText(LOBBY_56, 0, "{000000}STRELJANA", 100, "Quartz MS", 20, 1, 0x00000000, 0x00000000, 1);
+	SetDynamicObjectMaterialText(LOBBY_56, 0, "{000000}SHOOTING RANGE", 100, "Quartz MS", 20, 1, 0x00000000, 0x00000000, 1);
 	LOBBY_56 = CreateDynamicObject(19426,1500.572,-1082.582,153.005,0.000,0.000,90.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterial(LOBBY_56, 0, 6284, "bev_law2", "studwalltop_law", 0x00000000);
 	LOBBY_56 = CreateDynamicObject(19426,1500.062,-1082.582,153.005,0.000,0.000,90.000,1,-1,-1,300.000,300.000);
