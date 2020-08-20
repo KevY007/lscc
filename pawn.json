@@ -44,7 +44,7 @@
 		"rcon_password": "REMOVED",
 		"port": 7777,
 		"hostname": "[0.3.DL] Los Santos Copchase",
-		"maxplayers": 50,
+		"maxplayers": 100,
 		"language": "",
 		"mapname": "LS-CC",
 		"weburl": "None",
