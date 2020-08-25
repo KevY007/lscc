@@ -74,7 +74,7 @@
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -19780,7 +19780,7 @@ CMD:parkour1(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(PlayerInfo[playerid][InParkour] == false && !IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, -3404.9995, 1569.8923, 18.5673);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -19788,10 +19788,10 @@ CMD:parkour1(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour1 again if you fail!");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
 	SetPlayerColor(playerid, COLOR_GREEN);
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour!");
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
-	SetPlayerHealth(playerid, 100.0);
-	SetPlayerArmour(playerid, 100.0);
+	SetPlayerHealth(playerid, 9999.0);
+	SetPlayerArmour(playerid, 9999.0);
 
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
@@ -19814,7 +19814,7 @@ CMD:parkour2(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(PlayerInfo[playerid][InParkour] == false && !IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, -812.9838, -2149.4014, 152.2032);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -19822,10 +19822,10 @@ CMD:parkour2(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour2 again if you fail!");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
 	SetPlayerColor(playerid, COLOR_GREEN);
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour!");
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
-	SetPlayerHealth(playerid, 100.0);
-	SetPlayerArmour(playerid, 100.0);	
+	SetPlayerHealth(playerid, 9999.0);
+	SetPlayerArmour(playerid, 9999.0);	
 	
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
@@ -19840,7 +19840,7 @@ CMD:parkour3(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(PlayerInfo[playerid][InParkour] == false && !IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, 1475.7789, -1346.7761, 164.0319);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -19848,10 +19848,10 @@ CMD:parkour3(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour3 again if you fail!");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
 	SetPlayerColor(playerid, COLOR_GREEN);
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour!");
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
-	SetPlayerHealth(playerid, 100.0);
-	SetPlayerArmour(playerid, 100.0);	
+	SetPlayerHealth(playerid, 9999.0);
+	SetPlayerArmour(playerid, 9999.0);	
 	
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
@@ -19866,7 +19866,7 @@ CMD:parkour4(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(PlayerInfo[playerid][InParkour] == false && !IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, -4432.8271, 1437.2273, 130.4577);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -19874,10 +19874,10 @@ CMD:parkour4(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour4 again if you fail!");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
 	SetPlayerColor(playerid, COLOR_GREEN);
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour!");
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
-	SetPlayerHealth(playerid, 100.0);
-	SetPlayerArmour(playerid, 100.0);	
+	SetPlayerHealth(playerid, 9999.0);
+	SetPlayerArmour(playerid, 9999.0);	
 	
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
@@ -19892,7 +19892,7 @@ CMD:parkour5(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(!IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(PlayerInfo[playerid][InParkour] == false && !IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
 	SetPlayerPos(playerid, 365.9076,97.0561,3772.9099);
 	SetPlayerFacingAngle(playerid, 355.8596);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
@@ -19901,10 +19901,10 @@ CMD:parkour5(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour5 again if you fail!");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
 	SetPlayerColor(playerid, COLOR_GREEN);
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour!");
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
-	SetPlayerHealth(playerid, 100.0);
-	SetPlayerArmour(playerid, 100.0);	
+	SetPlayerHealth(playerid, 9999.0);
+	SetPlayerArmour(playerid, 9999.0);	
 	
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
