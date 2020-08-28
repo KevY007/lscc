@@ -35806,7 +35806,7 @@ CMD:sopt(playerid, const params[]) return cmd_serveroptions(playerid, params);
 
 CMD:serveroptions(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new option[256];
     new par[256];
 	if(sscanf(params, "s[256]S()[256]", option, par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <option> (use 'help' for all options)");
