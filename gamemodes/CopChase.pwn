@@ -74,7 +74,7 @@
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -367,7 +367,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.6 - REBOOT"
+#define SCRIPT_VERSION             			"5.6.6-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -1433,6 +1433,7 @@ enum ePlayerData
 	DisabledTime,
 	DisabledReason[128],
 	bool:Anonymous,
+	bool:_2FA_Enabled,
 	LoginTimer,
 	Jailed,
 	JailReason[128],
@@ -8528,9 +8529,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
 	PlayerInfo[playerid][WeeklyKills]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `Anonymous` = %d, `Bounty` = %d, `HasReadTutorial` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
-	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0);
+	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][_2FA_Enabled] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0);
 
 	new eCustomLoadoutStr[128];
 	format(eCustomLoadoutStr, sizeof eCustomLoadoutStr, 
@@ -13803,6 +13804,11 @@ CMD:fpscheck(playerid,params[])
     SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s's FPS: %d", PlayerName(target, true), PlayerInfo[target][FPS]);
     return 1;
 }
+CMD:ping(playerid)
+{
+	SendClientMessageEx(playerid, COLOR_ACMD, "[PING] Your ping is currently {ffff00}%d", GetPlayerPing(playerid));
+	return 1;
+}
 
 CMD:stream(playerid, const params[])
 {
@@ -16480,9 +16486,8 @@ public PlayerActionTimer(playerid, action_type, target)
 								new Float:AR;
 								GetPlayerArmour(playerid, AR);
 								SetPlayerArmour(playerid, floatadd(AR, 50.0));
-								GetPlayerArmour(playerid, AR);
 								Action(playerid, sprintf("has found a kevlar vest in the %s's trunk.", GetVehicleNameFromModelEx((GetVehicleModel(target)), 1)));
-								SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You found a kevlar vest in the vehicle. You now have %.1f armour.", AR);
+								SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You found a kevlar vest in the vehicle. You now have %.1f armour.", floatadd(AR, 50.0));
 							}
 							else
 							{
@@ -19319,6 +19324,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	mysql_tquery(Database, Query);
 
     PlayerInfo[playerid][LoggedIn] = true;
+    PlayerInfo[playerid][_2FA_Enabled] = false;
 	PlayerInfo[playerid][LoginTick] = GetTickCount();
     KillTimer(PlayerInfo[playerid][LoginTimer]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "Thank you for registering at Copchase!");
@@ -19348,6 +19354,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
 
 	SendClientMessage(playerid, COLOR_ACMD, "SERVER: For security measures, please enter your e-mail using {ffff00}/email{FF413B}.");
+	SendClientMessage(playerid, COLOR_ACMD, "SERVER: To secure your account even further, please consider enabling {ffff00}two-factor authentification (/2fa)!");
 
 	GameTextForPlayer(playerid, "/help + /rules to get started", 3000, 6);
 
@@ -19714,6 +19721,11 @@ public OnPlayerLogin(playerid)
 		SendClientMessage(playerid, COLOR_ACMD, "[E-MAIL] There is no e-mail linked to this account! Please set an e-mail using {ffff00}/email{FF413B} for security reasons!");
 		SendClientMessage(playerid, COLOR_ACMD, "Without an e-mail address, the LS-CC staff team will not be able to recover your account in case you lose your password or your account gets breached!");
 	}
+	if(!PlayerInfo[playerid][_2FA_Enabled])
+	{
+		SendClientMessage(playerid, COLOR_ACMD, "SERVER: Two protect your account from being stolen/breached, please set up {ffff00}two-factor authentification!");
+		SendClientMessage(playerid, COLOR_GREEN, "HINT:{ffffff} Use {ffff00}/2fa{ffffff} to enable it.");
+	}
 
 	new Float:amountOfDonorHours = 0.0;
 	if(PlayerInfo[playerid][Donator] == 1){ amountOfDonorHours = 150.0; }
@@ -19930,9 +19942,31 @@ CMD:fakekick(playerid, const params[])
 	return 1;
 }
 
+CMD:2fa(playerid)
+{
+	if(PlayerInfo[playerid][Admin] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't disable 2FA while being an admin!");
+
+	PlayerInfo[playerid][_2FA_Enabled] = !PlayerInfo[playerid][_2FA_Enabled];
+	if(PlayerInfo[playerid][_2FA_Enabled])
+	{
+		PlayerInfo[playerid][AdminPin] = minrandom(1000, 9999);
+		SendClientMessageEx(playerid, COLOR_GREEN, "[2FA AUTH]{ffffff} Thank you for securing your LS-CC account!");
+		SendClientMessageEx(playerid, COLOR_GREEN, "[2FA AUTH]{ffffff} Your PIN is {ffff00}%d{ffffff} - change it by using {ffff00}/changemypin{ffffff}!");
+		SavePlayer(playerid);
+		return 1;
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_RED, "[2FA AUTH]{ffffff} You have disabled two-factor authentification!");
+		SendClientMessageEx(playerid, COLOR_RED, "[2FA AUTH]{ffffff} This leaves your account vunerable to getting stolen - we are not responsible if that happens!!!");
+		SavePlayer(playerid);
+		return 1;
+	}
+}
+
 CMD:changemypin(playerid, const params[])
 {
-    if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+    //if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new newpin;
 	if(sscanf(params, "d", newpin)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] changemypin [new pin]");
 	if(newpin <= 999 || newpin > 9999) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Your pin can only be between 1000-9999!");
@@ -25732,15 +25766,15 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 30:
 			{
-				damage = 19.5;
-				penetration = 70.0;
+				damage = 18.5;
+				penetration = 60.0;
 				if(bodypart == 9) 
 				{
 					if(!IsPlayerInAnyVehicle(playerid))
 					{
-						damage += 21.0;
+						damage += 20.0;
 					}
-					else damage += 16.0;
+					else damage += 14.0;
 				}
 			}
 			case 24:
@@ -26121,7 +26155,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					//PlayerInfo[playerid][Bounty] += (Killstreak[playerid] * 5);
 
-					SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", PlayerName(playerid), Killstreak[playerid], PlayerInfo[playerid][Bounty]);		
+					SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage!", PlayerName(playerid), Killstreak[playerid], PlayerInfo[playerid][Bounty]);		
 				}
 
 				if(PlayerInfo[damagedid][Bounty] > 0)
@@ -28696,7 +28730,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			else
 			{
 				if(IsValidVehicle(vehicleToBeIn[playa]))
-					SetTimerEx("PutPlayerInVehicleDelayed", 1000 + (175 * playa), false, "ddd", playa, vehicleToBeIn[playa], vehicleSeat[playa]);
+					SetTimerEx("PutPlayerInVehicleDelayed", (100*playa) + 500, false, "ddd", playa, vehicleToBeIn[playa], vehicleSeat[playa]);
 			}
 		}
 		if(PlayerInfo[playa][currentTeam] == 1)
@@ -32006,7 +32040,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 				if(Killstreak[killerid] % 5 == 0)
 				{
 					//PlayerInfo[killerid][Bounty] += (Killstreak[killerid] * 5);
-					SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {C9C9C9}[BOUNTY: %d]", PlayerName(killerid), Killstreak[killerid], PlayerInfo[killerid][Bounty]);		
+					SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage!", PlayerName(killerid), Killstreak[killerid], PlayerInfo[killerid][Bounty]);		
 					if(inDM[killerid] > -1 && PlayerInfo[killerid][inGame] == false && inDM[playerid] != 9) { SetPlayerHealth(killerid, 100.0); SetPlayerArmour(killerid, 100.0); }
 				}
 			}
@@ -37675,6 +37709,30 @@ CMD:requestban(playerid, const params[])
 	return 1;
 }
 
+CMD:giveloadout(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	new target;
+	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] giveloadout (ID/PartOfName)");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected.");
+
+	if(PlayerInfo[target][currentTeam] == 1) GiveCopWeapons(target);
+	else if(PlayerInfo[target][currentTeam] == 2) GiveFugitiveWeapons(target);
+	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in copchase.");
+
+	if(!PlayerInfo[playerid][Anonymous])
+	{
+		SendAdminMessage(sprintf("%s has given player %s their loadout.", PlayerName(playerid), PlayerName(target)), 3);
+		SendClientMessageEx(target, COLOR_ACMD, "Admin %s has given you your loadout.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've given player %s their loadout.", PlayerName(target));
+	}
+	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Given player %s their loadout.", TimeDate(), PlayerName(target));
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -37691,7 +37749,7 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteam /tptopos /aremoveroadblock(s) /flip /forceautojoin /removeavehs", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkweapons /getplayervehicle /game <ooc/freee> /countdown /forcerule", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/removeveh /fixallvehs /set(time/weather) /avehcolor /ann(ounce)", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changemypin /handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap /stopvotekick", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
@@ -37711,7 +37769,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /removeallvehs /setteamar /addtowar", AdminLevelNameEx(3, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /ocheckstats /setteamhp /playerstatus", AdminLevelNameEx(3, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /ocheckstats /setteamhp /playerstatus /giveloadout", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
@@ -38496,7 +38554,7 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
-}
+}*/
 
 
 CMD:update(playerid)
@@ -38504,35 +38562,20 @@ CMD:update(playerid)
 	new update[2500];
 	format(update, 2500, "");
 
-	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} NEW SIDE ACTIVITY ADDED: {ffff00}RACING{ffffff} - use {ffff00}/race{ffffff} to join a racing map!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] Clan war initiators can now {ffff00}change team sizes{ffffff} for wars!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] Clan war initiators can now also {ffff00}choose how many rounds the war is played in!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] Each clan war round will have a random map now, they are no longer in specific order!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] New clan war map made by {ffff00}kriminal{ffffff}!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [CLAN WAR] Added a UI display in clan war which shows clan war rounds, and each team's points by {ffff00}CroatiaGM.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a new textdraw-based tutorial to the server made by {ffff00}CroatiaGM.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a display textdraw showing how much score/tokens you received or lost.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [DONATOR] Platinum Donator+ can now use {ffff00}/tagcolor{ffffff} to change their custom tag colour!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Normal players without ranks can now {ffff00}select the next map every ten hours!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Cops can no longer /requestcar if a fugitive is less than 35 meters away from them.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} A brand new {ffff00}donator wheels (/dw){ffffff} system was implemented - you can now choose wheels, and they will save too!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
-	if(IsPlayerTurk[playerid]) strcat(update, "Artik bazi oyunlar sizin icin turkce baslayacak ve gorevlerdeki amaclarinizi daha iyi anlayabileceksiniz.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Players can now spectate staff members who are in copchase in order to catch staff rule breakers.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Staff members can now change colors of announcement messages! {c9c9c9}(use /ann without any parameters for color list)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [STAFF] Senior Admins+ can now properly create side entrances without any issues by using the 'sideentrance' parameter.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} A pickup will now show inside interiors where the exit is.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players in copchase will now receive weapons after {ffff00}two minutes{ffffff} instead of 25 seconds...\n");
-	strcat(update, "... meaning you will have to focus on driving and evading a bit more. If you enter an interior, you instantly receive guns.");
+	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}TWO-FACTOR AUTHENTIFICATION{ffffff} - secure your LS-CC account by setting up 2FA - {ffff00}/2fa\n");
+	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}[STAFF]{ffffff} Added {ffff00}/giveloadout{ffffff} for General Admin+ which will give a player their loadout.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} Players will be put in their vehicles a bit faster when copchase starts.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} An issue where clan kills weren't counted properly should now be fixed.\n");
+	strcat(update, "{FFFF00}[~]{FFFFFF} AK-47 has been slightly nerfed since it was too OP.\n");
 
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Next", "Close");
 	return 1;
-}*/
-
+}
+/*
 stock Update_ShowClanWars(playerid)
 {
 	new update[2500];
@@ -38677,7 +38720,7 @@ CMD:update(playerid)
 
 	Dialog_Show(playerid, UPDATE_MENU, DIALOG_STYLE_LIST, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), updateLogs, "Open", "Close");
 	return 1;
-}
+}*/
 
 CMD:dmlisten(playerid)
 {
@@ -42773,13 +42816,14 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 
 		SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
 
-		new tempDonorStatus, tempHitsounds, tempHitmarkers, tempDonorWeapons, tempNOS, tempANON, tempTUT;
+		new tempDonorStatus, tempHitsounds, tempHitmarkers, tempDonorWeapons, tempNOS, tempANON, tempTUT, _2FA_temp;
 		cache_get_value_name_int(0, "Hitsounds", tempHitsounds);
 		cache_get_value_name_int(0, "DonorStatus", tempDonorStatus);
 		cache_get_value_name_int(0, "Hitmarker", tempHitmarkers);
 		cache_get_value_name_int(0, "DonorWeapons", tempDonorWeapons);
 		cache_get_value_name_int(0, "AutoBuyNOS", tempNOS);
 		cache_get_value_name_int(0, "Anonymous", tempANON);
+		cache_get_value_name_int(0, "2FA_Enabled", _2FA_temp);
 		cache_get_value_name_int(0, "HasReadTutorial", tempTUT);
 
 		if(tempHitsounds > 0) DMHitsound[playerid] = true;
@@ -42787,6 +42831,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		if(tempHitmarkers > 0) HitmarkerOn[playerid] = true;
 		if(tempNOS > 0) AutoBuyNOS[playerid] = true;
 		if(tempANON > 0) PlayerInfo[playerid][Anonymous] = true;
+		if(_2FA_temp > 0) PlayerInfo[playerid][_2FA_Enabled] = true;
 		if(tempTUT > 0) PlayerInfo[playerid][HasReadTutorial] = true;
 		else PlayerInfo[playerid][HasReadTutorial] = false;
 		if(tempDonorWeapons == 0) useDonorM4[playerid] = false;
@@ -42865,11 +42910,11 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_unset_active();
 		cache_delete(PlayerInfo[playerid][Player_Cache]);
 
-		if(PlayerInfo[playerid][Admin] > 0)
+		if(PlayerInfo[playerid][Admin] > 0 || PlayerInfo[playerid][_2FA_Enabled])
 	    {
 	    	PlayerInfo[playerid][LoggedIn] = false;
 	    	VerifyTimer[playerid] = SetTimerEx("KickPlayer", 15000, false, "d", playerid);
-			Dialog_Show(playerid, ADMINVERIFY, DIALOG_STYLE_PASSWORD, "ADMIN 2FA", "Enter your admin pin that you have been given to continue:\nYou have 15 seconds to do this.", "Continue", "Quit");
+			Dialog_Show(playerid, ADMINVERIFY, DIALOG_STYLE_PASSWORD, "TWO-FACTOR AUTH", "Please enter your four-digit code to log in:\nYou have 15 seconds to do this.", "Continue", "Quit");
 	    }
 		else OnPlayerLogin(playerid);
 	}
@@ -42895,7 +42940,7 @@ Dialog:ADMINVERIFY(playerid, response, listitem, inputtext[])
     if(!response) return Kick(playerid);
     if(isnull(inputtext) || !IsNumeric(inputtext))
     {
-		return Dialog_Show(playerid, ADMINVERIFY, DIALOG_STYLE_PASSWORD, "ADMIN 2FA", "Enter your admin pin that you have been given to continue:\n{FF0000}ONLY NUMBERS!", "Continue", "Quit");
+		return Dialog_Show(playerid, ADMINVERIFY, DIALOG_STYLE_PASSWORD, "TWO-FACTOR AUTH", "Please enter your four-digit code to log in:\n{FF0000}ONLY NUMBERS!", "Continue", "Quit");
 	}
 
 	if(strval(inputtext) == PlayerInfo[playerid][AdminPin])
@@ -42909,14 +42954,14 @@ Dialog:ADMINVERIFY(playerid, response, listitem, inputtext[])
 		PlayerInfo[playerid][VerifyTries]++;
         if(PlayerInfo[playerid][VerifyTries] >= 3)
     	{
-     		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been kicked for failing ADMIN 2FA attempts 3 times!");
-       		SendAdminMessage(sprintf("%s failed ADMIN 2FA 3 times", PlayerName(playerid)));
+     		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been kicked for failing 2FA attempts 3 times!");
+       		SendAdminMessage(sprintf("%s failed his TWO-FACTOR Authentification three times", PlayerName(playerid)));
 	        Kick(playerid);
 	        return 1;
 	    }
 	    new szStrN[512];
-	    format(szStrN, 512, "Enter your admin pin that you have been given to continue:\n{FF0000}INVALID PIN! You've %d tries left.", 3-PlayerInfo[playerid][VerifyTries]);
-		Dialog_Show(playerid, ADMINVERIFY, DIALOG_STYLE_PASSWORD, "ADMIN 2FA", szStrN, "Continue", "Quit");
+	    format(szStrN, 512, "Please enter your four-digit code to log in:\n{FF0000}INVALID PIN! You've %d tries left.", 3-PlayerInfo[playerid][VerifyTries]);
+		Dialog_Show(playerid, ADMINVERIFY, DIALOG_STYLE_PASSWORD, "TWO-FACTOR AUTH", szStrN, "Continue", "Quit");
 	}
     return 1; 
 }
