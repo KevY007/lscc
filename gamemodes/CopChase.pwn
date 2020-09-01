@@ -74,7 +74,7 @@
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -19951,7 +19951,7 @@ CMD:2fa(playerid)
 	{
 		PlayerInfo[playerid][AdminPin] = minrandom(1000, 9999);
 		SendClientMessageEx(playerid, COLOR_GREEN, "[2FA AUTH]{ffffff} Thank you for securing your LS-CC account!");
-		SendClientMessageEx(playerid, COLOR_GREEN, "[2FA AUTH]{ffffff} Your PIN is {ffff00}%d{ffffff} - change it by using {ffff00}/changemypin{ffffff}!");
+		SendClientMessageEx(playerid, COLOR_GREEN, "[2FA AUTH]{ffffff} Your PIN is {ffff00}%d{ffffff} - change it by using {ffff00}/changemypin{ffffff}!", PlayerInfo[playerid][AdminPin]);
 		SavePlayer(playerid);
 		return 1;
 	}
