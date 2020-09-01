@@ -32031,7 +32031,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		}
 
 
-		if((PlayerInfo[playerid][currentTeam] == 1 || 2) || Iter_Contains(WarMembers, playerid) || inDM[playerid] > -1)
+		if((PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2) || Iter_Contains(WarMembers, playerid) || inDM[playerid] > -1)
 		{		
 			PlayerInfo[killerid][Kills]++;
 			PlayerInfo[killerid][WeeklyKills]++;
@@ -32048,6 +32048,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 						if(clanIter != -1 && clanIter2 != clanIter) ClanData[clanIter][Kills]++;
 					}
+					else ClanData[clanIter][Kills]++;
 				}
 			}
 
