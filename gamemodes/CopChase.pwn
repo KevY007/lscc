@@ -74,7 +74,7 @@
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -15928,8 +15928,11 @@ public OnPlayerDisconnect(playerid, reason)
 	
 	if((PlayerInfo[playerid][Admin] >= 4 && GetPVarInt(playerid, "PHidden") == 1) == false)
 	{
-		if(!Iter_Contains(Bots, playerid)) 
-			SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
+		if(reason != 1) // removing the "Leaving" msg
+		{
+			if(!Iter_Contains(Bots, playerid)) 
+				SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
+		}
 	}
 
 	
@@ -19721,11 +19724,11 @@ public OnPlayerLogin(playerid)
 		SendClientMessage(playerid, COLOR_ACMD, "[E-MAIL] There is no e-mail linked to this account! Please set an e-mail using {ffff00}/email{FF413B} for security reasons!");
 		SendClientMessage(playerid, COLOR_ACMD, "Without an e-mail address, the LS-CC staff team will not be able to recover your account in case you lose your password or your account gets breached!");
 	}
-	if(!PlayerInfo[playerid][_2FA_Enabled])
+	/*if(!PlayerInfo[playerid][_2FA_Enabled])
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "SERVER: Two protect your account from being stolen/breached, please set up {ffff00}two-factor authentification!");
 		SendClientMessage(playerid, COLOR_GREEN, "HINT:{ffffff} Use {ffff00}/2fa{ffffff} to enable it.");
-	}
+	}*/
 
 	new Float:amountOfDonorHours = 0.0;
 	if(PlayerInfo[playerid][Donator] == 1){ amountOfDonorHours = 150.0; }
@@ -19944,6 +19947,8 @@ CMD:fakekick(playerid, const params[])
 
 CMD:2fa(playerid)
 {
+	if(IsPlayerConnected(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Sorry, this option is currently disabled!");
+
 	if(PlayerInfo[playerid][Admin] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't disable 2FA while being an admin!");
 
 	PlayerInfo[playerid][_2FA_Enabled] = !PlayerInfo[playerid][_2FA_Enabled];
@@ -19966,7 +19971,7 @@ CMD:2fa(playerid)
 
 CMD:changemypin(playerid, const params[])
 {
-    //if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+    if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new newpin;
 	if(sscanf(params, "d", newpin)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] changemypin [new pin]");
 	if(newpin <= 999 || newpin > 9999) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Your pin can only be between 1000-9999!");
@@ -38563,7 +38568,7 @@ CMD:update(playerid)
 	format(update, 2500, "");
 
 	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}TWO-FACTOR AUTHENTIFICATION{ffffff} - secure your LS-CC account by setting up 2FA - {ffff00}/2fa\n");
+	//strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}TWO-FACTOR AUTHENTIFICATION{ffffff} - secure your LS-CC account by setting up 2FA - {ffff00}/2fa\n");
 	strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}[STAFF]{ffffff} Added {ffff00}/giveloadout{ffffff} for General Admin+ which will give a player their loadout.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} Players will be put in their vehicles a bit faster when copchase starts.\n");
 	strcat(update, "{FFFF00}[~]{FFFFFF} An issue where clan kills weren't counted properly should now be fixed.\n");
@@ -42910,7 +42915,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_unset_active();
 		cache_delete(PlayerInfo[playerid][Player_Cache]);
 
-		if(PlayerInfo[playerid][Admin] > 0 || PlayerInfo[playerid][_2FA_Enabled])
+		if(PlayerInfo[playerid][Admin] > 0/* || PlayerInfo[playerid][_2FA_Enabled]*/)
 	    {
 	    	PlayerInfo[playerid][LoggedIn] = false;
 	    	VerifyTimer[playerid] = SetTimerEx("KickPlayer", 15000, false, "d", playerid);
