@@ -38214,7 +38214,7 @@ CMD:jumpcar(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	new id;
 	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] jumpcar <PlayerID> {ff0000}| {ffffff}Make sure player is in car!");
-	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
+	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
 
 	if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Player isn't in a vehicle!");
 	foreach(new i : Player)
@@ -38223,7 +38223,7 @@ CMD:jumpcar(playerid, const params[])
 		{
 			if(GetPlayerVehicleID(i) == GetPlayerVehicleID(id))
 			{
-				if(PlayerInfo[i][Admin] >= PlayerInfo[id][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Higher or equal admin is in that vehicle!");
+				if(PlayerInfo[i][Admin] >= PlayerInfo[id][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Higher or equal admin is in that vehicle!");
 			}
 		}
 	}
@@ -38238,7 +38238,7 @@ CMD:jumpcar2(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	new id, Float:speed;
 	if(sscanf(params, "uf", id, speed)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] jumpcar <PlayerID> <velocity> {ff0000}| {ffffff}Make sure player is in car!");
-	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
+	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
 
 	if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Player isn't in a vehicle!");
 
@@ -38248,7 +38248,7 @@ CMD:jumpcar2(playerid, const params[])
 		{
 			if(GetPlayerVehicleID(i) == GetPlayerVehicleID(id))
 			{
-				if(PlayerInfo[i][Admin] >= PlayerInfo[id][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Higher or equal admin is in that vehicle!");
+				if(PlayerInfo[i][Admin] >= PlayerInfo[id][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Higher or equal admin is in that vehicle!");
 			}
 		}
 	}
