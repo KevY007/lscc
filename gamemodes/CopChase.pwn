@@ -38214,9 +38214,19 @@ CMD:jumpcar(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	new id;
 	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] jumpcar <PlayerID> {ff0000}| {ffffff}Make sure player is in car!");
-	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
+	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
 
 	if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Player isn't in a vehicle!");
+	foreach(new i : Player)
+	{
+		if(IsPlayerInAnyVehicle(i))
+		{
+			if(GetPlayerVehicleID(i) == GetPlayerVehicleID(id))
+			{
+				if(PlayerInfo[i][Admin] >= PlayerInfo[id][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Higher or equal admin is in that vehicle!");
+			}
+		}
+	}
 
 	new Float:vel[3];
 	GetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2]);
@@ -38231,6 +38241,17 @@ CMD:jumpcar2(playerid, const params[])
 	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
 
 	if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Player isn't in a vehicle!");
+
+	foreach(new i : Player)
+	{
+		if(IsPlayerInAnyVehicle(i))
+		{
+			if(GetPlayerVehicleID(i) == GetPlayerVehicleID(id))
+			{
+				if(PlayerInfo[i][Admin] >= PlayerInfo[id][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Higher or equal admin is in that vehicle!");
+			}
+		}
+	}
 
 	new Float:vel[3];
 	GetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2]);
@@ -38263,7 +38284,7 @@ CMD:lag(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	new id;
 	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] lag <PlayerID> {ff0000}| {ffffff}Can only use on one player at a time.");
-	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
+	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
 
 	foreach(new i : Player)
 	{
@@ -43214,6 +43235,7 @@ CMD:rconcmd(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	new cmd[256];
 	if(sscanf(params, "s[256]", cmd)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] rconcmd (cmd)");
+	if(strfind(cmd, "gravity") != -1) return SendClientMessageEx(playerid, COLOR_GREY, "Executed RCON Command: {FFFFFF}%s | It has no effect.", cmd);
 	SendRconCommand(cmd);
 	SendClientMessageEx(playerid, COLOR_GREY, "Executed RCON Command: {FFFFFF}%s", cmd);
 	return 1;
