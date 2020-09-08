@@ -1700,7 +1700,7 @@ ResetSFGates()
 	SanFierroGate[1] = CreateDynamicObject(971,-2672.173,370.855,3.807,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);	
 }
 
-new FugitiveVehicles_PTP[] = {400, 420, 445, 458, 492, 560, 579}; // Random vehicles that will spawn for fugitives in PTP
+new FugitiveVehicles_PTP[] = {400, 426, 445, 458, 492, 560, 579}; // Random vehicles that will spawn for fugitives in PTP
 #pragma unused FugitiveVehicles_PTP // to prevent a warning (symbol is never used: "FugitiveVehicles_PTP") because the compiler is dumb
 
 new Float:escapeValue = 0.0;
@@ -29362,10 +29362,10 @@ public OpenSwatGates()
 TwoFugitiveVehicle(hsiuVehs = 0)
 {
 	new vehicle = random(15);
-	new model = 420;
+	new model = 426;
 	switch(vehicle)
 	{
-		case 0: model = 420;
+		case 0: model = 426;
 		case 1: model = 507;
 		case 2: model = 566;
 		case 3: model = 579;
@@ -29389,10 +29389,10 @@ TwoFugitiveVehicle(hsiuVehs = 0)
 FourFugitiveVehicle(hsiuVehs = 0)
 {
 	new vehicle = random(12);
-	new model = 420;
+	new model = 426;
 	switch(vehicle)
 	{
-	    case 0: model = 420;
+	    case 0: model = 426;
 	    case 1: model = 507;
 		case 2: model = 566;
 		case 3: model = 579;
