@@ -10800,6 +10800,7 @@ CMD:goto(playerid, const params[])
 		if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not connected.");
 		if(GetPlayerState(id) == PLAYER_STATE_SPECTATING) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is currently spectating.");
 		if(Iter_Contains(Bots, id) && PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your lobby!");
+		if(inDM[playerid] > -1 && PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in deathmatch! Use /lobby to exit first.");
 
 		SendPlayerToPlayer(playerid, id);
 		SendAdminMessage(sprintf("%s teleported to %s", PlayerName(playerid, true), PlayerName(id, true)));
@@ -12487,6 +12488,11 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 	}
 	if(extraid == SELECTION_CAR_BUY)
 	{
+		if(modelid == 598 && PlayerInfo[playerid][Score] < 200) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 200 score for LVPD Cruiser");
+		if(modelid == 599 && PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 500 score for Police Rancher");
+		if(modelid == 540 && PlayerInfo[playerid][Score] < 7000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 7000 score for Patriot");
+		if(modelid == 528 && PlayerInfo[playerid][Score] < 9000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 9000 score for FBI Truck");
+		if(modelid == 560 && PlayerInfo[playerid][Score] < 10000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 10,000 score for Sultan");
 		if(!response) return SendClientMessageEx(playerid, 0xFF0000FF, "Canceled Car Buy menu");
 		if(HasUnlockedCarEx(playerid, modelid) == true) return SendClientMessageEx(playerid, COLOR_RED, "Already unlocked this car!");
 		selectionID[playerid] = modelid;
@@ -12494,12 +12500,12 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 
 		if(PlayerInfo[playerid][Donator] < 5)
 		{
-			format(szMsg, sizeof szMsg, "{FF0000}NOTE: This vehicle is only for the team you are buying for e.g. /buycar cop/fugitive!\n{FFFFFF}%s costs %d Tokens. Buy?", 
+			format(szMsg, sizeof szMsg, "{FF0000}NOTE: This vehicle is only for the team you are buying for e.g. /buycar cop/fugitive!\n{FFFFFF}%s costs %d Tokens. \n\n This vehicle has score limit to be used. Buy?", 
 				GetVehicleNameFromModelEx(modelid, 1), VehiclePrice(modelid));
 		}
 		else
 		{
-			format(szMsg, sizeof szMsg, "{FF0000}NOTE: This vehicle is only for the team you are buying for e.g. /buycar cop/fugitive!\n{FFFFFF}%s costs %d Tokens. Buy?", 
+			format(szMsg, sizeof szMsg, "{FF0000}NOTE: This vehicle is only for the team you are buying for e.g. /buycar cop/fugitive!\n{FFFFFF}%s costs %d Tokens. \n\n This vehicle has score limit to be used. Buy?", 
 				GetVehicleNameFromModelEx(modelid, 1), floatround((VehiclePrice(modelid) / 4)));			
 		}
 
@@ -16478,11 +16484,13 @@ public PlayerActionTimer(playerid, action_type, target)
 							if(medkit == 0)
 							{
 								new Float:AR;
+								new Float:AR2;
+								AR2 = floatadd(AR, 50.0);
 								GetPlayerArmour(playerid, AR);
 								SetPlayerArmour(playerid, floatadd(AR, 50.0));
 								GetPlayerArmour(playerid, AR);
 								Action(playerid, sprintf("has found a kevlar vest in the %s's trunk.", GetVehicleNameFromModelEx((GetVehicleModel(target)), 1)));
-								SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You found a kevlar vest in the vehicle. You now have %.1f armour.", AR);
+								SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You found a kevlar vest in the vehicle. You now have %.1f armour.", AR2);
 							}
 							else
 							{
@@ -23683,7 +23691,7 @@ CMD:buycar(playerid, const params[])
 	if(sscanf(params, "s[256]", opt)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] buycar <cop/fugitive>");
 	if(!strcmp(opt, "cop"))
 	{
-		ShowModelSelectionMenuEx(playerid, buyCopCarArray, sizeof(buyCopCarArray), "Law Enforcement Vehicles", SELECTION_CAR_BUY);
+		ShowModelSelectionMenuEx(playerid, buyCopCarArray, sizeof(buyCopCarArray), "Law Enforcement Vehicles tG", SELECTION_CAR_BUY);
 	}
 	else if(!strcmp(opt, "fugitive"))
 	{
@@ -25370,12 +25378,12 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 							case 25: 
 							{
 								dist = 16.5;
-								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 10.0;
-								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 10.0;
+								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 5.0;
+								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 5.0;
 							}
 						}
 
-						if(PlayerInfo[playerid][Donator] > 0) dist += (3.0 * PlayerInfo[playerid][Donator]);
+						if(PlayerInfo[playerid][Donator] > 0) dist += (1.5 * PlayerInfo[playerid][Donator]);
 						if(IsPlayerInAnyVehicle(damagedid) && weaponid == 23) dist = 0.0;
 						if(GetDistanceBetweenPlayers(playerid, damagedid) <= dist && playerTazed[damagedid] == false && playerWounded[damagedid] <= 1)
 						{
@@ -30960,11 +30968,11 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+3 Beanbag Rounds.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
-					case 3: // +10m Beanbag Range
+					case 3: // +5m Beanbag Range
 					{
 						if(PlayerInfo[playerid][Kills] < 2000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
-						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+10m Beanbag Range.");
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+5m Beanbag Range.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
 					case 4: // +1 STIM shot
@@ -31163,7 +31171,7 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 		{
 			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
 				1s to deploy beanbag\t%s60 Arrests\r\n\
-				+10m Beanbag Range\t%s75 Arrests\r\n\
+				+5m Beanbag Range\t%s75 Arrests\r\n\
 				Heavy Armour (255 AR) & Bomb Suit\t%s100 Arrests\r\n\
 				+1 STIM shot\t%s3000 Score\r\n", PlayerInfo[playerid][Arrests] >= 60 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Arrests] >= 75 ? availCol : unavailCol, 
