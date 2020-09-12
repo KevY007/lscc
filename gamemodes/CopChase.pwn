@@ -20078,6 +20078,18 @@ CMD:kick(playerid, const params[])
 	return 1;
 }
 
+CMD:areconnect(playerid, const params[])
+{
+    if (PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!'");
+	new target;
+	if (sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[!] areconnect [playerid]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not connected.");
+	if(PlayerInfo[target][Admin] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to reconnect an admin");
+	
+	SendAdminMessage(sprintf("%s has reconnected %s.", PlayerName(playerid), PlayerName(target)));
+	return 1;
+}
+
 CMD:bancheck(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
