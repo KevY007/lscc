@@ -5858,13 +5858,13 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 			if(!color) 
 			{
 				print("line 5859 passed");
-				format(name, sizeof(name), "{%06x}%s", PlayerInfo[playerid][donorTagColor] >>> 8, CustomDonorTag[playerid]);
+				format(name, sizeof(name), "{%s}%s", PlayerInfo[playerid][tagColor], CustomDonorTag[playerid]);
 				//format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
 			}
 			else if(strcmp(PlayerInfo[playerid][donorTagColor], "null"))
 			{
 				print("line 5865 passed");
-				format(name, sizeof(name), "{%06x}%s", PlayerInfo[playerid][donorTagColor] >>> 8, CustomDonorTag[playerid]);
+				format(name, sizeof(name), "{%s}%s", PlayerInfo[playerid][tagColor], CustomDonorTag[playerid]);
 			}
 			else if(color)
 			{
@@ -39346,14 +39346,13 @@ CMD:ctc(playerid, params[])
 
 CMD:customtagcolor(playerid, params[])
 {
-	printf("%s", PlayerInfo[playerid][tagColor]);
     new color;
     if(PlayerInfo[playerid][Donator] < 4)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, platinum donators+ only!");
-    if(sscanf(params, "h", color))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] customtagcolor [color in HEX]");
+    if(sscanf(params, "x", color))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] customtagcolor [color in HEX]");
     if(strlen(params) > 6)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid HEX. (Ex: FF0000)");
-    PlayerInfo[playerid][donorTagColor] = color & ~0xff;
 	format(PlayerInfo[playerid][tagColor], 6, "%x", color);
-    SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Your changed your tag color to {%06x}color{FFFFFF}.", color >>> 6);
+	printf("%s", PlayerInfo[playerid][tagColor]);
+    SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Your changed your tag color to {%s}color{FFFFFF}.", PlayerInfo[playerid][tagColor]);
     return 1;
 }
 
