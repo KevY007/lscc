@@ -23,6 +23,11 @@
 // I have reduced most of them from the 2018 version and worked a lot on it, I'm just too lazy to rewrite the base so..
 // Good luck whoever got this script. I suggest you to understand the game starting functions, damage systems etc before you code.
 
+#define YSI_NO_MODE_CACHE
+#define YSI_NO_VERSION_CHECK
+#define YSI_NO_OPTIMISATION_MESSAGE
+#define YSI_NO_CACHE_MESSAGE
+
 #include <a_samp>
 #include <strlib>
 
@@ -5857,10 +5862,7 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 			if(!color) 
 			{
 				print("line 5859 passed");
-				if(PlayerInfo[playerid][tagColor] != -1) format(name, sizeof(name), "{%06x}%s", PlayerInfo[playerid][tagColor], CustomDonorTag[playerid]);
-				else format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
-
-				//format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
+				format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
 			}
 			else if(color)
 			{
@@ -5880,6 +5882,12 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 				{
 					print("line 5884 passed");
 					format(name, sizeof(name), "%s%s", DonorColors[TagColor[playerid]], CustomDonorTag[playerid]);
+				}
+
+				if(PlayerInfo[playerid][tagColor] != -1 && PlayerInfo[playerid][Donator] >= 4)
+				{
+					print("line coloar nigaer passed");
+					format(name, sizeof(name), "{%06x}%s", PlayerInfo[playerid][tagColor], CustomDonorTag[playerid]);
 				}
 			}		
 		}
@@ -39348,8 +39356,16 @@ CMD:customtagcolor(playerid, params[])
 {
     new color;
     if(PlayerInfo[playerid][Donator] < 4)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, platinum donators+ only!");
-    if(sscanf(params, "x", color))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] customtagcolor [color in HEX]");
-    if(strlen(params) > 6)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid HEX. (Ex: FF0000)");
+    if(sscanf(params, "x", color))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] customtagcolor [color in HEX or -1 to reset]");
+
+	if(color == -1)
+	{
+		PlayerInfo[playerid][tagColor] = -1;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Custom tag color has been reset.");
+		return 1;
+	}
+
+    if(strlen(params) != 6)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid HEX. (Ex: FF0000)");
 	PlayerInfo[playerid][tagColor] = color;
     SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Your changed your tag color to {%06x}color{FFFFFF}.", PlayerInfo[playerid][tagColor]);
     return 1;
@@ -43139,10 +43155,10 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		new tagColTemp[6];
 		cache_get_value_name(0, "tagColor", tagColTemp, 6);
 
-		if(sscanf(tagColTemp, "x", PlayerInfo[playerid][tagColor])) PlayerInfo[playerid][tagColor] = -1;
+		if(sscanf(tagColTemp, "x", PlayerInfo[playerid][tagColor]) || strlen(sprintf("%06x", PlayerInfo[playerid][tagColor])) != 6) PlayerInfo[playerid][tagColor] = -1;
 		// If invalid hex, load tagColor as RED (default)? ^
 
-		printf("Loading %s's color (debug) -> %06x", PlayerName(playerid, false), PlayerInfo[playerid][tagColor]);
+		printf("Loading %s's color (debug) -> %06x && color = %d (where -1 is NO COL)", PlayerName(playerid, false), PlayerInfo[playerid][tagColor], PlayerInfo[playerid][tagColor]);
 
 		cache_get_value_name(0, "Email", PlayerInfo[playerid][Email], 321);
 		cache_get_value_name_int(0, "FightingStyle", PlayerInfo[playerid][FightStyle]);
