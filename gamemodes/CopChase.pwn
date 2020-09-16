@@ -8397,9 +8397,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name_int(0, "Language", PlayerInfo[playerid][Language]);
 		cache_get_value_name_float(0, "PlayTime", PlayerInfo[playerid][PlayTime]);
 		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
-		new tagColTemp[6];
-		cache_get_value_name(0, "tagColor", tagColTemp, 6);
-		if(sscanf(tagColTemp, "x", PlayerInfo[playerid][tagColor])) PlayerInfo[playerid][tagColor] = -1;
+		cache_get_value_name_int(0, "tagColor", PlayerInfo[playerid][tagColor]);
 
 		cache_get_value_name_int(0, "AdminPin", PlayerInfo[playerid][AdminPin]);
 		cache_get_value_name_int(0, "SpecialFlags", PlayerInfo[playerid][SpecialFlags]);
@@ -8551,7 +8549,7 @@ SavePlayer(playerid, bool:disconnect = false)
 		PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
 		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = '%06x', `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = %d, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
 		PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed]);
 
 	printf(DB_Query);
@@ -43151,13 +43149,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name(0, "MOTD", PlayerInfo[playerid][MOTD], 128);
 		cache_get_value_name(0, "MusicKit", PlayerInfo[playerid][MusicKit], 255);
 		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
-
-		new tagColTemp[6];
-		cache_get_value_name(0, "tagColor", tagColTemp, 6);
-
-		if(sscanf(tagColTemp, "x", PlayerInfo[playerid][tagColor]) || strlen(sprintf("%06x", PlayerInfo[playerid][tagColor])) != 6) PlayerInfo[playerid][tagColor] = -1;
-		// If invalid hex, load tagColor as RED (default)? ^
-
+		cache_get_value_name_int(0, "tagColor", PlayerInfo[playerid][tagColor]);
 		printf("Loading %s's color (debug) -> %06x && color = %d (where -1 is NO COL)", PlayerName(playerid, false), PlayerInfo[playerid][tagColor], PlayerInfo[playerid][tagColor]);
 
 		cache_get_value_name(0, "Email", PlayerInfo[playerid][Email], 321);
