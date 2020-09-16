@@ -1382,7 +1382,11 @@ enum (<<= 1)
 {
     FLAG_NONE = 0b1,
     FLAG_MANAGETELEPORTS, // To add new flags, just add a new value like these.
-	FLAG_MAPPER
+	FLAG_MAPPER,
+	FLAG_JUNIORDEV,
+	FLAG_GAMEDEV,
+	FLAG_WEBDEV,
+	FLAG_TAGBYPASS
 };
 
 enum ePlayerData
@@ -1557,7 +1561,9 @@ enum ePlayerData
 	VehicleOfferedWhen,
 	SnakeCam,
 	pSnakeCam,
-	SnakeInterior
+	SnakeInterior,
+	tagColor,
+	donorTagColor
 };
 
 new bool:WeaponAC_Enabled;
@@ -5849,14 +5855,23 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 		}
 		else
 		{
-			if(!color)
+			if(!color) 
 			{
-				format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
+				print("line 5859 passed");
+				format(name, sizeof(name), "{%06x}%s", PlayerInfo[playerid][donorTagColor] >>> 8, CustomDonorTag[playerid]);
+				//format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
+			}
+			else if(strcmp(PlayerInfo[playerid][donorTagColor], "null"))
+			{
+				print("line 5865 passed");
+				format(name, sizeof(name), "{%06x}%s", PlayerInfo[playerid][donorTagColor] >>> 8, CustomDonorTag[playerid]);
 			}
 			else if(color)
 			{
+				print("line 5870 passed");
 				if(TagColor[playerid] == -1)
 				{
+					print("line 5873 passed");
 					switch(PlayerInfo[playerid][Donator])
 					{
 						case 3:format(name, sizeof(name), "{FFD70F}%s", CustomDonorTag[playerid]);
@@ -5867,6 +5882,7 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 				}
 				else
 				{
+					print("line 5884 passed");
 					format(name, sizeof(name), "%s%s", DonorColors[TagColor[playerid]], CustomDonorTag[playerid]);
 				}
 			}		
@@ -5877,12 +5893,15 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 	{
 		if(!color)
 		{
+			print("!color line 5890 passed");
 			format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
 		}
 		else if(color)
 		{
+			print("line 5895 passed");
 			if(TagColor[playerid] == -1)
 			{
+				print("line 5898 passed");
 				switch(PlayerInfo[playerid][Donator])
 				{
 					case 3:format(name, sizeof(name), "{FFD70F}%s", CustomDonorTag[playerid]);
@@ -5893,6 +5912,7 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 			}
 			else
 			{
+				print("line 5909 passed");
 				format(name, sizeof(name), "%s%s", DonorColors[TagColor[playerid]], CustomDonorTag[playerid]);
 			}
 		}			
@@ -8373,6 +8393,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name_int(0, "Language", PlayerInfo[playerid][Language]);
 		cache_get_value_name_float(0, "PlayTime", PlayerInfo[playerid][PlayTime]);
 		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
+		cache_get_value_name(0, "tagColor", PlayerInfo[playerid][tagColor], 6);
 		cache_get_value_name_int(0, "AdminPin", PlayerInfo[playerid][AdminPin]);
 		cache_get_value_name_int(0, "SpecialFlags", PlayerInfo[playerid][SpecialFlags]);
 		cache_get_value_name_int(0, "Arrests", PlayerInfo[playerid][Arrests]);
@@ -8519,10 +8540,14 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit], PlayerInfo[playerid][Disabled], PlayerInfo[playerid][DisabledTime], PlayerInfo[playerid][DisabledReason]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Youtuber` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
-	`MuteReason` = '%e', `PlayTime` = %f, `DailyMinutes` = %d, `donorTag` = '%e', `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
-	PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
-	PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
-	PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed]);
+		`MuteReason` = '%e', `PlayTime` = %f", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
+		PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
+		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime]);
+
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = '%e', `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
+		PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed]);
+
+	printf(DB_Query);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `FugitiveCarColor1` = %d, `FugitiveCarColor2` = %d, `MOTD` = 'N/A', \
 	`WeeklyKills` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
@@ -8760,10 +8785,10 @@ CMD:carbomb(playerid, const params[])
 						}
 					}
 
-					if(damage[pl] > 100.0)
+					if(damage[pl] > 100.0 && PlayerInfo[pl][currentTeam] == 1)
 					{
 						SendClientMessageEx(pl, COLOR_RED, "[CAR BOMB]{ffffff} You were too near a car bomb explosion!");
-						SendClientMessageEx(pl, COLOR_GREEN, "TIP:{ffffff} To prevent dying from car bombs, buy a {ffff00}bomb vest{ffffff} in {ffff00}/loadout.");
+						SendClientMessageEx(pl, COLOR_GREEN, "TIP:{ffffff} To prevent dying from car bombs, buy a {ffff00}allah vest{ffffff} in {ffff00}/loadout.");
 						SendDeathMessage(playerid, pl, 51);
 						PlayerInfo[playerid][Kills]++;
 						PlayerInfo[pl][Deaths]--;
@@ -8809,7 +8834,6 @@ CMD:driveby(playerid)
         {
             if(!DBStatus[car]){ SetPlayerArmedWeapon(i, 0); }
             SendClientMessageEx(i, COLOR_GREEN, ">>{FFFFFF} Your driver %s has %s drive-by in this vehicle.", PlayerName(playerid), DBStatus[car] == true ? "enabled" : "disabled");
-            SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You %s drive-by for this vehicle, you can enable it by using (/driveby).", DBStatus[car] == true ? "enabled" : "disabled");
             if(DBStatus[car]) { SendClientMessageEx(i, COLOR_GREEN, "TIP:{ffffff} You can use /scrollwep to change weapons."); }
         }
     }
@@ -11000,7 +11024,27 @@ CMD:flip(playerid, const params[])
 			if(gettime() < PlayerInfo[playerid][FixFlipCooldown] && PlayerInfo[playerid][FixFlipCooldown] != 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are on a cooldown! (%ds)", PlayerInfo[playerid][FixFlipCooldown] - gettime());
 
 			new fixFlips = 0;
-			fixFlips = PlayerInfo[playerid][Donator]; // Level 1 = 1 fix, etc
+			//fixFlips = PlayerInfo[playerid][Donator]; // Level 1 = 1 fix, etc
+			if(PlayerInfo[playerid][Donator] == 1)
+			{
+				fixFlips = 0;
+			}
+			if(PlayerInfo[playerid][Donator] == 2)
+			{
+				fixFlips = 1;
+			}
+			if(PlayerInfo[playerid][Donator] == 3)
+			{
+				fixFlips = 1;
+			}
+			if(PlayerInfo[playerid][Donator] == 4)
+			{
+				fixFlips = 2;
+			}
+			if(PlayerInfo[playerid][Donator] == 5)
+			{
+				fixFlips = 3;
+			}
 
 			if(PlayerInfo[playerid][fixesUsed] >= fixFlips) return SendClientMessageEx(playerid, COLOR_RED, "You have already used all fixes/flips for the current round!");
 
@@ -24603,17 +24647,18 @@ StopGame(reason)
 	MVP_detailed_kills[4] = RoundKills[MVP_id][30] + RoundKills[MVP_id][31]; // AR
 	MVP_detailed_kills[5] = RoundKills[MVP_id][33] + RoundKills[MVP_id][34]; // Rifle
 
-	foreach(new i : Player)
-	{
-		if(MVP_kills > 0)
-		{
-			ShowMVP(i, MVP_id, MVP_team, MVP_detailed_kills[0], MVP_detailed_kills[1], MVP_detailed_kills[2], MVP_detailed_kills[3], MVP_detailed_kills[4], MVP_detailed_kills[5]);		
-		}
-		for(new wep = 0 ; wep < 36 ; wep++)
-		{
-			RoundKills[i][wep] = 0;
-		}
-	}
+    foreach(new i : Player)
+    {
+        if(inDM[i] > -1 || PlayerInfo[i][Jailed] > 0 || Iter_Contains(WarMembers, i) || !IsPlayerSpawned(i))    return 0;
+        if(MVP_kills > 0)
+        {
+            ShowMVP(i, MVP_id, MVP_team, MVP_detailed_kills[0], MVP_detailed_kills[1], MVP_detailed_kills[2], MVP_detailed_kills[3], MVP_detailed_kills[4], MVP_detailed_kills[5]);        
+        }
+        for(new wep = 0 ; wep < 36 ; wep++)
+        {
+            RoundKills[i][wep] = 0;
+        }
+    }
 	if(MVP_kills > 0) 
 	{
 		Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
@@ -27597,6 +27642,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
     dini_Remove("CrashedPlayers.ini");
 
+	for(new i = 0; i < MAX_VEHICLES; i++) //enable db for all vehs
+	{
+		DBStatus[i] = true;
+	}
+
 	foreach(new tpid : Teleports)
 	{
 		BarricadedDoor[tpid] = false;
@@ -28874,7 +28924,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 	locationCount = 1;
 
 	KillTimer(allowCopsShootTimer);
-	allowCopsShootTimer = SetTimer("allowCopsToShoot", 60000, false);
+	allowCopsShootTimer = SetTimer("allowCopsToShoot", 28000, false);
 	
 	KillTimer(CollisionTimer);
 	CollisionCount = 0;
@@ -28975,13 +29025,15 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		{
 			if(PredictedTeam[i] == PlayerInfo[i][currentTeam])
 			{
-				SendClientMessageEx(i, COLOR_YELLOW, ">>{ffffff} Congratulations! You predicted the right team and won 200 tokens!");
-				PlayerInfo[i][Tokens] += 200;
-				ShowPlayerRewards(i, sprintf("+200 TOKENS"), 3000);
+				SendClientMessageEx(i, COLOR_YELLOW, ">>{ffffff} Congratulations! You predicted the right team and won 100 tokens!");
+				PlayerInfo[i][Tokens] += 100;
+				ShowPlayerRewards(i, sprintf("+100 TOKENS"), 3000);
 			}
 			else
 			{
 				SendClientMessageEx(i, COLOR_YELLOW, ">>{ffffff} Unfortunately, you didn't predict the right team and didn't win any tokens.");
+				PlayerInfo[i][Tokens] -= 50;
+				ShowPlayerRewards(i, sprintf("-50 TOKENS"), 3000);
 			}
 		}
 		PredictedTeam[i] = -1;
@@ -31782,6 +31834,11 @@ public allowCopsToShoot()
 				    {
 					    GiveFugitiveWeapons(f);
 						SendClientMessageEx(f, COLOR_ACMD, "[#] {FFFFFF}Your weapon set has been given.");
+						new car = GetPlayerVehicleID(f);
+						if(DBStatus[car] == false)
+						{
+							SetPlayerArmedWeapon(f, 0);
+						}
 					}
 					if(IsPlayerInAnyVehicle(f))
 					{
@@ -34147,12 +34204,17 @@ CMD:switchwep(playerid, const params[])
 	return cmd_scrollwep(playerid, params);
 }
 
+CMD:sw(playerid, const params[])
+{
+	return cmd_scrollwep(playerid, params);
+}
+
 CMD:scrollwep(playerid, const params[])
 {
     new wep[32];
     if(!IsPlayerInAnyVehicle(playerid))    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't in any vehicle.");
     new car = GetPlayerVehicleID(playerid);
-    if(DBStatus[car] == false)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot scrollwep since your driver disabled drive-by.");
+    if(DBStatus[car] == false && PlayerInfo[playerid][currentTeam] == 2)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot scrollwep since your driver disabled drive-by.");
     if(sscanf(params, "s[32]", wep)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] scrollwep [weapon name/id]");
     new weaponid = -1;
     if(IsNumeric(wep))
@@ -34585,40 +34647,62 @@ CMD:masked(playerid, const params[])
 
 CMD:admins(playerid, const params[])
 {
-	SendAdminMessage(sprintf("%s used /admins", PlayerName(playerid, true)));
-	if(PlayerInfo[playerid][Score] < 50 && !PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-	new count = 0;
-	new list[1024], addon[256];
-	format(list, 1024, "Player Name\tAdmin Level\tPlayer ID\n");
-	foreach(new h : Player)
-	{
-	    if(PlayerInfo[h][LoggedIn])
-	    {
-	        if(PlayerInfo[h][Admin] > 0)
-	        {
-				if(PlayerInfo[playerid][Admin] < 4)
+	new name[64] = "Player";
+    SendAdminMessage(sprintf("%s used /admins", PlayerName(playerid, true)));
+    if(PlayerInfo[playerid][Score] < 50 && !PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+    new count = 0;
+    new list[1024], addon[256];
+    format(list, 1024, "Player Name\tAdmin Level\tPlayer ID\n");
+    foreach(new h : Player)
+    {
+        if(PlayerInfo[h][LoggedIn])
+        {
+            if(PlayerInfo[h][Admin] > 0)
+            {
+                if(PlayerInfo[playerid][Admin] < 4 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV))
+                {
+                    if(PlayerInfo[h][Anonymous] == true || (GetPVarInt(h, "PHidden") == 1 || GetPVarInt(h, "PFakeName") == 1)) continue;
+                }
+                count++;
+
+                if(PlayerInfo[playerid][Admin] >= 4 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV))
+                    format(addon, 256, "{FFFFFF}%s (%s)\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), PlayerInfo[h][NameBeforeHide], AdminLevelName(h, true), h);
+				
+				else if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
 				{
-	            	if(PlayerInfo[h][Anonymous] == true || (GetPVarInt(h, "PHidden") == 1 || GetPVarInt(h, "PFakeName") == 1)) continue;
+					name = "{2ECC71}Mapper";
+					format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), name, h);
 				}
-	            count++;
+				else if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV))
+				{
+					name = "{206694}Junior Developer";
+					format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), name, h);
+				}
+				else if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV))
+				{
+					name = "{3498DB}Game Developer";
+					format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), name, h);
+				}
+				else if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV))
+				{
+					name = "{4FB4FF}Web Developer";
+					format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), name, h);
+				}
+                else
+			    {
+                    format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), AdminLevelName(h, true), h);
+				}
+                strcat(list, addon);
+            }
+        }
+    }
+    if(count == 0) format(list, 1024, "{FF413B}There are no admins online currently!");
+    if(count > 0) Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Online Administrators", list, "Ok", "");
+    else Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FF413B}Online Administrators", list, "Ok", "");
 
-				if(PlayerInfo[playerid][Admin] >= 4)
-					format(addon, 256, "{FFFFFF}%s (%s)\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), PlayerInfo[h][NameBeforeHide], AdminLevelName(h, true), h);
-				else
-					format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), AdminLevelName(h, true), h);
-
-				strcat(list, addon);
-	        }
-	    }
-	}
-	if(count == 0) format(list, 1024, "{FF413B}There are no admins online currently!");
-	if(count > 0) Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Online Administrators", list, "Ok", "");
-	else Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FF413B}Online Administrators", list, "Ok", "");
-
-	if(PlayerInfo[playerid][Admin] >= 4) SendClientMessageEx(playerid, COLOR_ACMD, "You see \"ALL\" (invisible/anonymous) admins online as well. (AdmLvl4+)");
-	return 1;
+    if(PlayerInfo[playerid][Admin] >= 4) SendClientMessageEx(playerid, COLOR_ACMD, "You see \"ALL\" (invisible/anonymous) admins online as well. (AdmLvl4+)");
+    return 1;
 }
-
 
 Dialog:VIEWCLANS(playerid, response, listitem, inputtext[])
 {
@@ -35575,7 +35659,67 @@ CMD:setflags(playerid, const params[])
 			SendClientMessageEx(target, COLOR_ACMD, "%s has given you mapper status.", PlayerName(playerid, true));
 		}
 	}
-	else SendClientMessageEx(playerid, COLOR_GREY, "Invalid flag '%s' Possible values: [mapper, teleportperms]", flag);
+	else if(!strcmp(flag, "webdev"))
+	{
+		if(HasFlag(PlayerInfo[target][SpecialFlags], FLAG_WEBDEV))
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] & ~FLAG_WEBDEV;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have removed %s's web developer status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has removed your web developer status.", PlayerName(playerid, true));
+		}
+		else
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] | FLAG_WEBDEV;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have given %s web developer status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has given you web developer status.", PlayerName(playerid, true));
+		}
+	}
+	else if(!strcmp(flag, "juniordev"))
+	{
+		if(HasFlag(PlayerInfo[target][SpecialFlags], FLAG_JUNIORDEV))
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] & ~FLAG_JUNIORDEV;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have removed %s's junior game developer status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has removed your junior game developer status.", PlayerName(playerid, true));
+		}
+		else
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] | FLAG_JUNIORDEV;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have given %s junior game developer status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has given you junior game developer status.", PlayerName(playerid, true));
+		}
+	}
+	else if(!strcmp(flag, "gamedev"))
+	{
+		if(HasFlag(PlayerInfo[target][SpecialFlags], FLAG_GAMEDEV))
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] & ~FLAG_GAMEDEV;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have removed %s's game developer status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has removed your game developer status.", PlayerName(playerid, true));
+		}
+		else
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] | FLAG_GAMEDEV;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have given %s game developer status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has given you game developer status.", PlayerName(playerid, true));
+		}
+	}
+	else if(!strcmp(flag, "tagbypass"))
+	{
+		if(HasFlag(PlayerInfo[target][SpecialFlags], FLAG_TAGBYPASS))
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] & ~FLAG_TAGBYPASS;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have removed %s's tagbypass status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has removed your tagbypass status.", PlayerName(playerid, true));
+		}
+		else
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] | FLAG_TAGBYPASS;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have given %s tagbypass status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has given you tagbypass status.", PlayerName(playerid, true));
+		}
+	}
+	else SendClientMessageEx(playerid, COLOR_GREY, "Invalid flag '%s' Possible values: [mapper, teleportperms, webdev, juniordev, gamedev, tagbypass]", flag);
 	
 	return 1;
 }
@@ -36351,6 +36495,51 @@ PlayerSpectateID(playerid, target)
 	return 1;
 }
 
+
+
+forward public DelayedSpectateID(playerid, target);
+public DelayedSpectateID(playerid, target)
+{
+	PlayerSpectateID(playerid, target);
+	return 1;
+}
+
+CMD:forceanonymous(playerid, params[])
+{
+    new target;
+    if(PlayerInfo[playerid][Admin] < 5)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized."); 
+    if(sscanf(params, "u", target))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] forceanonymous [target]");
+    if(!IsPlayerConnected(target))    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not connected.");
+    if(PlayerInfo[target][Admin] < 2)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target cannot have anonymous.");
+    if(PlayerInfo[target][Anonymous] == true)
+    {
+        SendAdminMessage(sprintf("%s has toggled %s's anonymous off.", PlayerName(playerid, true), PlayerName(target, true)), 5);
+        SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} %s has turned your anonymous off.", PlayerName(playerid, true));
+        PlayerInfo[target][Anonymous] = false;
+    }
+    if(PlayerInfo[target][Anonymous] == false)
+    {
+        SendAdminMessage(sprintf("%s has toggled %s's anonymous on.", PlayerName(playerid, true), PlayerName(target, true)), 5);
+        SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} %s has turned your anonymous on.", PlayerName(playerid, true));
+        PlayerInfo[target][Anonymous] = true;
+    }
+    return 1;
+}
+
+CMD:forceanonymousall(playerid, params[])
+{
+    if(PlayerInfo[playerid][Admin] < 6)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized."); 
+    foreach(new i : Player)
+    {
+        if(PlayerInfo[i][Admin] > 1 && PlayerInfo[i][Anonymous] == true)
+        {
+            SendAdminMessage(sprintf("%s has turned anonymous for all admins.", PlayerName(playerid, true)));
+            PlayerInfo[i][Anonymous] = false;
+        }
+    } 
+    return 1;
+}
+
 CMD:spec(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][Admin] <= 0) return SendClientMessageEx(playerid, COLOR_RED, "You cannot use this command (You have to leave game using /kill)!");
@@ -36403,14 +36592,6 @@ CMD:spec(playerid, const params[])
 
 	SendClientMessageEx( playerid, COLOR_ACMD, "[SPEC]{FFFFFF} You are now spectating %s (%i).", PlayerName(target, true), target);
 	TextdrawStatusHandler(playerid);
-
-	return 1;
-}
-
-forward public DelayedSpectateID(playerid, target);
-public DelayedSpectateID(playerid, target)
-{
-	PlayerSpectateID(playerid, target);
 	return 1;
 }
 
@@ -36421,7 +36602,7 @@ CMD:o(playerid, const params[])
 	if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	if(!OOC) 
 	{
-		if(PlayerInfo[playerid][Admin] < 1 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER)) return SendClientMessageEx(playerid, COLOR_RED, "OOC is off!");
+		if(PlayerInfo[playerid][Admin] < 1 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV)) return SendClientMessageEx(playerid, COLOR_RED, "OOC is off!");
 	}
 
 	if(GetCurrentPlayers() >= 25 || SlowOOC == 1)
@@ -36448,10 +36629,17 @@ CMD:o(playerid, const params[])
 	new name[64] = "Player";
 
 	name = DonatorLevelName(playerid, true);
-	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null")) name = AdminLevelName(playerid, true);
+	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null") && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS)) name = AdminLevelName(playerid, true);
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER)) name = "{2ECC71}Mapper";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV)) name = "{206694}Junior Developer";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV)) name = "{3498DB}Game Developer";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV)) name = "{4FB4FF}Web Developer";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS)) name = DonatorLevelName(playerid, false);
+
 
 	//format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
 	format(text, 256, "(( [OOC] %s {FFFFFF}%s (%d): %s ))", name, PlayerName(playerid, true), playerid, iText);
+
 
   	new
 			string2[135],
@@ -36513,6 +36701,7 @@ CMD:o(playerid, const params[])
 	#endif
 	return 1;
 }
+
 
 CMD:ann2(playerid, const params[])
 {
@@ -39148,6 +39337,24 @@ CMD:settag(playerid, const params[])
 		adminSetTag[target] = true;
 	}
 	return 1;
+}
+
+CMD:ctc(playerid, params[])
+{
+	return cmd_customtagcolor(playerid, params);
+}
+
+CMD:customtagcolor(playerid, params[])
+{
+	printf("%s", PlayerInfo[playerid][tagColor]);
+    new color;
+    if(PlayerInfo[playerid][Donator] < 4)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, platinum donators+ only!");
+    if(sscanf(params, "h", color))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] customtagcolor [color in HEX]");
+    if(strlen(params) > 6)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid HEX. (Ex: FF0000)");
+    PlayerInfo[playerid][donorTagColor] = color & ~0xff;
+	format(PlayerInfo[playerid][tagColor], 6, "%x", color);
+    SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Your changed your tag color to {%06x}color{FFFFFF}.", color >>> 6);
+    return 1;
 }
 
 CMD:tagcolor(playerid, const params[])
@@ -42930,6 +43137,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name(0, "MOTD", PlayerInfo[playerid][MOTD], 128);
 		cache_get_value_name(0, "MusicKit", PlayerInfo[playerid][MusicKit], 255);
 		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
+		cache_get_value_name(0, "tagColor", PlayerInfo[playerid][tagColor], 6);
 		cache_get_value_name(0, "Email", PlayerInfo[playerid][Email], 321);
 		cache_get_value_name_int(0, "FightingStyle", PlayerInfo[playerid][FightStyle]);
 
