@@ -5857,7 +5857,9 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 			if(!color) 
 			{
 				print("line 5859 passed");
-				format(name, sizeof(name), "{%06x}%s", PlayerInfo[playerid][tagColor], CustomDonorTag[playerid]);
+				if(PlayerInfo[playerid][tagColor] != -1) format(name, sizeof(name), "{%06x}%s", PlayerInfo[playerid][tagColor], CustomDonorTag[playerid]);
+				else format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
+
 				//format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
 			}
 			else if(color)
@@ -8389,7 +8391,8 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
 		new tagColTemp[6];
 		cache_get_value_name(0, "tagColor", tagColTemp, 6);
-		sscanf(tagColTemp, "x", PlayerInfo[playerid][tagColor]);
+		if(sscanf(tagColTemp, "x", PlayerInfo[playerid][tagColor])) PlayerInfo[playerid][tagColor] = -1;
+
 		cache_get_value_name_int(0, "AdminPin", PlayerInfo[playerid][AdminPin]);
 		cache_get_value_name_int(0, "SpecialFlags", PlayerInfo[playerid][SpecialFlags]);
 		cache_get_value_name_int(0, "Arrests", PlayerInfo[playerid][Arrests]);
@@ -14475,6 +14478,7 @@ public OnPlayerConnect(playerid)
 	SpyType[playerid] = SPY_TYPE_NONE;
 
 	TagColor[playerid] = -1;
+	PlayerInfo[playerid][tagColor] = -1;
 
 	for(new i = 0 ; i < 4 ; i++)
 	{
@@ -39347,7 +39351,6 @@ CMD:customtagcolor(playerid, params[])
     if(sscanf(params, "x", color))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] customtagcolor [color in HEX]");
     if(strlen(params) > 6)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid HEX. (Ex: FF0000)");
 	PlayerInfo[playerid][tagColor] = color;
-	printf("%06x", PlayerInfo[playerid][tagColor]);
     SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Your changed your tag color to {%06x}color{FFFFFF}.", PlayerInfo[playerid][tagColor]);
     return 1;
 }
@@ -43132,9 +43135,15 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name(0, "MOTD", PlayerInfo[playerid][MOTD], 128);
 		cache_get_value_name(0, "MusicKit", PlayerInfo[playerid][MusicKit], 255);
 		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
+
 		new tagColTemp[6];
 		cache_get_value_name(0, "tagColor", tagColTemp, 6);
-		sscanf(tagColTemp, "x", PlayerInfo[playerid][tagColor]);
+
+		if(sscanf(tagColTemp, "x", PlayerInfo[playerid][tagColor])) PlayerInfo[playerid][tagColor] = -1;
+		// If invalid hex, load tagColor as RED (default)? ^
+
+		printf("Loading %s's color (debug) -> %06x", PlayerName(playerid, false), PlayerInfo[playerid][tagColor]);
+
 		cache_get_value_name(0, "Email", PlayerInfo[playerid][Email], 321);
 		cache_get_value_name_int(0, "FightingStyle", PlayerInfo[playerid][FightStyle]);
 
