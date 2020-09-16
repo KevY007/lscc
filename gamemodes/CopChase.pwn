@@ -1562,8 +1562,7 @@ enum ePlayerData
 	SnakeCam,
 	pSnakeCam,
 	SnakeInterior,
-	tagColor,
-	donorTagColor
+	tagColor
 };
 
 new bool:WeaponAC_Enabled;
@@ -5858,13 +5857,8 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 			if(!color) 
 			{
 				print("line 5859 passed");
-				format(name, sizeof(name), "{%s}%s", PlayerInfo[playerid][tagColor], CustomDonorTag[playerid]);
+				format(name, sizeof(name), "{%06x}%s", PlayerInfo[playerid][tagColor], CustomDonorTag[playerid]);
 				//format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
-			}
-			else if(strcmp(PlayerInfo[playerid][donorTagColor], "null"))
-			{
-				print("line 5865 passed");
-				format(name, sizeof(name), "{%s}%s", PlayerInfo[playerid][tagColor], CustomDonorTag[playerid]);
 			}
 			else if(color)
 			{
@@ -8393,7 +8387,9 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name_int(0, "Language", PlayerInfo[playerid][Language]);
 		cache_get_value_name_float(0, "PlayTime", PlayerInfo[playerid][PlayTime]);
 		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
-		cache_get_value_name(0, "tagColor", PlayerInfo[playerid][tagColor], 6);
+		new tagColTemp[6];
+		cache_get_value_name(0, "tagColor", tagColTemp, 6);
+		sscanf(tagColTemp, "x", PlayerInfo[playerid][tagColor]);
 		cache_get_value_name_int(0, "AdminPin", PlayerInfo[playerid][AdminPin]);
 		cache_get_value_name_int(0, "SpecialFlags", PlayerInfo[playerid][SpecialFlags]);
 		cache_get_value_name_int(0, "Arrests", PlayerInfo[playerid][Arrests]);
@@ -8544,7 +8540,7 @@ SavePlayer(playerid, bool:disconnect = false)
 		PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
 		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = '%e', `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = '%06x', `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
 		PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed]);
 
 	printf(DB_Query);
@@ -39350,9 +39346,9 @@ CMD:customtagcolor(playerid, params[])
     if(PlayerInfo[playerid][Donator] < 4)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, platinum donators+ only!");
     if(sscanf(params, "x", color))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] customtagcolor [color in HEX]");
     if(strlen(params) > 6)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid HEX. (Ex: FF0000)");
-	format(PlayerInfo[playerid][tagColor], 6, "%x", color);
-	printf("%s", PlayerInfo[playerid][tagColor]);
-    SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Your changed your tag color to {%s}color{FFFFFF}.", PlayerInfo[playerid][tagColor]);
+	PlayerInfo[playerid][tagColor] = color;
+	printf("%06x", PlayerInfo[playerid][tagColor]);
+    SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Your changed your tag color to {%06x}color{FFFFFF}.", PlayerInfo[playerid][tagColor]);
     return 1;
 }
 
@@ -43136,7 +43132,9 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name(0, "MOTD", PlayerInfo[playerid][MOTD], 128);
 		cache_get_value_name(0, "MusicKit", PlayerInfo[playerid][MusicKit], 255);
 		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
-		cache_get_value_name(0, "tagColor", PlayerInfo[playerid][tagColor], 6);
+		new tagColTemp[6];
+		cache_get_value_name(0, "tagColor", tagColTemp, 6);
+		sscanf(tagColTemp, "x", PlayerInfo[playerid][tagColor]);
 		cache_get_value_name(0, "Email", PlayerInfo[playerid][Email], 321);
 		cache_get_value_name_int(0, "FightingStyle", PlayerInfo[playerid][FightStyle]);
 
