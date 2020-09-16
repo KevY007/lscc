@@ -372,7 +372,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.6-R2"
+#define SCRIPT_VERSION             			"5.6.6-R3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -34674,22 +34674,22 @@ CMD:admins(playerid, const params[])
                 if(PlayerInfo[playerid][Admin] >= 4 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV))
                     format(addon, 256, "{FFFFFF}%s (%s)\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), PlayerInfo[h][NameBeforeHide], AdminLevelName(h, true), h);
 				
-				else if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
+				else if(HasFlag(PlayerInfo[h][SpecialFlags], FLAG_MAPPER))
 				{
 					name = "{2ECC71}Mapper";
 					format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), name, h);
 				}
-				else if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV))
+				else if(HasFlag(PlayerInfo[h][SpecialFlags], FLAG_JUNIORDEV))
 				{
 					name = "{206694}Junior Developer";
 					format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), name, h);
 				}
-				else if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV))
+				else if(HasFlag(PlayerInfo[h][SpecialFlags], FLAG_GAMEDEV))
 				{
 					name = "{3498DB}Game Developer";
 					format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), name, h);
 				}
-				else if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV))
+				else if(HasFlag(PlayerInfo[h][SpecialFlags], FLAG_WEBDEV))
 				{
 					name = "{4FB4FF}Web Developer";
 					format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), name, h);
@@ -36520,13 +36520,13 @@ CMD:forceanonymous(playerid, params[])
     if(PlayerInfo[target][Anonymous] == true)
     {
         SendAdminMessage(sprintf("%s has toggled %s's anonymous off.", PlayerName(playerid, true), PlayerName(target, true)), 5);
-        SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} %s has turned your anonymous off.", PlayerName(playerid, true));
+        SendClientMessageEx(target, COLOR_ACMD, "[ADMIN]{FFFFFF} %s has turned your anonymous off.", PlayerName(playerid, true));
         PlayerInfo[target][Anonymous] = false;
     }
-    if(PlayerInfo[target][Anonymous] == false)
+    else if(PlayerInfo[target][Anonymous] == false)
     {
         SendAdminMessage(sprintf("%s has toggled %s's anonymous on.", PlayerName(playerid, true), PlayerName(target, true)), 5);
-        SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} %s has turned your anonymous on.", PlayerName(playerid, true));
+        SendClientMessageEx(target, COLOR_ACMD, "[ADMIN]{FFFFFF} %s has turned your anonymous on.", PlayerName(playerid, true));
         PlayerInfo[target][Anonymous] = true;
     }
     return 1;
@@ -36636,12 +36636,13 @@ CMD:o(playerid, const params[])
 
 	name = DonatorLevelName(playerid, true);
 	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null") && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS)) name = AdminLevelName(playerid, true);
+	if(!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && PlayerInfo[playerid][Admin] > 0 && PlayerInfo[playerid][Anonymous] == false)    name = AdminLevelName(playerid, true);
+    if(!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && PlayerInfo[playerid][Admin] > 0 && PlayerInfo[playerid][Anonymous] == true) name = DonatorLevelName(playerid, true);
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER)) name = "{2ECC71}Mapper";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV)) name = "{206694}Junior Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV)) name = "{3498DB}Game Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV)) name = "{4FB4FF}Web Developer";
-	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS)) name = DonatorLevelName(playerid, false);
-
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS)) name = DonatorLevelName(playerid, true);
 
 	//format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
 	format(text, 256, "(( [OOC] %s {FFFFFF}%s (%d): %s ))", name, PlayerName(playerid, true), playerid, iText);
@@ -38072,8 +38073,9 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 6)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /grantfugitive /motd /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber /rewardactivity", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber /rewardactivity", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /explode /bigboom /wardebug /bombdebug /weaponac", AdminLevelNameEx(6, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/forceanonymousall /forceanonymous", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
