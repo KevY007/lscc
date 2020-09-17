@@ -11320,6 +11320,7 @@ CMD:sendtolobby(playerid, const params[])
     if (sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_RED, "You must specify a target to send.");
     if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
     if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
+	if(PlayerInfo[playerid][Admin] <= PlayerInfo[id][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "You cant use sendtolobby on higher admins.");
 	if(Iter_Contains(Bots, id) && PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your lobby!");
     if(Iter_Contains(Fugitives, id)) Iter_Remove(Fugitives, id);
     if(Iter_Contains(Cops, id)) Iter_Remove(Cops, id);
