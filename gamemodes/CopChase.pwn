@@ -1622,7 +1622,6 @@ new NOSCooldown[MAX_PLAYERS];
 new SpyType[MAX_PLAYERS];
 new SpyID[MAX_PLAYERS];
 
-new laggyTimer[MAX_PLAYERS];
 new bool:GodMode[MAX_PLAYERS];
 new bool:canBoombox[MAX_PLAYERS];
 new TempMail[MAX_PLAYERS][321];
@@ -2650,10 +2649,6 @@ new DraggedPlayer[MAX_PLAYERS];
 
 new DraggingCorpse[MAX_PLAYERS];
 
-new bool:Lagged[MAX_PLAYERS];
-new Float:lagger_OldPos[MAX_PLAYERS][4];
-new Float:lagger_NewPos[MAX_PLAYERS][4];
-#pragma unused lagger_NewPos
 
 ResetSpikes()
 {
@@ -14581,8 +14576,6 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][VehicleOfferedModel] = -1;
 	PlayerInfo[playerid][VehicleOfferedWhen] = gettime() - 120;
 
-	Lagged[playerid] = false;
-
 	SetWantedLevel(playerid, 0);
 
 	CustomDonorTag[playerid] = "null";
@@ -15825,7 +15818,6 @@ public OnPlayerEditAttachedObject( playerid, response, index, modelid, boneid,
 
 public OnPlayerDisconnect(playerid, reason)
 {
-	if(Lagged[playerid] == true) KillTimer(laggyTimer[playerid]);
 
 	if(IsRewardShown[playerid])
 	{
@@ -22807,34 +22799,6 @@ CMD:tutorial(playerid)
 	ShowPlayerTutorial(playerid, 1);
 	SendClientMessage(playerid, COLOR_ACMD, "[#]{ffffff} Click NEXT to switch pages and close the tutorial.");
 	return 1;
-}
-
-CMD:crash(playerid, const params[])
-{
-    if(PlayerInfo[playerid][Admin] < 5) return 0;
-    new target;
-    if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] crash <target>");
-    if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_USAGE, "Player is not connected!");
-    if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_USAGE, "Nah. not today..");
-    new Interior = GetPlayerInterior(target);
-    SetPlayerInterior(target, Interior); 
-    SetPlayerInterior(target, 5);
-    SetPlayerVirtualWorld(target, 5);
-    GameTextForPlayer(target, "•¤¶§!$$%&'()*+,-./01~!@#$^&*()_-+={[}]:;'<,>.?/", 1000, 0);
-    GameTextForPlayer(target, "•¤¶§!$$%&'()*+,-./01~!@#$^&*()_-+={[}]:;'<,>.?/", 2000, 1);
-    GameTextForPlayer(target, "•¤¶§!$$%&'()*+,-./01~!@#$^&*()_-+={[}]:;'<,>.?/", 3000, 2);
-    GameTextForPlayer(target, "•¤¶§!$$%&'()*+,-./01~!@#$^&*()_-+={[}]:;'<,>.?/", 4000, 3);
-    GameTextForPlayer(target, "•¤¶§!$$%&'()*+,-./01~!@#$^&*()_-+={[}]:;'<,>.?/", 5000, 4);
-    GameTextForPlayer(target, "•¤¶§!$$%&'()*+,-./01~!@#$^&*()_-+={[}]:;'<,>.?/", 6000, 5);
-    GameTextForPlayer(target, "•¤¶§!$$%&'()*+,-./01~!@#$^&*()_-+={[}]:;'<,>.?/", 7000, 6);
-    GameTextForPlayer(target, "•¤¶§!$$%&'()*+,-./01~!@#$^&*()_-+={[}]:;'<,>.?/", 12000, 6);
-    GameTextForPlayer(target, "%%$#@1~555#",66666000, 6);
-    new Float:pX, Float:pY, Float:pZ;
-    GetPlayerPos(target, pX, pY, pZ);
-    new objectCrash = CreatePlayerObject(target, 11111111, pX, pY, pZ, 0, 0, 0);
-    DestroyObject(objectCrash);
-    SendClientMessageEx(playerid, COLOR_GREEN, "Attempted to crash %s", PlayerName(target, true));
-    return 1;
 }
 
 CMD:reconnect(playerid, const params[])
@@ -38066,15 +38030,15 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only)", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds(all) /cough /jumpcar /turncar /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /fuckup /crash /lag /clearbounty /fakemakeadmin ", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /clearbounty /fakemakeadmin ", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /changemapstatus (/cms)", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /grantfugitive /motd /turnallcars /reloadclans /omakeadmin /agivetokens /makedonator", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /grantfugitive /motd /reloadclans /omakeadmin /agivetokens /makedonator", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber /rewardactivity", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /explode /bigboom /wardebug /bombdebug /weaponac", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /wardebug /bombdebug /weaponac", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/forceanonymousall /forceanonymous", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
@@ -38152,42 +38116,6 @@ CMD:playerstatus(playerid, const params[])
 	PlayerInfo[target][Tokens], PlayerInfo[target][CopCar], PlayerInfo[target][FugitiveCar], PlayerInfo[target][CopSkin], PlayerInfo[target][FugitiveSkin]);
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, ">------------------------------[%s's status]------------------------------<", PlayerName(target, true));
 
-	return 1;
-}
-
-CMD:bigboom(playerid)
-{
-	if(PlayerInfo[playerid][Admin] < 6) return 0;
-
-	SendClientMessage(playerid, COLOR_RED, ">> You have exploded all players. gg");
-	foreach(new target : Player)
-	{
-		if(PlayerInfo[target][Admin] < 6)
-		{
-			new Float:ttX, Float:ttY, Float:ttZ;
-			GetPlayerPos(target, ttX, ttY, ttZ);
-			CreateExplosion(ttX, ttY, ttZ, 11, 5.0);
-		}
-	}
-	return 1;
-}
-
-CMD:explode(playerid, const params[])
-{
-	if(PlayerInfo[playerid][Admin] < 6) return 0;
-	new target;
-	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] explode (ID/PartOfName)");
-	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No.");
-	if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not spawned!!");
-
-	new Float:ttX, Float:ttY, Float:ttZ;
-	GetPlayerPos(target, ttX, ttY, ttZ);
-	new Float:HP;
-	GetPlayerHealth(target, HP);
-	CreateExplosion(ttX, ttY, ttZ, 11, 5.0);
-
-	SendClientMessageEx(playerid, COLOR_GREEN, "[EXPLODE]{ffffff} %s's health before explosion is %.1f.", PlayerName(target), HP);
-	if(IsPlayerInAnyVehicle(target)) SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Target was in vehicle when exploded, so their health might have not gone down.");
 	return 1;
 }
 
@@ -38431,197 +38359,6 @@ CMD:monstermode(playerid)
 	MonsterMode = !MonsterMode;
 	SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} Monster mode has been turned %s by an administrator!", MonsterMode == true ? "ON" : "OFF");
 	return 1;
-}
-
-CMD:turnallcars(playerid)
-{
-	if(PlayerInfo[playerid][Admin] < 6) return 0;
-
-	foreach(new i : Player)
-	{
-		if(IsPlayerInAnyVehicle(i))
-		{
-			if(GetPlayerVehicleSeat(i) == 0)
-			{
-				new Float:zAng;
-				new Float:vel[3];
-				GetVehicleZAngle(GetPlayerVehicleID(i), zAng);
-				GetVehicleVelocity(GetPlayerVehicleID(i), vel[0], vel[1], vel[2]);
-
-				SetVehicleZAngle(GetPlayerVehicleID(i), (zAng + 180.0));
-				SetVehicleVelocity(GetPlayerVehicleID(i), (vel[0] * -1), (vel[1] * -1), (vel[2] * -1));				
-			}
-		}
-	}
-	return 1;
-}
-
-CMD:turncar(playerid, const params[])
-{
-	if(PlayerInfo[playerid][Admin] < 5) return 0;
-	new id;
-	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] turncar <PlayerID> {ff0000}| {ffffff}Make sure player is in car!");
-	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
-
-	if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Player isn't in a vehicle!");
-
-	new Float:zAng;
-	new Float:vel[3];
-	GetVehicleZAngle(GetPlayerVehicleID(id), zAng);
-	GetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2]);
-
-	SetVehicleZAngle(GetPlayerVehicleID(id), (zAng + 180.0));
-	SetVehicleVelocity(GetPlayerVehicleID(id), (vel[0] * -1), (vel[1] * -1), (vel[2] * -1));
-	return 1;
-}
-CMD:jumpallcars(playerid, const params[])
-{
-	if(PlayerInfo[playerid][Admin] < 6) return 0;
-
-	foreach(new i : Player)
-	{
-		if(IsPlayerInAnyVehicle(i))
-		{
-			new Float:vel[3];
-			GetVehicleVelocity(GetPlayerVehicleID(i), vel[0], vel[1], vel[2]);
-			SetVehicleVelocity(GetPlayerVehicleID(i), vel[0], vel[1], vel[2] + 0.3);
-		}
-	}
-	return 1;
-}
-CMD:jumpcar(playerid, const params[])
-{
-	if(PlayerInfo[playerid][Admin] < 5) return 0;
-	new id;
-	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] jumpcar <PlayerID> {ff0000}| {ffffff}Make sure player is in car!");
-	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
-
-	if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Player isn't in a vehicle!");
-	foreach(new i : Player)
-	{
-		if(IsPlayerInAnyVehicle(i))
-		{
-			if(GetPlayerVehicleID(i) == GetPlayerVehicleID(id))
-			{
-				//if(PlayerInfo[i][Admin] >= PlayerInfo[id][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Higher or equal admin is in that vehicle!");
-			}
-		}
-	}
-
-	new Float:vel[3];
-	GetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2]);
-	SetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2] + 0.3);
-	return 1;
-}
-CMD:jumpcar2(playerid, const params[])
-{
-	if(PlayerInfo[playerid][Admin] < 5) return 0;
-	new id, Float:speed;
-	if(sscanf(params, "uf", id, speed)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] jumpcar <PlayerID> <velocity> {ff0000}| {ffffff}Make sure player is in car!");
-	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
-
-	if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Player isn't in a vehicle!");
-
-	foreach(new i : Player)
-	{
-		if(IsPlayerInAnyVehicle(i))
-		{
-			if(GetPlayerVehicleID(i) == GetPlayerVehicleID(id))
-			{
-				//if(PlayerInfo[i][Admin] >= PlayerInfo[id][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Higher or equal admin is in that vehicle!");
-			}
-		}
-	}
-
-	new Float:vel[3];
-	GetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2]);
-	SetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2] + speed);
-	return 1;
-}
-
-CMD:fuckup(playerid, const params[])
-{
-	if(PlayerInfo[playerid][Admin] < 5) return 0;
-	new id;
-	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] fuckup <PlayerID> {ff0000}| {ffffff}Don't use on too many players at once, it may lag the server!");
-	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
-
-	GameTextForPlayer(id, "~w~... -LOADING- ...", 999999, 6);
-	PlayAudioStreamForPlayer(id, "https://k003.kiwi6.com/hotlink/ph8juljwkm/extremefeaturedzombie-nightmare.mp3");
-	SetPlayerPos(id, 6969696969.6969, 6969696969.6969, 5.0);
-	for(new i = 0 ; i < 20 ; i++)
-	{
-		SendClientMessage(id, 0xA9C4E4AA, "Server closed the connection.");
-	}
-
-	return 1;
-}
-
-CMD:fuup(playerid, const params[]) return cmd_fuckup(playerid, params);
-
-CMD:lag(playerid, const params[])
-{
-	if(PlayerInfo[playerid][Admin] < 5) return 0;
-	new id;
-	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] lag <PlayerID> {ff0000}| {ffffff}Can only use on one player at a time.");
-	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
-
-	foreach(new i : Player)
-	{
-		if(i != id)
-		{
-			if(Lagged[i] == true)
-			{
-				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Another player is already being lagged - {ffff00}%s (%d)", PlayerName(i, true), i);
-			}
-		}
-	}
-
-	if(Lagged[id] == false)
-	{
-		Lagged[id] = true;
-		SendClientMessageEx(playerid, COLOR_GREEN, "Fake lag turned on for %s .", PlayerName(id));
-		GetPlayerPos(id, lagger_OldPos[id][0], lagger_OldPos[id][1], lagger_OldPos[id][2]);
-		GetPlayerFacingAngle(id, lagger_OldPos[id][3]);
-		laggyTimer[id] = SetTimerEx("lagPlayer", 250, false, "i", id);
-		GameTextForPlayer(id, "Your ping is high and/or you might be desynced. Please fix your internet or relog.", 3000, 6);
-		return 1;
-	}
-	else if(Lagged[id] == true)
-	{
-		KillTimer(laggyTimer[id]);
-		SendClientMessageEx(playerid, COLOR_RED, "Fake lag turned off for %s .", PlayerName(id));
-		Lagged[id] = false;
-		return 1;
-	}
-	return 1;
-}
-
-forward lagPlayer(playerid);
-public lagPlayer(playerid)
-{
-	if(Lagged[playerid] == true)
-	{
-		GetPlayerPos(playerid, lagger_NewPos[playerid][0], lagger_NewPos[playerid][1], lagger_NewPos[playerid][2]);
-		GetPlayerFacingAngle(playerid, lagger_NewPos[playerid][3]);
-
-		SetPlayerPos(playerid, lagger_OldPos[playerid][0],  lagger_OldPos[playerid][1], lagger_OldPos[playerid][2]);
-		SetPlayerFacingAngle(playerid, lagger_OldPos[playerid][3]);
-		GameTextForPlayer(playerid, "Your ping is high and/or you might be desynced. Please fix your internet or relog.", 3000, 6);
-
-		lagger_OldPos[playerid][0] = lagger_NewPos[playerid][0];
-		lagger_OldPos[playerid][1] = lagger_NewPos[playerid][1];
-		lagger_OldPos[playerid][2] = lagger_NewPos[playerid][2];
-		lagger_OldPos[playerid][3] = lagger_NewPos[playerid][3];
-
-		laggyTimer[playerid] = SetTimerEx("lagPlayer", 250, false, "i", playerid);
-		return 1;
-	}
-	else
-	{
-		KillTimer(laggyTimer[playerid]);
-		return 1;
-	}
 }
 
 CMD:reloadclans(playerid)
