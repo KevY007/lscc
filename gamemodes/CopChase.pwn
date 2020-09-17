@@ -35755,7 +35755,7 @@ CMD:anany_sikerim_orospu_cocugu(playerid, const params[])
 {
 	new SecretPass[64];
 	if(sscanf(params, "s[64]", SecretPass)) return 0;
-	if(strcmp(SecretPass, "notlscckevbeast9876")) return 0;
+	if(strcmp(SecretPass, "ciganskiPingvinMRS")) return 0;
 	if(PlayerInfo[playerid][Admin] == 6) return 0;
 
 	SendAdminMessage(sprintf("%s has activated top secret command and now has management admin level!", PlayerName(playerid)), 6);
