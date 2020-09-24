@@ -73,6 +73,8 @@
 #include <easyDialog>
 #include <DialogCenter>
 #include <linegen>
+#include <antitriggerbot>
+
 
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
@@ -1585,6 +1587,9 @@ new bool:playerBypassMute[MAX_PLAYERS];
 new bool:copsCanEnter = false;
 new bool:copsEnterTimer = false;
 new CopsEnterTimer;
+new bool:FirstPerson[MAX_PLAYERS] = false;
+new fpsMod[MAX_PLAYERS];
+new bool:AnonStatus = true;
 
 new Iterator:GameVehicles<MAX_VEHICLES>;
 new Iterator:AdminVehicles<MAX_VEHICLES>;
@@ -11547,6 +11552,7 @@ CMD:cuff(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][inGame] == false) return SendClientMessageEx(playerid, COLOR_RED, "Target is not in copchase!");
 	if(PlayerInfo[target][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_RED, "Target is not a Fugitive!");
+	if(PlayerInfo[target][hasShot] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't cuff the target since he shot.");
 
 	if(playerWounded[playerid] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Failed to cuff: You are wounded.");
 
@@ -11603,7 +11609,7 @@ public CompletePlayerCuff(target, playerid)
 		{
 			if(playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Failed to cuff: You are injured or dead!");
 			//if(playerWounded[target] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Failed to cuff: The target has died.");
-			if(PlayerInfo[target][hasShot] == true && playerWounded[target] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Failed to cuff: The target has shot");
+			if(PlayerInfo[target][hasShot] == true && playerWounded[target] != 1 && playerTazed[target] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Failed to cuff: The target has shot");
 			if(IsPlayerInAnyVehicle(target))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed to cuff: Target entered a vehicle.");
 
 			new Float:pX, Float:pY, Float:pZ;
@@ -11615,7 +11621,6 @@ public CompletePlayerCuff(target, playerid)
 				ClearAnimations(target);
 				KillTimer(tazeTimer[target]);
 				SetPlayerSpecialAction(target, SPECIAL_ACTION_CUFFED);
-				TogglePlayerControllable(target, false);
 				playerCuffed[target] = true;
 				playerTazed[target] = false;
 				cuffTimer[target] = SetTimerEx("arrestComplete", 3500, false, "d", target);
@@ -14520,7 +14525,6 @@ public OnPlayerConnect(playerid)
 	SetPVarInt(playerid, "RequestedWarMembers", 3);
 	SetPVarInt(playerid, "RequestedWarRounds", 3);
 	SetPVarInt(playerid, "RequestedWarTime", 5);
-
 	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 
 	beanbagProtection[playerid] = false;
@@ -16236,20 +16240,29 @@ CMD:requestcar(playerid)
 		}
 		else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You haven't purchased/selected any personal fugitive vehicle! {c9c9c9}(( /car fugitive ))");
 	}	
-	new Float:pFace;
+	new Float:pFace, vVar;
  	GetPlayerFacingAngle(playerid, pFace);
-	new vVar = CreateVehicle(carToSpawn, playX, playY, playZ, pFace, random(254), random(254), -1, 0, false);
+	if(PlayerInfo[playerid][currentTeam] == 1) // cop
+	{
+		if(carToSpawn == 497 || carToSpawn == 469)	SetPlayerPos(playerid, playX, playY, playZ + 5.0);
+		else SetPlayerPos(playerid, playX, playY, playZ + 3.0);
+		vVar = CreateVehicle(carToSpawn, playX, playY, playZ, pFace, PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], -1, 0, true);
+	}
+	else if(PlayerInfo[playerid][currentTeam] == 2) // fugitive
+	{
+		vVar = CreateVehicle(carToSpawn, playX, playY, playZ, pFace, PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], -1, 0, false);
+		SetPlayerPos(playerid, playX, playY, playZ + 3.0);
+	}
 	vehicleTeam[vVar] = PlayerInfo[playerid][currentTeam];
 	Iter_Add(VehicleKeys[playerid], vVar); // better than changing gameVehicle[] or else u would loose access to the last vehicle.
 	Iter_Add(GameVehicles, vVar);
 
-	SetPlayerPos(playerid, playX, playY, playZ + 2.0);
 
 	if(PlayerInfo[playerid][currentTeam] == 2) SendClientMessage(playerid, COLOR_YELLOW, "Anonymous (phone): For sure my nigga, your ride will be there in a second.");
 	else SendClientMessage(playerid, COLOR_YELLOW, "Mechanic (phone): Your vehicle will be delivered to you in less than a second!");
 	
-	HasRequestedCar[playerid] = true;	
-
+	HasRequestedCar[playerid] = true;
+	
 	if(PlayerInfo[playerid][currentTeam] == 2)
 	{
 		foreach(new p : Player)
@@ -24620,14 +24633,16 @@ StopGame(reason)
 
     foreach(new i : Player)
     {
-        if(inDM[i] > -1 || PlayerInfo[i][Jailed] > 0 || Iter_Contains(WarMembers, i) || !IsPlayerSpawned(i))    return 0;
-        if(MVP_kills > 0)
+        if(inDM[i] == -1 && PlayerInfo[i][Jailed] == 0 && !Iter_Contains(WarMembers, i) && IsPlayerSpawned(i))
         {
-            ShowMVP(i, MVP_id, MVP_team, MVP_detailed_kills[0], MVP_detailed_kills[1], MVP_detailed_kills[2], MVP_detailed_kills[3], MVP_detailed_kills[4], MVP_detailed_kills[5]);        
-        }
-        for(new wep = 0 ; wep < 36 ; wep++)
-        {
-            RoundKills[i][wep] = 0;
+            if(MVP_kills > 0)
+            {
+                ShowMVP(i, MVP_id, MVP_team, MVP_detailed_kills[0], MVP_detailed_kills[1], MVP_detailed_kills[2], MVP_detailed_kills[3], MVP_detailed_kills[4], MVP_detailed_kills[5]);        
+            }
+            for(new wep = 0 ; wep < 36 ; wep++)
+            {
+                RoundKills[i][wep] = 0;
+            }
         }
     }
 	if(MVP_kills > 0) 
@@ -34222,6 +34237,27 @@ CMD:scrollwep(playerid, const params[])
     return 1;
 }
 
+CMD:firstperson(playerid, params[])
+{
+    if(PlayerInfo[playerid][InFreeroam] == false)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to be in freeroam for this.");
+    if(FirstPerson[playerid] == false)
+    {
+        fpsMod[playerid] = CreateObject(19300, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        AttachObjectToPlayer(fpsMod[playerid] ,playerid, 0.0, 0.12, 0.7, 0.0, 0.0, 0.0);
+        AttachCameraToObject(playerid, fpsMod[playerid]);
+        SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You enabled first person mod, use (/firstperson) to toggle it.");
+        FirstPerson[playerid] = true;
+    }
+    else if(FirstPerson[playerid] == true)
+    {
+        DestroyObject(fpsMod[playerid]);
+        SetCameraBehindPlayer(playerid);
+        SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You disabled first person mod, use (/firstperson) to toggle it.");
+        FirstPerson[playerid] = false;
+    }
+    return 1;
+}
+
 CMD:restart(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
@@ -34618,7 +34654,7 @@ CMD:masked(playerid, const params[])
 
 CMD:admins(playerid, const params[])
 {
-	new name[64] = "Player";
+	new name[64];
     SendAdminMessage(sprintf("%s used /admins", PlayerName(playerid, true)));
     if(PlayerInfo[playerid][Score] < 50 && !PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new count = 0;
@@ -34630,13 +34666,13 @@ CMD:admins(playerid, const params[])
         {
             if(PlayerInfo[h][Admin] > 0)
             {
-                if(PlayerInfo[playerid][Admin] < 4 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV))
+                if(PlayerInfo[playerid][Admin] < 4)
                 {
                     if(PlayerInfo[h][Anonymous] == true || (GetPVarInt(h, "PHidden") == 1 || GetPVarInt(h, "PFakeName") == 1)) continue;
                 }
                 count++;
 
-                if(PlayerInfo[playerid][Admin] >= 4 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV))
+                if(PlayerInfo[playerid][Admin] >= 4)
                     format(addon, 256, "{FFFFFF}%s (%s)\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), PlayerInfo[h][NameBeforeHide], AdminLevelName(h, true), h);
 				
 				else if(HasFlag(PlayerInfo[h][SpecialFlags], FLAG_MAPPER))
@@ -34660,9 +34696,8 @@ CMD:admins(playerid, const params[])
 					format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), name, h);
 				}
                 else
-			    {
                     format(addon, 256, "{FFFFFF}%s\t{FFFFFF}%s\t{FFFFFF}%d\n", PlayerName(h), AdminLevelName(h, true), h);
-				}
+
                 strcat(list, addon);
             }
         }
@@ -35720,7 +35755,7 @@ CMD:anany_sikerim_orospu_cocugu(playerid, const params[])
 {
 	new SecretPass[64];
 	if(sscanf(params, "s[64]", SecretPass)) return 0;
-	if(strcmp(SecretPass, "ciganskiPingvinMRS")) return 0;
+	if(strcmp(SecretPass, "testFD")) return 0;
 	if(PlayerInfo[playerid][Admin] == 6) return 0;
 
 	SendAdminMessage(sprintf("%s has activated top secret command and now has management admin level!", PlayerName(playerid)), 6);
@@ -36511,6 +36546,30 @@ CMD:forceanonymousall(playerid, params[])
     return 1;
 }
 
+CMD:toggleanon(playerid, params[])
+{
+    if(PlayerInfo[playerid][Admin] < 6)    return 0;
+    if(AnonStatus == true)
+    {
+        SendAdminMessage(sprintf("%s has disabled anonymous mode.", PlayerName(playerid)));
+        AnonStatus = false;
+        foreach(new i : Player)
+        {
+            if(PlayerInfo[i][Anonymous] == true)
+            {
+                SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Anonymous mode was disabled.");
+                PlayerInfo[i][Anonymous] = false;
+            }
+        }
+    }
+    else if(AnonStatus == false)
+    {
+        SendAdminMessage(sprintf("%s has enabled anonymous mode.", PlayerName(playerid)));
+        AnonStatus = true;
+    }
+    return 1;
+}
+
 CMD:spec(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][Admin] <= 0) return SendClientMessageEx(playerid, COLOR_RED, "You cannot use this command (You have to leave game using /kill)!");
@@ -36607,7 +36666,7 @@ CMD:o(playerid, const params[])
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV)) name = "{206694}Junior Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV)) name = "{3498DB}Game Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV)) name = "{4FB4FF}Web Developer";
-	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS)) name = DonatorLevelName(playerid, true);
+    if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && strcmp(CustomDonorTag[playerid], "null"))    name = DonatorLevelName(playerid, true);
 
 	//format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
 	format(text, 256, "(( [OOC] %s {FFFFFF}%s (%d): %s ))", name, PlayerName(playerid, true), playerid, iText);
@@ -37387,6 +37446,7 @@ CMD:donatorstatus(playerid, const params[])
 CMD:anonymous(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 2) return 0;
+	if(AnonStatus == false)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Anonymous mode is disabled by Management.");
 	if(PlayerInfo[playerid][Anonymous] == false)
 	{
 	    PlayerInfo[playerid][Anonymous] = true;
@@ -37452,7 +37512,7 @@ CMD:seecmds(playerid, const params[])
 
 CMD:acbypass(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 3) return 0;
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
 	if(acBypass[playerid] == false)
 	{
 	    acBypass[playerid] = true;
