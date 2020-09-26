@@ -8766,7 +8766,7 @@ CMD:carbomb(playerid, const params[])
 			{
 				SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Your teammate(s) are in the vehicle, you can't detonate the car bomb now!");
 				success = false;
-				break;
+				return 1;
 			}
 			else
 			{
