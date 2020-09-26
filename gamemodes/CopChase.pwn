@@ -121,6 +121,39 @@
 
 #define RPC_ServerJoin (137)
 #define RPC_ServerQuit (138)
+// Quests[0]
+#define QUEST_PISTOL 0
+#define QUEST_SHOTGUN 1
+#define QUEST_SMG 2
+#define QUEST_ASSAULT 3
+#define QUEST_RIFLE 4
+#define QUEST_ANYWEAP 5
+
+// Quests[1]
+#define QUEST_ESCAPES 0
+#define QUEST_ARRESTS 1
+#define QUEST_JAMMERS 2
+#define QUEST_MVPS 3
+#define QUEST_TACKLES 4
+#define QUEST_CARBOMB 5
+
+// Quests[2]
+#define QUEST_GAMEWINS 0
+#define QUEST_DMKILLS 1
+#define QUEST_KILLSTREAK 2
+#define QUEST_ROBCAR 3
+#define QUEST_ROBINT 4
+#define QUEST_MVPINROW 5
+
+// Quests[3]
+#define QUEST_RACE 0
+#define QUEST_BOUNTY 1
+#define QUEST_REVIVE 2
+#define QUEST_COPSKILLED 3
+
+
+#define MAX_QUESTS 4
+#define QUESTS 2664
 
 new bool:PlayerInvisibleFor[MAX_PLAYERS][MAX_PLAYERS];
 new bool:PlayerHiddenFor[MAX_PLAYERS][MAX_PLAYERS];
@@ -1977,6 +2010,37 @@ new selectionID[MAX_PLAYERS] = 0;
 new bool:WheelsMenuOpen[MAX_PLAYERS] = false;
 new bool:IsInTutorial[MAX_PLAYERS] = false;
 
+// LS:CC Daily Quests
+enum questsData
+{
+	CarbombKills,
+	AnyWeapons,
+	RifleKills,
+	AssaultKills,
+	SMGKills,
+	ShotgunKills,
+	PistolKills,
+	Arrests,
+	Tackles,
+	Escapes,
+	CopsKilled,
+	GameWins,
+	DMKills,
+	Revive,
+	Jammers,
+	MVPs,
+	MVPInRow,
+	QKillstreak,
+	CompleteBounty,
+	InteriorsRobbed,
+	CarsRobbed,
+	WinRace,
+	SelfRevive
+}
+new QuestInfo[MAX_PLAYERS + 100][questsData];
+
+new QuestContent[MAX_QUESTS];
+new QuestProgress[MAX_PLAYERS][MAX_QUESTS];
 
 new SwappingWith[MAX_PLAYERS];
 new lastSwapTime[MAX_PLAYERS];
@@ -3251,6 +3315,16 @@ public OnPlayerEnterRaceCheckpoint(playerid)
 					if(inRace[i] == inRace[playerid])
 					{
 						SendClientMessageEx(i, COLOR_YELLOW, "[RACE] %s{ffffff} reached the finish first in {ffff00}%d minutes and %d seconds{ffffff}!", PlayerName(playerid), minute, second);
+						if(QuestContent[3] == QUEST_RACE)
+						{
+							QuestInfo[playerid][WinRace]++;
+							QuestProgress[playerid][3]++;
+							if(QuestInfo[playerid][WinRace] == 1)
+							{
+								SendClientMessageEx(playerid, COLOR_YELLOW,  "[DAILY QUEST]{FFFFFF} Congratulations, you finished the race quest and received 250 tokens.");
+								PlayerInfo[playerid][Tokens] += 250;
+							}    
+						}
 					}
 				}
 
@@ -8534,6 +8608,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	if(Iter_Contains(Bots, playerid)) return 0;
 
     static DB_Query[10600];
+
+	//Quest Save
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` SET `QuestProgress1` = %d, `QuestProgress2` = %d, `QuestProgress3` = %d, `QuestProgress4` = %d  WHERE `ID` = %d", QuestProgress[playerid][0], QuestProgress[playerid][1], QuestProgress[playerid][2], QuestProgress[playerid][3], PlayerInfo[playerid][ID]);
 
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
 	SET `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
@@ -16281,6 +16358,7 @@ CMD:aveh(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	if(PlayerInfo[playerid][Admin] < 4 && PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Not in copchase, my man.");
+	if(PlayerInfo[playerid][Admin] < 4 && PlayerInfo[playerid][InFreeroam] == false)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF} FREEROAM ONLY!");
     if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	new veh[32];
 	if(sscanf(params, "s[32]", veh)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] aveh [vehicle name/id]");
@@ -16469,6 +16547,16 @@ public PlayerActionTimer(playerid, action_type, target)
 									if(PlayerInfo[i][currentTeam] == PlayerInfo[target][currentTeam])
 									{
 										SendClientMessageEx(i, COLOR_ACMD, "[!]{FFFFFF} Player %s has been revived by %s!", PlayerName(target), PlayerName(playerid));
+										if(QuestContent[3] == QUEST_REVIVE)
+										{
+											QuestInfo[playerid][Revive]++;
+											QuestProgress[playerid][3]++;
+											if(QuestInfo[playerid][Revive] == 3)
+											{
+												SendClientMessageEx(playerid, COLOR_YELLOW,  "[DAILY QUEST]{FFFFFF} Congratulations, you finished the revive quest and received 350 tokens.");
+												PlayerInfo[playerid][Tokens] += 350;
+											}
+										}
 									}
 								}
 							}
@@ -26265,6 +26353,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					SendClientMessageEx(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[damagedid][Bounty]);
 					PlayerInfo[damagedid][Bounty] = 0;
 					SendClientMessage(damagedid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
+					if(QuestContent[3] == QUEST_BOUNTY)
+					{
+						QuestInfo[playerid][CompleteBounty]++;
+						QuestProgress[playerid][3]++;
+						if(QuestInfo[playerid][CompleteBounty] == 1)
+						{
+							SendClientMessageEx(playerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the bounty quest and received 250 tokens.");
+							PlayerInfo[playerid][Tokens] += 250;
+						}
+					}
 				}		
 			}			
 
@@ -26273,6 +26371,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				if(PlayerInfo[playerid][currentTeam] == 2)
 				{
 					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed %s %s", PlayerName(playerid, true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true)));
+					if(QuestContent[3] == QUEST_COPSKILLED)
+					{
+						QuestInfo[playerid][CopsKilled]++;
+						QuestProgress[playerid][3]++;
+						if(QuestInfo[playerid][CopsKilled] == 4)
+						{
+							SendClientMessageEx(playerid, COLOR_YELLOW,  "[DAILY QUEST]{FFFFFF} Congratulations, you finished the cops killer quest and received 250 tokens.");
+							PlayerInfo[playerid][Tokens] += 250;
+						}
+					}
 					RoundKills[playerid][weaponid]++;
 					RoundKills[playerid][35]++;
 					PlayerInfo[playerid][Score]++;
@@ -36736,7 +36844,7 @@ CMD:o(playerid, const params[])
 
 CMD:ann2(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
   	new iText[64], time, style;
 	
   	if(sscanf(params, "iis[64]", style, time, iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ann2 (style)(time)(text)");
@@ -36762,7 +36870,7 @@ CMD:ann2(playerid, const params[])
 
 CMD:ann(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
   	new iText[ 256 ];
   	if(sscanf(params, "s[256]", iText))
 	{
@@ -40643,7 +40751,7 @@ CMD:lotto(playerid, const params[])
 	PlayerInfo[playerid][Tokens] -= 250;
 	ShowPlayerRewards(playerid, sprintf("-250 TOKENS"), 3000, true);
 	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} Thank you for participating. Your winning number is %d ", numba);
-
+	SendClientMessageToAllEx(COLOR_YELLOW, "[LOTTO]{FFFFFF} %s just bought lotto ticket. (/lotto)", PlayerName(playerid));
 	return 1;
 }
 
@@ -40735,6 +40843,288 @@ CMD:predictteam(playerid, const params[])
 	}
 	else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] predictteam <cop/fugitive>");
 	return 1;
+}
+
+/*stock RestartQuests()
+{
+    new Quests0, Quests1, Quests2, Quests3, string[6364];
+    QuestContent[0] = Quests0 = random(6);
+    QuestContent[1] = Quests1 = random(6);
+    QuestContent[2] = Quests2 = random(6);
+    QuestContent[3] = Quests3 = random(4);
+    switch(Quests0)
+    {
+        case QUEST_PISTOL: string = "Kill 10 players with any Pistol.";
+        case QUEST_SHOTGUN: string = "Kill 10 players with any Shotgun.";
+        case QUEST_SMG: string = "Kill 10 players with any SMG.";
+        case QUEST_ASSAULT: string = "Kill 10 players with any Assault.";
+        case QUEST_RIFLE: string = "Kill 10 players with any Rifle.";
+        case QUEST_ANYWEAP: string = "Kill 10 players with any weapon.";
+		        case QUEST_ESCAPES: string = "Escape 5 times as a fugitive.";
+        case QUEST_ARRESTS: string = "Arrest 5 fugitives as a cop.";
+        case QUEST_JAMMERS: string = "Use jammer to escape 3 times.";
+        case QUEST_MVPS: string = "Become the MVP 3 times.";
+        case QUEST_TACKLES: string = "Tackle fugitives 3 times.";
+        case QUEST_CARBOMB: string = "Carbomb kill 3 cops.";
+		case QUEST_GAMEWINS: string = "Win 3 games in copchase.";
+        case QUEST_DMKILLS: string = "Kill 20 players in any deathmatch arena.";
+        case QUEST_KILLSTREAK: string = "Reach 5 killstreak.";
+        case QUEST_ROBCAR: string = "Rob 3 cop cars as a fugitive.";
+        case QUEST_ROBINT: string = "Rob 3 interiors.";
+        case QUEST_MVPINROW: string = "Become the MVP 3 times in a row.";
+		case QUEST_RACE: string = "Become the first in a race and win it.";
+        case QUEST_BOUNTY: string = "Complete a bounty.";
+        case QUEST_REVIVE: string = "Revive 3 teammates.";
+        case QUEST_COPSKILLED: string = "Kill 4 cops.";
+    }
+    switch(Quests1)
+    {
+        case QUEST_ESCAPES: string = "Escape 5 times as a fugitive.";
+        case QUEST_ARRESTS: string = "Arrest 5 fugitives as a cop.";
+        case QUEST_JAMMERS: string = "Use jammer to escape 3 times.";
+        case QUEST_MVPS: string = "Become the MVP 3 times.";
+        case QUEST_TACKLES: string = "Tackle fugitives 3 times.";
+        case QUEST_CARBOMB: string = "Carbomb kill 3 cops.";
+    }
+    switch(Quests2)
+    {
+        case QUEST_GAMEWINS: string = "Win 3 games in copchase.";
+        case QUEST_DMKILLS: string = "Kill 20 players in any deathmatch arena.";
+        case QUEST_KILLSTREAK: string = "Reach 5 killstreak.";
+        case QUEST_ROBCAR: string = "Rob 3 cop cars as a fugitive.";
+        case QUEST_ROBINT: string = "Rob 3 interiors.";
+        case QUEST_MVPINROW: string = "Become the MVP 3 times in a row.";
+    }
+    switch(Quests3)
+    {
+        case QUEST_RACE: string = "Become the first in a race and win it.";
+        case QUEST_BOUNTY: string = "Complete a bounty.";
+        case QUEST_REVIVE: string = "Revive 3 teammates.";
+        case QUEST_COPSKILLED: string = "Kill 4 cops.";
+    }
+    return 1;
+}*//////////////////////////////
+
+stock RestartQuests()
+{
+    new Quests0, Quests1, Quests2, Quests3, string[6364];
+	new string1[6364], string2[6364], string3[6364];
+    QuestContent[0] = Quests0 = random(6);
+    QuestContent[1] = Quests1 = random(6);
+    QuestContent[2] = Quests2 = random(6);
+    QuestContent[3] = Quests3 = random(4);
+    switch(Quests0)
+    {
+        case QUEST_PISTOL: string = "Kill 10 players with any Pistol.";
+        case QUEST_SHOTGUN: string = "Kill 10 players with any Shotgun.";
+        case QUEST_SMG: string = "Kill 10 players with any SMG.";
+        case QUEST_ASSAULT: string = "Kill 10 players with any Assault.";
+        case QUEST_RIFLE: string = "Kill 10 players with any Rifle.";
+        case QUEST_ANYWEAP: string = "Kill 10 players with any weapon.";
+    }
+    switch(Quests1)
+    {
+        case QUEST_ESCAPES: string1 = "Escape 5 times as a fugitive.";
+        case QUEST_ARRESTS: string1 = "Arrest 5 fugitives as a cop.";
+        case QUEST_JAMMERS: string1 = "Use jammer to escape 3 times.";
+        case QUEST_MVPS: string1 = "Become the MVP 3 times.";
+        case QUEST_TACKLES: string1 = "Tackle fugitives 3 times.";
+        case QUEST_CARBOMB: string1 = "Carbomb kill 3 cops.";
+    }
+    switch(Quests2)
+    {
+        case QUEST_GAMEWINS: string2 = "Win 3 games in copchase.";
+        case QUEST_DMKILLS: string2 = "Kill 20 players in any deathmatch arena.";
+        case QUEST_KILLSTREAK: string2 = "Reach 5 killstreak.";
+        case QUEST_ROBCAR: string2 = "Rob 3 cop cars as a fugitive.";
+        case QUEST_ROBINT: string2 = "Rob 3 interiors.";
+        case QUEST_MVPINROW: string2 = "Become the MVP 3 times in a row.";
+    }
+    switch(Quests3)
+    {
+        case QUEST_RACE: string3 = "Become the first in a race and win it.";
+        case QUEST_BOUNTY: string3 = "Complete a bounty.";
+        case QUEST_REVIVE: string3 = "Revive 3 teammates.";
+        case QUEST_COPSKILLED: string3 = "Kill 4 cops.";
+	}
+	new DB_Query1[1400], DB_Query2[1400], DB_Query3[1400], DB_Query4[1400];
+	mysql_format(Database, DB_Query1, sizeof(DB_Query1), "UPDATE `QuestData` SET `QuestName` = '%s' WHERE `ID` = 1", string);
+	mysql_tquery(Database, DB_Query1);
+	mysql_format(Database, DB_Query2, sizeof(DB_Query2), "UPDATE `QuestData` SET `QuestName` = '%s' WHERE `ID` = 2", string1);
+	mysql_tquery(Database, DB_Query2);
+	mysql_format(Database, DB_Query3, sizeof(DB_Query3), "UPDATE `QuestData` SET `QuestName` = '%s' WHERE `ID` = 3", string2);
+	mysql_tquery(Database, DB_Query3);
+	mysql_format(Database, DB_Query4, sizeof(DB_Query4), "UPDATE `QuestData` SET `QuestName` = '%s' WHERE `ID` = 4", string3);
+	mysql_tquery(Database, DB_Query4);
+	return 1;
+}
+
+// PS: put this in a dialog [REMINDER]
+CMD:quests(playerid, params[])
+{
+	new str[4][256], dstr[6364], progress;
+	dstr = "{C87700}Quest 1:";
+	switch(QuestContent[0])
+	{
+		case QUEST_PISTOL:
+		{
+			progress = QuestInfo[playerid][PistolKills];
+			if(progress < 10)	format(str[0], 256, "{FFFFFF}Kill 10 with any Pistol. {FFFF00}(%d/10)", progress);
+			else	format(str[0], 256, "{FFFFFF}Kill 10 with any Pistol. {00AD4C}(10/10)");
+		}
+		case QUEST_SHOTGUN:
+		{
+			progress = QuestInfo[playerid][ShotgunKills];
+			if(progress < 10)	format(str[0], 256, "{FFFFFF}Kill 10 with any Shotgun. {FFFF00}(%d/10)", progress);
+			else	format(str[0], 256, "{FFFFFF}Kill 10 with any Shotgun. {00AD4C}(10/10)");
+		}
+		case QUEST_SMG:
+		{
+			progress = QuestInfo[playerid][SMGKills];
+			if(progress < 10)	format(str[0], 256, "{FFFFFF}Kill 10 with any SMG. {FFFF00}(%d/10)", progress);
+			else	format(str[0], 256, "{FFFFFF}Kill 10 with any SMG. {00AD4C}(10/10)");
+		}
+		case QUEST_ASSAULT:
+		{
+			progress = QuestInfo[playerid][AssaultKills];
+			if(progress < 10)	format(str[0], 256, "{FFFFFF}Kill 10 with any Assault. {FFFF00}(%d/10)", progress);
+			else	format(str[0], 256, "{FFFFFF}Kill 10 with any Assault. {00AD4C}(10/10)");
+		}
+		case QUEST_RIFLE:
+		{
+			progress = QuestInfo[playerid][RifleKills];
+			if(progress < 10)	format(str[0], 256, "{FFFFFF}Kill 10 with any Rifle. {FFFF00}(%d/10)", progress);
+			else	format(str[0], 256, "{FFFFFF}Kill 10 with any Rifle. {00AD4C}(10/10)");
+		}
+		case QUEST_ANYWEAP:
+		{
+			progress = QuestInfo[playerid][AnyWeapons];
+			if(progress < 10)	format(str[0], 256, "{FFFFFF}Kill 10 with any Weapons. {FFFF00}(%d/10)", progress);
+			else	format(str[0], 256, "{FFFFFF}Kill 10 with any Weapons. {00AD4C}(10/10)");
+		}
+	}
+	strcat(dstr, str[0]);
+	strcat(dstr, "\n{C87700}Quest 2:");
+	switch(QuestContent[1])
+	{
+		case QUEST_ESCAPES:
+		{
+			progress = QuestInfo[playerid][Escapes];
+			if(progress < 5)	format(str[1], 256, "{FFFFFF}Escape 5 times as a fugitive. {FFFF00}(%d/5)", progress);
+			else	format(str[1], 256, "{FFFFFF}Escape 5 times as a fugitive. {00AD4C}(5/5)");
+		}
+		case QUEST_ARRESTS:
+		{
+			progress = QuestInfo[playerid][Arrests];
+			if(progress < 5)	format(str[1], 256, "{FFFFFF}Arrest 5 fugitives as a cop. {FFFF00}(%d/5)", progress);
+			else	format(str[1], 256, "{FFFFFF}Arrest 5 fugitives as a cop. {00AD4C}(5/5)");
+		}
+		case QUEST_JAMMERS:
+		{
+			progress = QuestInfo[playerid][Jammers];
+			if(progress < 3)	format(str[1], 256, "{FFFFFF}Use jammer to escape 3 times. {FFFF00}(%d/3)", progress);
+			else	format(str[1], 256, "{FFFFFF}Use jammer to escapes 3 times. {00AD4C}(3/3)");
+		}
+		case QUEST_MVPS:
+		{
+			progress = QuestInfo[playerid][MVPs];
+			if(progress < 3)	format(str[1], 256, "{FFFFFF}Become the MVP 3 times. {FFFF00}(%d/3)", progress);
+			else	format(str[1], 256, "{FFFFFF}Arrest 5 fugitives as a cop. {00AD4C}(3/3)");
+		}
+		case QUEST_TACKLES:
+		{
+			progress = QuestInfo[playerid][Tackles];
+			if(progress < 3)	format(str[1], 256, "{FFFFFF}Tackle fugitives 3 times. {FFFF00}(%d/3)", progress);
+			else	format(str[1], 256, "{FFFFFF}Arrest 5 fugitives as a cop. {00AD4C}(3/3)");
+		}
+		case QUEST_CARBOMB:
+		{
+			progress = QuestInfo[playerid][CarbombKills];
+			if(progress < 3)	format(str[1], 256, "{FFFFFF}Kill 3 cops with a carbomb. {FFFF00}(%d/3)", progress);
+			else	format(str[1], 256, "{FFFFFF}Kill 3 cops with a carbomb. {00AD4C}(3/3)");
+		}
+	}
+	strcat(dstr, str[1]);
+	strcat(dstr, "\n{C87700}Quest 3:");
+	switch(QuestContent[2])
+	{
+		case QUEST_GAMEWINS:
+		{
+			progress = QuestInfo[playerid][GameWins];
+			if(progress < 3)	format(str[2], 256, "{FFFFFF}Win 3 games in copchase. {FFFF00}(%d/3)", progress);
+			else	format(str[2], 256, "{FFFFFF}Win 3 games in copchase. {00AD4C}(3/3)");
+		}
+		case QUEST_DMKILLS:
+		{
+			progress = QuestInfo[playerid][DMKills];
+			if(progress < 20)	format(str[2], 256, "{FFFFFF}Kill 20 players in any deathmatch arena. {FFFF00}(%d/20)", progress);
+			else	format(str[2], 256, "{FFFFFF}Kill 20 players in any deathmatch arena. {00AD4C}(20/20)");
+		}
+		case QUEST_KILLSTREAK:
+		{
+			progress = QuestInfo[playerid][QKillstreak];
+			if(progress < 5)	format(str[2], 256, "{FFFFFF}Reach 5 killstreak. {FFFF00}(%d/5)", progress);
+			else	format(str[2], 256, "{FFFFFF}Reach 5 killstreak. {00AD4C}(5/5)");			
+		}
+		case QUEST_ROBCAR:
+		{
+			progress = QuestInfo[playerid][CarsRobbed];
+			if(progress < 3)	format(str[2], 256, "{FFFFFF}Rob 3 cop vehicles as a fugitive. {FFFF00}(%d/3)", progress);
+			else	format(str[2], 256, "{FFFFFF}Rob 3 cop vehicles as a fugitive. {00AD4C}(3/3)");			
+		}
+		case QUEST_ROBINT:
+		{
+			progress = QuestInfo[playerid][InteriorsRobbed];
+			if(progress < 3)	format(str[2], 256, "{FFFFFF}Rob 3 interiors as a fugitive. {FFFF00}(%d/3)", progress);
+			else	format(str[2], 256, "{FFFFFF}Rob 3 interiors as a fugitive. {00AD4C}(3/3)");			
+		}
+		case QUEST_MVPINROW:
+		{
+			progress = QuestInfo[playerid][MVPInRow];
+			if(progress < 3)	format(str[2], 256, "{FFFFFF}Become the MVP 3 times in a row. {FFFF00}(%d/3)", progress);
+			else	format(str[2], 256, "{FFFFFF}Become the MVP 3 times in a row. {00AD4C}(3/3)");			
+		}
+	}
+	strcat(dstr, str[2]);
+	strcat(dstr, "\n{C87700}Quest 4:");
+	switch(QuestContent[3])
+	{
+		case QUEST_RACE:
+		{
+			progress = QuestInfo[playerid][WinRace];
+			if(progress < 1)	format(str[3], 256, "{FFFFFF}Become first in Kart Bayside race and win it. {FFFF00}(%d/1)", progress);
+			else	format(str[3], 256, "{FFFFFF}Become first in Kart Bayside race and win it. {00AD4C}(1/1)");		
+		}
+		case QUEST_BOUNTY:
+		{
+			progress = QuestInfo[playerid][CompleteBounty];
+			if(progress < 1)	format(str[3], 256, "{FFFFFF}Complete a bounty. {FFFF00}(%d/1)", progress);
+			else	format(str[3], 256, "{FFFFFF}Complete a bounty. {00AD4C}(1/1)");		
+		}
+		case QUEST_REVIVE:
+		{
+			progress = QuestInfo[playerid][Revive];
+			if(progress < 3)	format(str[3], 256, "{FFFFFF}Revive 3 teammates. {FFFF00}(%d/3)", progress);
+			else	format(str[3], 256, "{FFFFFF}Revive 3 teammates. {00AD4C}(3/3)");		
+		}
+		case QUEST_COPSKILLED:
+		{
+			progress = QuestInfo[playerid][CopsKilled];
+			if(progress < 4)	format(str[3], 256, "{FFFFFF}Kill 4 cops. {FFFF00}(%d/4)", progress);
+			else	format(str[3], 256, "{FFFFFF}Kill 4 cops. tw1tchgay{00AD4C}(4/4)");		
+		}
+	}
+	strcat(dstr, str[3]);
+	Dialog_Show(playerid, QUESTS, DIALOG_STYLE_MSGBOX, "Daily Quests", dstr, "Alright", "");
+	return 1;
+}
+
+CMD:restartquests(playerid, params[])
+{
+    if(PlayerInfo[playerid][Admin] < 5)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
+    SendAdminMessage(sprintf("%s has restarted the daily quests.", PlayerName(playerid)));
+    RestartQuests();
+    return 1;
 }
 
 CMD:tools(playerid)
@@ -42951,6 +43341,11 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
 		cache_get_value_name_int(0, "tagColor", PlayerInfo[playerid][tagColor]);
 		printf("Loading %s's color (debug) -> %06x && color = %d (where -1 is NO COL)", PlayerName(playerid, false), PlayerInfo[playerid][tagColor], PlayerInfo[playerid][tagColor]);
+
+		cache_get_value_name_int(0, "QuestProgress1", QuestProgress[playerid][0]);
+        cache_get_value_name_int(0, "QuestProgress2", QuestProgress[playerid][1]);
+        cache_get_value_name_int(0, "QuestProgress3", QuestProgress[playerid][2]);
+        cache_get_value_name_int(0, "QuestProgress4", QuestProgress[playerid][3]);
 
 		cache_get_value_name(0, "Email", PlayerInfo[playerid][Email], 321);
 		cache_get_value_name_int(0, "FightingStyle", PlayerInfo[playerid][FightStyle]);
