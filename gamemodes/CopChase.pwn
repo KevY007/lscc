@@ -406,9 +406,9 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.6-R5"
+#define SCRIPT_VERSION             			"5.6.7"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
-#define SCRIPT_DISCORD             			"discord.gg/nnMQ7b9"
+#define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
 
 #if defined TEST_ENV
@@ -1619,8 +1619,6 @@ new bool:playerBypassMute[MAX_PLAYERS];
 new bool:copsCanEnter = false;
 new bool:copsEnterTimer = false;
 new CopsEnterTimer;
-new bool:FirstPerson[MAX_PLAYERS] = false;
-new fpsMod[MAX_PLAYERS];
 new bool:AnonStatus = true;
 
 new Iterator:GameVehicles<MAX_VEHICLES>;
@@ -6391,6 +6389,16 @@ public OnLoadClans()
 	return 1;
 }
 
+forward OnLoadQuests();
+public OnLoadQuests()
+{
+    cache_get_value_name_int(0, "QuestID", QuestContent[0]);
+    cache_get_value_name_int(1, "QuestID", QuestContent[1]);
+    cache_get_value_name_int(2, "QuestID", QuestContent[2]);
+    cache_get_value_name_int(3, "QuestID", QuestContent[3]);
+    return 1;
+}
+
 LoadClans()
 {
 	UnloadClans();
@@ -10320,6 +10328,7 @@ public OnGameModeInit()
 
    	LoadTeleports();
 	LoadClans();
+	mysql_tquery(Database, "SELECT * FROM `QuestData`", "OnLoadQuests");
 
     ReloadServerOptions();
 	SendRconCommand("weburl "SCRIPT_WEBSITE);
@@ -16212,12 +16221,12 @@ public OnPlayerDisconnect(playerid, reason)
 		Log("Session", PlayerInfo[playerid][NameBeforeHide], "%s Session Disconnect (%d hours, %d minutes, %d seconds)", TimeDate(), 
 		PlayerInfo[playerid][ConnectionHours], PlayerInfo[playerid][ConnectionMinutes], PlayerInfo[playerid][ConnectionSeconds]);
 
-		new querystring[256];
-		mysql_format(Database, querystring, sizeof(querystring), "DELETE FROM `Logs` WHERE `Header` = '%e' AND `LogType` = 'Commands'", PlayerInfo[playerid][NameBeforeHide]);
-		mysql_tquery(Database, querystring);
+		//new querystring[256];
+		//mysql_format(Database, querystring, sizeof(querystring), "DELETE FROM `Logs` WHERE `Header` = '%e' AND `LogType` = 'Commands'", PlayerInfo[playerid][NameBeforeHide]);
+		//mysql_tquery(Database, querystring);
 		
-		mysql_format(Database, querystring, sizeof(querystring), "DELETE FROM `Logs` WHERE `Header` = '%e' AND `LogType` = 'Damage'", PlayerInfo[playerid][NameBeforeHide]);
-		mysql_tquery(Database, querystring);
+		//mysql_format(Database, querystring, sizeof(querystring), "DELETE FROM `Logs` WHERE `Header` = '%e' AND `LogType` = 'Damage'", PlayerInfo[playerid][NameBeforeHide]);
+		//mysql_tquery(Database, querystring);
 	}
 
 	PlayerInfo[playerid][LoggedIn] = false;
@@ -18153,7 +18162,7 @@ CMD:setteam(playerid, const params[])
 
 		SendAdminMessage(sprintf("%s set %s's team to %s.", PlayerName(playerid, true), PlayerName(target, true), 
 		(PlayerInfo[target][currentTeam] == 1 ? "Cop" : "Fugitive")));
-		Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Set %s's team to %s.", TimeDate(), PlayerName(playerid, true), PlayerName(target, true));
+		Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Set %s's team to %s.", TimeDate(), PlayerName(target, true), PlayerInfo[target][currentTeam]);
 		return 1;
 	}
 	else if(!strcmp(team, "fugitive"))
@@ -18774,7 +18783,7 @@ public WeaponHacksCheck(playerid)
 			{
 				SetPVarInt(playerid, "WeaponHackWarns", GetPVarInt(playerid, "WeaponHackWarns") + 1);
 
-				SendAdminMessage(sprintf("[AC/WEAPON] %s is detected to have spawned a %s with %d ammo. (%d/3 checks)", PlayerInfo[playerid][Name], \
+				SendAdminMessage(sprintf("[AC/WEAPON] %s may have spawned a %s with %d ammo. (%d/3 checks)", PlayerInfo[playerid][Name], \
 					GetWeaponNameFromID(eHackValue), eHackAmmo, GetPVarInt(playerid, "WeaponHackWarns")), 1);
 
 				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Used a weapon hack [%s/%d]", TimeDate(), GetWeaponNameFromID(eHackValue), eHackAmmo);
@@ -18804,10 +18813,10 @@ public WeaponHacksCheck(playerid)
 			{
 				SetPVarInt(playerid, "WeaponAmHackWarns", GetPVarInt(playerid, "WeaponAmHackWarns") + 1);
 
-				SendAdminMessage(sprintf("[AC/AMMO] %s is detected to have spawned AMMUNATION on %s. (%d/%d ammo) (%d/5 checks)", PlayerInfo[playerid][Name], \
+				SendAdminMessage(sprintf("[AC/AMMO] %s may have spawned AMMUNATION on %s. (%d/%d ammo) (%d/5 checks)", PlayerInfo[playerid][Name], \
 					GetWeaponNameFromID(eHackValue), eHackAmmo, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)], GetPVarInt(playerid, "WeaponAmHackWarns")), 1);
 
-				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s Used a ammo hack [%s/%d/%d]", TimeDate(), GetWeaponNameFromID(eHackValue), eHackAmmo, \
+				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "%s may be using ammo hack [%s/%d/%d]", TimeDate(), GetWeaponNameFromID(eHackValue), eHackAmmo, \
 					PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
 
 				if(GetPVarInt(playerid, "WeaponAmHackWarns") >= 2)
@@ -24319,8 +24328,7 @@ StopGame(reason)
 			if(Iter_Contains(Rentals, vehicleid)) Iter_Remove(Rentals, vehicleid);
   		}
 	}
-	Iter_Clear(GameVehicles);
-	
+	Iter_Clear(GameVehicles);	
 	switch(reason)
 	{
 		case 1:
@@ -26618,7 +26626,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			Log("Damage", PlayerInfo[playerid][NameBeforeHide], "%s Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d)", TimeDate(), PlayerName(damagedid), \
 			GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
 
-			Log("Damage", PlayerInfo[playerid][NameBeforeHide], "%s Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", TimeDate(), PlayerName(playerid), \
+			Log("Damage", PlayerInfo[damagedid][NameBeforeHide], "%s Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", TimeDate(), PlayerName(playerid), \
 			GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
 		}
 	}
@@ -34600,27 +34608,6 @@ CMD:scrollwep(playerid, const params[])
     return 1;
 }
 
-CMD:firstperson(playerid, params[])
-{
-    if(PlayerInfo[playerid][InFreeroam] == false)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to be in freeroam for this.");
-    if(FirstPerson[playerid] == false)
-    {
-        fpsMod[playerid] = CreateObject(19300, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-        AttachObjectToPlayer(fpsMod[playerid] ,playerid, 0.0, 0.12, 0.7, 0.0, 0.0, 0.0);
-        AttachCameraToObject(playerid, fpsMod[playerid]);
-        SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You enabled first person mod, use (/firstperson) to toggle it.");
-        FirstPerson[playerid] = true;
-    }
-    else if(FirstPerson[playerid] == true)
-    {
-        DestroyObject(fpsMod[playerid]);
-        SetCameraBehindPlayer(playerid);
-        SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You disabled first person mod, use (/firstperson) to toggle it.");
-        FirstPerson[playerid] = false;
-    }
-    return 1;
-}
-
 CMD:restart(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
@@ -39025,32 +39012,28 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	return 1;
 }*/
 
-
 CMD:update(playerid)
 {
     new update[2500];
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{FFFFFF} Donators can now use (/fix) again while they are near enemy but the number of fix and flips per donator level were decreased. Check (/donorperks)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a new Shotgun option in Heavy/Perk customized loadout in both teams for donators.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Donator tag now saves on logout.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/driveby{ffffff} command for fugitives drivers.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a 7 seconds cooldown to {ffff00}/tackle{FFFFFF}.\n");
-    strcat(update, "{00FF00}[+]{FFFFFF} {ffff00}[STAFF]{ffffff} Added {ffff00}/setvehhp{ffffff} for General Admin+.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} +10m beanbag range perk in customized cop loadout was decreased to 5m.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Donator beanbag range was decreased by half.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug with (/robcar) when you receive kevlar vest.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug with (/cuff) where cops could arrest players when they are entering a vehicle.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} (/dcpm) command format was changed, it now requires the player's id or name instead of just message.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Donator ranks now are permanent again.))");
+    strcat(update, "{00FF00}[+]{FFFFFF} [NEW] Added {ffff00}[DAILY QUESTS] (/quests){FFFFFF}, every day quests will be randomized and progress is saved per day.\n");
+    strcat(update, "{00FF00}[+]{FFFFFF} Added Ruby Donator rank in (/donators).\n");
+    strcat(update, "{00FF00}[+]{FFFFFF} Added a message to notify all players when someone buys a lotto.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Players can no longer use {ffff00}(/callsign){ffffff} if they are muted.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed cops can shoot fugitives' vehicles without shot tag.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Cops can no longer try to cuff players who has shot tag.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} {FFFF00}[STAFF]{FFFFFF} Damage logs were fixed.\n");
+    strcat(update, "{FF0000}[-]{FFFFFF} Removed /firstperson because of a bug. (noob tw1tch)\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
-    Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Very Cool", "Close");
+    Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Next", "Close");
     return 1;
 }
+
 /*
 stock Update_ShowClanWars(playerid)
 {
@@ -41135,6 +41118,7 @@ stock RestartQuests()
     new Quests0, Quests1, Quests2, Quests3, string[6364];
 	new string1[6364], string2[6364], string3[6364];
 	new goal, goal1, goal2, goal3;
+	new qid, qid1, qid2, qid3;
     QuestContent[0] = Quests0 = random(6);
     QuestContent[1] = Quests1 = random(6);
     QuestContent[2] = Quests2 = random(6);
@@ -41145,31 +41129,37 @@ stock RestartQuests()
 		{
 			string = "Kill 10 players with any Pistol.";
 			goal = 10;
+			qid = 0;
 		}
         case QUEST_SHOTGUN: 
 		{
 			string = "Kill 10 players with any Shotgun.";
 			goal = 10;
+			qid = 1;
 		}
         case QUEST_SMG:
 		{ 
 			string = "Kill 10 players with any SMG.";
 			goal = 10;
+			qid = 2;
 		}
         case QUEST_ASSAULT: 
 		{
 			string = "Kill 10 players with any Assault.";
 			goal = 10;
+			qid = 3;
 		}
         case QUEST_RIFLE: 
 		{
 			string = "Kill 10 players with any Rifle.";
 			goal = 10;
+			qid = 4;
 		}
         case QUEST_ANYWEAP: 
 		{
 			string = "Kill 10 players with any weapon.";
 			goal = 10;
+			qid = 5;
 		}
     }
     switch(Quests1)
@@ -41178,31 +41168,37 @@ stock RestartQuests()
 		{
 			string1 = "Escape 5 times as a fugitive.";
 			goal1 = 5;
+			qid1 = 0;
 		}
         case QUEST_ARRESTS: 
 		{
 			string1 = "Arrest 5 fugitives as a cop.";
 			goal1 = 5;
+			qid1 = 1;
 		}
         case QUEST_JAMMERS: 
 		{
 			string1 = "Use jammer to escape 3 times.";
 			goal1 = 3;
+			qid1 = 2;
 		}
         case QUEST_MVPS: 
 		{
 			string1 = "Become the MVP 3 times.";
 			goal1 = 3;
+			qid1 = 3;
 		}
         case QUEST_TACKLES: 
 		{
 			string1 = "Tackle fugitives 3 times.";
 			goal1 = 3;
+			qid1 = 4;
 		}
         case QUEST_CARBOMB: 
 		{
-			string1 = "Carbomb kill 3 cops.";
+			string1 = "Kill 3 cops with a carbomb.";
 			goal1 = 3;
+			qid1 = 5;
 		}
     }
     switch(Quests2)
@@ -41211,31 +41207,37 @@ stock RestartQuests()
 		{
 			string2 = "Win 3 games in copchase.";
 			goal2 = 3;
+			qid2 = 0;
 		}
         case QUEST_DMKILLS: 
 		{
 			string2 = "Kill 20 players in any deathmatch arena.";
 			goal2 = 20;
+			qid2 = 1;
 		}
         case QUEST_KILLSTREAK: 
 		{
 			string2 = "Reach 5 killstreak.";
 			goal2 = 5;
+			qid2 = 2;
 		}
         case QUEST_ROBCAR: 
 		{
 			string2 = "Rob 3 cop cars as a fugitive.";
 			goal2 = 3;
+			qid2 = 3;
 		}
         case QUEST_ROBINT: 
 		{
 			string2 = "Rob 3 interiors.";
 			goal2 = 3;
+			qid2 = 4;
 		}
         case QUEST_MVPINROW: 
 		{
 			string2 = "Become the MVP 3 times in a row.";
 			goal2 = 3;
+			qid2 = 5;
 		}
     }
     switch(Quests3)
@@ -41244,39 +41246,63 @@ stock RestartQuests()
 		{
 			string3 = "Become the first in bayside race and win it.";
 			goal3 = 1;
+			qid3 = 0;
 		}
         case QUEST_BOUNTY: 
 		{
 			string3 = "Complete a bounty.";
 			goal3 = 1;
+			qid3 = 1;
 		}
         case QUEST_REVIVE: 
 		{
 			string3 = "Revive 3 teammates.";
 			goal3 = 3;
+			qid3 = 2;
 		}
         case QUEST_COPSKILLED: 
 		{
 			string3 = "Kill 4 cops.";
 			goal3 = 4;
+			qid3 = 3;
 		}
 	}
 	new DB_Query1[1400], DB_Query2[1400], DB_Query3[1400], DB_Query4[1400], DB_Query5[1400];
-	mysql_format(Database, DB_Query1, sizeof(DB_Query1), "UPDATE `QuestData` SET `QuestName` = '%e', `QuestGoal` = %d WHERE `ID` = 1", string, goal);
+	mysql_format(Database, DB_Query1, sizeof(DB_Query1), "UPDATE `QuestData` SET `QuestName` = '%e', `QuestGoal` = %d, `QuestID` = %d WHERE `ID` = 1", string, goal, qid);
 	mysql_tquery(Database, DB_Query1);
 
-	mysql_format(Database, DB_Query2, sizeof(DB_Query2), "UPDATE `QuestData` SET `QuestName` = '%e', `QuestGoal` = %d WHERE `ID` = 2", string1, goal1);
+	mysql_format(Database, DB_Query2, sizeof(DB_Query2), "UPDATE `QuestData` SET `QuestName` = '%e', `QuestGoal` = %d, `QuestID` = %d WHERE `ID` = 2", string1, goal1, qid1);
 	mysql_tquery(Database, DB_Query2);
 
-	mysql_format(Database, DB_Query3, sizeof(DB_Query3), "UPDATE `QuestData` SET `QuestName` = '%e', `QuestGoal` = %d WHERE `ID` = 3", string2, goal2);
+	mysql_format(Database, DB_Query3, sizeof(DB_Query3), "UPDATE `QuestData` SET `QuestName` = '%e', `QuestGoal` = %d, `QuestID` = %d WHERE `ID` = 3", string2, goal2, qid2);
 	mysql_tquery(Database, DB_Query3);
 
-	mysql_format(Database, DB_Query4, sizeof(DB_Query4), "UPDATE `QuestData` SET `QuestName` = '%e', `QuestGoal` = %d WHERE `ID` = 4", string3, goal3);
+	mysql_format(Database, DB_Query4, sizeof(DB_Query4), "UPDATE `QuestData` SET `QuestName` = '%e', `QuestGoal` = %d, `QuestID` = %d WHERE `ID` = 4", string3, goal3, qid3);
 	mysql_tquery(Database, DB_Query4);
 
  	mysql_format(Database, DB_Query5, sizeof(DB_Query5), "UPDATE `Accounts` SET `QuestProgress1` = 0, `QuestProgress2` = 0, `QuestProgress3` = 0, `QuestProgress4` = 0");
 	mysql_tquery(Database, DB_Query5);
+	foreach(new i : Player)
+	{
+		QuestProgress[i][0] = 0;
+		QuestProgress[i][1] = 0;
+		QuestProgress[i][2] = 0;
+		QuestProgress[i][3] = 0;
+	}
 	return 1;
+}
+
+stock LoadQuests()
+{
+   mysql_tquery(Database, "SELECT * FROM `QuestData`", "OnLoadQuests");
+}
+
+CMD:loadquests(playerid, params[])
+{
+    if(PlayerInfo[playerid][Admin] < 5)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
+    SendAdminMessage(sprintf("%s has loaded the daily quests.", PlayerName(playerid)));
+    LoadQuests();
+    return 1;
 }
 
 // PS: put this in a dialog [REMINDER]
