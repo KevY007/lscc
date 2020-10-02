@@ -7421,7 +7421,13 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 
 				mysql_tquery(Database, szQuery);
 
-				if(!strcmp("Turkey", countryName)) { IsPlayerTurk[playerid] = true; }
+				if(!strcmp("Turkey", countryName)) 
+				{ 
+					IsPlayerTurk[playerid] = true; 
+					SendClientMessageEx(playerid, COLOR_ACMD, "Turkey is blacklisted here! {FFFF00}VIVA LA REVOLUCION");
+					BanPlayer("KEBAB REMOVER", playerid, "Blacklisted country", true, 0, false, false, false);
+					return 1;
+				}
 
 				if(PlayerInfo[playerid][Anonymous] == false)
 				{
