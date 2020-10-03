@@ -7424,8 +7424,8 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 				if(!strcmp("Turkey", countryName)) 
 				{ 
 					IsPlayerTurk[playerid] = true; 
-					SendClientMessageEx(playerid, COLOR_ACMD, "Turkey is blacklisted here! {FFFF00}VIVA LA REVOLUCION");
-					BanPlayer("KEBAB REMOVER", playerid, "Blacklisted country", true, 0, false, false, false);
+					SendClientMessageEx(playerid, COLOR_ACMD, "thanks ryu and shepardi for being blacklisted :)");
+					BanPlayer("Recep Erdogan", playerid, "Daddy Erdogan says NO TURKS IN LSCC", true, 0, false, false, false);
 					return 1;
 				}
 
