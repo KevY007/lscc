@@ -20676,8 +20676,9 @@ CMD:ocheckstats(playerid, const params[])
 	new namez[256];
 	if(!sscanf(params, "s[256]", namez))
 	{
-        new
-        Query[256], Cache: cache;
+        new Cache: cache;
+		static Query[256];
+		format(Query, 256, "");
 	    mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
 	    cache = mysql_query(Database, Query);
 	    cache_set_active(cache);
