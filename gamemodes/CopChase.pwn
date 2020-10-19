@@ -36948,7 +36948,7 @@ CMD:spec(playerid, const params[])
 	
  	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(PlayerInfo[target][Admin] == 6 && PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_RED, "haha no");
-	if(Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
+	if(Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID]) && PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot spec yourself!");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
