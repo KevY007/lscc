@@ -5489,7 +5489,7 @@ new RandomMSG[][] =
 
 new RandomHostnames[][] =
 {
-	"[0.3.DL] Los Santos Copchase - GLOBAL RESTART",
+	"[0.3.DL] Los Santos Copchase",
 	"[0.3.DL] Los Santos Copchase"
 };
 
