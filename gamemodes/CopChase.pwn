@@ -11021,7 +11021,7 @@ CMD:fix(playerid, const params[])
 			//fixFlips = PlayerInfo[playerid][Donator]; // Level 1 = 1 fix, etc
 			if(PlayerInfo[playerid][Donator] == 1)
 			{
-				fixFlips = 0;
+				fixFlips = 1;
 			}
 			if(PlayerInfo[playerid][Donator] == 2)
 			{
@@ -11139,7 +11139,7 @@ CMD:flip(playerid, const params[])
 			//fixFlips = PlayerInfo[playerid][Donator]; // Level 1 = 1 fix, etc
 			if(PlayerInfo[playerid][Donator] == 1)
 			{
-				fixFlips = 0;
+				fixFlips = 1;
 			}
 			if(PlayerInfo[playerid][Donator] == 2)
 			{
