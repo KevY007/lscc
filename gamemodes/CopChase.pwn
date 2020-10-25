@@ -13171,7 +13171,9 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	GetPVarString(playerid, "LogPlayer", target, 64);
 
-	SendAdminMessage(sprintf("%s performed a log check on %s for %s.", PlayerName(playerid, true), inputtext, target), PlayerInfo[playerid][Admin]);
+	if(PlayerInfo[playerid][Admin] < 6) return SendAdminMessage(sprintf("%s performed a log check on %s for %s.", PlayerName(playerid, true), inputtext, target), PlayerInfo[playerid][Admin]);
+
+	
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Attempted to check logs on %s for %s.", TimeDate(), inputtext, target);
 
 	if(PlayerInfo[playerid][Admin] < 3 && (!strcmp(inputtext, "IP") || !strcmp(inputtext, "ISP"))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to see IP/ISP logs!");
