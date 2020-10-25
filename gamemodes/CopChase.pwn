@@ -25950,23 +25950,23 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				penetration = 0.0;
 				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
 				{
-					damage = 60.0;
-					penetration = 80.0;
+					damage = 55.0; //60.0
+					penetration = 70.0; //80.0
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 				{
-					damage = 45.9;
-					penetration = 70.0;
+					damage = 40.0; //45.9
+					penetration = 65.0; //70.0
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
 				{
-					damage = 30.9;
-					penetration = 60.0;
+					damage = 25.9;
+					penetration = 50.0; //60.0
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 25.0)
 				{
 					damage = 20.9;
-					penetration = 40.0;
+					penetration = 35.0;
 				}
 				if(bodypart == 9)
 				{
