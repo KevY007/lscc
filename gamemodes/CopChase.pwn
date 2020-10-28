@@ -406,7 +406,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.7"
+#define SCRIPT_VERSION             			"5.6.7r1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -7429,6 +7429,22 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 					return 1;
 				}
 
+				if(!strcmp("South Korea", countryName)) 
+				{ 
+					IsPlayerTurk[playerid] = true; 
+					SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN: if you are really from South Korea contact administration.");
+					BanPlayer("LSCC", playerid, "VPN", true, 0, false, false, false);
+					return 1;
+				}
+
+				if(!strcmp("Japan", countryName)) 
+				{ 
+					IsPlayerTurk[playerid] = true; 
+					SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN: if you are really from Japan contact administration.");
+					BanPlayer("LSCC", playerid, "VPN", true, 0, false, false, false);
+					return 1;
+				}
+
 				if(PlayerInfo[playerid][Anonymous] == false)
 				{
 					foreach(new p : Player)
@@ -13171,7 +13187,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	GetPVarString(playerid, "LogPlayer", target, 64);
 
-	if(PlayerInfo[playerid][Admin] < 6) return SendAdminMessage(sprintf("%s performed a log check on %s for %s.", PlayerName(playerid, true), inputtext, target), PlayerInfo[playerid][Admin]);
+	if(PlayerInfo[playerid][Admin] < 6) SendAdminMessage(sprintf("%s performed a log check on %s for %s.", PlayerName(playerid, true), inputtext, target), PlayerInfo[playerid][Admin]);
 
 	
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Attempted to check logs on %s for %s.", TimeDate(), inputtext, target);
