@@ -1,9 +1,3 @@
-new Float:LobbySpawns[][4] =
-{
-    {1503.9518,-1058.8422,152.9954,178.1215},
-    {1506.2024,-1059.0635,152.9954,179.7665}
-};
-
 CreateV56Mapping()
 {
 	// CLAN WAR MAP BY kriminal - some war zone at LV

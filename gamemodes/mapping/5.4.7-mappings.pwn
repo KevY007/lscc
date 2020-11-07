@@ -24,7 +24,7 @@ CreateBorderObjects()
 	BorderObjects[14] = CreateDynamicObject(10821, -1183.68384, 1035.29333, -27.63269,   0.00000, 4.00000, 48.00000);
 	BorderObjects[15] = CreateDynamicObject(18766, -2668.26660, 1279.39136, 54.41324,   0.00000, 0.00000, 0.00000);
 	BorderObjects[16] = CreateDynamicObject(18766, -2678.20630, 1279.36133, 54.41324,   0.00000, 0.00000, 0.00000);
-	BorderObjects[16] = CreateDynamicObject(18766, -2688.02661, 1279.37244, 54.41324,   0.00000, 0.00000, 0.00000);
+	BorderObjects[17] = CreateDynamicObject(18766, -2688.02661, 1279.37244, 54.41324,   0.00000, 0.00000, 0.00000);
 	BorderObjects[18] = CreateDynamicObject(18766, -2694.82886, 1279.46301, 54.41439,   0.00000, 0.00000, 0.00000);
 	BorderObjects[19] = CreateDynamicObject(18766, -1497.90698, 589.11267, 34.07041,   0.00000, 0.00000, -53.22000);
 	BorderObjects[20] = CreateDynamicObject(18766, -1497.90698, 589.11267, 39.04776,   0.00000, 0.00000, -53.22000);

@@ -257,9 +257,8 @@ CreateV54Mapping()
 	tmpobjid = CreateDynamicObject(11245, 1797.560546, -1771.659667, 18.022809, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00); 
 	tmpobjid = CreateDynamicObject(11245, 1797.560546, -1795.461181, 18.022809, 0.000000, 0.000000, 0.000000, -1, -1, -1, 500.00, 500.00);
 
-	// New police station used for lobby, someone mapped it and gave it to einmalig
+	// Lobby #2
 
-	/*
 	new lspd;
 	lspd = CreateObject(19531, 1183.401611, 1369.208130, 3010.000488, 0.000000, 0.000000, 0.000000, 0.0); // 1
 	SetObjectMaterial(lspd, 0, 19962, "samproadsigns", "materialtext1", 0);
@@ -1889,7 +1888,6 @@ CreateV54Mapping()
 	CreateDynamicObject(19859, 1196.043945, 1337.435425, 3011.242920, 0.000000, 0.000000, 0.000000,-1,-1, -1, 500.0, 300.0); // 0
 	CreateDynamicObject(19859, 1223.834961, 1351.317017, 3011.235107, 0.000000, 0.000000, 0.000000,-1,-1, -1, 500.0, 300.0); // 0
 	CreateDynamicObject(19859, 1227.729980, 1351.317017, 3011.235107, 0.000000, 0.000000, 180.000000,-1,-1, -1, 500.0, 300.0); // 0
-	*/
 
 	// San Fierro Building by einmalig
 	new sfbuild;

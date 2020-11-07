@@ -406,7 +406,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.7r1"
+#define SCRIPT_VERSION             			"5.6.7-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -3849,31 +3849,43 @@ new DMArenas[][] =
 	"{FFFF00}[RANDOM WEAPONS]{ffffff} - LVPD"
 };
 
-new Float:ConnectCameras[][][] = 
+new ActiveLobbyMap = 0;
+new LobbyMapTimer = 3;
+new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
 {
-	/*{ // LVPD
-		{2238.697509, 2336.832519, 57.235370},
-		{2242.857666, 2505.119384, 19.523061},
-		{2240.095214, 2341.448486, 55.916530},
-		{2244.634033, 2500.511962, 18.738554}
+	{	// 0 - Vinewood View Lobby
+    	{1503.9518,-1058.8422,152.9954,178.1215},
+    	{1506.2024,-1059.0635,152.9954,179.7665}
 	},
-	{ // SFPD
-		{-1560.996337, 644.076660, 17.366035},
-		{-1558.667724, 755.348144, 23.252880},
-		{-1564.828125, 647.157836, 16.458293},
-		{-1562.261108, 751.874694, 23.403900}
+	{	// 1 - Pershing Square Lobby [Ancient]
+    	{2019.1427,-2036.2383,4421.7646,180.3909},
+    	{2023.9700,-2036.1389,4421.7646,184.5121}
 	},
-	{ // LSPD
-		{1497.186035, -1579.438598, 70.833030},
-		{1510.143676, -1675.758911, 31.302431},
-		{1499.772827, -1583.301269, 68.992271},
-		{1515.130371, -1675.640502, 30.957967}
-	}*/
-	{ // LSCC 5.6 lobby
+	{	// 2 - The stolen PD map lobby [From March?]
+		{1211.6552, 1333.9081, 3011.0786, 180.0},
+		{1208.0001, 1333.4232, 3011.4956, 180.0}
+	}
+};
+
+new Float:ConnectCameras[/*Active Lobby ID*/][][] = 
+{
+	{ // Newest Lobby, ID 0
 		{1498.7853, -1057.7814, 154.5807},
 		{1512.2299, -1057.9015, 154.5807},
 		{1498.7706, -1058.7867, 154.4906},
 		{1512.2134, -1058.9066, 154.4855}
+	},
+	{	// Ancient lobby, ID 1
+		{2013.9749, -2035.1057, 4423.5186},
+		{2030.1146, -2065.3264, 4423.1245},
+		{2014.3989, -2036.0096, 4423.4302},
+		{2029.6533, -2064.4397, 4423.1157}
+	},
+	{	// Stolen PD map lobby, ID 2
+		{1214.8922, 1348.5804, 3013.9504},
+		{1205.1992, 1348.6625, 3012.0173},
+		{1214.6112, 1347.6218, 3013.7920},
+		{1205.5381, 1347.7228, 3011.9851}
 	}
 };
 
@@ -9995,6 +10007,20 @@ ClearVotes(reason)
 forward HourUpdateTimer();
 public HourUpdateTimer()
 {
+	if(LobbyMapTimer > 0)
+	{
+		LobbyMapTimer--;
+		if(LobbyMapTimer == 0)
+		{
+			new newMap = random(sizeof(LobbySpawns));
+			while(newMap == ActiveLobbyMap){ newMap = random(sizeof(LobbySpawns)); } // preventing same lobby map twice in a row
+			
+			ActiveLobbyMap = newMap;
+			SendClientMessageToAllEx(COLOR_ACMD, "[SERVER]{ffffff} Three hours have passed, the lobby map has been changed to map ID {ffff00}%d{ffffff}! {c9c9c9}(use /lobby to spawn there)", newMap);
+			LobbyMapTimer = 3;
+		}
+	}
+
 	if(!YoutuberStartEvent) YoutuberStartEvent = true; // allowing them to start events again
 	if(PlayerVotedMap > 0) 
 	{
@@ -10069,6 +10095,8 @@ new bool:MonsterMode;
 
 new bool:longerCopChase;
 
+new bool:DCPM_Cooldown;
+
 new mvpdude;
 
 new N_word_count = 0;
@@ -10079,7 +10107,11 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 
+	ActiveLobbyMap = random(sizeof(LobbySpawns));
+	LobbyMapTimer = 3;
+
 	MINIMUM_WAR_MEMBERS = 3;
+	DCPM_Cooldown = false;
 	SetTimer("HourUpdateTimer", 3600000, true);
 	ClanWarOn = false;
 	BombPlanted = false;
@@ -13784,8 +13816,7 @@ CMD:acceptduel(playerid, const params[])
 #if defined dcconnector_included
 CMD:dcpm(playerid, const params[])
 {
-	new cooldown = GetPVarInt(playerid, "DC_PM_CD");
-
+	if(DCPM_Cooldown) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}DCPM has been used by a player too recently! Please wait a few minutes...");
 	if (PlayerInfo[playerid][Score] <= 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need atleast 500 score to use this.");
 	if(PlayerInfo[playerid][Admin] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're an admin! No need for you to use this!");
 
@@ -13800,25 +13831,24 @@ CMD:dcpm(playerid, const params[])
 		}
 	}
 
-	if(cooldown == 0) SendClientMessageEx(playerid, COLOR_DARKRED, "Abuse this and you will end up being banned. DO NOT use this if you have no idea what this is.");
-	if(gettime() < cooldown && cooldown != 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are sending messages too fast! Wait a bit.");
-	
    	new iText[256];
  	if( sscanf ( params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dcpm (message)");
 	
 	SendDCByName(CHAN_STAFF, "!dcpm %s %d %s", PlayerName(playerid), playerid, iText);
 
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have sent the message to all the staff available in discord bot.");
-	if(cooldown == 0) 
-	{
-		SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Abuse/spamming of this command is severely punishable!");
 
-		SendClientMessageEx(playerid, COLOR_DARKRED, "Abuse this and you will end up being banned. DO NOT use this if you have no idea what this is.");
-	}
-	
-
-	SetPVarInt(playerid, "DC_PM_CD", gettime() + 10);
+	SetTimer("AllowDCPM", 180000, false);
+	DCPM_Cooldown = true;
  	return 1;
+}
+forward AllowDCPM();
+public AllowDCPM()
+{
+	if(!DCPM_Cooldown) return 0;
+
+	DCPM_Cooldown = false;
+	return 1;
 }
 
 CMD:dchat(playerid, const params[])
@@ -14040,9 +14070,9 @@ public OnPlayerRequestClass(playerid, classid)
 	}
 	else if(PlayerInfo[playerid][LoggedIn] == true)
 	{
-		new spawnLoc = random(sizeof(LobbySpawns));
+		new spawnLoc = random(2);
 
-		SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[spawnLoc][0], LobbySpawns[spawnLoc][1], LobbySpawns[spawnLoc][2], LobbySpawns[spawnLoc][3], 0, 0, 0, 0, 0, 0);
+		SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 		SpawnPlayer(playerid);
 		return 0;
 	}
@@ -14291,7 +14321,7 @@ public OnPlayerFinishedDownloading(playerid, virtualworld)
 		TogglePlayerControllable(playerid, false);
 
 
-		new CamPos = random(sizeof(ConnectCameras));
+		new CamPos = ActiveLobbyMap;
 
 		SetPlayerPos(playerid, ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]);
 		SetPlayerCameraPos(playerid,  ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]);
@@ -15697,7 +15727,7 @@ public OnPlayerConnect(playerid)
 	
 	TextDrawShowForPlayer(playerid, LogoText);
 
-	new CamPos = random(sizeof(ConnectCameras));
+	new CamPos = ActiveLobbyMap;
 
 	SetPlayerPos(playerid, ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]+10.0);
 	SetPlayerCameraPos(playerid,  ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]);
@@ -16363,7 +16393,14 @@ CMD:requestcar(playerid)
 {
 	if(HasRequestedCar[playerid]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have already requested a car!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are not in copchase!");
-	if(PlayerInfo[playerid][Score] < 5000) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request a car below 5000 score!");
+	if(PlayerInfo[playerid][Donator] < 4)
+	{
+		if(PlayerInfo[playerid][Score] < 5000) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request a car below 5000 score!");
+	}
+	else
+	{
+		if(PlayerInfo[playerid][Score] < 2000) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You, as a platinum+ donator, can't request a car below 2000 score!");
+	}
 	if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request cars inside interiors!");
 	if(gameMap == 5 || gameMap == 6 || gameMap == 7 || gameMap == 8 || gameMap == 9) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command during events!");
 
@@ -25951,29 +25988,29 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 22:
 			{
-				damage = 25.5;
+				damage = 23.5;
 				penetration = 0.0;
-				if(bodypart == 9) damage += 17.6;
+				if(bodypart == 9) damage += 16.5;
 			}
 			case 23:
 			{
-				damage = 30.5;
+				damage = 22.5;
 				penetration = 0.0;
-				if(bodypart == 9) damage += 15.6;
+				if(bodypart == 9) damage += 15.5;
 				if(tazerEquipped[playerid] || PlayerInfo[playerid][UsingSTIMBullets]) { damage = 0; penetration = 0; }
 			}
 			case 25:
 			{
-				damage = 40.0;
+				damage = 42.5;
 				penetration = 0.0;
 				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
 				{
-					damage = 55.0; //60.0
-					penetration = 70.0; //80.0
+					damage = 60.0; //60.0
+					penetration = 75.0; //80.0
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 				{
-					damage = 40.0; //45.9
+					damage = 43.5; //45.9
 					penetration = 65.0; //70.0
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
@@ -25990,7 +26027,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					if(GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 					{
-						damage += 20.0;
+						damage += 23.0;
 						penetration += 5.0;
 					}
 					else if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 20.0)
@@ -26004,7 +26041,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			case 33:
 			{
 				damage = 50.0;
-				penetration = 100.0;
+				penetration = 150.0;
 				if(bodypart == 9)
 				{
 					if(GetVehicleModel(GetPlayerVehicleID(damagedid) != 409))
@@ -26022,42 +26059,42 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			case 34:
 			{
 				damage = 40.0;
-				penetration = 100.0;
+				penetration = 150.0;
 				if(bodypart == 9)
 				{
 					damage = 169.0;
-					penetration = 100.0;
+					penetration = 150.0;
 				}								
 			}
 			case 26:
 			{
-				damage = 19.5;
+				damage = 20.0;
 				penetration = 30.0;
 				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
 				{
-					damage = 29.0;
-					penetration = 67.69;
+					damage = 30.0;
+					penetration = 67.5;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 				{
-					damage = 27.0;
+					damage = 27.5;
 					penetration = 30.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
 				{
-					damage = 23.0;
+					damage = 23.5;
 					penetration = 20.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 25.0)
 				{
-					damage = 21.0;
+					damage = 21.5;
 					penetration = 0.0;
 				}
 				if(bodypart == 9)
 				{
 					if(GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 					{
-						damage += 10.0;
+						damage += 12.5;
 						penetration += 10.0;
 					}
 					else if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0)
@@ -26068,11 +26105,11 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 27:
 			{
-				damage = 25.0;
-				penetration = 30.0;
+				damage = 22.5;
+				penetration = 27.5;
 				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
 				{
-					damage = 30.0;
+					damage = 27.5;
 					penetration = 75.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
@@ -26094,8 +26131,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					if(GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 					{
-						damage += 10.0;
-						penetration += 5.0;
+						damage += 12.0;
+						penetration += 10.0;
 					}
 					else if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0)
 					{
@@ -26105,15 +26142,15 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 28:
 			{
-				damage = 19.75;
+				damage = 18.5;
 				penetration = 25.5;
 				if(bodypart == 9) { damage += 4.5; penetration = 80.0; }
 			}
 			case 29:
 			{
-				damage = 20.5;
-				penetration = 45.0;
-				if(bodypart == 9) { damage += 5.5; penetration = 60.0; }
+				damage = 19.5;
+				penetration = 50.0;
+				if(bodypart == 9) { damage += 6.5; penetration = 70.0; }
 			}
 			case 32:
 			{
@@ -26123,34 +26160,34 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 31:
 			{
-				damage = 17.0;
-				penetration = 60.0;
+				damage = 17.5;
+				penetration = 61.0;
 				if(bodypart == 9) 
 				{
 					if(!IsPlayerInAnyVehicle(playerid))
 					{
-						damage += 15.0;
+						damage += 13.5;
 					}
-					else damage += 10.0;
+					else damage += 12.5;
 				}
 			}
 			case 30:
 			{
-				damage = 18.5;
-				penetration = 60.0;
+				damage = 18.25;
+				penetration = 62.0;
 				if(bodypart == 9) 
 				{
 					if(!IsPlayerInAnyVehicle(playerid))
 					{
-						damage += 20.0;
+						damage += 17.0;
 					}
-					else damage += 14.0;
+					else damage += 14.5;
 				}
 			}
 			case 24:
 			{
-				damage = 47.5;
-				penetration = 40.0;
+				damage = 45.5;
+				penetration = 35.0;
 				switch(bodypart)
 				{
 					case 7, 8: 
@@ -26160,7 +26197,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					}
 					case 9: 
 					{ 
-						damage += 30.5; 
+						damage += 27.5; 
 						penetration = 90.0; 
 					}
 					case 5, 6: 
@@ -32277,7 +32314,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 			}
 		}
 
-		if(!IsPlayerInRangeOfPoint(playerid, 40.0, LobbySpawns[0][0], LobbySpawns[0][1], LobbySpawns[0][2]))
+		if(!IsPlayerInRangeOfPoint(playerid, 40.0, LobbySpawns[ActiveLobbyMap][0][0], LobbySpawns[ActiveLobbyMap][0][1], LobbySpawns[ActiveLobbyMap][0][2]))
 		{ // Won't spawn corpse in lobbies!
 			CreateCorpse(playerid);
 		}
@@ -32534,6 +32571,10 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 	if(killerid != INVALID_PLAYER_ID)
 	{
+		PlayerInfo[playerid][Deaths]++;	
+		PlayerInfo[killerid][Kills]++;
+		PlayerInfo[killerid][WeeklyKills]++;
+
 		#if defined dcconnector_included
 		if(PlayerInfo[playerid][inGame])
 		{
@@ -32598,9 +32639,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 
 		if((PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2) || Iter_Contains(WarMembers, playerid) || inDM[playerid] > -1)
-		{		
-			PlayerInfo[killerid][Kills]++;
-			PlayerInfo[killerid][WeeklyKills]++;
+		{	
 
 			if(PlayerInfo[killerid][ClanID] != -1)
 			{
@@ -32616,9 +32655,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 					}
 					else ClanData[clanIter][Kills]++;
 				}
-			}
-
-			PlayerInfo[playerid][Deaths]++;		
+			}		
 
 			if(PlayerInfo[playerid][ClanID] != -1)
 			{
@@ -38477,11 +38514,25 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /grantfugitive /motd /reloadclans /omakeadmin /agivetokens /makedonator", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber /rewardactivity", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /wardebug /bombdebug /weaponac", AdminLevelNameEx(6, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/forceanonymousall /forceanonymous", AdminLevelNameEx(6, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/forceanonymousall /forceanonymous /changelobbymap", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:changelobbymap(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
+	new minmembers;
+	if(sscanf(params, "i", minmembers)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] changelobbymap [map ID]");
+	if(minmembers > 2 || minmembers < 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Available map IDs are 0, 1, and 2!");
+	if(minmembers == ActiveLobbyMap) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This is already the active lobby map!");
+
+	ActiveLobbyMap = minmembers;
+	SendAdminMessage(sprintf("Management %s has changed the lobby map to ID %d.", PlayerName(playerid, true), minmembers), 5);
+	if(!PlayerInfo[playerid][Anonymous]) SendClientMessageToAllEx(COLOR_ACMD, "[SERVER] Management %s has changed the active lobby map to ID %d!", minmembers);
 	return 1;
 }
 CMD:rewardclans(playerid)
@@ -39043,14 +39094,14 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{FFFFFF} [NEW] Added {ffff00}[DAILY QUESTS] (/quests){FFFFFF}, every day quests will be randomized and progress is saved per day.\n");
-    strcat(update, "{00FF00}[+]{FFFFFF} Added Ruby Donator rank in (/donators).\n");
-    strcat(update, "{00FF00}[+]{FFFFFF} Added a message to notify all players when someone buys a lotto.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Players can no longer use {ffff00}(/callsign){ffffff} if they are muted.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed cops can shoot fugitives' vehicles without shot tag.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Cops can no longer try to cuff players who has shot tag.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} {FFFF00}[STAFF]{FFFFFF} Damage logs were fixed.\n");
-    strcat(update, "{FF0000}[-]{FFFFFF} Removed /firstperson because of a bug. (noob tw1tch)\n");
+    strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}Lobby maps will now automatically change every 3 hours!{ffffff} There's three lobby maps right now (ones we've used in the past).\n");
+    strcat(update, "{00FF00}[+]{FFFFFF} Kills and deaths will now ALWAYS count if you were killed by another player, no matter if you died in cop chase, deathmatch, clan war, etc.\n");
+    strcat(update, "{00FF00}[+]{FFFFFF} Platinum donators+ can now use /requestcar with 2,000 score. For donator levels below, it stays the same as before.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Every weapon{ffffff}'s stats have been altered! The damages are now a bit weaker for pistols and SMGs, stronger for ARs and shotguns.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Altered the DCPM cooldown system so it now has a global cooldown (can be used every 3 minutes).\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} (Finally) fixed the bug where a roadblock would stay at the SF tolls despite roadblocks being disabled.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where one person could use /voteyes in a vote kick multiple times.\n");
+    //strcat(update, "{FF0000}[-]{FFFFFF} Removed /firstperson because of a bug. (noob tw1tch)\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -39270,6 +39321,7 @@ CMD:voteyes(playerid)
 	if(VoteKick[VoteAgainst] == playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't vote to kick yourself!");
 
 	VoteKick[YesKickVotes]++;
+	VoteKickVoted[playerid] = true;
 	SendClientMessage(playerid, COLOR_GREEN, "Thank you for voting.");
 	SendClientMessageToAllEx(0xFF4221FF, "[VOTE KICK]{ffffff} %d players have voted to kick %s.", VoteKick[YesKickVotes], PlayerName(VoteKick[VoteAgainst]));
 
