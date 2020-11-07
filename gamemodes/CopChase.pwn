@@ -93,7 +93,7 @@
 #include "mapping\adminjail.pwn" 
 #include "mapping\palominosheriff.pwn" 
 #include "mapping\mixedmaps.pwn" 
-#include "mapping\parkour.pwn" 
+#include "mapping\parkour.pwn"
 #include "mapping\ls-sf_bridge.pwn"
 #include "mapping\bus_station.pwn" 
 #include "mapping\ls_station.pwn" 
@@ -3645,7 +3645,7 @@ Float: GetPlayerMaxHealth(target)
 	}
 
 	if(GameModifier[ONE_HP] == true) hp = 1.0;
-	if(GameModifier[DOUBLE_HP] == true) hp *= 2.0;
+	if(GameModifier[DOUBLE_HP] == true) hp = 250.0;
 
 	return hp;
 }
@@ -16770,7 +16770,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								
 								reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
 
-								SetPlayerHealth(target, 50);
+								SetPlayerHealth(target, GameModifier[ONE_HP] == true ? 1.0 : 50.0);
 								TogglePlayerControllable(target, true);
 								ClearAnimationsEx(playerid, 1);
 								GivePlayerTokens(playerid, 50);
@@ -26353,8 +26353,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 24:
 			{
-				damage = 45.5;
-				penetration = 35.0;
+				damage = 47.0;
+				penetration = 37.5;
 				switch(bodypart)
 				{
 					case 7, 8: 
@@ -26380,8 +26380,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(Iter_Contains(WarMembers, playerid)) damage = damage*1.35; // making it more fun kinda
 
-		if(GameModifier[INSANE_DAMAGE] == true) damage *= 2.5;
-		if(GameModifier[ONE_SHOT_KILL] == true) damage *= 1000.0;
+		if(GameModifier[INSANE_DAMAGE] == true) damage *= 2.75;
+		if(GameModifier[ONE_SHOT_KILL] == true) damage = 69420.0;
 
 		if(GodMode[damagedid] == true)
 		{
@@ -29565,6 +29565,18 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		if(PlayerInfo[i][inGame] == true)
 		{
 			if(GameModifier[ONE_HP] == true) SetPlayerArmour(i, 0.0);
+
+			SendClientMessageEx(i, 0xf58d42, "|========> ACTIVE MODIFIERS <========|");
+			new cnt = 0;
+			for(new j = 0 ; j < sizeof(GameModifier); j++)
+			{
+				if(GameModifier[j] == true)
+				{
+					SendClientMessageEx(j, -1, "-> {ffff77}%s", GetModifierName(j));
+					cnt++;
+				}
+			}
+			if(cnt == 0) SendClientMessageEx(i, COLOR_ACMD, "None!");
 		}
 	}
 
@@ -38765,8 +38777,8 @@ CMD:gm(playerid) return cmd_gamemodifiers(playerid);
 CMD:gamemodifiers(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
-	if(PlayerInfo[playerid][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Some modifiers (like one HP) will not update instantly!");
-
+	
+	if(PlayerInfo[playerid][inGame]) SendClientMessageEx(playerid, COLOR_ACMD, "[!] Some modifiers (like one HP) will not update instantly!");
 	ShowGameModifierDialog(playerid);
 	return 1;
 }
