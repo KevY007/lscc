@@ -406,7 +406,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.7-R2"
+#define SCRIPT_VERSION             			"5.6.8"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -645,6 +645,102 @@ new ReportHandledBy[MAX_PLAYERS];
 new NumberOfReports = 0;
 #define MAX_REPORTS 15
 #define REPORT_DELETE_TIME 120000 // Time after which the report will be cleared (in ms).
+
+
+new bool:GameModifier[7];
+#define		MONSTER_MODE  0
+#define		DOUBLE_HP  1
+#define		ONE_HP  2
+#define		ONE_SHOT_KILL  3
+#define		INSANE_DAMAGE  4
+#define		HAPPY_HOURS  5
+#define		FRIENDLY_FIRE  6
+
+GetModifierName(mod)
+{
+	new name[24];
+	switch(mod)
+	{
+		case MONSTER_MODE: format(name, 24, "Monster Mode");
+		case DOUBLE_HP: format(name, 24, "Double Health");
+		case ONE_HP: format(name, 24, "One HP");
+		case ONE_SHOT_KILL: format(name, 24, "One-Shot Kill");
+		case INSANE_DAMAGE: format(name, 24, "Insane Damage");
+		case HAPPY_HOURS: format(name, 24, "Happy Hours");
+		case FRIENDLY_FIRE: format(name, 24, "Friendly Fire");
+	}
+	return name;
+}
+
+ToggleGameModifier(playerid, mod)
+{
+	if(mod == DOUBLE_HP && GameModifier[DOUBLE_HP] == false){
+		if(GameModifier[ONE_HP] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't turn this on because modifier {ffff00}ONE HP{ffffff} is on!");
+	}
+	if(mod == ONE_HP && GameModifier[ONE_HP] == false){
+		if(GameModifier[DOUBLE_HP] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't turn this on because modifier {ffff00}DOUBLE HP{ffffff} is on!");
+	}	
+	if(mod == ONE_SHOT_KILL && GameModifier[ONE_SHOT_KILL] == false){
+		if(GameModifier[INSANE_DAMAGE] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't turn this on because modifier {ffff00}INSANE DAMAGE{ffffff} is on!");
+	}
+	if(mod == INSANE_DAMAGE && GameModifier[INSANE_DAMAGE] == false){
+		if(GameModifier[ONE_SHOT_KILL] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't turn this on because modifier {ffff00}ONE SHOT KILL{ffffff} is on!");
+	}
+
+	if(mod == MONSTER_MODE)
+	{
+		GameModifier[MONSTER_MODE] = !GameModifier[MONSTER_MODE];
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[MONSTER_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		return 1;
+	}
+	else if(mod == DOUBLE_HP)
+	{
+		GameModifier[DOUBLE_HP] = !GameModifier[DOUBLE_HP]; 
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[DOUBLE_HP] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		return 1;
+	}
+	else if(mod == ONE_HP)
+	{
+		GameModifier[ONE_HP] = !GameModifier[ONE_HP]; 
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_HP] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		return 1;
+	}
+	else if(mod == ONE_SHOT_KILL)
+	{
+		GameModifier[ONE_SHOT_KILL] = !GameModifier[ONE_SHOT_KILL]; 
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_SHOT_KILL] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		return 1;
+	}
+	else if(mod == INSANE_DAMAGE)
+	{
+		GameModifier[INSANE_DAMAGE] = !GameModifier[INSANE_DAMAGE]; 
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[INSANE_DAMAGE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		return 1;
+	}
+	else if(mod == HAPPY_HOURS)
+	{
+		GameModifier[HAPPY_HOURS] = !GameModifier[HAPPY_HOURS]; 
+		if(GameModifier[HAPPY_HOURS] == true)
+		{				
+			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {00c8ff}%s has activated Happy Hours! You will now receive double tokens in copchase.", PlayerName(playerid, true));
+			SendRconCommand("hostname [0.3.DL] Los Santos Copchase - DOUBLE TOKENS!");
+		}
+		else
+		{
+			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {FF413B}%s has disabled Happy Hours! You will no longer receive double tokens in copchase.", PlayerName(playerid, true));
+			SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
+		}
+		return 1;
+	}
+	else if(mod == FRIENDLY_FIRE)
+	{ 
+		GameModifier[FRIENDLY_FIRE] = !GameModifier[FRIENDLY_FIRE]; 
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		return 1;
+	}
+	
+	return 1;
+}
 
 enum ReportData
 {
@@ -1684,13 +1780,11 @@ new Float:PTP_Destination[][3] =
 	{-703.9763,955.1984,12.4000} // PRESIDENT HOUSE
 };
 
-new bool:HappyHours;
-
 GivePlayerTokens(playerid, tokens)
 {
 	new amount = tokens;
 	if(PlayerInfo[playerid][Donator] >= 5) amount = (amount*2);
-	if(HappyHours == true) amount = (amount*2);
+	if(GameModifier[HAPPY_HOURS] == true) amount = (amount*2);
 
 	PlayerInfo[playerid][Tokens] += amount;
 
@@ -2784,7 +2878,7 @@ RappelPlayer(playerid)
 NotFalling(playerid)
 {
 	DestroyLineSegment(Rope[playerid]);
-	ClearAnimations(playerid);
+	ClearAnimationsEx(playerid);
 	IsRappelling[playerid] = 0;
 	KillTimer(LandingChecker[playerid]);
 	SetPlayerHealth(playerid, PlayerHealth[playerid]);
@@ -2922,7 +3016,15 @@ CreateCorpse(playerid)
 	Iter_Add(Corpses, eCID);
 
 	UpdateCorpse(eCID);
+
+	SetTimerEx("AutoDeleteCorpse", 60000, false, "i", eCID);
     return eCID;
+}
+forward AutoDeleteCorpse(cid);
+public AutoDeleteCorpse(cid)
+{
+	RemoveCorpse(cid);
+	return 1;
 }
 
 public OnPlayerGiveDamageDynamicActor(playerid, actorid, Float:amount, weaponid, bodypart)
@@ -3542,6 +3644,9 @@ Float: GetPlayerMaxHealth(target)
 		else if(PlayerInfo[target][Donator] == 5) hp += 35.0;
 	}
 
+	if(GameModifier[ONE_HP] == true) hp = 1.0;
+	if(GameModifier[DOUBLE_HP] == true) hp *= 2.0;
+
 	return hp;
 }
 
@@ -3862,8 +3967,12 @@ new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
     	{2023.9700,-2036.1389,4421.7646,184.5121}
 	},
 	{	// 2 - The stolen PD map lobby [From March?]
-		{1211.6552, 1333.9081, 3011.0786, 180.0},
-		{1208.0001, 1333.4232, 3011.4956, 180.0}
+		{1211.6552, 1333.9081, 3011.0786, 0.0},
+		{1208.0001, 1333.4232, 3011.4956, 0.0}
+	},
+	{	// 3 - :smirk: sex lobby
+		{1563.3541,-1683.8105,16.1958,1.1769},
+		{1560.5323,-1683.5651,16.1958,1.1769}
 	}
 };
 
@@ -3882,6 +3991,12 @@ new Float:ConnectCameras[/*Active Lobby ID*/][][] =
 		{2029.6533, -2064.4397, 4423.1157}
 	},
 	{	// Stolen PD map lobby, ID 2
+		{1214.8922, 1348.5804, 3013.9504},
+		{1205.1992, 1348.6625, 3012.0173},
+		{1214.6112, 1347.6218, 3013.7920},
+		{1205.5381, 1347.7228, 3011.9851}
+	},
+	{	// sex insus lobby, too lazy to put new coords, ID 3
 		{1214.8922, 1348.5804, 3013.9504},
 		{1205.1992, 1348.6625, 3012.0173},
 		{1214.6112, 1347.6218, 3013.7920},
@@ -9164,7 +9279,7 @@ CMD:enter(playerid)
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("Unfreeze", 2500, false, "d", playerid);
+		SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
 
 		SetPlayerPos(playerid, 1450.0000, -1001.0000, 1001.5500);
 		SetPlayerFacingAngle(playerid, 180.0);
@@ -9172,12 +9287,6 @@ CMD:enter(playerid)
 		SetPlayerInterior(playerid, 1);
 
 		SetTimerEx("SetPlayerWorld", 2800, false, "dd", playerid, 23);
-
-		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
-		{
-			SetPlayerShot(playerid, "Barricaded Suspects");
-			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
-		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1433.8127, -968.4239, 37.3910)) // Bank Back Entrance
 	{
@@ -9186,7 +9295,7 @@ CMD:enter(playerid)
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("Unfreeze", 2500, false, "d", playerid);
+		SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
 
 		SetPlayerPos(playerid, 1416.3000, -1023.3600, 1001.5);
 		SetPlayerFacingAngle(playerid, 0.0);
@@ -9195,11 +9304,6 @@ CMD:enter(playerid)
 
 		SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 23);
 
-		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
-		{
-			SetPlayerShot(playerid, "Barricaded Suspects");
-			if(copsCanEnter == false && copsEnterTimer == false) CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
-		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1797.4961, -1578.8918, 14.0853)) // County Jail Entrance
 	{
@@ -9209,7 +9313,7 @@ CMD:enter(playerid)
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("Unfreeze", 2500, false, "d", playerid);
+		SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
 
 		SetPlayerPos(playerid, 277.9253, 1944.7454, 1401.0859);
 		SetPlayerFacingAngle(playerid, 0.0);
@@ -9217,16 +9321,6 @@ CMD:enter(playerid)
 		SetPlayerInterior(playerid, 1);
 
 		SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 22);
-
-		if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
-		{
-			SetPlayerShot(playerid, "Barricaded Suspects");
-			if(copsCanEnter == false && copsEnterTimer == false)
-			{
-				CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
-				copsEnterTimer = true;
-			}
-		}
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1772.3499, -1548.4374, 9.9063)) // Yard -> Cell block
 	{
@@ -9295,7 +9389,7 @@ CMD:enter(playerid)
 			new time = 2500;
 			if(TeleportInfo[i][FreezeTime] > 0) time = TeleportInfo[i][FreezeTime];
 
-			SetTimerEx("Unfreeze", time + GetPlayerPing(playerid), false, "d", playerid);
+			SetTimerEx("UnfreezeInInterior", time + GetPlayerPing(playerid), false, "d", playerid);
 			
 			SetPlayerPos(playerid, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ]);
 			SetPlayerFacingAngle(playerid, TeleportInfo[i][iA]);
@@ -9332,16 +9426,6 @@ CMD:enter(playerid)
 			if(TeleportInfo[tid][TeleportType] != 0 && isTeleportRobbed[i] == false && PlayerInfo[playerid][currentTeam] == 2) strcat(msgTp, " , /rob"); // if tp is robbable				
 			SendClientMessageEx(playerid, COLOR_DARKGREENLSRP, "|____________________[%s]____________________|", TeleportInfo[tid][Name]);
 			SendClientMessageEx(playerid, COLOR_GREY, msgTp);			
-
-			if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
-			{
-				SetPlayerShot(playerid, "Barricaded Suspects");
-				if(copsCanEnter == false && copsEnterTimer == false)
-				{
-					CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
-					copsEnterTimer = true;
-				}
-			}
 
 			foreach(new iff : Fugitives)
 			{
@@ -9440,7 +9524,7 @@ public breakIntoBuilding(playerid, tpid)
 		UpdateDynamic3DTextLabelText(BarricadedText[tpid], 0xFF5429FF, "** DOOR IS PARTIALLY BROKEN (( STOPPED BREAKING IN )) **");
 	}
 	if(canPass == true){
-		ClearAnimations(playerid, 1);
+		ClearAnimationsEx(playerid, 1);
 		TogglePlayerControllable(playerid, true);
 		BarricadedDoor[tpid] = false;
 		DoorBeingRammed[tpid] = false;
@@ -10012,8 +10096,8 @@ public HourUpdateTimer()
 		LobbyMapTimer--;
 		if(LobbyMapTimer == 0)
 		{
-			new newMap = random(sizeof(LobbySpawns));
-			while(newMap == ActiveLobbyMap){ newMap = random(sizeof(LobbySpawns)); } // preventing same lobby map twice in a row
+			new newMap = random(sizeof(LobbySpawns)-1);
+			while(newMap == ActiveLobbyMap){ newMap = random(sizeof(LobbySpawns)-1); } // preventing same lobby map twice in a row
 			
 			ActiveLobbyMap = newMap;
 			SendClientMessageToAllEx(COLOR_ACMD, "[SERVER]{ffffff} Three hours have passed, the lobby map has been changed to map ID {ffff00}%d{ffffff}! {c9c9c9}(use /lobby to spawn there)", newMap);
@@ -10091,8 +10175,6 @@ public LotteryTimer()
 
 new bool:HasRequestedCar[MAX_PLAYERS];
 
-new bool:MonsterMode;
-
 new bool:longerCopChase;
 
 new bool:DCPM_Cooldown;
@@ -10107,7 +10189,7 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 
-	ActiveLobbyMap = random(sizeof(LobbySpawns));
+	ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
 	LobbyMapTimer = 3;
 
 	MINIMUM_WAR_MEMBERS = 3;
@@ -10127,7 +10209,6 @@ public OnGameModeInit()
 	YoutuberStartEvent = true;
 
 	canPrisonersExit = false;
-	MonsterMode = false;
 	longerCopChase = false;
 
 	SetTimer("MinuteUpdateTimer", 60000, true);
@@ -10473,6 +10554,11 @@ public OnGameModeInit()
     Create3DTextLabel("Vinewood Bank\n/exit or press [H]", COLOR_GOLD, 1416.3000, -1023.3600, 1001.5, 40.0, 23, 1);
     CreatePickup(1274, 23, 1416.3000, -1023.3600, 1001.5, 23);
 
+	new jebeni_zec = CreateActor(20055, 2009.8357,-2058.9541,4421.7739,180.4204);// the bunny skin from ancient lobby
+	SetActorVirtualWorld(jebeni_zec, 1);
+	ApplyActorAnimation(jebeni_zec, "MISC", "Idle_Chat_02", 4.1, 0, 0, 0, 1, 0);
+	ApplyActorAnimation(jebeni_zec, "MISC", "Idle_Chat_02", 4.1, 0, 0, 0, 1, 0);
+
 	new fbitalker = CreateActor(286, 1497.1124,-1065.7664,153.1653,269.8350); // FBI agent talking on the microphone
 	SetActorVirtualWorld(fbitalker, 1);
 	ApplyActorAnimation(fbitalker, "MISC", "Idle_Chat_02", 4.1, 0, 0, 0, 1, 0);
@@ -10777,6 +10863,8 @@ CMD:sendalltolobby(playerid, const params[])
 		TogglePlayerSpectating(id, false);
 		gSpectateID[id] = INVALID_PLAYER_ID;
 		gSpectateType[id] = SPEC_TYPE_NONE;
+		new spawnLoc = random(2);
+		SetSpawnInfo(id, 0, PlayerInfo[id][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 		SpawnPlayer(id);
 	}
 	SendAdminMessage(sprintf("%s sent all players to lobby.", PlayerName(playerid, true)));
@@ -11383,7 +11471,7 @@ CMD:setskin(playerid, const params[])
     new bool:match = true;
     if(hp < 0) match = false;
     if(match == false) return SendClientMessageEx(playerid, COLOR_RED, "Invalid skin id!");
-    if(PlayerInfo[playerid][Admin] < 6) if(hp >= 20055 && hp <= 20065) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not the server owner!");
+    if(PlayerInfo[playerid][Admin] < 6) if(hp >= 20055 && hp <= 20106) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not the server owner!");
 	SetPlayerSkin(id, hp);
 	for(new pos = 0; pos < 10; pos++) RemovePlayerAttachedObject(id, pos);
     return 1;
@@ -11528,6 +11616,8 @@ CMD:sendtolobby(playerid, const params[])
 	TogglePlayerSpectating(id, false);
 	gSpectateID[id] = INVALID_PLAYER_ID;
 	gSpectateType[id] = SPEC_TYPE_NONE;
+	new spawnLoc = random(2);
+	SetSpawnInfo(id, 0, PlayerInfo[id][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(id);
     SendAdminMessage(sprintf("%s sent %s to lobby", PlayerName(playerid, true), PlayerName(id, true)));
     return 1;
@@ -11690,7 +11780,7 @@ public arrestComplete(playerid)
   	PlayerInfo[playerid][currentTeam] = 0;
   	PlayerInfo[playerid][inGame] = false;
   	playerCuffed[playerid] = false;
-	ClearAnimations(playerid);
+	ClearAnimationsEx(playerid);
 	TogglePlayerControllable(playerid, true);
 	SetPlayerSpecialAction(playerid, SPECIAL_ACTION_NONE);
 	SpawnPlayer(playerid);
@@ -11773,7 +11863,7 @@ public CompletePlayerCuff(target, playerid)
 			if(IsPlayerInRangeOfPoint(playerid, 2.5, pX, pY, pZ))
 			{
 				TogglePlayerControllable(target, true);
-				ClearAnimations(target);
+				ClearAnimationsEx(target);
 				KillTimer(tazeTimer[target]);
 				SetPlayerSpecialAction(target, SPECIAL_ACTION_CUFFED);
 				playerCuffed[target] = true;
@@ -12199,6 +12289,8 @@ ForceToLobby(playerid)
 		&& !Iter_Contains(AdminVehicles, gameVehicle[playerid]) && !Iter_Contains(Rentals, gameVehicle[playerid])) 
 			Iter_Remove(FreeroamVehicles, gameVehicle[playerid]), DestroyVehicle(gameVehicle[playerid]), gameVehicle[playerid] = INVALID_VEHICLE_ID;
     }
+	new spawnLoc = random(2);
+	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
 	if(IsValidVehicle(gameVehicle[playerid]))
     {
@@ -12322,6 +12414,8 @@ CMD:lobby(playerid, const params[])
     		SetPVarInt(playerid, "InDuel", -1);
     		SendClientMessageEx(target, COLOR_LIGHTGREEN, "[>] {FFFFFF}You won your duel against %s.", PlayerName(playerid, true));
     		SendClientMessageEx(playerid, COLOR_TOMATO, "[>] {FFFFFF}You lost your duel against %s for doing /lobby.", PlayerName(target, true));
+			new spawnLoc = random(2);
+			SetSpawnInfo(target, 0, PlayerInfo[target][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
     		SpawnPlayer(target);
     	}
     }
@@ -12351,6 +12445,8 @@ CMD:lobby(playerid, const params[])
 			Iter_Remove(FreeroamVehicles, gameVehicle[playerid]), DestroyVehicle(gameVehicle[playerid]), gameVehicle[playerid] = INVALID_VEHICLE_ID;
     }
 
+	new spawnLoc = random(2);
+	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
 	if(IsValidVehicle(gameVehicle[playerid]))
     {
@@ -14058,6 +14154,13 @@ public OnPlayerText(playerid, text[])
  		NearMessage(playerid,stringa,COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
 	}
     return 0;
+}
+
+public OnPlayerRequestSpawn(playerid)
+{
+	new spawnLoc = random(2);
+	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+	return 1;
 }
 
 public OnPlayerRequestClass(playerid, classid)
@@ -16266,7 +16369,11 @@ public OnPlayerDisconnect(playerid, reason)
     		SendClientMessageEx(target, COLOR_LIGHTGREEN, "[>] {FFFFFF}You won your duel against %s.", PlayerName(playerid, true));
 
 			if(!PlayerInfo[target][inGame])
+			{			
+				new spawnLoc = random(2);
+				SetSpawnInfo(target, 0, PlayerInfo[target][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
     			SpawnPlayer(target);
+			}
     	}
     }
 
@@ -16527,6 +16634,18 @@ CMD:world(playerid, const params[])
 	return 1;
 }
 
+ClearAnimationsEx(playerid, sync = 1){
+
+	if(!IsPlayerConnected(playerid) || !IsPlayerSpawned(playerid)) return 0;
+
+	ClearAnimations(playerid, sync);
+
+	new Float:position[3];
+	GetPlayerPos(playerid, position[0], position[1], position[2]);
+	SetPlayerPos(playerid, position[0], position[1], position[2]);
+	return 1;
+}
+
 forward public PlayerActionTimer(playerid, action_type, target);
 public PlayerActionTimer(playerid, action_type, target)
 {
@@ -16546,7 +16665,7 @@ public PlayerActionTimer(playerid, action_type, target)
 		if(cancelledAction[playerid])
 		{
 			SetPlayerChatBubble(playerid, "(( ACTION CANCELLED ))", COLOR_YELLOW, 12.0, 2000);	
-			ClearAnimations(playerid);
+			ClearAnimationsEx(playerid);
 			TogglePlayerControllable(playerid, true);
 
 			SendClientMessage(playerid, COLOR_RED, ">>{ffffff} You have cancelled your action and... nothing happened.");	
@@ -16568,7 +16687,7 @@ public PlayerActionTimer(playerid, action_type, target)
 		}
 		else if(!cancelledAction[playerid])
 		{
-			ClearAnimations(playerid);
+			ClearAnimationsEx(playerid);
 			TogglePlayerControllable(playerid, true);
 
 			switch(action_type)
@@ -16653,7 +16772,7 @@ public PlayerActionTimer(playerid, action_type, target)
 
 								SetPlayerHealth(target, 50);
 								TogglePlayerControllable(target, true);
-								ClearAnimations(playerid, 1);
+								ClearAnimationsEx(playerid, 1);
 								GivePlayerTokens(playerid, 50);
 								ShowPlayerRewards(playerid, "+50 TOKENS");
 								SendClientMessageEx(playerid, COLOR_GREEN, "[REVIVE]{FFFFFF} You've received 50 tokens for reviving your teammate. (%s)", PlayerName(target));
@@ -16686,6 +16805,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								SendClientMessageEx(target, COLOR_ACMD, "[REVIVE]{FFFFFF} You are currently dead, %s's revive attempt has failed!", PlayerName(playerid));
 								SendClientMessageEx(playerid, COLOR_ACMD, "[REVIVE]{FFFFFF} %s is now dead, you can't revive them anymore!", PlayerName(target));						
 								ApplyAnimation(target, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+								ClearAnimationsEx(playerid, 1);
 							}
 						}
 						else
@@ -17081,7 +17201,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					if(playerTazed[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[INTERIOR ROBBERY]{ffffff} Robbery failed - You are tazed/beanbagged!");
 					if(isTeleportRobbed[target] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[INTERIOR ROBBERY]{ffffff} Robbery failed - Interior was already robbed!");
 					
-					ClearAnimations(playerid);
+					ClearAnimationsEx(playerid);
 					isTeleportRobbed[target] = true;
 					PlayerInfo[playerid][InteriorsRobbed]++;		
 					if(PlayerInfo[playerid][InteriorsRobbed] % 15 == 0)
@@ -17215,7 +17335,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					
 					if(!CanAccessCorpse(playerid, target)) 
 					{
-						ClearAnimations(playerid);
+						ClearAnimationsEx(playerid);
 						TogglePlayerControllable(playerid, true);
 						return SendClientMessageEx(playerid, COLOR_ACMD, "[CORPSE] {FFFFFF}You cannot access that corpse. (Not in range or no contents / destroyed)");
 					}
@@ -17283,6 +17403,7 @@ CMD:medkit(playerid, const params[])
 		if(PlayerInfo[playerid][inGame] == false && !Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use medkits in copchase and clan wars!");
 		if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching!"); 
 		if(GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use medkits while onfoot!");
+		if(GameModifier[ONE_HP] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "fuck off"); 
 		if(gettime() < Cooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait before using a medkit again!");
 		if(HP >= 100.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use med kits if your health is below 100.0%!");
 		if(PlayerInfo[playerid][MedKit] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have no medkits!");
@@ -18058,7 +18179,9 @@ CMD:joincopchase(playerid)
 	SetPlayerInterior(target, 0);
 		
 	SetPlayerHealth(target, GetPlayerMaxHealth(target));
-	SetPlayerArmour(target, 65.0);
+	
+	if(!GameModifier[ONE_HP]) SetPlayerArmour(target, 65.0);
+	else SetPlayerArmour(target, 0.0);
 
 	TrackerBullets[target] = 1;
 		
@@ -18160,7 +18283,8 @@ CMD:setteam(playerid, const params[])
 		SetPlayerInterior(target, 0);
 		
 		SetPlayerHealth(target, GetPlayerMaxHealth(target));
-		SetPlayerArmour(target, 65.0);
+		if(!GameModifier[ONE_HP]) SetPlayerArmour(target, 65.0);
+		else SetPlayerArmour(target, 0.0);
 
 		TrackerBullets[target] = 1;
 		
@@ -18236,7 +18360,8 @@ CMD:setteam(playerid, const params[])
 		SetPlayerInterior(target, 0);
 
 		SetPlayerHealth(target, GetPlayerMaxHealth(target));
-		SetPlayerArmour(target, 50.0);
+		if(!GameModifier[ONE_HP]) SetPlayerArmour(target, 50.0);
+		else SetPlayerArmour(target, 0.0);
 
 		SetPlayerSkin(target, PlayerInfo[target][FugitiveSkin]);
 		
@@ -18528,7 +18653,7 @@ public OnPlayerSpawn(playerid)
 		if(PlayerInfo[playerid][LobbySkin] == 0) SetPlayerSkin(playerid, PlayerInfo[playerid][CopSkin]);
 		if(PlayerInfo[playerid][LobbySkin] == 1) SetPlayerSkin(playerid, PlayerInfo[playerid][FugitiveSkin]);
 		if(PlayerInfo[playerid][LobbySkin] == 2) SetPlayerSkin(playerid, PlayerInfo[playerid][AdminSkin]);
-		ClearAnimations(playerid, 1);
+		ClearAnimationsEx(playerid, 1);
 		if(inDM[playerid] > -1 && (gameStatus != 2 || !PlayerInfo[playerid][AutoJoin]))
 		{
 			SetPlayerColor(playerid, COLOR_PLAYER_GREY);
@@ -18961,7 +19086,7 @@ public PlayerUpdateTimer(playerid)
 		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][0]);
 		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][1]);
 		PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("~b~~h~TOKENS: ~w~%d", PlayerInfo[playerid][Tokens]));
-		if(HappyHours)
+		if(GameModifier[HAPPY_HOURS])
 		{
 			PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][1]); // show HAPPY HOURS text
 			PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("~g~~h~TOKENS: ~w~%d", PlayerInfo[playerid][Tokens])); // light green 'TOKENS' text
@@ -19014,6 +19139,10 @@ public PlayerUpdateTimer(playerid)
 			if(GetPlayerVehicleSeat(playerid) == 0)
 			{
 				SetPlayerArmedWeapon(playerid, 0); // no more SMG in hand
+			}
+			if((GetPlayerWeapon(playerid) == 25 || GetPlayerWeapon(playerid) == 23) && tazerEquipped[playerid] == true)
+			{
+				SetPlayerArmedWeapon(playerid, 0); // no more tazer/beanbag in hand
 			}
 		}
 
@@ -19631,6 +19760,29 @@ public Unfreeze(playerid)
 	}
 	else TogglePlayerControllable(playerid, true);
 }
+forward public UnfreezeInInterior(playerid);
+public UnfreezeInInterior(playerid)
+{
+	HidePlayerRewards(playerid);
+
+	if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+	{
+		SetPlayerShot(playerid, "Barricaded Suspects");
+		if(copsCanEnter == false && copsEnterTimer == false)
+		{
+			CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
+			copsEnterTimer = true;
+		}
+	}
+
+	if(PlayerInfo[playerid][inGame] && playerWounded[playerid])
+	{
+		TogglePlayerControllable(playerid, false);
+		ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+		ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+	}
+	else TogglePlayerControllable(playerid, true);
+}
 
 forward public UnfreezeForGame(playerid);
 public UnfreezeForGame(playerid)
@@ -19703,6 +19855,9 @@ public OnPlayerRegister(playerid, corrupt_check)
 	format(PlayerInfo[playerid][MusicKit], 321, "https://iradeo.com/stream/160195.pls");
 	SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
 
+
+	new spawnLoc = random(2);
+	SetSpawnInfo(playerid, 0, 20066, LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
 	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
 	SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
@@ -20063,6 +20218,8 @@ public OnPlayerLogin(playerid)
 		SendAdminMessage(sprintf("%s has logged in with active admin notes on them.", PlayerName(playerid, true)));
 	}
 
+	new spawnLoc = random(2);
+	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
 	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
     
@@ -20130,7 +20287,7 @@ CMD:parkour1(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(PlayerInfo[playerid][InParkour] == false && !IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(inDM[playerid] > -1 || inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this in race or deathmatch!");
 	SetPlayerPos(playerid, -3404.9995, 1569.8923, 18.5673);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -20164,7 +20321,7 @@ CMD:parkour2(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(PlayerInfo[playerid][InParkour] == false && !IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(inDM[playerid] > -1 || inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this in race or deathmatch!");
 	SetPlayerPos(playerid, -812.9838, -2149.4014, 152.2032);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -20190,7 +20347,7 @@ CMD:parkour3(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(PlayerInfo[playerid][InParkour] == false && !IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(inDM[playerid] > -1 || inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this in race or deathmatch!");
 	SetPlayerPos(playerid, 1475.7789, -1346.7761, 164.0319);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -20216,7 +20373,7 @@ CMD:parkour4(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(PlayerInfo[playerid][InParkour] == false && !IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(inDM[playerid] > -1 || inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this in race or deathmatch!");
 	SetPlayerPos(playerid, -4432.8271, 1437.2273, 130.4577);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -20242,7 +20399,7 @@ CMD:parkour5(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
-	if(PlayerInfo[playerid][InParkour] == false && !IsPlayerInRangeOfPoint(playerid, 2.0, 1509.0425,-1082.0992,152.9954)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You aren't in the right position to use this command!");
+	if(inDM[playerid] > -1 || inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this in race or deathmatch!");
 	SetPlayerPos(playerid, 365.9076,97.0561,3772.9099);
 	SetPlayerFacingAngle(playerid, 355.8596);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
@@ -21031,6 +21188,8 @@ CMD:unjail(playerid, const params[])
 	PlayerInfo[target][Jailed] = 0;
 	PlayerInfo[target][JailTimeLeft] = 0;	
 	format(PlayerInfo[target][JailReason], 127, sprintf("Unjailed by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+	new spawnLoc = random(2);
+	SetSpawnInfo(target, 0, PlayerInfo[target][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(target);
 	Log("Admin", PlayerInfo[playerid][NameBeforeHide], "%s Unjailed %s.", TimeDate(), PlayerName(target, true));
 	if(PlayerInfo[playerid][Anonymous] == false) AdminMsgToAll(sprintf("{FF413B}%s was unjailed by %s %s", PlayerName(target, true), AdminLevelName(playerid, true), PlayerName(playerid, true)));
@@ -24865,6 +25024,8 @@ StopGame(reason)
 								gSpectateID[p] = INVALID_PLAYER_ID;
 								gSpectateType[p] = SPEC_TYPE_NONE;
 								PlayerInfo[p][inGame] = false;
+								new spawnLoc = random(2);
+								SetSpawnInfo(p, 0, PlayerInfo[p][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 								SpawnPlayer(p);
 							}
 			    		}
@@ -25040,7 +25201,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 			KillTimer(tazeTimer[playerid]);
 			TogglePlayerControllable(playerid, true);
 			SetPlayerDrunkLevel(playerid, 0);
-			ClearAnimations(playerid, 1);
+			ClearAnimationsEx(playerid, 1);
 		}
 		
 		if(vehicleTeam[vid] == 666) 
@@ -25271,7 +25432,8 @@ public SpawnBS()
 			SetPlayerFacingAngle(i, mapLocations[gameMap][rand][3]);
 
 			SetPlayerHealth(i, 150);
-			SetPlayerArmour(i, 255);
+			if(!GameModifier[ONE_HP]) SetPlayerArmour(i, 255);
+			else SetPlayerArmour(i, 0.0);
 
 			GivePlayerWeapon(i, 24, 100);
 			GivePlayerWeapon(i, 25, 100);
@@ -25293,7 +25455,8 @@ public SpawnBS()
 			SetPlayerFacingAngle(i, mapFugitiveLocations[gameMap][rand][3]);	
 
 			SetPlayerHealth(i, 150);
-			SetPlayerArmour(i, 200);
+			if(!GameModifier[ONE_HP]) SetPlayerArmour(i, 200);
+			else SetPlayerArmour(i, 0.0);
 
 			GivePlayerWeapon(i, 24, 75);
 			GivePlayerWeapon(i, 25, 50);
@@ -25447,8 +25610,10 @@ public SendTipPTP()
 	GivePlayerWeapon(President, 32, 100);
 	ShowPlayerOnMap(President);
 	SetPlayerColor(President, COLOR_PRESIDENT);
-	SetPlayerHealth(President, 150.0);
-	SetPlayerArmour(President, 100.0);
+	if(!GameModifier[ONE_HP]) SetPlayerHealth(President, 150.0);
+	else SetPlayerArmour(President, 0.0);
+	if(!GameModifier[ONE_HP]) SetPlayerArmour(President, 100.0);
+	else SetPlayerArmour(President, 0.0);
 	if(PlayerInfo[President][Donator] > 0 && PlayerInfo[President][Donator] < 3)
 	{
 		GivePlayerWeapon(President, 29, 100); // Donator 1 and 2 will receive an MP5
@@ -25471,7 +25636,8 @@ public SendTipPTP()
 			{
 				SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
 				SetPlayerHealth(playa, 100.0);
-				SetPlayerArmour(playa, 100.0);
+				if(!GameModifier[ONE_HP]) SetPlayerArmour(playa, 100.0);
+				else SetPlayerArmour(playa, 0.0);
 			}
 		}
 		if(PlayerInfo[playa][currentTeam] == 2)
@@ -25480,7 +25646,8 @@ public SendTipPTP()
 			SendClientMessage(playa, COLOR_GREEN, "TIP:{FFFFFF} You can try to cut the president convoy's way in order to stop them.");
 			HidePlayerFromMap(playa);
 			SetPlayerColor(playa, 0xAA333300); // Hide fugitives from map	
-			SetPlayerArmour(playa, 100.0);		
+			if(!GameModifier[ONE_HP]) SetPlayerArmour(playa, 100.0);
+			else SetPlayerArmour(playa, 0.0);		
 		}	
 	}
 	return 1;
@@ -25926,7 +26093,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		{
 			if(playerCuffed[damagedid] == true) return 0;
 
-			if(PlayerInfo[playerid][currentTeam] == PlayerInfo[damagedid][currentTeam] && PlayerInfo[playerid][currentTeam] > 0 && PlayerInfo[playerid][currentTeam] != 255)
+			if((PlayerInfo[playerid][currentTeam] == PlayerInfo[damagedid][currentTeam] && PlayerInfo[playerid][currentTeam] > 0 && PlayerInfo[playerid][currentTeam] != 255) && GameModifier[FRIENDLY_FIRE] == false)
 			{
 				if(PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No teamkilling! [3]", 1500, 6);
 				return 0;
@@ -26213,6 +26380,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(Iter_Contains(WarMembers, playerid)) damage = damage*1.35; // making it more fun kinda
 
+		if(GameModifier[INSANE_DAMAGE] == true) damage *= 2.5;
+		if(GameModifier[ONE_SHOT_KILL] == true) damage *= 1000.0;
+
 		if(GodMode[damagedid] == true)
 		{
 			damage = 0.0;
@@ -26224,7 +26394,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(Iter_Contains(WarMembers, playerid) && Iter_Contains(WarMembers, damagedid))
 		{
-			if(WarTeam[playerid] == WarTeam[damagedid])
+			if(WarTeam[playerid] == WarTeam[damagedid] && GameModifier[FRIENDLY_FIRE] == false)
 			{
 				GameTextForPlayer(playerid, "~y~WATCH YOUR FIRE ~n~~r~NO TEAMKILL", 3000, 4);	
 				return 0;
@@ -26568,9 +26738,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				if(PlayerInfo[damagedid][Bounty] > 0)
 				{
 					if(PlayerInfo[damagedid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(playerid, true), PlayerInfo[damagedid][Bounty], PlayerName(damagedid, true));
-					GivePlayerTokens(playerid, HappyHours == true ? floatround(PlayerInfo[damagedid][Bounty]/2) : PlayerInfo[damagedid][Bounty]);
+					GivePlayerTokens(playerid, GameModifier[HAPPY_HOURS] == true ? floatround(PlayerInfo[damagedid][Bounty]/2) : PlayerInfo[damagedid][Bounty]);
 
-					ShowPlayerRewards(playerid, sprintf("%d TOKENS", HappyHours == true ? floatround(PlayerInfo[damagedid][Bounty]/2) : PlayerInfo[damagedid][Bounty]), 3000);
+					ShowPlayerRewards(playerid, sprintf("%d TOKENS", GameModifier[HAPPY_HOURS] == true ? floatround(PlayerInfo[damagedid][Bounty]/2) : PlayerInfo[damagedid][Bounty]), 3000);
 					SendClientMessageEx(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[damagedid][Bounty]);
 					PlayerInfo[damagedid][Bounty] = 0;
 					SendClientMessage(damagedid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
@@ -26609,6 +26779,14 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					ShowPlayerRewards(playerid, "+1 SCORE~n~+5 TOKENS", 3000);
 					SetWantedLevel(playerid, 6);
 				}
+				else if(PlayerInfo[playerid][currentTeam] == 1)
+				{
+					PlayerInfo[playerid][Tokens] -= 250;				
+					ShowPlayerRewards(playerid, sprintf("-250 TOKENS"), 3000, true);
+					SendClientMessageEx(playerid, COLOR_ACMD, "Watch your fire!{ffffff} You killed your teammate, %s, and were fined 500 tokens as punishment.", PlayerName(damagedid));
+					
+					SendClientMessageToAllEx(COLOR_ORANGERED, sprintf("Traitor %s has killed their teammate, %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
+				}
 			}
 
 			if(PlayerInfo[damagedid][currentTeam] == 2)
@@ -26632,8 +26810,24 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 						}
 					}
 				}
+				else if(PlayerInfo[playerid][currentTeam] == 2)
+				{
+					PlayerInfo[playerid][Tokens] -= 250;				
+					ShowPlayerRewards(playerid, sprintf("-250 TOKENS"), 3000, true);
+					SendClientMessageEx(playerid, COLOR_ACMD, "Watch your fire!{ffffff} You killed your teammate, %s, and were fined 500 tokens as punishment.", PlayerName(damagedid));
+					
+					SendClientMessageToAllEx(COLOR_ORANGERED, sprintf("Traitor %s has killed their teammate, %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
+							
+					if(gameMap == 8)
+					{
+						if(HoldingBomb[damagedid] == true && !BombPlanted)
+						{
+							SendClientMessageToAllEx(COLOR_GOLD, "The bomb holder, %s, was killed by an undercover agent!", PlayerName(damagedid, true));
+							StopGame(0);
+						}
+					}
+				}
 			}
-
 
 			if(PlayerInfo[damagedid][Donator] >= 4)
 			{
@@ -27453,6 +27647,8 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			{
 				if(diff <= 300) // 300 ms since last shot.
 				{
+					if(diff < 150) Kick(playerid);
+
 					if(AntiCBug == 1 && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
 					{
 						ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
@@ -27469,10 +27665,12 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 					}
 				}
 			}
-			case 25:
+			case 25, 26, 27:
 			{
 				if(diff <= 350) // 350 ms since last shot.
 				{
+					if(diff < 200) Kick(playerid);
+
 					if(AntiCBug == 1 && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
 					{
 						ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
@@ -27493,6 +27691,8 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			{
 				if(diff <= 600) // 600 ms since last shot.
 				{
+					if(diff < 100) Kick(playerid);
+
 					if(AntiCBug == 1 && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
 					{
 						ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
@@ -27589,7 +27789,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
         }
         if( target != INVALID_PLAYER_ID
 			&& PlayerInfo[target][currentTeam] != 0
-            && PlayerInfo[playerid][currentTeam] == PlayerInfo[target][currentTeam])
+            && PlayerInfo[playerid][currentTeam] == PlayerInfo[target][currentTeam] && GameModifier[FRIENDLY_FIRE] == false)
         {
             if(PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No teamkilling! [1]", 1500, 6);
             return 0;
@@ -27692,7 +27892,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 	        	if(playerCuffed[hitid] == true) return 0;
 
-	        	if(PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam] && PlayerInfo[playerid][currentTeam] > 0)
+	        	if((PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam] && PlayerInfo[playerid][currentTeam] > 0) && GameModifier[FRIENDLY_FIRE] == false)
 	        	{
 		            if(PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No teamkilling! [2]", 1500, 6);
 		            return 0;
@@ -27879,7 +28079,7 @@ public TaserAnimClear(playerid, wep)
 
 	SetPlayerArmedWeapon(playerid, 23);
 
-	ClearAnimations(playerid);
+	ClearAnimationsEx(playerid);
 	return 1;
 }
 
@@ -27893,7 +28093,7 @@ public UnfreezeTazer(playerid)
  	
 	TogglePlayerControllable(playerid, true);
 
- 	ClearAnimations(playerid);
+ 	ClearAnimationsEx(playerid);
 	return 1;
 }
 
@@ -28122,7 +28322,12 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
    			if(!isPlayerAFK(i, 3) && GetPlayerState(i) != PLAYER_STATE_SPECTATING && PlayerInfo[i][Jailed] == 0)
    			{	
-				if(!IsPlayerSpawned(i)) SpawnPlayer(i);
+				if(!IsPlayerSpawned(i))
+				{				
+					new spawnLoc = random(2);
+					SetSpawnInfo(i, 0, PlayerInfo[i][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+					SpawnPlayer(i);
+				}
 				Iter_Add(gamePlayers, i);
 				if((PlayerInfo[i][Donator] && PlayerInfo[i][DonatorSpawning]) || PlayerInfo[i][GrantFugitive]) Iter_Add(Donators, i);
 				PlayerInfo[i][InFreeroam] = false;
@@ -28360,7 +28565,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		
 		if(model < 400 || model > 611) model = 596;
 
-		if(MonsterMode) // monster mode = all cops get monster trucks
+		if(GameModifier[MONSTER_MODE]) // monster mode = all cops get monster trucks
 		{
 			model = 556;
 		}		
@@ -29357,6 +29562,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		{
 			TogglePlayerControllable(i, true);
 		}
+		if(PlayerInfo[i][inGame] == true)
+		{
+			if(GameModifier[ONE_HP] == true) SetPlayerArmour(i, 0.0);
+		}
 	}
 
 	if(Iter_Count(Fugitives) + Iter_Count(Cops) >= 20)
@@ -29847,6 +30056,8 @@ public reEnableCols()
 	{
 		if(PlayerInfo[playerid][inGame])
 		{
+			if(GameModifier[ONE_HP] == true) SetPlayerArmour(playerid, 0.0);
+
 			if(CollisionCount >= 30)
 			{
 				DisableRemoteVehicleCollisions(playerid, 0);
@@ -29907,7 +30118,7 @@ public RobberyComplete()
 	if(!IsPlayerConnected(RobberySquadLeader) || RobberySquadLeader == -1) return 1;
 	if(PlayerInfo[RobberySquadLeader][currentTeam] != 2) return 1;
 	if(PlayerInfo[RobberySquadLeader][inGame] == false) return 1;
-	ClearAnimations(RobberySquadLeader, 1);
+	ClearAnimationsEx(RobberySquadLeader, 1);
 	ApplyAnimation(RobberySquadLeader, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 	SetPlayerAttachedObject(RobberySquadLeader, 9, 1550, 1, -0.300999,0.337999,-0.093999, 0.000000,-90.400001,166.100006);
 
@@ -30210,7 +30421,7 @@ CMD:robbank(playerid)
 	if(!IsPlayerInRangeOfPoint(playerid, 6.0, 1435.7699, -1008.1100, 994.5000)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not near the bank's vault!");
 	if(robberyProgress != 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently robbing or have already robbed the bank!");
 	playerTazed[playerid] = true;
-	ClearAnimations(playerid);
+	ClearAnimationsEx(playerid);
 	robberyProgress = 1;
 	robberyTimer = SetTimer("RobberyComplete", 23500, false);
 	ApplyAnimation(playerid, "BOMBER","BOM_PLANT",4.1, 1, 1, 1, 1, 25000, 1);
@@ -30434,7 +30645,7 @@ public OnPlayerEnterCheckpoint(playerid)
 			GetPlayerHealth(President, psHP);
 			GetPlayerArmour(President, psAR);
 
-			if(psHP < 100) SetPlayerHealth(President, 100.0);
+			if(psHP < 100) SetPlayerHealth(President, GameModifier[ONE_HP] == true ? 1.0 : 150.0);
 			if(psAR < 50) SetPlayerArmour(President, 50.0);
 
 			ProtectPresidentStage = 1;
@@ -30448,8 +30659,9 @@ public OnPlayerEnterCheckpoint(playerid)
 
 			for(new i = 0 ; i < 5 ; i++) {GangZoneShowForAll(ProtectPresidentGangZone[i], 0xFFFF00CC);}
 
-			SetPlayerHealth(President, 100.0);
-			SetPlayerArmour(President, 100.0);
+			SetPlayerHealth(President, GameModifier[ONE_HP] == true ? 1.0 : 100.0);
+			if(!GameModifier[ONE_HP]) SetPlayerArmour(President, 100.0);
+			else SetPlayerArmour(President, 0.0);
 			GivePlayerWeapon(President, 29, 100);
 			SetPlayerColor(President, 0xFFF8C255);
 
@@ -31862,7 +32074,8 @@ GiveFugitiveWeapons(f)
 					}
 					case 6: 
 					{
-						SetPlayerArmour(f, 250.0);
+						if(!GameModifier[ONE_HP]) SetPlayerArmour(f, 250.0);
+						else SetPlayerArmour(f, 0.0);
 					}
 				}
 			}
@@ -31918,7 +32131,8 @@ GiveFugitiveWeapons(f)
 			}
 			case 11:
 			{
-				SetPlayerArmour(f, 255.0);
+				if(!GameModifier[ONE_HP]) SetPlayerArmour(f, 255.0);
+				else SetPlayerArmour(f, 0.0);
 				GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
 				GivePlayerWeapon(f, 24, 20 + (extraDglShotAmmo / 2));
 
@@ -32035,7 +32249,7 @@ GiveCopWeapons(c)
 					}
 					switch(PlayerInfo[c][CustomLoadoutCop][3])
 					{
-						case 3: SetPlayerArmour(c, 255.0);
+						case 3: SetPlayerArmour(c, GameModifier[ONE_HP] == false ? 255.0 : 0.0);
 						case 4: 
 						{
 							PlayerInfo[c][STIMBullets]++;
@@ -32076,7 +32290,8 @@ GiveCopWeapons(c)
 				}
 				case 10:
 				{
-					SetPlayerArmour(c, 255.0);
+					if(!GameModifier[ONE_HP]) SetPlayerArmour(c, 255.0);
+					else SetPlayerArmour(c, 0.0);
 					GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
 					GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
 
@@ -32629,8 +32844,8 @@ public OnPlayerDeath(playerid, killerid, reason)
 			if(GetPVarInt(playerid, "InDuel") == -1)
 			{
 				if(PlayerInfo[playerid][Bounty] > 1000) SendClientMessageToAllEx(COLOR_GREEN, "[BOUNTY]{ffffff} %s has claimed the %d-token bounty set on %s.", PlayerName(killerid, true), PlayerInfo[playerid][Bounty], PlayerName(playerid));
-				GivePlayerTokens(killerid, HappyHours == true ? floatround(PlayerInfo[playerid][Bounty]/2) : PlayerInfo[playerid][Bounty]);
-				ShowPlayerRewards(killerid, sprintf("+%d TOKENS", HappyHours == true ? floatround(PlayerInfo[playerid][Bounty]/2) : PlayerInfo[playerid][Bounty]), 3000);
+				GivePlayerTokens(killerid, GameModifier[HAPPY_HOURS] == true ? floatround(PlayerInfo[playerid][Bounty]/2) : PlayerInfo[playerid][Bounty]);
+				ShowPlayerRewards(killerid, sprintf("+%d TOKENS", GameModifier[HAPPY_HOURS] == true ? floatround(PlayerInfo[playerid][Bounty]/2) : PlayerInfo[playerid][Bounty]), 3000);
 				SendClientMessageEx(killerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[playerid][Bounty]);
 				PlayerInfo[playerid][Bounty] = 0;
 				SendClientMessage(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
@@ -32698,7 +32913,10 @@ public OnPlayerDeath(playerid, killerid, reason)
     		SetPVarInt(playerid, "InDuel", -1);
     		SendClientMessageEx(target, COLOR_LIGHTGREEN, "[>] {FFFFFF}You won your duel against %s.", PlayerName(playerid, true));
     		SendClientMessageEx(playerid, COLOR_TOMATO, "[>] {FFFFFF}You lost your duel against %s.", PlayerName(target, true));
+			new spawnLoc = random(2);
+			SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
     		SpawnPlayer(playerid);
+			SetSpawnInfo(target, 0, PlayerInfo[target][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
     		SpawnPlayer(target);
     	}
     }
@@ -33532,6 +33750,8 @@ public TimeUpdate()
 				    	inDM[i] = -1;
 						inRace[i] = -1;
 				    	PlayerInfo[i][InFreeroam] = false;
+						new spawnLoc = random(2);
+						SetSpawnInfo(i, 0, PlayerInfo[i][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 						SpawnPlayer(i);
 						TogglePlayerControllable(i, false);
 						tazerEquipped[i] = false;
@@ -33572,6 +33792,8 @@ public TimeUpdate()
 					SetPlayerVirtualWorld(p, 1);
 					SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for around 30 seconds and have been removed from the game!");
 					foreach(new n : Player) SendClientMessageEx(n, COLOR_ACMD, "%s has been eliminated from the game (AFK)", PlayerName(p, true));
+					new spawnLoc = random(2);
+					SetSpawnInfo(p, 0, PlayerInfo[p][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 					SpawnPlayer(p);
 					Iter_SafeRemove(Fugitives, p, p);
 					SetPlayerTeam(p, 0);
@@ -33607,6 +33829,8 @@ public TimeUpdate()
 					SetPlayerVirtualWorld(p, 1);
 					SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for around 30 seconds and have been removed from the game!");
 					foreach(new n : Player) SendClientMessageEx(n, COLOR_ACMD, "%s has been eliminated from the game (AFK)", PlayerName(p, true));
+					new spawnLoc = random(2);
+					SetSpawnInfo(p, 0, PlayerInfo[p][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 					SpawnPlayer(p);
 					Iter_SafeRemove(Cops, p, p);
 					SetPlayerTeam(p, 0);
@@ -34298,6 +34522,8 @@ public UpdatePlayerVariables()
 					cmd_lobby(i, "");
 					inDM[i] = -1;
 					inRace[i] = -1;
+					new spawnLoc = random(2);
+					SetSpawnInfo(i, 0, PlayerInfo[i][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 					SpawnPlayer(i);
 				}
 			}
@@ -34319,6 +34545,8 @@ public UpdatePlayerVariables()
                     PlayerInfo[i][Jailed] = 0;
                     PlayerInfo[i][JailTimeLeft] = 0;
                     SendClientMessageEx(i, COLOR_GREEN, "You have been unjailed as your jail time is over. Try not to get jailed again.");
+					new spawnLoc = random(2);
+					SetSpawnInfo(i, 0, PlayerInfo[i][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
                     SpawnPlayer(i);
                 }
                 else
@@ -34887,8 +35115,11 @@ Dialog:LOCKER(playerid, response, listitem, inputtext[])
 	{
 		case 0:
 		{
-			SetPlayerHealth(playerid, 100.0);
-			SetPlayerArmour(playerid, 125.0);
+			if(!GameModifier[ONE_HP]) 
+			{
+				SetPlayerHealth(playerid, 100.0);
+				SetPlayerArmour(playerid, 125.0);
+			}
 		}
 		case 1: GivePlayerWeapon(playerid, 17, 5);
 		case 2: GivePlayerWeapon(playerid, 24, 3000);
@@ -36994,6 +37225,8 @@ CMD:spec(playerid, const params[])
 		gSpectateID[playerid] = INVALID_PLAYER_ID;
 		gSpectateType[playerid] = SPEC_TYPE_NONE;
 		PlayerInfo[playerid][inGame] = false;
+		new spawnLoc = random(2);
+		SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 		SpawnPlayer(playerid);
 		TextdrawStatusHandler(playerid);
 		return 1;
@@ -38215,27 +38448,6 @@ CMD:mutelist(playerid)
 	return 1;
 }
 
-CMD:happyhours(playerid)
-{
-	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Sorry, only Senior Admins or higher!");
-
-	if(HappyHours == false)
-	{
-		HappyHours = true;
-		SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {00c8ff}%s has activated Happy Hours! You will now receive double tokens in copchase.", PlayerName(playerid, true));
-		SendRconCommand("hostname [0.3.DL] Los Santos Copchase - DOUBLE TOKENS!");
-		return 1;
-	}
-	else if(HappyHours == true)
-	{
-		HappyHours = false;
-		SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {FF413B}%s has disabled Happy Hours! You will no longer receive double tokens in copchase.", PlayerName(playerid, true));
-		SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
-		return 1;
-	}
-	return 1;
-}
-
 CMD:setlottonumber(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 6) return 0;
@@ -38492,13 +38704,13 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /removeallvehs /setteamar /addtowar", AdminLevelNameEx(3, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /ocheckstats /setteamhp /playerstatus /giveloadout", AdminLevelNameEx(3, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /ocheckstats /setteamhp /playerstatus /giveloadout /gamemodifiers", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /changeskin /happyhours /setscore /setname /setwarns /serveroptions /boardmsg", AdminLevelNameEx(4, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /changeskin /GameModifier[HAPPY_HOURS] /setscore /setname /setwarns /serveroptions /boardmsg", AdminLevelNameEx(4, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /bannedgpcis /createtp /spy", AdminLevelNameEx(4, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/set(kills/deaths/arrests/escapes) /settag /monstermode /setdeaths /settp /deletetp", AdminLevelNameEx(4, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/set(kills/deaths/arrests/escapes) /settag /setdeaths /settp /deletetp", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask /hidesb /fakeleave /fakename /fakejoin /osetstat", AdminLevelNameEx(4, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 5)
@@ -38522,17 +38734,56 @@ CMD:acmds(playerid)
 	return 1;
 }
 
+Dialog:D_GAMEMODIFIER(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	ToggleGameModifier(playerid, listitem);
+	ShowGameModifierDialog(playerid);
+	return 1;
+}
+
+ShowGameModifierDialog(playerid)
+{
+	new modsDialog[1024];
+	strcat(modsDialog, sprintf("{ffffff}Modifier\tDescription\tStatus\n"));
+	strcat(modsDialog, sprintf("{ff6347}Monster Mode\t{ffffff}Spawns cops with Monster Trucks\t%s\n", GameModifier[MONSTER_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{00ff00}Double Health\t{ffffff}2x HP for everyone\t%s\n", GameModifier[DOUBLE_HP] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{ff0000}One HP\t{ffffff}Everyone gets 1HP in copchase\t%s\n", GameModifier[ONE_HP] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{ff0000}One-Shot Kill\t{ffffff}All guns kill in one shot\t%s\n", GameModifier[ONE_SHOT_KILL] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{ff5555}Insane Damage\t{ffffff}All guns deal 3x the damage\t%s\n", GameModifier[INSANE_DAMAGE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{8888ff}Happy Hours\t{ffffff}Double tokens for copchase actions.\t%s\n", GameModifier[HAPPY_HOURS] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{ffffff}Friendly Fire\t{ffffff}Killing teammates will auto-deduct tokens!\t%s", GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+
+	Dialog_Show(playerid, D_GAMEMODIFIER, DIALOG_STYLE_TABLIST_HEADERS, "{9999ff}Copchase Modifiers", modsDialog, "Toggle", "Exit");
+
+	return 1;
+}
+
+CMD:gm(playerid) return cmd_gamemodifiers(playerid);
+
+CMD:gamemodifiers(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
+	if(PlayerInfo[playerid][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Some modifiers (like one HP) will not update instantly!");
+
+	ShowGameModifierDialog(playerid);
+	return 1;
+}
+
+CMD:clm(playerid, const params[]) return cmd_changelobbymap(playerid, params);
+
 CMD:changelobbymap(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
 	new minmembers;
 	if(sscanf(params, "i", minmembers)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] changelobbymap [map ID]");
-	if(minmembers > 2 || minmembers < 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Available map IDs are 0, 1, and 2!");
+	if(minmembers > 3 || minmembers < 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Available map IDs are 0, 1, 2 and 3!");
 	if(minmembers == ActiveLobbyMap) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This is already the active lobby map!");
 
 	ActiveLobbyMap = minmembers;
-	SendAdminMessage(sprintf("Management %s has changed the lobby map to ID %d.", PlayerName(playerid, true), minmembers), 5);
-	if(!PlayerInfo[playerid][Anonymous]) SendClientMessageToAllEx(COLOR_ACMD, "[SERVER] Management %s has changed the active lobby map to ID %d!", minmembers);
+	if(PlayerInfo[playerid][Anonymous])SendAdminMessage(sprintf("Management %s has changed the lobby map to ID %d.", PlayerName(playerid, true), minmembers), 5);
+	else SendClientMessageToAllEx(COLOR_ACMD, "[SERVER] Management %s has changed the active lobby map to ID %d!", PlayerName(playerid), minmembers);
 	return 1;
 }
 CMD:rewardclans(playerid)
@@ -38666,7 +38917,7 @@ CMD:randomhostname(playerid)
 
 	if(!RandomHostnamesEnabled)
 	{
-		if(!HappyHours) SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
+		if(!GameModifier[HAPPY_HOURS]) SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
 		else SendRconCommand("hostname [0.3.DL] Los Santos Copchase - DOUBLE TOKENS!");
 	}
 	return 1;
@@ -38838,15 +39089,6 @@ CMD:anonmsg(playerid, const params[])
 			return 1;
 		}
 	}
-	return 1;
-}
-
-CMD:monstermode(playerid)
-{
-	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-
-	MonsterMode = !MonsterMode;
-	SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} Monster mode has been turned %s by an administrator!", MonsterMode == true ? "ON" : "OFF");
 	return 1;
 }
 
@@ -39086,19 +39328,25 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
-}*/
-
+}
+*/
 CMD:update(playerid)
 {
     new update[2500];
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}GAME MODIFIERS{ffffff} - Admins can now toggle some cool modifiers which drastically change the way a cop chase round plays out!\n");
+    strcat(update, "{ffffff}More information about this can be found on our Discord server!\n");
     strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}Lobby maps will now automatically change every 3 hours!{ffffff} There's three lobby maps right now (ones we've used in the past).\n");
     strcat(update, "{00FF00}[+]{FFFFFF} Kills and deaths will now ALWAYS count if you were killed by another player, no matter if you died in cop chase, deathmatch, clan war, etc.\n");
+    strcat(update, "{00FF00}[+]{FFFFFF} Corpses will now automatically be deleted after 60 seconds.\n");
+    strcat(update, "{00FF00}[+]{FFFFFF} Added a small anti-cheat to prevent rapid fire.\n");
     strcat(update, "{00FF00}[+]{FFFFFF} Platinum donators+ can now use /requestcar with 2,000 score. For donator levels below, it stays the same as before.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Every weapon{ffffff}'s stats have been altered! The damages are now a bit weaker for pistols and SMGs, stronger for ARs and shotguns.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where the animations wouldn't clear after reviving, robbing, etc.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Altered the DCPM cooldown system so it now has a global cooldown (can be used every 3 minutes).\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where a fugitive received shot tag BEFORE they were teleported inside the interior (which could cause them to die before they were teleported).\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} (Finally) fixed the bug where a roadblock would stay at the SF tolls despite roadblocks being disabled.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where one person could use /voteyes in a vote kick multiple times.\n");
     //strcat(update, "{FF0000}[-]{FFFFFF} Removed /firstperson because of a bug. (noob tw1tch)\n");
@@ -39109,8 +39357,8 @@ CMD:update(playerid)
     Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Next", "Close");
     return 1;
 }
-
 /*
+
 stock Update_ShowClanWars(playerid)
 {
 	new update[2500];
@@ -40407,6 +40655,8 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 				gSpectateID[w] = INVALID_PLAYER_ID;
 				gSpectateType[w] = SPEC_TYPE_NONE;
 				PlayerInfo[w][inGame] = false;
+				new spawnLoc = random(2);
+				SetSpawnInfo(w, 0, PlayerInfo[w][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 				SpawnPlayer(w);
 				TextdrawStatusHandler(w);				
 			}
@@ -41813,6 +42063,7 @@ CMD:cartake(playerid)
 			new Float:AR;
 			GetPlayerArmour(playerid, AR);
 			if(AR > 75.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have more than 75.0 armour and can't use this right now!");
+			if(GameModifier[ONE_HP] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No cheating, ONE HP modifier is on!");
 
 			SetPlayerArmour(playerid, floatadd(AR, 50.0));
 			Action(playerid, sprintf("grabs a kevlar vest from his %s's trunk and puts it on.", GetVehicleNameFromModelEx(GetVehicleModel(car), vehicleTeam[car])));
@@ -42676,6 +42927,8 @@ CMD:kill(playerid)
 			}
 		}
 	}
+	new spawnLoc = random(2);
+	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SetPlayerHealth(playerid, 0.0);
 	return 1;
 }
@@ -44380,7 +44633,7 @@ CMD:bomb(playerid, const params[]) //23 4/27/2012
 {
 	if (!IsPlayerIdle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this right now!");
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
-	ClearAnimations(playerid);
+	ClearAnimationsEx(playerid);
 	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop",4.1, 0, 1, 1, 1, 1, 1); // Place Bomb
 	return 1;
 }

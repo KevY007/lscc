@@ -49,7 +49,7 @@ CreateSAPPLobbyMapping()
 
 	new g_tmpObjID;
 
-	new g_tmpObjVw = 6969, g_tmpObjInt = 0;
+	new g_tmpObjVw = 1, g_tmpObjInt = 0;
 	g_tmpObjID = CreateDynamicObject(19375, 1567.114258, -1672.223755, 9.269800, 0.000000, 90.000000, 0.000000, g_tmpObjVw, g_tmpObjInt);
 	SetDynamicObjectMaterial(g_tmpObjID, 0, 14847, "mp_policesf", "mp_cop_vinyl", 0xffffffff);
 	g_tmpObjID = CreateDynamicObject(19375, 1560.522461, -1672.827148, 15.108200, 0.000000, 90.000000, 0.000000, g_tmpObjVw, g_tmpObjInt);
