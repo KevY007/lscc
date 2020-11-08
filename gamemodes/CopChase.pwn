@@ -29566,19 +29566,20 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		{
 			if(GameModifier[ONE_HP] == true) SetPlayerArmour(i, 0.0);
 
-			SendClientMessageEx(i, 0xf58d42, "|========> ACTIVE MODIFIERS <========|");
-			new cnt = 0;
-			for(new j = 0 ; j < sizeof(GameModifier); j++)
-			{
-				if(GameModifier[j] == true)
-				{
-					SendClientMessageEx(j, -1, "-> {ffff77}%s", GetModifierName(j));
-					cnt++;
-				}
-			}
-			if(cnt == 0) SendClientMessageEx(i, COLOR_ACMD, "None!");
 		}
 	}
+
+	SendClientMessageToAllEx(0xf58d42ff, "|========> ACTIVE MODIFIERS <========|");
+	new cnt = 0;
+	for(new j = 0 ; j < sizeof(GameModifier); j++)
+	{
+		if(GameModifier[j] == true)
+		{
+			SendClientMessageToAllEx(-1, "-> {ffff77}%s", GetModifierName(j));
+			cnt++;
+		}
+	}
+	if(cnt == 0) SendClientMessageToAllEx(COLOR_ACMD, "None!");
 
 	if(Iter_Count(Fugitives) + Iter_Count(Cops) >= 20)
 	{
