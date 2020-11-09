@@ -77,10 +77,10 @@
 
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -1523,6 +1523,18 @@ enum (<<= 1)
 	FLAG_WEBDEV,
 	FLAG_TAGBYPASS
 };
+
+enum spectatorGameData
+{
+	Float:spX, Float:spY, Float:spZ, Float:spA,
+	Float:sHP, Float:sAR,
+	Int, VW, InsideTp,
+	Team, Skin,
+	bool:PutBack // identify if player should be put back into the game after doing /spec off
+};
+new SpecPlayer[MAX_PLAYERS][spectatorGameData];
+new SpecP_Weapons[MAX_PLAYERS][13];
+new SpecP_WeaponAmmo[MAX_PLAYERS][13];
 
 enum ePlayerData
 {
@@ -24452,6 +24464,7 @@ StopGame(reason)
 {
 	SaveClans();
 	AreRoadblocksOn = admin_picked_RB;
+	ClearAllSpectators();
 
 	SetActorPos(mvpdude, 1509.1080,-1072.2070,153.1653);
 	SetActorFacingAngle(mvpdude, 359.4649);	
@@ -28144,6 +28157,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
     ResetRoadblocks();
 	ResetCorpses();
 	ResetSFGates();
+	ClearAllSpectators();
 
 	PTP_currentDest = -1;
 	ProtectPresidentStage = 0;
@@ -37130,7 +37144,7 @@ PlayerSpectateID(playerid, target)
 {
 	if(!IsPlayerConnected(playerid) || !IsPlayerConnected(target)) return 1;
 
-	PlayerInfo[playerid][inGame] = false;
+	if(!SpecPlayer[playerid][PutBack]) PlayerInfo[playerid][inGame] = false;
 
 	SetPlayerInterior(playerid, GetPlayerInterior(target));
     SetPlayerVirtualWorld(playerid, GetPlayerVirtualWorld(target));
@@ -37226,6 +37240,96 @@ CMD:toggleanon(playerid, params[])
     return 1;
 }
 
+ClearSpectatorData(playerid)
+{
+	SpecPlayer[playerid][spX] = 0.0; SpecPlayer[playerid][spY] = 0.0; SpecPlayer[playerid][spZ] = 0.0;
+	SpecPlayer[playerid][Team] = 0;
+	SpecPlayer[playerid][Skin] = 0;
+	SpecPlayer[playerid][PutBack] = false;
+	SpecPlayer[playerid][InsideTp] = -1;
+	SpecPlayer[playerid][sHP] = 0.0;
+	SpecPlayer[playerid][sAR] = 0.0;
+	SpecPlayer[playerid][Int] = 0;
+	SpecPlayer[playerid][VW] = 0;
+	return 1;
+}
+ClearAllSpectators()
+{
+	foreach(new i : Player)
+	{
+		ClearSpectatorData(i);
+	}
+}
+SaveSpectatorData(playerid)
+{
+	ClearSpectatorData(playerid);
+
+	// Saving the player's position & team, hope this works lmfao
+	GetPlayerPos(playerid, SpecPlayer[playerid][spX], SpecPlayer[playerid][spY], SpecPlayer[playerid][spZ]);
+	GetPlayerFacingAngle(playerid, SpecPlayer[playerid][spA]);
+	SpecPlayer[playerid][Team] = PlayerInfo[playerid][currentTeam];
+	SpecPlayer[playerid][PutBack] = true;
+
+	// Saving HP and armour
+	GetPlayerHealth(playerid, SpecPlayer[playerid][sHP]);
+	GetPlayerArmour(playerid, SpecPlayer[playerid][sAR]);
+	SpecPlayer[playerid][Skin] = PlayerInfo[playerid][currentTeam] == 1 ? PlayerInfo[playerid][CopSkin] : PlayerInfo[playerid][FugitiveSkin];
+
+	// Saving interior data
+	SpecPlayer[playerid][InsideTp] = PlayerInfo[playerid][InsideTp];
+	SpecPlayer[playerid][Int] = GetPlayerInterior(playerid);
+	SpecPlayer[playerid][VW] = GetPlayerVirtualWorld(playerid);
+
+	// Saving the weapons the player has before spectating
+	new ammo = 0, weaponidd = 0;
+	for (new c = 0; c < 13; c++)
+	{
+		SpecP_WeaponAmmo[playerid][c] = 0;
+		SpecP_Weapons[playerid][c] = 0;
+		GetPlayerWeaponData(playerid, c, weaponidd, ammo);
+		if (weaponidd != 0 && ammo != 0)
+		{
+			SpecP_WeaponAmmo[playerid][c] = ammo;
+			SpecP_Weapons[playerid][c] = weaponidd;
+		}
+	}	
+	return 1;
+}
+AddSpectatorBack(playerid)
+{
+	if(!SpecPlayer[playerid][PutBack]) return 0;
+
+	SendClientMessageEx(playerid, COLOR_ACMD, "[>]{c9c9c9} You are being put back into the cop chase, please wait...");
+	// Setting Back the position and interior
+	SetPlayerInterior(playerid, SpecPlayer[playerid][Int]);
+	SetPlayerPos(playerid, SpecPlayer[playerid][spX], SpecPlayer[playerid][spY], SpecPlayer[playerid][spZ]);
+	SetTimerEx("Unfreeze", 750 + GetPlayerPing(playerid), false, "d", playerid);	
+	SetPlayerVirtualWorld(playerid, random(5000));
+	SetTimerEx("SetPlayerWorld", 750 + GetPlayerPing(playerid), false, "dd", playerid, SpecPlayer[playerid][VW]);
+	
+	// Setting back the team
+	SetPlayerSkin(playerid, SpecPlayer[playerid][Skin]);
+	PlayerInfo[playerid][currentTeam] = SpecPlayer[playerid][Team];
+	PlayerInfo[playerid][inGame] = true;
+
+	// Giving the weapons and health/ar back
+	SetPlayerHealth(playerid, SpecPlayer[playerid][sHP]);
+	SetPlayerArmour(playerid, SpecPlayer[playerid][sAR]);
+
+	for (new c = 0; c < 13; c++)
+	{
+		if (SpecP_WeaponAmmo[playerid][c] != 0 && SpecP_Weapons[playerid][c] != 0)
+		{
+			GivePlayerWeapon(playerid, SpecP_Weapons[playerid][c], SpecP_WeaponAmmo[playerid][c]);
+
+			printf("LOOP FOR %s AT GUN SLOT %d : GUN ID %d , AMMO %d", PlayerName(playerid), c, SpecP_Weapons[playerid][c], SpecP_WeaponAmmo[playerid][c]);
+		}
+	}	
+
+	SpecPlayer[playerid][PutBack] = false;
+	return 1;	
+}
+
 CMD:spec(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][Admin] <= 0) return SendClientMessageEx(playerid, COLOR_RED, "You cannot use this command (You have to leave game using /kill)!");
@@ -37237,11 +37341,24 @@ CMD:spec(playerid, const params[])
 	    TogglePlayerSpectating(playerid, false);
 		gSpectateID[playerid] = INVALID_PLAYER_ID;
 		gSpectateType[playerid] = SPEC_TYPE_NONE;
-		PlayerInfo[playerid][inGame] = false;
-		new spawnLoc = random(2);
-		SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
-		SpawnPlayer(playerid);
-		TextdrawStatusHandler(playerid);
+
+		if(!SpecPlayer[playerid][PutBack])
+		{
+			PlayerInfo[playerid][inGame] = false;
+			new spawnLoc = random(2);
+			SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+			SpawnPlayer(playerid);
+			TextdrawStatusHandler(playerid);
+		}
+		else
+		{
+			PlayerInfo[playerid][inGame] = true;
+			new spawnLoc = random(2);
+			SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+			SpawnPlayer(playerid);
+			AddSpectatorBack(playerid);
+		}
+
 		return 1;
 	}
 
@@ -37268,6 +37385,10 @@ CMD:spec(playerid, const params[])
 		}
 	} 
 	if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_RED, "Target is not spawned.");
+
+	if(playerid == President || HoldingBomb[playerid] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't spectate whilst being the President or bomb holder in an event!");
+	
+	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][Admin] != 0 && playerWounded[playerid] == 0) SaveSpectatorData(playerid);
 
 	SetPlayerVirtualWorld(playerid, GetPlayerVirtualWorld(target));
 	SetPlayerInterior(playerid, GetPlayerInterior(target));
