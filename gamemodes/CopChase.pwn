@@ -1528,6 +1528,7 @@ enum spectatorGameData
 {
 	Float:spX, Float:spY, Float:spZ, Float:spA,
 	Float:sHP, Float:sAR,
+	bool:ShotTag,
 	Int, VW, InsideTp,
 	Team, Skin,
 	bool:PutBack // identify if player should be put back into the game after doing /spec off
@@ -11765,7 +11766,7 @@ public arrestComplete(playerid)
 	{
 	    foreach(new i : Player)
 	    {
-	        if(PlayerInfo[i][LoggedIn] == true && PlayerInfo[i][inGame] == true)
+	        if(PlayerInfo[i][LoggedIn] == true && PlayerInfo[i][inGame] == true && SpecPlayer[i][PutBack] == false)
 	        {
 	            if(PlayerInfo[i][currentTeam] == 2)
 	            {
@@ -18544,7 +18545,6 @@ public CrashCheck(playerid)
 public OnPlayerSpawn(playerid)
 {
 	Spawning[playerid] = true;
-	ResetPlayerWeapons(playerid);
 	SetPlayerWorldBounds(playerid, 20000.0000, -20000.0000, 20000.0000, -20000.0000); // resetting to defaults
 
 	Iter_Clear(VehicleKeys[playerid]);
@@ -18562,7 +18562,6 @@ public OnPlayerSpawn(playerid)
 	nosHoldTime[playerid] = 0;
 
 
-	ResetPlayerWeapons(playerid);
 	PlayerTextDrawHide(playerid, ActionText[playerid]);
 	PlayerTextDrawHide(playerid, StartingText[playerid]);
 
@@ -18605,14 +18604,33 @@ public OnPlayerSpawn(playerid)
 	Bruises[playerid] = 0;
 	tazerEquipped[playerid] = false;
 	tackleMode[playerid] = false;
-    SetPlayerColor(playerid, COLOR_WHITE);
-	SetPlayerColor(playerid, GetPlayerColor(playerid) & 0xFFFFFF00);
 
 	if(PlayerInfo[playerid][LoggedIn] == false) return Kick(playerid);
-    if(Iter_Contains(Cops, playerid)) Iter_Remove(Cops, playerid);
-	if(Iter_Contains(Fugitives, playerid)) Iter_Remove(Fugitives, playerid);
 
-	SetPlayerTeam(playerid, 0);
+	if(!SpecPlayer[playerid][PutBack])
+	{
+    	SetPlayerColor(playerid, COLOR_WHITE);
+		SetPlayerColor(playerid, GetPlayerColor(playerid) & 0xFFFFFF00);
+		ResetPlayerWeapons(playerid);
+    	if(Iter_Contains(Cops, playerid)) Iter_Remove(Cops, playerid);
+		if(Iter_Contains(Fugitives, playerid)) Iter_Remove(Fugitives, playerid);
+		SetPlayerTeam(playerid, 0);
+	}
+	if(SpecPlayer[playerid][PutBack])
+	{
+		PlayerInfo[playerid][inGame] = true;
+		SetTimerEx("AddSpectatorBack", 1250 + GetPlayerPing(playerid), false, "i", playerid);
+
+		if(PlayerInfo[playerid][currentTeam] == 1)
+		{
+			if(!Iter_Contains(Cops, playerid)) Iter_Add(Cops, playerid);
+		}
+		else
+		{
+			if(!Iter_Contains(Fugitives, playerid)) Iter_Add(Fugitives, playerid);	
+		}
+	}
+
 
 	if(PlayerInfo[playerid][inGame] == false)
 	{
@@ -28291,7 +28309,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		gameVehicle[i] = -1;
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(WarMembers, i))
 		{					
-			WasInCopchase[i] = true;
 			HoldingBomb[i] = false;
 			DefusingBomb[i] = false;
 			beanbagProtection[i] = false;
@@ -29578,6 +29595,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		}
 		if(PlayerInfo[i][inGame] == true)
 		{
+			WasInCopchase[i] = true;
 			if(GameModifier[ONE_HP] == true) SetPlayerArmour(i, 0.0);
 
 		}
@@ -33806,8 +33824,9 @@ public TimeUpdate()
 	{
 	    foreach(new p : Fugitives)
 	    {
-	        if(IsPlayerConnected(p) && IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == true)
+	        if(IsPlayerConnected(p) && IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == true && SpecPlayer[p][PutBack] == false)
 	        {
+				printf("TimeUpdate(): Running loop on Fugitives, fugitive count incremented for ID %d", p);
 				fugitiveCount++;
 				if(isPlayerAFK(p, 30) && (GetTickCount() - gameStartTick) >= 30000)
 				{
@@ -33843,8 +33862,9 @@ public TimeUpdate()
 
 	    foreach(new p : Cops)
 	    {
-            if(IsPlayerConnected(p) && IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == true)
+            if(IsPlayerConnected(p) && IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == true && SpecPlayer[p][PutBack] == false)
             {
+				printf("TimeUpdate(): Running loop on Cops, cop count incremented for ID %d", p);
 				copCount++;
 				if(isPlayerAFK(p, 30) && (GetTickCount() - gameStartTick) >= 30000)
 				{
@@ -37269,6 +37289,7 @@ SaveSpectatorData(playerid)
 	GetPlayerFacingAngle(playerid, SpecPlayer[playerid][spA]);
 	SpecPlayer[playerid][Team] = PlayerInfo[playerid][currentTeam];
 	SpecPlayer[playerid][PutBack] = true;
+	SpecPlayer[playerid][ShotTag] = PlayerInfo[playerid][hasShot];
 
 	// Saving HP and armour
 	GetPlayerHealth(playerid, SpecPlayer[playerid][sHP]);
@@ -37295,11 +37316,12 @@ SaveSpectatorData(playerid)
 	}	
 	return 1;
 }
-AddSpectatorBack(playerid)
-{
-	if(!SpecPlayer[playerid][PutBack]) return 0;
 
-	SendClientMessageEx(playerid, COLOR_ACMD, "[>]{c9c9c9} You are being put back into the cop chase, please wait...");
+forward AddSpectatorBack(playerid);
+public AddSpectatorBack(playerid)
+{
+	if(!SpecPlayer[playerid][PutBack] || !IsPlayerConnected(playerid) || !IsPlayerSpawned(playerid)) return 0;
+
 	// Setting Back the position and interior
 	SetPlayerInterior(playerid, SpecPlayer[playerid][Int]);
 	SetPlayerPos(playerid, SpecPlayer[playerid][spX], SpecPlayer[playerid][spY], SpecPlayer[playerid][spZ]);
@@ -37308,9 +37330,12 @@ AddSpectatorBack(playerid)
 	SetTimerEx("SetPlayerWorld", 750 + GetPlayerPing(playerid), false, "dd", playerid, SpecPlayer[playerid][VW]);
 	
 	// Setting back the team
+	PlayerInfo[playerid][inGame] = true;
 	SetPlayerSkin(playerid, SpecPlayer[playerid][Skin]);
 	PlayerInfo[playerid][currentTeam] = SpecPlayer[playerid][Team];
 	PlayerInfo[playerid][inGame] = true;
+	
+	if(Iter_Contains(Fugitives, playerid)) SetPlayerShot(playerid, "(( SPECTATOR RETURNED TO GAME ))");
 
 	// Giving the weapons and health/ar back
 	SetPlayerHealth(playerid, SpecPlayer[playerid][sHP]);
@@ -37327,7 +37352,7 @@ AddSpectatorBack(playerid)
 	}	
 
 	SpecPlayer[playerid][PutBack] = false;
-	return 1;	
+	return 1;
 }
 
 CMD:spec(playerid, const params[])
@@ -37342,23 +37367,13 @@ CMD:spec(playerid, const params[])
 		gSpectateID[playerid] = INVALID_PLAYER_ID;
 		gSpectateType[playerid] = SPEC_TYPE_NONE;
 
-		if(!SpecPlayer[playerid][PutBack])
-		{
-			PlayerInfo[playerid][inGame] = false;
-			new spawnLoc = random(2);
-			SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
-			SpawnPlayer(playerid);
-			TextdrawStatusHandler(playerid);
-		}
-		else
-		{
-			PlayerInfo[playerid][inGame] = true;
-			new spawnLoc = random(2);
-			SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
-			SpawnPlayer(playerid);
-			AddSpectatorBack(playerid);
-		}
+		PlayerInfo[playerid][inGame] = false;
+		new spawnLoc = random(2);
+		SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+		SpawnPlayer(playerid);
+		TextdrawStatusHandler(playerid);
 
+		if(SpecPlayer[playerid][PutBack]) SendClientMessageEx(playerid, COLOR_ACMD, "[>]{c9c9c9} You are being put back into the cop chase, please wait...");
 		return 1;
 	}
 
