@@ -32562,11 +32562,14 @@ CMD:togbar(playerid, const params[])
     SendClientMessageEx(playerid, COLOR_YELLOW, "[NITRO BAR]{FFFFFF} OFF");
     }
     else if(NitroToggleBar[playerid] == 0){
-    PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
-    ShowPlayerProgressBar(playerid, NOSBar[playerid]);
+	if (IsPlayerInAnyVehicle(playerid)) {
+		PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
+		ShowPlayerProgressBar(playerid, NOSBar[playerid]);
+	}
     NitroToggleBar[playerid] = 1;    
     SendClientMessageEx(playerid, COLOR_YELLOW, "[NITRO BAR]{FFFFFF} ON");
     }
+	return 1;
 }
 
 CMD:s(playerid, const params[])
