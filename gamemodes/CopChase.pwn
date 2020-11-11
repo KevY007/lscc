@@ -19489,11 +19489,11 @@ public PlayerUpdateTimer(playerid)
 			}
 
 
-			PlayerTextDrawSetString(playerid, SpeedTD[playerid][4], "N2O:");
+			//PlayerTextDrawSetString(playerid, SpeedTD[playerid][4], "N2O:");
 			
-			SetPlayerProgressBarMaxValue(playerid, NOSBar[playerid], vehicleMaxNos[vid]);
-			SetPlayerProgressBarValue(playerid, NOSBar[playerid], vehicleNos[vid]);
-			SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid], vehicleMaxNos[vid]));
+			//SetPlayerProgressBarMaxValue(playerid, NOSBar[playerid], vehicleMaxNos[vid]);
+			//SetPlayerProgressBarValue(playerid, NOSBar[playerid], vehicleNos[vid]);
+			//SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid], vehicleMaxNos[vid]));
 
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][0]);
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][1]);
