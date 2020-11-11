@@ -1878,8 +1878,6 @@ new lastInCar[MAX_VEHICLES];
 new vehicleNos[MAX_VEHICLES];
 new vehicleMaxNos[MAX_VEHICLES];
 
-new nosHoldTime[MAX_PLAYERS];
-
 new gameVehicle[MAX_PLAYERS];
 new bool:gameDriveby = true;
 new Iterator:DerbyPlayers<MAX_PLAYERS>;
@@ -7221,6 +7219,7 @@ new CanNinjaJackWarnBeSent[MAX_PLAYERS] = true;
 
 public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 {
+
 	if(PlayerInfo[playerid][inGame] == true)
 	{
  		if(playerCuffed[playerid] == true || playerTazed[playerid] == true || playerWounded[playerid] > 0)
@@ -14819,8 +14818,6 @@ public OnPlayerConnect(playerid)
 	lastSwapTime[playerid] = gettime();
 	PlayerInfo[playerid][CorpseThisRound] = false;
 
-	nosHoldTime[playerid] = 0;
-
 	DraggingPlayer[playerid] = -1;
 	DraggedPlayer[playerid] = -1;
 	DraggingCorpse[playerid] = -1;
@@ -17652,11 +17649,11 @@ CMD:nitrous(playerid, const params[])
 
 		if(PlayerInfo[playerid][Donator] >= 2)
 		{
-			vehicleMaxNos[vehicleid] = 180; // 18 seconds.
+			vehicleMaxNos[vehicleid] = 140; // 14 seconds.
 		}
 		if(PlayerInfo[playerid][Donator] >= 3)
 		{
-			vehicleMaxNos[vehicleid] = 250; // 25 seconds of NOS usage.
+			vehicleMaxNos[vehicleid] = 200; // 20 seconds of NOS usage.
 		}
 		
 		foreach(new p : Player)
@@ -17689,6 +17686,7 @@ CMD:nitrous(playerid, const params[])
 			SetTimerEx("RefillNos", 25, false, "d", vehicleid);
 		}
 
+		AddVehicleComponent(vehicleid, 1010);
 		NOSCooldown[playerid] = gettime() + 120;
 	}
 	return 1;
@@ -18559,7 +18557,6 @@ public OnPlayerSpawn(playerid)
 	DraggingPlayer[playerid] = -1;
 	DraggingCorpse[playerid] = -1;
 	DraggedPlayer[playerid] = -1;
-	nosHoldTime[playerid] = 0;
 
 
 	PlayerTextDrawHide(playerid, ActionText[playerid]);
@@ -23138,7 +23135,7 @@ ShowSilverDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Sandking & Hotring spawn chance in derby\n");
     strcat(tutStr, "{FFD70F}+6m taser/beanbag range\n");
     strcat(tutStr, "{FFD70F}Ability to /startvote.\n");
-    strcat(tutStr, "{FFD70F}18s of Nitrous instead of 10s in /nitrous\n");
+    strcat(tutStr, "{FFD70F}14s of Nitrous instead of 10s in /nitrous\n");
     strcat(tutStr, "{FFD70F}Immunity to getting ejected from vehicles.\n");
 	strcat(tutStr, "{FFD70F}/donorvehcolor [color 1] [color 2]\n");
     strcat(tutStr, "{FFD70F}+120 ammo on AK/M4 and +60 in deagle/shotgun in Copchase\n");
@@ -23162,7 +23159,7 @@ ShowGoldDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}+9m taser/beanbag range\n");
     strcat(tutStr, "{FFD70F}Ability to set custom chat tag.\n");
     strcat(tutStr, "{FFD70F}Ability to use /joincopchase to join in case you missed the start.\n");
-	strcat(tutStr, "{FFD70F}25s of Nitrous instead of 10s in /nitrous\n");
+	strcat(tutStr, "{FFD70F}20s of Nitrous instead of 10s in /nitrous\n");
     strcat(tutStr, "{FFD70F}+150 ammo on AK/M4 and +80 in deagle/shotgun in Copchase\n");    
     strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");    
     strcat(tutStr, "{FFD70F}Receive an M4 as president in Protect the President\n");
@@ -25207,6 +25204,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
     }
 	if(newstate == PLAYER_STATE_DRIVER)
 	{
+
 		SetPlayerArmedWeapon(playerid, 0);
 		if(PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2)
 		{
@@ -27135,7 +27133,6 @@ public PlayerNOSTimer(playerid)
 	if(KillPower) {
 
 		if(PlayerInfo[playerid][NOSTimerActive]) {
-			nosHoldTime[playerid] = 0;
 			PlayerInfo[playerid][NOSTimerActive] = false;
 			KillTimer(PlayerInfo[playerid][NOSTimer]);
 		}
@@ -27143,18 +27140,11 @@ public PlayerNOSTimer(playerid)
 		RemoveVehicleComponent(vid, 1010);
 		return 1;
 	}
-	
-	nosHoldTime[playerid] += 200;
+
 
 	if(vehicleNos[vid] > 0)
 	{
-		if(nosHoldTime[playerid] >= 3000)
-		{
-			AddVehicleComponent(vid, 1010);
-			nosHoldTime[playerid] = -1;
-		}
-
-		if(!PlayerInfo[playerid][InFreeroam] && nosHoldTime[playerid] != 0) vehicleNos[vid] -= 2;
+		if(!PlayerInfo[playerid][InFreeroam]) vehicleNos[vid] -= 2;
 
 		PlayerTextDrawSetString(playerid, SpeedTD[playerid][4], "N2O:");
 
@@ -27366,45 +27356,32 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		}
 		if(GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
 		{
-			new bool: KillPower = false;
+			new bool: NitroIsActive = PlayerInfo[playerid][NOSTimerActive];
+			new bool: PlayerPressedNitroKey = false;
+
 			if(PlayerInfo[playerid][InFreeroam]) vehicleNos[GetPlayerVehicleID(playerid)] = 100;
 
-			if(HOLDING(KEY_FIRE))
+			if(PRESSED(KEY_FIRE) && IsPlayerInAnyVehicle(playerid))
 			{
-				if(vehicleNos[GetPlayerVehicleID(playerid)] > 0 && IsVehicleCar(GetPlayerVehicleID(playerid)))
-				{
-			    	AddVehicleComponent(GetPlayerVehicleID(playerid), 1010);
-
-					if(!PlayerInfo[playerid][NOSTimerActive])
+				NitroIsActive = !NitroIsActive;			
+				PlayerPressedNitroKey = true;
+			}
+			if(PlayerPressedNitroKey)
+			{
+				if(NitroIsActive){ // activate nitro
+					if(vehicleNos[GetPlayerVehicleID(playerid)] > 0 && IsVehicleCar(GetPlayerVehicleID(playerid)))
 					{
-						vehicleNos[GetPlayerVehicleID(playerid)] -= 2;
-						PlayerInfo[playerid][NOSTimer] = SetTimerEx("PlayerNOSTimer", 200, true, "d", playerid);
-						nosHoldTime[playerid] = 0;
-						PlayerInfo[playerid][NOSTimerActive] = true;
+						SendClientMessage(playerid, -1, "DEBUG: Nitro has been activated!");
+
+						if(!PlayerInfo[playerid][NOSTimerActive])
+						{
+							SendClientMessage(playerid, -1, "DEBUG: Nitro timer started!");
+							vehicleNos[GetPlayerVehicleID(playerid)] -= 2;
+							PlayerInfo[playerid][NOSTimer] = SetTimerEx("PlayerNOSTimer", 200, true, "d", playerid);
+							PlayerInfo[playerid][NOSTimerActive] = true;
+						}
 					}
 				}
-				else 
-				{
-					KillPower = true;
-					//printf("NOSTimer Killed reason 2");
-				}
-
-			}
-			else if(RELEASED(KEY_FIRE))
-			{
-				KillPower = true;
-				//printf("NOSTimer Killed reason 1");
-			}
-
-			if(KillPower) {
-
-				if(PlayerInfo[playerid][NOSTimerActive]) {
-					nosHoldTime[playerid] = 0;
-					PlayerInfo[playerid][NOSTimerActive] = false;
-					KillTimer(PlayerInfo[playerid][NOSTimer]);
-				}
-				
-			    RemoveVehicleComponent(GetPlayerVehicleID(playerid), 1010);
 			}
 		}
 	}
@@ -27696,7 +27673,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 					}
 				}
 			}
-			case 25, 26, 27:
+			case 25:
 			{
 				if(diff <= 350) // 350 ms since last shot.
 				{
@@ -27722,7 +27699,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			{
 				if(diff <= 600) // 600 ms since last shot.
 				{
-					if(diff < 100) Kick(playerid);
+					if(diff < 250) Kick(playerid);
 
 					if(AntiCBug == 1 && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
 					{
