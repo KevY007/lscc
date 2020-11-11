@@ -1776,6 +1776,7 @@ new bool:isRobbingCar[MAX_PLAYERS];
 new isRobbingPlayer[MAX_PLAYERS] = -1;
 new isRobbingTeleport[MAX_PLAYERS] = -1;
 new bool:wasRobbed[MAX_PLAYERS];
+new NitroToggleBar[MAX_PLAYERS] = 0;
 
 new bool:CarHasEquipment[MAX_VEHICLES] = false;
 
@@ -5782,8 +5783,10 @@ public TextdrawStatusHandler(playerid)
 				PlayerTextDrawShow(playerid, SpeedTD[playerid][3]);
 
 				if(IsVehicleCar(GetPlayerVehicleID(playerid))) {
-					PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
-					ShowPlayerProgressBar(playerid, NOSBar[playerid]);
+					if(NitroToggleBar[playerid] == 1) {
+						PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
+						ShowPlayerProgressBar(playerid, NOSBar[playerid]);
+					}
 				}
 				else {
 					PlayerTextDrawHide(playerid, SpeedTD[playerid][4]);
@@ -10190,7 +10193,9 @@ new bool:HasRequestedCar[MAX_PLAYERS];
 
 new bool:longerCopChase;
 
-new bool:DCPM_Cooldown;
+#if defined dcconnector_included
+new bool:DCPM_Cooldown = false;
+#endif
 
 new mvpdude;
 
@@ -10206,7 +10211,6 @@ public OnGameModeInit()
 	LobbyMapTimer = 3;
 
 	MINIMUM_WAR_MEMBERS = 3;
-	DCPM_Cooldown = false;
 	SetTimer("HourUpdateTimer", 3600000, true);
 	ClanWarOn = false;
 	BombPlanted = false;
@@ -19502,8 +19506,10 @@ public PlayerUpdateTimer(playerid)
 
 			if(IsVehicleCar(vid)) 
 			{
+				if(NitroToggleBar[playerid] == 1) {
 				PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
 				ShowPlayerProgressBar(playerid, NOSBar[playerid]);
+				}
 			}
 		}
 	}
@@ -27162,8 +27168,10 @@ public PlayerNOSTimer(playerid)
 		SetPlayerProgressBarValue(playerid, NOSBar[playerid], vehicleNos[vid]);
 		SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid], vehicleMaxNos[vid]));
 
-		PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
-		ShowPlayerProgressBar(playerid, NOSBar[playerid]);
+		if(NitroToggleBar[playerid] == 1) {
+			PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
+			ShowPlayerProgressBar(playerid, NOSBar[playerid]);
+		}
 	}
 	
 	return 1;
@@ -32543,6 +32551,22 @@ CMD:m(playerid, const params[])
 CMD:megaphone(playerid, const params[])
 {
 	return cmd_m(playerid, params);
+}
+
+CMD:togbar(playerid, const params[])
+{
+    if(NitroToggleBar[playerid] == 1) {
+    PlayerTextDrawHide(playerid, SpeedTD[playerid][4]);
+    HidePlayerProgressBar(playerid, NOSBar[playerid]);
+    NitroToggleBar[playerid] = 0;
+    SendClientMessageEx(playerid, COLOR_YELLOW, "[NITRO BAR]{FFFFFF} OFF");
+    }
+    else if(NitroToggleBar[playerid] == 0){
+    PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
+    ShowPlayerProgressBar(playerid, NOSBar[playerid]);
+    NitroToggleBar[playerid] = 1;    
+    SendClientMessageEx(playerid, COLOR_YELLOW, "[NITRO BAR]{FFFFFF} ON");
+    }
 }
 
 CMD:s(playerid, const params[])
