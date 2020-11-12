@@ -11302,7 +11302,7 @@ CMD:fix(playerid, const params[])
 			new vehicleid = GetPlayerVehicleID(id);
 			realRepairVehicle(vehicleid);
 			SendAdminMessage(sprintf("%s fixed %s's vehicle.", PlayerName(playerid, true), PlayerName(id, true)));
-			Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "Fixed %s's vehicle.", PlayerName(id, true));
+			Log("fix", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "Fixed %s's vehicle.", PlayerName(id, true));
 			//if(!PlayerInfo[playerid][Anonymous]) AdminMsgToAll(sprintf("%s "COLOR_ADMINCOMMAND"%s has fixed %s's vehicle.", AdminLevelName(playerid, true), PlayerName(playerid, true), PlayerName(id, true)));
 		}
 		else cmd_fix(playerid, "");
@@ -11379,7 +11379,7 @@ CMD:flip(playerid, const params[])
 			GetVehicleZAngle(GetPlayerVehicleID(id), zAng);
 			SetVehicleZAngle(GetPlayerVehicleID(id), zAng);
 			SendAdminMessage(sprintf("%s flipped %s's vehicle.", PlayerName(playerid, true), PlayerName(id, true)));
-			Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "Flipped %s's vehicle.", PlayerName(id, true));
+			Log("flip", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "Flipped %s's vehicle.", PlayerName(id, true));
 			//if(!PlayerInfo[playerid][Anonymous]) AdminMsgToAll(sprintf("%s "COLOR_ADMINCOMMAND"%s has fixed %s's vehicle.", AdminLevelName(playerid, true), PlayerName(playerid, true), PlayerName(id, true)));
 		}
 		else cmd_flip(playerid, "");
@@ -11397,7 +11397,7 @@ CMD:setar(playerid, const params[])
     if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
 	SetPlayerArmour(target, hp);
 	SendAdminMessage(sprintf("%s set %s's armour to %d.", PlayerName(playerid, true), PlayerName(target, true), hp), PlayerInfo[playerid][Admin]);
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's armour to %d.", PlayerName(target, true), hp);
+	Log("setar", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's armour to %d.", PlayerName(target, true), hp);
     return 1;
 }
 CMD:sethp(playerid, const params[])
@@ -11412,7 +11412,7 @@ CMD:sethp(playerid, const params[])
 	if(hp > GetPlayerMaxHealth(target) && PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] The maximum health you can set for this user is %d !!", GetPlayerMaxHealth(target));
 	SetPlayerHealth(target, hp);
 	SendAdminMessage(sprintf("%s set %s's hp to %d.", PlayerName(playerid, true), PlayerName(target, true), hp), PlayerInfo[playerid][Admin]);
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's hp to %d.", PlayerName(target, true), hp);
+	Log("sethp", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's hp to %d.", PlayerName(target, true), hp);
     return 1;
 }
 
@@ -11724,7 +11724,7 @@ CMD:checkstats(playerid, const params[])
             if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
             ShowStats(playerid, id);
 			SendAdminMessage(sprintf("%s checked %s's stats.", PlayerName(playerid, true), PlayerName(id, true)), PlayerInfo[playerid][Admin]);
-			Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "checked %s's stats.", PlayerName(id, true));
+			Log("checkstats", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "checked %s's stats.", PlayerName(id, true));
 		}
         else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkstats [ID]");
 	}
@@ -13369,7 +13369,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	if(PlayerInfo[playerid][Admin] < 6) SendAdminMessage(sprintf("%s performed a log check on %s for %s.", PlayerName(playerid, true), inputtext, target), PlayerInfo[playerid][Admin]);
 	
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], target, "Attempted to check logs on %s for %s.", inputtext, target);
+	Log("checklogs", PlayerInfo[playerid][NameBeforeHide], target, "Attempted to check logs on %s for %s.", inputtext, target);
 
 	if(PlayerInfo[playerid][Admin] < 3 && (!strcmp(inputtext, "IP") || !strcmp(inputtext, "ISP"))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to see IP/ISP logs!");
 
@@ -13523,7 +13523,7 @@ CMD:viewloginhistory(playerid, const params[])
 
 	ShowLoginHistory(playerid, sqlID);
 
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], target, "Checking loginhistory of %s.", target);
+	Log("logslogin", PlayerInfo[playerid][NameBeforeHide], target, "Checking loginhistory of %s.", target);
   	return 1;
 }
 
@@ -16490,7 +16490,7 @@ CMD:removeveh(playerid, const params[])
 	if(Iter_Contains(Rentals, vid)) Iter_Remove(Rentals, vid);
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (ID: %d) has been removed", GetVehicleNameFromModel(GetVehicleModel(vid)), vid);
 	SendAdminMessage(sprintf("%s removed a %s. (sqlid: %d)", PlayerName(playerid, true), GetVehicleNameFromModel(GetVehicleModel(vid)), vid));
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], GetVehicleNameFromModel(GetVehicleModel(vid)), "Removed a %s. (sqlid: %d)", GetVehicleNameFromModel(GetVehicleModel(vid)), vid);
+	Log("removeveh", PlayerInfo[playerid][NameBeforeHide], GetVehicleNameFromModel(GetVehicleModel(vid)), "Removed a %s. (sqlid: %d)", GetVehicleNameFromModel(GetVehicleModel(vid)), vid);
 	DestroyVehicle(vid);
 	return 1;
 }
@@ -16675,7 +16675,7 @@ CMD:aveh(playerid, const params[])
 	Iter_Add(AdminVehicles, vVar);
 	AttachVehicleAttachments(vVar, playerid, 1000);
 	SendAdminMessage(sprintf("%s spawned a %s. (modelid: %d) (sqlid: %d)", PlayerName(playerid, true), GetVehicleNameFromModel(model), model, vVar), PlayerInfo[playerid][Admin]);
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], GetVehicleNameFromModel(model), "Spawned a %s. (modelid: %d) (sqlid: %d)", TimeDate(), GetVehicleNameFromModel(model), model, vVar);
+	Log("aveh", PlayerInfo[playerid][NameBeforeHide], GetVehicleNameFromModel(model), "Spawned a %s. (modelid: %d) (sqlid: %d)", TimeDate(), GetVehicleNameFromModel(model), model, vVar);
 	return 1;
 }
 
@@ -18411,7 +18411,7 @@ CMD:setteam(playerid, const params[])
 
 		SendAdminMessage(sprintf("%s set %s's team to %s.", PlayerName(playerid, true), PlayerName(target, true), 
 		(PlayerInfo[target][currentTeam] == 1 ? "Cop" : "Fugitive")));
-		Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's team to %s.", PlayerName(target, true), PlayerInfo[target][currentTeam]);
+		Log("setteam", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's team to %s.", PlayerName(target, true), PlayerInfo[target][currentTeam]);
 		return 1;
 	}
 	else if(!strcmp(team, "fugitive"))
@@ -18473,7 +18473,7 @@ CMD:setteam(playerid, const params[])
 
 		SendAdminMessage(sprintf("%s set %s's team to %s.", PlayerName(playerid, true), PlayerName(target, true), 
 		(PlayerInfo[target][currentTeam] == 1 ? "Cop" : "Fugitive")));
-		Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's team to %s.", PlayerName(playerid, true), PlayerName(target, true));
+		Log("setteam", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's team to %s.", PlayerName(playerid, true), PlayerName(target, true));
 		return 1;
 	}
 	else return SendClientMessageEx(playerid, COLOR_USAGE, "There is only cop or fugitive team!");
@@ -20645,7 +20645,7 @@ CMD:kick(playerid, const params[])
 	}
 
 	SetTimerEx("KickPlayerEx", 1000, false, "i", target);
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Kicked %s for %s.", PlayerName(target), reason);
+	Log("kick", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Kicked %s for %s.", PlayerName(target), reason);
 	return 1;
 }
 
@@ -20894,7 +20894,7 @@ CMD:unban(playerid, const params[])
 				SendRconCommand(cmd);
 				format(cmd, 128, "%s has unbanned %s", PlayerInfo[playerid][NameBeforeHide], name);
 				AdminMsgToAll(cmd);
-				Log("Admin", nStore, PlayerInfo[playerid][NameBeforeHide], "unbanned by %s.", PlayerInfo[playerid][NameBeforeHide]);
+				Log("unban", nStore, PlayerInfo[playerid][NameBeforeHide], "unbanned by %s.", PlayerInfo[playerid][NameBeforeHide]);
 				AddToAdminRecordEx(accid, PlayerInfo[playerid][NameBeforeHide], "Unbanned from the server.");
 		    }
 			if(banned == 0) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is not banned!", name, accid);
@@ -21146,7 +21146,7 @@ CMD:mute(playerid, const params[])
 	}
 
     AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Muted for %s. (%d minutes)", reason, time);
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Muted %s for %d minutes, reason: %s", TimeDate(), PlayerName(target, true), time, reason);
+	Log("mute", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Muted %s for %d minutes, reason: %s", TimeDate(), PlayerName(target, true), time, reason);
 	return 1;
 }
 
@@ -21163,7 +21163,7 @@ CMD:unmute(playerid, const params[])
 	format(PlayerInfo[target][MuteReason], 127, sprintf("Unmuted by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 
 	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by {FF413B}%s %s", PlayerName(target, true), AdminLevelName(playerid, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Unmuted %s.", PlayerName(target, true));
+	Log("unmute", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Unmuted %s.", PlayerName(target, true));
 
 	return 1;
 }
@@ -21210,7 +21210,7 @@ CMD:jail(playerid, const params[])
 
     AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Jailed for %s for %d minutes.", reason, time);
 
-   	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Jailed %s for %s (%d min).", PlayerName(target), reason, time);
+   	Log("jail", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Jailed %s for %s (%d min).", PlayerName(target), reason, time);
     inDM[target] = -1;
 	inRace[target] = -1;
 	return 1;
@@ -21260,7 +21260,7 @@ CMD:warn(playerid, const params[])
     AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Warned for %s. (Total: %d)", reason, PlayerInfo[target][Warns]);
     SavePlayer(target);
 	CheckWarns(target);
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Warned %s for %s.", PlayerName(target, true), reason);
+	Log("warn", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Warned %s for %s.", PlayerName(target, true), reason);
 	return 1;
 }
 
@@ -21278,7 +21278,7 @@ CMD:unjail(playerid, const params[])
 	new spawnLoc = random(2);
 	SetSpawnInfo(target, 0, PlayerInfo[target][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(target);
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Unjailed %s.", PlayerName(target, true));
+	Log("unjail", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Unjailed %s.", PlayerName(target, true));
 	if(PlayerInfo[playerid][Anonymous] == false) AdminMsgToAll(sprintf("{FF413B}%s was unjailed by %s %s", PlayerName(target, true), AdminLevelName(playerid, true), PlayerName(playerid, true)));
 	return 1;
 }
@@ -21577,8 +21577,8 @@ CMD:disableacc(playerid, const params[])
 
 	strcat(reason, sprintf(" - by %s.", PlayerName(playerid))); // im too lazy to make add separate variable for the admin who disabled acc
 
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Disabled %s's account for %s (%d hours).", PlayerInfo[target][NameBeforeHide], reason, hours);
-    Log("Admin", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Account disabled by %s for %s (%d hours).", PlayerInfo[playerid][NameBeforeHide], reason, hours);
+	Log("disableacc", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Disabled %s's account for %s (%d hours).", PlayerInfo[target][NameBeforeHide], reason, hours);
+    Log("disableacc", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Account disabled by %s for %s (%d hours).", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 
 	DisableAccount(target, playerid, reason, distime, PlayerInfo[playerid][Anonymous]);
 	return 1;
@@ -21616,7 +21616,7 @@ CMD:enableacc(playerid, const params[])
 				new cmd[128];
 				format(cmd, 128, "%s has enabled %s's account.", PlayerInfo[playerid][NameBeforeHide], name);
 				AdminMsgToAll(cmd);
-				Log("Admin", nStore, PlayerInfo[playerid][NameBeforeHide], "Account enabled by %s.", PlayerInfo[playerid][NameBeforeHide]);
+				Log("enableacc", nStore, PlayerInfo[playerid][NameBeforeHide], "Account enabled by %s.", PlayerInfo[playerid][NameBeforeHide]);
 		    }
 			if(banned == 0) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is not disabled!", name, accid);
 		}
@@ -21677,8 +21677,8 @@ CMD:odisableacc(playerid, const params[])
 				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been disabled for %s.", name, accid, reason);
-				Log("Admin", PlayerInfo[playerid][NameBeforeHide], name, "o-disabled %s for %s. (%d hours)", name, reason, hours);
-				Log("Admin", nStore, PlayerInfo[playerid][NameBeforeHide], "Off-disabled by %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason, hours);
+				Log("odisableacc", PlayerInfo[playerid][NameBeforeHide], name, "o-disabled %s for %s. (%d hours)", name, reason, hours);
+				Log("odisableacc", nStore, PlayerInfo[playerid][NameBeforeHide], "Off-disabled by %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 		    }
 		}
 		else
@@ -21702,8 +21702,8 @@ CMD:ban(playerid, const params[])
 	//if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
     
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Banned %s for %s (%d hours).", PlayerInfo[target][NameBeforeHide], reason, hours);
-    Log("Admin", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Banned By %s for %s (%d hours).", PlayerInfo[playerid][NameBeforeHide], reason, hours);
+	Log("ban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Banned %s for %s (%d hours).", PlayerInfo[target][NameBeforeHide], reason, hours);
+    Log("ban", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Banned By %s for %s (%d hours).", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 
 	if(PlayerInfo[target][LoggedIn] == true) 
 	{
@@ -21757,8 +21757,8 @@ CMD:oban(playerid, const params[])
 				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been banned for %s.", name, accid, reason);
-				Log("Admin", PlayerInfo[playerid][NameBeforeHide], name, "o-banned %s for %s. (%d hours)", name, reason, hours);
-				Log("Admin", nStore, PlayerInfo[playerid][NameBeforeHide], "O-Banned By %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason, hours);
+				Log("oban", PlayerInfo[playerid][NameBeforeHide], name, "o-banned %s for %s. (%d hours)", name, reason, hours);
+				Log("oban", nStore, PlayerInfo[playerid][NameBeforeHide], "O-Banned By %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 		    }
 		}
 		else
@@ -21846,7 +21846,7 @@ CMD:ojail(playerid, const params[])
 			name, reason, minutes);
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been jailed for %d minutes: %s.", name, accid, minutes, reason);
-			Log("Admin", PlayerInfo[playerid][NameBeforeHide], name, "o-jailed %s for %s. (%d mins)", TimeDate(), name, reason, minutes);
+			Log("ojail", PlayerInfo[playerid][NameBeforeHide], name, "o-jailed %s for %s. (%d mins)", TimeDate(), name, reason, minutes);
 		}
 		else
 		{
@@ -21899,8 +21899,8 @@ CMD:oipban(playerid, const params[])
 				new cmd[128];
 				format(cmd, 128, "banip %s", lIP);
 				SendRconCommand(cmd);
-				Log("Admin", PlayerInfo[playerid][NameBeforeHide], name, "o-ipbanned %s for %s.", name, reason);
-				Log("Admin", nStore, PlayerInfo[playerid][NameBeforeHide], "O-IPBanned By %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason);
+				Log("oipban", PlayerInfo[playerid][NameBeforeHide], name, "o-ipbanned %s for %s.", name, reason);
+				Log("oipban", nStore, PlayerInfo[playerid][NameBeforeHide], "O-IPBanned By %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason);
 		    }
 		}
 		else
@@ -21942,7 +21942,7 @@ CMD:ochangepin(playerid, const params[])
 				mysql_query(Database, string);
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) new pin is %d.", name, accid, level);
 
-				Log("Admin", PlayerInfo[playerid][NameBeforeHide], name, "changed %s's pin code.", name);
+				Log("ochangepin", PlayerInfo[playerid][NameBeforeHide], name, "changed %s's pin code.", name);
 		    }
 		}
 		else
@@ -21985,7 +21985,7 @@ CMD:omakeadmin(playerid, const params[])
 
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been made a %s.", name, accid, AdminLevelNameEx(level, true));
 
-				Log("Admin", PlayerInfo[playerid][NameBeforeHide], name, "o-makeadmin %s to %s.", name, AdminLevelNameEx(level, false));
+				Log("omakeadmin", PlayerInfo[playerid][NameBeforeHide], name, "o-makeadmin %s to %s.", name, AdminLevelNameEx(level, false));
 		    }
 		}
 		else
@@ -22694,7 +22694,7 @@ CMD:ipban(playerid, const params[])
 	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, true, 0, false, false, PlayerInfo[playerid][Anonymous]);
 	AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "IP-Banned for %s.", reason);
 
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "ipbanned %s for %s.", PlayerName(target, true), reason);
+	Log("ipban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "ipbanned %s for %s.", PlayerName(target, true), reason);
 	return 1;
 }
 
@@ -22705,7 +22705,7 @@ CMD:banip(playerid, const params[])
 	if(sscanf(params, "s[256]", reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] banip [ip]");
 	SendRconCommand(sprintf("banip %s", reason));
 	SendClientMessageEx(playerid, COLOR_GREEN, "Banned IP %s", reason);
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], reason, "banned ip %s.", reason);
+	Log("banip", PlayerInfo[playerid][NameBeforeHide], reason, "banned ip %s.", reason);
 	return 1;
 }
 
@@ -22716,7 +22716,7 @@ CMD:unbanip(playerid, const params[])
 	if(sscanf(params, "s[256]", reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] unbanip [ip]");
 	SendRconCommand(sprintf("unbanip %s", reason));
 	SendClientMessageEx(playerid, COLOR_GREEN, "Unbanned IP %s", reason);
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], reason, "unbanned ip %s.", reason);
+	Log("unbanip", PlayerInfo[playerid][NameBeforeHide], reason, "unbanned ip %s.", reason);
 	return 1;
 }
 
@@ -22767,7 +22767,7 @@ CMD:slap(playerid, const params[])
 	if(!PlayerInfo[playerid][Anonymous]) AdminMsgToAll(inStr);
 	PlayerPlaySound(target, 1190, pX, pY, pZ);
 	SendAdminMessage(sprintf("%s slapped %s.", PlayerName(playerid, true), PlayerName(target, true)));
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Slapped %s.", PlayerName(target, true));
+	Log("slap", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Slapped %s.", PlayerName(target, true));
 	return 1;
 }
 
@@ -22783,7 +22783,7 @@ CMD:silentslap(playerid, const params[])
 	GetPlayerHealth(target, hp);
 	SetPlayerHealth(target, hp-10.0);
 	SendAdminMessage(sprintf("%s silent slapped %s.", PlayerName(playerid, true), PlayerName(target, true)));
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Silent-Slapped %s.", PlayerName(target, true));
+	Log("silentslap", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Silent-Slapped %s.", PlayerName(target, true));
 	return 1;
 }
 
@@ -39025,7 +39025,7 @@ CMD:requestban(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only moderators can use this! Please use /ipban or /ban.");
 
 	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: Attempting to request ban through Discord...");
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], target, "Requested ban for %s , reason: %s", target, reason);
+	Log("requestban", PlayerInfo[playerid][NameBeforeHide], target, "Requested ban for %s , reason: %s", target, reason);
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "!requestban %s %s %s", PlayerName(playerid), target, reason);
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "You have requested to ban player %s for reason: %s !", target, reason);
@@ -39054,7 +39054,7 @@ CMD:giveloadout(playerid, const params[])
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've given player %s their loadout.", PlayerName(target));
 	}
-	Log("Admin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Given player %s their loadout.", PlayerName(target));
+	Log("giveloadout", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Given player %s their loadout.", PlayerName(target));
 	return 1;
 }
 
@@ -40032,7 +40032,7 @@ CMD:osetstat(playerid, const params[])
 			mysql_format(Database, setstatquery, 150, "UPDATE `Accounts` SET `%e` = %i WHERE `Name` = '%e'", option, value, dbname);
 			new Cache:statcache = mysql_query(Database, setstatquery);
 
-			Log("Admin", PlayerInfo[playerid][NameBeforeHide], dbname, "Attempted to set %s's %s value to %d .", dbname, option, value);
+			Log("osetstat", PlayerInfo[playerid][NameBeforeHide], dbname, "Attempted to set %s's %s value to %d .", dbname, option, value);
 
 			if(cache_affected_rows() == 0) SendClientMessageEx(playerid, COLOR_USAGE, "[!] Unable to run query - possibly wrong name or value entered!");
 			else SendClientMessageEx(playerid, COLOR_LIMEGREEN, "Successfully set %s's %s value to %d %s !", dbname, option, value, option);
