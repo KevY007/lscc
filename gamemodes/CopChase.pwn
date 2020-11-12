@@ -10415,6 +10415,14 @@ public OnGameModeInit()
         		`TrackID` int(11) NOT NULL, \
 				`RecordHolder` varchar(24) NOT NULL DEFAULT 'NaN', \
 				`RecordTime` int(11) NOT NULL DEFAULT '0')", false);
+				
+		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Notes` ( \
+        		`noteID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT, \
+				`playerID` int(11) NOT NULL DEFAULT '-1', \
+				`adminName` varchar(24) NOT NULL DEFAULT 'rcon', \
+				`timestamp` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP, \
+				`text` varchar(128) NOT NULL, \
+				`type` tinyint(4) NOT NULL DEFAULT '0')", false);
 
 		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `AdminRecords` ( \
         		`ID` int(11) NOT NULL, \
@@ -20127,6 +20135,11 @@ public OnPlayerLogin(playerid)
 			ShowPlayerOnScoreBoard(p, playerid, true);
 			PlayerHiddenFor[p][playerid] = false;
 		}
+
+		if(PlayerInfo[p][Admin] > 0)
+		{
+			PrintAdminNotes(playerid, 3, 2, p);
+		}
 	}
 
 	KillTimer(PlayerInfo[playerid][LoginTimer]);
@@ -22020,21 +22033,136 @@ CMD:omakedonator(playerid, const params[])
 	return 1;
 }
 
-Dialog:ADMNOTES_ADD(playerid, response, listitem, inputtext[]) 
+stock NoteType(id)
+{
+	new ret[32];
+	switch(id)
+	{
+		case 1: format(ret, 32, "On Spectate");
+		case 2: format(ret, 32, "On Connect");
+		default: format(ret, 32, "None");
+	}
+	return ret;
+}
+ToNoteType(const input[])
+{
+	new ret = 1;
+
+	if(!strcmp(input, "spectate")) ret = 1;
+	else if(!strcmp(input, "connect")) ret = 2;
+	else if(!strcmp(input, "none")) ret = 3;
+	else ret = -1;
+
+	return ret;
+}
+PrintAdminNotesEx(playerid, count, WhoToShow=-1)
+{
+	new bool:fail = false;
+	if(!IsPlayerConnected(playerid)) fail = true;
+	static noteQ[256] = "";
+
+	mysql_format(Database, noteQ, 256, "SELECT * FROM `Notes` WHERE `playerID` = %i ORDER BY `noteID` DESC LIMIT %i", PlayerInfo[playerid][ID], count);
+	new Cache:ncache = mysql_query(Database, noteQ, true);
+	printf("AdminNotesEx %s", noteQ);
+
+	if(!cache_num_rows()) fail = true;
+
+	count = cache_num_rows();
+	new msg[1750];
+	format(msg, 1750, "");
+
+	if(!fail)
+	{
+		for(new i = 0 ; i < count; i++)
+		{
+			new note[128], date[64], typee, adminn[24];
+			cache_get_value_name(i, "text", note, 128);
+			cache_get_value_name(i, "timestamp", date, 64);
+			cache_get_value_name(i, "adminName", adminn, 24);
+			cache_get_value_name_int(i, "type", typee);
+			strcat(msg, sprintf("\n\n{ffff00}[%s | %s | {88ff88}%s{ffff00}] {ffffff}%s", date, NoteType(typee), adminn, note));
+		}
+		cache_delete(ncache);
+	}
+	else
+	{
+		SendClientMessageEx(WhoToShow, COLOR_ACMD, "[!]{ffffff} Can't find any admin notes for %s!", PlayerName(playerid));
+	}
+	return msg;
+}
+PrintAdminNotes(playerid, count, type, WhoToShow=-1)
+{
+	if(!IsPlayerConnected(playerid)) return SendClientMessageEx(WhoToShow, COLOR_ACMD, "[!]{ffffff} Target is no longer connected!");
+
+	static noteQ[256] = "";
+	mysql_format(Database, noteQ, 256, "SELECT * FROM `Notes` WHERE `playerID` = %i AND `type` = %i ORDER BY `noteID` DESC LIMIT %i", PlayerInfo[playerid][ID], type, count);
+	new Cache:ncache = mysql_query(Database, noteQ, true);
+	printf("AdminNotes %s", noteQ);
+
+	if(!cache_num_rows()) return SendClientMessageEx(WhoToShow, COLOR_ACMD, "[!]{ffffff} Can't find any admin notes for %s!", PlayerName(playerid));
+
+	count = cache_num_rows();
+	new msg[1750];
+	format(msg, 1750, "");
+
+	if(type == 1)
+		SendClientMessageEx(WhoToShow, COLOR_YELLOW, "====================> %s's admin notes <====================", PlayerName(playerid, true));
+	else SendClientMessageEx(WhoToShow, COLOR_YELLOW, "=======> %s, who just connected, has admin notes! <=======", PlayerName(playerid, true));
+
+	for(new i = 0 ; i < count; i++)
+	{
+		new note[128], date[64], typee, adminn[24];
+		cache_get_value_name(i, "text", note, 128);
+		cache_get_value_name(i, "timestamp", date, 64);
+		cache_get_value_name(i, "adminName", adminn, 24);
+		cache_get_value_name_int(i, "type", typee);
+		
+		SendClientMessageEx(WhoToShow, 0xFFFF00FF,"[%s | %s | {88ff88}%s{ffff00}] {ffffff}%s\n", date, NoteType(typee), adminn, note);
+	}
+	cache_delete(ncache);
+
+	return 1;
+}
+
+Dialog:ADMNOTES_ADD1(playerid, response, listitem, inputtext[]) 
 {
 	if(!response) return 1;
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 
 	new targetid = GetPVarInt(playerid, "NoteTarget");
+
+	if(!IsPlayerConnected(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[targetid][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
+	
+	if(ToNoteType(inputtext) == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Invalid note type!");
+	new type = ToNoteType(inputtext);
+	SetPVarInt(playerid, "NoteTypeSet", type);
+
+	Dialog_Show(playerid, ADMNOTES_ADD2, DIALOG_STYLE_INPUT, sprintf("%s's Notes", PlayerName(targetid, false)), "Type in the information you'd like to add: ", "Add", "Cancel");
+	return 1;
+}
+
+Dialog:ADMNOTES_ADD2(playerid, response, listitem, inputtext[]) 
+{
+	if(!response) return 1;
+    if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+
+	new targetid = GetPVarInt(playerid, "NoteTarget");
+	new targetSQL = PlayerInfo[targetid][ID];
+	new notetype = GetPVarInt(playerid, "NoteTypeSet");
+
 	if(!IsPlayerConnected(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[targetid][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
 	if(strlen(inputtext) < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Admin note too small!");
+	if(strlen(inputtext) >= 128) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Admin note must be less than 128 characters!");
 
-	new noteStr[512];
-	format(noteStr, sizeof noteStr, "\n{FFFFFF}%s %s: %s", TimeDate(), PlayerName(playerid, false), inputtext);
-	strcat(PlayerInfo[targetid][AdminNotes], noteStr);
-	SendClientMessageEx(playerid, COLOR_LIMEGREEN, "You have successfully added a note on the player.");
-	SavePlayer(targetid);
+	static noteQ[256] = "";
+	mysql_format(Database, noteQ, 256, "INSERT INTO `Notes` (`playerID`, `adminName`, `timestamp`, `text`, `type`) VALUES (%i, '%e' ,NOW(), '%e', %i)", targetSQL, PlayerInfo[playerid][NameBeforeHide], inputtext, notetype);
+	mysql_tquery(Database, noteQ);
+
+	SendClientMessageEx(playerid, COLOR_LIMEGREEN, "Note added! {c9c9c9}(DETAILS: NoteType:[%s] | Target:[%s])", NoteType(notetype), PlayerName(targetid));
+	
+	
 	return 1;
 }
 
@@ -22044,22 +22172,49 @@ Dialog:ADMNOTES(playerid, response, listitem, inputtext[])
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 
 	new targetid = GetPVarInt(playerid, "NoteTarget");
+	new targetSQL = PlayerInfo[targetid][ID];
 	if(!IsPlayerConnected(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[targetid][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
+
 
 	switch(listitem)
 	{
 		case 0: // View Notes
 		{
-			Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("%s's Notes", PlayerName(targetid, false)), PlayerInfo[targetid][AdminNotes], "Okay", "");
+			/*
+			static noteQ[256] = "";
+			mysql_format(Database, noteQ, 256, "SELECT * FROM `Notes` WHERE `playerID` = %i ORDER BY `noteID` DESC LIMIT 7", targetSQL);
+			new Cache:ncache = mysql_query(Database, noteQ, true);
+
+			if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No notes were found for this player!");
+
+			new msg[1750];
+			for(new i = 0 ; i < cache_num_rows(); i++)
+			{
+				new note[128], date[64], type;
+				cache_get_value_name(i, "text", note, 128);
+				cache_get_value_name(i, "timestamp", date, 64);
+				cache_get_value_name_int(i, "type", type);
+				strcat(msg, sprintf("{ffff00}[%s | %s] {ffffff}%s\n", date, NoteType(type), note));
+			}
+			cache_delete(ncache);
+			*/
+			Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("Last 5 notes for %s", PlayerName(targetid, false)), PrintAdminNotesEx(targetid, 5, playerid), "Okay", "");
 		}
 		case 1: // Add Note
 		{
-			Dialog_Show(playerid, ADMNOTES_ADD, DIALOG_STYLE_INPUT, sprintf("%s's Notes", PlayerName(targetid, false)), "Type in the information you'd like to add: ", "Add", "Cancel");
+			Dialog_Show(playerid, ADMNOTES_ADD1, DIALOG_STYLE_INPUT, sprintf("Add note to %s", PlayerName(targetid, false)),\
+			"What type of note should this be?\n\n\
+			{ffff00}'spectate'{ffffff} - This note will be shown to the admin when they /spectate the player.\n\
+			{ffff00}'connect'{ffffff} - This note will be shown to all admins when the player connects.\n\
+			{ffff00}'none'{ffffff} - The note can only bee seen through /anotes > View Notes", "Add", "Cancel");
 		}
 		case 2: // Delete Notes
 		{
-			format(PlayerInfo[targetid][AdminNotes], 1560, "-");
+			static noteQ[128] = "";
+			mysql_format(Database, noteQ, 128, "DELETE FROM `Notes` WHERE `playerID` = %i", targetSQL);
+			mysql_tquery(Database, noteQ);
+
 			SendAdminMessage(sprintf("%s has deleted %s's admin notes.", PlayerName(playerid, false), PlayerName(targetid, false)));
 		}
 	}
@@ -22125,6 +22280,12 @@ CMD:oaddnote(playerid, const params[])
 		return 1;
 	}
 	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] oaddnote [full player name] <message>");
+	return 1;
+}
+
+CMD:notes_test(playerid)
+{
+	PrintAdminNotes(playerid, 3, 1, playerid);
 	return 1;
 }
 
@@ -37219,6 +37380,8 @@ PlayerSpectateID(playerid, target)
 
     SetPlayerTimeEx(playerid, PlayerTime[target], 1);
     SetPlayerWeatherEx(playerid, PlayerWeather[target]);
+
+	PrintAdminNotes(target, 3, 1, playerid);
 
     if(IsPlayerInAnyVehicle(target))
     {
