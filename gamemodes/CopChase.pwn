@@ -5542,7 +5542,7 @@ Log(const logType[], const logHead[], const logTarget[], const logBody[], {Float
 		}
 	}*/
 	new logBodyFormatted[384];
-	va_format(logBodyFormatted, 384, logBody, va_start<3>);
+	va_format(logBodyFormatted, 384, logBody, va_start<4>);
 
 	static logQ[1024];
 	format(logQ, 1024, "");
@@ -23003,10 +23003,30 @@ CMD:tog(playerid, params[])
 			TextdrawStatusHandler(playerid);
 		}
 	}
+	else if(!strcmp(option, "nosbar"))
+	{
+		if(NitroToggleBar[playerid] == 1) 
+		{
+			PlayerTextDrawHide(playerid, SpeedTD[playerid][4]);
+			HidePlayerProgressBar(playerid, NOSBar[playerid]);
+			NitroToggleBar[playerid] = 0;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}NOS bar has been disabled!");
+		}
+		else if(NitroToggleBar[playerid] == 0)
+		{
+			if (IsPlayerInAnyVehicle(playerid)) 
+			{
+				PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
+				ShowPlayerProgressBar(playerid, NOSBar[playerid]);
+			}
+			NitroToggleBar[playerid] = 1;    
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}NOS bar has been enabled!");
+		}		
+	}
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
-		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, weather, hitsound, hitmarker, pairing, dchat]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, weather, hitsound, hitmarker, pairing, dchat, nosbar]");
 	}
 	return 1;
 }
@@ -32569,25 +32589,6 @@ CMD:m(playerid, const params[])
 CMD:megaphone(playerid, const params[])
 {
 	return cmd_m(playerid, params);
-}
-
-CMD:togbar(playerid, const params[])
-{
-    if(NitroToggleBar[playerid] == 1) {
-    PlayerTextDrawHide(playerid, SpeedTD[playerid][4]);
-    HidePlayerProgressBar(playerid, NOSBar[playerid]);
-    NitroToggleBar[playerid] = 0;
-    SendClientMessageEx(playerid, COLOR_YELLOW, "[NITRO BAR]{FFFFFF} OFF");
-    }
-    else if(NitroToggleBar[playerid] == 0){
-	if (IsPlayerInAnyVehicle(playerid)) {
-		PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
-		ShowPlayerProgressBar(playerid, NOSBar[playerid]);
-	}
-    NitroToggleBar[playerid] = 1;    
-    SendClientMessageEx(playerid, COLOR_YELLOW, "[NITRO BAR]{FFFFFF} ON");
-    }
-	return 1;
 }
 
 CMD:s(playerid, const params[])
