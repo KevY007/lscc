@@ -22068,8 +22068,8 @@ PrintAdminNotesEx(playerid, count, WhoToShow=-1)
 	if(!cache_num_rows()) fail = true;
 
 	count = cache_num_rows();
-	new msg[1750];
-	format(msg, 1750, "");
+	new msg[2000];
+	format(msg, 2000, "");
 
 	if(!fail)
 	{
@@ -22080,7 +22080,22 @@ PrintAdminNotesEx(playerid, count, WhoToShow=-1)
 			cache_get_value_name(i, "timestamp", date, 64);
 			cache_get_value_name(i, "adminName", adminn, 24);
 			cache_get_value_name_int(i, "type", typee);
+
+			new notep2[84], splitpos = 44;
+
 			strcat(msg, sprintf("\n\n{ffff00}[%s | %s | {88ff88}%s{ffff00}] {ffffff}%s", date, NoteType(typee), adminn, note));
+
+			for(new j = 45 ; j > 0 ; j--) // to split the string only at spaces, dots and comas, to make it look like better LiKe On LsRp
+			{
+				if(note[j] == ' ' || note[j] == '.' || note[j] == ','){ splitpos = j; break; }
+			}
+
+			strcat(notep2, "\n..");
+			strcat(notep2, note[splitpos]);
+			note[splitpos] = EOS;
+
+			strcat(msg, notep2);
+			//}
 		}
 		cache_delete(ncache);
 	}
@@ -22105,6 +22120,9 @@ PrintAdminNotes(playerid, count, type, WhoToShow=-1)
 	new msg[1750];
 	format(msg, 1750, "");
 
+	SendClientMessageEx(WhoToShow, 0x000000FF, "");
+	SendClientMessageEx(WhoToShow, 0x000000FF, "");
+
 	if(type == 1)
 		SendClientMessageEx(WhoToShow, COLOR_YELLOW, "====================> %s's admin notes <====================", PlayerName(playerid, true));
 	else SendClientMessageEx(WhoToShow, COLOR_YELLOW, "=======> %s, who just connected, has admin notes! <=======", PlayerName(playerid, true));
@@ -22120,6 +22138,9 @@ PrintAdminNotes(playerid, count, type, WhoToShow=-1)
 		SendClientMessageEx(WhoToShow, 0xFFFF00FF,"[%s | %s | {88ff88}%s{ffff00}] {ffffff}%s\n", date, NoteType(typee), adminn, note);
 	}
 	cache_delete(ncache);
+
+	SendClientMessageEx(WhoToShow, 0x000000FF, "");
+	SendClientMessageEx(WhoToShow, 0x000000FF, "");
 
 	return 1;
 }
@@ -22283,11 +22304,22 @@ CMD:oaddnote(playerid, const params[])
 	return 1;
 }
 
-CMD:notes_test(playerid)
+CMD:notes_test1(playerid)
 {
 	PrintAdminNotes(playerid, 3, 1, playerid);
 	return 1;
 }
+CMD:notes_test2(playerid)
+{
+	PrintAdminNotes(playerid, 3, 2, playerid);
+	return 1;
+}
+CMD:notes_test3(playerid)
+{
+	PrintAdminNotes(playerid, 3, 3, playerid);
+	return 1;
+}
+
 
 CMD:anotes(playerid, const params[])
 {
