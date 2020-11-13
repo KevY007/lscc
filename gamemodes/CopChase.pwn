@@ -8637,6 +8637,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 	}
 	else
 	{
+
 		playerid = minrandom(MAX_PLAYERS + 1, MAX_PLAYERS + 99);
 		cache_set_active(cache);
 	   
@@ -8665,8 +8666,6 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name_int(0, "Namechanges", PlayerInfo[playerid][Namechanges]);
 		cache_get_value_name_int(0, "Language", PlayerInfo[playerid][Language]);
 		cache_get_value_name_float(0, "PlayTime", PlayerInfo[playerid][PlayTime]);
-		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
-		cache_get_value_name_int(0, "tagColor", PlayerInfo[playerid][tagColor]);
 
 		cache_get_value_name_int(0, "AdminPin", PlayerInfo[playerid][AdminPin]);
 		cache_get_value_name_int(0, "SpecialFlags", PlayerInfo[playerid][SpecialFlags]);
@@ -13352,6 +13351,31 @@ public OnPlayerViewLogs(playerid, table[], page)
 	return 1;
 }
 
+Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+
+	SetPVarString(playerid, "LogTable", inputtext);
+	SetPVarInt(playerid, "LogPage", 0);
+
+	new target[64];
+	new targetID;
+
+	GetPVarString(playerid, "LogPlayerName", target, 64);
+	targetID = GetPVarInt(playerid, "LogPlayer");
+
+	static logsQ[256] = "";
+	mysql_format(Database, logsQ, 256, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = '%e' ORDER BY `ID` DESC LIMIT 10 OFFSET 0", targetID, inputtext);
+
+	new Cache:lcache = mysql_query(Database, logsQ, true);
+	if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}/%s{ffffff} logs for %s. Is that the correct command?", inputtext, target);
+	cache_delete(lcache);
+	mysql_pquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);
+	return 1;
+}
+
 Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
@@ -13366,6 +13390,16 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	GetPVarString(playerid, "LogPlayerName", target, 64);
 	targetID = GetPVarInt(playerid, "LogPlayer");
+
+	if(!strcmp(inputtext, "Admin"))
+	{
+		Dialog_Show(playerid, LOGS_INPUTCMD, DIALOG_STYLE_INPUT, "Enter command to see logs for:", \
+		"{ffffff}Enter the command for which you want to see the logs.\n\
+		{ffff00}Examples:{ffffff} 'sethp' will show all logs for /sethp command,\n\
+		'checklogs' will show logs for when target player checked logs,\n\
+		'ipban' will show logs for every time an admin IP-Banned an online player, etc.", "Search", "Cancel");
+		return 1;
+	}
 
 	if(PlayerInfo[playerid][Admin] < 6) SendAdminMessage(sprintf("%s performed a log check on %s for %s.", PlayerName(playerid, true), inputtext, target), PlayerInfo[playerid][Admin]);
 	
@@ -20972,14 +21006,14 @@ CMD:ogetip(playerid, const params[])
 CMD:ocheckstats(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new namez[256];
-	if(!sscanf(params, "s[256]", namez))
+	new namez[24];
+	if(!sscanf(params, "s[24]", namez))
 	{
         new Cache: cache;
 		static Query[256];
 		format(Query, 256, "");
 	    mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
-	    cache = mysql_query(Database, Query);
+	    cache = mysql_query(Database, Query, true);
 	    cache_set_active(cache);
 		
 	    if (cache_num_rows())
@@ -22055,25 +22089,30 @@ ToNoteType(const input[])
 
 	return ret;
 }
-PrintAdminNotesEx(playerid, count, WhoToShow=-1)
+PrintAdminNotesEx(playerid, count, WhoToShow=-1, bool:use_ingame_id = true)
 {
 	new bool:fail = false;
-	if(!IsPlayerConnected(playerid)) fail = true;
+	if(!IsPlayerConnected(playerid) && use_ingame_id == true) fail = true;
 	static noteQ[256] = "";
 
-	mysql_format(Database, noteQ, 256, "SELECT * FROM `Notes` WHERE `playerID` = %i ORDER BY `noteID` DESC LIMIT %i", PlayerInfo[playerid][ID], count);
+	if(use_ingame_id == true) // if it uses the in-game player's ID, it'll retrieve their DBid
+	{
+		mysql_format(Database, noteQ, 256, "SELECT * FROM `Notes` WHERE `playerID` = %i ORDER BY `noteID` DESC LIMIT %i", PlayerInfo[playerid][ID], count);
+	}
+	else // /oviewnotes handles the parameter 'playerid' and sets it to the DBid
+	{
+		mysql_format(Database, noteQ, 256, "SELECT * FROM `Notes` WHERE `playerID` = %i ORDER BY `noteID` DESC LIMIT %i", playerid, count);
+	}
 	new Cache:ncache = mysql_query(Database, noteQ, true);
-	printf("AdminNotesEx %s", noteQ);
 
 	if(!cache_num_rows()) fail = true;
 
-	count = cache_num_rows();
 	new msg[2000];
 	format(msg, 2000, "");
 
-	if(!fail)
+	if(fail == false)
 	{
-		for(new i = 0 ; i < count; i++)
+		for(new i = 0 ; i < cache_num_rows(); i++)
 		{
 			new note[128], date[64], typee, adminn[24];
 			cache_get_value_name(i, "text", note, 128);
@@ -22085,23 +22124,20 @@ PrintAdminNotesEx(playerid, count, WhoToShow=-1)
 
 			strcat(msg, sprintf("\n\n{ffff00}[%s | %s | {88ff88}%s{ffff00}] {ffffff}%s", date, NoteType(typee), adminn, note));
 
-			for(new j = 45 ; j > 0 ; j--) // to split the string only at spaces, dots and comas, to make it look like better LiKe On LsRp
+			if(strlen(note) > 44)
 			{
-				if(note[j] == ' ' || note[j] == '.' || note[j] == ','){ splitpos = j; break; }
+				strcat(notep2, "\n..");
+				strcat(notep2, note[splitpos]);
+				note[splitpos] = EOS;
+
+				strcat(msg, notep2);
 			}
-
-			strcat(notep2, "\n..");
-			strcat(notep2, note[splitpos]);
-			note[splitpos] = EOS;
-
-			strcat(msg, notep2);
-			//}
 		}
 		cache_delete(ncache);
 	}
 	else
 	{
-		SendClientMessageEx(WhoToShow, COLOR_ACMD, "[!]{ffffff} Can't find any admin notes for %s!", PlayerName(playerid));
+		SendClientMessageEx(WhoToShow, COLOR_ACMD, "[!]{ffffff} Can't find any admin notes for %s!", IsPlayerConnected(playerid) ? PlayerName(playerid) : "that offline player");
 	}
 	return msg;
 }
@@ -22245,20 +22281,20 @@ Dialog:ADMNOTES(playerid, response, listitem, inputtext[])
 CMD:oviewnotes(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new namez[128];
+	new namez[25];
 	
-	if(!sscanf(params, "s[128]", namez))
+	if(!sscanf(params, "s[25]", namez))
 	{
-        new string[512];
-		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
-		new Cache: cache = mysql_query(Database, string);
+		static stringSQL[150] = "";
+		mysql_format(Database, stringSQL, sizeof(stringSQL), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+		new Cache: cache = mysql_query(Database, stringSQL, true);
 		cache_set_active(cache);
 		if(cache_num_rows())
 		{
-			new admNotes[1560];
-			cache_get_value_name(0, "AdminNotes", admNotes, 1560);
-			
-			Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("%s's Notes", namez), admNotes, "Okay", "");
+			new targetSQL = -1;
+			cache_get_value_name_int(0, "ID", targetSQL);
+
+			Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("%s's Notes", namez), PrintAdminNotesEx(targetSQL, 5, playerid, false), "Okay", "");
 		}
 		else
 		{
@@ -22274,24 +22310,26 @@ CMD:oviewnotes(playerid, const params[])
 CMD:oaddnote(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new namez[128], note[256];
+	new type, namez[24], note[128];
 	
-	if(!sscanf(params, "s[128]s[256]", namez, note))
+	if(!sscanf(params, "is[24]s[128]", type, namez, note))
 	{
+		if(type < 0 || type > 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Valid types are {ffff00}1 - 'spectate', 2 - 'connect' and 3 - 'none'{ffffff}!");
+
         new string[2048];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+
+
 		new Cache: cache = mysql_query(Database, string);
 		cache_set_active(cache);
 		if(cache_num_rows())
 		{
-			new admNotes[1560];
-			cache_get_value_name(0, "AdminNotes", admNotes, 1560);
+			new targetID = -1;
+			cache_get_value_name_int(0, "ID", targetID);
 
-			format(admNotes, sizeof admNotes, "%s\n{FFFFFF}%s %s: %s", admNotes, TimeDate(), PlayerName(playerid, false), note);
-	
-			mysql_format(Database, string, sizeof string, "UPDATE `Accounts` SET `AdminNotes` = '%e' WHERE `Name` = '%e'", admNotes, namez);
+			mysql_format(Database, string, sizeof string, "INSERT INTO `Notes` (`playerID`, `adminName`, `timestamp`, `text`, `type`) VALUES (%i, '%e' ,NOW(), '%e', %i)", targetID, PlayerInfo[playerid][NameBeforeHide], note, type);
 			mysql_query(Database, string, false);
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Added to target notes.");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Added off-note to %s , type %s.", namez, NoteType(type));
 		}
 		else
 		{
@@ -22300,26 +22338,9 @@ CMD:oaddnote(playerid, const params[])
 		cache_delete(cache);
 		return 1;
 	}
-	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] oaddnote [full player name] <message>");
+	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] oaddnote [type ID (0-none|1-spectate|2-connect)] [full player name] <message>");
 	return 1;
 }
-
-CMD:notes_test1(playerid)
-{
-	PrintAdminNotes(playerid, 3, 1, playerid);
-	return 1;
-}
-CMD:notes_test2(playerid)
-{
-	PrintAdminNotes(playerid, 3, 2, playerid);
-	return 1;
-}
-CMD:notes_test3(playerid)
-{
-	PrintAdminNotes(playerid, 3, 3, playerid);
-	return 1;
-}
-
 
 CMD:anotes(playerid, const params[])
 {
@@ -35584,7 +35605,7 @@ CMD:masked(playerid, const params[])
 CMD:admins(playerid, const params[])
 {
 	new name[64];
-    SendAdminMessage(sprintf("%s used /admins", PlayerName(playerid, true)));
+    SendAdminMessage(sprintf("%s used /admins", PlayerName(playerid, true)), PlayerInfo[playerid][Admin]);
     if(PlayerInfo[playerid][Score] < 50 && !PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new count = 0;
     new list[1024], addon[256];
@@ -40591,7 +40612,7 @@ CMD:jammerall(playerid)
 			}
 		}
 	}
-	SendClientMessageEx(playerid, COLOR_ACMD, "[#]{ffffff} You've purchased a jammer for %d vehicle occupants (including you), and gained 2 score for teamwork.");
+	SendClientMessageEx(playerid, COLOR_ACMD, "[#]{ffffff} You've purchased a jammer for %d vehicle occupants (including you), and gained 2 score for teamwork.", cnt);
 	PlayerInfo[playerid][Score] += 2;
 	PlayerInfo[playerid][Tokens] -= 250;
 	ShowPlayerRewards(playerid, sprintf("~b~+2 SCORE~n~-250 TOKENS"), 3000, true);
