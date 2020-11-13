@@ -13321,6 +13321,8 @@ CMD:loginhistory(playerid, const params[])
   	return 1;
 }
 
+new WatchingAllAdminLogs[MAX_PLAYERS];
+
 forward public OnPlayerViewLogs(playerid, table[], page);
 public OnPlayerViewLogs(playerid, table[], page)
 {
@@ -13359,6 +13361,7 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 
 	SetPVarString(playerid, "LogTable", inputtext);
 	SetPVarInt(playerid, "LogPage", 0);
+	WatchingAllAdminLogs[playerid] = true;
 
 	new target[64];
 	new targetID;
@@ -13366,14 +13369,38 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 	GetPVarString(playerid, "LogPlayerName", target, 64);
 	targetID = GetPVarInt(playerid, "LogPlayer");
 
-	static logsQ[256] = "";
-	mysql_format(Database, logsQ, 256, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = '%e' ORDER BY `ID` DESC LIMIT 10 OFFSET 0", targetID, inputtext);
+	if(strcmp((inputtext), "all"))
+	{
+		static logsQ[256] = "";
+		mysql_format(Database, logsQ, 256, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, inputtext);
 
-	new Cache:lcache = mysql_query(Database, logsQ, true);
-	if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}/%s{ffffff} logs for %s. Is that the correct command?", inputtext, target);
-	cache_delete(lcache);
-	mysql_pquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);
+		new Cache:lcache = mysql_query(Database, logsQ, true);
+		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}/%s{ffffff} logs for %s. Is that the correct command?", inputtext, target);
+		cache_delete(lcache);
+		mysql_pquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);
+	}
+	else
+	{
+		new Cache:lcache = mysql_query(Database, Logs_SearchAdminAll(targetID, 0), true);
+		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}admin{ffffff} logs for %s at all!", target);
+		cache_delete(lcache);
+		mysql_pquery(Database, Logs_SearchAdminAll(targetID, 0), "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);		
+	}
 	return 1;
+}
+
+Logs_SearchAdminAll(accid, offset)
+{
+	static ret[1024] = "";
+
+	mysql_format(Database, ret, 2014, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND (`LogType` = 'fix' OR `LogType` = 'flip' OR `LogType` = 'setar' OR `LogType` = 'sethp' \
+		OR `LogType` = 'checkstats' OR `LogType` = 'checklogs' OR `LogType` = 'logslogin' OR `LogType` = 'removeveh' OR `LogType` = 'aveh' OR `LogType` = 'setteam' OR `LogType` = 'kick' \
+		OR `LogType` = 'unban' OR `LogType` = 'mute' OR `LogType` = 'unmute' OR `LogType` = 'jail' OR `LogType` = 'warn' OR `LogType` = 'unjail' OR `LogType` = 'disableacc' OR `LogType` = 'enableacc' \
+		OR `LogType` = 'odisableacc' OR `LogType` = 'ban' OR `LogType` = 'oban' OR `LogType` = 'ojail' OR `LogType` = 'oipban' OR `LogType` = 'ochangepin' OR `LogType` = 'omakeadmin' OR `LogType` = 'ipban' \
+		OR `LogType` = 'banip' OR `LogType` = 'unbanip' OR `LogType` = 'slap' OR `LogType` = 'silentslap' OR `LogType` = 'requestban' OR `LogType` = 'giveloadout' OR `LogType` = 'osetstat') \
+		ORDER BY `ID` DESC LIMIT 12 OFFSET %i", accid, offset);
+
+	return ret;
 }
 
 Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
@@ -13384,6 +13411,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	SetPVarString(playerid, "LogTable", inputtext);
 	SetPVarInt(playerid, "LogPage", 0);
+	WatchingAllAdminLogs[playerid] = false;
 
 	new target[64];
 	new targetID;
@@ -13397,7 +13425,8 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 		"{ffffff}Enter the command for which you want to see the logs.\n\
 		{ffff00}Examples:{ffffff} 'sethp' will show all logs for /sethp command,\n\
 		'checklogs' will show logs for when target player checked logs,\n\
-		'ipban' will show logs for every time an admin IP-Banned an online player, etc.", "Search", "Cancel");
+		'ipban' will show logs for every time an admin IP-Banned an online player, etc.\n\n\
+		{ff0000}TO CHECK ALL ADMIN LOGS:{ffffff} Enter {ffff00}'all'{ffffff} in this field.", "Search", "Cancel");
 		return 1;
 	}
 
@@ -13433,8 +13462,8 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 		}
 	}
 
-	static string[512];
-	mysql_format(Database, string, sizeof(string), "SELECT * FROM `Logs` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 10 OFFSET 0", inputtext, targetID);
+	static string[2048];
+	mysql_format(Database, string, sizeof(string), "SELECT * FROM `Logs` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, targetID);
 	printf(string);
 
 	//format(string, sizeof(string), "SELECT * FROM `%e` WHERE `Header` LIKE '%%%e%%' OR `Text` LIKE '%%%e%%' LIMIT 10 OFFSET 0", inputtext, target, target);
@@ -13459,9 +13488,16 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 	page = GetPVarInt(playerid, "LogPage");
 	page++;
 
-	static string[512];
+	static string[2048];
 
-	mysql_format(Database, string, sizeof(string), "SELECT * FROM `Logs` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 10 OFFSET %d", table, targetID, page * 9);
+	if(!WatchingAllAdminLogs[playerid])
+	{
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Logs` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET %d", table, targetID, page * 9);
+	}
+	else
+	{
+		mysql_format(Database, string, sizeof(string), Logs_SearchAdminAll(targetID, page));
+	}
 	printf(string);
 
 	//format(string, sizeof(string), "SELECT * FROM `%e` WHERE `Header` LIKE '%%%e%%' OR `Text` LIKE '%%%e%%' ORDER BY ROWID DESC LIMIT 10 OFFSET %d", table, target, target, page * 9);
