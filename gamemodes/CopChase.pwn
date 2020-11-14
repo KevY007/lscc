@@ -77,10 +77,10 @@
 
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -406,7 +406,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.8"
+#define SCRIPT_VERSION             			"5.6.8-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -10223,6 +10223,8 @@ new mvpdude;
 
 new N_word_count = 0;
 
+new bool:usedGay[MAX_PLAYERS] = false;
+
 public OnGameModeInit()
 {
 	#if defined PROFILER_PROFILER_INC
@@ -13353,7 +13355,7 @@ public OnPlayerViewLogs(playerid, table[], page)
 	return 1;
 }
 
-Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
+Dialog:LOGS_INPUTACMD(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
 
@@ -13388,6 +13390,47 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 	}
 	return 1;
 }
+Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	if(inputtext[0] != '/') return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid input - you must enter a command (e.g. '/o').");
+
+	SetPVarString(playerid, "LogTable", "Commands");
+	SetPVarInt(playerid, "LogPage", 0);
+	SetPVarString(playerid, "LogCommandFilter", inputtext);
+	WatchingAllAdminLogs[playerid] = false;
+
+	new target[64];
+	new targetID;
+
+	GetPVarString(playerid, "LogPlayerName", target, 64);
+	targetID = GetPVarInt(playerid, "LogPlayer");
+
+	if(strcmp((inputtext), "/all"))
+	{
+		SetPVarString(playerid, "LogCommandFilter", inputtext);
+		static logsQ[256] = "";
+		mysql_format(Database, logsQ, 256, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = 'Commands' AND `Text` LIKE '%%%e%%' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, inputtext);
+
+		new Cache:lcache = mysql_query(Database, logsQ, true);
+		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}/%s{ffffff} logs for %s. Is that the correct command?", inputtext, target);
+		cache_delete(lcache);
+		mysql_pquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Commands", 0);
+	}
+	else
+	{		
+		static logsQ[256] = "";
+		mysql_format(Database, logsQ, 256, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = 'Commands' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID);
+
+		new Cache:lcache = mysql_query(Database, logsQ, true);
+		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}command{ffffff} logs for %s at all!", target);
+		cache_delete(lcache);
+		mysql_pquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Commands", 0);		
+	}
+	return 1;
+}
 
 Logs_SearchAdminAll(accid, offset)
 {
@@ -13411,6 +13454,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	SetPVarString(playerid, "LogTable", inputtext);
 	SetPVarInt(playerid, "LogPage", 0);
+	SetPVarString(playerid, "LogCommandFilter", "/all");
 	WatchingAllAdminLogs[playerid] = false;
 
 	new target[64];
@@ -13418,17 +13462,6 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	GetPVarString(playerid, "LogPlayerName", target, 64);
 	targetID = GetPVarInt(playerid, "LogPlayer");
-
-	if(!strcmp(inputtext, "Admin"))
-	{
-		Dialog_Show(playerid, LOGS_INPUTCMD, DIALOG_STYLE_INPUT, "Enter command to see logs for:", \
-		"{ffffff}Enter the command for which you want to see the logs.\n\
-		{ffff00}Examples:{ffffff} 'sethp' will show all logs for /sethp command,\n\
-		'checklogs' will show logs for when target player checked logs,\n\
-		'ipban' will show logs for every time an admin IP-Banned an online player, etc.\n\n\
-		{ff0000}TO CHECK ALL ADMIN LOGS:{ffffff} Enter {ffff00}'all'{ffffff} in this field.", "Search", "Cancel");
-		return 1;
-	}
 
 	if(PlayerInfo[playerid][Admin] < 6) SendAdminMessage(sprintf("%s performed a log check on %s for %s.", PlayerName(playerid, true), inputtext, target), PlayerInfo[playerid][Admin]);
 	
@@ -13458,8 +13491,28 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 			cache_delete(cache);
 
-			if (adm >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't see this logtype on higher or equal admins!");
+			if (adm > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't see this logtype on higher admins!");
 		}
+	}
+
+	if(!strcmp(inputtext, "Admin"))
+	{
+		Dialog_Show(playerid, LOGS_INPUTACMD, DIALOG_STYLE_INPUT, "Enter command to see logs for:", \
+		"{ffffff}Enter the command for which you want to see the logs.\n\
+		{ffff00}Examples:{ffffff} 'sethp' will show all logs for /sethp command,\n\
+		'checklogs' will show logs for when target player checked logs,\n\
+		'ipban' will show logs for every time an admin IP-Banned an online player, etc.\n\n\
+		{ff0000}TO CHECK ALL ADMIN LOGS:{ffffff} Enter {ffff00}'all'{ffffff} in this field.", "Search", "Cancel");
+		return 1;
+	}
+	if(!strcmp(inputtext, "Commands"))
+	{
+		Dialog_Show(playerid, LOGS_INPUTCMD, DIALOG_STYLE_INPUT, "Enter filter to search command logs by:", \
+		"{ffffff}Enter the command for which you want to see the logs.\n\
+		{ffff00}Examples:{ffffff} '/o' will search all commands that start with /o,\n\
+		You can also enter parameters, for example '/buycar cop' will search for /buycar cop,\n\n\
+		{ff0000}TO SEARCH FOR ANY COMMAND:{ffffff} Enter {ffff00}'/all'{ffffff} in this field.", "Search", "Cancel");
+		return 1;		
 	}
 
 	static string[2048];
@@ -13490,6 +13543,21 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 
 	static string[2048];
 
+	if(!strcmp(table, "Commands"))
+	{
+		new cmdLogFilter[64];
+		GetPVarString(playerid, "LogCommandFilter", cmdLogFilter, 64);
+
+		if(strcmp(cmdLogFilter, "/all"))
+		{
+			mysql_format(Database, string, 2048, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = 'Commands' AND `Text` LIKE '%%%e%%' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, cmdLogFilter);
+		}
+		else
+		{
+			mysql_format(Database, string, 2048, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = 'Commands' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID);
+		}
+	}
+	
 	if(!WatchingAllAdminLogs[playerid])
 	{
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Logs` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET %d", table, targetID, page * 9);
@@ -14886,6 +14954,8 @@ public OnPlayerConnect(playerid)
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
 	PlayerInfo[playerid][LastMinuteUpdate] = gettime();
+
+	usedGay[playerid] = false;
 
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
@@ -22844,6 +22914,16 @@ CMD:silentslap(playerid, const params[])
 	return 1;
 }
 
+CMD:gay(playerid)
+{
+	if(usedGay[playerid]) return SendClientMessageEx(playerid, -1, "we get it bro, ur gay, no need to spam it now");
+
+	usedGay[playerid] = true;
+	SendClientMessageToAllEx(-1, "HEY EVERYONE, %s IS {9400d3}F{4b0082}U{0000ff}C{00FF00}K{FFFF00}I{FF7F00}N{FF0000}G G{FF7F00}A{FFFF00}Y{00FF00}!", PlayerName(playerid));
+	SendClientMessageToAllEx(0x636363ff, "(for legal reasons that's a joke - we have nothing against the LGBTQIABCDEFGH+ community)");
+	return 1;
+}
+
 CMD:help(playerid)
 {
 	Dialog_Show(playerid, HELP, DIALOG_STYLE_LIST, "{0099FF}Los Santos Copchase", "{FF413B}> {FFFFFF}Commands\n{FF413B}> {FFFFFF}Tutorial\n{FF413B}> {FFFFFF}Rewards", "Select", "Exit");
@@ -26699,8 +26779,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 24:
 			{
-				damage = 47.0;
-				penetration = 37.5;
+				damage = 45.0;
+				penetration = 36.5;
 				switch(bodypart)
 				{
 					case 7, 8: 
@@ -26710,7 +26790,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					}
 					case 9: 
 					{ 
-						damage += 27.5; 
+						damage += 26.0; 
 						penetration = 90.0; 
 					}
 					case 5, 6: 
@@ -39783,19 +39863,15 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}GAME MODIFIERS{ffffff} - Admins can now toggle some cool modifiers which drastically change the way a cop chase round plays out!\n");
-    strcat(update, "{ffffff}More information about this can be found on our Discord server!\n");
-    strcat(update, "{00FF00}[+]{FFFFFF} {FFFF00}Lobby maps will now automatically change every 3 hours!{ffffff} There's three lobby maps right now (ones we've used in the past).\n");
-    strcat(update, "{00FF00}[+]{FFFFFF} Kills and deaths will now ALWAYS count if you were killed by another player, no matter if you died in cop chase, deathmatch, clan war, etc.\n");
-    strcat(update, "{00FF00}[+]{FFFFFF} Corpses will now automatically be deleted after 60 seconds.\n");
-    strcat(update, "{00FF00}[+]{FFFFFF} Added a small anti-cheat to prevent rapid fire.\n");
-    strcat(update, "{00FF00}[+]{FFFFFF} Platinum donators+ can now use /requestcar with 2,000 score. For donator levels below, it stays the same as before.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} {ffff00}Every weapon{ffffff}'s stats have been altered! The damages are now a bit weaker for pistols and SMGs, stronger for ARs and shotguns.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where the animations wouldn't clear after reviving, robbing, etc.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Altered the DCPM cooldown system so it now has a global cooldown (can be used every 3 minutes).\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where a fugitive received shot tag BEFORE they were teleported inside the interior (which could cause them to die before they were teleported).\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} (Finally) fixed the bug where a roadblock would stay at the SF tolls despite roadblocks being disabled.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a bug where one person could use /voteyes in a vote kick multiple times.\n");
+    strcat(update, "{00FF00}[+]{FFFF00} Admin Notes system REWORKED {ffffff}-> Admins can set a player's notes to appear when they are...\n");
+    strcat(update, "{ffffff}... being spectated, on connection to server, et cetera. Notes will also load faster now.\n");
+    strcat(update, "{00FF00}[+]{FFFF00} Logs system REWORKED {ffffff}-> Logs have been reworked too, they will now load /a lot/ faster.\n");
+    strcat(update, "{ffffff}When checking 'Admin' or 'Commands' logs, staff members will now be able to filter it by command.\n");
+    strcat(update, "{00FF00}[+]{FFFF00} Staff members will now be {ffff00}returned into back the game when they turn off spectate mode!{ffffff}\n");
+    strcat(update, "{00FF00}[+]{FFFF00} Added {ffff00}/tog nosbar{ffffff} to toggle the nitrous bar on/off.\n");
+    strcat(update, "{FFFF00}[~]{FFFF00} Desert Eagle damage nerfed slightly to make it more balanced.\n");
+    strcat(update, "{FFFF00}[~]{FFFF00} Fixed anti rapid fire anticheat for Sawn Off and Combat Shotgun, added one for Sniper and Country Rifle.\n");
+    strcat(update, "{FF0000}[-]{FFFF00} Removed the buggy 'hold LMB to use' nitrous system. It's now back to the classic GTA:SA now, but with the nitrous bar.\n");
     //strcat(update, "{FF0000}[-]{FFFFFF} Removed /firstperson because of a bug. (noob tw1tch)\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
