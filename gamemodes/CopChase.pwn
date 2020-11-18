@@ -406,7 +406,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.8-R1"
+#define SCRIPT_VERSION             			"5.6.8-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -647,7 +647,7 @@ new NumberOfReports = 0;
 #define REPORT_DELETE_TIME 120000 // Time after which the report will be cleared (in ms).
 
 
-new bool:GameModifier[7];
+new bool:GameModifier[8];
 #define		MONSTER_MODE  0
 #define		DOUBLE_HP  1
 #define		ONE_HP  2
@@ -655,6 +655,7 @@ new bool:GameModifier[7];
 #define		INSANE_DAMAGE  4
 #define		HAPPY_HOURS  5
 #define		FRIENDLY_FIRE  6
+#define		NEED_FOR_SPEED  7
 
 GetModifierName(mod)
 {
@@ -668,6 +669,7 @@ GetModifierName(mod)
 		case INSANE_DAMAGE: format(name, 24, "Insane Damage");
 		case HAPPY_HOURS: format(name, 24, "Happy Hours");
 		case FRIENDLY_FIRE: format(name, 24, "Friendly Fire");
+		case NEED_FOR_SPEED: format(name, 24, "Need for Speed");
 	}
 	return name;
 }
@@ -686,11 +688,23 @@ ToggleGameModifier(playerid, mod)
 	if(mod == INSANE_DAMAGE && GameModifier[INSANE_DAMAGE] == false){
 		if(GameModifier[ONE_SHOT_KILL] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't turn this on because modifier {ffff00}ONE SHOT KILL{ffffff} is on!");
 	}
+	if(mod == MONSTER_MODE && GameModifier[MONSTER_MODE] == false){
+		if(GameModifier[NEED_FOR_SPEED] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't turn this on because modifier {ffff00}NEED FOR SPEED{ffffff} is on!");
+	}
+	if(mod == NEED_FOR_SPEED && GameModifier[NEED_FOR_SPEED] == false){
+		if(GameModifier[MONSTER_MODE] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't turn this on because modifier {ffff00}MONSTER_MODE{ffffff} is on!");
+	}
 
 	if(mod == MONSTER_MODE)
 	{
 		GameModifier[MONSTER_MODE] = !GameModifier[MONSTER_MODE];
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[MONSTER_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		return 1;
+	}
+	if(mod == NEED_FOR_SPEED)
+	{
+		GameModifier[NEED_FOR_SPEED] = !GameModifier[NEED_FOR_SPEED];
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF");
 		return 1;
 	}
 	else if(mod == DOUBLE_HP)
@@ -873,44 +887,6 @@ stock HexToInt(const string[]){
 stock Float: Interpolate(Float: d1, Float: d2, Float: fraction)
 {
     return d1 + (d2 - d1) * fraction;
-}
-
-GetBlendedColor(value, maxvalue)
-{
-	new percentage = floatround(floatmul(floatdiv(value, maxvalue), 100.0));
-
-	if(percentage > 100) percentage = 100;
-
-	new r, g, b;
-    if (percentage < 50)
-	{
-        r = InterpolateCol(222, 13, 13, 255, 225, 0, percentage / 50.0, 0);
-      	g = InterpolateCol(222, 13, 13, 255, 225, 0, percentage / 50.0, 1);
-        b = InterpolateCol(222, 13, 13, 255, 225, 0, percentage / 50.0, 2);
-	}
-	else
-	{
-		r = InterpolateCol(255, 225, 0, 11, 230, 57, (percentage - 50) / 50.0, 0);
-		g = InterpolateCol(255, 225, 0, 11, 230, 57, (percentage - 50) / 50.0, 1);
-		b = InterpolateCol(255, 225, 0, 11, 230, 57, (percentage - 50) / 50.0, 2);
-	}
-
-	new hexStr[16];
-	format(hexStr, sizeof hexStr, "0x%02x%02x%02xFF", r, g, b);
-
-    return HexToInt(hexStr);
-}
-
-InterpolateCol(Float: c1r, Float: c1g, Float: c1b, Float: c2r, Float: c2g, Float: c2b, Float: fraction, result_type)
-{
-	new Float: interpolate = 0.0;
-	switch(result_type)
-	{
-		case 0: interpolate = Interpolate(c1r, c2r, fraction);
-		case 1: interpolate = Interpolate(c1g, c2g, fraction);
-		case 2: interpolate = Interpolate(c1b, c2b, fraction);
-	}
-	return floatround(interpolate);
 }
 
 ClearPlayerReport(playerid)
@@ -1740,7 +1716,6 @@ new FugitiveSkinList = mS_INVALID_LISTID;
 new AdminSkinList = mS_INVALID_LISTID;
 new PlayerText:InfoBox[MAX_PLAYERS], PlayerText:InfoBoxTitle[MAX_PLAYERS];
 new PlayerText:SpeedTD[MAX_PLAYERS][5];
-new PlayerBar:NOSBar[MAX_PLAYERS];
 new bool:Pulsating[MAX_PLAYERS];
 new PulsateSide[MAX_PLAYERS];
 new gameStatus = 0;
@@ -1776,7 +1751,6 @@ new bool:isRobbingCar[MAX_PLAYERS];
 new isRobbingPlayer[MAX_PLAYERS] = -1;
 new isRobbingTeleport[MAX_PLAYERS] = -1;
 new bool:wasRobbed[MAX_PLAYERS];
-new NitroToggleBar[MAX_PLAYERS] = 0;
 
 new bool:CarHasEquipment[MAX_VEHICLES] = false;
 
@@ -1876,8 +1850,6 @@ new taken[MAX_PLAYERS];
 
 new vehicleTeam[MAX_VEHICLES];
 new lastInCar[MAX_VEHICLES];
-new vehicleNos[MAX_VEHICLES];
-new vehicleMaxNos[MAX_VEHICLES];
 
 new gameVehicle[MAX_PLAYERS];
 new bool:gameDriveby = true;
@@ -2563,8 +2535,6 @@ realCreateVehicle(modelid, Float:x, Float:y, Float:z, Float:angle, color1, color
 
     _VehicleDied[vehicleid] = false;
 	lastInCar[vehicleid] = -1;
-	vehicleNos[vehicleid] = -1;
-	vehicleMaxNos[vehicleid] = 100;
     _AttachAttachments[vehicleid] = attachattachments;
 	new string[32];
     new randnumb = 1000 + random(8999);
@@ -5803,17 +5773,6 @@ public TextdrawStatusHandler(playerid)
 				PlayerTextDrawShow(playerid, SpeedTD[playerid][1]);
 				PlayerTextDrawShow(playerid, SpeedTD[playerid][2]);
 				PlayerTextDrawShow(playerid, SpeedTD[playerid][3]);
-
-				if(IsVehicleCar(GetPlayerVehicleID(playerid))) {
-					if(NitroToggleBar[playerid] == 1) {
-						PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
-						ShowPlayerProgressBar(playerid, NOSBar[playerid]);
-					}
-				}
-				else {
-					PlayerTextDrawHide(playerid, SpeedTD[playerid][4]);
-					HidePlayerProgressBar(playerid, NOSBar[playerid]);
-				}
 			}
 			else
 			{
@@ -5821,8 +5780,6 @@ public TextdrawStatusHandler(playerid)
 				PlayerTextDrawHide(playerid, SpeedTD[playerid][1]);
 				PlayerTextDrawHide(playerid, SpeedTD[playerid][2]);
 				PlayerTextDrawHide(playerid, SpeedTD[playerid][3]);
-				PlayerTextDrawHide(playerid, SpeedTD[playerid][4]);
-				HidePlayerProgressBar(playerid, NOSBar[playerid]);
 			}
 		}
 		else
@@ -5830,9 +5787,7 @@ public TextdrawStatusHandler(playerid)
 			PlayerTextDrawHide(playerid, SpeedTD[playerid][0]);
 			PlayerTextDrawHide(playerid, SpeedTD[playerid][1]);
 			PlayerTextDrawHide(playerid, SpeedTD[playerid][2]);
-			PlayerTextDrawHide(playerid, SpeedTD[playerid][3]);
-			PlayerTextDrawHide(playerid, SpeedTD[playerid][4]);
-			HidePlayerProgressBar(playerid, NOSBar[playerid]);			
+			PlayerTextDrawHide(playerid, SpeedTD[playerid][3]);	
 		}
 	}
 	else
@@ -5841,8 +5796,6 @@ public TextdrawStatusHandler(playerid)
 		PlayerTextDrawHide(playerid, SpeedTD[playerid][1]);
 		PlayerTextDrawHide(playerid, SpeedTD[playerid][2]);
 		PlayerTextDrawHide(playerid, SpeedTD[playerid][3]);
-		PlayerTextDrawHide(playerid, SpeedTD[playerid][4]);
-		HidePlayerProgressBar(playerid, NOSBar[playerid]);
 
 		HidePlayerProgressBar(playerid, escapeBar[playerid]);
 		PlayerTextDrawHide(playerid, visibleText[playerid]);
@@ -12596,7 +12549,6 @@ Dialog:JOINRACE(playerid, response, listitem, inputtext[])
 		case 2:	RaceVeh[playerid] = CreateVehicle(495, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2], RaceSpawns[listitem][SpawnLoc][3], random(255), random(255), 360, 0);
 		case 3:	RaceVeh[playerid] = CreateVehicle(471, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2], RaceSpawns[listitem][SpawnLoc][3], random(255), random(255), 360, 0);
 	}
-	vehicleNos[RaceVeh[playerid]] = 100;
 	AddVehicleComponent(RaceVeh[playerid], 1009); // NOS
 
 	SetPlayerPos(playerid, RaceSpawns[listitem][SpawnLoc][0], RaceSpawns[listitem][SpawnLoc][1], RaceSpawns[listitem][SpawnLoc][2]);
@@ -15541,17 +15493,6 @@ public OnPlayerConnect(playerid)
 	PlayerTextDrawSetOutline(playerid, SpeedTD[playerid][3], 1);
 	PlayerTextDrawSetProportional(playerid, SpeedTD[playerid][3], 1); 
 
-	SpeedTD[playerid][4] = CreatePlayerTextDraw(playerid, 260.799999, 436, "LOADING...");
-	PlayerTextDrawBackgroundColor(playerid, SpeedTD[playerid][4], 255);
-	PlayerTextDrawFont(playerid, SpeedTD[playerid][4], 1);
-	PlayerTextDrawLetterSize(playerid, SpeedTD[playerid][4], 0.2, 0.999);
-	PlayerTextDrawColor(playerid, SpeedTD[playerid][4], -1);
-	PlayerTextDrawSetOutline(playerid, SpeedTD[playerid][4], 1);
-	PlayerTextDrawSetProportional(playerid, SpeedTD[playerid][4], 1); 
-
-	NOSBar[playerid] = CreatePlayerProgressBar(playerid, 279.000000, 438.000000, 55.000000, 6.199999, 13434879, 100.0000, 0);
-	HidePlayerProgressBar(playerid, NOSBar[playerid]);
-
 	escapeBar[playerid] = CreatePlayerProgressBar(playerid, 510.000000, 420.000000, 130.000000, 11.500000, 0x2969FFFF, 98.000000, BAR_DIRECTION_RIGHT);
 	// old bar col: 559845375 (blue)
 
@@ -17780,108 +17721,63 @@ CMD:hotwire(playerid)
 	return 1;
 }
 
-forward public RefillNos(vehicleid);
-public RefillNos(vehicleid)
-{
-	if(!IsValidVehicle(vehicleid)) return 1;
-	if(vehicleNos[vehicleid] >= vehicleMaxNos[vehicleid]) 
-	{
-		vehicleMaxNos[vehicleid] = vehicleNos[vehicleid];
-		return 1;
-	}
+CMD:nos(playerid) return cmd_nitrous(playerid);
 
-	vehicleNos[vehicleid] += 2;
-	SetTimerEx("RefillNos", 25, false, "d", vehicleid);
-
-
-	return 1;
-}
-
-CMD:nitrous(playerid, const params[])
+CMD:nitrous(playerid)
 {	
 	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
 	
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not in the copchase!");
-	new option[256];
-	if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] nitrous <buy>");
-
-	if(!strcmp(option, "buy"))
+	if(PlayerInfo[playerid][Donator] < 4)
 	{
-		if(PlayerInfo[playerid][Donator] < 4)
-		{
-			if(PlayerInfo[playerid][Tokens] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have enough tokens.");
-		}
+		if(PlayerInfo[playerid][Tokens] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have enough tokens.");
+	}
 
-		if(PlayerInfo[playerid][currentTeam] == 1 && PlayerInfo[playerid][Donator] < 3)
-		{
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only fugitives can use this command.");
-			SendClientMessageEx(playerid, COLOR_DARKGOLDENROD, ">>{9c9c9c} Gold donators can buy nitrous as cops.");
-			return 1;
-		}
+	if(PlayerInfo[playerid][currentTeam] == 1 && PlayerInfo[playerid][Donator] < 3)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only fugitives can use this command.");
+		SendClientMessageEx(playerid, COLOR_DARKGOLDENROD, ">>{9c9c9c} Gold donators can buy nitrous as cops.");
+		return 1;
+	}
 
-		if(gettime() < NOSCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait some time between each action.");
+	if(gettime() < NOSCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait some time between each action.");
 
-		new vehicleid = GetPlayerVehicleID(playerid);
+	new vehicleid = GetPlayerVehicleID(playerid);
 
-		if(vehicleTeam[vehicleid] == 1 && PlayerInfo[playerid][Donator] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't buy nitrous inside a cop car!"); 
+	if(vehicleTeam[vehicleid] == 1 && PlayerInfo[playerid][Donator] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't buy nitrous inside a cop car!"); 
 
-		if(!IsPlayerInAnyVehicle(playerid))
-			vehicleid = GetClosestVehicle(playerid, 3.5);
+	if(!IsPlayerInAnyVehicle(playerid))
+		vehicleid = GetClosestVehicle(playerid, 3.5);
 
-	    if(!IsValidVehicle(vehicleid) || !IsVehicleCar(vehicleid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be close enough to a /compatible/ vehicle or inside it.");
+	if(!IsValidVehicle(vehicleid) || !IsVehicleCar(vehicleid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be close enough to a /compatible/ vehicle or inside it.");
 
-		if(vehicleNos[vehicleid] >= vehicleMaxNos[vehicleid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!} {FFFFFF}The vehicle's NOS gauge is at maximum capacity!");
+	if(GetVehicleComponentInSlot(vehicleid, 5) != 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!} {FFFFFF}This vehicle already has NOS installed!");
 
-		if(PlayerInfo[playerid][Donator] < 4)
-		{
-			PlayerInfo[playerid][Tokens] -= 100;
-			ShowPlayerRewards(playerid, "-100 TOKENS", 3000, true);
-		}
-
-		vehicleMaxNos[vehicleid] = 100; // 10 seconds, at the rate of 10 per 1 sec
-
-		if(PlayerInfo[playerid][Donator] >= 2)
-		{
-			vehicleMaxNos[vehicleid] = 140; // 14 seconds.
-		}
-		if(PlayerInfo[playerid][Donator] >= 3)
-		{
-			vehicleMaxNos[vehicleid] = 200; // 20 seconds of NOS usage.
-		}
+	if(PlayerInfo[playerid][Donator] < 4)
+	{
+		PlayerInfo[playerid][Tokens] -= 100;
+		ShowPlayerRewards(playerid, "-100 TOKENS", 3000, true);
+	}
 		
-		foreach(new p : Player)
+	foreach(new p : Player)
+	{
+		if(IsPlayerSpawned(p) && IsPlayerInAnyVehicle(p))
 		{
-			if(IsPlayerSpawned(p) && IsPlayerInAnyVehicle(p))
+			
+			if(GetPlayerVehicleID(p) == GetPlayerVehicleID(playerid))
 			{
-				
-				if(GetPlayerVehicleID(p) == GetPlayerVehicleID(playerid))
-				{
-					if(PlayerInfo[playerid][Donator] >= 2) {
-						SendClientMessageEx(p, COLOR_GOLDENROD, "[DONATOR] %s has used donator nitrous, it will last for %d seconds.", PlayerName(playerid, true), 
-							(PlayerInfo[playerid][Donator] == 2 ? 18 : 25));
-					}
-
-					if(GetPlayerVehicleSeat(p) == 0) SendClientMessageEx(p, COLOR_ACMD, "Hold down KEY_FIRE (LMB, LALT) to activate NOS.");
-				}
+				SendClientMessageEx(p, COLOR_ACMD, "[#]{ffffff} %s has purchased a nitrous canister for this vehicle. Press LMB to use it!", PlayerName(playerid));
 			}
 		}
-
-		
-
-		if(vehicleNos[vehicleid] == -1) 
-		{
-			vehicleNos[vehicleid] = vehicleMaxNos[vehicleid];
-			cmd_me(playerid, sprintf("installs a nitrous canister on the %s.", GetVehicleNameFromModel(GetVehicleModel(vehicleid))));
-		}
-		else
-		{
-			cmd_me(playerid, sprintf("starts refilling the nitrous canister on the %s.", GetVehicleNameFromModel(GetVehicleModel(vehicleid))));
-			SetTimerEx("RefillNos", 25, false, "d", vehicleid);
-		}
-
-		AddVehicleComponent(vehicleid, 1010);
-		NOSCooldown[playerid] = gettime() + 120;
 	}
+
+	cmd_me(playerid, sprintf("installs a nitrous canister on the %s.", GetVehicleNameFromModel(GetVehicleModel(vehicleid))));
+
+	if(PlayerInfo[playerid][Donator] >= 3) AddVehicleComponent(vehicleid, 1010); // 10x NOS
+	else if(PlayerInfo[playerid][Donator] == 1 || PlayerInfo[playerid][Donator] == 2) AddVehicleComponent(vehicleid, 1008); // 5x NOS
+	else AddVehicleComponent(vehicleid, 1009); // 2x NOS
+
+	NOSCooldown[playerid] = gettime() + 90;
 	return 1;
 }
 
@@ -19678,25 +19574,10 @@ public PlayerUpdateTimer(playerid)
 				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door Status: ~g~Unlocked"));
 			}
 
-
-			//PlayerTextDrawSetString(playerid, SpeedTD[playerid][4], "N2O:");
-			
-			//SetPlayerProgressBarMaxValue(playerid, NOSBar[playerid], vehicleMaxNos[vid]);
-			//SetPlayerProgressBarValue(playerid, NOSBar[playerid], vehicleNos[vid]);
-			//SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid], vehicleMaxNos[vid]));
-
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][0]);
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][1]);
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][2]);
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][3]);
-
-			if(IsVehicleCar(vid)) 
-			{
-				if(NitroToggleBar[playerid] == 1) {
-				PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
-				ShowPlayerProgressBar(playerid, NOSBar[playerid]);
-				}
-			}
 		}
 	}
 	else if(GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
@@ -19762,12 +19643,6 @@ public PlayerUpdateTimer(playerid)
 			{
 				PlayerTextDrawSetString(playerid, SpeedTD[playerid][3], sprintf("Door Status: ~g~Unlocked"));
 			}		
-
-			PlayerTextDrawSetString(playerid, SpeedTD[playerid][4], "N2O:");
-			
-			SetPlayerProgressBarMaxValue(playerid, NOSBar[playerid], vehicleMaxNos[vid]);
-			SetPlayerProgressBarValue(playerid, NOSBar[playerid], vehicleNos[vid]);
-			SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid], vehicleMaxNos[vid]));
 		}
 	}
 
@@ -22914,6 +22789,8 @@ CMD:silentslap(playerid, const params[])
 	return 1;
 }
 
+	// fix /admins add /isafk
+
 CMD:gay(playerid)
 {
 	if(usedGay[playerid]) return SendClientMessageEx(playerid, -1, "we get it bro, ur gay, no need to spam it now");
@@ -23333,30 +23210,10 @@ CMD:tog(playerid, params[])
 			TextdrawStatusHandler(playerid);
 		}
 	}
-	else if(!strcmp(option, "nosbar"))
-	{
-		if(NitroToggleBar[playerid] == 1) 
-		{
-			PlayerTextDrawHide(playerid, SpeedTD[playerid][4]);
-			HidePlayerProgressBar(playerid, NOSBar[playerid]);
-			NitroToggleBar[playerid] = 0;
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}NOS bar has been disabled!");
-		}
-		else if(NitroToggleBar[playerid] == 0)
-		{
-			if (IsPlayerInAnyVehicle(playerid)) 
-			{
-				PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
-				ShowPlayerProgressBar(playerid, NOSBar[playerid]);
-			}
-			NitroToggleBar[playerid] = 1;    
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}NOS bar has been enabled!");
-		}		
-	}
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
-		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, weather, hitsound, hitmarker, pairing, dchat, nosbar]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, weather, hitsound, hitmarker, pairing, dchat]");
 	}
 	return 1;
 }
@@ -23507,6 +23364,7 @@ ShowBronzeDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}+60 ammo on AK/M4 and +30 in deagle/shotgun in Copchase\n");
     strcat(tutStr, "{FFD70F}Lower/Instant taser reload time\n");
     strcat(tutStr, "{FFD70F}Spawn with M4 as Fugitive in Copchase\n");
+    strcat(tutStr, "{FFD70F}5x nitrous canister\n");
     strcat(tutStr, "{FFD70F}+3m taser/beanbag range\n");
 	strcat(tutStr, "{FFD70F}Ability to use /hitsound in Copchase\n");
 	strcat(tutStr, "{FFD70F}Receive MP5 as president in Protect the President\n");
@@ -23532,7 +23390,6 @@ ShowSilverDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Sandking & Hotring spawn chance in derby\n");
     strcat(tutStr, "{FFD70F}+6m taser/beanbag range\n");
     strcat(tutStr, "{FFD70F}Ability to /startvote.\n");
-    strcat(tutStr, "{FFD70F}14s of Nitrous instead of 10s in /nitrous\n");
     strcat(tutStr, "{FFD70F}Immunity to getting ejected from vehicles.\n");
 	strcat(tutStr, "{FFD70F}/donorvehcolor [color 1] [color 2]\n");
     strcat(tutStr, "{FFD70F}+120 ammo on AK/M4 and +60 in deagle/shotgun in Copchase\n");
@@ -23556,7 +23413,7 @@ ShowGoldDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}+9m taser/beanbag range\n");
     strcat(tutStr, "{FFD70F}Ability to set custom chat tag.\n");
     strcat(tutStr, "{FFD70F}Ability to use /joincopchase to join in case you missed the start.\n");
-	strcat(tutStr, "{FFD70F}20s of Nitrous instead of 10s in /nitrous\n");
+	strcat(tutStr, "{FFD70F}10x nitrous canister\n");
     strcat(tutStr, "{FFD70F}+150 ammo on AK/M4 and +80 in deagle/shotgun in Copchase\n");    
     strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");    
     strcat(tutStr, "{FFD70F}Receive an M4 as president in Protect the President\n");
@@ -27509,55 +27366,6 @@ public OnPlayerStartDriveby(playerid)
 	return 1;
 }*/
 
-forward public PlayerNOSTimer(playerid);
-public PlayerNOSTimer(playerid)
-{
-	new bool: KillPower = false;
-	new vid = GetPlayerVehicleID(playerid);
-
-	if(!IsPlayerInAnyVehicle(playerid)) KillPower = true;
-	if(GetPlayerState(playerid) != PLAYER_STATE_DRIVER) KillPower = true;
-	if(!IsPlayerConnected(playerid)) KillPower = true;
-	if(!IsVehicleCar(playerid)) KillPower = true;
-
-	if(vehicleNos[vid] <= 0)
-	{
-		vehicleNos[vid] = 0;
-		KillPower = true;
-		//printf("NOSTimer Killed reason 3");
-	}
-
-	if(KillPower) {
-
-		if(PlayerInfo[playerid][NOSTimerActive]) {
-			PlayerInfo[playerid][NOSTimerActive] = false;
-			KillTimer(PlayerInfo[playerid][NOSTimer]);
-		}
-		
-		RemoveVehicleComponent(vid, 1010);
-		return 1;
-	}
-
-
-	if(vehicleNos[vid] > 0)
-	{
-		if(!PlayerInfo[playerid][InFreeroam]) vehicleNos[vid] -= 2;
-
-		PlayerTextDrawSetString(playerid, SpeedTD[playerid][4], "N2O:");
-
-		SetPlayerProgressBarMaxValue(playerid, NOSBar[playerid], vehicleMaxNos[vid]);
-		SetPlayerProgressBarValue(playerid, NOSBar[playerid], vehicleNos[vid]);
-		SetPlayerProgressBarColour(playerid, NOSBar[playerid], GetBlendedColor(vehicleNos[vid], vehicleMaxNos[vid]));
-
-		if(NitroToggleBar[playerid] == 1) {
-			PlayerTextDrawShow(playerid, SpeedTD[playerid][4]);
-			ShowPlayerProgressBar(playerid, NOSBar[playerid]);
-		}
-	}
-	
-	return 1;
-}
-
 forward public PlayerCorpseCrouch(playerid, corpseid);
 public PlayerCorpseCrouch(playerid, corpseid)
 {
@@ -27755,33 +27563,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		}
 		if(GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
 		{
-			new bool: NitroIsActive = PlayerInfo[playerid][NOSTimerActive];
-			new bool: PlayerPressedNitroKey = false;
-
-			if(PlayerInfo[playerid][InFreeroam]) vehicleNos[GetPlayerVehicleID(playerid)] = 100;
-
-			if(PRESSED(KEY_FIRE) && IsPlayerInAnyVehicle(playerid))
-			{
-				NitroIsActive = !NitroIsActive;			
-				PlayerPressedNitroKey = true;
-			}
-			if(PlayerPressedNitroKey)
-			{
-				if(NitroIsActive){ // activate nitro
-					if(vehicleNos[GetPlayerVehicleID(playerid)] > 0 && IsVehicleCar(GetPlayerVehicleID(playerid)))
-					{
-						SendClientMessage(playerid, -1, "DEBUG: Nitro has been activated!");
-
-						if(!PlayerInfo[playerid][NOSTimerActive])
-						{
-							SendClientMessage(playerid, -1, "DEBUG: Nitro timer started!");
-							vehicleNos[GetPlayerVehicleID(playerid)] -= 2;
-							PlayerInfo[playerid][NOSTimer] = SetTimerEx("PlayerNOSTimer", 200, true, "d", playerid);
-							PlayerInfo[playerid][NOSTimerActive] = true;
-						}
-					}
-				}
-			}
+			
 		}
 	}
     if(GetPVarInt(playerid, "Injured") == 0)
@@ -28538,6 +28320,8 @@ new callsignUnits[5][2] =
 	"X"
 };
 
+new SpeedyCars[4] = { 541, 402, 411, 451 };
+
 StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation event WIP)
 {
     if(gameStatus != 0 && gameStatus != 2) return 0;
@@ -28976,6 +28760,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		{
 			model = 556;
 		}		
+		if(GameModifier[NEED_FOR_SPEED]) // spawns cops with bullets
+		{
+			model = SpeedyCars[random(4)];
+		}
 		if(gameMap == 8)
 		{
 			model = 531;
@@ -29114,25 +28902,41 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 				model = FourFugitiveVehicle(hsiuVehs);
 				minseats = 4;
 
-				if(PlayerInfo[driver][FugitiveCar] != 0 && HasUnlockedCar(driver, PlayerInfo[driver][FugitiveCar]))
-				{
-					minseats = GetVehicleSeats(PlayerInfo[driver][FugitiveCar]);
-	
-					model = PlayerInfo[driver][FugitiveCar];				
+				if(GameModifier[NEED_FOR_SPEED]){
+					model = SpeedyCars[random(4)];
+					minseats = GetVehicleSeats(model);
 				}
+				else
+				{
+					if(PlayerInfo[driver][FugitiveCar] != 0 && HasUnlockedCar(driver, PlayerInfo[driver][FugitiveCar]))
+					{
+						minseats = GetVehicleSeats(PlayerInfo[driver][FugitiveCar]);
+						model = PlayerInfo[driver][FugitiveCar];	
+						SendClientMessageEx(driver, COLOR_GREEN, ">>{FFFFFF} You can disable drive-by by using (/driveby or /db).");			
+					}
+				}
+
 			}
 			else 
 			{
 				model = TwoFugitiveVehicle(hsiuVehs);
 				minseats = 2;
 
-				if(PlayerInfo[driver][FugitiveCar] != 0 && HasUnlockedCar(driver, PlayerInfo[driver][FugitiveCar]))
-				{
-					minseats = GetVehicleSeats(PlayerInfo[driver][FugitiveCar]);
-
-					model = PlayerInfo[driver][FugitiveCar];
-					SendClientMessageEx(driver, COLOR_GREEN, ">>{FFFFFF} You can disable drive-by by using (/driveby or /db).");
+				if(GameModifier[NEED_FOR_SPEED]){
+					model = SpeedyCars[random(4)];
+					minseats = GetVehicleSeats(model);
 				}
+				else
+				{
+					if(PlayerInfo[driver][FugitiveCar] != 0 && HasUnlockedCar(driver, PlayerInfo[driver][FugitiveCar]))
+					{
+						minseats = GetVehicleSeats(PlayerInfo[driver][FugitiveCar]);
+
+						model = PlayerInfo[driver][FugitiveCar];
+						SendClientMessageEx(driver, COLOR_GREEN, ">>{FFFFFF} You can disable drive-by by using (/driveby or /db).");
+					}
+				}
+
 			}
 
 			gameVehicle[driver] = CreateVehicle(model, mapFugitiveLocations[gameMap][pos][0], mapFugitiveLocations[gameMap][pos][1], \
@@ -31215,8 +31019,8 @@ public PutPlayerInVehicleDelayed(playerid, vehicleid, seat)
 	if(AutoBuyNOS[playerid] == true) {
 		if(GetVehicleComponentInSlot(vehicleid, 5) == 0) // check if nitro is installed
 		{
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Attempting to install NOS...");
-			cmd_nitrous(playerid, "buy"); // attempt to automatically buy nitrous
+			SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[AUTO-BUY NITROUS]{ffffff} Attempting to install NOS...");
+			cmd_nitrous(playerid); // attempt to automatically buy nitrous
 		}
 	} 
 
@@ -35721,7 +35525,7 @@ CMD:masked(playerid, const params[])
 CMD:admins(playerid, const params[])
 {
 	new name[64];
-    SendAdminMessage(sprintf("%s used /admins", PlayerName(playerid, true)), PlayerInfo[playerid][Admin]);
+    SendAdminMessage(sprintf("%s used /admins", PlayerName(playerid, true)), PlayerInfo[playerid][Admin] > 0 ? PlayerInfo[playerid][Admin] : 1);
     if(PlayerInfo[playerid][Score] < 50 && !PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new count = 0;
     new list[1024], addon[256];
@@ -39281,6 +39085,7 @@ ShowGameModifierDialog(playerid)
 	strcat(modsDialog, sprintf("{ff5555}Insane Damage\t{ffffff}All guns deal 3x the damage\t%s\n", GameModifier[INSANE_DAMAGE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{8888ff}Happy Hours\t{ffffff}Double tokens for copchase actions.\t%s\n", GameModifier[HAPPY_HOURS] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Friendly Fire\t{ffffff}Killing teammates will auto-deduct tokens!\t%s", GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{ffffff}Need for Speed\t{ffffff}Spawns cops & fugitives with sports cars (Bullet, Infernus...)!\t%s", GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 
 	Dialog_Show(playerid, D_GAMEMODIFIER, DIALOG_STYLE_TABLIST_HEADERS, "{9999ff}Copchase Modifiers", modsDialog, "Toggle", "Exit");
 
@@ -39863,16 +39668,13 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{FFFF00} Admin Notes system REWORKED {ffffff}-> Admins can set a player's notes to appear when they are...\n");
-    strcat(update, "{ffffff}... being spectated, on connection to server, et cetera. Notes will also load faster now.\n");
-    strcat(update, "{00FF00}[+]{FFFF00} Logs system REWORKED {ffffff}-> Logs have been reworked too, they will now load /a lot/ faster.\n");
-    strcat(update, "{ffffff}When checking 'Admin' or 'Commands' logs, staff members will now be able to filter it by command.\n");
-    strcat(update, "{00FF00}[+]{FFFF00} Staff members will now be {ffff00}returned into back the game when they turn off spectate mode!{ffffff}\n");
-    strcat(update, "{00FF00}[+]{FFFF00} Added {ffff00}/tog nosbar{ffffff} to toggle the nitrous bar on/off.\n");
-    strcat(update, "{FFFF00}[~]{FFFF00} Desert Eagle damage nerfed slightly to make it more balanced.\n");
-    strcat(update, "{FFFF00}[~]{FFFF00} Fixed anti rapid fire anticheat for Sawn Off and Combat Shotgun, added one for Sniper and Country Rifle.\n");
-    strcat(update, "{FF0000}[-]{FFFF00} Removed the buggy 'hold LMB to use' nitrous system. It's now back to the classic GTA:SA now, but with the nitrous bar.\n");
-    //strcat(update, "{FF0000}[-]{FFFFFF} Removed /firstperson because of a bug. (noob tw1tch)\n");
+    strcat(update, "{00FF00}[+]{FFFF00} Added a new game modifier - {ffff00}Need for Speed{ffffff} - which spawns players in sports cars!\n");
+    strcat(update, "{00FF00}[+]{FFFF00} Added {ffff00}/isafk{ffffff} to check if a player's AFK.\n");
+    strcat(update, "{00FF00}[+]{FFFF00} Added alias {ffff00}/nos{ffffff} for /nitrous.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the annoying /admins command message that would be sent to everyone.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} The nitrous system has been completely switched to the ancient one where you get NOS which don't run out.\n");
+    strcat(update, "{FF0000}[-]{FFFF00} Nitrous bar completely removed from the vehicle HUD.\n");
+    strcat(update, "{FF0000}[-]{FFFF00} Removed the unnecessary parameter requirement in /nitrous command (you no longer need to type /nitrous buy).\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -40034,7 +39836,6 @@ CMD:dmlisten(playerid)
   
    	listeningDM[playerid] = !listeningDM[playerid];
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You will %s see kills in deathmatch.", listeningDM[playerid] == true ? "now" : "no longer");
-
     return 1;
 }
 
@@ -42919,6 +42720,20 @@ TriggerActivityRewards()
 	return 1;
 }
 
+CMD:isafk(playerid, const params[])
+{
+	new target;
+	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] isafk [ID/PartOfName]");
+
+	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this on an admin higher than you!");
+
+	if(isPlayerAFK(target))
+	{
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {ff0000}is AFK {c9c9c9}(went AFK approx. %d seconds ago){ffffff}.", PlayerName(target), gettime() - lastupdate[target]);
+	}
+	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {00ff00}isn't AFK{ffffff}!", PlayerName(target));
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8220];
@@ -42943,7 +42758,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /blindfold /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime /cancel");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam /rpm");
-	strcat(cmdStr, "\n{ABF8DA}[MISC] /tog hitsound /clearmychat /credits /update /autoooc /bounty /myweather /requestcar /lobby /derby");
+	strcat(cmdStr, "\n{ABF8DA}[MISC] /tog hitsound /clearmychat /credits /update /autoooc /bounty /myweather /requestcar /lobby /derby /isafk");
 
 	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /tog pairing /war /acceptwar /clearpeacehours /warclans");
 
