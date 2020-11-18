@@ -20182,7 +20182,7 @@ public OnPlayerLogin(playerid)
 
 		if(PlayerInfo[p][Admin] > 0)
 		{
-			PrintAdminNotes(playerid, 3, 2, p);
+			PrintAdminNotes(playerid, 3, 2, p, true);
 		}
 	}
 
@@ -22151,7 +22151,7 @@ PrintAdminNotesEx(playerid, count, WhoToShow=-1, bool:use_ingame_id = true)
 	}
 	return msg;
 }
-PrintAdminNotes(playerid, count, type, WhoToShow=-1)
+PrintAdminNotes(playerid, count, type, WhoToShow=-1, connectmsg = false)
 {
 	if(!IsPlayerConnected(playerid)) return SendClientMessageEx(WhoToShow, COLOR_ACMD, "[!]{ffffff} Target is no longer connected!");
 
@@ -22160,7 +22160,7 @@ PrintAdminNotes(playerid, count, type, WhoToShow=-1)
 	new Cache:ncache = mysql_query(Database, noteQ, true);
 	printf("AdminNotes %s", noteQ);
 
-	if(!cache_num_rows()) return SendClientMessageEx(WhoToShow, COLOR_ACMD, "[!]{ffffff} Can't find any admin notes for %s!", PlayerName(playerid));
+	if(!cache_num_rows() && !connectmsg) return SendClientMessageEx(WhoToShow, COLOR_ACMD, "[!]{ffffff} Can't find any admin notes for %s!", PlayerName(playerid));
 
 	count = cache_num_rows();
 	new msg[1750];
@@ -44264,6 +44264,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 	   
 		cache_get_value_name_int(0, "ID", PlayerInfo[playerid][ID]);
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
+		cache_get_value_name_int(0, "TurkWhitelist", PlayerInfo[playerid][TurkWhitelist]);
 		cache_get_value_name_int(0, "Kills", PlayerInfo[playerid][Kills]);
 		cache_get_value_name_int(0, "Deaths", PlayerInfo[playerid][Deaths]);
 		cache_get_value_name_int(0, "MVPs", PlayerInfo[playerid][MVPs]);
