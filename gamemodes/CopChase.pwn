@@ -39084,7 +39084,7 @@ ShowGameModifierDialog(playerid)
 	strcat(modsDialog, sprintf("{ff0000}One-Shot Kill\t{ffffff}All guns kill in one shot\t%s\n", GameModifier[ONE_SHOT_KILL] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ff5555}Insane Damage\t{ffffff}All guns deal 3x the damage\t%s\n", GameModifier[INSANE_DAMAGE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{8888ff}Happy Hours\t{ffffff}Double tokens for copchase actions.\t%s\n", GameModifier[HAPPY_HOURS] == true ? "{00ff00}ON" : "{ff0000}OFF"));
-	strcat(modsDialog, sprintf("{ffffff}Friendly Fire\t{ffffff}Killing teammates will auto-deduct tokens!\t%s", GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{ffffff}Friendly Fire\t{ffffff}Killing teammates will auto-deduct tokens!\t%s\n", GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Need for Speed\t{ffffff}Spawns cops & fugitives with sports cars (Bullet, Infernus...)!\t%s", GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 
 	Dialog_Show(playerid, D_GAMEMODIFIER, DIALOG_STYLE_TABLIST_HEADERS, "{9999ff}Copchase Modifiers", modsDialog, "Toggle", "Exit");
@@ -42731,7 +42731,28 @@ CMD:isafk(playerid, const params[])
 	{
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {ff0000}is AFK {c9c9c9}(went AFK approx. %d seconds ago){ffffff}.", PlayerName(target), gettime() - lastupdate[target]);
 	}
-	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {00ff00}isn't AFK{ffffff}!", PlayerName(target));
+	else
+	{
+		if(!PlayerInfo[playerid][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {00ff00}isn't AFK{ffffff}!", PlayerName(target));
+
+		if(PlayerInfo[playerid][currentTeam] == 1)
+		{
+			for(new i = 0 ; i < 48; i++)
+			{
+				if(IsPlayerInRangeOfPoint(playerid, mapLocations[gameMap][i][0], mapLocations[gameMap][i][1], mapLocations[gameMap][i][2], 10.0))
+					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {ffff00}is not tabbed out, but still possibly AFK {c9c9c9}(standing near the spawn)!", PlayerName(target));
+			}
+		}
+		else
+		{
+			for(new i = 0 ; i < 2; i++)
+			{
+				if(IsPlayerInRangeOfPoint(playerid, mapFugitiveLocations[gameMap][i][0], mapFugitiveLocations[gameMap][i][1], mapFugitiveLocations[gameMap][i][2], 10.0))
+					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {ffff00}is not tabbed out, but still possibly AFK {c9c9c9}(standing near the spawn)!", PlayerName(target));
+			}			
+		}
+	}
+	return 1;
 }
 
 CMD:cmds(playerid)
