@@ -22160,7 +22160,12 @@ PrintAdminNotes(playerid, count, type, WhoToShow=-1, connectmsg = false)
 	new Cache:ncache = mysql_query(Database, noteQ, true);
 	printf("AdminNotes %s", noteQ);
 
-	if(!cache_num_rows() && !connectmsg) return SendClientMessageEx(WhoToShow, COLOR_ACMD, "[!]{ffffff} Can't find any admin notes for %s!", PlayerName(playerid));
+	if(!cache_num_rows())
+	{
+		if(!connectmsg)
+			SendClientMessageEx(WhoToShow, COLOR_ACMD, "[!]{ffffff} Can't find any admin notes for %s!", PlayerName(playerid));
+		return 0;
+	}
 
 	count = cache_num_rows();
 	new msg[1750];
