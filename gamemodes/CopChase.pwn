@@ -406,7 +406,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.8-R2"
+#define SCRIPT_VERSION             			"5.6.8-R3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -19657,15 +19657,17 @@ public PlayerUpdateTimer(playerid)
 }
 
 new SwimTimer[MAX_PLAYERS];
+new bool:swimTimerStarted[MAX_PLAYERS] = false;
 
 forward OnPlayerStartSwimming(playerid);
 forward OnPlayerStopSwimming(playerid);
 
 public OnPlayerStartSwimming(playerid)
 {
-	if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false)
+	if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false && !swimTimerStarted[playerid])
 	{
 		SwimTimer[playerid] = SetTimerEx("shotTagForSwimming", 12000, false, "i", playerid);
+		swimTimerStarted[playerid] = true;
 		SendClientMessageEx(playerid, COLOR_ACMD, "[NO-OLYMPIC-SWIM]{ffffff} You have 12 seconds to get back on land or you will get the shot tag!");
 	}
 	return 1;
@@ -19674,24 +19676,43 @@ public OnPlayerStopSwimming(playerid)
 {
 	if(PlayerInfo[playerid][currentTeam] == 2)
 	{
-		KillTimer(SwimTimer[playerid]);
+		//KillTimer(SwimTimer[playerid]);
+		SetTimerEx("KillSwimTimerDelayed", 1000, false, "i", playerid); // to prevent players from jumping to restart timer
 		isPlayerSwimming[playerid] = false;
+	}
+}
+forward KillSwimTimerDelayed(playerid);
+public KillSwimTimerDelayed(playerid)
+{
+	if(isPlayerSwimming[playerid]){
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - don't bug abuse & try to reset the swimming timer!");
+		return 1;
+	}
+	else{
+		swimTimerStarted[playerid] = false;
+		KillTimer(SwimTimer[playerid]);
+		return 1;
 	}
 }
 forward shotTagForSwimming(playerid);
 public shotTagForSwimming(playerid)
 {
+
 	if(PlayerInfo[playerid][currentTeam] != 2)
 	{
 		KillTimer(SwimTimer[playerid]);
+		swimTimerStarted[playerid] = false;
 	}
 	else
-	{
+	{		
+		if(!isPlayerSwimming[playerid]) return 0;
+
 		if(PlayerInfo[playerid][hasShot] == false)
 		{
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have been in the water for too long, you have the shot tag now.");
 			SetPlayerShot(playerid, "Aiding armed suspects");
 			KillTimer(SwimTimer[playerid]);
+			swimTimerStarted[playerid] = false;
 			isPlayerSwimming[playerid] = false;
 		}
 	}
@@ -28466,6 +28487,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		Iter_Clear(VehicleKeys[i]);
 
 		PlayerTextDrawHide(i, StartingText[i]);
+		swimTimerStarted[i] = false;
 		gameVehicle[i] = -1;
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(WarMembers, i))
 		{					
@@ -31872,7 +31894,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					}
 					case 2: // Donator shotgun
 					{
-						if(PlayerInfo[playerid][Donator] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][Score] < 3500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 						if(PlayerInfo[playerid][CustomLoadoutCop][1] == 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have Shotgun in Secondary section, you cannot have two shotguns.");
 						if(PlayerInfo[playerid][CustomLoadoutCop][1] == 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have SPAS12 in Secondary section, you cannot have two shotguns.");
 
@@ -32076,11 +32098,11 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 		{
 			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
 				County Rifle\t%s750 Kills\r\n\
-				Shotgun\t%sDonator\r\n\
+				Shotgun\t%s3500 Score\r\n\
 				+3 Beanbag Rounds\t%s1000 Score\r\n\
 				+5m Beanbag Range\t%s2000 Kills\r\n\
 				+1 STIM shot\t%s3000 Score\r\n", PlayerInfo[playerid][Kills] >= 750 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Donator] >= 1 ? availCol : unavailCol,
+				PlayerInfo[playerid][Score] >= 3500 ? availCol : unavailCol,
 				PlayerInfo[playerid][Kills] >= 1000 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol,
 				PlayerInfo[playerid][Kills] >= 2000 ? availCol : unavailCol,
@@ -39668,13 +39690,10 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{FFFF00} Added a new game modifier - {ffff00}Need for Speed{ffffff} - which spawns players in sports cars!\n");
-    strcat(update, "{00FF00}[+]{FFFF00} Added {ffff00}/isafk{ffffff} to check if a player's AFK.\n");
-    strcat(update, "{00FF00}[+]{FFFF00} Added alias {ffff00}/nos{ffffff} for /nitrous.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed the annoying /admins command message that would be sent to everyone.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} The nitrous system has been completely switched to the ancient one where you get NOS which don't run out.\n");
-    strcat(update, "{FF0000}[-]{FFFF00} Nitrous bar completely removed from the vehicle HUD.\n");
-    strcat(update, "{FF0000}[-]{FFFF00} Removed the unnecessary parameter requirement in /nitrous command (you no longer need to type /nitrous buy).\n");
+    strcat(update, "{00FF00}[+]{FFFF00} Addition to /isafk - it'll now say a player is possibly AFK if they've been at the spawn too long!\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where players could reset their swimming timer by jumping in the water.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Donator is no longer required to use the shotgun in heavy perks. It now requires 3500 score instead.\n");
+    //strcat(update, "{FF0000}[-]{FFFF00} Removed the unnecessary parameter requirement in /nitrous command (you no longer need to type /nitrous buy).\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -42733,23 +42752,25 @@ CMD:isafk(playerid, const params[])
 	}
 	else
 	{
-		if(!PlayerInfo[playerid][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {00ff00}isn't AFK{ffffff}!", PlayerName(target));
+		if(!PlayerInfo[target][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {00ff00}isn't AFK{ffffff}!", PlayerName(target));
 
-		if(PlayerInfo[playerid][currentTeam] == 1)
+		if(PlayerInfo[target][currentTeam] == 1)
 		{
 			for(new i = 0 ; i < 48; i++)
 			{
-				if(IsPlayerInRangeOfPoint(playerid, mapLocations[gameMap][i][0], mapLocations[gameMap][i][1], mapLocations[gameMap][i][2], 10.0))
+				if(IsPlayerInRangeOfPoint(target, 10.0, mapLocations[gameMap][i][0], mapLocations[gameMap][i][1], mapLocations[gameMap][i][2]))
 					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {ffff00}is not tabbed out, but still possibly AFK {c9c9c9}(standing near the spawn)!", PlayerName(target));
 			}
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {00ff00}isn't AFK{ffffff}!", PlayerName(target));
 		}
 		else
 		{
 			for(new i = 0 ; i < 2; i++)
 			{
-				if(IsPlayerInRangeOfPoint(playerid, mapFugitiveLocations[gameMap][i][0], mapFugitiveLocations[gameMap][i][1], mapFugitiveLocations[gameMap][i][2], 10.0))
+				if(IsPlayerInRangeOfPoint(target, 10.0, mapFugitiveLocations[gameMap][i][0], mapFugitiveLocations[gameMap][i][1], mapFugitiveLocations[gameMap][i][2]))
 					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {ffff00}is not tabbed out, but still possibly AFK {c9c9c9}(standing near the spawn)!", PlayerName(target));
-			}			
+			}	
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {00ff00}isn't AFK{ffffff}!", PlayerName(target));		
 		}
 	}
 	return 1;
