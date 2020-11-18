@@ -1525,6 +1525,7 @@ enum ePlayerData
 	ISP[64],
 	Email[321],
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
+	TurkWhitelist,
 	Score,
 	Kills,
 	Deaths,
@@ -7540,27 +7541,29 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 
 				mysql_tquery(Database, szQuery);
 
-				if(!strcmp("Turkey", countryName)) 
+				if(!strcmp("Turkey", countryName) && PlayerInfo[playerid][TurkWhitelist] == 0) 
 				{ 
+					SendClientMessageEx(playerid, COLOR_ACMD, "[WARNING] TURKEY IS BLACKLISTED ON LOS SANTOS COPCHASE [WARNING]");
+					SendClientMessageEx(playerid, COLOR_YELLOW, "TO APPLY FOR WHITELIST:{ffffff} Fill out the form on {ffff00}turkey.ls-cc.info");
+					SendClientMessageEx(playerid, -1, "The reasoning behind the blacklist, and a way to get unbanned is listed there!");
+					SendClientMessageEx(playerid, COLOR_YELLOW, "turkey.ls-cc.info");
 					IsPlayerTurk[playerid] = true; 
-					SendClientMessageEx(playerid, COLOR_ACMD, "thanks ryu and shepardi for being blacklisted :)");
-					BanPlayer("Recep Erdogan", playerid, "Daddy Erdogan says NO TURKS IN LSCC", true, 0, false, false, false);
+					BanPlayer("COUNTRY-BAN", playerid, "Blacklisted country: Turkey", true, 0, false, false, false);
 					return 1;
 				}
 
 				if(!strcmp("South Korea", countryName)) 
 				{ 
 					IsPlayerTurk[playerid] = true; 
-					SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN: if you are really from South Korea contact administration.");
-					BanPlayer("LSCC", playerid, "VPN", true, 0, false, false, false);
+					SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from South Korea, please contact the LS-CC Management.");
+					BanPlayer("LSCC", playerid, "Anti-VPN", true, 0, false, false, false);
 					return 1;
 				}
-
 				if(!strcmp("Japan", countryName)) 
 				{ 
 					IsPlayerTurk[playerid] = true; 
-					SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN: if you are really from Japan contact administration.");
-					BanPlayer("LSCC", playerid, "VPN", true, 0, false, false, false);
+					SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from South Korea, please contact the LS-CC Management.");
+					BanPlayer("LSCC", playerid, "Anti-VPN", true, 0, false, false, false);
 					return 1;
 				}
 
@@ -8758,8 +8761,8 @@ SavePlayer(playerid, bool:disconnect = false)
 
 	//Quest Save
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
-	SET `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
-	PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
+	SET `TurkWhitelist` = %d, `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
+	PlayerInfo[playerid][TurkWhitelist], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 	PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Namechanges], PlayerInfo[playerid][ToysUnlocked]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
@@ -10279,6 +10282,7 @@ public OnGameModeInit()
         		`Name` char(24) NOT NULL, \
         		`Password` char(65) NOT NULL, \
         		`Salt` char(11) NOT NULL, \
+				`TurkWhitelist` smallint(2) NOT NULL DEFAULT '0',\
 				`HasReadTutorial` smallint(2) NOT NULL DEFAULT '0',\
         		`Score` int(11) NOT NULL DEFAULT '0', \
         		`Kills` int(11) NOT NULL DEFAULT '0',\
@@ -13392,7 +13396,7 @@ Logs_SearchAdminAll(accid, offset)
 		OR `LogType` = 'checkstats' OR `LogType` = 'checklogs' OR `LogType` = 'logslogin' OR `LogType` = 'removeveh' OR `LogType` = 'aveh' OR `LogType` = 'setteam' OR `LogType` = 'kick' \
 		OR `LogType` = 'unban' OR `LogType` = 'mute' OR `LogType` = 'unmute' OR `LogType` = 'jail' OR `LogType` = 'warn' OR `LogType` = 'unjail' OR `LogType` = 'disableacc' OR `LogType` = 'enableacc' \
 		OR `LogType` = 'odisableacc' OR `LogType` = 'ban' OR `LogType` = 'oban' OR `LogType` = 'ojail' OR `LogType` = 'oipban' OR `LogType` = 'ochangepin' OR `LogType` = 'omakeadmin' OR `LogType` = 'ipban' \
-		OR `LogType` = 'banip' OR `LogType` = 'unbanip' OR `LogType` = 'slap' OR `LogType` = 'silentslap' OR `LogType` = 'requestban' OR `LogType` = 'giveloadout' OR `LogType` = 'osetstat') \
+		OR `LogType` = 'banip' OR `LogType` = 'unbanip' OR `LogType` = 'slap' OR `LogType` = 'silentslap' OR `LogType` = 'requestban' OR `LogType` = 'giveloadout' OR `LogType` = 'osetstat' OR `LogType` = 'addturk') \
 		ORDER BY `ID` DESC LIMIT 12 OFFSET %i", accid, offset);
 
 	return ret;
@@ -18533,6 +18537,8 @@ public CrashCheck(playerid)
 			    SetPlayerSkin(playerid, PlayerInfo[playerid][CopSkin]);
 				Iter_Add(Cops, playerid);
 				SetPlayerTeam(playerid, 1);
+
+				GiveCopWeapons(playerid);
 			}
 			else if(PlayerInfo[playerid][currentTeam] == 2)
 			{
@@ -18540,6 +18546,8 @@ public CrashCheck(playerid)
 				Iter_Add(Fugitives, playerid);
 				SetPlayerSkin(playerid, PlayerInfo[playerid][FugitiveSkin]);
 				SetPlayerTeam(playerid, 2);
+
+				GiveFugitiveWeapons(playerid);
 			}
 			UpdatePlayerToys(playerid);
 			if(PlayerInfo[playerid][inGame] == true)
@@ -24170,6 +24178,25 @@ Dialog:MANAGEIPWHITELIST(playerid, response, listitem, inputtext[])
 
 		Dialog_Show(playerid, EDITIPWHITELIST, DIALOG_STYLE_LIST, "{FFD707}Manage IP - Whitelist", "{FFFFFF}Delete IP", "Select", "Exit");
 	}
+	return 1;
+}
+
+CMD:addturk(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	new name[MAX_PLAYER_NAME];
+
+	if(sscanf(params, "s[24]", name)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] addturk [full name]");
+
+	static tQuery[128] = "";
+	mysql_format(Database, tQuery, 128, "UPDATE `Accounts` SET `TurkWhitelist` = 1 WHERE Name = '%e'", name);
+	new Cache: cache = mysql_query(Database, tQuery, true);
+	if(cache_affected_rows() == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No rows affected - check if you entered correct name!");
+
+	SendClientMessageEx(playerid, COLOR_LIMEGREEN, "You have whitelisted Turkish player '%s'.", name);
+	Log("addturk", PlayerInfo[playerid][NameBeforeHide], name, "Added Turk %s to whitelist", name);
+	cache_delete(cache);
+
 	return 1;
 }
 
@@ -39061,7 +39088,7 @@ CMD:acmds(playerid)
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /changeskin /GameModifier[HAPPY_HOURS] /setscore /setname /setwarns /serveroptions /boardmsg", AdminLevelNameEx(4, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /change(skin|vehicle) /gamemodifier (/gm) /setscore /setname /setwarns /serveroptions /boardmsg", AdminLevelNameEx(4, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /bannedgpcis /createtp /spy", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/set(kills/deaths/arrests/escapes) /settag /setdeaths /settp /deletetp", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask /hidesb /fakeleave /fakename /fakejoin /osetstat", AdminLevelNameEx(4, true)));
@@ -39690,6 +39717,8 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{FFFF00} {ffff00}TURKISH WHITELIST{ffffff} - Turkish players can now apply for a whitelist to play on the server.\n");
+    strcat(update, "{00FF00}[+]{FFFF00} [STAFF] Added {ffff00}/changevehicle{ffffff} to set a player's cop/fugitive vehicle in stats.\n");
     strcat(update, "{00FF00}[+]{FFFF00} Addition to /isafk - it'll now say a player is possibly AFK if they've been at the spawn too long!\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where players could reset their swimming timer by jumping in the water.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Donator is no longer required to use the shotgun in heavy perks. It now requires 3500 score instead.\n");
@@ -39701,153 +39730,6 @@ CMD:update(playerid)
     Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Next", "Close");
     return 1;
 }
-/*
-
-stock Update_ShowClanWars(playerid)
-{
-	new update[2500];
-	format(update, 2500, "");
-
-	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Clan War Changes \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Clan war initiators can now {ffff00}change team sizes{ffffff} for wars!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Clan war initiators can now also {ffff00}choose how many rounds the war is played in!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Guess what? Clan war initiators can now also {ffff00}choose how long each war round will last!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Each clan war round will have a random map now, they are no longer in specific order!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} New clan war map made by {ffff00}kriminal{ffffff}!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a UI display in clan war which shows clan war rounds, and each team's points by {ffff00}CroatiaGM.\n");
-
-	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
-	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-
-	Dialog_Show(playerid, SHOWNUPDATE, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Close", "Back");
-	return 1;	
-}
-stock Update_ShowCopChase(playerid)
-{
-	new update[2500];
-	format(update, 2500, "");
-
-	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Copchase Changes \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Added Tahoma as a new fugitive vehicle.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] Donator spawning fugitive chances lowered slightly for all donator levels.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Cops can no longer /requestcar if a fugitive is less than 35 meters away from them.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Players can now spectate staff members who are in copchase in order to catch staff rule breakers.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} BANK ROBBERY: Burritos replaced with Burritos, money drop-off location changed, cop locations spread around the city.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Players in copchase will now receive weapons after {ffff00}one minute{ffffff} instead of 25 seconds...\n");
-	strcat(update, "... meaning you will have to focus on driving and evading a bit more. If you enter an interior, you instantly receive guns.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Car bombs can't be planted in the same car twice anymore.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} {ffff00}HIGH SPEED POLICE VEHICLES{ffffff} (Bullet, Buffalo, Infernus, Cheetah, PCJ) for cops removed, voted by players.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed the side panels from helicopters due to too many bugs.\n");
-
-	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
-	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-
-	Dialog_Show(playerid, SHOWNUPDATE, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Close", "Back");
-	return 1;	
-}
-stock Update_ShowStaffChange(playerid)
-{
-	new update[1024];
-	format(update, 1024, "");
-
-	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Staff Changes \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} Staff members can now change colors of announcement messages! {c9c9c9}(use /ann without any parameters for color list)\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Senior Admins+ can now properly create side entrances without any issues by using the 'sideentrance' parameter.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Mistyping the team in /setteam will now return an error instead of setting team to fugitive.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Lowered {ffff00}/p2p (/playertoplayer){ffffff} permissions so now Moderators can use it.\n");
-
-	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
-	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-
-	Dialog_Show(playerid, SHOWNUPDATE, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Close", "Back");
-	return 1;	
-}
-stock Update_ShowGeneralChanges(playerid)
-{
-	new update[2500];
-	format(update, 2500, "");
-
-	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | General Changes \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{FFFF00}[~]{FFFFFF} The /update has a new menu now showing changes for each category - better organisation.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Increased score & token requirements for the Sultan for both fugitives and cops.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Extra AR loadout for both teams decreased to 255 armour. It has also been fixed to work properly now.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Colt 45 and MP5 slightly nerfed ; Desert Eagle base damage slightly buffed.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan chat text will now go into next line instead of cutting off if too long. Similar issue with OOC chat was fixed.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Fixed a major bug where using medkits would fail and return a random message (e.g. 'you can't rob this car right now').\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bug fixes, such as dead players getting unfrozen, etc.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed swear word censorships {c9c9c9}(they were only a joke, nothing else)\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Rollerskater skins can no longer be used due to abuse (can run same speed as normal sprint, but w/o any stamina loss).\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed random radio station playing upon connecting because it caused crashes for some people.\n");
-
-	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
-	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-
-	Dialog_Show(playerid, SHOWNUPDATE, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Close", "Back");
-	return 1;	
-}
-stock Update_ShowNewFeatures(playerid)
-{
-	new update[2500];
-	format(update, 2500, "");
-
-	strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | New Features \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{FFFFFF} NEW SIDE ACTIVITY ADDED: {ffff00}RACING{ffffff} - use {ffff00}/race{ffffff} to join a racing map!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} NEW {FFFF00}ACTIVITY REWARDS{FFFFFF} SYSTEM - Get rewards for playing more - {ffff00}/activity\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a new textdraw-based tutorial to the server made by {ffff00}CroatiaGM.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added a display textdraw showing how much score/tokens you received or lost.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added {ffff00}/jammerall{ffffff} which purchases a jammer for all occupants in your vehicle.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [DONATOR] Platinum Donator+ can now use {ffff00}/tagcolor{ffffff} to change their custom tag colour!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Normal players without ranks can now {ffff00}select the next map every ten hours!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} [DONATOR] A brand new {ffff00}donator wheels (/dw){ffffff} system was implemented - you can now choose wheels, and they will save too!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} A pickup will now show inside interiors where the exit is.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Players can now toggle the vehicle HUD on/off by using {ffff00}/tog carhud{ffffff}!\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} LANGUAGE TRANSLATION - Some game start messages for events will now be in Turkish for Turkish players.\n");
-	if(IsPlayerTurk[playerid]) strcat(update, "Artik bazi oyunlar sizin icin turkce baslayacak ve gorevlerdeki amaclarinizi daha iyi anlayabileceksiniz.\n");
-
-	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
-	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
-
-	Dialog_Show(playerid, SHOWNUPDATE, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Close", "Back");
-	return 1;	
-}
-Dialog:UPDATE_MENU(playerid, response, listitem, inputtext[])
-{
-	if(!response) return 0;	
-
-	switch(listitem)
-	{
-		case 0: Update_ShowNewFeatures(playerid);
-		case 1: Update_ShowGeneralChanges(playerid);
-		case 2: Update_ShowCopChase(playerid);
-		case 3: Update_ShowClanWars(playerid);
-		case 4: Update_ShowStaffChange(playerid);
-	}
-	return 1;
-}
-Dialog:SHOWNUPDATE(playerid, response, listitem, inputtext[])
-{
-	if(!response) return cmd_update(playerid);
-	return 1;
-}
-
-CMD:update(playerid)
-{
-	new updateLogs[512];
-	strcat(updateLogs, "{00ff00}New Features\n");
-	strcat(updateLogs, "{ffffff}General Changes\n");
-	strcat(updateLogs, "{9999ff}Cop Chase\n");
-	strcat(updateLogs, "{ffff77}Clan Wars\n");
-	if(PlayerInfo[playerid][Admin] > 0) strcat(updateLogs, "{ff6347}Staff Only");
-
-	Dialog_Show(playerid, UPDATE_MENU, DIALOG_STYLE_LIST, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), updateLogs, "Open", "Close");
-	return 1;
-}*/
 
 CMD:dmlisten(playerid)
 {
@@ -39932,6 +39814,29 @@ CMD:stopvotekick(playerid)
 	if(VoteKick[inProgress] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No vote kick is in progress!");
 
 	ClearVoteKick(1);
+	return 1;
+}
+
+CMD:changevehicle(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command!");
+	new target, team[16], skin;
+	if(sscanf(params, "us[16]i", target, team, skin)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] changevehicle (ID/PartOfName)(fugitive/cop)(Car ID)");
+
+	if(!strcmp(team, "cop"))
+	{
+		PlayerInfo[target][CopCar] = skin;
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's cop car to %d!", PlayerName(target, true), GetVehicleNameFromModelEx(skin, 1));
+		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your cop car to %d!", PlayerName(playerid, true), GetVehicleNameFromModelEx(skin, 1));
+	}
+	else if(!strcmp(team, "fugitive"))
+	{
+		PlayerInfo[target][FugitiveCar] = skin;
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's fugitive car to %d!", PlayerName(target, true), GetVehicleNameFromModelEx(skin, 2));
+		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your fugitive car to %d!", PlayerName(playerid, true), GetVehicleNameFromModelEx(skin, 2));
+	}
+	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] changegkin (ID/PartOfName)(fugitive/cop)(Car ID)");
+
 	return 1;
 }
 
