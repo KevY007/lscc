@@ -406,7 +406,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.8-R3"
+#define SCRIPT_VERSION             			"5.6.9"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -755,6 +755,8 @@ ToggleGameModifier(playerid, mod)
 	
 	return 1;
 }
+
+new bool:RadioForAll[MAX_PLAYERS];
 
 enum ReportData
 {
@@ -10369,6 +10371,12 @@ public OnGameModeInit()
 				`IP` char(17) NOT NULL, \
 				`Time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP)", false);
 
+		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Radio` ( \
+        		`ID` int(11) NOT NULL, \
+				`StationName` varchar(64) NOT NULL DEFAULT 'None', \
+				`Genre` varchar(64) NOT NULL DEFAULT 'Music', \
+				`URL` varchar(255) NOT NULL DEFAULT 'None')", false);
+
 		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `RaceRecords` ( \
         		`TrackID` int(11) NOT NULL, \
 				`RecordHolder` varchar(24) NOT NULL DEFAULT 'NaN', \
@@ -14498,21 +14506,22 @@ CMD:streamforall(playerid, const params[])
   	if(!strcmp(url, "uktop40ex")) format(url, 128, "http://relay.181.fm:8070");
 	if(!strcmp(url, "server"))
 	{
-		Dialog_Show(playerid, DJ_SETSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Server Stations",\
-		"Name\tGenre\n\
-		Faymus Radio\tRap, Hip Hop\n\
-		Radio Record\tRuski Hardbass\n\
-		MoveDaHouse\tHouse, Techno\n\
-		DLTR Radio\tHip Hop\n\
-		Istanbul FM\tTurkish radio\n\
-		COOL Radio\tSerbian Pop\n\
-		Smooth Jazz Global\tSmooth Jazz\n\
-		242 Radio Stream\tOldies, Rock\n\
-		Underground FM\tDrum & Bass\n\
-		Trap FM\tTrap\n\
-		Narodni FM\tCroatian radio\n\
-		Pigpen Radio\tHip Hop, Reggae, etc."\
-		,"Play", "Close");		
+		RadioForAll[playerid] = true;
+		new Cache:radios = mysql_query(Database, "SELECT DISTINCT Genre FROM `Radio` LIMIT 15", true);
+		if(!cache_num_rows()){
+			cache_delete(radios);
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a senior admin+ to add some.");
+		}
+
+		new StationsDialog[1024];
+		for(new i = 0 ; i < cache_num_rows() ; i++){
+			new sGenre[64];
+			cache_get_value_name(i, "Genre", sGenre, 64);
+
+			strcat(StationsDialog, sprintf("%s\n", sGenre));
+		}
+		Dialog_Show(playerid, CHOOSE_GENRE, DIALOG_STYLE_LIST, "{9999ff}Choose a genre:", StationsDialog, "Select", "Cancel");
+		cache_delete(radios);	
 	}
 
 	if(PlayerInfo[playerid][Anonymous] == false)
@@ -14522,28 +14531,6 @@ CMD:streamforall(playerid, const params[])
 	foreach(new p : Player) { PlayAudioStreamForPlayer(p, url); }
 
 	format(CurrentDJStream, 128, url);
-	return 1;
-}
-Dialog:DJ_SETSTATION(playerid, response, listitem, inputtext[])
-{
-	if(!response) return 0;
-
-	switch(listitem)
-	{
-		case 0:	PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8078/listen.pls&t=.pls");
-		case 1: PlayAudioStreamForAll("http://air.radiorecord.ru:805/hbass_128");
-		case 2: PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls");
-		case 3: PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls");
-		case 4: PlayAudioStreamForAll("https://stream2.rtvtakip.com:7000");
-		case 5: PlayAudioStreamForAll("https://live.coolradio.rs/cool128");
-		case 6: PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls");
-		case 7: PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls");
-		case 8: PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls");
-		case 9: PlayAudioStreamForAll("http://radio.trap.fm/listen192.pls");
-		case 10: PlayAudioStreamForAll("http://live.narodni.hr:8063/stream");
-		case 11: PlayAudioStreamForAll("https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk6.internet-radio.com:8213/listen.pls&t=.pls");
-	}
-	SendClientMessage(playerid, COLOR_LIGHTBLUE, "Station set! It should start playing in the next 2-3 seconds.");
 	return 1;
 }
 
@@ -14910,6 +14897,8 @@ public OnPlayerConnect(playerid)
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
 	PlayerInfo[playerid][LastMinuteUpdate] = gettime();
+
+	RadioForAll[playerid] = false;
 
 	usedGay[playerid] = false;
 
@@ -24355,6 +24344,127 @@ CMD:managerules(playerid)
  
     Dialog_Show(playerid, MANAGERULES, DIALOG_STYLE_LIST, "{FFD707}Manage Rules", "{00CCFF}Add Rule\n{ffffff}Manage Rule", "Select", "Exit");
     return 1;
+}
+CMD:mradio(playerid) return cmd_manageradio(playerid);
+CMD:manageradio(playerid){
+    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+ 
+    Dialog_Show(playerid, MANAGERADIO, DIALOG_STYLE_LIST, "{FFD707}Manage Radio", "{00CCFF}Add Station\n{ffffff}Delete Station", "Select", "Exit");
+    return 1;	
+}
+Dialog:MANAGERADIO(playerid, response, listitem, inputtext[])
+{
+    if(!response) return 1;
+    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+    switch(listitem)
+    {
+        case 0: Dialog_Show(playerid, ADD_STATION_NAME, DIALOG_STYLE_INPUT, "{FFD707}Manage Radio - Add Station", "{FFFFFF}Enter the {ffff00}name{ffffff} of the new station:", "Enter", "Exit");
+        case 1: Dialog_Show(playerid, DELETE_STATION_SEARCH, DIALOG_STYLE_INPUT, "{FFD707}Manage Radio - Delete Station", "{FFFFFF}Enter the {ffff00}(part of) name{ffffff} of the station:", "Search", "Exit");
+    }
+    return 1;
+}
+Dialog:DELETE_STATION_SEARCH(playerid, response, listitem, inputtext[]){
+    if(!response) return 1;
+    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+
+	static rQuery[175];
+	mysql_format(Database, rQuery, 175, "SELECT * FROM `Radio` WHERE `StationName` LIKE '%s%%' LIMIT 1", inputtext);
+
+	new Cache:rCache = mysql_query(Database, rQuery, true);
+	if(!cache_num_rows()){
+		cache_delete(rCache);
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Failed to find any matching results!");
+	}
+	else{
+		new sID, sName[64];
+		cache_get_value_name_int(0, "ID", sID);
+		cache_get_value_name(0, "StationName", sName, 64);
+
+		SetPVarInt(playerid, "DeleteStationID", sID);
+		Dialog_Show(playerid, DELETE_STATION_CONFIRM, DIALOG_STYLE_MSGBOX, "{FFD707}Manage Radio - Delete Station",\
+		sprintf("{ffffff}You are about to delete station {ffff00}%s\n\n{ffffff}Are you sure you want to do this?", sName), "Delete", "Cancel");
+	}
+	return 1;
+}
+Dialog:DELETE_STATION_CONFIRM(playerid, response, listitem, inputtext[]){
+    if(!response) return 1;
+    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+
+	new sID = GetPVarInt(playerid, "DeleteStationID");
+	static rQuery[64];
+	mysql_format(Database, rQuery, 64, "DELETE FROM `Radio` WHERE `ID` = %i", sID);
+	mysql_tquery(Database, rQuery);
+
+	SendClientMessageEx(playerid, COLOR_ACMD, "[RADIO]{ffffff} Station deleted!");
+	return 1;
+}
+
+Dialog:ADD_STATION_NAME(playerid, response, listitem, inputtext[]){
+    if(!response) return 1;
+    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+
+	if(strlen(inputtext) > 64 || strlen(inputtext) < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Radio station name must be between 2-64 characters!");
+
+	SetPVarString(playerid, "AddStationName", inputtext);
+	Dialog_Show(playerid, ADD_STATION_GENRE, DIALOG_STYLE_INPUT, "{FFD707}Manage Radio - Add Station", "{FFFFFF}Enter the {ffff00}genre{ffffff} of the new station:", "Enter", "Exit");
+	return 1;
+}
+Dialog:ADD_STATION_GENRE(playerid, response, listitem, inputtext[]){
+    if(!response) return 1;
+    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+
+	if(strlen(inputtext) > 64 || strlen(inputtext) < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Radio station genre must be between 2-64 characters!");
+
+	SetPVarString(playerid, "AddStationGenre", inputtext);
+	Dialog_Show(playerid, ADD_STATION_URL, DIALOG_STYLE_INPUT, "{FFD707}Manage Radio - Add Station", "{FFFFFF}Enter the {ffff00}stream URL{ffffff} of the new station:", "Enter", "Exit");
+	return 1;
+}
+Dialog:ADD_STATION_URL(playerid, response, listitem, inputtext[]){
+    if(!response) return 1;
+    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+
+	if(strlen(inputtext) > 255 || strlen(inputtext) < 16) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Radio station URL must be between 16 and 255 characters!");
+
+	SetPVarString(playerid, "AddStationURL", inputtext);
+	PlayAudioStreamForPlayer(playerid, inputtext);
+
+	new statName[64];
+	GetPVarString(playerid, "AddStationName", statName, 64);
+
+	new conDialog[256];
+	strcat(conDialog, sprintf("{00ff00}=============[>] PREVIEWING: {ffffff}%s{00ff00} [>]=============\n\n", statName));
+	strcat(conDialog, sprintf("{ffffff}Click {ffff00}Confirm{ffffff} if you wish to add this station.\n"));
+	strcat(conDialog, sprintf("{ffffff}Click {ff0000}Cancel{ffffff} if you don't wish to add this station.\n"));
+	Dialog_Show(playerid, ADD_STATION_CONFIRM, DIALOG_STYLE_MSGBOX, "{FFD707}Manage Radio - Add Station", conDialog, "Confirm", "Cancel");
+	return 1;
+}
+Dialog:ADD_STATION_CONFIRM(playerid, response, listitem, inputtext[]){
+    if(!response) return 1;
+    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+
+	StopAudioStreamForPlayer(playerid);
+
+	new sName[64], sGenre[64], sURL[255];
+	GetPVarString(playerid, "AddStationName", sName, 64);
+	GetPVarString(playerid, "AddStationGenre", sGenre, 64);
+	GetPVarString(playerid, "AddStationURL", sURL, 255);
+
+	static genreQ[256];
+	mysql_format(Database, genreQ, 256, "SELECT * FROM `Radio` WHERE `Genre` = '%e'", sGenre);
+	new Cache:radioQ = mysql_query(Database, genreQ, true);
+	if(cache_num_rows() >= 15){ 
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] You reached the limit for max radio stations in the %s music genre!", sGenre);
+		cache_delete(radioQ);
+		return 1;
+	}
+	static rAddQ[512] = "";
+	mysql_format(Database, rAddQ, 512, "INSERT INTO Radio (StationName, Genre, URL) VALUES ('%e', '%e', '%e')", sName, sGenre, sURL);
+	mysql_tquery(Database, rAddQ);
+
+	cache_delete(radioQ);
+
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "[RADIO] Added station {ffff00}%s (%s)", sName, sGenre);
+	return 1;
 }
 
 forward public ViewRules(playerid);
@@ -39750,11 +39860,10 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{FFFF00} {ffff00}TURKISH WHITELIST{ffffff} - Turkish players can now apply for a whitelist to play on the server.\n");
-    strcat(update, "{00FF00}[+]{FFFF00} [STAFF] Added {ffff00}/changevehicle{ffffff} to set a player's cop/fugitive vehicle in stats.\n");
-    strcat(update, "{00FF00}[+]{FFFF00} Addition to /isafk - it'll now say a player is possibly AFK if they've been at the spawn too long!\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Fixed bug where players could reset their swimming timer by jumping in the water.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Donator is no longer required to use the shotgun in heavy perks. It now requires 3500 score instead.\n");
+    strcat(update, "{00FF00}[+]{FFFF00} {ffff00}BRAND NEW RADIO SYSTEM{ffffff} - The system is now dynamic, allowing admins to add/remove radio stations in-game!\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/ss{ffffff} for /setstation.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} /setstation can now be used in both vehicles and interiors, no more separate commands for the two.\n");
+    strcat(update, "{FF0000}[-]{FFFFFF} Removed /boombox as /setstation can now be used in interiors.\n");
     //strcat(update, "{FF0000}[-]{FFFF00} Removed the unnecessary parameter requirement in /nitrous command (you no longer need to type /nitrous buy).\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -40192,107 +40301,51 @@ CMD:autoooc(playerid)
 	return 1;
 }
 
-PlayCarRadio(playerid, vehicleid, const url[512], const radioName[])
-{
-	CarRadioOn[vehicleid] = true;
-	CarRadioURL[vehicleid] = url;
-	foreach(new i : Player)
-	{
-		if(IsPlayerInVehicle(i, vehicleid))
-		{
-			PlayAudioStreamForPlayer(i, url);
-			SendClientMessageEx(i, 0xFFFF00FF, "[RADIO] <> {ffffff}%s {FFFF00}<> [RADIO]", radioName);
-		}
+PlayRadio(playerid, const url[255], const radioName[]){
+
+	if(RadioForAll[playerid]){
+		PlayAudioStreamForAll(url);
+		return 1;
 	}
-	Action(playerid, sprintf("turns the radio station to %s. (( /setstation ))", radioName));
-	SetTimerEx("boomboxCooldown", 15000, false, "i", playerid);
-	canBoombox[playerid] = false;
-	return 1;
-}
 
-Dialog:SETCARSTATION(playerid, response, listitem, inputtext[])
-{
-	if(!response) return 0;
-	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle to use this!");
-	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");	
+	new target = -1;
 
-	switch(listitem)
-	{
-		case 0:	PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8078/listen.pls&t=.pls", "Faymus Radio");
-		case 1: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "http://air.radiorecord.ru:805/hbass_128", "Radio Record Hardbass");
-		case 2: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
-		case 3: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
-		case 4: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://stream2.rtvtakip.com:7000", "Istanbul FM");
-		case 5: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://live.coolradio.rs/cool128", "COOL Radio");
-		case 6: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls", "Smooth Jazz Global");
-		case 7: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls", "242 Radio Stream");
-		case 8: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
-		case 9: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "http://radio.trap.fm/listen192.pls", "Trap FM");
-		case 10: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "http://live.narodni.hr:8063/stream", "Narodni FM");
-		case 11: PlayCarRadio(playerid, GetPlayerVehicleID(playerid), "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk6.internet-radio.com:8213/listen.pls&t=.pls", "Pigpen Radio");
-		case 12:
+	if(PlayerInfo[playerid][InsideTp] != -1){
+		target = PlayerInfo[playerid][InsideTp];
+
+		IntRadioOn[target] = true;
+		IntRadioURL[target] = url;
+		foreach(new i : Player)
 		{
-			foreach(new i : Player)
+			if(PlayerInfo[i][InsideTp] == target)
 			{
-				if(IsPlayerInVehicle(i, GetPlayerVehicleID(playerid)))
-				{
-					cmd_stopstream(i);
-				}
+				PlayAudioStreamForPlayer(i, url);
+				SendClientMessageEx(i, 0xFFFF00FF, "[BOOMBOX] <> {ffffff}%s {FFFF00}<> [BOOMBOX]", radioName);
 			}
 		}
+		Action(playerid, sprintf("turns the boombox radio station to %s. (( /setstation ))", radioName));
+		SetTimerEx("boomboxCooldown", 5000, false, "i", playerid);
+		canBoombox[playerid] = false;
 	}
-	return 1;
-}
+	else if(IsPlayerInAnyVehicle(playerid)){
+		target = GetPlayerVehicleID(playerid);
 
-PlayIntRadio(playerid, interior, const url[512], const radioName[])
-{
-	IntRadioOn[interior] = true;
-	IntRadioURL[interior] = url;
-	foreach(new i : Player)
-	{
-		if(PlayerInfo[i][InsideTp] == interior)
+		CarRadioOn[target] = true;
+		CarRadioURL[target] = url;
+		foreach(new i : Player)
 		{
-			PlayAudioStreamForPlayer(i, url);
-			SendClientMessageEx(i, 0xFFFF00FF, "[BOOMBOX] <> {ffffff}%s {FFFF00}<> [BOOMBOX]", radioName);
-		}
-	}
-	Action(playerid, sprintf("turns the boombox radio station to %s. (( /boombox ))", radioName));
-	SetTimerEx("boomboxCooldown", 15000, false, "i", playerid);
-	canBoombox[playerid] = false;
-	return 1;
-}
-
-Dialog:SETINTSTATION(playerid, response, listitem, inputtext[])
-{
-	if(!response) return 0;
-	if(PlayerInfo[playerid][InsideTp] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in an interior to use this!");
-	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");	
-
-	switch(listitem)
-	{
-		case 0:	PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8078/listen.pls&t=.pls", "Faymus Radio");
-		case 1: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "http://air.radiorecord.ru:805/hbass_128", "Radio Record Hardbass");
-		case 2: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8000/listen.pls&t=.pls", "MoveDaHouse");
-		case 3: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://0.0.0.0:8195/listen.pls?sid=1&t=.pls", "DLTR Radio");
-		case 4: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://stream2.rtvtakip.com:7000", "Istanbul FM");
-		case 5: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://live.coolradio.rs/cool128", "COOL Radio");
-		case 6: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk3.internet-radio.com:8021/listen.pls&t=.pls", "Smooth Jazz Global");
-		case 7: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk7.internet-radio.com:8168/listen.pls&t=.pls", "242 Radio Stream");
-		case 8: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk1.internet-radio.com:8118/listen.pls&t=.pls", "Underground FM");
-		case 9: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "http://radio.trap.fm/listen192.pls", "Trap FM");
-		case 10: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "http://live.narodni.hr:8063/stream", "Narodni FM");
-		case 11: PlayIntRadio(playerid, PlayerInfo[playerid][InsideTp], "https://www.internet-radio.com/servers/tools/playlistgenerator/?u=http://uk6.internet-radio.com:8213/listen.pls&t=.pls", "Pigpen Radio");
-		case 12:
-		{
-			foreach(new i : Player)
+			if(IsPlayerInVehicle(i, target))
 			{
-				if(PlayerInfo[i][InsideTp] == PlayerInfo[playerid][InsideTp])
-				{
-					cmd_stopstream(i);
-				}
+				PlayAudioStreamForPlayer(i, url);
+				SendClientMessageEx(i, 0xFFFF00FF, "[RADIO] <> {ffffff}%s {FFFF00}<> [RADIO]", radioName);
 			}
 		}
+		Action(playerid, sprintf("turns the radio station to %s. (( /setstation ))", radioName));
+		SetTimerEx("boomboxCooldown", 5000, false, "i", playerid);
+		canBoombox[playerid] = false;
 	}
+	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
+
 	return 1;
 }
 
@@ -40302,7 +40355,7 @@ public boomboxCooldown(playerid)
 	canBoombox[playerid] = true;
 	return 1;
 }
-
+/*
 CMD:setstation(playerid)
 {
 	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle to use this!");
@@ -40328,32 +40381,132 @@ CMD:setstation(playerid)
 	}
 	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Only the driver and front passenger can use this command!");	
 	return 1;
-}
+}*/
 
-CMD:boombox(playerid)
-{
-	if(PlayerInfo[playerid][InsideTp] < 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in an interior to use this!");
+CMD:ss(playerid, const params[]) return cmd_setstation(playerid, params);
+CMD:setstation(playerid, const params[])
+{	
+	if(!IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][InsideTp] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
-	if(!canBoombox[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please wait 15 seconds before using this again!");
+	if(!canBoombox[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please wait 5 seconds before using this again!");
 
-	Dialog_Show(playerid, SETINTSTATION, DIALOG_STYLE_TABLIST_HEADERS, "Boombox Stations",\
-	"Name\tGenre\n\
-	Faymus Radio\tRap, Hip Hop\n\
-	Radio Record\tRuski Hardbass\n\
-	MoveDaHouse\tHouse, Techno\n\
-	DLTR Radio\tHip Hop\n\
-	Istanbul FM\tTurkish radio\n\
-	COOL Radio\tSerbian Pop\n\
-	Smooth Jazz Global\tSmooth Jazz\n\
-	242 Radio Stream\tOldies, Rock\n\
-	Underground FM\tDrum & Bass\n\
-	Trap FM\tTrap\n\
-	Narodni FM\tCroatian radio\n\
-	Pigpen Radio\tHip Hop, Reggae, etc.\n\
-	{FF413B}TURN OFF\t{FFFFFF}Silence", "Play", "Close");		
+	RadioForAll[playerid] = false;
+	new target = -1;
+	if(!sscanf(params, "i", target)){
+		static rQuery[128];
+		mysql_format(Database, rQuery, 128, "SELECT `URL` , `StationName` FROM Radio WHERE `ID` = %i", target);
+		new Cache:radios = mysql_query(Database, rQuery, true);
+
+		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} A radio station with this ID does not exist!");
+
+		new sURL[255], sName[64];
+		cache_get_value_name(0, "URL", sURL, 255);
+		cache_get_value_name(0, "StationName", sName, 64);
+
+		PlayRadio(playerid, sURL, sName);
+		cache_delete(radios);
+		return 1;
+	}
+
+	if(IsPlayerInAnyVehicle(playerid)){
+		if(GetPlayerVehicleSeat(playerid) == 0 || GetPlayerVehicleSeat(playerid) == 1)
+		{
+			new Cache:radios = mysql_query(Database, "SELECT DISTINCT Genre FROM `Radio` LIMIT 15", true);
+			if(!cache_num_rows()){
+				cache_delete(radios);
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a senior admin+ to add some.");
+			}
+
+			new StationsDialog[1024];
+			for(new i = 0 ; i < cache_num_rows() ; i++){
+				new sGenre[64];
+				cache_get_value_name(i, "Genre", sGenre, 64);
+
+				strcat(StationsDialog, sprintf("%s\n", sGenre));
+			}
+			Dialog_Show(playerid, CHOOSE_GENRE, DIALOG_STYLE_LIST, "{9999ff}Choose a genre:", StationsDialog, "Select", "Cancel");
+			cache_delete(radios);
+		}
+		else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Only the driver and front passenger can use this command!");	
+	}
+	else if(PlayerInfo[playerid][InsideTp] > -1){
+		new Cache:radios = mysql_query(Database, "SELECT DISTINCT Genre FROM `Radio` LIMIT 15", true);
+		if(!cache_num_rows()){
+			cache_delete(radios);
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a senior admin+ to add some.");
+		}
+
+		new StationsDialog[1024];
+		for(new i = 0 ; i < cache_num_rows() ; i++){
+			new sGenre[64];
+			cache_get_value_name(i, "Genre", sGenre, 64);
+			strcat(StationsDialog, sprintf("%s\n", sGenre));
+		}
+		Dialog_Show(playerid, CHOOSE_GENRE, DIALOG_STYLE_LIST, "{9999ff}Choose a genre:", StationsDialog, "Select", "Cancel");
+		cache_delete(radios);		
+	}
+	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
+
 	return 1;
 }
+Dialog:CHOOSE_GENRE(playerid, response, listitem, inputtext[]){
+	if(!response) return 1;
+	if((!IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][InsideTp] == -1) && !RadioForAll[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
+	if(PlayerInfo[playerid][inGame] == false && !RadioForAll[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
+	if(!canBoombox[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please wait 15 seconds before using this again!");
 
+	static radioQ[256];
+	mysql_format(Database, radioQ, 256, "SELECT * FROM `Radio` WHERE `Genre` = '%e' LIMIT 15", inputtext);
+	new Cache:radios = mysql_query(Database, radioQ, true);
+	if(!cache_num_rows()){
+		cache_delete(radios);
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a senior admin+ to add some.");
+	}
+	
+	new StationsDialog[1024];
+	for(new i = 0 ; i < cache_num_rows() ; i++){	
+		new sID, sName[64];
+		cache_get_value_name_int(i, "ID", sID);
+		cache_get_value_name(i, "StationName", sName, 64);
+
+		strcat(StationsDialog, sprintf("[ID:%d] %s\n", sID, sName));
+	}
+	Dialog_Show(playerid, CHOOSE_STATION,  DIALOG_STYLE_LIST, "{9999ff}Choose a station:", StationsDialog, "Select", "Cancel");
+	cache_delete(radios);
+	return 1;
+}
+Dialog:CHOOSE_STATION(playerid, response, listitem, inputtext[]){
+	if(!response) return 1;
+	if((!IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][InsideTp] == -1) && !RadioForAll[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
+	if(PlayerInfo[playerid][inGame] == false && !RadioForAll[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
+	if(!canBoombox[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please wait 15 seconds before using this again!");
+
+	new sName[64];
+	format(sName, sizeof(sName), inputtext);
+
+	new splitpos = 0;
+	for(new i = 0 ; i < strlen(sName) ; i++){
+		if(sName[i] == ' '){ // cut the station name from the ID which is displayed before the name
+			splitpos = i;
+			break;
+		}
+	}
+	new realName[64];
+	strmid(realName, sName, splitpos+1, strlen(sName));
+
+	/* PLAYING THE STATION */
+	static statQ[256];
+	mysql_format(Database, statQ, 256, "SELECT * FROM `Radio` WHERE `StationName` = '%e'", realName);
+	new Cache:radios = mysql_query(Database, statQ, true);
+	if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[RADIO] Fatal error (0xFUCK_MY_LIFE)");
+
+	new stationURL[255];
+	cache_get_value_name(0, "URL", stationURL, 255);
+
+	PlayRadio(playerid, stationURL, realName);
+	cache_delete(radios);
+	return 1;
+}
 CMD:bounty(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
