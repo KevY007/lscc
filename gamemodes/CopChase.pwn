@@ -115,6 +115,7 @@
 #include "mapping\5.5.7-mappings.pwn"
 #include "mapping\5.5.9-mappings.pwn"
 #include "mapping\5.6-mappings.pwn"
+#include "mapping\snow-mappings.pwn"
 #include "mapping\gnaghouse.pwn"
 #include "mapping\sapplobby.pwn"
 
@@ -304,6 +305,7 @@ CreateMappings()
 	CreateV56Mapping();
 	CreateGNAGHouseMapping();
 	CreateSAPPLobbyMapping();
+	CreateWinterMapping();
 
 	printf("\n       > Created %d objects in mappings.\n", GetObjectCount());
     return 1;
@@ -14892,9 +14894,14 @@ CMD:iamabot(playerid, const params[])
 new bool:ramWarnSent[MAX_PLAYERS];
 new bool:beanbagProtection[MAX_PLAYERS];
 
+#define winter_cap_object 9
+new bool:WinterCap[MAX_PLAYERS];
+
 public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
+
+	WinterCap[playerid] = false;
 
 	PlayerInfo[playerid][LastMinuteUpdate] = gettime();
 
@@ -20388,6 +20395,8 @@ public OnPlayerLogin(playerid)
 	}*/
 
 	if(PlayerInfo[playerid][Bounty] >= 750) SendClientMessageToAllEx(COLOR_LIGHTBLUE, "[BOUNTY]{ffffff} %s currently has a %d token bounty on their head!", PlayerName(playerid, true), PlayerInfo[playerid][Bounty]);
+
+	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/wintercap{ffffff} to put on a Santa hat!");
 
 	new req[192];
 	format(req, sizeof(req),"api.ipstack.com/%s?access_key=%s&output=xml", PlayerInfo[playerid][IP], IPSTACK_ACCESSKEY);
@@ -30537,7 +30546,9 @@ public RobberyComplete()
 	if(PlayerInfo[RobberySquadLeader][inGame] == false) return 1;
 	ClearAnimationsEx(RobberySquadLeader, 1);
 	ApplyAnimation(RobberySquadLeader, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
-	SetPlayerAttachedObject(RobberySquadLeader, 9, 1550, 1, -0.300999,0.337999,-0.093999, 0.000000,-90.400001,166.100006);
+
+	if(!WinterCap[RobberySquadLeader])
+		SetPlayerAttachedObject(RobberySquadLeader, 9, 1550, 1, -0.300999,0.337999,-0.093999, 0.000000,-90.400001,166.100006);
 
 	foreach(new p : Fugitives) 
 	{
@@ -42865,6 +42876,24 @@ CMD:isafk(playerid, const params[])
 		}
 	}
 	return 1;
+}
+
+CMD:wintercap(playerid)
+{ 
+	if(!WinterCap[playerid]) 
+	{
+        SetPlayerAttachedObject(playerid, winter_cap_object, 19065, 2, 0.120000, 0.040000, -0.003500, 0, 100, 100, 1.2, 1.2, 1.2);
+        SendClientMessage(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You put on a Santa hat!");
+        WinterCap[playerid] = true;
+		return 1;
+	}
+	else 
+	{
+		RemovePlayerAttachedObject(playerid, winter_cap_object);
+        SendClientMessage(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You took off your Santa hat!");
+		WinterCap[playerid] = false;
+		return 1;
+	}
 }
 
 CMD:cmds(playerid)
