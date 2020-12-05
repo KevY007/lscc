@@ -13424,12 +13424,16 @@ Logs_SearchAdminAll(accid, offset)
 {
 	static ret[1024] = "";
 
-	mysql_format(Database, ret, 2014, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND (`LogType` = 'fix' OR `LogType` = 'flip' OR `LogType` = 'setar' OR `LogType` = 'sethp' \
+	/*mysql_format(Database, ret, 2014, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND (`LogType` = 'fix' OR `LogType` = 'flip' OR `LogType` = 'setar' OR `LogType` = 'sethp' \
 		OR `LogType` = 'checkstats' OR `LogType` = 'checklogs' OR `LogType` = 'logslogin' OR `LogType` = 'removeveh' OR `LogType` = 'aveh' OR `LogType` = 'setteam' OR `LogType` = 'kick' \
 		OR `LogType` = 'unban' OR `LogType` = 'mute' OR `LogType` = 'unmute' OR `LogType` = 'jail' OR `LogType` = 'warn' OR `LogType` = 'unjail' OR `LogType` = 'disableacc' OR `LogType` = 'enableacc' \
 		OR `LogType` = 'odisableacc' OR `LogType` = 'ban' OR `LogType` = 'oban' OR `LogType` = 'ojail' OR `LogType` = 'oipban' OR `LogType` = 'ochangepin' OR `LogType` = 'omakeadmin' OR `LogType` = 'ipban' \
 		OR `LogType` = 'banip' OR `LogType` = 'unbanip' OR `LogType` = 'slap' OR `LogType` = 'silentslap' OR `LogType` = 'requestban' OR `LogType` = 'giveloadout' OR `LogType` = 'osetstat' OR `LogType` = 'addturk') \
-		ORDER BY `ID` DESC LIMIT 12 OFFSET %i", accid, offset);
+		ORDER BY `ID` DESC LIMIT 12 OFFSET %i", accid, offset);*/
+	mysql_format(Database, ret, 2014, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND (`LogType` != 'Anticheat' AND `LogType` != 'Namechange' AND `LogType` != 'Damage'\
+	AND `LogType` != 'Kills' AND `LogType` != 'Deaths' AND `LogType` != 'Misc' AND `LogType` != 'Commands' AND `LogType` != 'PM' AND `LogType` != 'ISP'\
+	AND `LogType` != 'IP' AND `LogType` != 'Givetokens' AND `LogType` != 'Session' AND `LogType` != 'Server Options' AND `LogType` != 'Game' AND `LogType` != 'Map Change') \
+	ORDER BY `ID` DESC LIMIT 12 OFFSET %i", accid, offset);	
 
 	return ret;
 }
@@ -39934,6 +39938,7 @@ CMD:update(playerid)
     strcat(update, "{FFFF00}[~]{FFFFFF} Some custom fugitive loadout requirements which required escapes have been replaced with 'interiors robbed' requirement.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Military will now spawn in Patriots in the Bomb Situation event. Spawns have been changed a bit to balance it more.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} /setstation can now be used in both vehicles and interiors, no more separate commands for the two.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Optimized the 'Admin' logs type queries a bit, so they should load faster.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} FBI Truck score requirement lowered to 8,000 score from 9,000 score.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Trial admins can now use /giveloadout.\n");
     strcat(update, "{FF0000}[-]{FFFFFF} Removed /boombox as /setstation can now be used in interiors.\n");
