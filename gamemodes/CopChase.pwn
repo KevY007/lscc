@@ -649,7 +649,7 @@ new NumberOfReports = 0;
 #define REPORT_DELETE_TIME 120000 // Time after which the report will be cleared (in ms).
 
 
-new bool:GameModifier[8];
+new bool:GameModifier[9];
 #define		MONSTER_MODE  0
 #define		DOUBLE_HP  1
 #define		ONE_HP  2
@@ -658,6 +658,7 @@ new bool:GameModifier[8];
 #define		HAPPY_HOURS  5
 #define		FRIENDLY_FIRE  6
 #define		NEED_FOR_SPEED  7
+#define		STRANGER_DANGER 8
 
 GetModifierName(mod)
 {
@@ -672,6 +673,7 @@ GetModifierName(mod)
 		case HAPPY_HOURS: format(name, 24, "Happy Hours");
 		case FRIENDLY_FIRE: format(name, 24, "Friendly Fire");
 		case NEED_FOR_SPEED: format(name, 24, "Need for Speed");
+		case STRANGER_DANGER: format(name, 24, "Stranger Danger");
 	}
 	return name;
 }
@@ -752,6 +754,12 @@ ToggleGameModifier(playerid, mod)
 	{ 
 		GameModifier[FRIENDLY_FIRE] = !GameModifier[FRIENDLY_FIRE]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		return 1;
+	}
+	else if(mod == STRANGER_DANGER)
+	{ 
+		GameModifier[STRANGER_DANGER] = !GameModifier[STRANGER_DANGER]; 
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[STRANGER_DANGER] == true ? "{00ff00}ON" : "{ff0000}OFF");
 		return 1;
 	}
 	
@@ -7640,7 +7648,12 @@ PlayerName(playerid, bool:removespaces=false, bool:masked=false)
 	{
 		if(Masked[playerid] == true)
 		{
-			strcat(name, sprintf("Mask_%d", (10000 + playerid)));
+			if(!GameModifier[STRANGER_DANGER]){
+				strcat(name, sprintf("Mask_%d", (10000 + playerid)));
+			}
+			else{
+				strcat(name, sprintf("Stranger_%d", (10000 + (playerid*69))));
+			}
 		}
 		else
 		{
@@ -9419,7 +9432,7 @@ CMD:enter(playerid)
 			}
 
 			new msgTp[64];
-			strcat(msgTp, "[COMMANDS] /boombox"); // yeah anyone can use this i guess
+			strcat(msgTp, "[COMMANDS] /setstation"); // yeah anyone can use this i guess
 			if(PlayerInfo[playerid][currentTeam] == 2) strcat(msgTp, " , /barricade"); // if is fugitive
 			if(TeleportInfo[tid][TeleportType] != 0 && isTeleportRobbed[i] == false && PlayerInfo[playerid][currentTeam] == 2) strcat(msgTp, " , /rob"); // if tp is robbable				
 			SendClientMessageEx(playerid, COLOR_DARKGREENLSRP, "|____________________[%s]____________________|", TeleportInfo[tid][Name]);
@@ -13852,11 +13865,6 @@ CMD:r(playerid, const params[])
 		}
 	}
   	return 1;
-}
-
-CMD:radio(playerid, const params[])
-{
-	return cmd_r(playerid, params);
 }
 
 CMD:stime(playerid, const params[])return cmd_servertime(playerid, params);
@@ -19268,11 +19276,17 @@ public PlayerUpdateTimer(playerid)
 	}
 	if(Masked[playerid] == true)
 	{
-		if(PlayerInfo[playerid][inGame] == false && !Iter_Contains(WarMembers, playerid) && PlayerInfo[playerid][Admin] < 3) Masked[playerid] = false;
+		if(PlayerInfo[playerid][inGame] == false && !Iter_Contains(WarMembers, playerid) && PlayerInfo[playerid][Admin] < 3 && !GameModifier[STRANGER_DANGER]) Masked[playerid] = false;
 
 		foreach(new p : Player)
 		{
 			ShowPlayerNameTagForPlayer(p, playerid, 0);
+		}
+	}
+	else
+	{
+		if(GameModifier[STRANGER_DANGER]){
+			Masked[playerid] = true;
 		}
 	}
 	if(WantedLevel[playerid] >= 5 && gameMap != 9)
@@ -38140,6 +38154,8 @@ CMD:songlist(playerid, const params[])
 	return 1;
 }
 
+CMD:ss(playerid, const params[]){ return cmd_swapseats(playerid, params); }
+
 CMD:swapseats(playerid, const params[])
 {
 	if(lastSwapTime[playerid] > gettime()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can send swap requests once in 5 seconds!");
@@ -39288,7 +39304,8 @@ ShowGameModifierDialog(playerid)
 	strcat(modsDialog, sprintf("{ff5555}Insane Damage\t{ffffff}All guns deal 3x the damage\t%s\n", GameModifier[INSANE_DAMAGE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{8888ff}Happy Hours\t{ffffff}Double tokens for copchase actions.\t%s\n", GameModifier[HAPPY_HOURS] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Friendly Fire\t{ffffff}Killing teammates will auto-deduct tokens!\t%s\n", GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
-	strcat(modsDialog, sprintf("{ffffff}Need for Speed\t{ffffff}Spawns cops & fugitives with sports cars (Bullet, Infernus...)!\t%s", GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{ffffff}Need for Speed\t{ffffff}Spawns cops & fugitives with sports cars (Bullet, Infernus...)!\t%s\n", GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{ffffff}Stranger Danger\t{ffffff}Everyone has masks which can't be taken off! Also, mask IDs are randomized.\t%s", GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 
 	Dialog_Show(playerid, D_GAMEMODIFIER, DIALOG_STYLE_TABLIST_HEADERS, "{9999ff}Copchase Modifiers", modsDialog, "Toggle", "Exit");
 
@@ -39661,6 +39678,8 @@ CMD:mask(playerid)
 	}
 	else
 	{
+		if(GameModifier[STRANGER_DANGER]) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this while game modifier Stranger Danger is on!");
+
 		if(PlayerInfo[playerid][inGame] == false && !Iter_Contains(WarMembers, playerid)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase or clan war!");
 		if(!Masked[playerid])
 		{
@@ -39872,7 +39891,9 @@ CMD:update(playerid)
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
     strcat(update, "{00FF00}[+]{FFFF00} {ffff00}BRAND NEW RADIO SYSTEM{ffffff} - The system is now dynamic, allowing admins to add/remove radio stations in-game!\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/ss{ffffff} for /setstation.\n");
+    strcat(update, "{00FF00}[+]{FFFF00} New game modifier - {FFFF00}STRANGER DANGER{ffffff} - Everyone has masks with randomized IDs!\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/radio{ffffff} for /setstation.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/ss{ffffff} for /swapseats.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Military will now spawn in Patriots in the Bomb Situation event. Spawns have been changed a bit to balance it more.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} /setstation can now be used in both vehicles and interiors, no more separate commands for the two.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} FBI Truck score requirement lowered to 8,000 score from 9,000 score.\n");
@@ -40396,7 +40417,7 @@ CMD:setstation(playerid)
 	return 1;
 }*/
 
-CMD:ss(playerid, const params[]) return cmd_setstation(playerid, params);
+CMD:radio(playerid, const params[]) return cmd_setstation(playerid, params);
 CMD:setstation(playerid, const params[])
 {	
 	if(!IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][InsideTp] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
