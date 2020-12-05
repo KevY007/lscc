@@ -17133,6 +17133,17 @@ public PlayerActionTimer(playerid, action_type, target)
 						case 2: // random gun :D
 						{
 							new gunID = randomEx(22, 34);
+
+							if(PlayerInfo[playerid][Donator] >= 3){
+								if(gunID != 34){
+									new chance = random(9);
+
+									if(chance < PlayerInfo[playerid][Donator]-1){
+										gunID = 34;
+									}
+								}
+							}
+
 							new gunName[32];
 							GetWeaponName(gunID, gunName, sizeof(gunName));
 							new ammo = 0;
@@ -23489,7 +23500,8 @@ ShowGoldDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Ability to use /joincopchase to join in case you missed the start.\n");
 	strcat(tutStr, "{FFD70F}10x nitrous canister\n");
     strcat(tutStr, "{FFD70F}+150 ammo on AK/M4 and +80 in deagle/shotgun in Copchase\n");    
-    strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");    
+    strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");       
+    strcat(tutStr, "{FFD70F}20 percent chance to get Sniper Rifle from /robcar.\n");    
     strcat(tutStr, "{FFD70F}Receive an M4 as president in Protect the President\n");
 	strcat(tutStr, "{FFD70F}Ability to buy nitrous as a cop in copchase.\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Rhino & Hunter in Freeroam\n");
@@ -23511,6 +23523,7 @@ ShowPlatinumDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Complete immunity to entrance fees.\n");
     strcat(tutStr, "{FFD70F}+20 HP in Copchase. Total: 120 HP\n");
     strcat(tutStr, "{FFD70F}+12m taser/beanbag range.\n");
+    strcat(tutStr, "{FFD70F}30 percent chance to get Sniper Rifle from /robcar.\n");
     strcat(tutStr, "{FFD70F}+500 ammo on AK/M4 and + 150 in deagle/shotgun in Copchase.\n");
     strcat(tutStr, "{FFD70F}Immunity to bounties from non-donator players {FF413B}(server-sided bounties still possible)\n");
     strcat(tutStr, "{FFD70F}Free (8) namechanges (/namechange).\n");
@@ -23526,6 +23539,7 @@ ShowRubyDonatorPerks(playerid)
 	format(tutStr, 6200, "{FFD70F}All platinum donator features!\n");
     strcat(tutStr, "{FFD70F}Receive 2x tokens (4x if happy hours active) when claiming bounties, winning rounds, killing players, arresting, etc.\n");
 	strcat(tutStr, "{FFD70F}Three times usage of /fix or /flip every round (Both count)\n");
+    strcat(tutStr, "{FFD70F}40 percent chance to get Sniper Rifle from /robcar.\n");
     strcat(tutStr, "{FFD70F}Can request one custom skin to be added to the server (contact the leadership for that).\n");
     strcat(tutStr, "{FFD70F}ALL vehicle prices significantly reduced (price is 75 percent lower)\n");
     strcat(tutStr, "{FFD70F}+35 HP in Copchase. Total: 135 HP\\n");
@@ -31789,14 +31803,14 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					}
 					case 4: // Tec9
 					{
-						if(PlayerInfo[playerid][Score] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][InteriorsRobbed] < 20) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout handgun set to {FFFFFF}Tec9.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
 					}
 					case 5: // Uzi
 					{
-						if(PlayerInfo[playerid][Kills] < 500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][InteriorsRobbed] < 15) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout handgun set to {FFFFFF}UZI.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
@@ -31841,7 +31855,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					}
 					case 5: // SPAS12
 					{
-						if(PlayerInfo[playerid][Score] < 2500) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][InteriorsRobbed] < 50) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 						if(PlayerInfo[playerid][CustomLoadoutFugi][2] == 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have Shotgun in Heavy/Perk section, you cannot have two shotguns.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}SPAS12.");
@@ -31897,7 +31911,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					}
 					case 5: // +1 CarBomb
 					{
-						if(PlayerInfo[playerid][Score] < 2000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][InteriorsRobbed] < 40) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}+1 CarBomb.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
@@ -31936,7 +31950,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					}
 					case 3: // +1 CarBomb
 					{
-						if(PlayerInfo[playerid][Escapes] < 20) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][InteriorsRobbed] < 40) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}+1 CarBomb.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
@@ -32056,7 +32070,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					}
 					case 5: // SPAS12
 					{
-						if(PlayerInfo[playerid][Arrests] < 70) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][Arrests] < 50) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 						if(PlayerInfo[playerid][CustomLoadoutCop][2] == 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have Shotgun in Heavy/Perk section, you cannot have two shotguns.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}SPAS12.");
@@ -32144,7 +32158,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					}
 					case 3: // Heavy Armour & Bomb Suit
 					{
-						if(PlayerInfo[playerid][Arrests] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][Arrests] < 50) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}Bomb Suit + Heavy AR.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
@@ -32184,11 +32198,11 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 				Desert Eagle\t{FFFFFF}Free\r\n\
 				Colt .45\t%s100 Score\r\n\
 				SDPistol\t%s150 Kills\r\n\
-				Tec9\t%s1000 Score\r\n\
-				Uzi\t%s500 Kills\r\n", PlayerInfo[playerid][Score] >= 100 ? availCol : unavailCol, 
+				Tec9\t%s20 Interior Robs\r\n\
+				Uzi\t%s15 Interior Robs\r\n", PlayerInfo[playerid][Score] >= 100 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Kills] >= 150 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Kills] >= 500 ? availCol : unavailCol);
+				PlayerInfo[playerid][InteriorsRobbed] >= 20 ? availCol : unavailCol, 
+				PlayerInfo[playerid][InteriorsRobbed] >= 15 ? availCol : unavailCol);
 
 			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Handgun", eDialogStr, "Select", "Exit");
 		}
@@ -32199,11 +32213,11 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 				AK47\t%s300 Kills\r\n\
 				M4\t%s500 Kills\r\n\
 				MP5\t%s1000 Kills\r\n\
-				SPAS-12\t%s2500 Score\r\n\
+				SPAS-12\t%s50 Interior Robs\r\n\
 				Sawed Off\t%s5000 Kills\r\n", PlayerInfo[playerid][Kills] >= 300 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Kills] >= 500 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Kills] >= 1000 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Score] >= 2500 ? availCol : unavailCol, 
+				PlayerInfo[playerid][InteriorsRobbed] >= 50 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Kills] >= 5000 ? availCol : unavailCol);
 
 			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", eDialogStr, "Select", "Exit");
@@ -32215,12 +32229,12 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 				Shotgun\t%sDonator\r\n\
 				+1 Grenade\t%s750 Score\r\n\
 				+1 Molotov\t%s1000 Score\r\n\
-				+1 Car Bomb\t%s2000 Score\r\n\
+				+1 Car Bomb\t%s40 Interior Robs\r\n\
 				+1 Jammer Level (+60 seconds)\t%s2500 Score\r\n", PlayerInfo[playerid][Kills] >= 1250 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Donator] >= 1 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 750 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Score] >= 2000 ? availCol : unavailCol, 
+				PlayerInfo[playerid][InteriorsRobbed] >= 40 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 2500 ? availCol : unavailCol);
 
 			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Heavy/Perk 1", eDialogStr, "Select", "Exit");
@@ -32230,12 +32244,12 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
 				+1 Grenade\t%s750 Score\r\n\
 				+1 Molotov\t%s1000 Score\r\n\
-				+1 Car Bomb\t%s20 Escapes\r\n\
+				+1 Car Bomb\t%s40 Interior Robs\r\n\
 				+1 Jammer Level (+60 seconds)\t%s35 Escapes\r\n\
 				1x Explosive Bullet\t%s7500 Kills\r\n\
 				Heavy Armour (250 AR)\t%s50 Escapes\r\n", PlayerInfo[playerid][Score] >= 750 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Escapes] >= 20 ? availCol : unavailCol, 
+				PlayerInfo[playerid][InteriorsRobbed] >= 40 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Escapes] >= 35 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Kills] >= 7500 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Escapes] >= 50 ? availCol : unavailCol);
@@ -32280,11 +32294,11 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 				M4\t%s200 Score\r\n\
 				AK47\t%s300 Kills\r\n\
 				MP5\t%s500 Kills\r\n\
-				SPAS-12\t%s70 Arrests\r\n\
+				SPAS-12\t%s50 Arrests\r\n\
 				Sawed Off\t%s175 Arrests\r\n", PlayerInfo[playerid][Score] >= 200 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Kills] >= 300 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Kills] >= 500 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Arrests] >= 70 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Arrests] >= 50 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Arrests] >= 175 ? availCol : unavailCol);
 
 			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", eDialogStr, "Select", "Exit");
@@ -32310,10 +32324,10 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
 				1s to deploy beanbag\t%s60 Arrests\r\n\
 				+5m Beanbag Range\t%s75 Arrests\r\n\
-				Heavy Armour (255 AR) & Bomb Suit\t%s100 Arrests\r\n\
+				Heavy Armour (255 AR) & Bomb Suit\t%s50 Arrests\r\n\
 				+1 STIM shot\t%s3000 Score\r\n", PlayerInfo[playerid][Arrests] >= 60 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Arrests] >= 75 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Arrests] >= 100 ? availCol : unavailCol,
+				PlayerInfo[playerid][Arrests] >= 50 ? availCol : unavailCol,
 				PlayerInfo[playerid][Score] >= 3000 ? availCol : unavailCol);
 
 			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", eDialogStr, "Select", "Exit");
@@ -39894,6 +39908,9 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{FFFF00} New game modifier - {FFFF00}STRANGER DANGER{ffffff} - Everyone has masks with randomized IDs!\n");
     strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/radio{ffffff} for /setstation.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/ss{ffffff} for /swapseats.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Gold Donator+ now has higher chances to get a Sniper Rifle from car robberies. (/donorperks)\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Custom cop loadout requirements have been lowered a bit.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Some custom fugitive loadout requirements which required escapes have been replaced with 'interiors robbed' requirement.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Military will now spawn in Patriots in the Bomb Situation event. Spawns have been changed a bit to balance it more.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} /setstation can now be used in both vehicles and interiors, no more separate commands for the two.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} FBI Truck score requirement lowered to 8,000 score from 9,000 score.\n");
