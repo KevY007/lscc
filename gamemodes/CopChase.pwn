@@ -4394,54 +4394,54 @@ new Float:mapLocations[][][4] =
 		{1808.7792,-1773.4065,13.5487,269.8237}
 	},
 	{ // Bomb Situation
-		{2419.4160,-2459.8103,13.6308,317.0893},
-		{2422.3855,-2462.4971,13.6250,315.4395},
-		{2424.6226,-2464.9617,13.6297,315.4395},
-		{2420.6882,-2468.1597,13.6303,315.4395},
-		{2419.0264,-2466.1152,13.6250,315.4395},
-		{2417.0977,-2463.7930,13.6201,315.4395},
-		{2413.3193,-2467.4775,13.6250,315.4395},
-		{2415.6521,-2469.3713,13.6250,315.4395},
-		{2417.6462,-2470.9561,13.6309,315.4395},
-		{2411.5872,-2473.7085,13.6308,315.8061},
-		{2419.4160,-2459.8103,13.6308,317.0893},
-		{2422.3855,-2462.4971,13.6250,315.4395},
-		{2424.6226,-2464.9617,13.6297,315.4395},
-		{2420.6882,-2468.1597,13.6303,315.4395},
-		{2419.0264,-2466.1152,13.6250,315.4395},
-		{2417.0977,-2463.7930,13.6201,315.4395},
-		{2413.3193,-2467.4775,13.6250,315.4395},
-		{2415.6521,-2469.3713,13.6250,315.4395},
-		{2417.6462,-2470.9561,13.6309,315.4395},
-		{2411.5872,-2473.7085,13.6308,315.8061},
-		{2419.4160,-2459.8103,13.6308,317.0893},
-		{2422.3855,-2462.4971,13.6250,315.4395},
-		{2424.6226,-2464.9617,13.6297,315.4395},
-		{2420.6882,-2468.1597,13.6303,315.4395},
-		{2419.0264,-2466.1152,13.6250,315.4395},
-		{2417.0977,-2463.7930,13.6201,315.4395},
-		{2413.3193,-2467.4775,13.6250,315.4395},
-		{2415.6521,-2469.3713,13.6250,315.4395},
-		{2417.6462,-2470.9561,13.6309,315.4395},
-		{2411.5872,-2473.7085,13.6308,315.8061},
-		{2419.4160,-2459.8103,13.6308,317.0893},
-		{2422.3855,-2462.4971,13.6250,315.4395},
-		{2424.6226,-2464.9617,13.6297,315.4395},
-		{2420.6882,-2468.1597,13.6303,315.4395},
-		{2419.0264,-2466.1152,13.6250,315.4395},
-		{2417.0977,-2463.7930,13.6201,315.4395},
-		{2413.3193,-2467.4775,13.6250,315.4395},
-		{2415.6521,-2469.3713,13.6250,315.4395},
-		{2417.6462,-2470.9561,13.6309,315.4395},
-		{2411.5872,-2473.7085,13.6308,315.8061},
-		{2419.4160,-2459.8103,13.6308,317.0893},
-		{2419.4160,-2459.8103,13.6308,317.0893},
-		{2419.4160,-2459.8103,13.6308,317.0893},
-		{2419.4160,-2459.8103,13.6308,317.0893},
-		{2419.4160,-2459.8103,13.6308,317.0893},
-		{2419.4160,-2459.8103,13.6308,317.0893},
-		{2419.4160,-2459.8103,13.6308,317.0893},
-		{2419.4160,-2459.8103,13.6308,317.0893}
+		{2189.4128,-2258.3303,13.4904,314.7400}, 
+		{2195.2883,-2264.3608,13.5469,315.8004}, 
+		{2202.3596,-2257.7019,13.5469,315.8004}, 
+		{2198.1008,-2251.7654,13.5469,315.8004}, 
+		{2204.7908,-2244.9248,13.5469,315.4469}, 
+		{2200.5654,-2237.9397,13.5469,312.8844}, 
+		{2197.2529,-2232.1453,13.5469,312.8844}, 
+		{2216.0337,-2241.4033,13.5469,315.9239}, 
+		{2212.0212,-2236.6672,13.5469,314.9873}, 
+		{2206.7891,-2230.7998,13.5469,314.9873}, 
+		{2203.1218,-2226.3660,13.5469,315.0756}, 
+		{2210.7349,-2219.0505,13.5469,281.1804}, 
+		{2216.1047,-2224.8516,13.5469,299.0470}, 
+		{2221.0481,-2229.5774,13.5469,310.7637}, 
+		{2227.4441,-2233.2263,13.5469,336.6356}, 
+		{2232.2432,-2227.5752,13.5469,331.0866}, 
+		{2229.4971,-2221.7559,13.5469,315.3936}, 
+		{2226.1565,-2216.6274,13.5469,305.6386}, 
+		{2224.1453,-2211.7329,13.5469,259.3377}, 
+		{2235.7002,-2209.9895,13.5469,226.8386},
+		{2195.2883,-2264.3608,13.5469,315.8004}, 
+		{2202.3596,-2257.7019,13.5469,315.8004}, 
+		{2198.1008,-2251.7654,13.5469,315.8004}, 
+		{2204.7908,-2244.9248,13.5469,315.4469}, 
+		{2200.5654,-2237.9397,13.5469,312.8844}, 
+		{2197.2529,-2232.1453,13.5469,312.8844}, 
+		{2216.0337,-2241.4033,13.5469,315.9239}, 
+		{2212.0212,-2236.6672,13.5469,314.9873}, 
+		{2206.7891,-2230.7998,13.5469,314.9873}, 
+		{2203.1218,-2226.3660,13.5469,315.0756}, 
+		{2210.7349,-2219.0505,13.5469,281.1804}, 
+		{2216.1047,-2224.8516,13.5469,299.0470}, 
+		{2221.0481,-2229.5774,13.5469,310.7637}, 
+		{2227.4441,-2233.2263,13.5469,336.6356}, 
+		{2232.2432,-2227.5752,13.5469,331.0866}, 
+		{2229.4971,-2221.7559,13.5469,315.3936}, 
+		{2226.1565,-2216.6274,13.5469,305.6386}, 
+		{2224.1453,-2211.7329,13.5469,259.3377}, 
+		{2235.7002,-2209.9895,13.5469,226.8386},
+		{2195.2883,-2264.3608,13.5469,315.8004}, 
+		{2202.3596,-2257.7019,13.5469,315.8004}, 
+		{2198.1008,-2251.7654,13.5469,315.8004}, 
+		{2204.7908,-2244.9248,13.5469,315.4469}, 
+		{2200.5654,-2237.9397,13.5469,312.8844}, 
+		{2197.2529,-2232.1453,13.5469,312.8844}, 
+		{2216.0337,-2241.4033,13.5469,315.9239}, 
+		{2212.0212,-2236.6672,13.5469,314.9873}, 
+		{2206.7891,-2230.7998,13.5469,314.9873}
 	},	
 	{ // Hood Defense
 		{2504.5647,-1682.6389,13.5469,42.6785},
@@ -12874,7 +12874,7 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 	    	if(modelid == 598 && PlayerInfo[playerid][Score] < 200) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 200 score for LVPD Cruiser");
 	  		if(modelid == 599 && PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 500 score for Police Rancher");
 	  		if(modelid == 540 && PlayerInfo[playerid][Score] < 7000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 7000 score for Patriot");
-	  		if(modelid == 528 && PlayerInfo[playerid][Score] < 9000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 9000 score for FBI Truck");
+	  		if(modelid == 528 && PlayerInfo[playerid][Score] < 8000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 8000 score for FBI Truck");
 	  		if(modelid == 560 && PlayerInfo[playerid][Score] < 10000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 10,000 score for Sultan");
 	        SendClientMessageEx(playerid, COLOR_GREEN, "Cop vehicle changed to %s", GetVehicleNameFromModelEx(modelid, 1));
 	        PlayerInfo[playerid][CopCar] = modelid;
@@ -12887,7 +12887,7 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 		if(modelid == 598 && PlayerInfo[playerid][Score] < 200) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 200 score for LVPD Cruiser");
 		if(modelid == 599 && PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 500 score for Police Rancher");
 		if(modelid == 540 && PlayerInfo[playerid][Score] < 7000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 7000 score for Patriot");
-		if(modelid == 528 && PlayerInfo[playerid][Score] < 9000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 9000 score for FBI Truck");
+		if(modelid == 528 && PlayerInfo[playerid][Score] < 8000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 8000 score for FBI Truck");
 		if(modelid == 560 && PlayerInfo[playerid][Score] < 10000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 10,000 score for Sultan");
 		if(!response) return SendClientMessageEx(playerid, 0xFF0000FF, "Canceled Car Buy menu");
 		if(HasUnlockedCarEx(playerid, modelid) == true) return SendClientMessageEx(playerid, COLOR_RED, "Already unlocked this car!");
@@ -18329,7 +18329,7 @@ CMD:joincopchase(playerid)
 	if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
 	if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
 	if(model == 540 && PlayerInfo[target][Score] < 7000) model = -1;
-	if(model == 528 && PlayerInfo[target][Score] < 9000) model = -1;
+	if(model == 528 && PlayerInfo[target][Score] < 8000) model = -1;
 	if(model == 560 && PlayerInfo[target][Score] < 10000) model = -1;
    		
    	if(model < 400 || model > 611) model = 596;
@@ -18436,7 +18436,7 @@ CMD:setteam(playerid, const params[])
 			if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
 			if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
 			if(model == 540 && PlayerInfo[target][Score] < 7000) model = -1;
-			if(model == 528 && PlayerInfo[target][Score] < 9000) model = -1;
+			if(model == 528 && PlayerInfo[target][Score] < 8000) model = -1;
 			if(model == 560 && PlayerInfo[target][Score] < 10000) model = -1;
 			
 			if(model < 400 || model > 611) model = 596;
@@ -28952,7 +28952,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		if(model == 598 && PlayerInfo[player][Score] < 200) model = -1;
 		if(model == 599 && PlayerInfo[player][Score] < 500) model = -1;
 		if(model == 540 && PlayerInfo[player][Score] < 7000) model = -1;
-		if(model == 528 && PlayerInfo[player][Score] < 9000) model = -1;
+		if(model == 528 && PlayerInfo[player][Score] < 8000) model = -1;
 		if(model == 560 && PlayerInfo[player][Score] < 10000) model = -1;
 		
 		if(model < 400 || model > 611) model = 596;
@@ -28967,7 +28967,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		}
 		if(gameMap == 8)
 		{
-			model = 531;
+			model = 470;
 		}
 
 		if(model == 560) hsiuVehs++;
@@ -39873,7 +39873,9 @@ CMD:update(playerid)
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
     strcat(update, "{00FF00}[+]{FFFF00} {ffff00}BRAND NEW RADIO SYSTEM{ffffff} - The system is now dynamic, allowing admins to add/remove radio stations in-game!\n");
     strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/ss{ffffff} for /setstation.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Military will now spawn in Patriots in the Bomb Situation event. Spawns have been changed a bit to balance it more.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} /setstation can now be used in both vehicles and interiors, no more separate commands for the two.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} FBI Truck score requirement lowered to 8,000 score from 9,000 score.\n");
     strcat(update, "{FF0000}[-]{FFFFFF} Removed /boombox as /setstation can now be used in interiors.\n");
     //strcat(update, "{FF0000}[-]{FFFF00} Removed the unnecessary parameter requirement in /nitrous command (you no longer need to type /nitrous buy).\n");
 
