@@ -80,7 +80,7 @@
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -22146,7 +22146,7 @@ stock NoteType(id)
 		case 1: format(ret, 32, "On Spectate");
 		case 2: format(ret, 32, "On Connect");
 		case 3: format(ret, 32, "None");
-		case 4: format(ret, 32, "Spectate/Connect");
+		case 4: format(ret, 32, "Both");
 		default: format(ret, 32, "None");
 	}
 	return ret;
@@ -22393,7 +22393,7 @@ CMD:oaddnote(playerid, const params[])
 	
 	if(!sscanf(params, "is[24]s[128]", type, namez, note))
 	{
-		if(type < 0 || type > 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Valid types are {ffff00}1 - 'spectate', 2 - 'connect' and 3 - 'none'{ffffff}!");
+		if(type < 0 || type > 4) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Valid types are {ffff00}1 - 'spectate', 2 - 'connect', 3 - 'none' and 4 - 'both'{ffffff}!");
 
         new string[2048];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
@@ -22854,7 +22854,7 @@ CMD:slap(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new target, reason[32];
-	if(sscanf(params, "uS(None)[32]", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] slap [target-id][optional: reason]");
+	if(sscanf(params, "uS(None)[32]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] slap [target-id][optional: reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "I won't allow you to slap big nibbers anymore!");
@@ -22863,7 +22863,7 @@ CMD:slap(playerid, const params[])
 	pZ += PlayerInfo[target][SlapDistance];
 	SetPlayerPos(target, pX, pY, pZ);
 	new inStr[128];
-	if(strcmp(reason, "None")){
+	if(!strcmp(reason, "None")){
 		format(inStr, 128, "%s has been slapped by %s.", PlayerName(target, true), PlayerName(playerid, true));
 	}
 	else{
@@ -26109,9 +26109,7 @@ public SpawnPTP()
 				}
 				else
 				{
-
-					if(PlayerInfo[playa][Donator] > 0) SetPlayerSkin(playa, 20062); // Donators get TRUMP skin.
-					else SetPlayerSkin(playa, 295); // Currently set to TORENO skin.				
+					SetPlayerSkin(playa, 20107); // santa skin
 				}
 
 				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
@@ -39927,6 +39925,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{FFFF00} New game modifier - {FFFF00}STRANGER DANGER{ffffff} - Everyone has masks with randomized IDs!\n");
     strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/radio{ffffff} for /setstation.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/ss{ffffff} for /swapseats.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Four new fugitive skins {ffff00}(by Sgtshoos{ffffff}.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Admins can now put a reason when slapping players (e.g. /slap 0 BHop)\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added a new admin note type which will display admin notes when a player connects AND upon spectating.\n");
     strcat(update, "{00FF00}[+]{ffffff} Gold Donator+ now has higher chances to get a Sniper Rifle from car robberies. (/donorperks)\n");
@@ -44219,6 +44218,15 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}GG WELL PLAYED NIGGA!");
 			SendClientMessageToAllEx(COLOR_LIMEGREEN, "%s has bought the 200k-token Teletubby skin! :clown:", PlayerName(playerid));			
+		}
+		case 20108..20111:
+		{
+			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
+			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
+			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
+			UnlockSkinForPlayer(playerid, selectionID[playerid]);
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");			
 		}
 		default: SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid selection! Report this to Developer as well as the item you selected.");
 	}
