@@ -20240,7 +20240,8 @@ public OnPlayerLogin(playerid)
 
 		if(PlayerInfo[p][Admin] > 0)
 		{
-			PrintAdminNotes(playerid, 3, 2, p, true);
+			PrintAdminNotes(playerid, 3, 2, p);
+			PrintAdminNotes(playerid, 3, 4, p);
 		}
 	}
 
@@ -22144,6 +22145,8 @@ stock NoteType(id)
 	{
 		case 1: format(ret, 32, "On Spectate");
 		case 2: format(ret, 32, "On Connect");
+		case 3: format(ret, 32, "None");
+		case 4: format(ret, 32, "Spectate/Connect");
 		default: format(ret, 32, "None");
 	}
 	return ret;
@@ -22154,6 +22157,7 @@ ToNoteType(const input[])
 
 	if(!strcmp(input, "spectate")) ret = 1;
 	else if(!strcmp(input, "connect")) ret = 2;
+	else if(!strcmp(input, "both")) ret = 4;
 	else if(!strcmp(input, "none")) ret = 3;
 	else ret = -1;
 
@@ -22211,7 +22215,7 @@ PrintAdminNotesEx(playerid, count, WhoToShow=-1, bool:use_ingame_id = true)
 	}
 	return msg;
 }
-PrintAdminNotes(playerid, count, type, WhoToShow=-1, connectmsg = false)
+PrintAdminNotes(playerid, count, type, WhoToShow=-1)
 {
 	if(!IsPlayerConnected(playerid)) return SendClientMessageEx(WhoToShow, COLOR_ACMD, "[!]{ffffff} Target is no longer connected!");
 
@@ -22222,8 +22226,6 @@ PrintAdminNotes(playerid, count, type, WhoToShow=-1, connectmsg = false)
 
 	if(!cache_num_rows())
 	{
-		if(!connectmsg)
-			SendClientMessageEx(WhoToShow, COLOR_ACMD, "[!]{ffffff} Can't find any admin notes for %s!", PlayerName(playerid));
 		return 0;
 	}
 
@@ -22236,7 +22238,8 @@ PrintAdminNotes(playerid, count, type, WhoToShow=-1, connectmsg = false)
 
 	if(type == 1)
 		SendClientMessageEx(WhoToShow, COLOR_YELLOW, "====================> %s's admin notes <====================", PlayerName(playerid, true));
-	else SendClientMessageEx(WhoToShow, COLOR_YELLOW, "=======> %s, who just connected, has admin notes! <=======", PlayerName(playerid, true));
+	else if(type == 2) SendClientMessageEx(WhoToShow, COLOR_YELLOW, "=======> %s, who just connected, has admin notes! <=======", PlayerName(playerid, true));
+	else SendClientMessageEx(WhoToShow, COLOR_GOLD, "====================> %s has 'Spectate/Connect' admin notes <====================", PlayerName(playerid, true));
 
 	for(new i = 0 ; i < count; i++)
 	{
@@ -22246,7 +22249,7 @@ PrintAdminNotes(playerid, count, type, WhoToShow=-1, connectmsg = false)
 		cache_get_value_name(i, "adminName", adminn, 24);
 		cache_get_value_name_int(i, "type", typee);
 		
-		SendClientMessageEx(WhoToShow, 0xFFFF00FF,"[%s | %s | {88ff88}%s{ffff00}] {ffffff}%s\n", date, NoteType(typee), adminn, note);
+		SendClientMessageEx(WhoToShow, COLOR_GOLD,"[%s | %s | {88ff88}%s{ffff00}] {ffffff}%s\n", date, NoteType(typee), adminn, note);
 	}
 	cache_delete(ncache);
 
@@ -22339,6 +22342,7 @@ Dialog:ADMNOTES(playerid, response, listitem, inputtext[])
 			"What type of note should this be?\n\n\
 			{ffff00}'spectate'{ffffff} - This note will be shown to the admin when they /spectate the player.\n\
 			{ffff00}'connect'{ffffff} - This note will be shown to all admins when the player connects.\n\
+			{ffff00}'both'{ffffff} - Will be shown to all admins when a player both connects and upon spectating.\n\
 			{ffff00}'none'{ffffff} - The note can only bee seen through /anotes > View Notes", "Add", "Cancel");
 		}
 		case 2: // Delete Notes
@@ -37600,6 +37604,7 @@ PlayerSpectateID(playerid, target)
     SetPlayerWeatherEx(playerid, PlayerWeather[target]);
 
 	PrintAdminNotes(target, 3, 1, playerid);
+	PrintAdminNotes(target, 3, 4, playerid);
 
     if(IsPlayerInAnyVehicle(target))
     {
@@ -39923,6 +39928,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/radio{ffffff} for /setstation.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/ss{ffffff} for /swapseats.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Admins can now put a reason when slapping players (e.g. /slap 0 BHop)\n");
+    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added a new admin note type which will display admin notes when a player connects AND upon spectating.\n");
     strcat(update, "{00FF00}[+]{ffffff} Gold Donator+ now has higher chances to get a Sniper Rifle from car robberies. (/donorperks)\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Players will no longer lose 250 tokens when buying lotto tickets - they'll now lose them only if they lose the lottery.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Custom cop loadout requirements have been lowered a bit.\n");
