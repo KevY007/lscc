@@ -10156,15 +10156,24 @@ public LotteryTimer()
 		new winners = 0;
 		foreach(new i : Player)
 		{
-			if(pickedNumber[i] == LotteryNumber)
+			if(pickedNumber[i] > -1)
 			{
-				winners++;
-				SendClientMessageToAllEx(COLOR_YELLOW, "> %s [%d]", PlayerName(i, true), i);
-				PlayerInfo[i][Tokens] += LotteryPrize;
-				ShowPlayerRewards(i, sprintf("+%d TOKENS", LotteryPrize), 3000);
-				SendClientMessageEx(i, COLOR_YELLOW, ">> Congratulations! You won %d tokens from the lottery!", LotteryPrize);
+				if(pickedNumber[i] == LotteryNumber)
+				{
+					winners++;
+					SendClientMessageToAllEx(COLOR_YELLOW, "> %s [%d]", PlayerName(i, true), i);
+					PlayerInfo[i][Tokens] += LotteryPrize;
+					ShowPlayerRewards(i, sprintf("+%d TOKENS", LotteryPrize), 3000);
+					SendClientMessageEx(i, COLOR_YELLOW, "[LOTTERY] Congratulations! You won %d tokens from the lottery!", LotteryPrize);
+				}
+				else
+				{
+					PlayerInfo[i][Tokens] -= 250;
+					ShowPlayerRewards(i, sprintf("-250 TOKENS"), 3000, true);
+					SendClientMessageEx(i, COLOR_YELLOW, "[LOTTERY] {ff6347}Unfortunately, you didn't win the lottery. 250 tokens has been deducted as the ticket price.");			
+				}
+				pickedNumber[i] = -1;
 			}
-			pickedNumber[i] = -1;
 		}
 		if(winners == 0) 
 		{
@@ -39909,6 +39918,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/radio{ffffff} for /setstation.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/ss{ffffff} for /swapseats.\n");
     strcat(update, "{00FF00}[+]{ffffff} Gold Donator+ now has higher chances to get a Sniper Rifle from car robberies. (/donorperks)\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Players will no longer lose 250 tokens when buying lotto tickets - they'll now lose them only if they lose the lottery.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Custom cop loadout requirements have been lowered a bit.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Some custom fugitive loadout requirements which required escapes have been replaced with 'interiors robbed' requirement.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Military will now spawn in Patriots in the Bomb Situation event. Spawns have been changed a bit to balance it more.\n");
@@ -41828,10 +41838,8 @@ CMD:lotto(playerid, const params[])
 	if(numba < 0 || numba > 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must pick a number between 0 and 50! (/lotto [number])");
 
 	pickedNumber[playerid] = numba;
-	PlayerInfo[playerid][Tokens] -= 250;
-	ShowPlayerRewards(playerid, sprintf("-250 TOKENS"), 3000, true);
 	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} Thank you for participating. Your winning number is %d ", numba);
-	SendClientMessageToAllEx(COLOR_YELLOW, "[LOTTO]{FFFFFF} %s just bought lotto ticket. (/lotto)", PlayerName(playerid));
+	SendClientMessageToAllEx(COLOR_GREEN, "[LOTTO]{FFFFFF} %s just bought a lotto ticket. {ffff00}(/lotto)", PlayerName(playerid));
 	return 1;
 }
 
