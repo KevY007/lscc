@@ -3949,7 +3949,8 @@ new DMArenas[][] =
 	"{FFFF00}[RANDOM WEAPONS]{ffffff} - LVPD"
 };
 
-new ActiveLobbyMap = 0;
+new bool:StopLobbyChange = true;
+new ActiveLobbyMap = 4;
 new LobbyMapTimer = 3;
 new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
 {
@@ -3968,6 +3969,10 @@ new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
 	{	// 3 - :smirk: sex lobby
 		{1563.3541,-1683.8105,16.1958,1.1769},
 		{1560.5323,-1683.5651,16.1958,1.1769}
+	},
+	{	// 4 - special winter lobby, only this one will be active during this time
+		{-2928.7668,3029.9302,41.8393,90.0976},
+		{-2928.7668,3029.9302,41.8393,90.0976}
 	}
 };
 
@@ -3996,6 +4001,12 @@ new Float:ConnectCameras[/*Active Lobby ID*/][][] =
 		{1205.1992, 1348.6625, 3012.0173},
 		{1214.6112, 1347.6218, 3013.7920},
 		{1205.5381, 1347.7228, 3011.9851}
+	},
+	{	// winter lobby
+		{-2981.5996,3060.3792,41.2289}, // ; cam 1
+		{-2989.2310,3069.9851,42.4487}, //  ; cam lookat 1
+		{-2993.6768,3105.0657,40.8195}, //  ; cam 2
+		{-3016.1421,3109.6206,43.4353} //  ; cam lookat2
 	}
 };
 
@@ -10107,12 +10118,19 @@ public HourUpdateTimer()
 		LobbyMapTimer--;
 		if(LobbyMapTimer == 0)
 		{
-			new newMap = random(sizeof(LobbySpawns)-1);
-			while(newMap == ActiveLobbyMap){ newMap = random(sizeof(LobbySpawns)-1); } // preventing same lobby map twice in a row
-			
-			ActiveLobbyMap = newMap;
-			SendClientMessageToAllEx(COLOR_ACMD, "[SERVER]{ffffff} Three hours have passed, the lobby map has been changed to map ID {ffff00}%d{ffffff}! {c9c9c9}(use /lobby to spawn there)", newMap);
-			LobbyMapTimer = 3;
+			if(!StopLobbyChange)
+			{
+				new newMap = random(sizeof(LobbySpawns)-1);
+				while(newMap == ActiveLobbyMap){ newMap = random(sizeof(LobbySpawns)-1); } // preventing same lobby map twice in a row
+				
+				ActiveLobbyMap = newMap;
+				SendClientMessageToAllEx(COLOR_ACMD, "[SERVER]{ffffff} Three hours have passed, the lobby map has been changed to map ID {ffff00}%d{ffffff}! {c9c9c9}(use /lobby to spawn there)", newMap);
+				LobbyMapTimer = 3;
+			}
+			else{
+				ActiveLobbyMap = 4;
+				LobbyMapTimer = 3;
+			}
 		}
 	}
 
@@ -10213,7 +10231,11 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 
-	ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
+	StopLobbyChange = true;
+	
+	if(!StopLobbyChange) ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
+	else ActiveLobbyMap = 4;
+
 	LobbyMapTimer = 3;
 
 	MINIMUM_WAR_MEMBERS = 3;
@@ -10778,14 +10800,78 @@ public OnGameModeInit()
 	Elevator_Initialize();
 
 	LogInstant("Misc", "Server", "%s Server has started. Version: %s", TimeDate(), SCRIPT_VERSION);
-	SetWeatherEx(0);
-    SetWorldTimeEx(12);
+
+	SetWeatherEx(4);
+    SetWorldTimeEx(23);
 
 	ClearClanWar();
 	UpdateLobbyLeaderboard();
 
+	// for winter shit, hope it works well :D
+	BalloonTime = 60;
+	ShipStage = 0;
+	
+	SetTimerEx("MovingShipTimer", 15000, false, "i", ShipStage);
+	SetTimer("MoveBalloonStart", 1000, true);
+    SetActorVirtualWorld(santa_claus, 1);
     return 1;
 }
+forward MovingShipTimer(stage);
+public MovingShipTimer(stage){
+
+	new moveTo = 0, Float:speed = 5.0, time = 15;
+	if(stage != 2){ moveTo = stage+1; }
+	else moveTo = 0;
+
+	if(moveTo == 2){ speed = 9999.0; time = 20; }
+	else { speed = 12.0; time = 50; }
+
+	time *= 1000;
+	MoveDynamicObject(WinterShip, ShipNodes[moveTo][0], ShipNodes[moveTo][1], ShipNodes[moveTo][2], speed, 0.0, 0.0, 90.0);
+	SetTimerEx("MovingShipTimer", time, false, "i", moveTo);
+	return 1;
+}
+forward MoveBalloonStart();
+public MoveBalloonStart(){
+
+	if(BalloonTime <= 0){
+		MoveBalloonTimer(0);
+		BalloonTime = 200;
+	}
+	else{
+		BalloonTime--;
+	}
+
+	ChangeBalloonBlackboardNumber(BalloonTime);
+	return 1;
+}
+forward MoveBalloonTimer(stage);
+public MoveBalloonTimer(stage){
+
+	new moveTo = 0, Float:speed = 5.0, time = 25;
+	
+	if(stage != 8) moveTo = stage+1;
+	else moveTo = 0;
+
+	switch(moveTo){
+		case 1:{ time = 9; }
+		case 2:{ time = 16; }
+		case 3:{ time = 14; }
+		case 4:{ time = 14; }
+		case 5:{ time = 14; }
+		case 6:{ time = 13; }
+		case 7:{ time = 5; }
+		case 8:{ time = 17; }
+		default:{ time = 15; }
+	}
+
+	time *= 1000;
+	MoveDynamicObject(BalloonFlyable , BalloonNodes[moveTo][0], BalloonNodes[moveTo][1], BalloonNodes[moveTo][2], speed, 0.0, 0.0, floatround(random(360)));
+	if(moveTo != 0){
+		SetTimerEx("MoveBalloonTimer", time, false, "i", moveTo);
+	}
+}
+
 
 UpdateLobbyLeaderboard()
 {
@@ -18698,6 +18784,7 @@ public OnPlayerSpawn(playerid)
 	Spawning[playerid] = true;
 	SetPlayerWorldBounds(playerid, 20000.0000, -20000.0000, 20000.0000, -20000.0000); // resetting to defaults
 
+
 	Iter_Clear(VehicleKeys[playerid]);
 
 	PlayerInfo[playerid][UsingExplosiveBullets] = false;
@@ -18822,8 +18909,8 @@ public OnPlayerSpawn(playerid)
 
 		if(inDM[playerid] > -1 || Iter_Contains(WarMembers, playerid) || inRace[playerid] > -1) Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_RED, " ");
 
-	    SetPlayerWeatherEx(playerid, 0);
-	    SetPlayerTimeEx(playerid, 13, 1);
+	    SetPlayerWeatherEx(playerid, 4);
+	    SetPlayerTimeEx(playerid, 23, 1);
 	    ResetPlayerWeapons(playerid);
 
 		UpdatePlayerVariable(playerid);
@@ -22804,7 +22891,7 @@ CMD:ipban(playerid, const params[])
 
 CMD:banip(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new reason[256];
 	if(sscanf(params, "s[256]", reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] banip [ip]");
 	SendRconCommand(sprintf("banip %s", reason));
@@ -22815,7 +22902,7 @@ CMD:banip(playerid, const params[])
 
 CMD:unbanip(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 3 && strcmp(PlayerName(playerid), "kevinzkev")) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new reason[256];
 	if(sscanf(params, "s[256]", reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] unbanip [ip]");
 	SendRconCommand(sprintf("unbanip %s", reason));
@@ -22911,6 +22998,17 @@ CMD:gay(playerid)
 CMD:help(playerid)
 {
 	Dialog_Show(playerid, HELP, DIALOG_STYLE_LIST, "{0099FF}Los Santos Copchase", "{FF413B}> {FFFFFF}Commands\n{FF413B}> {FFFFFF}Tutorial\n{FF413B}> {FFFFFF}Rewards", "Select", "Exit");
+	return 1;
+}
+
+CMD:gift(playerid){
+	new Date[3];
+  	getdate(Date[0],Date[1],Date[2]);	
+
+	if(!IsPlayerInRangeOfPoint(playerid, 3.0, -3002.9026,2962.7559,40.7270)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not at the Christmas ship!");
+	if(Date[2] != 24 && Date[2] != 25) return SendClientMessageEx(playerid, COLOR_ACMD, "Sorry, no cheating!");
+
+	SendClientMessageEx(playerid, -1, "if u see this message it means I forgot to update the server to the christmas update... whoops!");
 	return 1;
 }
 
@@ -25039,7 +25137,8 @@ StopGame(reason)
 
 	dini_Remove("CrashedPlayers.ini");
 
-	SetWeatherEx(0);
+	SetWeatherEx(4);
+	SetWorldTimeEx(23);
 	ResetSFGates();
 
 //	DestroyBridgeRoadblocks();
@@ -25650,6 +25749,7 @@ StopGame(reason)
 			SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d MVPs!", PlayerName(MVP_id, true), PlayerInfo[MVP_id][MVPs]);
 		}
 	}
+	ApplySantaAnims(); // applied again to sync it with newly spawned players
 
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "> Copchase has ended.");
@@ -26738,13 +26838,13 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 33:
 			{
-				damage = 50.0;
-				penetration = 150.0;
+				damage = 40.0;
+				penetration = 100.0;
 				if(bodypart == 9)
 				{
 					if(GetVehicleModel(GetPlayerVehicleID(damagedid) != 409))
 					{
-						damage = 75.0; penetration = 90.0;
+						damage = 75.0; penetration = 95.0;
 					}
 					else
 					{
@@ -39163,7 +39263,7 @@ CMD:playertocar(playerid, const params[]) return cmd_p2c(playerid, params);
 
 CMD:addtowar(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 	if(!ClanWarOn) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No clan war is currently in progress!");
 	new target, team;
 	if(sscanf(params, "ui", target, team))
@@ -39253,6 +39353,30 @@ CMD:giveloadout(playerid, const params[])
 	return 1;
 }
 
+CMD:placefirework(playerid){
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+
+	PlaceSingleFirework(playerid);
+	return 1;
+}
+
+CMD:fireworks(playerid, const params[]){
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+
+	new Float:delay = 0.0;
+	if(sscanf(params, "f", delay)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fireworks [delay in seconds, decimal]");
+
+	new IntDelay = floatround(delay*1000.0);
+	StartFireworksShow(IntDelay);
+
+	foreach(new i : Player){
+		if(!PlayerInfo[playerid][inGame] && inDM[playerid] == -1 && inRace[playerid] == -1 && !Iter_Contains(WarMembers, playerid) && PlayerInfo[playerid][Jailed] <= 0){
+			SendClientMessageEx(playerid, COLOR_RED, "[WINTER EVENT]{9999ff} Look up in the sky - fireworks!");
+		}
+	}
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -39279,16 +39403,16 @@ CMD:acmds(playerid)
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /r(ange)freeze /p2c /gotoloc /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /resetshotstats", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /addtowar /(un)banip /bringall /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /giveloadout /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ounjail /ocheckplayer /setskin /removeguns /(o)disableacc /enableacc", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam /ipban /ann /ann2 /removelastrecord /forceswapseats", AdminLevelNameEx(2, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 3)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /banip /unbanip /checkip", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /checkip", AdminLevelNameEx(3, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby", AdminLevelNameEx(3, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /removeallvehs /setteamar /addtowar", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /removeallvehs /setteamar", AdminLevelNameEx(3, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /ocheckstats /setteamhp /playerstatus /gamemodifiers", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
@@ -39304,7 +39428,7 @@ CMD:acmds(playerid)
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds(all) /cough /jumpcar /turncar /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /clearbounty /fakemakeadmin ", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /changemapstatus (/cms)", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan /fireworks /placefirework", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
@@ -39340,7 +39464,7 @@ ShowGameModifierDialog(playerid)
 	strcat(modsDialog, sprintf("{8888ff}Happy Hours\t{ffffff}Double tokens for copchase actions.\t%s\n", GameModifier[HAPPY_HOURS] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Friendly Fire\t{ffffff}Killing teammates will auto-deduct tokens!\t%s\n", GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Need for Speed\t{ffffff}Spawns cops & fugitives with sports cars (Bullet, Infernus...)!\t%s\n", GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF"));
-	strcat(modsDialog, sprintf("{ffffff}Stranger Danger\t{ffffff}Everyone has masks which can't be taken off! Also, mask IDs are randomized.\t%s", GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{ffffff}Stranger Danger\t{ffffff}Everyone has masks which can't be taken off! Also, mask IDs are randomized.\t%s", GameModifier[STRANGER_DANGER] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 
 	Dialog_Show(playerid, D_GAMEMODIFIER, DIALOG_STYLE_TABLIST_HEADERS, "{9999ff}Copchase Modifiers", modsDialog, "Toggle", "Exit");
 
@@ -39939,8 +40063,9 @@ CMD:update(playerid)
     strcat(update, "{FFFF00}[~]{FFFFFF} Military will now spawn in Patriots in the Bomb Situation event. Spawns have been changed a bit to balance it more.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} /setstation can now be used in both vehicles and interiors, no more separate commands for the two.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Optimized the 'Admin' logs type queries a bit, so they should load faster.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Rifle has been nerfed a bit so it's no longer one shot to specific bodyparts.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} FBI Truck score requirement lowered to 8,000 score from 9,000 score.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Trial admins can now use /giveloadout.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Trial admins can now use /giveloadout, /banip and /addtowar.\n");
     strcat(update, "{FF0000}[-]{FFFFFF} Removed /boombox as /setstation can now be used in interiors.\n");
     //strcat(update, "{FF0000}[-]{FFFF00} Removed the unnecessary parameter requirement in /nitrous command (you no longer need to type /nitrous buy).\n");
 
@@ -42943,11 +43068,11 @@ CMD:isafk(playerid, const params[])
 	return 1;
 }
 
-CMD:wintercap(playerid)
+CMD:wintercap(playerid, const params[])
 { 
 	if(!WinterCap[playerid]) 
 	{
-        SetPlayerAttachedObject(playerid, winter_cap_object, 19065, 2, 0.120000, 0.040000, -0.003500, 0, 100, 100, 1.2, 1.2, 1.2);
+        SetPlayerAttachedObject(playerid, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
         SendClientMessage(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You put on a Santa hat!");
         WinterCap[playerid] = true;
 		return 1;
