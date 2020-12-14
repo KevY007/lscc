@@ -1044,6 +1044,19 @@ new TeleportInfo[MAX_TELEPORTS][eTeleportInfo];
 new bool:isTeleportRobbed[MAX_TELEPORTS];
 new Iterator:Teleports<MAX_TELEPORTS>;
 
+#define MAX_GIFTS 25
+enum eGiftInfo{
+	GiftObjID,
+	Text3D:GiftLabelID,
+	giLocation[128],
+	Type,
+	gAmount,
+	Float:gX, Float:gY, Float:gZ,
+	giInterior, giWorld,
+};
+new GiftInfo[MAX_GIFTS][eGiftInfo];
+new Iterator:Gifts<MAX_GIFTS>;
+
 new LotteryNumber = -1;
 new LotteryTime = 1800;
 new LotteryPrize;
@@ -5641,7 +5654,8 @@ new RandomMSG[][] =
 	"You can easily swap seats with another player using the (/swapseats) command.",
 	"If there are no admins on, high-score players can use (/votekick) to kick cheaters!",
 	"You can unlock achievements for certain actions - escaping as fugitive, arresting fugitives, etc.",
-	"Do you prefer rain over sun? You can set your weather with (/myweather)!"
+	"Do you prefer rain over sun? You can set your weather with (/myweather)!",
+	"[CHRISTMAS] You can find cool (/gifts) around the map and (/claim) them for cool rewards!"
 };
 
 new RandomHostnames[][] =
@@ -39377,6 +39391,219 @@ CMD:fireworks(playerid, const params[]){
 	return 1;
 }
 
+CMD:gifts(playerid){
+	new count = 0;
+
+	static list[6969], addon[512];
+
+	new distCol[8];
+
+    format(list, 6969, "Gift ID\tGift Location\tDistance\n");
+
+	new 
+		Float: DistToG[MAX_GIFTS], 
+		Float: lowestDist = 99999.9,
+		Iterator: ProcessedG<MAX_GIFTS>;
+
+	foreach(new i : Gifts)
+	{
+		DistToG[i] = GetPlayerDistanceFromPoint(playerid, GiftInfo[i][gX], GiftInfo[i][gY], GiftInfo[i][gZ]);
+
+		if(DistToG[i] < lowestDist) lowestDist = DistToG[i];
+	}
+
+	while(lowestDist <= 9999.9)
+    {
+    	foreach(new b : Gifts)
+	   	{
+			if(Iter_Contains(ProcessedG, b)) continue;
+
+			if(DistToG[b] < lowestDist)
+			{
+				Iter_Add(ProcessedG, b);
+
+				count++;
+		
+				if(DistToG[b] <= 250.0) distCol = "90E477";
+				else if(DistToG[b] > 250.0 && DistToG[b] <= 500.0) distCol = "E4D477";
+				else if(DistToG[b] > 500.0) distCol = "E46D5E";
+
+				format(addon, 512, "{C9C9C9}%d\t{FFFFFF}%s\t{%s}%0.2fm\n", b, GiftInfo[b][giLocation], distCol, DistToG[b]);
+				format(list, sizeof list, "%s%s", list, addon);
+			}
+	   	}
+		if(count >= 20) break;
+		lowestDist += 1.0;
+    } 
+
+	if(count == 0) format(list, 1024, "{FF0000}Failed to find gifts within 10,000m of you.");
+	if(count > 0) Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Gifts", list, "Exit", "");
+	else Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FF413B}Gifts", list, "Exit", "");
+	return 1;
+}
+
+CMD:claim(playerid){
+
+	new gift = -1;
+	foreach(new g : Gifts){
+		if(IsPlayerInRangeOfPoint(playerid, 3.0, GiftInfo[g][gX], GiftInfo[g][gY], GiftInfo[g][gZ])){
+			gift = g;
+			break;
+		}
+	}
+	if(gift == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't near any gifts!");
+
+	ClaimGift(playerid, gift);
+	return 1;
+}
+
+CMD:removeallgifts(playerid){
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+
+	RemoveAllGifts();
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You removed all gifts - nice way to ruin Christmas, Grinch.");
+	return 1;
+}
+
+CMD:removegift(playerid, const params[]){
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	new giftid = -1;
+	if(sscanf(params, "i", giftid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] removegift <Gift ID>");
+
+	new ret = RemoveGift(giftid);
+	if(ret == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}That gift ID is invalid!");
+	
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You removed gift ID %d located in %s!", giftid, GiftInfo[giftid][giLocation]);
+	return 1;
+}
+CMD:creategift(playerid, const params[]){
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	if(Iter_Count(Gifts) >= MAX_GIFTS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The max amount of gifts have been spawned! (25)");
+	
+	new option[32], value;
+	if(sscanf(params, "s[32]i", option, value)){
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] creategift <option> <value>");
+		SendClientMessageEx(playerid, COLOR_USAGE, "[OPTIONS] tokens, score, donator, medkits, lockpicks");
+		return 1;
+	}
+	if(value < 1) return  SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Value must be one or higher!");
+
+	new type = 0;
+	if(!strcmp(option, "tokens")) type = 1;
+	else if(!strcmp(option, "score")) type = 2;
+	else if(!strcmp(option, "donator")) type = 3;
+	else if(!strcmp(option, "medkits")) type = 4;
+	else if(!strcmp(option, "lockpicks")) type = 5;
+	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Invalid gift type! Please check your spelling.");
+
+	new loc[256];
+	if(PlayerInfo[playerid][InsideTp] == -1)
+	{
+		new Float:x, Float:y, Float:z;
+		GetPlayerPos(playerid, x, y, z);
+		new zone[156];
+		GetCoord2DZone(x, y, zone, 156);
+		format(loc, 256, zone);
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} A Christmas gift has been found in {ffff00}%s{ffffff}!", zone);
+	}
+	else
+	{
+		new tpid = PlayerInfo[playerid][InsideTp];
+		format(loc, 256, TeleportInfo[tpid][Name]);
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} Someone left a Christmas gift inside {ffff00}%s{ffffff}!", TeleportInfo[tpid][Name]);
+	}
+	new newGift = CreateGift(playerid, type, value, loc);
+	SendClientMessageEx(playerid, COLOR_LIMEGREEN, "(!) You have created a Christmas gift (ID:%d)! Players can now claim it by using {ffff00}/claim", newGift);
+	return 1;
+}
+CreateGift(playerid, type, value, loc[]){
+
+	new giftID = Iter_Free(Gifts);
+
+	new alah = randomEx(19054, 19058);
+
+	new giftInt = GetPlayerInterior(playerid);
+	new giftVW = GetPlayerVirtualWorld(playerid);
+
+	new Float:x, Float:y, Float:z;
+	GetPlayerPos(playerid, x, y, z);
+	GiftInfo[giftID][giInterior] = giftInt;
+	GiftInfo[giftID][giWorld] = giftVW;
+	GiftInfo[giftID][gX] = x; GiftInfo[giftID][gY] = y; GiftInfo[giftID][gZ] = z;
+	GiftInfo[giftID][GiftObjID] = CreateDynamicObject(alah, x, y, z-0.5, 0.0, 0.0, 0.0, giftVW, giftInt);
+	format(GiftInfo[giftID][giLocation], 256, "%s", loc);
+
+	GiftInfo[giftID][GiftLabelID] = CreateDynamic3DTextLabel("[CHRISTMAS EVENT]\n{ffff00}/claim this!", COLOR_POWDERBLUE, x, y, z, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
+	
+	GiftInfo[giftID][Type] = type;
+	GiftInfo[giftID][gAmount] = value;
+
+	Iter_Add(Gifts, giftID);
+	return giftID;	
+}
+RemoveGift(giftid){
+	if(!Iter_Contains(Gifts, giftid)) return -1;
+
+	DestroyDynamicObject(GiftInfo[giftid][GiftObjID]);
+	DestroyDynamic3DTextLabel(GiftInfo[giftid][GiftLabelID]);
+	Iter_Remove(Gifts, giftid);
+	return 1;
+}
+RemoveAllGifts(){
+	for(new i = 0 ; i < MAX_GIFTS ; i++){
+		RemoveGift(i);
+	}
+	return 1;
+}
+ClaimGift(playerid, giftid){
+
+	if(!Iter_Contains(Gifts, giftid)) return -1;
+
+	switch(GiftInfo[giftid][Type]){
+		case 1: 
+		{
+			PlayerInfo[playerid][Tokens] += GiftInfo[giftid][gAmount];
+			ShowPlayerRewards(playerid, sprintf("+%d TOKENS", GiftInfo[giftid][gAmount]), 3000);
+			SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} %s has found the gift containing {ffff00}%d tokens located in %s!", PlayerName(playerid), GiftInfo[giftid][gAmount], GiftInfo[giftid][giLocation]);
+		}
+		case 2:
+		{
+			PlayerInfo[playerid][Score] += GiftInfo[giftid][gAmount];
+			ShowPlayerRewards(playerid, sprintf("+%d SCORE", GiftInfo[giftid][gAmount]), 3000);
+			SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} %s has found the gift containing {ffff00}%d score located in %s!", PlayerName(playerid), GiftInfo[giftid][gAmount], GiftInfo[giftid][giLocation]);
+		}
+		case 3: 
+		{
+			if(PlayerInfo[playerid][Donator] < GiftInfo[giftid][gAmount])
+			{
+				PlayerInfo[playerid][Donator] = GiftInfo[giftid][gAmount];			
+				SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} %s has found the gift {ffff00}containing %s located in %s!", PlayerName(playerid), DonatorLevelName(playerid), GiftInfo[giftid][giLocation]);
+			}
+			else
+			{
+				SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} %s has found a gift containing %s donator located in %s, however their donor level is higher!!", PlayerName(playerid), DonatorLevelName(playerid), GiftInfo[giftid][giLocation]);
+			}
+		}
+		case 4:
+		{
+			PlayerInfo[playerid][MedKit] += GiftInfo[giftid][gAmount];
+			ShowPlayerRewards(playerid, sprintf("+%d MEDKITS", GiftInfo[giftid][gAmount]), 3000);
+			SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} %s has found the gift containing {ffff00}%d medkits located in %s!", PlayerName(playerid), GiftInfo[giftid][gAmount], GiftInfo[giftid][giLocation]);
+		}
+		case 5:
+		{	
+			PlayerInfo[playerid][Lockpicks] += GiftInfo[giftid][gAmount];
+			ShowPlayerRewards(playerid, sprintf("+%d LOCKPICKS", GiftInfo[giftid][gAmount]), 3000);
+			SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} %s has found the gift containing {ffff00}%d lockpicks located in %s!", PlayerName(playerid), GiftInfo[giftid][gAmount], GiftInfo[giftid][giLocation]);
+		}
+	}
+	DestroyDynamicObject(GiftInfo[giftid][GiftObjID]);
+	DestroyDynamic3DTextLabel(GiftInfo[giftid][GiftLabelID]);
+	Iter_Remove(Gifts, giftid);
+
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -40049,6 +40276,9 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{ffffff} [CHRISTMAS EVENT] {ffff00}WINTER LOBBY{ffffff} - Full of cool stuff, like the flying balloon, fireworks, etc.!\n");
+    strcat(update, "{00FF00}[+]{ffffff} [CHRISTMAS EVENT] Added some Xmas trees around the map in some spots (landmarks), popular interiors..\n");
+    strcat(update, "{00FF00}[+]{ffffff} [CHRISTMAS EVENT] {ffff00}GIFTS SYSTEM{ffffff} - Admins can create gifts around the map and interiors. Players can /claim those gifts!\n");
     strcat(update, "{00FF00}[+]{FFFF00} {ffff00}BRAND NEW RADIO SYSTEM{ffffff} - The system is now dynamic, allowing admins to add/remove radio stations in-game!\n");
     strcat(update, "{00FF00}[+]{FFFF00} New game modifier - {FFFF00}STRANGER DANGER{ffffff} - Everyone has masks with randomized IDs!\n");
     strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/radio{ffffff} for /setstation.\n");
@@ -43115,6 +43345,8 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /tog pairing /war /acceptwar /clearpeacehours /warclans");
 
 	strcat(cmdStr, "\n\n{F8EAAB}[CAR] /engine /lock /siren /elm /lights /setstation /cw");
+
+	strcat(cmdStr, "\n\n{FF0000}[CHRISTMAS] /gifts /claim /gift /wintercap");
 
 	strcat(cmdStr, "\n\n{00CCFF}[MUSIC] /stream /stopstream /currentdj /listenalong /songlist");
 
