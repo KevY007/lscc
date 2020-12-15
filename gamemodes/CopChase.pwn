@@ -197,6 +197,7 @@ new YoutuberStartEvent = true;
 new PlayerVotedMap = 0;
 
 new bool:IsPlayerTurk[MAX_PLAYERS];
+new bool:IsPlayerRussian[MAX_PLAYERS];
 
 new bool:WasInCopchase[MAX_PLAYERS];
 
@@ -2159,6 +2160,7 @@ new gPlayerUsingLoopingAnim[MAX_PLAYERS];
 new gPlayerAnimLibsPreloaded[MAX_PLAYERS];
 new bool:CanUseTaser[MAX_PLAYERS];
 new bool:HUDStatus[MAX_PLAYERS];
+new bool:MVPStatus[MAX_PLAYERS];
 new bool:CarHUDStatus[MAX_PLAYERS];
 
 new bool:DonatorChatOn[MAX_PLAYERS];
@@ -2801,6 +2803,7 @@ new bool:Jammer[MAX_PLAYERS];
 new JammerTimer[MAX_PLAYERS];
 
 new bool:AutoBuyNOS[MAX_PLAYERS];
+new bool:AutoBuyMask[MAX_PLAYERS];
 new bool:useDonorM4[MAX_PLAYERS];
 new bool:antiSpamPing[MAX_PLAYERS];
 
@@ -7588,6 +7591,10 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 					BanPlayer("COUNTRY-BAN", playerid, "Blacklisted country: Turkey", true, 0, false, false, false);
 					return 1;
 				}
+				if(!strcmp("Russia", countryName))
+				{
+					IsPlayerRussian[playerid] = true;
+				}
 
 				if(!strcmp("South Korea", countryName)) 
 				{ 
@@ -7628,9 +7635,16 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	if(IsPlayerTurk[playerid])
 	{
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} The server has detected your IP to be in Turkey, you are allowed to speak turkish in /o.");
-		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} In case you know english, you can use {ffff00}/ooclanguage{ffffff} to switch to english language.");
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} In case you know english, you can use {ffff00}/{ff0000}t{ffff00}ooclanguage{ffffff} to switch to english language.");
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Ulkeniz Turkiye olarak tespit edildi.");
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Diger Turklerle Turkce konusabilirsiniz. {FFFF00}(/o [text])");
+	}
+	if(IsPlayerRussian[playerid])
+	{
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} The server has detected your IP to be in Russia, you are allowed to speak Russian in /o.");
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} In case you know English, you can use {ffff00}/{ff0000}r{ffff00}ooclanguage{ffffff} to switch to English language.");
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Server obnaruzhil, chto vy iz Rossii.");
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Vy mozhete razgovarivat' po-russki s drugimi igrokami. {ffff00}(/o [text])");		
 	}
 
     return 1;
@@ -8826,9 +8840,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
 	PlayerInfo[playerid][WeeklyKills]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
-	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][_2FA_Enabled] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0);
+	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, AutoBuyMask[playerid] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][_2FA_Enabled] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0);
 
 	new eCustomLoadoutStr[128];
 	format(eCustomLoadoutStr, sizeof eCustomLoadoutStr, 
@@ -10239,6 +10253,9 @@ new N_word_count = 0;
 
 new bool:usedGay[MAX_PLAYERS] = false;
 
+new FirstKiller = -1;
+new KillAssist[MAX_PLAYERS][2];
+
 public OnGameModeInit()
 {
 	#if defined PROFILER_PROFILER_INC
@@ -10246,6 +10263,7 @@ public OnGameModeInit()
 	#endif
 
 	StopLobbyChange = true;
+	FirstKiller = -1;
 	
 	if(!StopLobbyChange) ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
 	else ActiveLobbyMap = 4;
@@ -10408,6 +10426,7 @@ public OnGameModeInit()
 				`Hitmarker` smallint(2) NOT NULL DEFAULT '0',\
 				`DonorWeapons` smallint(2) NOT NULL DEFAULT '0',\
 				`AutoBuyNOS` smallint(2) NOT NULL DEFAULT '0',\
+				`AutoBuyMask` smallint(2) NOT NULL DEFAULT '0',\
 				`Anonymous` smallint(2) NOT NULL DEFAULT '0',\
 				`Bounty` int(10) NOT NULL DEFAULT '0',\
 				`MOTD` varchar(128) NOT NULL DEFAULT 'NaN',\
@@ -11550,13 +11569,20 @@ CMD:abc(playerid, const params[])
     return cmd_aimbotchecking(playerid, params);
 }
 
-CMD:ooclanguage(playerid)
+CMD:tooclanguage(playerid)
 {
 	IsPlayerTurk[playerid] = !IsPlayerTurk[playerid];
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are %s speaking in Turkish /ooc chat.",
 		IsPlayerTurk[playerid] == true ? "now" : "no longer");
 	
 	return 1;
+}
+CMD:rooclanguage(playerid){
+	IsPlayerRussian[playerid] = !IsPlayerRussian[playerid];
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are %s speaking in Russian /ooc chat.",
+		IsPlayerRussian[playerid] == true ? "now" : "no longer");
+	
+	return 1;	
 }
 
 CMD:shotlisten(playerid, const params[])
@@ -11935,7 +11961,7 @@ CMD:cuff(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][inGame] == false) return SendClientMessageEx(playerid, COLOR_RED, "Target is not in copchase!");
 	if(PlayerInfo[target][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_RED, "Target is not a Fugitive!");
-	if(PlayerInfo[target][hasShot] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't cuff the target since he shot.");
+	//if(PlayerInfo[target][hasShot] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't cuff the target since he shot.");
 
 	if(playerWounded[playerid] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Failed to cuff: You are wounded.");
 
@@ -11992,8 +12018,8 @@ public CompletePlayerCuff(target, playerid)
 		{
 			if(playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Failed to cuff: You are injured or dead!");
 			//if(playerWounded[target] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Failed to cuff: The target has died.");
-			if(PlayerInfo[target][hasShot] == true && playerWounded[target] != 1 && playerTazed[target] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Failed to cuff: The target has shot");
-			if(IsPlayerInAnyVehicle(target))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed to cuff: Target entered a vehicle.");
+			if(playerWounded[target] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Failed to cuff: The target is completely dead!");
+			if(IsPlayerInAnyVehicle(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed to cuff: Target entered a vehicle.");
 
 			new Float:pX, Float:pY, Float:pZ;
 			GetPlayerPos(target, pX, pY, pZ);
@@ -15022,7 +15048,8 @@ public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
-	WinterCap[playerid] = false;
+	WinterCap[playerid] = true;
+	KillAssist[playerid] = {-1, -1};
 
 	PlayerInfo[playerid][LastMinuteUpdate] = gettime();
 
@@ -15115,6 +15142,7 @@ public OnPlayerConnect(playerid)
 	AutoOOC[playerid] = false;
 	antiSpamPing[playerid] = false;
 	AutoBuyNOS[playerid] = false;
+	AutoBuyMask[playerid] = false;
 	useDonorM4[playerid] = false;
 	isPlayerSwimming[playerid] = false;
 	Masked[playerid] = false;
@@ -15206,6 +15234,7 @@ public OnPlayerConnect(playerid)
 	CreateMinigameTextdraws(playerid);
 
 	IsPlayerTurk[playerid] = false;
+	IsPlayerRussian[playerid] = false;
 
 	DakarPlayer[playerid] = 0;
 	DakarPlayerCP[playerid] = 0;
@@ -15421,6 +15450,7 @@ public OnPlayerConnect(playerid)
 	PulsateSide[playerid] = 0;
 	HUDStatus[playerid] = true;
 	CarHUDStatus[playerid] = true;
+	MVPStatus[playerid] = true;
 	PlayerInfo[playerid][Reconnecting] = false;
 	playerBypassMute[playerid] = false;
 	format(PlayerInfo[playerid][LanguageSelected], 64, "NaN");
@@ -16510,10 +16540,13 @@ public OnPlayerDisconnect(playerid, reason)
     KillTimer(LandingChecker[playerid]);
     KillTimer(VerifyTimer[playerid]);
 
-	
+	KillAssist[playerid] = {-1, -1};
 
 	foreach(new p : Player)
 	{
+		if(KillAssist[p][0] == playerid) KillAssist[p][0] = -1;
+		if(KillAssist[p][1] == playerid) KillAssist[p][1] = -1;
+
 		if(PlayerInfo[p][LastPMFrom] == playerid) PlayerInfo[p][LastPMFrom] = -1;
 		if(PlayerInfo[p][VehicleOfferedTo] != INVALID_PLAYER_ID)
 		{
@@ -19090,6 +19123,11 @@ public OnPlayerSpawn(playerid)
 			for(new pos = 0; pos < 10; pos++) RemovePlayerAttachedObject(playerid, pos);
 		}
 	}
+	if(WinterCap[playerid])
+	{
+		RemovePlayerAttachedObject(playerid, winter_cap_object);
+		SetPlayerAttachedObject(playerid, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
+	}
 
 	if(!gPlayerAnimLibsPreloaded[playerid])
 	{
@@ -20537,6 +20575,7 @@ public OnPlayerLogin(playerid)
 	if(PlayerInfo[playerid][Bounty] >= 750) SendClientMessageToAllEx(COLOR_LIGHTBLUE, "[BOUNTY]{ffffff} %s currently has a %d token bounty on their head!", PlayerName(playerid, true), PlayerInfo[playerid][Bounty]);
 
 	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/wintercap{ffffff} to put on a Santa hat!");
+	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/cmds{ffffff} for more event-related commands.");
 
 	new req[192];
 	format(req, sizeof(req),"api.ipstack.com/%s?access_key=%s&output=xml", PlayerInfo[playerid][IP], IPSTACK_ACCESSKEY);
@@ -23413,6 +23452,22 @@ CMD:tog(playerid, params[])
 			TextdrawStatusHandler(playerid);
 		}
 	}
+	else if(!strcmp(option, "mvp"))
+	{
+		if(MVPStatus[playerid] == true)
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}MVP display is now disabled");
+			MVPStatus[playerid] = false;
+			TextdrawStatusHandler(playerid);
+		}
+		else
+		{
+			MVPStatus[playerid] = true;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}MVP display is now enabled");
+
+			TextdrawStatusHandler(playerid);
+		}
+	}
 	else if(!strcmp(option, "carhud"))
 	{
 		if(CarHUDStatus[playerid] == true)
@@ -23432,7 +23487,7 @@ CMD:tog(playerid, params[])
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
-		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, weather, hitsound, hitmarker, pairing, dchat]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, weather, hitsound, hitmarker, pairing, dchat, mvp]");
 	}
 	return 1;
 }
@@ -23802,6 +23857,8 @@ CMD:rewards(playerid)
 	strcat(tutStr, "\n\n{FF0000}Game Rewards:\n");
 	strcat(tutStr, "{00CCFF}Kill in /DM {FF0000}: {FFFFFF}+1 Score.\n");
 	strcat(tutStr, "{00CCFF}Kill in Copchase {FF0000}: {FFFFFF}+1 Score & +5 Tokens.\n");
+	strcat(tutStr, "{00CCFF}Kill assist in Copchase {FF0000}: {FFFFFF}+1 Score & +3 Tokens.\n");
+	strcat(tutStr, "{00CCFF}First kill in Copchase {FF0000}: {FFFFFF}+100 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Arresting a Fugitive {FF0000}: {FFFFFF}+10 Score & +50 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Killing all Cops {FF0000}: {FFFFFF}+5 Score & +100 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Escaping/Timer full {FF0000}: {FFFFFF}+10 Score & +100 Tokens.\n");
@@ -25701,6 +25758,12 @@ StopGame(reason)
 
     foreach(new i : Player)
     {
+		if(WinterCap[i])
+		{
+			RemovePlayerAttachedObject(i, winter_cap_object);
+			SetPlayerAttachedObject(i, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
+		}
+
         if(inDM[i] == -1 && PlayerInfo[i][Jailed] == 0 && !Iter_Contains(WarMembers, i) && IsPlayerSpawned(i))
         {
             if(MVP_kills > 0)
@@ -25788,6 +25851,8 @@ public ClearMVPTextdraws(MVPid)
 
 ShowMVP(playerid, mvp_id, mvp_team, totalkills, pistolkills, smgkills, shotgunkills, assaultkills, riflekills)
 {
+	if(!MVPStatus[playerid]) return 1;
+
 	TextDrawSetPreviewModel(MVP_TD[2], PlayerInfo[mvp_id][mvp_team == 1 ? CopSkin : FugitiveSkin]);
 	TextDrawSetString(MVP_TD[1], PlayerName(mvp_id));
 	TextDrawSetString(MVP_TD[3], sprintf("Pistol Kills: %d~n~SMG Kills: %d~n~Shotgun Kills: %d~n~AR Kills: %d~n~Rifle Kills: %d~n~~y~~h~Total Kills: %d",\
@@ -26345,9 +26410,20 @@ public OnPlayerSpeedCheat(playerid, speedtype)
 {
 	if(AntiCheatTakeAction(playerid, true))
 	{
+		SetPVarInt(playerid, "SpeedCheatWarns", GetPVarInt(playerid, "SpeedCheatWarns") + 1);
+
 		SendAdminMessage(sprintf("[AC] %s (%d) is using speed cheats.", PlayerName(playerid), playerid), 1);
 		Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using speed cheats type %d.", speedtype);
-		if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for speed hacks!");
+		if(GetAdminCount(true, 2) == 0) 
+		{
+			if(GetPVarInt(playerid, "SpeedCheatWarns") >= 3)
+			{
+				SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for triggering the speedhack anticheat 3+ times!");
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please note: High ping, or being AFK during teleports can cause the speedhack anticheat to trigger!");
+				Kick(playerid);
+				SetPVarInt(playerid, "SpeedCheatWarns", 0);
+			}
+		}
 		
 		return 1;
 	}
@@ -27218,6 +27294,21 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		hp -= penetrationDmg;
 
+		if(PlayerInfo[damagedid][inGame] && hp > 30 && playerWounded[damagedid] == 0){
+			if(KillAssist[damagedid][1] == -1){
+				KillAssist[damagedid][1] = playerid;
+			}
+			else
+			{
+				if(KillAssist[damagedid][1] != playerid){ // if the last guy who shot damagedid is NOT the player
+					KillAssist[damagedid][0] = KillAssist[damagedid][1]; // the player becomes the assistor
+					KillAssist[damagedid][1] = playerid; // and the last guy becomes the last shooter
+					
+					/*	This simple thing took me about 30 minutes of thinking... kill me	*/
+				}
+			}
+		}
+
 		if(inDM[playerid] > -1 && inDM[damagedid] > -1 && !PlayerInfo[playerid][inGame] && !PlayerInfo[damagedid][inGame])
 		{
 			if(IndicatorGiveTimer[playerid] != 0) KillTimer(IndicatorGiveTimer[playerid]);
@@ -27297,7 +27388,21 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			
 			hp = 70.0;
 
+			if(FirstKiller == -1){
+				FirstKiller = playerid;
+				PlayerInfo[FirstKiller][Tokens] += 100;
+				ShowPlayerRewards(FirstKiller, "+100 TOKENS");
+
+				foreach(new i : Player){
+					if(PlayerInfo[i][inGame]){
+						SendClientMessageEx(i, COLOR_POWDERBLUE, "[COPCHASE]{ffff00} %s{ffffff} got the first kill this round!", PlayerName(FirstKiller));
+					}
+				}
+				
+			}
+
 			PlayerInfo[playerid][Score]++;
+			PlayerInfo[playerid][Kills]++;
 			playerTazed[damagedid] = true;
 			playerWounded[damagedid] = 1;
 			SetPlayerArmedWeapon(damagedid, 0);
@@ -27406,7 +27511,21 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 2)
 				{
-					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed %s %s", PlayerName(playerid, true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true)));
+					if(gameMap != 9) 
+					{
+						if(KillAssist[damagedid][0] == -1 || KillAssist[damagedid][0] == playerid)
+							SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed %s %s", PlayerName(playerid, true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true)));
+						else
+						{
+							SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitives %s and %s have killed %s %s", PlayerName(playerid, true), PlayerName(KillAssist[damagedid][0], true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true)));
+							PlayerInfo[KillAssist[damagedid][0]][Tokens] += 3;
+							PlayerInfo[KillAssist[damagedid][0]][Score] += 1;
+
+							ShowPlayerRewards(KillAssist[damagedid][0], "+3 TOKENS~n~+1 SCORE");
+
+							KillAssist[damagedid] = {-1, -1};
+						}
+					}
 					if(QuestContent[3] == QUEST_COPSKILLED)
 					{
 						QuestInfo[playerid][CopsKilled]++;
@@ -27438,7 +27557,21 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 1)
 				{
-					if(gameMap != 9) SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has killed Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(damagedid, true)));
+					if(gameMap != 9) 
+					{
+						if(KillAssist[damagedid][0] == -1 || KillAssist[damagedid][0] == playerid)
+							SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has killed Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(damagedid, true)));
+						else
+						{
+							SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s and their partner %s have killed Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(KillAssist[damagedid][0], true), PlayerName(damagedid, true)));
+							PlayerInfo[KillAssist[damagedid][0]][Tokens] += 3;
+							PlayerInfo[KillAssist[damagedid][0]][Score] += 1;
+
+							ShowPlayerRewards(KillAssist[damagedid][0], "+3 TOKENS~n~+1 SCORE");
+
+							KillAssist[damagedid] = {-1, -1};
+						}
+					}
 					RoundKills[playerid][weaponid]++;
 					RoundKills[playerid][35]++;
 					PlayerInfo[playerid][Score]++;
@@ -28687,6 +28820,7 @@ new SpeedyCars[4] = { 541, 402, 411, 451 };
 StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation event WIP)
 {
     if(gameStatus != 0 && gameStatus != 2) return 0;
+	FirstKiller = -1;
     format(FirstShooter, MAX_PLAYER_NAME, "NaN");
     FirstShooterTime = 0.0;
     FirstShooterTeam = 0;
@@ -30115,6 +30249,14 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 	foreach(new i : Player)
 	{
+		if(WinterCap[i])
+		{
+			RemovePlayerAttachedObject(i, winter_cap_object);
+			SetPlayerAttachedObject(i, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
+		}
+
+		KillAssist[i] = {-1, -1};
+
 		if(PredictedTeam[i] != -1)
 		{
 			if(PredictedTeam[i] == PlayerInfo[i][currentTeam])
@@ -30141,6 +30283,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			WasInCopchase[i] = true;
 			if(GameModifier[ONE_HP] == true) SetPlayerArmour(i, 0.0);
 
+			if(AutoBuyMask[i] && !Masked[i]){
+				SendClientMessageEx(i, COLOR_LIGHTYELLOW, "[AUTO-BUY MASK]{ffffff} Attempting to automatically buy a mask...");
+				cmd_mask(i);
+			}
 		}
 	}
 
@@ -30642,6 +30788,11 @@ public reEnableCols()
 	CollisionCount++;
 	foreach(new playerid : Player) 
 	{
+		if(WinterCap[playerid] == true)
+		{
+			RemovePlayerAttachedObject(playerid, winter_cap_object);
+			SetPlayerAttachedObject(playerid, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
+		}
 		if(PlayerInfo[playerid][inGame])
 		{
 			if(GameModifier[ONE_HP] == true) SetPlayerArmour(playerid, 0.0);
@@ -38035,27 +38186,43 @@ CMD:o(playerid, const params[])
 		text[splitpos] = EOS;
 	}
 
-	if(IsPlayerTurk[playerid])
+	if(IsPlayerTurk[playerid] || IsPlayerRussian[playerid])
 	{
 		foreach(new f : Player)
 		{
-			if(IsPlayerTurk[f]){
-				if(PlayerInfo[f][OOCStatus] == false) continue;
+			if(IsPlayerTurk[playerid])
+			{
+				if(IsPlayerTurk[f]){
+					if(PlayerInfo[f][OOCStatus] == false) continue;
 
-				if(len > 135)
-				{
-					SendClientMessageEx(f, -1, text);
-					SendClientMessageEx(f, -1, string2);
+					if(len > 135)
+					{
+						SendClientMessageEx(f, -1, text);
+						SendClientMessageEx(f, -1, string2);
+					}
+					else SendClientMessageEx(f, -1, text);
 				}
-				else SendClientMessageEx(f, -1, text);
+			}
+			else
+			{
+				if(IsPlayerRussian[f]){
+					if(PlayerInfo[f][OOCStatus] == false) continue;
+
+					if(len > 135)
+					{
+						SendClientMessageEx(f, -1, text);
+						SendClientMessageEx(f, -1, string2);
+					}
+					else SendClientMessageEx(f, -1, text);
+				}				
 			}
 		}
 	}
-	else if (!IsPlayerTurk[playerid])
+	else if (!IsPlayerTurk[playerid] && !IsPlayerRussian[playerid])
 	{
 		foreach(new f : Player)
 		{
-			if(!IsPlayerTurk[f]){
+			if(!IsPlayerTurk[f] && !IsPlayerRussian[playerid]){
 				if(PlayerInfo[f][OOCStatus] == false) continue;
 
 				if(len > 135)
@@ -38070,7 +38237,7 @@ CMD:o(playerid, const params[])
  	PlayerInfo[playerid][lastOOCTick] = GetTickCount();
 
 	#if defined dcconnector_included
-	if(!IsPlayerTurk[playerid]) SendDCByName(CHAN_STAFF, "`[OOC] %s %s (%d): %s`", AdminLevelName(playerid, false), PlayerName(playerid, true), playerid, iText);
+	if(!IsPlayerTurk[playerid] && !IsPlayerRussian[playerid]) SendDCByName(CHAN_STAFF, "`[OOC] %s %s (%d): %s`", AdminLevelName(playerid, false), PlayerName(playerid, true), playerid, iText);
 	#endif
 	return 1;
 }
@@ -39581,7 +39748,8 @@ ClaimGift(playerid, giftid){
 			}
 			else
 			{
-				SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} %s has found a gift containing %s donator located in %s, however their donor level is higher!!", PlayerName(playerid), DonatorLevelName(playerid), GiftInfo[giftid][giLocation]);
+				SendClientMessageEx(playerid, COLOR_ACMD, "[GIFT]{ffffff} This gift contains a donator level lower than yours - you can't claim it!");
+				return -1;
 			}
 		}
 		case 4:
@@ -40186,6 +40354,12 @@ CMD:autobuynos(playerid)
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You will %s automatically buy nitrous every round.", AutoBuyNOS[playerid] == true ? "now" : "no longer");
 	return 1;
 }
+CMD:autobuymask(playerid)
+{
+	AutoBuyMask[playerid] = !AutoBuyMask[playerid];
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You will %s automatically buy a mask every round.", AutoBuyNOS[playerid] == true ? "now" : "no longer");
+	return 1;
+}
 
 CMD:bountyhelp(playerid)
 {
@@ -40239,7 +40413,7 @@ CMD:n_word_count(playerid)
 	return 1;
 }
 
-/*
+
 Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
@@ -40248,34 +40422,26 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	format(update, 2150, "");
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Mistyping the team in /setteam will now return an error instead of setting team to fugitive.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Car bombs can't be planted in the same car twice anymore.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Increased score & token requirements for the Sultan for both fugitives and cops.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan members can only specate their teammates in clan wars, to prevent ruining the game by uncovering hiding locations.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clan chat text will now go into next line instead of cutting off if too long. Similar issue with OOC chat was fixed.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} A same door can't be barricaded twice anymore.\n");
-	strcat(update, "{00FF00}[+]{FFFFFF} Added tips and minor changes to some server messages, making some aspects more understandable.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Extra AR loadout for both teams decreased to 255 armour. It has also been fixed to work properly now.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Other minor bug fixes, such as dead players getting unfrozen, etc.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} Clicking a player in the scoreboard will now display their kills, deaths, KDR and MVPs count.\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] /fix command nerfed significantly - fugitives can't /fix with shot tag, both teams can't /fix when near enemy...\n");
-	strcat(update, "{FFFF00}[~]{FFFFFF} [DONATOR] The extra donator HP has been nerfed significantly, check /donatorperks for more info.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} {ffff00}HIGH SPEED POLICE VEHICLES{ffffff} (Bullet, Buffalo, Infernus, Cheetah, PCJ) for cops removed, voted by players.\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed swear word censorships {c9c9c9}(they were only a joke, nothing else)\n");
-	strcat(update, "{FF0000}[-]{FFFFFF} Removed the side panels from helicopters due to too many bugs.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Rifle has been nerfed a bit so it's no longer one shot to specific bodyparts.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} FBI Truck score requirement lowered to 8,000 score from 9,000 score.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Kills should now be counted properly in copchase again.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} The 'speed cheats' anticheat will now give three warnings before kicking a player.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Trial admins can now use /giveloadout, /banip and /addtowar.\n");
+    strcat(update, "{FF0000}[-]{FFFFFF} Removed /boombox as /setstation can now be used in interiors.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
 }
-*/
+
 CMD:update(playerid)
 {
     new update[2500];
     format(update, 2500, "");
 
-    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{ffffff} Added a {FFFF00}KILL ASSIST & FIRST KILL{ffffff} system - you'll be rewarded tokens for assisting with kills or drawing first blood!\n");
     strcat(update, "{00FF00}[+]{ffffff} [CHRISTMAS EVENT] {ffff00}WINTER LOBBY{ffffff} - Full of cool stuff, like the flying balloon, fireworks, etc.!\n");
     strcat(update, "{00FF00}[+]{ffffff} [CHRISTMAS EVENT] Added some Xmas trees around the map in some spots (landmarks), popular interiors..\n");
     strcat(update, "{00FF00}[+]{ffffff} [CHRISTMAS EVENT] {ffff00}GIFTS SYSTEM{ffffff} - Admins can create gifts around the map and interiors. Players can /claim those gifts!\n");
@@ -40283,20 +40449,20 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{FFFF00} New game modifier - {FFFF00}STRANGER DANGER{ffffff} - Everyone has masks with randomized IDs!\n");
     strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/radio{ffffff} for /setstation.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/ss{ffffff} for /swapseats.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added a Russian /ooc chat which is automatically enabled for Russian players.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/tog mvp{ffffff} to toggle the MVP display & music at the end of each round.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/autobuymask{ffffff} which will automatically buy a mask at beginning of each round.\n");
     strcat(update, "{00FF00}[+]{ffffff} Four new fugitive skins {ffff00}(by Sgtshoos{ffffff}.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Admins can now put a reason when slapping players (e.g. /slap 0 BHop)\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added a new admin note type which will display admin notes when a player connects AND upon spectating.\n");
     strcat(update, "{00FF00}[+]{ffffff} Gold Donator+ now has higher chances to get a Sniper Rifle from car robberies. (/donorperks)\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Players will no longer lose 250 tokens when buying lotto tickets - they'll now lose them only if they lose the lottery.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Custom cop loadout requirements have been lowered a bit.\n");
+    strcat(update, "{FFFF00}[~]{FFFFFF} Cops can now cuff fugitives who have the shot tag (this means you'll be able to cuff injured fugitives).\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Some custom fugitive loadout requirements which required escapes have been replaced with 'interiors robbed' requirement.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Military will now spawn in Patriots in the Bomb Situation event. Spawns have been changed a bit to balance it more.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} /setstation can now be used in both vehicles and interiors, no more separate commands for the two.\n");
     strcat(update, "{FFFF00}[~]{FFFFFF} Optimized the 'Admin' logs type queries a bit, so they should load faster.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Rifle has been nerfed a bit so it's no longer one shot to specific bodyparts.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} FBI Truck score requirement lowered to 8,000 score from 9,000 score.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} [STAFF] Trial admins can now use /giveloadout, /banip and /addtowar.\n");
-    strcat(update, "{FF0000}[-]{FFFFFF} Removed /boombox as /setstation can now be used in interiors.\n");
     //strcat(update, "{FF0000}[-]{FFFF00} Removed the unnecessary parameter requirement in /nitrous command (you no longer need to type /nitrous buy).\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -43323,7 +43489,7 @@ CMD:cmds(playerid)
 					{F4DCDC}[GAME] /car /skin /anims /scrollwep /report /rules /autojoin /cw /toys /buytoys");
 
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /low /admins /spec /medkit /toolkit /nitrous");
-	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuynos /firstshooter /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
+	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuy(nos|mask) /firstshooter /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun /swapseats");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /hydraulics /carequipment ; /reload - for loadout perks ; /view");
 
@@ -45064,12 +45230,13 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 
 		SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
 
-		new tempDonorStatus, tempHitsounds, tempHitmarkers, tempDonorWeapons, tempNOS, tempANON, tempTUT, _2FA_temp;
+		new tempDonorStatus, tempHitsounds, tempHitmarkers, tempDonorWeapons, tempNOS, tempMASK, tempANON, tempTUT, _2FA_temp;
 		cache_get_value_name_int(0, "Hitsounds", tempHitsounds);
 		cache_get_value_name_int(0, "DonorStatus", tempDonorStatus);
 		cache_get_value_name_int(0, "Hitmarker", tempHitmarkers);
 		cache_get_value_name_int(0, "DonorWeapons", tempDonorWeapons);
 		cache_get_value_name_int(0, "AutoBuyNOS", tempNOS);
+		cache_get_value_name_int(0, "AutoBuyMask", tempMASK);
 		cache_get_value_name_int(0, "Anonymous", tempANON);
 		cache_get_value_name_int(0, "2FA_Enabled", _2FA_temp);
 		cache_get_value_name_int(0, "HasReadTutorial", tempTUT);
@@ -45078,6 +45245,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		if(tempDonorStatus > 0) PlayerInfo[playerid][DonatorStatus] = true;
 		if(tempHitmarkers > 0) HitmarkerOn[playerid] = true;
 		if(tempNOS > 0) AutoBuyNOS[playerid] = true;
+		if(tempMASK > 0) AutoBuyMask[playerid] = true;
 		if(tempANON > 0) PlayerInfo[playerid][Anonymous] = true;
 		if(_2FA_temp > 0) PlayerInfo[playerid][_2FA_Enabled] = true;
 		if(tempTUT > 0) PlayerInfo[playerid][HasReadTutorial] = true;
