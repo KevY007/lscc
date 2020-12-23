@@ -20561,9 +20561,18 @@ public OnPlayerLogin(playerid)
 
 	if(PlayerInfo[playerid][Bounty] >= 750) SendClientMessageToAllEx(COLOR_LIGHTBLUE, "[BOUNTY]{ffffff} %s currently has a %d token bounty on their head!", PlayerName(playerid, true), PlayerInfo[playerid][Bounty]);
 
+
 	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/wintercap{ffffff} to put on a Santa hat!");
 	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/cmds{ffffff} for more event-related commands.");
-	if(PlayerInfo[playerid][ClaimedGift] == 0) SendClientMessageEx(playerid, 0xFF0000FF, "[CHRISTMAS]{ffffff} You can now {ffff00}claim your special (/gift) on the Christmas ship! {c9c9c9}(lobby)");
+
+	
+	new Date[3];
+  	getdate(Date[0],Date[1],Date[2]);	
+	if(Date[2] == 24 || Date[2] == 25)
+	{
+		if(PlayerInfo[playerid][ClaimedGift] == 0) SendClientMessageEx(playerid, 0xFF0000FF, "[CHRISTMAS]{ffffff} You can now {ffff00}claim your special (/gift) on the Christmas ship! {c9c9c9}(lobby)");
+	}
+	else SendClientMessageEx(playerid, 0xFF0000FF, "[CHRISTMAS]{ffffff} You will be able to claim special gifts on 24th and 25th December, server-time! (/stime)");
 
 	new req[192];
 	format(req, sizeof(req),"api.ipstack.com/%s?access_key=%s&output=xml", PlayerInfo[playerid][IP], IPSTACK_ACCESSKEY);
