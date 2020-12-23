@@ -16,7 +16,6 @@ new Float:BalloonNodes[9][3] ={
 };
 
 new WinterShip;
-new ShipStage = 0;
 /*
 new Float:ShipNodes[7][4] ={
     {-3012.274414, 2933.480712, 50.438549, 90.000000}, // starting pos
@@ -27,11 +26,6 @@ new Float:ShipNodes[7][4] ={
     {-2856.080810, 3009.841796, 41.538539, 175.0},
     {-2935.881347, 2929.133789, 41.538539, 108.0}
 };*/
-new Float:ShipNodes[3][3] ={
-    {-3012.274414, 2933.480712, 50.438549},
-    {-3512.274414, 2933.480712, -25.438549},
-    {-2512.274414, 2933.480712, -25.438549}
-};
 
 ChangeBalloonBlackboardNumber(numba){
     SetDynamicObjectMaterialText(BalloonBlackboard, 0, sprintf("{ffffff}Next balloon ride begins in {ffff00}%d{ffffff} seconds!", numba), 140, "Quartz MS", 31, 1, 0x00000000, 0x00000000, 1);
@@ -106,12 +100,12 @@ public SingleFirework(cnt, Float:fwp1, Float:fwp2, Float:fwp3){
 new santa_claus;
 
 ApplySantaAnims(){
-    ApplyActorAnimation(santa_claus, "BEACH", "PARKSIT_M_LOOP", 4.1, 0, 0, 0, 1, 0);
-	ApplyActorAnimation(santa_claus, "BEACH", "PARKSIT_M_LOOP", 4.1, 0, 0, 0, 1, 0);  
+    ApplyActorAnimation(santa_claus, "PED", "ENDCHAT_03", 4.1, 0, 0, 0, 1, 0);
+    ApplyActorAnimation(santa_claus, "PED", "ENDCHAT_03", 4.1, 0, 0, 0, 1, 0);
 }
 
 CreateWinterMapping(){
-    santa_claus = CreateActor(20112, -2953.3850,3072.4236,42.3744,126.8180); // Santa, sitting on the chair
+    santa_claus = CreateActor(20112, -3002.9548,2934.6116,39.1495,0.0406); // Santa, sitting on the chair
     SetActorVirtualWorld(santa_claus, 1);
     SetActorVirtualWorld(santa_claus, 1);
     ApplySantaAnims();
@@ -121,17 +115,17 @@ CreateWinterMapping(){
     BalloonFlyable = CreateDynamicObjectEx(-6942, -2949.925048, 3071.049072, 40.663734, 0.000000, 0.000000, 0.000000, 1500.00, 1500.00); 
     //SetDynamicObjectMaterial(BalloonFlyable, 3, 19115, "sillyhelmets", "sillyhelmet1", 0x00000000);
 
-    CreateDynamic3DTextLabel("{ff8888}Come back on December 24th & 25th!\n\
-                              {ffffff}Then, the gate will open, and you will be able to use\n\
-                              {ffff00}/gift{ffffff} to get a special gift!", 0xFFFF00FF, -3002.9026,2962.7559,40.7270, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, -1);
-    WinterShip = CreateDynamicObjectEx(8493, -3012.274414, 2933.480712, 50.438549, 0.000000, 0.000000, 90.000000, 1500.00, 1500.00); 
-    SetDynamicObjectMaterial(WinterShip, 0, -1, "none", "none", 0xFFFFFFFF);
-    SetDynamicObjectMaterial(WinterShip, 1, 14865, "gf2", "mp_bobbie_pompom", 0x00000000);
-    SetDynamicObjectMaterial(WinterShip, 2, 14415, "carter_block_2", "mp_gs_woodpanel", 0x00000000);
-    SetDynamicObjectMaterial(WinterShip, 3, 19058, "xmasboxes", "wrappingpaper28", 0x00000000);
-    SetDynamicObjectMaterial(WinterShip, 4, 19058, "xmasboxes", "wrappingpaper20", 0x00000000);
-    SetDynamicObjectMaterial(WinterShip, 5, 14385, "trailerkb", "tr_wood1", 0x00000000);
-    SetDynamicObjectMaterial(WinterShip, 6, 14415, "carter_block_2", "mp_gs_woodpanel", 0x00000000);    
+    CreateDynamic3DTextLabel("{ff8888}>> CLAIM YOUR GIFT NOW <<\n\
+                              {ffffff}You can now use {ffff00}/gift{ffffff} to claim\n\
+                              {ffffff}a special gift! {ff0000}ONLY ONE USAGE!", 0xFFFF00FF, -3002.9116,2936.6484,39.1495, 35.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, -1);
+    WinterShip = CreateObject(8493, -3012.274414, 2933.480712, 50.438549, 0.000000, 0.000000, 90.000000); 
+    SetObjectMaterial(WinterShip, 0, -1, "none", "none", 0xFFFFFFFF);
+    SetObjectMaterial(WinterShip, 1, 14865, "gf2", "mp_bobbie_pompom", 0x00000000);
+    SetObjectMaterial(WinterShip, 2, 14415, "carter_block_2", "mp_gs_woodpanel", 0x00000000);
+    SetObjectMaterial(WinterShip, 3, 19058, "xmasboxes", "wrappingpaper28", 0x00000000);
+    SetObjectMaterial(WinterShip, 4, 19058, "xmasboxes", "wrappingpaper20", 0x00000000);
+    SetObjectMaterial(WinterShip, 5, 14385, "trailerkb", "tr_wood1", 0x00000000);
+    SetObjectMaterial(WinterShip, 6, 14415, "carter_block_2", "mp_gs_woodpanel", 0x00000000);    
 
     BalloonBlackboard = CreateDynamicObjectEx(19354, -2953.304687, 3074.504150, 42.347503, 0.000000, 0.000000, 45.000000, 1500.00, 1500.00); 
     SetDynamicObjectMaterial(BalloonBlackboard, 0, -1, "none", "none", 0xFFFFFFFF);
@@ -440,9 +434,12 @@ CreateWinterMapping(){
     SetDynamicObjectMaterialText(winter_lobby, 0, "{ffffff}Chances to win anything from tokens\nto donator levels & more!", 130, "Quartz MS", 18, 1, 0x00000000, 0x00000000, 1);
     winter_lobby = CreateDynamicObjectEx(7914, -3002.825439, 2962.333007, 45.245677, 2.499998, 0.000000, 180.000000, 1500.00, 1500.00); 
     SetDynamicObjectMaterial(winter_lobby, 0, -1, "none", "none", 0xFFFFFFFF);
-    SetDynamicObjectMaterialText(winter_lobby, 0, "{ffffff}Will be open on:\n{ffff00}24th and 25th December", 130, "Quartz MS", 17, 1, 0x00000000, 0x00000000, 1);
-    winter_lobby = CreateDynamicObjectEx(988, -3002.884033, 2962.125244, 40.582599, 0.000000, 0.000000, 180.000000, 1500.00, 1500.00); 
-    SetDynamicObjectMaterial(winter_lobby, 0, 1654, "dynamite", "clock64", 0x00000000);
+    SetDynamicObjectMaterialText(winter_lobby, 0, "{ffffff}Will stay open during:\n{ffff00}24th and 25th December", 130, "Quartz MS", 17, 1, 0x00000000, 0x00000000, 1);
+    
+    // THIS IS THE GATE FOR THE CHRISTMAS SHIP    
+    //winter_lobby = CreateDynamicObjectEx(988, -3002.884033, 2962.125244, 40.582599, 0.000000, 0.000000, 180.000000, 1500.00, 1500.00); 
+    //SetDynamicObjectMaterial(winter_lobby, 0, 1654, "dynamite", "clock64", 0x00000000);
+
     winter_lobby = CreateDynamicObjectEx(988, -3001.782958, 2958.152343, 38.742622, 0.000000, 0.000000, 270.000000, 1500.00, 1500.00); 
     SetDynamicObjectMaterial(winter_lobby, 0, 19297, "matlights", "invisible", 0x00000000);
     SetDynamicObjectMaterial(winter_lobby, 1, 19297, "matlights", "invisible", 0x00000000);

@@ -1552,6 +1552,7 @@ enum ePlayerData
 	Email[321],
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
 	TurkWhitelist,
+	ClaimedGift,
 	Score,
 	Kills,
 	Deaths,
@@ -7100,12 +7101,12 @@ new copCarArray[] =
 };*/
 new buyCopCarArray[] =
 {
-	597, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421
+	597, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421, /*unique cars*/ 541, 415, 402, 451
 };
 
 new copCarArray[] =
 {
-	596, 598, 599, 597, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421
+	596, 598, 599, 597, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421, /*unique cars*/ 541, 415, 402, 451
 };
 
 new buyFugitiveCarArray[] =
@@ -7140,6 +7141,8 @@ VehiclePrice(modelid)
 		case 470: price = 22500;
 		case 427: price = 13500;
 		case 421: price = 4500;
+
+		case 402, 415, 451, 541: price = 69696969;
 
 		// Fugitive crap....
 
@@ -10842,27 +10845,9 @@ public OnGameModeInit()
 
 	// for winter shit, hope it works well :D
 	BalloonTime = 60;
-	ShipStage = 0;
-	
-	SetTimerEx("MovingShipTimer", 15000, false, "i", ShipStage);
 	SetTimer("MoveBalloonStart", 1000, true);
     SetActorVirtualWorld(santa_claus, 1);
     return 1;
-}
-forward MovingShipTimer(stage);
-public MovingShipTimer(stage){
-
-	new moveTo = 0, Float:speed = 5.0, time = 15;
-	if(stage != 2){ moveTo = stage+1; }
-	else moveTo = 0;
-
-	if(moveTo == 2){ speed = 9999.0; time = 20; }
-	else { speed = 12.0; time = 50; }
-
-	time *= 1000;
-	MoveDynamicObject(WinterShip, ShipNodes[moveTo][0], ShipNodes[moveTo][1], ShipNodes[moveTo][2], speed, 0.0, 0.0, 90.0);
-	SetTimerEx("MovingShipTimer", time, false, "i", moveTo);
-	return 1;
 }
 forward MoveBalloonStart();
 public MoveBalloonStart(){
@@ -13042,6 +13027,8 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 		selectionID[playerid] = modelid;
 		new szMsg[256];
 
+		if(modelid == 402 || modelid == 541 || modelid == 451 || modelid == 415) return SendClientMessageEx(playerid, COLOR_RED, "Sorry, you can't buy this vehicle at the moment!!");
+
 		if(PlayerInfo[playerid][Donator] < 5)
 		{
 			format(szMsg, sizeof szMsg, "{FF0000}NOTE: This vehicle is only for the team you are buying for e.g. /buycar cop/fugitive!\n{FFFFFF}%s costs %d Tokens. \n\n This vehicle has score limit to be used. Buy?", 
@@ -14006,8 +13993,8 @@ CMD:r(playerid, const params[])
   	return 1;
 }
 
-CMD:stime(playerid, const params[])return cmd_servertime(playerid, params);
-CMD:servertime(playerid, const params[])
+CMD:stime(playerid)return cmd_servertime(playerid);
+CMD:servertime(playerid)
 {
 	new Timee[3],Date[3];
 	gettime(Timee[0],Timee[1],Timee[2]);
@@ -20576,6 +20563,7 @@ public OnPlayerLogin(playerid)
 
 	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/wintercap{ffffff} to put on a Santa hat!");
 	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/cmds{ffffff} for more event-related commands.");
+	if(PlayerInfo[playerid][ClaimedGift] == 0) SendClientMessageEx(playerid, 0xFF0000FF, "[CHRISTMAS]{ffffff} You can now {ffff00}claim your special (/gift) on the Christmas ship! {c9c9c9}(lobby)");
 
 	new req[192];
 	format(req, sizeof(req),"api.ipstack.com/%s?access_key=%s&output=xml", PlayerInfo[playerid][IP], IPSTACK_ACCESSKEY);
@@ -23054,14 +23042,131 @@ CMD:help(playerid)
 	return 1;
 }
 
+forward StopAllStreams(playerid);
+public StopAllStreams(playerid){
+	PlayerPlaySound(playerid, 0, 0.0, 0.0, 0.0);
+	PlayAudioStreamForPlayer(playerid, "pornhub.com");
+	StopAudioStreamForPlayer(playerid);
+	return 1;	
+}
+
 CMD:gift(playerid){
 	new Date[3];
   	getdate(Date[0],Date[1],Date[2]);	
 
-	if(!IsPlayerInRangeOfPoint(playerid, 3.0, -3002.9026,2962.7559,40.7270)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not at the Christmas ship!");
-	if(Date[2] != 24 && Date[2] != 25) return SendClientMessageEx(playerid, COLOR_ACMD, "Sorry, no cheating!");
+	if(!IsPlayerInRangeOfPoint(playerid, 3.0, -3002.9116,2936.6484,39.1495)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not at the Christmas ship!");
+	if(Date[2] != 24 && Date[2] != 25) return SendClientMessageEx(playerid, COLOR_YELLOW, "Only on 24th and 25th December, server time! (/stime)");
+	if(PlayerInfo[playerid][ClaimedGift] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Sorry, you already claimed your special gift for this year!");
+	if((PlayerInfo[playerid][PlayTime]) < 150.0 || PlayerInfo[playerid][Score] < 350) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, you need at least {ffff00}2.5 hours play time and 350 score{ffffff} to use this! (Security reasons)");
 
-	SendClientMessageEx(playerid, -1, "if u see this message it means I forgot to update the server to the christmas update... whoops!");
+	new FirstChance = 0; // possible gifts: 0 - tokens | 1 - score | 2 - donator | 3 - unique car | 4 - unique skin
+	FirstChance = random(100);
+	SetTimerEx("StopAllStreams", 7500, false, "i", playerid);
+	ApplySantaAnims();
+	switch(FirstChance){
+		case 0..32: // 40 percent chance to get tokens
+		{
+			new gTokens = randomEx(10000, 50000);
+			PlayerInfo[playerid][Tokens] += gTokens;
+			PlayerPlaySound(playerid, 182, 0.0, 0.0, 0.0);
+			GameTextForPlayer(playerid, sprintf("~p~~h~YOU GOT ~y~~h~%d TOKENS,  ~r~~h~MERRY XMAS!!!", gTokens), 10000, 4);
+			SendClientMessageToAllEx(0xFF0000FF, "[CHRISTMAS GIFT]{ffff00} %s claimed their special gift and got {ffff99}%d tokens!", PlayerName(playerid), gTokens);
+			
+			SendClientMessageEx(playerid, COLOR_YELLOW, "Thank you for being a part of our community! {9999ff}~ LSCC Management");
+
+			static giftQuery[128] = "";
+			mysql_format(Database, giftQuery, 128, "UPDATE Accounts SET ClaimedGift = 1 WHERE ID = %i", PlayerInfo[playerid][ID]);
+			mysql_tquery(Database, giftQuery);
+			PlayerInfo[playerid][ClaimedGift] = 1;
+			return 1;
+		}
+		case 33..73:
+		{
+			new gScore = randomEx(3000, 7500);
+			PlayerInfo[playerid][Score] += gScore;
+			PlayerPlaySound(playerid, 182, 0.0, 0.0, 0.0);
+			GameTextForPlayer(playerid, sprintf("~p~~h~YOU GOT ~y~~h~%d SCORE,  ~r~~h~MERRY XMAS!!!", gScore), 10000, 4);
+			SendClientMessageToAllEx(0xFF0000FF, "[CHRISTMAS GIFT]{ffff00} %s claimed their special gift and got {ffff99}%d score!", PlayerName(playerid), gScore);
+
+			SendClientMessageEx(playerid, COLOR_YELLOW, "Thank you for being a part of our community! {9999ff}~ LSCC Management");
+
+			static giftQuery[128] = "";
+			mysql_format(Database, giftQuery, 128, "UPDATE Accounts SET ClaimedGift = 1 WHERE ID = %i", PlayerInfo[playerid][ID]);
+			mysql_tquery(Database, giftQuery);
+			PlayerInfo[playerid][ClaimedGift] = 1;
+			return 1;
+		}
+		case 74..89:
+		{
+			new DonorChance = random(100);
+			new Donor = 0;
+			switch(DonorChance){
+				case 0..50: Donor = 1;
+				case 51..75: Donor = 2;
+				case 76..90: Donor = 3;
+				case 91..96: Donor = 4;
+				case 97..100: Donor = 5;
+				default: Donor = 2;
+			}
+			if(PlayerInfo[playerid][Donator] >= Donor){
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You got donator level %d from the gift, but you are donator level %d !", Donor, PlayerInfo[playerid][Donator]);
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Therefore, this claim will NOT count! {ffff00}You can use /gift again!");
+				return 1;
+			}
+			PlayerInfo[playerid][Donator] = Donor;
+			PlayerPlaySound(playerid, 182, 0.0, 0.0, 0.0);
+			GameTextForPlayer(playerid, sprintf("~p~~h~YOU GOT ~y~~h~DONATOR LEVEL %d,  ~r~~h~MERRY XMAS!!!", Donor), 10000, 4);
+			SendClientMessageToAllEx(0xFF0000FF, "[CHRISTMAS GIFT]{ffff00} %s claimed their special gift and got {ffff99}donator level %d!", PlayerName(playerid), Donor);
+
+			SendClientMessageEx(playerid, COLOR_YELLOW, "Thank you for being a part of our community! {9999ff}~ LSCC Management");
+
+			static giftQuery[128] = "";
+			mysql_format(Database, giftQuery, 128, "UPDATE Accounts SET ClaimedGift = 1 WHERE ID = %i", PlayerInfo[playerid][ID]);
+			mysql_tquery(Database, giftQuery);
+			PlayerInfo[playerid][ClaimedGift] = 1;
+			return 1;
+		}
+		case 90..95: 
+		{
+			new UniqueCars[4] = {541, 415, 402, 451};
+			new theCar = UniqueCars[random(4)];
+			new carName[16];
+			format(carName, 16, "%s", GetVehicleNameFromModelEx(theCar, 1));
+			UnlockCarForPlayer(playerid, theCar);
+			PlayerPlaySound(playerid, 182, 0.0, 0.0, 0.0);
+			GameTextForPlayer(playerid, sprintf("~p~~h~YOU GOT A CAR,~y~~h~%s,  ~r~~h~MERRY XMAS!!!", carName), 10000, 4);
+			SendClientMessageToAllEx(0xFF0000FF, "[CHRISTMAS GIFT]{ffff00} %s claimed their special gift and got a police{ffff99} %s!", PlayerName(playerid), carName);
+
+			SendClientMessageEx(playerid, COLOR_YELLOW, "Thank you for being a part of our community! {9999ff}~ LSCC Management");
+
+			static giftQuery[128] = "";
+			mysql_format(Database, giftQuery, 128, "UPDATE Accounts SET ClaimedGift = 1 WHERE ID = %i", PlayerInfo[playerid][ID]);
+			mysql_tquery(Database, giftQuery);
+			PlayerInfo[playerid][ClaimedGift] = 1;		
+		}
+		default:
+		{
+			PlayerPlaySound(playerid, 182, 0.0, 0.0, 0.0);
+			GameTextForPlayer(playerid, sprintf("~p~~h~YOU GOT A ~r~~h~UNIQUE SKIN, ~r~~h~MERRY XMAS!!!"), 10000, 4);
+			SendClientMessageToAllEx(0xFF0000FF, "[CHRISTMAS GIFT]{ffff00} %s claimed their special gift and got a {ffff00}unique skin of their choice!", PlayerName(playerid));
+
+			SendClientMessageEx(playerid, -1, "");
+			SendClientMessageEx(playerid, -1, "");
+			SendClientMessageEx(playerid, COLOR_GREEN, "To get a custom skin of your choice added, please contact the Management!");
+			SendClientMessageEx(playerid, COLOR_GREEN, "Please make sure the skin is NOT HIGH QUALITY. Trollish skins WON'T BE ACCEPTED.");
+			SendClientMessageEx(playerid, COLOR_ACMD, "MAKE SURE TO SCREENSHOT THIS MESSAGE [F8] TO USE IT AS PROOF!!!");
+			cmd_stime(playerid);
+			SendClientMessageEx(playerid, -1, "");
+			SendClientMessageEx(playerid, -1, "");
+
+			SendClientMessageEx(playerid, COLOR_YELLOW, "Thank you for being a part of our community! {9999ff}~ LSCC Management");
+
+			static giftQuery[128] = "";
+			mysql_format(Database, giftQuery, 128, "UPDATE Accounts SET ClaimedGift = 1 WHERE ID = %i", PlayerInfo[playerid][ID]);
+			mysql_tquery(Database, giftQuery);
+			PlayerInfo[playerid][ClaimedGift] = 1;				
+		}
+	}	
 	return 1;
 }
 
@@ -35682,7 +35787,7 @@ public restartSrv()
 
 CMD:countdown(playerid, const params[])
 {
-	if(!PlayerInfo[playerid][Admin] || PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
 	CountdownCount = 0;
 	KillTimer(CountdownTimer);
 	CountdownTimer = SetTimerEx("Countdown", 900, true, "%d", 3);
@@ -45076,6 +45181,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 	   
 		cache_get_value_name_int(0, "ID", PlayerInfo[playerid][ID]);
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
+		cache_get_value_name_int(0, "ClaimedGift", PlayerInfo[playerid][ClaimedGift]);
 		cache_get_value_name_int(0, "TurkWhitelist", PlayerInfo[playerid][TurkWhitelist]);
 		cache_get_value_name_int(0, "Kills", PlayerInfo[playerid][Kills]);
 		cache_get_value_name_int(0, "Deaths", PlayerInfo[playerid][Deaths]);
