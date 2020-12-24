@@ -39256,6 +39256,25 @@ public cancelVote()
 	return 1;
 }
 
+CMD:fakevote(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+
+	new option[5], value;
+	if(sscanf(params, "s[5]i", option, value)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE: /fakevote (yes/no)(value)");
+
+	if(!strcmp(option, "yes"))
+	{
+		YesVotes = value;
+	}
+	else if(!strcmp(option, "no"))
+	{
+		NoVotes = value;
+	}
+	else return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE: /fakevote (yes/no)(value)");
+	return 1;
+}
+
 CMD:vote(playerid, const params[])
 {
 	if(hasVoted[playerid] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You have aleardy voted!");
