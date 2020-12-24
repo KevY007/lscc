@@ -23073,9 +23073,9 @@ CMD:gift(playerid){
 	SetTimerEx("StopAllStreams", 7500, false, "i", playerid);
 	ApplySantaAnims();
 	switch(FirstChance){
-		case 0..32: // 40 percent chance to get tokens
+		case 0..52: // 40 percent chance to get tokens
 		{
-			new gTokens = randomEx(10000, 50000);
+			new gTokens = randomEx(25000, 50000);
 			PlayerInfo[playerid][Tokens] += gTokens;
 			PlayerPlaySound(playerid, 182, 0.0, 0.0, 0.0);
 			GameTextForPlayer(playerid, sprintf("~p~~h~YOU GOT ~y~~h~%d TOKENS,  ~r~~h~MERRY XMAS!!!", gTokens), 10000, 4);
@@ -23089,7 +23089,7 @@ CMD:gift(playerid){
 			PlayerInfo[playerid][ClaimedGift] = 1;
 			return 1;
 		}
-		case 33..73:
+		case 53..83:
 		{
 			new gScore = randomEx(3000, 7500);
 			PlayerInfo[playerid][Score] += gScore;
@@ -23105,7 +23105,7 @@ CMD:gift(playerid){
 			PlayerInfo[playerid][ClaimedGift] = 1;
 			return 1;
 		}
-		case 74..89:
+		case 84..92:
 		{
 			new DonorChance = random(100);
 			new Donor = 0;
@@ -23135,7 +23135,7 @@ CMD:gift(playerid){
 			PlayerInfo[playerid][ClaimedGift] = 1;
 			return 1;
 		}
-		case 90..95: 
+		case 93..96: 
 		{
 			new UniqueCars[4] = {541, 415, 402, 451};
 			new theCar = UniqueCars[random(4)];
