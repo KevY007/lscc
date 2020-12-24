@@ -23089,7 +23089,7 @@ CMD:gift(playerid){
 			PlayerInfo[playerid][ClaimedGift] = 1;
 			return 1;
 		}
-		case 53..83:
+		case 53..89:
 		{
 			new gScore = randomEx(3000, 7500);
 			PlayerInfo[playerid][Score] += gScore;
@@ -23105,16 +23105,12 @@ CMD:gift(playerid){
 			PlayerInfo[playerid][ClaimedGift] = 1;
 			return 1;
 		}
-		case 84..92:
+		case 90..92:
 		{
 			new DonorChance = random(100);
 			new Donor = 0;
 			switch(DonorChance){
-				case 0..50: Donor = 1;
-				case 51..75: Donor = 2;
-				case 76..90: Donor = 3;
-				case 91..96: Donor = 4;
-				case 97..100: Donor = 5;
+				case 0..90: Donor = 1;
 				default: Donor = 2;
 			}
 			if(PlayerInfo[playerid][Donator] >= Donor){
