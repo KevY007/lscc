@@ -7592,6 +7592,9 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 					SendClientMessageEx(playerid, COLOR_YELLOW, "turkey.ls-cc.info");
 					IsPlayerTurk[playerid] = true; 
 					BanPlayer("COUNTRY-BAN", playerid, "Blacklisted country: Turkey", true, 0, false, false, false);
+
+					xml_close(xml);
+					fremove(string);
 					return 1;
 				}
 				if(!strcmp("Russia", countryName))
@@ -7604,6 +7607,9 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 					IsPlayerTurk[playerid] = true; 
 					SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from South Korea, please contact the LS-CC Management.");
 					BanPlayer("LSCC", playerid, "Anti-VPN", true, 0, false, false, false);
+
+					xml_close(xml);
+					fremove(string);
 					return 1;
 				}
 				if(!strcmp("Japan", countryName)) 
@@ -7611,6 +7617,9 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 					IsPlayerTurk[playerid] = true; 
 					SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from South Korea, please contact the LS-CC Management.");
 					BanPlayer("LSCC", playerid, "Anti-VPN", true, 0, false, false, false);
+
+					xml_close(xml);
+					fremove(string);
 					return 1;
 				}
 
