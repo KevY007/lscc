@@ -115,7 +115,7 @@
 #include "mapping\5.5.7-mappings.pwn"
 #include "mapping\5.5.9-mappings.pwn"
 #include "mapping\5.6-mappings.pwn"
-#include "mapping\snow-mappings.pwn"
+//#include "mapping\snow-mappings.pwn"
 #include "mapping\gnaghouse.pwn"
 #include "mapping\sapplobby.pwn"
 
@@ -306,7 +306,6 @@ CreateMappings()
 	CreateV56Mapping();
 	CreateGNAGHouseMapping();
 	CreateSAPPLobbyMapping();
-	CreateWinterMapping();
 
 	printf("\n       > Created %d objects in mappings.\n", GetObjectCount());
     return 1;
@@ -409,7 +408,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.9"
+#define SCRIPT_VERSION             			"5.6.9-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -1539,6 +1538,13 @@ new SpecPlayer[MAX_PLAYERS][spectatorGameData];
 new SpecP_Weapons[MAX_PLAYERS][13];
 new SpecP_WeaponAmmo[MAX_PLAYERS][13];
 
+enum eTurkVerify
+{
+	DiscordID[256],
+	VerifyCode[6]
+};
+new TurkVerify[MAX_PLAYERS][eTurkVerify];
+
 enum ePlayerData
 {
 	ID,
@@ -1550,6 +1556,8 @@ enum ePlayerData
 	GPCI[64],
 	ISP[64],
 	Email[321],
+	Country[64],
+	City[64],
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
 	TurkWhitelist,
 	ClaimedGift,
@@ -3966,8 +3974,7 @@ new DMArenas[][] =
 	"{FFFF00}[RANDOM WEAPONS]{ffffff} - LVPD"
 };
 
-new bool:StopLobbyChange = true;
-new ActiveLobbyMap = 4;
+new ActiveLobbyMap = 0;
 new LobbyMapTimer = 3;
 new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
 {
@@ -3986,11 +3993,11 @@ new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
 	{	// 3 - :smirk: sex lobby
 		{1563.3541,-1683.8105,16.1958,1.1769},
 		{1560.5323,-1683.5651,16.1958,1.1769}
-	},
-	{	// 4 - special winter lobby, only this one will be active during this time
+	}
+	/*{	// 4 - special winter lobby, only this one will be active during this time
 		{-2928.7668,3029.9302,41.8393,90.0976},
 		{-2928.7668,3029.9302,41.8393,90.0976}
-	}
+	}*/
 };
 
 new Float:ConnectCameras[/*Active Lobby ID*/][][] = 
@@ -4018,13 +4025,13 @@ new Float:ConnectCameras[/*Active Lobby ID*/][][] =
 		{1205.1992, 1348.6625, 3012.0173},
 		{1214.6112, 1347.6218, 3013.7920},
 		{1205.5381, 1347.7228, 3011.9851}
-	},
-	{	// winter lobby
+	}
+	/*{	// winter lobby
 		{-2981.5996,3060.3792,41.2289}, // ; cam 1
 		{-2989.2310,3069.9851,42.4487}, //  ; cam lookat 1
 		{-2993.6768,3105.0657,40.8195}, //  ; cam 2
 		{-3016.1421,3109.6206,43.4353} //  ; cam lookat2
-	}
+	}*/
 };
 
 new Float:mapLocations[][][4] =
@@ -5658,8 +5665,7 @@ new RandomMSG[][] =
 	"You can easily swap seats with another player using the (/swapseats) command.",
 	"If there are no admins on, high-score players can use (/votekick) to kick cheaters!",
 	"You can unlock achievements for certain actions - escaping as fugitive, arresting fugitives, etc.",
-	"Do you prefer rain over sun? You can set your weather with (/myweather)!",
-	"[CHRISTMAS] You can find cool (/gifts) around the map and (/claim) them for cool rewards!"
+	"Do you prefer rain over sun? You can set your weather with (/myweather)!"
 };
 
 new RandomHostnames[][] =
@@ -7548,21 +7554,25 @@ NearMessageEx(Float:newx, Float:newy, Float:newz, vw, inter, text[], color, Floa
 forward public IPLOC_HTTPREQUEST(playerid, response_code, data[]);
 public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 {
+
 	if(!strcmp(IPSTACK_ACCESSKEY, "NaN")) return SendAdminMessage(sprintf("Please update the IP Stack API key in /serveroptions."));
 	if(!IsPlayerConnected(playerid)) return 1;
 
     new 	
-		string[128], countryName[64], cityName[64];
+		string[128], countryName[64], cityName[64], bool:isProxy, bool:isHosting, theISP[64];
 
 	if(!strcmp(PlayerInfo[playerid][IP], "192.168.", false, 8) || !strcmp(PlayerInfo[playerid][IP], "127.0.0", false, 6) 
 		|| !strcmp(PlayerInfo[playerid][IP], "255.255.255", false, 8)) return 1;
 
 	if(response_code != 200) return 1;
+	if(response_code == 429) return 1;
+
 
 	format(string, 128, "%s_locReq.xml", PlayerName(playerid, false));
 
 	if(fexist(string)) 
 		fremove(string);
+
 	
 	new File:ftw=fopen(string, io_write);
 	if(ftw)
@@ -7573,8 +7583,17 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		new XML:xml = xml_open(string);
 		if (xml)
 		{
-			xml_get_string(xml, "result/country_name", countryName);
-			xml_get_string(xml, "result/city", cityName);
+			xml_get_string(xml, "query/country", countryName);
+			xml_get_string(xml, "query/city", cityName);
+			isHosting = xml_get_bool(xml, "query/hosting");
+			isProxy = xml_get_bool(xml, "query/proxy");
+			xml_get_string(xml, "query/isp", theISP);
+
+			printf("IS HOSTING: %s", (isHosting == false ? "yes" : "no"));
+
+			format(PlayerInfo[playerid][ISP], 64, theISP);
+			Log("ISP", PlayerName(playerid), PlayerInfo[playerid][ISP], "Connected from ISP: %s", PlayerInfo[playerid][ISP]);
+
 			if(strlen(countryName) > 2 && strlen(cityName) > 2)
 			{
 				new szQuery[256];
@@ -7584,44 +7603,8 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 
 				mysql_tquery(Database, szQuery);
 
-				if(!strcmp("Turkey", countryName) && PlayerInfo[playerid][TurkWhitelist] == 0) 
-				{ 
-					SendClientMessageEx(playerid, COLOR_ACMD, "[WARNING] TURKEY IS BLACKLISTED ON LOS SANTOS COPCHASE [WARNING]");
-					SendClientMessageEx(playerid, COLOR_YELLOW, "TO APPLY FOR WHITELIST:{ffffff} Fill out the form on {ffff00}turkey.ls-cc.info");
-					SendClientMessageEx(playerid, -1, "The reasoning behind the blacklist, and a way to get unbanned is listed there!");
-					SendClientMessageEx(playerid, COLOR_YELLOW, "turkey.ls-cc.info");
-					IsPlayerTurk[playerid] = true; 
-					BanPlayer("COUNTRY-BAN", playerid, "Blacklisted country: Turkey", true, 0, false, false, false);
-
-					xml_close(xml);
-					fremove(string);
-					return 1;
-				}
-				if(!strcmp("Russia", countryName))
-				{
-					IsPlayerRussian[playerid] = true;
-				}
-
-				if(!strcmp("South Korea", countryName)) 
-				{ 
-					IsPlayerTurk[playerid] = true; 
-					SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from South Korea, please contact the LS-CC Management.");
-					BanPlayer("LSCC", playerid, "Anti-VPN", true, 0, false, false, false);
-
-					xml_close(xml);
-					fremove(string);
-					return 1;
-				}
-				if(!strcmp("Japan", countryName)) 
-				{ 
-					IsPlayerTurk[playerid] = true; 
-					SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from South Korea, please contact the LS-CC Management.");
-					BanPlayer("LSCC", playerid, "Anti-VPN", true, 0, false, false, false);
-
-					xml_close(xml);
-					fremove(string);
-					return 1;
-				}
+				format(PlayerInfo[playerid][Country], 64, countryName);
+				format(PlayerInfo[playerid][City], 64, cityName);
 
 				if(PlayerInfo[playerid][Anonymous] == false)
 				{
@@ -7639,9 +7622,82 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 				}
 			}
 			xml_close(xml);
+			printf("xml closing");
 		}
 
 		fremove(string);
+	}
+	IsPlayerTurk[playerid] = false;
+	IsPlayerRussian[playerid] = false;
+	if(ProxyCheck == 1)
+	{
+		if(!isProxy || !isHosting)
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Your IP address has been detected as a proxy/hosting:");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[1] {FFFFFF}Turn off any VPN or proxy software that might be on.");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[2] {FFFFFF}If you are playing on a cafe/public internet, use some other internet.");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[3] {FFFFFF}Consult an admin, this should be your last resort.");
+
+			SendAdminMessage(sprintf("%s tried to join with a VPN, they have been kicked!", PlayerName(playerid, true)));
+			Kick(playerid);			
+		}
+	}
+
+	if(!strcmp("Turkey", PlayerInfo[playerid][Country]))
+	{ 
+		IsPlayerTurk[playerid] = true;
+		if(!strcmp(TurkVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
+		{
+			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Turkey is blacklisted on Los Santos Copchase!");
+			SendClientMessage(playerid, -1, "");
+			SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST VERIFY YOURSELF WITH YOUR DISCORD ACCOUNT:");
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.info");
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}!verify{ffffff} command.");
+
+			if(!strcmp(TurkVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
+			{
+				new PossibleChars[35];
+				format(PossibleChars, 35, "ABCDEFGHIJKLMNOPQRSTUVXYZ1234567890");
+				new FinalCode[6] = "";
+				new randchar = -1;
+				new charGen[2];
+				for(new i = 0 ; i < 6 ; i++)
+				{
+					randchar = random(35);
+					format(charGen, 2, "%s", PossibleChars[randchar]);
+					strcat(FinalCode, charGen);
+				}
+				format(TurkVerify[playerid][VerifyCode], 6, "%s", FinalCode);
+			}
+			SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify %s {00ff00}%s", PlayerName(playerid), TurkVerify[playerid][VerifyCode]);
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy!");
+
+			static verQuery[128];
+			mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", TurkVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
+			mysql_tquery(Database, verQuery);
+		
+			SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
+		}
+		return 1;
+	}
+	if(!strcmp("Russia", PlayerInfo[playerid][Country]))
+	{
+		IsPlayerRussian[playerid] = true;
+	}
+	if(!strcmp("South Korea", PlayerInfo[playerid][Country])) 
+	{ 
+		IsPlayerTurk[playerid] = true; 
+		SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from South Korea, please contact the LS-CC Management.");
+		SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
+		return 1;
+	}
+	if(!strcmp("Japan", PlayerInfo[playerid][Country])) 
+	{ 
+		IsPlayerTurk[playerid] = true; 
+		SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from South Korea, please contact the LS-CC Management.");
+		SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
+		return 1;
 	}
 
 	if(IsPlayerTurk[playerid])
@@ -10158,19 +10214,13 @@ public HourUpdateTimer()
 		LobbyMapTimer--;
 		if(LobbyMapTimer == 0)
 		{
-			if(!StopLobbyChange)
-			{
-				new newMap = random(sizeof(LobbySpawns)-1);
-				while(newMap == ActiveLobbyMap){ newMap = random(sizeof(LobbySpawns)-1); } // preventing same lobby map twice in a row
+			new newMap = random(sizeof(LobbySpawns)-1);
+			while(newMap == ActiveLobbyMap){ newMap = random(sizeof(LobbySpawns)-1); } // preventing same lobby map twice in a row
 				
-				ActiveLobbyMap = newMap;
-				SendClientMessageToAllEx(COLOR_ACMD, "[SERVER]{ffffff} Three hours have passed, the lobby map has been changed to map ID {ffff00}%d{ffffff}! {c9c9c9}(use /lobby to spawn there)", newMap);
-				LobbyMapTimer = 3;
-			}
-			else{
-				ActiveLobbyMap = 4;
-				LobbyMapTimer = 3;
-			}
+			ActiveLobbyMap = newMap;
+			SendClientMessageToAllEx(COLOR_ACMD, "[SERVER]{ffffff} Three hours have passed, the lobby map has been changed to map ID {ffff00}%d{ffffff}! {c9c9c9}(use /lobby to spawn there)", newMap);
+			LobbyMapTimer = 3;
+			
 		}
 	}
 
@@ -10274,12 +10324,9 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 
-	StopLobbyChange = true;
-	FirstKiller = -1;
-	
-	if(!StopLobbyChange) ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
-	else ActiveLobbyMap = 4;
+	FirstKiller = -1;	
 
+	ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
 	LobbyMapTimer = 3;
 
 	MINIMUM_WAR_MEMBERS = 3;
@@ -10374,7 +10421,6 @@ public OnGameModeInit()
         		`Name` char(24) NOT NULL, \
         		`Password` char(65) NOT NULL, \
         		`Salt` char(11) NOT NULL, \
-				`TurkWhitelist` smallint(2) NOT NULL DEFAULT '0',\
 				`HasReadTutorial` smallint(2) NOT NULL DEFAULT '0',\
         		`Score` int(11) NOT NULL DEFAULT '0', \
         		`Kills` int(11) NOT NULL DEFAULT '0',\
@@ -10396,6 +10442,8 @@ public OnGameModeInit()
         		`Disabled` smallint(2) NOT NULL DEFAULT '0',\
         		`DisabledTime` bigint(3) NOT NULL DEFAULT '0',\
         		`DisabledReason` varchar(128) NOT NULL DEFAULT 'N/A',\
+        		`Verified` varchar(256) NOT NULL DEFAULT 'N/A',\
+        		`VerificationCode` varchar(5) NOT NULL DEFAULT 'N/A',\
         		`Banner` char(24) NOT NULL DEFAULT 'NaN',\
 				`ClanRank` char(24) NOT NULL DEFAULT 'N/A',\
 				`ClanTier` int(11) NOT NULL DEFAULT '2',\
@@ -10853,11 +10901,11 @@ public OnGameModeInit()
 	UpdateLobbyLeaderboard();
 
 	// for winter shit, hope it works well :D
-	BalloonTime = 60;
+	/*BalloonTime = 60;
 	SetTimer("MoveBalloonStart", 1000, true);
-    SetActorVirtualWorld(santa_claus, 1);
+    SetActorVirtualWorld(santa_claus, 1);*/
     return 1;
-}
+}/*
 forward MoveBalloonStart();
 public MoveBalloonStart(){
 
@@ -10897,7 +10945,7 @@ public MoveBalloonTimer(stage){
 	if(moveTo != 0){
 		SetTimerEx("MoveBalloonTimer", time, false, "i", moveTo);
 	}
-}
+}*/
 
 
 UpdateLobbyLeaderboard()
@@ -12461,7 +12509,7 @@ ForceToLobby(playerid)
 
 CMD:lobby(playerid, const params[])
 {
-	if(Iter_Contains(Fugitives, playerid) && playerWounded[playerid] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't do this right now.");
+	//if(Iter_Contains(Fugitives, playerid) && playerWounded[playerid] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't do this right now.");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(beingCuffed[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while being cuffed!");
@@ -14785,8 +14833,8 @@ public PROXYCHECK_HTTPREQUEST(playerid, response_code, data[])
 		if(find != -1)
 		{
 			strdel(tempString, find, strlen(tempString));
-			format(PlayerInfo[playerid][ISP], 64, tempString);
-			Log("ISP", PlayerName(playerid), PlayerInfo[playerid][ISP], "Connected from ISP: %s", PlayerInfo[playerid][ISP]);
+			//format(PlayerInfo[playerid][ISP], 64, tempString);
+			//Log("ISP", PlayerName(playerid), PlayerInfo[playerid][ISP], "Connected from ISP: %s", PlayerInfo[playerid][ISP]);
 		}
 	}
 
@@ -15037,14 +15085,14 @@ CMD:iamabot(playerid, const params[])
 new bool:ramWarnSent[MAX_PLAYERS];
 new bool:beanbagProtection[MAX_PLAYERS];
 
-#define winter_cap_object 9
-new bool:WinterCap[MAX_PLAYERS];
+//#define winter_cap_object 9
+//new bool:WinterCap[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
-	WinterCap[playerid] = true;
+	//WinterCap[playerid] = true;
 	KillAssist[playerid] = {-1, -1};
 
 	PlayerInfo[playerid][LastMinuteUpdate] = gettime();
@@ -19119,11 +19167,11 @@ public OnPlayerSpawn(playerid)
 			for(new pos = 0; pos < 10; pos++) RemovePlayerAttachedObject(playerid, pos);
 		}
 	}
-	if(WinterCap[playerid])
+	/*if(WinterCap[playerid])
 	{
 		RemovePlayerAttachedObject(playerid, winter_cap_object);
 		SetPlayerAttachedObject(playerid, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
-	}
+	}*/
 
 	if(!gPlayerAnimLibsPreloaded[playerid])
 	{
@@ -20215,14 +20263,15 @@ public OnPlayerRegister(playerid, corrupt_check)
 		PlayerToyInfo[playerid][p][Color2] = -1;
 		mysql_tquery(Database, Query);
 	}
-	
-	new req[192];
-	format(req, sizeof(req),"api.ipstack.com/%s?access_key=%s&output=xml", PlayerInfo[playerid][IP], IPSTACK_ACCESSKEY);
-	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
 
 	ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
 
 	EvadeCheck(playerid);
+
+	new req[192];
+	format(req, sizeof(req),"www.ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
+	printf("IPLOC REQUEST: %s", req);
+	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
 	return 1;
 }
 
@@ -20541,6 +20590,10 @@ public OnPlayerLogin(playerid)
 		    SavePlayer(playerid);
 		}		
 	}
+	new req[192];
+	format(req, sizeof(req),"www.ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
+	printf("IPLOC REQUEST: %s", req);
+	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
 
 	if(strlen(PlayerInfo[playerid][AdminNotes]) >= 8)
 	{
@@ -20571,21 +20624,18 @@ public OnPlayerLogin(playerid)
 	if(PlayerInfo[playerid][Bounty] >= 750) SendClientMessageToAllEx(COLOR_LIGHTBLUE, "[BOUNTY]{ffffff} %s currently has a %d token bounty on their head!", PlayerName(playerid, true), PlayerInfo[playerid][Bounty]);
 
 
-	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/wintercap{ffffff} to put on a Santa hat!");
-	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/cmds{ffffff} for more event-related commands.");
+	//SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/wintercap{ffffff} to put on a Santa hat!");
+	//SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/cmds{ffffff} for more event-related commands.");
 
 	
-	new Date[3];
+	/*new Date[3];
   	getdate(Date[0],Date[1],Date[2]);	
 	if(Date[2] == 24 || Date[2] == 25)
 	{
 		if(PlayerInfo[playerid][ClaimedGift] == 0) SendClientMessageEx(playerid, 0xFF0000FF, "[CHRISTMAS]{ffffff} You can now {ffff00}claim your special (/gift) on the Christmas ship! {c9c9c9}(lobby)");
 	}
 	else SendClientMessageEx(playerid, 0xFF0000FF, "[CHRISTMAS]{ffffff} You will be able to claim special gifts on 24th and 25th December, server-time! (/stime)");
-
-	new req[192];
-	format(req, sizeof(req),"api.ipstack.com/%s?access_key=%s&output=xml", PlayerInfo[playerid][IP], IPSTACK_ACCESSKEY);
-	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
+	*/
 
 	if(strcmp(PlayerInfo[playerid][MOTD], "N/A"))
 	{
@@ -23067,7 +23117,7 @@ public StopAllStreams(playerid){
 	StopAudioStreamForPlayer(playerid);
 	return 1;	
 }
-
+/*
 CMD:gift(playerid){
 	new Date[3];
   	getdate(Date[0],Date[1],Date[2]);	
@@ -23182,7 +23232,7 @@ CMD:gift(playerid){
 		}
 	}	
 	return 1;
-}
+}*/
 
 CMD:setvw(playerid, const params[])
 {
@@ -24549,7 +24599,7 @@ Dialog:MANAGEIPWHITELIST(playerid, response, listitem, inputtext[])
 	}
 	return 1;
 }
-
+/*
 CMD:addturk(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
@@ -24567,7 +24617,7 @@ CMD:addturk(playerid, const params[])
 	cache_delete(cache);
 
 	return 1;
-}
+}*/
 
 CMD:whitelist(playerid)
 {
@@ -25877,11 +25927,11 @@ StopGame(reason)
 
     foreach(new i : Player)
     {
-		if(WinterCap[i])
+		/*if(WinterCap[i])
 		{
 			RemovePlayerAttachedObject(i, winter_cap_object);
 			SetPlayerAttachedObject(i, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
-		}
+		}*/
 
         if(inDM[i] == -1 && PlayerInfo[i][Jailed] == 0 && !Iter_Contains(WarMembers, i) && IsPlayerSpawned(i))
         {
@@ -25945,7 +25995,7 @@ StopGame(reason)
 			SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d MVPs!", PlayerName(MVP_id, true), PlayerInfo[MVP_id][MVPs]);
 		}
 	}
-	ApplySantaAnims(); // applied again to sync it with newly spawned players
+	//ApplySantaAnims(); // applied again to sync it with newly spawned players
 
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "> Copchase has ended.");
@@ -27456,7 +27506,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			PlayerTextDrawSetString(damagedid, Indicator[damagedid], sprintf("GET: %d hit(s) %.0f dmg", IndicatorTake[damagedid], IndicatorTaken[damagedid]));
 		}
 
-		if(playerWounded[damagedid] == 1 && canPlayaGetFinished[damagedid] == true && (PlayerInfo[damagedid][currentTeam] != PlayerInfo[playerid][currentTeam]) && PlayerInfo[playerid][UsingSTIMBullets] == false)
+		if(playerWounded[damagedid] == 1 && canPlayaGetFinished[damagedid] == true && \
+		(PlayerInfo[damagedid][currentTeam] != PlayerInfo[playerid][currentTeam]) && PlayerInfo[playerid][UsingSTIMBullets] == false\
+		 && beingCuffed[damagedid] == -1)
 		{
 			new count = 0;
 			for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
@@ -28546,7 +28598,9 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		PlayerInfo[playerid][WeaponShotTick][weaponid] = GetTickCount();
 	}
 
-	if(hittype == BULLET_HIT_TYPE_PLAYER && playerWounded[hitid] == 1 && canPlayaGetFinished[hitid] == true && (PlayerInfo[hitid][currentTeam] != PlayerInfo[playerid][currentTeam]) && PlayerInfo[playerid][UsingSTIMBullets] == false)
+	if(hittype == BULLET_HIT_TYPE_PLAYER && playerWounded[hitid] == 1 && beingCuffed[hitid] == -1\
+	 && canPlayaGetFinished[hitid] == true && (PlayerInfo[hitid][currentTeam] != PlayerInfo[playerid][currentTeam])\
+	 && PlayerInfo[playerid][UsingSTIMBullets] == false)
 	{
 		new count = 0;
 		for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
@@ -30368,11 +30422,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 	foreach(new i : Player)
 	{
-		if(WinterCap[i])
+		/*if(WinterCap[i])
 		{
 			RemovePlayerAttachedObject(i, winter_cap_object);
 			SetPlayerAttachedObject(i, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
-		}
+		}*/
 
 		KillAssist[i] = {-1, -1};
 
@@ -30907,11 +30961,11 @@ public reEnableCols()
 	CollisionCount++;
 	foreach(new playerid : Player) 
 	{
-		if(WinterCap[playerid] == true)
+		/*if(WinterCap[playerid] == true)
 		{
 			RemovePlayerAttachedObject(playerid, winter_cap_object);
 			SetPlayerAttachedObject(playerid, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
-		}
+		}*/
 		if(PlayerInfo[playerid][inGame])
 		{
 			if(GameModifier[ONE_HP] == true) SetPlayerArmour(playerid, 0.0);
@@ -30979,8 +31033,8 @@ public RobberyComplete()
 	ClearAnimationsEx(RobberySquadLeader, 1);
 	ApplyAnimation(RobberySquadLeader, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 
-	if(!WinterCap[RobberySquadLeader])
-		SetPlayerAttachedObject(RobberySquadLeader, 9, 1550, 1, -0.300999,0.337999,-0.093999, 0.000000,-90.400001,166.100006);
+	//if(!WinterCap[RobberySquadLeader])
+	SetPlayerAttachedObject(RobberySquadLeader, 9, 1550, 1, -0.300999,0.337999,-0.093999, 0.000000,-90.400001,166.100006);
 
 	foreach(new p : Fugitives) 
 	{
@@ -32290,9 +32344,9 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}County Rifle.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
 					}
-					case 2: // Donator shotgun
+					case 2: // Shotgun
 					{
-						if(PlayerInfo[playerid][Donator] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][Score] < 1250) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 						if(PlayerInfo[playerid][CustomLoadoutFugi][1] == 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have Shotgun in Secondary section, you cannot have two shotguns.");
 						if(PlayerInfo[playerid][CustomLoadoutFugi][1] == 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have SPAS12 in Secondary section, you cannot have two shotguns.");
 
@@ -32630,12 +32684,12 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 		{
 			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
 				County Rifle\t%s1250 Kills\r\n\
-				Shotgun\t%sDonator\r\n\
+				Shotgun\t%s1250 Score\r\n\
 				+1 Grenade\t%s750 Score\r\n\
 				+1 Molotov\t%s1000 Score\r\n\
 				+1 Car Bomb\t%s40 Interior Robs\r\n\
 				+1 Jammer Level (+60 seconds)\t%s2500 Score\r\n", PlayerInfo[playerid][Kills] >= 1250 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Donator] >= 1 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Score] >= 1250 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 750 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol, 
 				PlayerInfo[playerid][InteriorsRobbed] >= 40 ? availCol : unavailCol, 
@@ -35056,7 +35110,8 @@ public OnPlayerClickTextDraw(playerid, Text:clickedid)
 		CloseTutorialPanel(playerid);
 		PlayerInfo[playerid][HasReadTutorial] = true;
 		IsInTutorial[playerid] = false;
-		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Thank you for reading the tutorial! {c9c9c9}(Press ESC to hide the mouse)");
+		CancelSelectTextDraw(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Thank you for reading the tutorial!");		
 	}
 }
 
@@ -36552,7 +36607,7 @@ Dialog:CLANBUYSLOTS(playerid, response, listitem, inputtext[])
 
 	if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
 
-	if(ClanData[clanIter][MemberSlots] >= 20) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clans can't have more than 20 player slots!");
+	if(ClanData[clanIter][MemberSlots] >= 25) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clans can't have more than 25 player slots!");
 	
 	new target, price = 0;
 	if(sscanf(inputtext, "d", target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The amount must be NUMBER.");
@@ -36882,7 +36937,7 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 		if(PlayerInfo[playerid][ClanTier] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this.");
 
 		new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
-		if(ClanData[clanIter][MemberSlots] >= 20) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clans can't have more than 20 player slots!");
+		if(ClanData[clanIter][MemberSlots] >= 25) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clans can't have more than 25 player slots!");
 
 		Dialog_Show(playerid, CLANBUYSLOTS, DIALOG_STYLE_INPUT, "Buy Clan Slots", "Type in how much slots you would like to buy:\n\
 			{FF0000}Each slot costs 1000 tokens. 10 slots = 10000 tokens.", "Select", "Cancel");
@@ -38200,7 +38255,7 @@ CMD:spec(playerid, const params[])
 	
  	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(PlayerInfo[target][Admin] == 6 && PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_RED, "haha no");
-	if(Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID]) && PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
+	if(Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID]) && PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot spec yourself!");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
@@ -39582,7 +39637,7 @@ CMD:playertocar(playerid, const params[]) return cmd_p2c(playerid, params);
 
 CMD:addtowar(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 	if(!ClanWarOn) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No clan war is currently in progress!");
 	new target, team;
 	if(sscanf(params, "ui", target, team))
@@ -39672,6 +39727,7 @@ CMD:giveloadout(playerid, const params[])
 	return 1;
 }
 
+/*
 CMD:placefirework(playerid){
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 
@@ -39694,7 +39750,7 @@ CMD:fireworks(playerid, const params[]){
 		}
 	}
 	return 1;
-}
+}*/
 
 CMD:gifts(playerid){
 	new count = 0;
@@ -39766,7 +39822,7 @@ CMD:removeallgifts(playerid){
 	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 
 	RemoveAllGifts();
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You removed all gifts - nice way to ruin Christmas, Grinch.");
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You removed all gifts - nice way to ruin the fun.");
 	return 1;
 }
 
@@ -39809,16 +39865,16 @@ CMD:creategift(playerid, const params[]){
 		new zone[156];
 		GetCoord2DZone(x, y, zone, 156);
 		format(loc, 256, zone);
-		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} A Christmas gift has been found in {ffff00}%s{ffffff}!", zone);
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GIFT]{ffffff} A special package has been found in {ffff00}%s{ffffff}!", zone);
 	}
 	else
 	{
 		new tpid = PlayerInfo[playerid][InsideTp];
 		format(loc, 256, TeleportInfo[tpid][Name]);
-		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} Someone left a Christmas gift inside {ffff00}%s{ffffff}!", TeleportInfo[tpid][Name]);
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GIFT]{ffffff} Someone left a special package inside {ffff00}%s{ffffff}!", TeleportInfo[tpid][Name]);
 	}
 	new newGift = CreateGift(playerid, type, value, loc);
-	SendClientMessageEx(playerid, COLOR_LIMEGREEN, "(!) You have created a Christmas gift (ID:%d)! Players can now claim it by using {ffff00}/claim", newGift);
+	SendClientMessageEx(playerid, COLOR_LIMEGREEN, "(!) You have created a gift (ID:%d)! Players can now claim it by using {ffff00}/claim", newGift);
 	return 1;
 }
 CreateGift(playerid, type, value, loc[]){
@@ -39838,7 +39894,7 @@ CreateGift(playerid, type, value, loc[]){
 	GiftInfo[giftID][GiftObjID] = CreateDynamicObject(alah, x, y, z-0.5, 0.0, 0.0, 0.0, giftVW, giftInt);
 	format(GiftInfo[giftID][giLocation], 256, "%s", loc);
 
-	GiftInfo[giftID][GiftLabelID] = CreateDynamic3DTextLabel("[CHRISTMAS EVENT]\n{ffff00}/claim this!", COLOR_POWDERBLUE, x, y, z, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
+	GiftInfo[giftID][GiftLabelID] = CreateDynamic3DTextLabel("[GIFT]\n{ffff00}/claim this!", COLOR_POWDERBLUE, x, y, z, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
 	
 	GiftInfo[giftID][Type] = type;
 	GiftInfo[giftID][gAmount] = value;
@@ -39869,20 +39925,20 @@ ClaimGift(playerid, giftid){
 		{
 			PlayerInfo[playerid][Tokens] += GiftInfo[giftid][gAmount];
 			ShowPlayerRewards(playerid, sprintf("+%d TOKENS", GiftInfo[giftid][gAmount]), 3000);
-			SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} %s has found the gift containing {ffff00}%d tokens located in %s!", PlayerName(playerid), GiftInfo[giftid][gAmount], GiftInfo[giftid][giLocation]);
+			SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GIFT]{ffffff} %s has found the gift containing {ffff00}%d tokens located in %s!", PlayerName(playerid), GiftInfo[giftid][gAmount], GiftInfo[giftid][giLocation]);
 		}
 		case 2:
 		{
 			PlayerInfo[playerid][Score] += GiftInfo[giftid][gAmount];
 			ShowPlayerRewards(playerid, sprintf("+%d SCORE", GiftInfo[giftid][gAmount]), 3000);
-			SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} %s has found the gift containing {ffff00}%d score located in %s!", PlayerName(playerid), GiftInfo[giftid][gAmount], GiftInfo[giftid][giLocation]);
+			SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GIFT]{ffffff} %s has found the gift containing {ffff00}%d score located in %s!", PlayerName(playerid), GiftInfo[giftid][gAmount], GiftInfo[giftid][giLocation]);
 		}
 		case 3: 
 		{
 			if(PlayerInfo[playerid][Donator] < GiftInfo[giftid][gAmount])
 			{
 				PlayerInfo[playerid][Donator] = GiftInfo[giftid][gAmount];			
-				SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} %s has found the gift {ffff00}containing %s located in %s!", PlayerName(playerid), DonatorLevelName(playerid), GiftInfo[giftid][giLocation]);
+				SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GIFT]{ffffff} %s has found the gift {ffff00}containing %s located in %s!", PlayerName(playerid), DonatorLevelName(playerid), GiftInfo[giftid][giLocation]);
 			}
 			else
 			{
@@ -39894,19 +39950,26 @@ ClaimGift(playerid, giftid){
 		{
 			PlayerInfo[playerid][MedKit] += GiftInfo[giftid][gAmount];
 			ShowPlayerRewards(playerid, sprintf("+%d MEDKITS", GiftInfo[giftid][gAmount]), 3000);
-			SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} %s has found the gift containing {ffff00}%d medkits located in %s!", PlayerName(playerid), GiftInfo[giftid][gAmount], GiftInfo[giftid][giLocation]);
+			SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GIFT]{ffffff} %s has found the gift containing {ffff00}%d medkits located in %s!", PlayerName(playerid), GiftInfo[giftid][gAmount], GiftInfo[giftid][giLocation]);
 		}
 		case 5:
 		{	
 			PlayerInfo[playerid][Lockpicks] += GiftInfo[giftid][gAmount];
 			ShowPlayerRewards(playerid, sprintf("+%d LOCKPICKS", GiftInfo[giftid][gAmount]), 3000);
-			SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CHRISTMAS EVENT]{ffffff} %s has found the gift containing {ffff00}%d lockpicks located in %s!", PlayerName(playerid), GiftInfo[giftid][gAmount], GiftInfo[giftid][giLocation]);
+			SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GIFT]{ffffff} %s has found the gift containing {ffff00}%d lockpicks located in %s!", PlayerName(playerid), GiftInfo[giftid][gAmount], GiftInfo[giftid][giLocation]);
 		}
 	}
 	DestroyDynamicObject(GiftInfo[giftid][GiftObjID]);
 	DestroyDynamic3DTextLabel(GiftInfo[giftid][GiftLabelID]);
 	Iter_Remove(Gifts, giftid);
 
+	return 1;
+}
+
+CMD:locdeug(playerid)
+{
+	SendClientMessageEx(playerid, COLOR_ACMD, "City:{ffffff} %s", PlayerInfo[playerid][City]);
+	SendClientMessageEx(playerid, COLOR_ACMD, "Country:{ffffff} %s", PlayerInfo[playerid][Country]);
 	return 1;
 }
 
@@ -39931,12 +39994,12 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr) /removecorpses /dmlisten", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/masked /requestban", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/masked /requestban /addtowar", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /r(ange)freeze /p2c /gotoloc /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /addtowar /(un)banip /bringall /resetshotstats", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /(un)banip /bringall /resetshotstats", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /giveloadout /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ounjail /ocheckplayer /setskin /removeguns /(o)disableacc /enableacc", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam /ipban /ann /ann2 /removelastrecord /forceswapseats", AdminLevelNameEx(2, true)));
@@ -40552,7 +40615,7 @@ CMD:n_word_count(playerid)
 }
 
 
-Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
+/*Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
 
@@ -40571,37 +40634,25 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
-}
+}*/
 
 CMD:update(playerid)
 {
     new update[2500];
     format(update, 2500, "");
 
-    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Added a {FFFF00}KILL ASSIST & FIRST KILL{ffffff} system - you'll be rewarded tokens for assisting with kills or drawing first blood!\n");
-    strcat(update, "{00FF00}[+]{ffffff} [CHRISTMAS EVENT] {ffff00}WINTER LOBBY{ffffff} - Full of cool stuff, like the flying balloon, fireworks, etc.!\n");
-    strcat(update, "{00FF00}[+]{ffffff} [CHRISTMAS EVENT] Added some Xmas trees around the map in some spots (landmarks), popular interiors..\n");
-    strcat(update, "{00FF00}[+]{ffffff} [CHRISTMAS EVENT] {ffff00}GIFTS SYSTEM{ffffff} - Admins can create gifts around the map and interiors. Players can /claim those gifts!\n");
-    strcat(update, "{00FF00}[+]{FFFF00} {ffff00}BRAND NEW RADIO SYSTEM{ffffff} - The system is now dynamic, allowing admins to add/remove radio stations in-game!\n");
-    strcat(update, "{00FF00}[+]{FFFF00} New game modifier - {FFFF00}STRANGER DANGER{ffffff} - Everyone has masks with randomized IDs!\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/radio{ffffff} for /setstation.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added alias {ffff00}/ss{ffffff} for /swapseats.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added a Russian /ooc chat which is automatically enabled for Russian players.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/tog mvp{ffffff} to toggle the MVP display & music at the end of each round.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/autobuymask{ffffff} which will automatically buy a mask at beginning of each round.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Four new fugitive skins {ffff00}(by Sgtshoos{ffffff}.\n");
-    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Admins can now put a reason when slapping players (e.g. /slap 0 BHop)\n");
-    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added a new admin note type which will display admin notes when a player connects AND upon spectating.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Gold Donator+ now has higher chances to get a Sniper Rifle from car robberies. (/donorperks)\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Players will no longer lose 250 tokens when buying lotto tickets - they'll now lose them only if they lose the lottery.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Custom cop loadout requirements have been lowered a bit.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Cops can now cuff fugitives who have the shot tag (this means you'll be able to cuff injured fugitives).\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Some custom fugitive loadout requirements which required escapes have been replaced with 'interiors robbed' requirement.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Military will now spawn in Patriots in the Bomb Situation event. Spawns have been changed a bit to balance it more.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} /setstation can now be used in both vehicles and interiors, no more separate commands for the two.\n");
-    strcat(update, "{FFFF00}[~]{FFFFFF} Optimized the 'Admin' logs type queries a bit, so they should load faster.\n");
-    //strcat(update, "{FF0000}[-]{FFFF00} Removed the unnecessary parameter requirement in /nitrous command (you no longer need to type /nitrous buy).\n");
+    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{ffffff} {ffff00}Turkish whitelist system reworked!{ffffff} All info about it will be on Discord.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Fugitives can now use /lobby & /kill - abuse of this will result in an admin jail!\n");
+    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Trial admins+ can now /spec players in clan wars. Note that any abuse of this will result in an instant removal from staff.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added a new IP/location checking system which also has a proxy checker & does not require an API key.\n");
+    strcat(update, "{FFFFFF}In other words, this means if our main proxy checker stops working, this one will work and continue blocking VPN connections.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} [STAFF] Moderators can now use /addtowar to add players to clan wars in case they crash.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where players would have to press ESC to hide mouse after tutorial, it'll auto-close now.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fugitives that are being cuffed by cops can no be executed/finished off.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Removed the donator requirement for fugitive heavy perk shotgun. It now requires 1250 score to be equipped.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Increased the max. clan slots players can buy /with tokens/ - 25 slots. For more than that, you have to donate.\n");
+    strcat(update, "{FF0000}[-]{FFFF00} Removed the Christmas/winter-themed mappings & systems.\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -43601,7 +43652,7 @@ CMD:isafk(playerid, const params[])
 	}
 	return 1;
 }
-
+/*
 CMD:wintercap(playerid, const params[])
 { 
 	if(!WinterCap[playerid]) 
@@ -43618,7 +43669,7 @@ CMD:wintercap(playerid, const params[])
 		WinterCap[playerid] = false;
 		return 1;
 	}
-}
+}*/
 
 CMD:cmds(playerid)
 {
@@ -43650,7 +43701,7 @@ CMD:cmds(playerid)
 
 	strcat(cmdStr, "\n\n{F8EAAB}[CAR] /engine /lock /siren /elm /lights /setstation /cw");
 
-	strcat(cmdStr, "\n\n{FF0000}[CHRISTMAS] /gifts /claim /gift /wintercap");
+//	strcat(cmdStr, "\n\n{FF0000}[CHRISTMAS] /gifts /claim /gift /wintercap");
 
 	strcat(cmdStr, "\n\n{00CCFF}[MUSIC] /stream /stopstream /currentdj /listenalong /songlist");
 
@@ -44138,7 +44189,7 @@ CMD:respawnme(playerid) return cmd_kill(playerid);
 
 CMD:kill(playerid)
 {
-	if(Iter_Contains(Fugitives, playerid) && playerWounded[playerid] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't do this right now.");
+	//if(Iter_Contains(Fugitives, playerid) && playerWounded[playerid] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't do this right now.");
 	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a race! {c9c9c9}(use /lobby to leave)");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(beingCuffed[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while being cuffed!");
@@ -45215,7 +45266,6 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "ID", PlayerInfo[playerid][ID]);
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
 		cache_get_value_name_int(0, "ClaimedGift", PlayerInfo[playerid][ClaimedGift]);
-		cache_get_value_name_int(0, "TurkWhitelist", PlayerInfo[playerid][TurkWhitelist]);
 		cache_get_value_name_int(0, "Kills", PlayerInfo[playerid][Kills]);
 		cache_get_value_name_int(0, "Deaths", PlayerInfo[playerid][Deaths]);
 		cache_get_value_name_int(0, "MVPs", PlayerInfo[playerid][MVPs]);
@@ -45426,6 +45476,9 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		PlayerInfo[playerid][CustomLoadoutCop][2] = strval(loadoutVals[2]);
 		PlayerInfo[playerid][CustomLoadoutCop][3] = strval(loadoutVals[3]);
 
+		
+		cache_get_value_name(0, "Verified", TurkVerify[playerid][DiscordID], 256); // if this is '0' it means not verified
+		cache_get_value_name(0, "VerificationCode", TurkVerify[playerid][VerifyCode], 6);
 
 		//Twich gay
 
