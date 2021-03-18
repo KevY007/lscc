@@ -1,4 +1,4 @@
-new SWATGateObject;
+
 
 InitPrisonMapping(playerid)
 {
@@ -1113,26 +1113,13 @@ CreatePrisonMapping()
     return 1;
 }
 
-ResetSwatGate()
-{
-    DestroyDynamicObject(SWATGateObject);
-    SWATGateObject = CreateDynamicObject(971, 262.695495, -1639.442016, 20.109384, 0.000000, 0.000000, -100.000007, -1, -1, -1); 
-    return 1;    
-}
-
-OpenSwatGate()
-{
-    MoveDynamicObject(SWATGateObject, 262.695495, -1639.442016, 25.849445, 0.75);
-    return 1;
-}
-
 CreateSWATSpawnMapping()
 {
     CreateDynamicObject(18757, 287.787536, -1609.638671, 33.894630, 0.000000, 0.000000, 80.000106, -1, -1, -1); 
     CreateDynamicObject(18756, 287.787536, -1609.638671, 33.894630, 0.000000, 0.000000, 80.000106, -1, -1, -1); 
     CreateDynamicObject(18756, 287.787536, -1609.638671, 18.764610, 0.000000, 0.000000, 80.000106, -1, -1, -1); 
     CreateDynamicObject(18757, 287.787536, -1609.638671, 18.764610, 0.000000, 0.000000, 80.000106, -1, -1, -1); 
-    SWATGateObject = CreateDynamicObject(971, 262.695495, -1639.442016, 20.109384, 0.000000, 0.000000, -100.000007, -1, -1, -1); 
+    CreateDynamicObject(971, 262.695495, -1639.442016, 20.109384, 0.000000, 0.000000, -100.000007, -1, -1, -1); 
     CreateDynamicObject(19912, 261.978851, -1643.501708, 14.135274, 0.000000, 0.000000, -100.000007, -1, -1, -1); 
     CreateDynamicObject(19912, 261.978851, -1643.501708, 25.075305, 0.000000, 0.000000, -100.000007, -1, -1, -1); 
     CreateDynamicObject(19912, 261.664184, -1645.284912, 12.145289, 0.000000, 90.000000, -100.000007, -1, -1, -1); 

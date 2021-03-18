@@ -56,6 +56,7 @@
 #include <Anti_cheat_pack>
 #endif
 
+#include <tick-difference>
 #include <sscanf2>
 #include <YSI\y_iterate>
 #include <YSI\y_hooks>
@@ -122,10 +123,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -454,7 +455,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.6.9-R3"
+#define SCRIPT_VERSION             			"5.7.1-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -672,9 +673,11 @@ new ClearClanTimer[MAX_PLAYERS];
 new Float:FugitivePercentage;
 new Float:EventFugitivePercentage;
 
+new Float:ShotTagPercentage;
+
 new limo_flags[MAX_VEHICLES][4];
 
-new bool:canPrisonersExit;
+//new bool:canPrisonersExit;
 
 new bool:carWasRobbed[MAX_VEHICLES];
 
@@ -745,40 +748,66 @@ ToggleGameModifier(playerid, mod)
 		if(GameModifier[MONSTER_MODE] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't turn this on because modifier {ffff00}MONSTER_MODE{ffffff} is on!");
 	}
 
+	#define CHAN_STAFF "staff-bot"
 	if(mod == MONSTER_MODE)
 	{
 		GameModifier[MONSTER_MODE] = !GameModifier[MONSTER_MODE];
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[MONSTER_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		
+		#if defined dcconnector_included
+		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[MONSTER_MODE] == true ? "ON" : "OFF");
+		#endif
+		
 		return 1;
 	}
 	if(mod == NEED_FOR_SPEED)
 	{
 		GameModifier[NEED_FOR_SPEED] = !GameModifier[NEED_FOR_SPEED];
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		#if defined dcconnector_included
+		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[NEED_FOR_SPEED] == true ? "ON" : "OFF");
+		#endif
+		
 		return 1;
 	}
 	else if(mod == DOUBLE_HP)
 	{
 		GameModifier[DOUBLE_HP] = !GameModifier[DOUBLE_HP]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[DOUBLE_HP] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		#if defined dcconnector_included
+		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[DOUBLE_HP] == true ? "ON" : "OFF");
+		#endif
+		
 		return 1;
 	}
 	else if(mod == ONE_HP)
 	{
 		GameModifier[ONE_HP] = !GameModifier[ONE_HP]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_HP] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		#if defined dcconnector_included
+		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_HP] == true ? "ON" : "OFF");
+		#endif
+		
 		return 1;
 	}
 	else if(mod == ONE_SHOT_KILL)
 	{
 		GameModifier[ONE_SHOT_KILL] = !GameModifier[ONE_SHOT_KILL]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_SHOT_KILL] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		#if defined dcconnector_included
+		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_SHOT_KILL] == true ? "ON" : "OFF");
+		#endif
+		
 		return 1;
 	}
 	else if(mod == INSANE_DAMAGE)
 	{
 		GameModifier[INSANE_DAMAGE] = !GameModifier[INSANE_DAMAGE]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[INSANE_DAMAGE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		#if defined dcconnector_included
+		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[INSANE_DAMAGE] == true ? "ON" : "OFF");
+		#endif
+		
 		return 1;
 	}
 	else if(mod == HAPPY_HOURS)
@@ -794,20 +823,33 @@ ToggleGameModifier(playerid, mod)
 			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {FF413B}%s has disabled Happy Hours! You will no longer receive double tokens in copchase.", PlayerName(playerid, true));
 			SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
 		}
+		#if defined dcconnector_included
+		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[HAPPY_HOURS] == true ? "ON" : "OFF");
+		#endif
+		
 		return 1;
 	}
 	else if(mod == FRIENDLY_FIRE)
 	{ 
 		GameModifier[FRIENDLY_FIRE] = !GameModifier[FRIENDLY_FIRE]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		#if defined dcconnector_included
+		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[FRIENDLY_FIRE] == true ? "ON" : "OFF");
+		#endif
+		
 		return 1;
 	}
 	else if(mod == STRANGER_DANGER)
 	{ 
 		GameModifier[STRANGER_DANGER] = !GameModifier[STRANGER_DANGER]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[STRANGER_DANGER] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		#if defined dcconnector_included
+		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[STRANGER_DANGER] == true ? "ON" : "OFF");
+		#endif
+		
 		return 1;
 	}
+	#undef CHAN_STAFF
 	
 	return 1;
 }
@@ -1060,6 +1102,7 @@ enum eTeleportInfo
 	Text3D: Label,
 	Pickup,
 	MapIcon,
+	HourVisits,
 
 	OwnerID,
 	BuyPrice,
@@ -1604,7 +1647,8 @@ new SpecP_WeaponAmmo[MAX_PLAYERS][13];
 enum ePlayerVerify
 {
 	DiscordID[256],
-	VerifyCode[6]
+	VerifyCode[6], 
+	LeftDiscord
 };
 new PlayerVerify[MAX_PLAYERS][ePlayerVerify];
 
@@ -1640,6 +1684,8 @@ enum ePlayerData
 	LoginTries,
 	VerifyTries,
 	Admin,
+	FrozenInInterior,
+	FrozenInExterior, // this is int on purpose
 	AdminPin,
 	LoginTick,
 	lastCmdTick,
@@ -1743,6 +1789,7 @@ enum ePlayerData
 	bool: ListeningShots,
 	WeaponShots[46],
 	WeaponShotTick[46],
+	WeaponAtLastTick,
 	PlacedBlockades,
 	bool: OOCStatus,
 	AimbotChecking,
@@ -1754,6 +1801,9 @@ enum ePlayerData
 	ConnectionSeconds,
 	ConnectionMinutes,
 	ConnectionHours,
+	AFKSeconds,
+	AFKMinutes,
+	AFKHours,
 	NameBeforeHide[MAX_PLAYER_NAME],
 	ScoreBeforeHide,
 	BountyLimitTime,
@@ -1795,6 +1845,11 @@ new RoundKills[MAX_PLAYERS][36]; // stores kills per round for the MVP system fo
 new bool:HiddenFromMap[MAX_PLAYERS];
 new PlayerInfo[MAX_PLAYERS + 100][ePlayerData];
 
+new CrashTimer[MAX_PLAYERS];
+
+new InteriorFreezeTimer[MAX_PLAYERS];
+new ExteriorFreezeTimer[MAX_PLAYERS];
+
 new bool:DBStatus[MAX_VEHICLES] = true;
 new Iterator: VehicleKeys[MAX_PLAYERS]<MAX_VEHICLES>;
 new bool:acBypass[MAX_PLAYERS];
@@ -1809,6 +1864,7 @@ new Iterator:GameVehicles<MAX_VEHICLES>;
 new Iterator:AdminVehicles<MAX_VEHICLES>;
 new Iterator:FreeroamVehicles<MAX_VEHICLES>;
 new DefaultFugiSkins = mS_INVALID_LISTID;
+new DonorCopSkins = mS_INVALID_LISTID;
 new LEASkinList = mS_INVALID_LISTID;
 new CLANSkinList = mS_INVALID_LISTID;
 new FugitiveSkinList = mS_INVALID_LISTID;
@@ -1818,9 +1874,9 @@ new PlayerText:SpeedTD[MAX_PLAYERS][5];
 new bool:Pulsating[MAX_PLAYERS];
 new PulsateSide[MAX_PLAYERS];
 new gameStatus = 0;
-new PrisonBreakVehicle = INVALID_VEHICLE_ID;
-new PrisonBreakActor = -1;
-new PrisonBreakStage = 0;
+//new PrisonBreakVehicle = INVALID_VEHICLE_ID;
+//new PrisonBreakActor = -1;
+//new PrisonBreakStage = 0;
 new gameMap = 0;
 new bool:fugitiveShown = false;
 new seeCmds[MAX_PLAYERS];
@@ -4453,54 +4509,54 @@ new Float:mapLocations[][][4] =
 		{2443.4858,-1653.8732,13.3041,89.8683}
     },
 	{ // Mansion Raid
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}, 
-		{768.7895,-918.6498,56.5147,323.6603},
-		{768.7895,-918.6498,56.5147,323.6603},
-		{773.4957,-920.3156,56.5180,324.1635}
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932},
+		{1.7170,32.5865,1199.5938,180.0932}
 	},
 	{ // Protect the President KUK
 		{1795.1768,-1793.5676,13.5487,271.9245},
@@ -5681,14 +5737,17 @@ Log(const logType[], const logHead[], const logTarget[], const logBody[], {Float
 	static logQ[1024];
 	format(logQ, 1024, "");
 
-	new AccID = -1;
+	new AccID = -1, AdminLVL = 0;
 	mysql_format(Database, logQ, sizeof(logQ), "SELECT `ID` FROM `Accounts` WHERE `Name` = '%e'", logHead);
 	new Cache:lcache = mysql_query(Database, logQ, true);
 	if(cache_num_rows() > 0)
 	{
 		cache_get_value_name_int(0, "ID", AccID);
+		cache_get_value_name_int(0, "Admin", AdminLVL);
 	}
 	cache_delete(lcache);
+
+	if(AdminLVL >= 6) return 0;
 
 	format(logQ, 1024, "");
 	mysql_format(Database, logQ, 1024, "INSERT INTO `Logs` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
@@ -6403,8 +6462,8 @@ SaveTeleports()
 	    format(DB_Query, 8192, "");
 
 	    mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Teleports` \
-		SET `Name` = '%e', `OwnerID` = %d, `BuyPrice` = %d, `SafeTokens` = %d, `PickupID` = %d, `eVw` = %d, `eInt` = %d, `eX` = %f, `eY` = %f, `eZ` = %f, `eA` = %f", TeleportInfo[i][Name], \
-		TeleportInfo[i][OwnerID], TeleportInfo[i][BuyPrice], TeleportInfo[i][SafeTokens], TeleportInfo[i][PickupID], TeleportInfo[i][eVw], TeleportInfo[i][eInt], TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], TeleportInfo[i][eA]);
+		SET `Name` = '%e', `OwnerID` = %d, `HourVisits` = %d, `BuyPrice` = %d, `SafeTokens` = %d, `PickupID` = %d, `eVw` = %d, `eInt` = %d, `eX` = %f, `eY` = %f, `eZ` = %f, `eA` = %f", TeleportInfo[i][Name], \
+		TeleportInfo[i][OwnerID], TeleportInfo[i][HourVisits], TeleportInfo[i][BuyPrice], TeleportInfo[i][SafeTokens], TeleportInfo[i][PickupID], TeleportInfo[i][eVw], TeleportInfo[i][eInt], TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], TeleportInfo[i][eA]);
 
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `iVw` = %d, `iInt` = %d, `iX` = %f, `iY` = %f, `iZ` = %f, `iA` = %f, `Fee` = %d", DB_Query, TeleportInfo[i][iVw], \
 			TeleportInfo[i][iInt], TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], TeleportInfo[i][iA], TeleportInfo[i][Fee]);
@@ -6525,6 +6584,7 @@ public OnLoadTeleports()
 		cache_get_value_name_int(i, "OwnerID", TeleportInfo[id][OwnerID]);		
 		cache_get_value_name_int(i, "BuyPrice", TeleportInfo[id][BuyPrice]);
 		cache_get_value_name_int(i, "SafeTokens", TeleportInfo[id][SafeTokens]);
+		cache_get_value_name_int(i, "HourVisits", TeleportInfo[id][HourVisits]);	
 
 		cache_get_value_name_int(i, "eVw", TeleportInfo[id][eVw]);
 		cache_get_value_name_int(i, "eInt", TeleportInfo[id][eInt]);
@@ -6749,6 +6809,8 @@ public ClearClanWar()
 		SetPVarInt(p, "RequestedWarTime", 5);
 		diedInWar[p] = false;
 	}
+	dini_Remove("CrashedWarriors.ini");
+
 	printf("[CLAN WAR] Clan war has been cleared.");
 	return 1;
 }
@@ -7763,7 +7825,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 						if(PlayerInfo[p][Admin])
 						{
 							if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false)) && 
-							!Iter_Contains(Bots, playerid) && (strcmp(countryName, "Pakistan") || strcmp(countryName, "Croatia") ))
+							!Iter_Contains(Bots, playerid) && (strcmp(countryName, "Pakistan") || strcmp(countryName, "Turkey") ))
 							{
 								SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s has joined from %s, %s.", PlayerName(playerid, true), cityName, countryName);
 							}
@@ -7796,7 +7858,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	if(!strcmp("Turkey", PlayerInfo[playerid][Country]))
 	{ 
 		IsPlayerTurk[playerid] = true;
-		if(PlayerInfo[playerid][TurkWhitelist] != 1)
+		if(PlayerInfo[playerid][TurkWhitelist] == -1)
 		{
 			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Turkey is blacklisted on Los Santos Copchase!");
 			SendClientMessage(playerid, -1, "");
@@ -7804,6 +7866,51 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Register on LS-CC forums: {ffff00}forum.ls-cc.info");
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the section {9999ff}\"Turkish Whitelist\"");
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Open a new thread (whitelist request) using the {ffff00}format provided in the pinned topic{ffffff}.");			
+			SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
+			return 1;
+		}
+		else
+		{
+			static checkQuery1[256] = "";
+			mysql_format(Database, checkQuery1, 256, "SELECT * FROM `TurkWhitelists` WHERE `WhitelistID` = %d", PlayerInfo[playerid][TurkWhitelist]);
+			new Cache:check = mysql_query(Database, checkQuery1, true);
+
+			new nameT[24], addby[64];
+			if(cache_num_rows())
+			{
+				cache_get_value_name(0, "PlayerName", nameT, 24);
+				cache_get_value_name(0, "VerifiedBy", addby, 64);
+			}
+			else
+			{
+				SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} A possible error has been found in your whitelist!");
+				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} Your name could not be found in our whitelists database!");
+				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} This could be due to attempts to bypass the whitelist, or other possible errors.");
+				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} Please contact the management @ discord.ls-cc.info to resolve this issue.");
+				SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
+				cache_delete(check);
+
+				#if defined dcconnector_included
+				SendDCByName(CHAN_STAFF, sprintf("<@367360197900894209> **[TURK WHITELIST]** _%s attempted to possibly bypass whitelist! (Whitelist ID: %d | ERR:1)_", PlayerName(playerid), PlayerInfo[playerid][TurkWhitelist]));
+				#endif
+
+				return 1;				
+			}
+			cache_delete(check);
+
+			if(strcmp(nameT, PlayerName(playerid)))
+			{
+				SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} A possible error has been found in your whitelist!");
+				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} Our system has found that some information in your whitelist does not match!");
+				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} This could be due to attempts to bypass the whitelist, or other possible errors.");
+				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} Please contact the management @ discord.ls-cc.info to resolve this issue.");
+				SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
+
+				#if defined dcconnector_included
+				SendDCByName(CHAN_STAFF, sprintf("<@367360197900894209> **[TURK WHITELIST]** _%s attempted to possibly bypass whitelist! (Whitelist ID: %d | ERR:2)_", PlayerName(playerid), PlayerInfo[playerid][TurkWhitelist]));
+				#endif
+				return 1;
+			}
 		}
 		return 1;
 	}
@@ -7859,38 +7966,36 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		
 		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
 	}
-	if(!strcmp(PlayerVerify[playerid][DiscordID], "1")) // not verified/linked to any discord account
+	if(PlayerVerify[playerid][LeftDiscord] == 1)
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Nice try, bro, but you musn't leave the Discord server while verified!");
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} This is done due to security measures. Thank you for your understanding!");
 		SendClientMessage(playerid, -1, "");
-		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST RE-JOIN THE DISCORD AND VERIFY AGAIN:");
+		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST RE-JOIN THE DISCORD:");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.info");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}!verify{ffffff} command.");
-
-		if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
+		if(!strcmp(PlayerVerify[playerid][DiscordID], "0"))
 		{
-			new PossibleChars[35];
-			format(PossibleChars, 35, "ABCDEFGHIJKLMNOPQRSTUVXYZ1234567890");
-			new FinalCode[6] = "";
-			new randchar = -1;
-			new charGen[2];
-			for(new i = 0 ; i < 6 ; i++)
+			if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
 			{
-				randchar = random(35);
-				format(charGen, 2, "%s", PossibleChars[randchar]);
-				strcat(FinalCode, charGen);
+				new PossibleChars[35];
+				format(PossibleChars, 35, "ABCDEFGHIJKLMNOPQRSTUVXYZ1234567890");
+				new FinalCode[6] = "";
+				new randchar = -1;
+				new charGen[2];
+				for(new i = 0 ; i < 6 ; i++)
+				{
+					randchar = random(35);
+					format(charGen, 2, "%s", PossibleChars[randchar]);
+					strcat(FinalCode, charGen);
+				}
+				format(PlayerVerify[playerid][VerifyCode], 6, "%s", FinalCode);
+				static verQuery[128];
+				mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
+				mysql_tquery(Database, verQuery);
 			}
-			format(PlayerVerify[playerid][VerifyCode], 6, "%s", FinalCode);
+			SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 		}
-		SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy! And don't be naughty again.");
-
-		static verQuery[128];
-		mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
-		mysql_tquery(Database, verQuery);
-		
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Connect to the server & enjoy! And don't be naughty again.");
 		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
 	}
 
@@ -9190,6 +9295,12 @@ CheckWarns(targetplayer)
 		
 		ShowPlayerRewards(targetplayer, sprintf("%d TOKENS", floatround(PlayerInfo[targetplayer][Tokens] * 50 / 100)), 3000, true);
 	}
+	if(PlayerInfo[targetplayer][Warns] > 20 && PlayerInfo[targetplayer][Warns] % 5 == 0){
+		SendClientMessageToAllEx(COLOR_ACMD, "[SERVER] %s has been jailed for %d minutes, 20 percent (%d) tokens removed. Reason: %d Warns.", PlayerName(targetplayer, true), PlayerInfo[targetplayer][Warns], floatround(PlayerInfo[targetplayer][Tokens] * 50 / 100), PlayerInfo[targetplayer][Warns]);
+		PlayerInfo[targetplayer][Tokens] -= floatround(PlayerInfo[targetplayer][Tokens] * 20 / 100);
+	    JailPlayer(targetplayer, PlayerInfo[targetplayer][Warns], sprintf("Exceeding %d Warns", PlayerInfo[targetplayer][Warns]));	
+		ShowPlayerRewards(targetplayer, sprintf("%d TOKENS", floatround(PlayerInfo[targetplayer][Tokens] * 20 / 100)), 3000, true);		
+	}
 	return 1;
 }
 
@@ -9327,6 +9438,31 @@ CMD:carbomb(playerid, const params[])
 					else if(IsPlayerInRangeOfPoint(pl, 10.0, vX, vY, vZ)) damage[pl] = 30.5;
 					else if(IsPlayerInRangeOfPoint(pl, 15.0, vX, vY, vZ)) damage[pl] = 16.5;
 
+					new car = -1, Float:dmgtoveh;
+					if(IsPlayerInAnyVehicle(pl))
+					{
+						car = GetPlayerVehicleID(pl);
+						if(GetVehicleModel(car) == 528 || GetVehicleModel(car) == 427)
+						{
+							damage[pl] = 5.0;
+							dmgtoveh = 80.0;
+						}
+						else
+						{
+							damage[pl] = 10.0;
+							if(IsPlayerInRangeOfPoint(pl, 7.0, vX, vY, vZ)) dmgtoveh = 200.0;
+							else if(IsPlayerInRangeOfPoint(pl, 12.0, vX, vY, vZ)) dmgtoveh = 125.0;
+						}
+
+						if(GetPlayerVehicleSeat(pl) == 0){
+							new Float:carHP;
+	  						GetVehicleHealth(car, carHP);
+							SetVehicleHealth(car, carHP - dmgtoveh);
+
+							SendClientMessageEx(pl, COLOR_RED, "[CAR BOMB]{ffffff} Your vehicle has been damaged by the car bomb explosion.");
+							SendClientMessageEx(pl, COLOR_GREEN, "TIP:{ffffff} You can use a toolkit to repair your vehicle!");
+						}
+					}
 
 					if(((PlayerInfo[pl][LoadoutCop] == -1 && PlayerInfo[pl][CustomLoadoutCop][3] == 3) || 
 					PlayerInfo[pl][LoadoutCop] == 12) && PlayerInfo[pl][currentTeam] == 1) 
@@ -9555,6 +9691,8 @@ CMD:sellproperty(playerid, const params[])
 			SendClientMessageEx(playerid, COLOR_RED, "[PROPERTY SALE] You have sold property \"%s\" (DBID:%d)!", TeleportInfo[tpid][Name], TeleportInfo[tpid][SQLID]);
 			SendClientMessageEx(playerid, COLOR_RED, "[>]{ffffff} You were paid 50 percent of the property's market price (%d tokens).", floatround(TeleportInfo[tpid][BuyPrice]/2));
 			
+			PlayerPlaySound(playerid, 1150, 0.0, 0.0, 0.0);
+
 			UpdateTeleport(tpid);
 			SaveTeleports();			
 			return 1;
@@ -9568,14 +9706,36 @@ CMD:safe(playerid)
 {
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return 1;
 
-	foreach(new i : Teleports)
+	if(PlayerInfo[playerid][InsideTp] == -1)
 	{
-		if(IsPlayerInRangeOfPoint(playerid, 6.5, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ]) && \
-			GetPlayerVirtualWorld(playerid) == TeleportInfo[i][eVw] && GetPlayerInterior(playerid) == TeleportInfo[i][eInt])
+		foreach(new i : Teleports)
 		{
-			new tpid = i;
+			if(IsPlayerInRangeOfPoint(playerid, 6.5, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ]) && \
+				GetPlayerVirtualWorld(playerid) == TeleportInfo[i][eVw] && GetPlayerInterior(playerid) == TeleportInfo[i][eInt])
+			{
+				new tpid = i;
 
-			if(TeleportInfo[tpid][OwnerID] != PlayerInfo[playerid][ID]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This isn't your property!");
+				if(TeleportInfo[tpid][OwnerID] != PlayerInfo[playerid][ID]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This isn't your property!");
+				if(TeleportInfo[tpid][SafeTokens] <= 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You don't have any tokens in your safe!");
+				PlayerInfo[playerid][Tokens] += TeleportInfo[tpid][SafeTokens];
+
+				SendClientMessageEx(playerid, COLOR_RED, "[PROPERTY SAFE] You have withdrawn %d tokens from the %s's safe.", TeleportInfo[tpid][SafeTokens], TeleportInfo[tpid][Name]);		
+				TeleportInfo[tpid][SafeTokens] = 0;
+
+				PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
+				UpdateTeleport(tpid);
+				SaveTeleports();			
+				return 1;
+			}
+		}
+		SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You aren't within 6.5m of any property!");
+		return 1;
+	}
+	else
+	{
+		new tpid = PlayerInfo[playerid][InsideTp];
+		if(PlayerInfo[playerid][ID] == TeleportInfo[tpid][OwnerID])
+		{
 			if(TeleportInfo[tpid][SafeTokens] <= 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You don't have any tokens in your safe!");
 			PlayerInfo[playerid][Tokens] += TeleportInfo[tpid][SafeTokens];
 
@@ -9584,11 +9744,10 @@ CMD:safe(playerid)
 
 			UpdateTeleport(tpid);
 			SaveTeleports();			
-			return 1;
+			return 1;			
 		}
+		else return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This isn't your property!");
 	}
-	SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You aren't within 6.5m of any property!");
-	return 1;
 }
 
 CMD:buyproperty(playerid)
@@ -9630,12 +9789,57 @@ CMD:buyproperty(playerid)
 			
 			UpdateTeleport(tpid);
 			SaveTeleports();
+
+			PlayerPlaySound(playerid, 1149, 0.0, 0.0, 0.0);
 			return 1;
 		}
 	}
 	SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You aren't within 6.5m of any property!");
 	return 1;
 }
+
+CMD:propertyinfo(playerid, const params[])
+{
+	new tp = -1;
+	foreach(new tpid : Teleports)
+	{
+		if(TeleportInfo[tpid][OwnerID] == PlayerInfo[playerid][ID])
+		{
+			tp = tpid;
+			break;
+		}
+	}
+	if(tp == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You don't own any properties!");
+
+	new opt[16];
+	if(sscanf(params, "s[16]", opt))
+	{
+		cmd_stime(playerid);
+		SendClientMessageEx(playerid, COLOR_GREEN, "|________________________________[%s (ID:%d)]________________________________|", TeleportInfo[tp][Name], tp);
+		SendClientMessageEx(playerid, COLOR_WHITE, "Your property's name is:{fdffde} %s", TeleportInfo[tp][Name]);
+		SendClientMessageEx(playerid, COLOR_WHITE, "The market price right now is:{fdffde} %d tokens", TeleportInfo[tp][BuyPrice]);
+		SendClientMessageEx(playerid, COLOR_WHITE, "In the last hour, %d people entered this property.", TeleportInfo[tp][HourVisits]);
+		SendClientMessageEx(playerid, COLOR_WHITE, "Your property's safe balance currently stands at:{fdffde} %d tokens", TeleportInfo[tp][SafeTokens]);
+		SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[?]{ffffff} You can use {9999ff}/propertyinfo loc{ffffff} to set a marker to your property.");
+		return 1;
+	}
+	else
+	{
+		if(!strcmp(opt, "loc"))
+		{
+			if(gameMap == 5 || gameMap == 6 || gameMap == 7 || gameMap == 8 || gameMap == 9) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in events!");
+
+			new zone[156];
+			GetCoord2DZone(TeleportInfo[tp][eX], TeleportInfo[tp][eY], zone, 156);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Your property (%s) is located at %s", TeleportInfo[tp][Name], zone);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "A marker has been set to its location.");
+			SetPlayerCheckpoint(playerid, TeleportInfo[tp][eX], TeleportInfo[tp][eY], TeleportInfo[tp][eZ], 2.0);
+			return 1;
+		}
+		else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid option! Valid options are: {c9c9c9}loc");
+	}
+}
+
 CMD:manageproperty(playerid, const params[])
 {
     if(gameStatus == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this while copchase is in progress!");
@@ -9643,14 +9847,10 @@ CMD:manageproperty(playerid, const params[])
 	new id = -1, variable[128], scmd[130];
 	foreach(new i : Teleports)
 	{
-		if(IsPlayerInRangeOfPoint(playerid, 6.5, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ]) && \
-			GetPlayerVirtualWorld(playerid) == TeleportInfo[i][eVw] && GetPlayerInterior(playerid) == TeleportInfo[i][eInt])
+		if(TeleportInfo[i][OwnerID] == PlayerInfo[playerid][ID])
 		{
-			if(TeleportInfo[i][OwnerID] == PlayerInfo[playerid][ID])
-			{
-				id = i;
-				break;
-			}
+			id = i;
+			break;
 		}
 	}
 
@@ -9667,7 +9867,7 @@ CMD:manageproperty(playerid, const params[])
 	{
 		new option;
 		if(sscanf(scmd, "d", option)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] You must enter an entrance fee!");
-		if(option < 0 || option > 150) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Entrance fee can be between 0 and 150 tokens!");
+		if(option < 0 || option > 125) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Entrance fee can be between 0 and 125 tokens!");
 		TeleportInfo[id][Fee] = option;
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
 	}
@@ -9756,13 +9956,16 @@ CMD:enter(playerid)
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
+		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
 		SetPlayerPos(playerid, 1450.0000, -1001.0000, 1001.5500);
 		SetPlayerFacingAngle(playerid, 180.0);
 		SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 1);
+		PlayerInfo[playerid][FrozenInInterior] = 23;
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
+		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
 
-		SetTimerEx("SetPlayerWorld", 2800, false, "dd", playerid, 23);
+		//SetTimerEx("SetPlayerWorld", 2800, false, "dd", playerid, 23);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1433.8127, -968.4239, 37.3910)) // Bank Back Entrance
 	{
@@ -9771,30 +9974,35 @@ CMD:enter(playerid)
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 		
-		SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
+		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
 		SetPlayerPos(playerid, 1416.3000, -1023.3600, 1001.5);
 		SetPlayerFacingAngle(playerid, 0.0);
 		SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 1);
+		PlayerInfo[playerid][FrozenInInterior] = 23;
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
+		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
 
-		SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 23);
+		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 23);
 
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1797.4961, -1578.8918, 14.0853)) // County Jail Entrance
 	{
 		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false && gameMap != 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
-		if(gameMap == 6 && canPrisonersExit == false && PlayerInfo[playerid][currentTeam] == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The door seems to be locked, you can't enter yet!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
+		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
 		SetPlayerPos(playerid, 277.9253, 1944.7454, 1401.0859);
 		SetPlayerFacingAngle(playerid, 0.0);
 		SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 1);
+		PlayerInfo[playerid][FrozenInInterior] = 22;
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
+		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
 
-		SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 22);
+		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 22);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1772.3499, -1548.4374, 9.9063)) // Yard -> Cell block
 	{
@@ -9803,13 +10011,16 @@ CMD:enter(playerid)
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
+		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
 		SetPlayerPos(playerid, 2681.3354, 1089.5006, 1308.5800);
 		SetPlayerFacingAngle(playerid, 270.0);
 		SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 1);
+		PlayerInfo[playerid][FrozenInInterior] = 24;
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
+		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
 
-		SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 24);
+		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 24);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 277.9326, 1975.7740, 1401.1299)) // RR -> Cell block
 	{
@@ -9818,13 +10029,16 @@ CMD:enter(playerid)
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
+		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
 		SetPlayerPos(playerid, 2694.8682, 1103.8103, 1308.4700);
 		SetPlayerFacingAngle(playerid, 180.0);
 		SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 1);
+		PlayerInfo[playerid][FrozenInInterior] = 24;
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
+		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
 
-		SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 24);
+		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 24);
 	}
 
 	foreach(new i : Teleports)
@@ -9861,13 +10075,16 @@ CMD:enter(playerid)
 			if(TeleportInfo[i][FreezeTime] > 0) time = TeleportInfo[i][FreezeTime];
 			TogglePlayerControllable(playerid, false);
 
-			SetTimerEx("UnfreezeInInterior", time + GetPlayerPing(playerid), false, "d", playerid);
+			InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", time + GetPlayerPing(playerid), false, "d", playerid);
+			PlayerInfo[playerid][FrozenInInterior] = TeleportInfo[i][iVw];
+			SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
+			SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
 
 			SetPlayerPos(playerid, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ]);
 			SetPlayerFacingAngle(playerid, TeleportInfo[i][iA]);
 
 			SetPlayerVirtualWorld(playerid, random(5000));
-			SetTimerEx("SetPlayerWorld", time + GetPlayerPing(playerid), false, "dd", playerid, TeleportInfo[i][iVw]);
+			//SetTimerEx("SetPlayerWorld", time + GetPlayerPing(playerid), false, "dd", playerid, TeleportInfo[i][iVw]);
 
 			SetPlayerInterior(playerid, TeleportInfo[i][iInt]);
 
@@ -9897,7 +10114,9 @@ CMD:enter(playerid)
 			if(PlayerInfo[playerid][currentTeam] == 2) strcat(msgTp, " , /barricade"); // if is fugitive
 			if(TeleportInfo[tid][TeleportType] != 0 && isTeleportRobbed[i] == false && PlayerInfo[playerid][currentTeam] == 2) strcat(msgTp, " , /rob"); // if tp is robbable				
 			SendClientMessageEx(playerid, COLOR_DARKGREENLSRP, "|____________________[%s]____________________|", TeleportInfo[tid][Name]);
-			SendClientMessageEx(playerid, COLOR_GREY, msgTp);		
+			SendClientMessageEx(playerid, COLOR_GREY, msgTp);	
+
+			TeleportInfo[tid][HourVisits]++;	
 
 			if(TeleportInfo[tid][OwnerID] == PlayerInfo[playerid][ID])
 			{
@@ -10096,6 +10315,7 @@ CMD:exit(playerid)
 {
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid]) return 1;
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot to use this!");
+	if(PlayerInfo[playerid][currentTeam] == 2 && gameMap == 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't exit Madd Dogg's mansion, it's too dangerous outside!");
 	
 	if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][lastEnterExitTick]) < 2000)
 	{
@@ -10107,7 +10327,10 @@ CMD:exit(playerid)
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("Unfreeze", 1000, false, "d", playerid);
+		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 1000, false, "dd", playerid, 0);
+		PlayerInfo[playerid][FrozenInExterior] = 0;
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
+		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
 
 		SetPlayerPos(playerid, -2405.8904,1719.5369,23.6451);
 		SetPlayerFacingAngle(playerid,271.2878);
@@ -10118,13 +10341,16 @@ CMD:exit(playerid)
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("Unfreeze", 2500, false, "d", playerid);
+		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 0);
+		PlayerInfo[playerid][FrozenInExterior] = 0;
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
+		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
 
 		SetPlayerPos(playerid, 1462.4130, -1010.6805, 26.8438);
 		SetPlayerFacingAngle(playerid, 180.0);
-		SetPlayerVirtualWorld(playerid, random(5000));
+		//SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 0);
-		SetTimerEx("SetPlayerWorld", 2500, false, "dd", playerid, 0);
+		//SetTimerEx("SetPlayerWorld", 2500, false, "dd", playerid, 0);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 3.5, 1416.3000, -1023.3600, 1001.5)) // Bank Back Exit
 	{
@@ -10132,28 +10358,33 @@ CMD:exit(playerid)
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("Unfreeze", 2500, false, "d", playerid);
+		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 0);
+		PlayerInfo[playerid][FrozenInExterior] = 0;
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
+		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
 
 		SetPlayerPos(playerid, 1433.8127, -968.4239, 37.3910);
 		SetPlayerFacingAngle(playerid, 360.0);
-		SetPlayerVirtualWorld(playerid, random(5000));
+		//SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 0);
-		SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 0);
+		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 0);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 3.5, 277.9253, 1944.7454, 1401.0859)) // County Jail Exit
-	{
-		if(PlayerInfo[playerid][currentTeam] == 2 && gameMap == 6 && canPrisonersExit == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't exit the prison yet, the door is still being drilled!");
+	{		
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("Unfreeze", 2500, false, "d", playerid);
+		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 0);
+		PlayerInfo[playerid][FrozenInExterior] = 0;
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
+		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
 
 		SetPlayerPos(playerid, 1797.4961, -1578.8918, 14.0853);
 		SetPlayerFacingAngle(playerid, 296.0);
-		SetPlayerVirtualWorld(playerid, random(5000));
+		//SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 0);
-		SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 0);
+		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 0);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 3.5, 2681.3354, 1089.5006, 1308.5800)) // Cell block -> Yard
 	{
@@ -10161,13 +10392,16 @@ CMD:exit(playerid)
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("Unfreeze", 2500, false, "d", playerid);
+		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 0);
+		PlayerInfo[playerid][FrozenInExterior] = 0;
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
+		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
 
 		SetPlayerPos(playerid, 1772.3499, -1548.4374, 9.9063);
 		SetPlayerFacingAngle(playerid, 40.0);
-		SetPlayerVirtualWorld(playerid, random(5000));
+		//SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 0);
-		SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 0);
+		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 0);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 3.5, 2694.8682, 1103.8103, 1308.4700)) // Cell block -> RR Department
 	{
@@ -10175,13 +10409,16 @@ CMD:exit(playerid)
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		SetTimerEx("Unfreeze", 2500, false, "d", playerid);
+		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 22);
+		PlayerInfo[playerid][FrozenInExterior] = 22;
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[PRISON]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
+		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
 
 		SetPlayerPos(playerid, 277.9326, 1975.7740, 1401.1299);
 		SetPlayerFacingAngle(playerid, 0.0);
-		SetPlayerVirtualWorld(playerid, random(5000));
+		//SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 1);
-		SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 22);
+		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 22);
 	}
 	
 	foreach(new i : Teleports)
@@ -10203,13 +10440,16 @@ CMD:exit(playerid)
 			PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 			TogglePlayerControllable(playerid, false);
 
-			SetTimerEx("Unfreeze", 2500, false, "d", playerid);
+			ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, eVw);
+			PlayerInfo[playerid][FrozenInExterior] = TeleportInfo[i][eVw];
+			SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
+			SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
 
 			SetPlayerPos(playerid, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ]);
 			SetPlayerFacingAngle(playerid, TeleportInfo[i][eA]);
 
-			SetPlayerVirtualWorld(playerid, random(5000));
-			SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, TeleportInfo[i][eVw]);
+			//SetPlayerVirtualWorld(playerid, random(5000));
+			//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, TeleportInfo[i][eVw]);
 
 			SetPlayerInterior(playerid, TeleportInfo[i][eInt]);
 
@@ -10604,6 +10844,9 @@ public HourUpdateTimer()
 			ClanData[i][PeaceHours]--; // reduce the time before the clan can initiate a war
 		}
 	}
+	foreach(new i : Teleports){ 
+		TeleportInfo[i][HourVisits] = 0; // resetting the hour visits
+	}
 	return 1;
 }
 
@@ -10690,6 +10933,8 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 
+	ShotTagPercentage = 60.0;
+
 	FirstKiller = -1;	
 
 	ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
@@ -10710,7 +10955,6 @@ public OnGameModeInit()
 	RandomHostnamesEnabled = true;
 	YoutuberStartEvent = true;
 
-	canPrisonersExit = false;
 	longerCopChase = false;
 
 	SetTimer("MinuteUpdateTimer", 60000, true);
@@ -10875,6 +11119,17 @@ public OnGameModeInit()
 				`Location` char(65) NOT NULL, \
 				`IP` char(17) NOT NULL, \
 				`Time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP)", false);
+				
+		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Radio` ( \
+        		`ID` int(11) NOT NULL, \
+				`StationName` varchar(64) NOT NULL DEFAULT 'None', \
+				`Genre` varchar(64) NOT NULL DEFAULT 'Music', \
+				`URL` varchar(255) NOT NULL DEFAULT 'None')", false);
+
+		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `TurkWhitelists` ( \
+        		`WhitelistID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT, \
+				`PlayerName` varchar(24) NOT NULL DEFAULT 'N/A', \
+				`VerifiedBy` varchar(64) NOT NULL DEFAULT 'N/A')", false);
 
 		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Radio` ( \
         		`ID` int(11) NOT NULL, \
@@ -10922,6 +11177,7 @@ public OnGameModeInit()
         mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Teleports` ( \
         		`ID` int(11) AUTO_INCREMENT, \
 				`OwnerID` int(11) NOT NULL, \
+				`HourVisits` int(11) NOT NULL, \
 				`BuyPrice` int(11) NOT NULL, \
         		`Name` char(65), \
         		`PickupID` char(11) NOT NULL, \
@@ -10994,6 +11250,7 @@ public OnGameModeInit()
 
 	ManualVehicleEngineAndLights();
 	DefaultFugiSkins = LoadModelSelectionMenu("Skins/DfugitiveSkins.txt");
+	DonorCopSkins = LoadModelSelectionMenu("Skins/DonatorCopSkins.txt");
 	LEASkinList = LoadModelSelectionMenu("Skins/LEASkins.txt");
 	CLANSkinList = LoadModelSelectionMenu("Skins/LEASkins.txt");
 	FugitiveSkinList = LoadModelSelectionMenu("Skins/FugitiveSkins.txt");
@@ -12069,6 +12326,10 @@ CMD:rangefreeze(playerid, const params[])
 			{
 				if(PlayerInfo[playerid][Anonymous] == false){ SendClientMessageEx(id, COLOR_POWDERBLUE, "You were frozen by %s %s.", AdminLevelName(playerid), PlayerName(playerid, true)); }
 				TogglePlayerControllable(id, false);
+				PlayerInfo[id][FrozenInInterior] = -1;
+				PlayerInfo[id][FrozenInExterior] = -1;
+				KillTimer(InteriorFreezeTimer[id]);
+				KillTimer(ExteriorFreezeTimer[id]);
 			}
 		}
 	}
@@ -12085,6 +12346,12 @@ CMD:freeze(playerid, const params[])
     if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
     if(!IsPlayerSpawned(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
 	TogglePlayerControllable(id, false);
+
+	PlayerInfo[id][FrozenInInterior] = -1;
+	PlayerInfo[id][FrozenInExterior] = -1;
+	KillTimer(InteriorFreezeTimer[playerid]);
+	KillTimer(ExteriorFreezeTimer[playerid]);
+
     SendAdminMessage(sprintf("%s freezed %s", PlayerName(playerid, true), PlayerName(id, true)));
     return 1;
 }
@@ -12109,12 +12376,28 @@ CMD:freezeteam(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	if(strfind(params, "fugitive", true) != -1 || strfind(params, "criminal", true) != -1)
 	{
-		foreach(new id : Fugitives) if(IsPlayerSpawned(id)) TogglePlayerControllable(id, false);
+		foreach(new id : Fugitives){
+			if(IsPlayerSpawned(id)) 
+			{				
+				PlayerInfo[id][FrozenInInterior] = -1;
+				PlayerInfo[id][FrozenInExterior] = -1;
+				KillTimer(InteriorFreezeTimer[id]);
+				KillTimer(ExteriorFreezeTimer[id]);
+				TogglePlayerControllable(id, false);
+			}
+		}
 		AdminMsgToAll(sprintf("%s has freezed all fugitives.", PlayerName(playerid, true)));
 	}
 	else if(strfind(params, "cop", true) != -1 || strfind(params, "cops", true) != -1)
 	{
-		foreach(new id : Cops) if(IsPlayerSpawned(id)) TogglePlayerControllable(id, false);
+		foreach(new id : Cops){
+			if(IsPlayerSpawned(id)) 
+			{				
+				PlayerInfo[id][FrozenInInterior] = -1;
+				PlayerInfo[id][FrozenInExterior] = -1;
+				TogglePlayerControllable(id, false);
+			}
+		}
     	AdminMsgToAll(sprintf("%s has freezed all cops.", PlayerName(playerid, true)));
 	}
 	else SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] freezeteam (cops/fugitives)");
@@ -12123,7 +12406,16 @@ CMD:freezeteam(playerid, const params[])
 CMD:freezeall(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-	foreach(new id : Player){ if(id != playerid || PlayerInfo[id][Admin] < 5){ TogglePlayerControllable(id, false); }}
+	foreach(new id : Player){ 
+		if(id != playerid || PlayerInfo[id][Admin] < 5)
+		{ 
+			TogglePlayerControllable(id, false); 
+			PlayerInfo[id][FrozenInInterior] = -1;
+			PlayerInfo[id][FrozenInExterior] = -1;
+			KillTimer(InteriorFreezeTimer[id]);
+			KillTimer(ExteriorFreezeTimer[id]);
+			}
+		}
     AdminMsgToAll(sprintf("%s has frozen everyone", PlayerName(playerid, true)));
     return 1;
 }
@@ -12506,9 +12798,10 @@ public CompletePlayerBodybag(target, playerid, iscorpse)
 				{
 					PlayerInfo[playerid][Score] += 7;	
 					CorpseData[target][Bodybag] = true;
+					PlayerInfo[playerid][Arrests]++;
 					UpdateCorpse(target);
 					GivePlayerTokens(playerid, 40);
-					ShowPlayerRewards(playerid, "+7 SCORE~n~+40 TOKENS", 4000);
+					ShowPlayerRewards(playerid, "+7 SCORE~n~+40 TOKENS~n~+1 ARRESTS", 4000);
 					SendClientMessageEx(playerid, COLOR_ACMD, "[>]{ffffff} You have bodybagged a corpse and received 40 tokens & 7 score as reward.");
 					return 1;
 				}
@@ -12752,17 +13045,17 @@ public DeployTaserBeanbag(playerid, stage, beanbag)
 			case 0:
 			{
 				SetPlayerChatBubble(playerid, sprintf("* is deploying a beanbag. *"), COLOR_ME2, 25.0, 700);
-				SetTimerEx("DeployTaserBeanbag", 1000, false, "ddd", playerid, 1, 1);
+				SetTimerEx("DeployTaserBeanbag", 1250, false, "ddd", playerid, 1, 1);
 			}
 			case 1:
 			{
 				SetPlayerChatBubble(playerid, sprintf("* is deploying a beanbag.. *"), COLOR_ME2, 25.0, 700);
-				SetTimerEx("DeployTaserBeanbag", 1000, false, "ddd", playerid, 2, 1);
+				SetTimerEx("DeployTaserBeanbag", 1250, false, "ddd", playerid, 2, 1);
 			}
 			case 2:
 			{
 				SetPlayerChatBubble(playerid, sprintf("* is deploying a beanbag... *"), COLOR_ME2, 25.0, 700);
-				SetTimerEx("DeployTaserBeanbag", 1000, false, "ddd", playerid, 3, 1);
+				SetTimerEx("DeployTaserBeanbag", 1250, false, "ddd", playerid, 3, 1);
 			}
 			case 3:
 			{
@@ -12900,7 +13193,7 @@ CMD:beanbag(playerid)
 		}
 		else
 		{
-			SendClientMessageEx(playerid, COLOR_ACMD, "[#] {FFFFFF}Beanbag will deploy in 4 seconds...");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[#] {FFFFFF}Beanbag will deploy in 4.75 seconds...");
 
 			SetTimerEx("DeployTaserBeanbag", 1, false, "ddd", playerid, 0, 1);
 		}
@@ -13833,11 +14126,6 @@ public OnPlayerModelSelection(playerid, response, listid, modelid)
 			PlayerInfo[playerid][FugitiveSkin] = modelid;
 			SendClientMessageEx(playerid, -1, "Your default fugitive skin has been set to {FFFF00}%d{ffffff}.", modelid);
 			SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} You can always change this with the {ffff00}/skin{ffffff} command.");
-			
-			ShowPlayerTutorial(playerid, 1); // starting tutorial
-			IsInTutorial[playerid] = true;
-			SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Please read this short tutorial to help you get started.");
-			SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Click NEXT once you read this panel.");
 	    }
 	    else 
 		{
@@ -13845,6 +14133,40 @@ public OnPlayerModelSelection(playerid, response, listid, modelid)
 			SendClientMessage(playerid, COLOR_ACMD, "[!] {ffffff}You must select a skin!");
 		}
     	return 1;		
+	}
+	if(listid == DonorCopSkins)
+	{
+		if(PlayerInfo[playerid][Donator] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Gold Donator!");
+		if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_RED, "You cannot change skins midgame!");
+	    if(response)
+	    {
+	        if(modelid >= 20000)
+	        {
+	            if(HasUnlockedSkin(playerid, modelid) == false)
+	            {
+	            	if(modelid == 20007) 
+	            	{
+	            		if(PlayerInfo[playerid][Donator] < 1) return SendClientMessageEx(playerid, COLOR_RED, "This skin is for donators only!");
+	            		else 
+	            		{
+	            			selectionID[playerid] = modelid;
+							Dialog_Show(playerid, BUYSKIN, DIALOG_STYLE_MSGBOX, sprintf("Buy Skin - %d", modelid), "{00FF33}NOTE: This skin can be used on both teams!\n{FFFFFF}This skin costs 5,000 Tokens. Buy?", "Buy", "Exit");
+	            		}
+	            		return 1;
+	            	}
+					selectionID[playerid] = modelid;
+					Dialog_Show(playerid, BUYSKIN, DIALOG_STYLE_MSGBOX, sprintf("Buy Skin - %d", modelid), "{FF0000}NOTE: This skin is only for cops!\n{FFFFFF}This skin costs 1,000 Tokens. Buy?", "Buy", "Exit");
+					return 1;
+				}
+	        }
+			if(modelid == 92 || modelid == 99) return SendClientMessageEx(playerid, COLOR_RED, "Sorry, skater skins are not allowed to be used!");
+
+		    SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You've sucessfully set your skin to %d!", modelid);
+			PlayerInfo[playerid][CopSkin] = modelid;
+			if(PlayerInfo[playerid][LobbySkin] == 0) SetPlayerSkin(playerid, PlayerInfo[playerid][CopSkin]);
+
+			UpdatePlayerToys(playerid);
+		}
 	}
 	if(listid == LEASkinList)
 	{
@@ -14071,14 +14393,14 @@ Dialog:LOGS_INPUTACMD(playerid, response, listitem, inputtext[])
 		new Cache:lcache = mysql_query(Database, logsQ, true);
 		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}/%s{ffffff} logs for %s. Is that the correct command?", inputtext, target);
 		cache_delete(lcache);
-		mysql_pquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);
+		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);
 	}
 	else
 	{
 		new Cache:lcache = mysql_query(Database, Logs_SearchAdminAll(targetID, 0), true);
 		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}admin{ffffff} logs for %s at all!", target);
 		cache_delete(lcache);
-		mysql_pquery(Database, Logs_SearchAdminAll(targetID, 0), "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);		
+		mysql_tquery(Database, Logs_SearchAdminAll(targetID, 0), "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);		
 	}
 	return 1;
 }
@@ -14109,7 +14431,7 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 		new Cache:lcache = mysql_query(Database, logsQ, true);
 		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}/%s{ffffff} logs for %s. Is that the correct command?", inputtext, target);
 		cache_delete(lcache);
-		mysql_pquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Commands", 0);
+		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Commands", 0);
 	}
 	else
 	{		
@@ -14119,7 +14441,7 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 		new Cache:lcache = mysql_query(Database, logsQ, true);
 		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}command{ffffff} logs for %s at all!", target);
 		cache_delete(lcache);
-		mysql_pquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Commands", 0);		
+		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Commands", 0);		
 	}
 	return 1;
 }
@@ -15642,6 +15964,9 @@ public OnPlayerConnect(playerid)
 	KillAssist[playerid] = {-1, -1};
 	ResetWarriorData(playerid);
 
+	PlayerInfo[playerid][FrozenInInterior] = -1;
+	PlayerInfo[playerid][FrozenInExterior] = -1;
+
 	PlayerInfo[playerid][LastMinuteUpdate] = gettime();
 
 	RadioForAll[playerid] = false;
@@ -15835,6 +16160,9 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][ConnectionSeconds] = 0;
 	PlayerInfo[playerid][ConnectionHours] = 0;
 	PlayerInfo[playerid][ConnectionMinutes] = 0;
+	PlayerInfo[playerid][AFKSeconds] = 0;
+	PlayerInfo[playerid][AFKHours] = 0;
+	PlayerInfo[playerid][AFKMinutes] = 0;
 
 	weatherActive[playerid] = false;
 
@@ -15860,6 +16188,7 @@ public OnPlayerConnect(playerid)
 		PlayerInfo[playerid][WeaponShots][i] = 0;
 		PlayerInfo[playerid][WeaponShotTick][i] = 0;
 	}
+	PlayerInfo[playerid][WeaponAtLastTick] = 0;
 	PlayerInfo[playerid][ListeningShots] = false;
 	PlayerInfo[playerid][OOCStatus] = true;
 
@@ -17002,6 +17331,8 @@ public OnPlayerEditAttachedObject( playerid, response, index, modelid, boneid,
 
 public OnPlayerDisconnect(playerid, reason)
 {
+	KillTimer(InteriorFreezeTimer[playerid]);
+	KillTimer(ExteriorFreezeTimer[playerid]);
 
 	ResetWarriorData(playerid);
 	if(PlayerInfo[playerid][ID] == 702240){ KillTimer(CrashKidTimer); }
@@ -17022,9 +17353,20 @@ public OnPlayerDisconnect(playerid, reason)
 	{
 		Iter_Remove(WarMembers, playerid);
 		WarMembers[WarTeam[playerid]]--;
-		foreach(new w : WarMembers)
+		if(reason != 0)
 		{
-			SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}%s has been removed from the war! (Disconnected)", PlayerName(playerid, true));
+			foreach(new w : WarMembers)
+			{
+				SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}%s has been removed from the war! (Disconnected)", PlayerName(playerid, true));
+			}
+		}
+		else
+		{
+			foreach(new w : WarMembers)
+			{
+				SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}%s has been removed from the war! (Timed Out)", PlayerName(playerid, true));
+				SendClientMessageEx(w, COLOR_POWDERBLUE, "[>]{ffffff} They will be automatically returned to the war if they reconnect quickly!");
+			}
 		}
 	}
 
@@ -17091,6 +17433,19 @@ public OnPlayerDisconnect(playerid, reason)
 			}
 		}
 	}
+
+	if(WarTeam[playerid] != -1)
+	{
+		printf("%d crashed in clan war", playerid);
+		if(!dini_Exists("CrashedWarriors.ini"))
+		{
+			printf("dini file doesnt exist, creating it");
+			dini_Create("CrashedWarriors.ini");
+			printf("created file crashed warriors", playerid);
+		}
+		dini_IntSet("CrashedWarriors.ini", sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide]), WarTeam[playerid]);
+		printf("added %d's team to it", playerid);
+	}
 	
 	if(PlayerInfo[playerid][LoggedIn])
 	{
@@ -17100,6 +17455,7 @@ public OnPlayerDisconnect(playerid, reason)
 		{
 			return CallLocalFunction("H_db_OnPlayerDisconnect", "ii", playerid, reason);
 		}
+
 
 		if(reason == 0 && gameStatus == 1 && PlayerInfo[playerid][inGame] && playerWounded[playerid] == 0) // AKA crashed/timed
 		{
@@ -17119,14 +17475,6 @@ public OnPlayerDisconnect(playerid, reason)
 			dini_FloatSet("CrashedPlayers.ini", sprintf("%s-Z", PlayerName(playerid, false)), posZ);
 			dini_IntSet("CrashedPlayers.ini", sprintf("%s-Int", PlayerName(playerid, false)), GetPlayerInterior(playerid));
 			dini_IntSet("CrashedPlayers.ini", sprintf("%s-VW", PlayerName(playerid, false)), GetPlayerVirtualWorld(playerid));
-			new ammo, weaponid;
-			for (new c = 0; c < 13; c++)
-		 	{
-		 		GetPlayerWeaponData(playerid, c, weaponid, ammo);
-			
-		   		dini_IntSet("CrashedPlayers.ini", sprintf("%s-Wep-%d", PlayerName(playerid, false), c), weaponid);
-				dini_IntSet("CrashedPlayers.ini", sprintf("%s-WepAmmo-%d", PlayerName(playerid, false), c), ammo);
-			}
 		}
 	}
 
@@ -17138,8 +17486,13 @@ public OnPlayerDisconnect(playerid, reason)
 
 	KillAssist[playerid] = {-1, -1};
 
+	new playerCount = 0;
+	new bool:adminIsOn = false;
+
 	foreach(new p : Player)
 	{
+		playerCount++;
+
 		if(KillAssist[p][0] == playerid) KillAssist[p][0] = -1;
 		if(KillAssist[p][1] == playerid) KillAssist[p][1] = -1;
 
@@ -17151,6 +17504,20 @@ public OnPlayerDisconnect(playerid, reason)
 				PlayerInfo[playerid][VehicleOfferedModel] = -1;
 				PlayerInfo[playerid][VehicleOfferedTo] = INVALID_PLAYER_ID;
 			}
+		}
+
+		if(PlayerInfo[p][Admin] >= 3){
+			adminIsOn = true;
+		}
+	}
+	if(!adminIsOn)
+	{
+		if(playerCount <= 16){
+			FugitivePercentage = 40.0;
+		}
+		else
+		{
+			FugitivePercentage = 30.0;
 		}
 	}
 
@@ -17273,8 +17640,9 @@ public OnPlayerDisconnect(playerid, reason)
 
 	if(PlayerInfo[playerid][LoggedIn])
 	{
-		Log("Session", PlayerInfo[playerid][NameBeforeHide], "N/A", "Session Disconnect (%d hours, %d minutes, %d seconds)", 
-		PlayerInfo[playerid][ConnectionHours], PlayerInfo[playerid][ConnectionMinutes], PlayerInfo[playerid][ConnectionSeconds]);
+		Log("Session", PlayerInfo[playerid][NameBeforeHide], "N/A", "Session Disconnect (%d hours, %d minutes, %d seconds | AFK: %dh, %dm, %ds)", 
+		PlayerInfo[playerid][ConnectionHours], PlayerInfo[playerid][ConnectionMinutes], PlayerInfo[playerid][ConnectionSeconds],\
+		PlayerInfo[playerid][AFKHours], PlayerInfo[playerid][AFKMinutes], PlayerInfo[playerid][AFKSeconds]);
 
 		//new querystring[256];
 		//mysql_format(Database, querystring, sizeof(querystring), "DELETE FROM `Logs` WHERE `Header` = '%e' AND `LogType` = 'Commands'", PlayerInfo[playerid][NameBeforeHide]);
@@ -19346,6 +19714,42 @@ CMD:setteam(playerid, const params[])
 forward CrashCheck(playerid);
 public CrashCheck(playerid)
 {
+	if(dini_Exists("CrashedWarriors.ini") && ClanWarOn == true)
+	{
+		printf("crashedwarriors exists dini file epic", playerid);
+		if(dini_Isset("CrashedWarriors.ini", sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide])))
+		{
+			printf("his name is in crashers", playerid);
+
+			new team = dini_Int(("CrashedWarriors.ini"), sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide]));
+			if(WarMembers[team] >= MINIMUM_WAR_MEMBERS)
+			{
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry champ, looks like someone replaced your spot in the clan war. Delete that aimbot so you stop crashing.");
+				KillTimer(CrashTimer[playerid]);
+				return 1;
+			}
+
+			PlayerInfo[playerid][AutoJoin] = false;
+
+
+			Iter_Add(WarMembers, playerid);
+			WarTeam[playerid] = team;
+			WarMembers[team]++;
+			ToggleWarTextdraws(playerid, true);
+			SetTimerEx("PutPlayerInWar", 500, false, "ii", playerid, CURRENT_WAR_MAP);
+
+			foreach(new w : WarMembers)
+			{
+				SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s has crashed & been added back to the clan war on team %s!",\
+				PlayerName(playerid), ClanData[GetClanBySQL(WarClan[team])][Name]);
+			}	
+
+			dini_Unset("CrashedWarriors.ini", sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide]));
+		}
+		KillTimer(CrashTimer[playerid]);
+		return 1;
+	}
+
 	if(dini_Exists("CrashedPlayers.ini") && gameStatus == 1 && GetTickCount() - PlayerInfo[playerid][LoginTick] < 10000)
 	{
 		if(dini_Isset("CrashedPlayers.ini", sprintf("%s-Team", PlayerName(playerid, false))))
@@ -19432,24 +19836,9 @@ public CrashCheck(playerid)
 				
 				PlayerInfo[playerid][hasShot] = dini_Bool("CrashedPlayers.ini", sprintf("%s-HasShot", PlayerName(playerid, false)));
 
-				new ammo, weaponid;
 				ResetPlayerWeapons(playerid);
-				new weaponCount = 0;
-				for (new c = 0; c < 13; c++)
-			 	{
-			   		weaponid = dini_Int("CrashedPlayers.ini", sprintf("%s-Wep-%d", PlayerName(playerid, false), c));
-					ammo = dini_Int("CrashedPlayers.ini", sprintf("%s-WepAmmo-%d", PlayerName(playerid, false), c));
-
-					if(weaponid == 0 || ammo <= 0) continue;
-
-					GivePlayerWeapon(playerid, weaponid, ammo);
-					if(weaponid > 22 && ammo > 1) weaponCount++;
-				}
-				if(!weaponCount)
-				{
-					if(PlayerInfo[playerid][currentTeam] == 1) GiveCopWeapons(playerid);
-					if(PlayerInfo[playerid][currentTeam] == 2) GiveFugitiveWeapons(playerid);
-				}
+				if(PlayerInfo[playerid][currentTeam] == 1) GiveCopWeapons(playerid);
+				else GiveFugitiveWeapons(playerid);
 			}
 			SetTimerEx("Unfreeze", 3000, false, "d", playerid);
 			UpdatePlayerVariable(playerid);
@@ -19457,7 +19846,9 @@ public CrashCheck(playerid)
 			dini_Unset("CrashedPlayers.ini", sprintf("%s-Team", PlayerName(playerid, false)));
 			SendClientMessageEx(playerid, COLOR_LIMEGREEN, "-> You crashed in this same match and have been teleported back to game.");
 		}
+		KillTimer(CrashTimer[playerid]);
 	}
+	KillTimer(CrashTimer[playerid]);
 	return 1;
 }
 
@@ -19721,7 +20112,7 @@ public OnPlayerSpawn(playerid)
 
 	if(UnfreezeTimer) SetTimerEx("Unfreeze", 2500, false, "d", playerid);
 
-	SetTimerEx("CrashCheck", 3000, false, "d", playerid);
+	CrashTimer[playerid] = SetTimerEx("CrashCheck", 2000, false, "d", playerid);
 
 	foreach(new p : Player)
     {
@@ -19844,7 +20235,7 @@ public MinuteUpdateTimer()
 	// ok
 	foreach(new i : Player)
 	{
-		if(PlayerInfo[i][TurkWhitelist] != 1 && !strcmp(PlayerInfo[i][Country], "Turkey") && PlayerInfo[i][LoggedIn] == true)
+		if(PlayerInfo[i][TurkWhitelist] == -1 && !strcmp(PlayerInfo[i][Country], "Turkey") && PlayerInfo[i][LoggedIn] == true)
 		{
 			SendClientMessageEx(i, COLOR_ACMD, ">> You are not on the Turkish whitelist!");
 			SendClientMessageEx(i, COLOR_ACMD, ">> {ffffff}You must apply for whitelist @{ffff00}forum.ls-cc.info{ffffff} first!");
@@ -20049,6 +20440,21 @@ public PlayerUpdateTimer(playerid)
 		{
 			PlayerInfo[playerid][ConnectionMinutes] = 0;
 			PlayerInfo[playerid][ConnectionHours]++;
+		}
+	}
+
+	if(isPlayerAFK(playerid))
+	{
+		PlayerInfo[playerid][AFKSeconds]++;
+		if(PlayerInfo[playerid][AFKSeconds] == 60)
+		{
+			PlayerInfo[playerid][AFKSeconds] = 0;
+			PlayerInfo[playerid][AFKMinutes]++;
+			if(PlayerInfo[playerid][AFKMinutes] == 60)
+			{
+				PlayerInfo[playerid][AFKMinutes] = 0;
+				PlayerInfo[playerid][AFKHours]++;
+			}
 		}
 	}
 
@@ -20322,7 +20728,7 @@ public PlayerUpdateTimer(playerid)
 	{
 		if(PlayerInfo[playerid][hasShot] == true && PlayerInfo[playerid][currentTeam] == 2)
 		{
-			if(gameMap != 9)
+			if(gameMap != 9 && gameMap != 6)
 			{
 				Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
 			}
@@ -20751,10 +21157,28 @@ public Unfreeze(playerid)
 	}
 	else TogglePlayerControllable(playerid, true);
 }
+forward public UnfreezeExterior(playerid, vw);
+public UnfreezeExterior(playerid, vw)
+{
+	SetPlayerVirtualWorld(playerid, PlayerInfo[playerid][FrozenInExterior]);
+	PlayerInfo[playerid][FrozenInExterior] = -1;
+
+	HidePlayerRewards(playerid);
+	if(PlayerInfo[playerid][inGame] && playerWounded[playerid])
+	{
+		TogglePlayerControllable(playerid, false);
+		ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+		ApplyAnimation(playerid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+	}
+	else TogglePlayerControllable(playerid, true);
+}
 forward public UnfreezeInInterior(playerid);
 public UnfreezeInInterior(playerid)
 {
 	HidePlayerRewards(playerid);
+
+	SetPlayerVirtualWorld(playerid, PlayerInfo[playerid][FrozenInInterior]);
+	PlayerInfo[playerid][FrozenInInterior] = -1;
 
 	if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 	{
@@ -20838,6 +21262,9 @@ public OnPlayerRegister(playerid, corrupt_check)
     KillTimer(PlayerInfo[playerid][LoginTimer]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "Thank you for registering at Copchase!");
 	PlayerInfo[playerid][Score] = 1;
+	PlayerInfo[playerid][TurkWhitelist] = -1;
+	format(PlayerVerify[playerid][DiscordID], 256, "0");
+	format(PlayerVerify[playerid][VerifyCode], 256, "00000");
 	PlayerInfo[playerid][Kills] = 0;
 	PlayerInfo[playerid][Deaths] = 0;
 	PlayerInfo[playerid][MVPs] = 0;
@@ -20884,7 +21311,12 @@ public OnPlayerRegister(playerid, corrupt_check)
 		mysql_tquery(Database, Query);
 	}
 
-	ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
+	//ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
+			
+	ShowPlayerTutorial(playerid, 1); // starting tutorial
+	IsInTutorial[playerid] = true;
+	SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Please read this short tutorial to help you get started.");
+	SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Click NEXT once you read this panel.");
 
 	EvadeCheck(playerid);
 
@@ -22447,6 +22879,13 @@ CMD:namechange(playerid, const params[])
 			SET `Name` = '%e' WHERE ID = %d", newname, PlayerInfo[playerid][ID]);
 			
 		mysql_query(Database, string);
+
+		if(PlayerInfo[playerid][TurkWhitelist] != -1)
+		{
+			new dbupd[128];
+			mysql_format(Database, dbupd, 128, "UPDATE `TurkWhitelists` SET `PlayerName` = '%e' WHERE `WhitelistID` = %d", newname, PlayerInfo[playerid][TurkWhitelist]);
+			mysql_query(Database, dbupd);
+		}
 		
 		if(ChangePlayerName(playerid, newname))
 		{
@@ -24472,7 +24911,7 @@ ShowBronzeDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Lower/Instant taser reload time\n");
     strcat(tutStr, "{FFD70F}Spawn with M4 as Fugitive in Copchase\n");
     strcat(tutStr, "{FFD70F}5x nitrous canister\n");
-    strcat(tutStr, "{FFD70F}+3m taser/beanbag range\n");
+    strcat(tutStr, "{FFD70F}+1m taser/beanbag range\n");
 	strcat(tutStr, "{FFD70F}Ability to use /hitsound in Copchase\n");
 	strcat(tutStr, "{FFD70F}Receive MP5 as president in Protect the President\n");
     strcat(tutStr, "{FFD70F}/donatorwheels\n");
@@ -24495,7 +24934,7 @@ ShowSilverDonatorPerks(playerid)
 	format(tutStr, 6200, "{FFD70F}All bronze donator features\n");
     strcat(tutStr, "{FFD70F}One time usage of /fix or /flip every round (Both count)\n");
     strcat(tutStr, "{FFD70F}Sandking & Hotring spawn chance in derby\n");
-    strcat(tutStr, "{FFD70F}+6m taser/beanbag range\n");
+    strcat(tutStr, "{FFD70F}+2m taser/beanbag range\n");
     strcat(tutStr, "{FFD70F}Ability to /startvote.\n");
     strcat(tutStr, "{FFD70F}Immunity to getting ejected from vehicles.\n");
 	strcat(tutStr, "{FFD70F}/donorvehcolor [color 1] [color 2]\n");
@@ -24517,7 +24956,7 @@ ShowGoldDonatorPerks(playerid)
 	format(tutStr, 6200, "{FFD70F}All silver donator features\n");
     strcat(tutStr, "{FFD70F}One time usage of /fix or /flip every round (Both count)\n");
     strcat(tutStr, "{FFD70F}Dune spawn chance in derby\n");
-    strcat(tutStr, "{FFD70F}+9m taser/beanbag range\n");
+    strcat(tutStr, "{FFD70F}+3m taser/beanbag range\n");
     strcat(tutStr, "{FFD70F}Ability to set custom chat tag.\n");
     strcat(tutStr, "{FFD70F}Ability to use /joincopchase to join in case you missed the start.\n");
 	strcat(tutStr, "{FFD70F}10x nitrous canister\n");
@@ -24528,7 +24967,7 @@ ShowGoldDonatorPerks(playerid)
 	strcat(tutStr, "{FFD70F}Ability to buy nitrous as a cop in copchase.\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Rhino & Hunter in Freeroam\n");
     strcat(tutStr, "{FFD70F}Ability to change vehicle's color at any time\n");
-    strcat(tutStr, "{FFD70F}Ability to select fugitives skin as cop\n");
+    strcat(tutStr, "{FFD70F}Ability to select specific fugitive skins as cop\n");
     strcat(tutStr, "{FFD70F}Moderately higher chance of spawning as a fugitive\n");
 	strcat(tutStr, "{FFD70F}+15 HP in Copchase. Total: 115 HP\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFD70F}Gold {FFFFFF}Donator", tutStr, "Okay", "");
@@ -24545,6 +24984,7 @@ ShowPlatinumDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Complete immunity to entrance fees.\n");
     strcat(tutStr, "{FFD70F}+20 HP in Copchase. Total: 120 HP\n");
     strcat(tutStr, "{FFD70F}+12m taser/beanbag range.\n");
+    strcat(tutStr, "{FFD70F}+4m taser/beanbag range\n");
     strcat(tutStr, "{FFD70F}30 percent chance to get Sniper Rifle from /robcar.\n");
     strcat(tutStr, "{FFD70F}+500 ammo on AK/M4 and + 150 in deagle/shotgun in Copchase.\n");
     strcat(tutStr, "{FFD70F}Immunity to bounties from non-donator players {FF413B}(server-sided bounties still possible)\n");
@@ -24562,6 +25002,7 @@ ShowRubyDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Receive 2x tokens (4x if happy hours active) when claiming bounties, winning rounds, killing players, arresting, etc.\n");
 	strcat(tutStr, "{FFD70F}Three times usage of /fix or /flip every round (Both count)\n");
     strcat(tutStr, "{FFD70F}40 percent chance to get Sniper Rifle from /robcar.\n");
+    strcat(tutStr, "{FFD70F}+5m taser/beanbag range\n");
     strcat(tutStr, "{FFD70F}Can request one custom skin to be added to the server (contact the leadership for that).\n");
     strcat(tutStr, "{FFD70F}ALL vehicle prices significantly reduced (price is 75 percent lower)\n");
     strcat(tutStr, "{FFD70F}+35 HP in Copchase. Total: 135 HP\\n");
@@ -25293,19 +25734,53 @@ CMD:addturk(playerid, const params[])
 
 	if(sscanf(params, "s[24]", name)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] addturk [full name]");
 
-	static tQuery[128] = "";
-	mysql_format(Database, tQuery, 128, "UPDATE `Accounts` SET `TurkWhitelist` = 1 WHERE Name = '%e'", name);
-	new Cache: cache = mysql_query(Database, tQuery, true);
-	if(cache_affected_rows() == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No rows affected - check if you entered correct name!");
+	static initCheck[128];
+	mysql_format(Database, initCheck, 128, "SELECT * FROM Accounts WHERE Name = '%e'", name);
+	new Cache: initcache = mysql_query(Database, initCheck, true);
+	if(!cache_num_rows())
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This name was not found in the database!");		
+		cache_delete(initcache);
+		return 1;
+	}
+	cache_delete(initcache);
+
+	static taddQuery[256] = "";
+	mysql_format(Database, taddQuery, 256, "INSERT INTO `TurkWhitelists` (PlayerName, VerifiedBy) VALUES ('%e', '%e')", name, PlayerInfo[playerid][NameBeforeHide]);
+	mysql_tquery(Database, taddQuery);
+
+	SetPVarString(playerid, "TurkAddName", name);
+	SetTimerEx("FinishTurkAdd", 500, false, "i", playerid);
+
+	SendClientMessageEx(playerid, COLOR_GREEN, "SERVER: Adding Turkish player to whitelist, please wait...");
+	return 1;
+}
+forward FinishTurkAdd(playerid);
+public FinishTurkAdd(playerid)
+{
+	new name[24];
+	GetPVarString(playerid, "TurkAddName", name, 24);
+	new lastAddedID = -1;
+
+	static tgetQuery[128];
+	mysql_format(Database, tgetQuery, 256, "SELECT * FROM `TurkWhitelists` WHERE PlayerName = '%e'", name);
+	new Cache:lastTurkIDcache = mysql_query(Database, tgetQuery, true);
+	
+	cache_get_value_name_int(0, "WhitelistID", lastAddedID);
+	cache_delete(lastTurkIDcache);
+
+	static tupdateQuery[128] = "";
+	mysql_format(Database, tupdateQuery, 128, "UPDATE `Accounts` SET `TurkWhitelist` = %d WHERE Name = '%e'", lastAddedID, name);
+	new Cache: cache = mysql_query(Database, tupdateQuery, true);
+	if(!cache_affected_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Fatal error - failed to add turk to database. (#1)");
 
 	SendClientMessageEx(playerid, COLOR_LIMEGREEN, "You have whitelisted Turkish player '%s'.", name);
 	Log("addturk", PlayerInfo[playerid][NameBeforeHide], name, "Added Turk %s to whitelist", name);
 	cache_delete(cache);
 
 	#if defined dcconnector_included
-	SendDCByName(CHAN_STAFF, sprintf("<@367360197900894209> **[TURK WHITELIST** _%s was added to whitelist by %s._", name, PlayerName(playerid)));
+	SendDCByName(CHAN_STAFF, sprintf("<@367360197900894209> **[TURK WHITELIST]** _%s was added to whitelist by %s._", name, PlayerName(playerid)));
 	#endif
-
 	return 1;
 }
 
@@ -25633,6 +26108,8 @@ CMD:skin(playerid, const params[])
 		{
 			if(PlayerInfo[playerid][Donator] >= 2) // Gold Donator+=
 			{
+				ShowModelSelectionMenu(playerid, DonorCopSkins, "~y~~h~Donator Cop Skins", 0xFFD561BB, 0xE6C327AA);
+				/*
 				new skArray[311+50];
 		    	for(new i = 0; i < sizeof(skArray); i++)
 		    	{
@@ -25643,6 +26120,7 @@ CMD:skin(playerid, const params[])
 		    		}
 		    	}
 		    	ShowModelSelectionMenuEx(playerid, skArray, sizeof(skArray), "~y~~h~Donator Cop Skins", SELECTION_DONATOR_SKINS, 5.0, 0.0, 340.0, 0.85, 0xFFD561BB, 0xE6C327AA);
+				*/
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This skin will be applied to you as a cop!");
 			}
 			else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be Silver Donator+ to use this!");
@@ -25914,22 +26392,6 @@ CMD:car(playerid, const params[])
 	return 1;
 }
 
-forward public StopGameEx(reason);
-public StopGameEx(reason)
-{
-	if(PrisonBreakStage == 10)
-	{
-		DestroyVehicle(PrisonBreakVehicle);
-		PrisonBreakVehicle = INVALID_VEHICLE_ID;
-		DestroyActor(PrisonBreakActor);
-		PrisonBreakActor = -1;
-		gameStatus = 1;
-	}
-	
-	StopGame(reason);
-	return 1;
-}
-
 RewardBestClan()
 {
 	SaveClans();
@@ -26116,7 +26578,7 @@ StopGame(reason)
 		case 1:
 		{
 			if(gameMap == 5) SendClientMessageToAllEx(COLOR_GOLD, "The heist has ended. All cops have been killed");
-			else if(gameMap == 6) SendClientMessageToAllEx(COLOR_DARKGREEN, "The Prison has been completely seized by the criminals.");
+			else if(gameMap == 6) SendClientMessageToAllEx(COLOR_DARKGREEN, "The barricaded fugitives have successfully defended themselves.");
 			else if(gameMap == 7) 
 			{
 				if(President == -1) SendClientMessageToAllEx(COLOR_GOLD, "The president has been assasinated by the fugitives.");
@@ -26208,35 +26670,31 @@ StopGame(reason)
 			}
 			else if (gameMap == 6)
 			{
-				if(PrisonBreakStage != 10)
+				SendClientMessageToAllEx(COLOR_DARKGREEN, "* Fugitives' getaway vehicle arrived! Law enforcement failed to stop them.");
+
+				//PrisonBreakVehicle = CreateVehicle(563, 1763.4878, -1539.2356, 10.0754, 147.3366, 0, 0, -1, 0);
+				//PrisonBreakActor = CreateActor(273, 1766.1678, -1541.4501, 9.3946, 216.8623);
+				//ApplyActorAnimation(PrisonBreakActor, "ON_LOOKERS", "wave_loop", 4.1, 1, 0, 0, 1, 0);
+				SetTimerEx("StopGameEx", 5000, false, "d", reason);
+				foreach(new i : Player)
 				{
-					PrisonBreakStage = 10;
-					SendClientMessageToAllEx(COLOR_DARKGREEN, "* Prisoners' getaway squad arrived, SWAT failed to stop them.");
+					if(!PlayerInfo[i][inGame]) continue;
+					
+					SetPlayerPos(i, 1751.929077, -1550.587768, 5.819462 - (i * 3));
+					SetPlayerVirtualWorld(i, 0);
+					SetPlayerInterior(i, 0);
+					SetPlayerCameraPos(i, 1751.929077, -1550.587768, 11.819462);
+					SetPlayerCameraLookAt(i, 1756.061401, -1547.817382, 11.321066);
 
-					PrisonBreakVehicle = CreateVehicle(563, 1763.4878, -1539.2356, 10.0754, 147.3366, 0, 0, -1, 0);
-					PrisonBreakActor = CreateActor(273, 1766.1678, -1541.4501, 9.3946, 216.8623);
-					ApplyActorAnimation(PrisonBreakActor, "ON_LOOKERS", "wave_loop", 4.1, 1, 0, 0, 1, 0);
-					SetTimerEx("StopGameEx", 5000, false, "d", reason);
-					foreach(new i : Player)
+					if(PlayerInfo[i][currentTeam] == 2)
 					{
-						if(!PlayerInfo[i][inGame]) continue;
-						
-						SetPlayerPos(i, 1751.929077, -1550.587768, 5.819462 - (i * 3));
-						SetPlayerVirtualWorld(i, 0);
-						SetPlayerInterior(i, 0);
-						SetPlayerCameraPos(i, 1751.929077, -1550.587768, 11.819462);
-						SetPlayerCameraLookAt(i, 1756.061401, -1547.817382, 11.321066);
-
-						if(PlayerInfo[i][currentTeam] == 2)
-						{
-							PlayerInfo[i][Escapes]++;
-							PlayerInfo[i][Score] += 5;
-							GivePlayerTokens(i, 250);
-							ShowPlayerRewards(i, "+250 TOKENS~n~+5 SCORE~n~+1 ESCAPE", 4500);
-						}
+						PlayerInfo[i][Escapes]++;
+						PlayerInfo[i][Score] += 5;
+						GivePlayerTokens(i, 250);
+						ShowPlayerRewards(i, "+250 TOKENS~n~+5 SCORE~n~+1 ESCAPE", 4500);
 					}
-					return 1;
 				}
+				return 1;
 			}
 			else if (gameMap == 7)
 			{
@@ -26302,7 +26760,7 @@ StopGame(reason)
 		case 6:
 		{
 			if(gameMap == 5) SendClientMessageToAllEx(COLOR_GOLD, "The heist has failed. Robbers were detained");
-			else if(gameMap == 6) SendClientMessageToAllEx(COLOR_DARKGREEN, "The Prison has been retaken by the police and all the inmates have been detained again.");
+			else if(gameMap == 6) SendClientMessageToAllEx(COLOR_DARKGREEN, "The law enforcement has successfully eliminated all barricaded fugitives.");
 			else if(gameMap == 7) SendClientMessageToAllEx(COLOR_DARKGREEN, "Secret service has detained all the fugitives.");
 			else if(gameMap == 8) SendClientMessageToAllEx(0xE6BD9EFF, "The military has detained all terrorists.");
 			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. Fugitives were detained successfully");
@@ -26380,6 +26838,16 @@ StopGame(reason)
 		}
 		default:
 		{
+			if(gameMap == 6)
+			{
+				SendClientMessageToAllEx(COLOR_GOLD, "The cops have successfully cleared Madd Dogg's mansion.");
+				foreach(new i : Cops)
+				{
+					PlayerInfo[i][Score] += 10;
+					GivePlayerTokens(i, 250);
+					ShowPlayerRewards(i, "+250 TOKENS~n~+10 SCORE", 4500);
+				}				
+			}
 			if(gameMap == 7 && ProtectPresidentStage == 0)
 			{
 				SendClientMessageToAllEx(COLOR_GOLD, "All fugitives are dead, the president is now safe.");
@@ -26493,6 +26961,8 @@ StopGame(reason)
 
     foreach(new i : Player)
 	{
+		JammerCooldown[i] = 0;
+
 		if(MVP_id == INVALID_PLAYER_ID) // if no one is picked as MVP yet set first player to be MVP
 		{
 			MVP_id = i;
@@ -27587,16 +28057,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 						new Float:dist = 10.5;
 						switch(weaponid)
 						{
-							case 23: dist = 10.5;
+							case 23: dist = 8.5;
 							case 25: 
 							{
-								dist = 16.5;
-								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 5.0;
-								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 5.0;
+								dist = 10.5;
+								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 2.75;
+								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 2.75;
 							}
 						}
 
-						if(PlayerInfo[playerid][Donator] > 0) dist += (1.5 * PlayerInfo[playerid][Donator]);
+						if(PlayerInfo[playerid][Donator] > 0) dist += PlayerInfo[playerid][Donator];
 						if(IsPlayerInAnyVehicle(damagedid) && weaponid == 23) dist = 0.0;
 						if(GetDistanceBetweenPlayers(playerid, damagedid) <= dist && playerTazed[damagedid] == false && playerWounded[damagedid] <= 1)
 						{
@@ -27637,7 +28107,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 								new time = 15000;
 								switch(weaponid)
 								{
-									case 25: time = 15000, cmd_me(damagedid, sprintf("gets hit by a beanbag round from %s's shotgun and falls down%s", \
+									case 25: time = 13000, cmd_me(damagedid, sprintf("gets hit by a beanbag round from %s's shotgun and falls down%s", \
 										PlayerName(playerid), (wasInVeh == true) ? "." : "."));
 									case 23: time = 10000, cmd_me(damagedid, sprintf("gets tased by %s's taser%s", \
 										PlayerName(playerid), (wasInVeh == true) ? "." : "."));
@@ -28682,7 +29152,7 @@ SetPlayerShot(playerid, typeOrWeapon[])
 	PlayerInfo[playerid][hasShot] = true;
 	new Float:pPX, Float:pPY, Float:pPZ;
 	GetPlayerPos(playerid, pPX, pPY, pPZ);
-	if(gameMap != 9)
+	if(gameMap != 9 && gameMap != 6)
 	{
 		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
 		Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], playerid, 0.0, 0.0, 0.55);
@@ -28818,6 +29288,88 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		}
 		*/
 
+		if(PRESSED(KEY_CROUCH))
+		{
+			if((GetPlayerWeapon(playerid) < 46 && GetPlayerWeapon(playerid) > 0) && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
+			{
+				if(PlayerInfo[playerid][WeaponAtLastTick] == GetPlayerWeapon(playerid))
+				{
+					new weapon = GetPlayerWeapon(playerid);
+					new diff = GetTickCountDifference(GetTickCount(), PlayerInfo[playerid][WeaponShotTick][weapon]);
+
+					switch(weapon){ 
+						case 24: 
+						{
+							if(diff < 325){
+
+								if(AntiCBug == 1)
+								{
+									SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} C-bug is forbidden on this server!");
+									SetPlayerArmedWeapon(playerid, 0);
+								}
+								else
+								{						
+									foreach(new p : Player)
+									{
+										if(PlayerInfo[p][Admin] && PlayerInfo[p][ListeningShots])
+										{
+											SendClientMessageEx(p, COLOR_ACMD, "[SHOT LISTEN] {FFFFFF}%s possibly shot a deagle bullet in 325ms since last shot (cbug/rapid fire).",
+												PlayerName(playerid, true));
+										}
+									}
+								}
+							}				
+						}
+						case 25: 
+						{
+							if(diff < 550){
+
+								if(AntiCBug == 1)
+								{
+									SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} C-bug is forbidden on this server!");
+									SetPlayerArmedWeapon(playerid, 0);
+								}
+								else
+								{						
+									foreach(new p : Player)
+									{
+										if(PlayerInfo[p][Admin] && PlayerInfo[p][ListeningShots])
+										{
+											SendClientMessageEx(p, COLOR_ACMD, "[SHOT LISTEN] {FFFFFF}%s possibly shot a shotgun bullet in 550ms since last shot (cbug/rapid fire).",
+												PlayerName(playerid, true));
+										}
+									}
+								}
+							}				
+						}
+						case 33,34: 
+						{
+							if(diff < 550){
+
+								if(AntiCBug == 1)
+								{
+									SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} C-bug is forbidden on this server!");
+									SetPlayerArmedWeapon(playerid, 0);
+								}
+								else
+								{						
+									foreach(new p : Player)
+									{
+										if(PlayerInfo[p][Admin] && PlayerInfo[p][ListeningShots])
+										{
+											SendClientMessageEx(p, COLOR_ACMD, "[SHOT LISTEN] {FFFFFF}%s possibly shot a rifle bullet in 550ms since last shot (cbug/rapid fire).",
+												PlayerName(playerid, true));
+										}
+									}
+								}
+							}				
+						}
+					}
+				}
+			}
+		}
+		
+
 		if((IsPlayerInAnyVehicle(playerid) && GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsPlayerDrivebying(playerid)) && newkeys & KEY_CROUCH)
 		{
 			new Float:dXX, Float:dYY, Float:dZZ;
@@ -28852,33 +29404,6 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					if(BunnyHopTimer[playerid] == -1)
 						BunnyHopTimer[playerid] = SetTimerEx("BunnyHopWork", 2500, false, "d", playerid);
 				}
-			}
-		}
-		if(!IsPlayerInAnyVehicle(playerid) && PRESSED(newkeys, KEY_YES))
-		{
-		    new Float:pos[3];
-		    GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
-		    if(pos[1] < -1301.4 && pos[1] > -1303.2417 && pos[0] < 1786.2131 && pos[0] > 1784.1555)    // He is using the elevator button
-		        return ShowElevatorDialog(playerid);
-			else    // Is he in a floor button?
-			{
-			    if(pos[1] > -1301.4 && pos[1] < -1299.1447 && pos[0] < 1785.6147 && pos[0] > 1781.9902)
-			    {
-			        // He is most likely using it, check floor:
-					new i=5;
-					while(pos[2] < GetDoorsZCoordForFloor(i) + 3.5 && i > 0)
-					    i --;
-
-					if(i == 0 && pos[2] < GetDoorsZCoordForFloor(0) + 2.0)
-					    i = -1;
-
-					if(i <= 19)
-					{
-						CallElevator(playerid, i + 1);
-						GameTextForPlayer(playerid, "~r~Elevator called", 3500, 4);
-					}
-					return 1;
-			    }
 			}
 		}
 		if(IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][currentTeam] == 1)
@@ -28977,16 +29502,19 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				{
 				    if(IsPlayerSpawned(playerid))
 					{
-						if(GetTickDiff(GetTickCount(), lastTazerTick[playerid]) < 750 && lastTazerTick[playerid] != 0)
+						if(PlayerInfo[playerid][FrozenInExterior] == -1 && PlayerInfo[playerid][FrozenInInterior] == -1)
 						{
-						    return 1;
-						}
-						lastTazerTick[playerid] = GetTickCount();
+							if(GetTickDiff(GetTickCount(), lastTazerTick[playerid]) < 750 && lastTazerTick[playerid] != 0)
+							{
+								return 1;
+							}
+							lastTazerTick[playerid] = GetTickCount();
 
-						if(BeanbagBullets[playerid] + GetPlayerMaxBeanbag(playerid) != 0)
-							cmd_beanbag(playerid);
-						else
-							cmd_taser(playerid);
+							if(BeanbagBullets[playerid] + GetPlayerMaxBeanbag(playerid) != 0)
+								cmd_beanbag(playerid);
+							else
+								cmd_taser(playerid);
+						}
 					}
 				}
 		    }
@@ -29058,6 +29586,69 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 						}
 					}
 	            }
+			}
+		}
+		if(!IsPlayerInAnyVehicle(playerid) && PRESSED(newkeys, KEY_YES))
+		{
+			if(PlayerInfo[playerid][InsideTp] != -1 && PlayerInfo[playerid][FrozenInInterior] > -1){
+				TogglePlayerControllable(playerid, true);
+				SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR]{ffffff} You have been unfrozen!");
+				SetPlayerVirtualWorld(playerid, PlayerInfo[playerid][FrozenInInterior]);
+				KillTimer(InteriorFreezeTimer[playerid]);
+				PlayerInfo[playerid][FrozenInInterior] = -1;
+
+				if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+				{
+					SetPlayerShot(playerid, "Barricaded Suspects");
+					if(copsCanEnter == false && copsEnterTimer == false)
+					{
+						CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
+						copsEnterTimer = true;
+					}
+				}
+			}
+			if(PlayerInfo[playerid][FrozenInExterior] > -1)
+			{
+				TogglePlayerControllable(playerid, true);
+				SendClientMessageEx(playerid, COLOR_GREEN, "[EXTERIOR]{ffffff} You have been unfrozen!");
+				SetPlayerVirtualWorld(playerid, PlayerInfo[playerid][FrozenInExterior]);
+				KillTimer(ExteriorFreezeTimer[playerid]);
+				PlayerInfo[playerid][FrozenInExterior] = -1;
+
+				if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+				{
+					SetPlayerShot(playerid, "Barricaded Suspects");
+					if(copsCanEnter == false && copsEnterTimer == false)
+					{
+						CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
+						copsEnterTimer = true;
+					}
+				}
+			}
+
+		    new Float:pos[3];
+		    GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
+		    if(pos[1] < -1301.4 && pos[1] > -1303.2417 && pos[0] < 1786.2131 && pos[0] > 1784.1555)    // He is using the elevator button
+		        return ShowElevatorDialog(playerid);
+			else    // Is he in a floor button?
+			{
+			    if(pos[1] > -1301.4 && pos[1] < -1299.1447 && pos[0] < 1785.6147 && pos[0] > 1781.9902)
+			    {
+			        // He is most likely using it, check floor:
+					new i=5;
+					while(pos[2] < GetDoorsZCoordForFloor(i) + 3.5 && i > 0)
+					    i --;
+
+					if(i == 0 && pos[2] < GetDoorsZCoordForFloor(0) + 2.0)
+					    i = -1;
+
+					if(i <= 19)
+					{
+						CallElevator(playerid, i + 1);
+						GameTextForPlayer(playerid, "~r~Elevator called", 3500, 4);
+					}
+					return 1;
+			    }
 			}
 		}
     }
@@ -29170,13 +29761,19 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 							ShowPlayerRewards(playerid, "+25 TOKENS", 3000);
 							GetPlayerHealth(hitid, HP);
 							SetPlayerHealth(hitid, HP+50.0);
+							
+							PlayerInfo[playerid][STIMBullets]--;
+							if(PlayerInfo[playerid][STIMBullets] < 1){ SetTimerEx("HolsterSTIMPistol", 250, false, "i", playerid); }
 						}
 						else
 						{
 							SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} You were hit by %s's STIM shot and received 50 HP.", PlayerName(playerid, true, true));
 							SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} Good job genius! You healed your enemy, %s, with a STIM shot.", PlayerName(hitid, true, true));	
 							GetPlayerHealth(hitid, HP);
-							SetPlayerHealth(hitid, HP+65.0); // let's punish them hehehe				
+							SetPlayerHealth(hitid, HP+65.0); // let's punish them hehehe	
+
+							PlayerInfo[playerid][STIMBullets]--;
+							if(PlayerInfo[playerid][STIMBullets] < 1){ SetTimerEx("HolsterSTIMPistol", 250, false, "i", playerid); }			
 						}
 						Action(playerid, sprintf("hits %s with a STIM shot and heals them.", PlayerName(hitid, true, true)));
 					}
@@ -29188,11 +29785,17 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 							SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Your teammate %s is now being revived with the STIM shot.", PlayerName(hitid, true, true));
 							GivePlayerTokens(playerid, 35);
 							ShowPlayerRewards(playerid, "+35 TOKENS", 3000);
+
+							PlayerInfo[playerid][STIMBullets]--;
+							if(PlayerInfo[playerid][STIMBullets] < 1){ SetTimerEx("HolsterSTIMPistol", 250, false, "i", playerid); }
 						}
 						else
 						{
 							SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} You were hit by %s's STIM shot and are being revived now...", PlayerName(playerid, true, true));
 							SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} Good job genius! You started reviving your enemy, %s, with a STIM shot!", PlayerName(hitid, true, true));						
+												
+							PlayerInfo[playerid][STIMBullets]--;
+							if(PlayerInfo[playerid][STIMBullets] < 1){ SetTimerEx("HolsterSTIMPistol", 250, false, "i", playerid); }
 						}
 						Action(playerid, sprintf("hits %s with a STIM shot and is reviving them...", PlayerName(hitid, true, true)));
 						SetTimerEx("StimShotRevive", 3000, false, "i", hitid);
@@ -29211,27 +29814,27 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			}
 		}
 		else return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must have the STIM pistol {c9c9c9}(( silenced pistol )){ffffff} in your hand!");
-
-		PlayerInfo[playerid][STIMBullets]--;
-		if(PlayerInfo[playerid][STIMBullets] < 1){ SetTimerEx("HolsterSTIMPistol", 250, false, "i", playerid); }
 	}
 
 	if(weaponid < 46 && weaponid > 0)
 	{
-		new diff = GetTickCount() - PlayerInfo[playerid][WeaponShotTick][weaponid];
+		/*
+		new diff = GetTickCountDifference(GetTickCount(), PlayerInfo[playerid][WeaponShotTick][weaponid]);
 
 		switch(weaponid)
 		{
 			case 24:
 			{
-				if(diff <= 300) // 300 ms since last shot.
+				if(diff <= 375) // 375 ms since last shot.
 				{
 					if(diff < 150) Kick(playerid);
 
 					if(AntiCBug == 1 && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
 					{
-						ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
-						GameTextForPlayer(playerid, "~r~No c bugging!", 1500, 6);
+						//ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
+						//GameTextForPlayer(playerid, "~r~No c bugging!", 1500, 6);
+						SetPlayerArmedWeapon(playerid, 0);
+						SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: C-bug is forbidden on this server!!");
 					}
 
 					foreach(new p : Player)
@@ -29246,14 +29849,16 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			}
 			case 25:
 			{
-				if(diff <= 350) // 350 ms since last shot.
+				if(diff <= 375) // 375 ms since last shot.
 				{
 					if(diff < 200) Kick(playerid);
 
 					if(AntiCBug == 1 && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
 					{
-						ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
-						GameTextForPlayer(playerid, "~r~No c bugging!", 1500, 6);
+						//ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
+						//GameTextForPlayer(playerid, "~r~No c bugging!", 1500, 6);
+						SetPlayerArmedWeapon(playerid, 0);
+						SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: C-bug is forbidden on this server!!");
 					}
 
 					foreach(new p : Player)
@@ -29274,8 +29879,10 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 					if(AntiCBug == 1 && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
 					{
-						ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
-						GameTextForPlayer(playerid, "~r~No c bugging!", 1500, 6);
+						//ApplyAnimation(playerid, "ped", "getup_front", 6.1, 0, 1, 1, 0, 0, 1);
+						//GameTextForPlayer(playerid, "~r~No c bugging!", 1500, 6);
+						SetPlayerArmedWeapon(playerid, 0);
+						SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: C-bug is forbidden on this server!!");
 					}
 
 					foreach(new p : Player)
@@ -29288,7 +29895,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 					}
 				}
 			}
-		}
+		}*/
 
 		if(hittype == BULLET_HIT_TYPE_PLAYER)
 		{
@@ -29320,6 +29927,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		}
 
 		PlayerInfo[playerid][WeaponShotTick][weaponid] = GetTickCount();
+		PlayerInfo[playerid][WeaponAtLastTick] = weaponid;
 	}
 
 	if(hittype == BULLET_HIT_TYPE_PLAYER && playerWounded[hitid] == 1 && beingCuffed[hitid] == -1\
@@ -29532,6 +30140,12 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		}
 	}
 
+
+	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2)
+	{
+		SetPlayerShot(playerid, "Shots fired");
+	}
+
 	if (IsPlayerInAnyVehicle(playerid))
 	{
 		if(gameDriveby == false || GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
@@ -29587,11 +30201,6 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 				HitmarkerTimer[playerid] = SetTimerEx("removeHitmarker", 150, false, "i", playerid);
 			}			
 		}
-	}
-
-	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2)
-	{
-		SetPlayerShot(playerid, "Shots fired");
 	}
 
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 1)
@@ -29832,6 +30441,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 	Iter_Clear(Fugitives);
 	Iter_Clear(Cops);
 
+	for(new i = 0 ; i < 25 ; i++){
+		SendClientMessageToAll(-1, " ");
+	}
 
 	new weather;
 	new time;
@@ -30511,45 +31123,14 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 			hasFugitivesShot = true;
 
-			ResetSwatGate();
-
 			KillTimer(allowCopsShootTimer);
-
-			// Enforcers
-			Iter_Add(GameVehicles, CreateVehicle(427, 297.3257, -1642.6346, 17.9912, 79.4419, 0, 0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(427, 297.7691, -1638.6071, 17.9911, 79.1144, 0, 0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(427, 298.4309, -1634.6040, 17.9912, 79.8730, 0, 0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(427, 298.7875, -1630.6010, 17.9912, 79.9602, 0, 0, -1, 0));
-			// FBI Ranchers
-			Iter_Add(GameVehicles, CreateVehicle(490, 270.1052, -1625.5376, 17.9875, 260.1520, 0, 0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(490, 270.7423, -1621.4968, 17.9875, 260.4319, 0, 0, -1, 0));
-			// SWAT Truck
-			Iter_Add(GameVehicles, CreateVehicle(528, 269.0846, -1629.3257, 17.9870, 259.8706, 0, 0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(528, 270.7182, -1617.4990, 17.9858, 260.2090, 0, 0, -1, 0));
-			// SWAT Water Truck
-			Iter_Add(GameVehicles, CreateVehicle(601, 273.5842, -1605.5081, 17.6181, 260.3196, 0, 0, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(601, 302.1018, -1614.6527, 17.6181, 79.8527, 0, 0, -1, 0));
-
-
-			foreach(new v : GameVehicles)
-			{
-				if(GetVehicleModel(v) == 427 || GetVehicleModel(v) == 490 || GetVehicleModel(v) == 601)
-				{
-					SetVehicleHealth(v, 10000.0);
-					vehicleTeam[v] = 1;
-					SetVehicleParamsEx(v, true, false, false, false, false, false, false);
-				}
-			}
 			
-			SetTimer("fixPrisonBreakSpawns", 4000, false);
-			SetTimer("OpenSwatGates", 45000, false);
-			SetTimer("AllowPrisonBreakExit", 90000, false);
-			PrisonBreakStage = 0;
-			SetTimer("NotifyPrisonBreak", 10000, false);
+			SetTimer("ReleaseFromShamal", 25000, false);
+			SetTimer("StartMansionRaid", 10000, false);
 
 			foreach(new j : Fugitives)
 			{
-				SetWantedLevel(j, 3);
+				SetWantedLevel(j, 6);
 			}
 		}
 		if(gameMap == 7)
@@ -30861,51 +31442,31 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		{
 			if(PlayerInfo[playa][currentTeam] == 1)
 			{
-				switch(random(2))
-				{
-					case 0: 
-					{
-						SetPlayerPos(playa, 289.9105 + random(2), -1616.3020 + random(2), 17.8593 + random(2));
-						SetPlayerFacingAngle(playa, 172.9991);
-						SetPlayerCheckpoint(playa, 281.8935, -1608.0537, 17.8593, 3.0);
+				
+				SetPlayerPos(playa, 1267.7875,-769.1038,92.0313);
+				SetPlayerFacingAngle(playa, 172.9991);
 
-						SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
-							playa, 289.9105 + random(2), -1616.3020 + random(2), 17.8593 + random(2), \
-							172.0, 0, 0);
-					}
-					default: 
-					{
-						SetPlayerPos(playa, 283.5611 + random(2), -1615.3474 + random(2), 17.8593 + random(2));
-						SetPlayerFacingAngle(playa, 172.9991);
-						SetPlayerCheckpoint(playa, 293.8370, -1609.6184, 17.8593, 3.0);
+				TogglePlayerControllable(playa, false);
+				SetPlayerCameraPos(playa, 1280.9795,-868.3236,117.9222);
+				SetPlayerCameraLookAt(playa, 1274.5612,-791.5672,92.0313);
 
-						SetTimerEx("SetPlayerPosDelayed", 2000, false, "dffffdd", \
-							playa, 283.5611 + random(2), -1615.3474 + random(2), 17.8593 + random(2), \
-							172.0, 0, 0);
-					}
-				}
-				GameTextForPlayer(playa, "~p~~h~(( /locker ))", 10000, 4);
-				SendClientMessageEx(playa, 0x6763D9FF, "[SWAT RADIO] Dispatch: The Los Santos County Jail has been broken in and is undergoing chaos after an unknown group took over.");
-				SendClientMessageEx(playa, 0x6763D9FF, "[SWAT RADIO] Dispatch: You are being dispatched to the Los Santos County Jail. You must gear up at the lockers, team up with ..");
-				SendClientMessageEx(playa, 0x6763D9FF, "[SWAT RADIO] Dispatch: .. fellow units and work as a squad to eliminate the threats. You have one minute to gear up. (( /locker ))");
+				SendClientMessageEx(playa, 0x6763D9FF, "[TAC-1] Dispatch: A group of fugitives have broken into and barricaded themselves in the famous rapper, Madd Dogg's mansion.");
+				SendClientMessageEx(playa, 0x6763D9FF, "[TAC-1] Dispatch: They are heavily armed and dangerous, and plan to leave the mansion once their backup arrives.");
+				SendClientMessageEx(playa, 0x6763D9FF, "[TAC-1] Dispatch: You must eliminate all of them before their backup arrives, otherwise it'll be impossible to stop them.");
 				SetPlayerSkin(playa, 285);
 			}
 			else if(PlayerInfo[playa][currentTeam] == 2)
 			{
-				SetPlayerCameraPos(playa, 1849.359985, -1568.028198, 46.656623);
-				SetPlayerPos(playa, 1849.359985, -1528.028198, 86.656623);
+				SetPlayerPos(playa, 1267.7875,-769.1038,92.0313);
 				SetPlayerInterior(playa, 0);
 				
 				TogglePlayerControllable(playa, false);
-				SetPlayerCameraLookAt(playa, 1833.124023, -1570.720214, 24.091794);
+				SetPlayerCameraPos(playa, 1280.9795,-868.3236,117.9222);
+				SetPlayerCameraLookAt(playa, 1274.5612,-791.5672,92.0313);
 
-				SendClientMessageEx(playa, COLOR_ACMD, "You and a group of prisoners have managed to steal some weapons from the locker.");
-				SendClientMessageEx(playa, COLOR_ACMD, "You were caught on CCTV and a SWAT team has been dispatched to the jail.");
-				SendClientMessageEx(playa, COLOR_ACMD, "The prison is under lockdown, but a drill was planted at the main exit and you'll be able to exit in 90 seconds.");
-				SendClientMessageEx(playa, COLOR_ACMD, "When you exit, SWAT will be waiting, to clear way for your getaway squad to come.");
-				canPrisonersExit = false;
-
-				SetPlayerVirtualWorld(playa, playa + 5);
+				SendClientMessageEx(playa, 0xFFEC8BFF, "[CH:69420, S:1] Stranger: You guys ended up on the news, barricading yourself in Dogg's mansion? That's creative.");
+				SendClientMessageEx(playa, 0xFFEC8BFF, "[CH:69420, S:1] Stranger: My crew will come and pick you up in a few minutes, in the meantime try to survive.");
+				SendClientMessageEx(playa, 0xFFEC8BFF, "[CH:69420, S:1] Stranger: The cops are preparing a team to raid the building so brace yourselves, I'm sure you can do this.");
 			}
 		}
 		else if(gameMap == 7)
@@ -30928,11 +31489,14 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 	    SetTimerEx("Freeze", 500, false, "d", playa);
 	    SetTimerEx("Freeze", 2000, false, "d", playa);
 
-		if(gameMap != 7)
+		if(gameMap != 6)
 		{
-			SetTimerEx("UnfreezeForGame", 10000, false, "d", playa);
+			if(gameMap != 7)
+			{
+				SetTimerEx("UnfreezeForGame", 10000, false, "d", playa);
+			}
+			else SetTimerEx("UnfreezeForGame", 20000, false, "d", playa);
 		}
-		else SetTimerEx("UnfreezeForGame", 20000, false, "d", playa);
 
 		if(PlayerInfo[playa][currentTeam] == 2) 
 		{
@@ -31221,6 +31785,7 @@ public SpawnHD()
 	{
 		if(PlayerInfo[i][currentTeam] == 1)
 		{								
+			SetCameraBehindPlayer(i);
 			//SetPlayerPos(i, mapLocations[9][pos][0], mapLocations[9][pos][1], mapLocations[9][pos][2] + 0.3);
 			//SetPlayerFacingAngle(i, mapLocations[9][pos][3]);
 			TogglePlayerControllable(i, true);
@@ -31228,7 +31793,7 @@ public SpawnHD()
 		}
 		else if(PlayerInfo[i][currentTeam] == 2)
 		{
-			//SetCameraBehindPlayer(i);
+			SetCameraBehindPlayer(i);
 			//SetPlayerPos(i, mapFugitiveLocations[9][pos][0] + random(2), mapFugitiveLocations[9][pos][1], mapFugitiveLocations[9][pos][2] + 0.3);
 			//SetPlayerFacingAngle(i, mapFugitiveLocations[9][pos][3]);
 			TogglePlayerControllable(i, true);
@@ -31493,137 +32058,100 @@ public PutPresidentInVehicle(Precednik/*, Vozac*/)
     }
 }
 
-forward public NotifyPrisonBreak();
-public NotifyPrisonBreak()
+forward public StartMansionRaid();
+public StartMansionRaid()
 {
 	if(gameMap != 6) return 0;
 
-	switch(PrisonBreakStage)
+	foreach(new z : Fugitives)
 	{
-		case 0:
-		{
-			foreach(new z : Fugitives)
-			{
-				SendClientMessageEx(z, COLOR_ACMD, " ");
-				SendClientMessageEx(z, COLOR_ACMD, " ");
-				SendClientMessageEx(z, COLOR_ACMD, "This is the prison yard. The getaway chopper will land here in time.");
-				SendClientMessageEx(z, COLOR_ACMD, "Make sure the area is secure and the helicopter is clear to land.");
+		SetCameraBehindPlayer(z);
+		TogglePlayerControllable(z, false);
+		SetPlayerPos(z, 1228.8208 + random(2),-809.2883 + random(2),1084.0078);
+		SetPlayerFacingAngle(z, 181.8865);
+		SetPlayerInterior(z, 5);
 
-				SetPlayerPos(z, 1747.930053, -1566.113159, 15.565631);
-				TogglePlayerControllable(z, false);
-				SetPlayerCameraPos(z, 1747.930053, -1566.113159, 25.565631);
-				InterpolateCameraPos(z, 1747.930053, -1566.113159, 25.565631, 1747.930053, -1566.113159, 25.565631, 5000);
-				InterpolateCameraLookAt(z, 1750.090576, -1561.888061, 23.990598, 1750.090576, -1561.888061, 23.990598, 5000);
-			}
-			SetTimer("NotifyPrisonBreak", 10000, false);
+		SetPlayerVirtualWorld(z, 23);
+		SetPlayerSkin(z, PlayerInfo[z][FugitiveSkin]);
+		GiveFugitiveWeapons(z);
+		GivePlayerWeapon(z, 25, 50);
+		GivePlayerWeapon(z, 32, 125);
+		GivePlayerWeapon(z, 30, 300);
+		//GivePlayerWeapon(z, 33, 30);
+
+		SetPlayerHealth(z, 200.0);
+		SetPlayerArmour(z, 75.0);
+
+		PlayerInfo[z][InsideTp] = 42;
+		if(IntRadioOn[42] == true)
+		{
+			PlayAudioStreamForPlayer(z, IntRadioURL[42]);
 		}
-		case 1:
-		{
-			enum eSpawnInfo
-			{
-				Float: sX, Float: sY, Float: sZ, Float: sA, sVw
-			};
 
-			new PrisonerSpawns[][eSpawnInfo] = 
-			{
-				{2682.3931, 1079.8193, 1311.9430, 328.0753, 24},
-				{2697.1785, 1080.3884, 1311.9430, 54.8407, 24},
-				{2697.7761, 1096.5000, 1311.9430, 143.8151, 24},
-				{2677.0771, 1099.4559, 1310.8259, 271.4474, 24},
-				{1753.6836, -1543.8445, 9.4184, 302.8591, 0},
-				{1783.8804, -1533.3860, 9.6564, 124.5419, 0},
-				{1751.5739, -1554.4191, 9.5306, 313.1678, 0},
-				{272.5949, 1972.1621, 1401.0850, 274.4400, 22},
-				{279.6996, 1956.5713, 1401.0859, 175.2272, 22},
-				{271.8665, 1964.9369, 1401.0850, 276.7195, 22}
-			};
-
-			foreach(new z : Fugitives)
-			{
-				SetCameraBehindPlayer(z);
-
-				TogglePlayerControllable(z, false);
-				new SpawnPos = random(sizeof(PrisonerSpawns[]));
-				SetPlayerPos(z, PrisonerSpawns[SpawnPos][sX], PrisonerSpawns[SpawnPos][sY], PrisonerSpawns[SpawnPos][sZ]);
-				SetPlayerFacingAngle(z, PrisonerSpawns[SpawnPos][sA]);
-
-				if(PrisonerSpawns[SpawnPos][sVw] == 0)
-					SetPlayerInterior(z, 0);
-				else
-					SetPlayerInterior(z, 1);
-
-				SetPlayerVirtualWorld(z, PrisonerSpawns[SpawnPos][sVw]);
-
-				SetPlayerSkin(z, PlayerInfo[z][FugitiveSkin]);
-
-				GiveFugitiveWeapons(z);
-				GivePlayerWeapon(z, 27, 50);
-				GivePlayerWeapon(z, 32, 125);
-				GivePlayerWeapon(z, 31, 125);
-				GivePlayerWeapon(z, 33, 30);
-
-				SetTimerEx("Unfreeze", 2500, false, "d", z);
+		SetTimerEx("Unfreeze", 2500, false, "d", z);
 				
-				SendClientMessageEx(z, COLOR_ACMD, " ");
-				SendClientMessageEx(z, COLOR_ACMD, " ");
-				SendClientMessageEx(z, COLOR_ACMD, "The match starts now. SWAT team has been dispatched to the Los Santos County Jail. Be aware.");
-			}
-		}
+		SendClientMessageEx(z, COLOR_ACMD, " ");
+		SendClientMessageEx(z, COLOR_ACMD, " ");
+		SendClientMessageEx(z, COLOR_ACMD, "Disperse around the mansion, take cover and watch out... cops will be inside soon! Use /r to communicate.");
+		SendClientMessageEx(z, COLOR_ACMD, "You are not visible on the radar & the 'HAS SHOT' label is not shown above your head, so you can hide.");
+		if(PlayerInfo[z][Score] >= 1000)SendClientMessageEx(z, COLOR_ACMD, "You can buy a /mask to hide yourself even more.");
+
+		Jammer[z] = true;
 	}
-	PrisonBreakStage++;
+
+	foreach(new z : Cops)
+	{
+		SetCameraBehindPlayer(z);
+		TogglePlayerControllable(z, false);
+		SetPlayerPos(z, 1.7170,32.5865,1199.5938);
+		SetPlayerFacingAngle(z, 180.0);
+		SetPlayerInterior(z, 1);
+		SetPlayerVirtualWorld(z, 0);
+
+		SetPlayerHealth(z, 200.0);
+		SetPlayerArmour(z, 150.0);
+
+		SetPlayerSkin(z, 20016);
+		GiveCopWeapons(z);
+		GivePlayerWeapon(z, 25, 100);
+		GivePlayerWeapon(z, 29, 150);
+		GivePlayerWeapon(z, 31, 150);
+		//GivePlayerWeapon(z, 33, 30);
+
+		SetTimerEx("Unfreeze", 2500, false, "d", z);
+				
+		SendClientMessageEx(z, COLOR_ACMD, " ");
+		SendClientMessageEx(z, COLOR_ACMD, " ");
+		SendClientMessageEx(z, COLOR_ACMD, "Wait inside the Shamal. You will be able to parachute out of it in approx. 30 seconds.");	
+		SendClientMessageEx(z, COLOR_GREY, "Since the Shamal interior is so small, you are in your own separate virtual world. You can use /r to communicate with teammates.");	
+	}
+
+
 	return 1;
 }
 
-forward fixPrisonBreakSpawns();
-public fixPrisonBreakSpawns()
-{
-	if(gameMap != 6) return 0;
-
-	foreach(new c : Cops)
-	{
-		new Float:xx, Float:yy, Float:zz;
-		GetPlayerPos(c, xx, yy, zz);
-		if(zz > 22.0)
-		{
-			SetPlayerPos(c, 287.3648,-1612.4304,17.8593);
-			SendClientMessage(c, COLOR_ACMD, "SERVER:{ffffff} Out of spawn bounds! Setting you back to the correct spawn...");
-		}
-	}
-	return 1;
-}
-
-forward AllowPrisonBreakExit();
-public AllowPrisonBreakExit()
-{
-	if(gameMap != 6) return 0;
-
-	canPrisonersExit = true;
-	foreach(new c : Cops)
-	{
-		SendClientMessageEx(c, 0x6763D9FF, "[SWAT RADIO] Dispatch: The main prison entrance has been drilled by the prisoners.");	
-		SendClientMessageEx(c, 0x6763D9FF, "[SWAT RADIO] Dispatch: They might exit the prison soon, so brace yourselves!");	
-	}
-	foreach(new f : Fugitives)
-	{
-		SendClientMessageEx(f, COLOR_ACMD, "[PRISON] The main exit has been drilled and is now unlocked! Time to escape!");
-		SendClientMessageEx(f, COLOR_ACMD, "[!]{FFFFFF} You can now {ffff00}/exit{ffffff} the prison.");
-	}
-	return 1;
-}
-
-forward public OpenSwatGates();
-public OpenSwatGates()
+forward public ReleaseFromShamal();
+public ReleaseFromShamal()
 {
 	if(gameMap == 6) 
 	{
-		OpenSwatGate();
-		foreach(new c : Cops)
+		foreach(new playerid : Cops)
 		{
-			SendClientMessageEx(c, 0x6763D9FF, "[SWAT RADIO] Dispatch: The gates have been opened and the point has been set on your PDA to Los Santos County Jail.");
-			SendClientMessageEx(c, 0x6763D9FF, "[SWAT RADIO] Dispatch: There was a call that a getaway squad is coming to pick the prisoners up.");
-			SendClientMessageEx(c, 0x6763D9FF, "[SWAT RADIO] Dispatch: Conduct the operation and get to them before they evacuate with the prisoners.");
+			SendClientMessageEx(playerid, 0x6763D9FF, "[TAC-1] Pilot: We're above the mansion right now, head to the exit and parachute on the rooftop!");
+			SendClientMessageEx(playerid, 0x6763D9FF, "[TAC-1] Pilot: When you're there, choose an entry point and clear those fuckers out.");
+			PlayerPlaySound(playerid, 3200, 0.0, 0.0, 0.0);
+			
+			SetPlayerInterior(playerid, 0);
+			SetPlayerVirtualWorld(playerid, 0);
+			SetPlayerPos(playerid, 1259.1974,-784.8229,906.0189);
+				
+			GivePlayerWeapon(playerid, 46, 1);
 
-			SetPlayerCheckpoint(c, 1797.4961, -1578.8918, 14.0853, 15.0);
+			SetPlayerCheckpoint(playerid, 1291.3250,-788.2090,96.4609, 15.0);
+			SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} Parachute on top of the mansion (below you).");
+
+			SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} Enter through either the back entrance or the main entrace.");
+			SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} You should wait & enter with your teammates. Going in alone could be a death sentence.");
 		}
 	}
 	return 1;
@@ -33324,11 +33852,11 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+3 Beanbag Rounds.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
-					case 4: // +5m Beanbag Range
+					case 4: // +3m Beanbag Range
 					{
 						if(PlayerInfo[playerid][Kills] < 2000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
-						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+5m Beanbag Range.");
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+3m Beanbag Range.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
 					case 5: // +1 STIM shot
@@ -33360,7 +33888,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					{
 						if(PlayerInfo[playerid][Arrests] < 75) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
-						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}+5m beanbag range.");
+						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}+3m beanbag range.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
 					}
 					case 3: // Heavy Armour & Bomb Suit
@@ -33516,7 +34044,7 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 				County Rifle\t%s750 Kills\r\n\
 				Shotgun\t%s3500 Score\r\n\
 				+3 Beanbag Rounds\t%s1000 Score\r\n\
-				+5m Beanbag Range\t%s2000 Kills\r\n\
+				+3m Beanbag Range\t%s2000 Kills\r\n\
 				+1 STIM shot\t%s3000 Score\r\n", PlayerInfo[playerid][Kills] >= 750 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 3500 ? availCol : unavailCol,
 				PlayerInfo[playerid][Kills] >= 1000 ? availCol : unavailCol, 
@@ -33530,7 +34058,7 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 		{
 			format(eDialogStr, sizeof eDialogStr, "None\t{FFFFFF}N/A\r\n\
 				1s to deploy beanbag\t%s60 Arrests\r\n\
-				+5m Beanbag Range\t%s75 Arrests\r\n\
+				+3m Beanbag Range\t%s75 Arrests\r\n\
 				Heavy Armour (255 AR) & Bomb Suit\t%s50 Arrests\r\n\
 				+1 STIM shot\t%s3000 Score\r\n", PlayerInfo[playerid][Arrests] >= 60 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Arrests] >= 75 ? availCol : unavailCol, 
@@ -34694,6 +35222,7 @@ CMD:placeroadblock(playerid)
 {
 	if(PlayerInfo[playerid][PlacedBlockades] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have placed %d/%d blockades!", PlayerInfo[playerid][PlacedBlockades], 3);
 
+	if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Nice try!");
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	//if(gameMap != 5 && !PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "You can only place roadblocks in heist maps!");
 	if(PlayerInfo[playerid][Score] < 1500) return SendClientMessageEx(playerid, COLOR_RED, "You must have 1500+ score to use this!");
@@ -34786,6 +35315,7 @@ CMD:placespike(playerid)
 {
 	if(PlayerInfo[playerid][PlacedBlockades] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have placed %d/%d blockades!", PlayerInfo[playerid][PlacedBlockades], 3);
 
+	if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Nice try!");
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(GetTickCount() - gameStartTick < 30000) return SendClientMessageEx(playerid, COLOR_RED, "You can only place tire deflation devices after 30 seconds in the game!");
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You must be onfoot!");
@@ -35524,7 +36054,7 @@ public TimeUpdate()
 		        StopGame(2);
 		    }
 
-			if((escapeValue >= 50.0 && escapeValue <= 55.0) && gameMap != 7)
+			if((escapeValue >= (ShotTagPercentage-10.0) && escapeValue <= (ShotTagPercentage-5.0)) && gameMap != 7)
 			{
 				foreach(new p : Fugitives)
 				{
@@ -35539,7 +36069,7 @@ public TimeUpdate()
 				}				
 			}
 
-			if(escapeValue >= 60.0 && gameMap != 7)
+			if(escapeValue >= ShotTagPercentage && gameMap != 7)
 			{
 				foreach(new p : Fugitives)
 				{
@@ -35863,6 +36393,9 @@ public OnPlayerClickTextDraw(playerid, Text:clickedid)
 		IsInTutorial[playerid] = false;
 		CancelSelectTextDraw(playerid);
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Thank you for reading the tutorial!");		
+
+		if(PlayerInfo[playerid][FugitiveSkin] == 264)
+			ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
 	}
 }
 
@@ -36199,14 +36732,15 @@ public UpdatePlayerVariables()
 	        {
 	            if(inDM[i] > -1) inDM[i] = -1;
 				if(inRace[i] > -1) inRace[i] = -1;
-	            if(!isPlayerAFK(i))
+	            /*if(!isPlayerAFK(i))
 	            {
 	                PlayerInfo[i][JailTimeLeft] -= 10;
          		}
 				else
 				{
 					SendClientMessageEx(i, COLOR_ACMD, "[#] {FFFFFF}Hey! Wake up! Jail time will not go down if you are AFK.");
-				}
+				}*/
+				PlayerInfo[i][JailTimeLeft] -= 10;
 
                 if(PlayerInfo[i][JailTimeLeft] <= 0)
                 {
@@ -36334,7 +36868,7 @@ public deleteInactiveReport(playerid)
 
 CMD:report(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
+	//if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	new target, reason[128];
 	if(sscanf(params, "us[128]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] report [target] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
@@ -36800,7 +37334,7 @@ Dialog:LOCKER(playerid, response, listitem, inputtext[])
 	\nCombat Shotgun\nM4\nSniper Rifle", "Select", "Exit");
 	return 1;
 }
-
+/*
 CMD:locker(playerid)
 {
 	if(gameMap != 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The map is not prison break!");
@@ -36816,7 +37350,7 @@ CMD:locker(playerid)
 	Dialog_Show(playerid, LOCKER, DIALOG_STYLE_LIST, "SWAT Locker", "Health + Heavy Armour\nTear Gas\nDeagle\nMP5\
 	\nCombat Shotgun\nM4\nSniper Rifle", "Select", "Exit");
 	return 1;
-}
+}*/
 
 CMD:admin(playerid, const params[])
 {
@@ -40826,12 +41360,32 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin /grantfugitive /motd /reloadclans /omakeadmin /agivetokens /makedonator", AdminLevelNameEx(6, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /omakedonator /(fake)agivetokenstoall /setflags /setlottonumber /rewardactivity", AdminLevelNameEx(6, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /jumpallcars /ochangepass /wardebug /bombdebug /weaponac", AdminLevelNameEx(6, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /shottagpercent /jumpallcars /ochangepass /wardebug /bombdebug /weaponac", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/forceanonymousall /forceanonymous /changelobbymap", AdminLevelNameEx(6, true)));
 		strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 	}
     
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Okay", "");
+	return 1;
+}
+
+CMD:shottagpercent(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+
+	new Float:perc = 0.0;
+	if(sscanf(params, "f", perc)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] shottagpercent (percentage)");
+	if(perc < 0.0 || perc > 100.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Shot tag percentage must be between 0 and 100!");
+
+	ShotTagPercentage = perc;
+
+	if(PlayerInfo[playerid][Anonymous]){
+		SendClientMessageEx(playerid, COLOR_ACMD, "You've set the percentage at which shot tag is given to %.2f percent.", perc);
+	}
+	else
+	{
+		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("The game percentage at which fugitives receive shot tag has been set to %.2f by %s %s.", perc, AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));	
+	}
 	return 1;
 }
 
@@ -41354,7 +41908,7 @@ CMD:autobuynos(playerid)
 CMD:autobuymask(playerid)
 {
 	AutoBuyMask[playerid] = !AutoBuyMask[playerid];
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You will %s automatically buy a mask every round.", AutoBuyNOS[playerid] == true ? "now" : "no longer");
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You will %s automatically buy a mask every round.", AutoBuyMask[playerid] == true ? "now" : "no longer");
 	return 1;
 }
 
@@ -41410,7 +41964,7 @@ CMD:n_word_count(playerid)
 	return 1;
 }
 
-
+/*
 Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
@@ -41420,6 +41974,7 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
     strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where using /setteam or /joincopchase would spawn vehicles in events that usually don't.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Anti C-bug system has been altered a bit. It'll now set your armed weapon to nothing instead of making you fall.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Deagle body damage has been buffed to make more sense.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Roadblocks can now be placed in any map by players with 1500+ score (/place rb).\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where admin notes would be shown to normal players upon spectating a player with admin notes.\n");
@@ -41428,34 +41983,37 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
     strcat(update, "{FFFF00}[~]{ffffff} Management's stats will no longer be displayed in the lobby leaderboard. This was done so we can abuse our management permissions.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Non-Turkish players should no longer be kicked for not being on the whitelist upon connecting. If it does somehow happen, there's instructions what to do now.\n");
     strcat(update, "{FF0000}[-]{ffffff} Removed the leftover message which would display how much HP & AR a player has when entering an interior.\n");
+	strcat(update, "{FF0000}[-]{ffffff} Removed Prison Break event.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
-}
+}*/
 
 CMD:update(playerid)
 {
     new update[2500];
     format(update, 2500, "");
 
-    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} {ffff00}PURCHASABLE PROPERTIES{ffffff} - There's a lot to talk about here, so read about it on our Discord instead.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {FFFF00}BODYBAGS SYSTEM{ffffff} -> Cops are now able to bodybag dead fugitives for a reward.\n");
-    strcat(update, "{ffffff}This was added as an alternative to /cuff in case the fugitives are finished off by other cops or similar.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Fugitives will now be auto-ejected from a police helicopter if they stay in it for more than 15 seconds.\n");
-    strcat(update, "{00FF00}[+]{ffffff} /cuff'ing a wounded fugitive will now take 1 second instead of 4 seconds.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added MP5 to all normal deathmatch arenas, and the insane damages arena.\n");
-    strcat(update, "{00FF00}[+]{ffffff} /fpscheck command can now be used by anyone to check their own FPS. Admins can still use it to check other players' FPS.\n");
-    strcat(update, "{00FF00}[+]{ffffff} The warn reason will now also display the admin's name in /stats.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added new music kit - Christian Website - it is a very cool sound from a website I don't know about...\n");
-    strcat(update, "{00FF00}[+]{ffffff} Cops can now use {ffff00}/barricade remove{ffffff} to remove barricades if they are 'stuck' inside.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added aliases for commands: /t for /trunk | /bcd for /barricade | /jm for /jammer | /jma for /jammerall\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added a 60-second cooldown to the /lotto command.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Players below 500 score will now be immune to interior entrance fees.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added a cooldown to jammers. It is 180 seconds by default, however it'll increase by 60 seconds for each jammer level upgrade you have.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Enforcer HP has been raised from 1750 to 3250 HP so it's more worth using.\n");
+    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{ffffff} Car bombs will now affect players in vehicles differently (won't be insta-killed). Also, vehicles will now take damage from car bombs.\n");
+    strcat(update, "{00FF00}[+]{ffffff} {ffff00}Clan war members who crash will now be returned to the war{ffffff}.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added command for management to adjust at which percentage of the game fugitives receive shot tag.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Cop/fugitive ratio will now automatically be set to 60-40 or 70-30 depending on player count if there are no general admins+ online.\n");
+    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Session logs will now display how long a player has been AFK during their play session.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added auto-punishments for players who have more than 20 warns upon getting warned again.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Changed the way guns are given when being returned to match after crash. It *should* fix the no-guns issue.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where driveby w/o driver would not give fugitives shot tag.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Major improvements to the anti c-bug system.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Muted players can now use /report.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Only a number of fugitive skins will now be available for donator cops.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Bug where you wouldn't get your loadout back after using STIM pistol should now be fixed.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where spikes & roadblocks could be placed down inside interiors.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} All players will receive the same weapons in clan wars now.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Beanbag has been nerfed even more! Its distance has been decreased & the default time to take it out increased.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where cops could not enter ints despite the 7 second timer passing.\n");
+    //strcat(update, "{FF0000}[-]{ffffff} Removed admin-jail anti-AFK system. This means you can now be AFK in admin jail, HOWEVER, admins can now also jail player for much longer.\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -42234,7 +42792,7 @@ CMD:jammerall(playerid)
 	SendClientMessageEx(playerid, COLOR_ACMD, "[#]{ffffff} You've purchased a jammer for %d vehicle occupants (including you), and gained 2 score for teamwork.", cnt);
 	PlayerInfo[playerid][Score] += 2;
 	PlayerInfo[playerid][Tokens] -= 250;
-	ShowPlayerRewards(playerid, sprintf("~b~+2 SCORE~n~-250 TOKENS"), 3000, true);
+	//ShowPlayerRewards(playerid, sprintf("~b~+2 SCORE~n~-250 TOKENS"), 3000, true);
 	return 1;
 }
 
@@ -42246,7 +42804,7 @@ CMD:jammer(playerid)
 	if(PlayerInfo[playerid][Tokens] < 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} A jammer costs 50 tokens!");
 
 	PlayerInfo[playerid][Tokens] -= 50;
-	ShowPlayerRewards(playerid, sprintf("-50 TOKENS"), 3000, true);
+	//ShowPlayerRewards(playerid, sprintf("-50 TOKENS"), 3000, true);
 	Jammer[playerid] = true;
 	HidePlayerFromMap(playerid);
 	SendClientMessageEx(playerid, COLOR_YELLOW, ">>{ffffff} You have activated a jammer for 50 tokens! Cops will not be able to see you on the map for 60 seconds!");
@@ -42406,6 +42964,45 @@ UpdateWarTDs(playerid)
 	else PlayerTextDrawSetString(playerid, ClanWarTD[playerid][8], sprintf("%d", WarPoints[0]));
 }
 
+CMD:wc(playerid, const params[])
+{
+	if(!Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in a clan war!");
+	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any clan!");
+	if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
+	new iText[256];
+	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] wc [Text]");
+	
+	new text[256];
+	format(text, sizeof(text),"[%s] %s:{e3faff} %s", ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][Name], PlayerName(playerid, true), iText);
+	new string2[135], splitpos;
+	new len = strlen(text);
+	if(len > 135)
+	{
+		for(new c = 135; c > 0; c--)
+		{
+			if(text[c] == ' ' || text[c] ==  ',' || text[c] ==  '.')
+			{
+				splitpos = c;
+				break;
+			}
+		}
+		strcat(string2, sprintf("[%s] %s:{e3faff} ..", ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][Name], PlayerName(playerid, true)));
+		strcat(string2, text[splitpos]);
+		text[splitpos] = EOS;
+	}	
+
+	foreach(new p : WarMembers)
+	{
+		if(len > 128)
+		{
+			SendClientMessageEx(p, 0xa6ffe4FF, text);
+			SendClientMessageEx(p, 0xa6ffe4FF, string2);
+		}
+		else SendClientMessageEx(p, 0xa6ffe4FF, text);		
+	}
+	return 1;	
+}
+
 CMD:war(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't do this in copchase!");
@@ -42420,7 +43017,7 @@ CMD:war(playerid, const params[])
 
 	new target = INVALID_PLAYER_ID, members = 3, rounds = 5, rtime = 5;
 	if(sscanf(params, "uiii", target, members, rounds, rtime)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] war (ID - /warclans)(team size [default: 3])(rounds [default: 5])(round time [in minutes, default 5]");
-	if(members < 2 || members > 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war team sizes can be between 2 and 10 members only!");
+	if(members < 1 || members > 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war team sizes can be between 2 and 10 members only!");
 	if(rounds < 3 || rounds > 8) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war can be between 3 and 8 rounds only!");
 	if(rtime < 3 || rtime > 8) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Clan war rounds can last between 3 and 8 minutes only!");
 
@@ -42468,7 +43065,8 @@ CMD:war(playerid, const params[])
 	SetPVarInt(playerid, "RequestedWarMembers", members);
 	SetPVarInt(playerid, "RequestedWarRounds", rounds);
 	SetPVarInt(playerid, "RequestedWarTime", rtime);
-	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s's clan wants to go to war %d %d-minute rounds with your clan, %d players per team! {ffff00}/acceptwar %d{ffffff} to accept.", PlayerName(playerid, true), rounds, rtime, members, playerid);
+	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s's clan wants to go to war with your clan. Use {ffff00}/acceptwar %d{ffffff} to accept.", PlayerName(playerid), playerid);
+	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR SETTINGS]{ffffff} ROUNDS: %d ; ROUND TIME: %d ; TEAM SIZE: %d", rounds, rtime, members);
 	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} Request sent to %s. Please wait for them to accept it.", PlayerName(target, true));
 	
 	PlayerInfo[playerid][AutoJoin] = false;
@@ -42700,6 +43298,7 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 			SendClientMessageEx(w, COLOR_ACMD, "[!]{ffffff} You were sent to the lobby since you're part of the clan war.");
 			SendClientMessageEx(w, COLOR_ACMD, "[!]{ffffff} The war will start in five seconds.");
 			SendClientMessageEx(w, COLOR_GREEN, "TIP:{ffffff} Use {ffff00}/c {ffffff}to communicate!");
+			SendClientMessageEx(w, COLOR_GREEN, "TIP:{ffffff} Use {ffff00}/wc {ffffff}to communicate in 'war chat' (sends message to your and opponent team).");
 		}
 		SetTimer("StartClanWar", 5000, false);
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[CLAN WAR] {ffffff}Clan war between %s and %s starts in five seconds!", ClanData[GetClanBySQL(WarClan[0])][Name], ClanData[GetClanBySQL(WarClan[1])][Name]);
@@ -42870,11 +43469,10 @@ public PutPlayerInWar(w, map)
 			SetPlayerHealth(w, 100.0);
 			SetPlayerArmour(w, 100.0);
 			
-			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w]])][ClanSkin]);
 
-			GivePlayerWeapon(w, randomEx(30, 31), 250);
+			GivePlayerWeapon(w, 31, 250);
 			GivePlayerWeapon(w, 25, 25);
-			GivePlayerWeapon(w, randomEx(22, 24), 50);
+			GivePlayerWeapon(w, 24, 50);
 
 			new loc = random(2);
 
@@ -42888,6 +43486,7 @@ public PutPlayerInWar(w, map)
 				SetPlayerFacingAngle(w, WarLocs1[0][loc][3]);
 
 				SetPlayerTeam(w, 69);
+				SetPlayerSkin(w, 106);
 			}
 			else if(WarTeam[w] == 1)
 			{
@@ -42897,6 +43496,7 @@ public PutPlayerInWar(w, map)
 				SetPlayerFacingAngle(w, WarLocs2[0][loc][3]);
 				
 				SetPlayerTeam(w, 420);
+				SetPlayerSkin(w, 102);
 			}
 			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}
@@ -42922,7 +43522,7 @@ public PutPlayerInWar(w, map)
 
 			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w]])][ClanSkin]);
 
-			GivePlayerWeapon(w, randomEx(22, 24), 75);
+			GivePlayerWeapon(w, 24, 75);
 			GivePlayerWeapon(w, 25, 25);
 
 			new loc = random(2);
@@ -42932,12 +43532,14 @@ public PutPlayerInWar(w, map)
 				SetPlayerColor(w, 0xFFFF0000);
 				SetPlayerPos(w, WarLocs1[1][loc][0], WarLocs1[1][loc][1], WarLocs1[1][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[1][loc][3]);
+				SetPlayerSkin(w, 106);
 			}
 			else if(WarTeam[w] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[1][loc][0], WarLocs2[1][loc][1], WarLocs2[1][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[1][loc][3]);
+				SetPlayerSkin(w, 102);
 			}
 			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}
@@ -42974,12 +43576,14 @@ public PutPlayerInWar(w, map)
 
 				SetPlayerPos(w, WarLocs1[2][loc][0], WarLocs1[2][loc][1], WarLocs1[2][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[2][loc][3]);
+				SetPlayerSkin(w, 106);
 			}
 			else if(WarTeam[w] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[2][loc][0], WarLocs2[2][loc][1], WarLocs2[2][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[2][loc][3]);
+				SetPlayerSkin(w, 102);
 			}
 			SetPlayerWorldBounds(w, 287.1210, 111.8081, 1484.3755, 1336.3002); // so they cant escape the refinery
 		}			
@@ -43006,7 +43610,7 @@ public PutPlayerInWar(w, map)
 
 			GivePlayerWeapon(w, 25, 75);
 			GivePlayerWeapon(w, 23, 75);
-			GivePlayerWeapon(w, randomEx(30, 31), 350);
+			GivePlayerWeapon(w, 30, 350);
 
 			new loc = random(2);
 
@@ -43015,12 +43619,14 @@ public PutPlayerInWar(w, map)
 				SetPlayerColor(w, 0xFFFF0000);
 				SetPlayerPos(w, WarLocs1[3][loc][0], WarLocs1[3][loc][1], WarLocs1[3][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[3][loc][3]);
+				SetPlayerSkin(w, 106);
 			}
 			else if(WarTeam[w] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[3][loc][0], WarLocs2[3][loc][1], WarLocs2[3][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[3][loc][3]);
+				SetPlayerSkin(w, 102);
 			}
 			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}			
@@ -43047,7 +43653,7 @@ public PutPlayerInWar(w, map)
 
 			GivePlayerWeapon(w, 24, 75);
 			GivePlayerWeapon(w, 27, 100);
-			GivePlayerWeapon(w, randomEx(28, 29), 300);
+			GivePlayerWeapon(w, 29, 300);
 
 			new loc = random(2);
 
@@ -43056,12 +43662,14 @@ public PutPlayerInWar(w, map)
 				SetPlayerColor(w, 0xFFFF0000);
 				SetPlayerPos(w, WarLocs1[4][loc][0], WarLocs1[4][loc][1], WarLocs1[4][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[4][loc][3]);
+				SetPlayerSkin(w, 106);
 			}
 			else if(WarTeam[w] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[4][loc][0], WarLocs2[4][loc][1], WarLocs2[4][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[4][loc][3]);
+				SetPlayerSkin(w, 102);
 			}
 			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}				
@@ -43096,12 +43704,14 @@ public PutPlayerInWar(w, map)
 				SetPlayerColor(w, 0xFFFF0000);
 				SetPlayerPos(w, WarLocs1[5][loc][0], WarLocs1[5][loc][1], WarLocs1[5][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[5][loc][3]);
+				SetPlayerSkin(w, 106);
 			}
 			else if(WarTeam[w] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[5][loc][0], WarLocs2[5][loc][1], WarLocs2[5][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[5][loc][3]);
+				SetPlayerSkin(w, 102);
 			}
 			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}	
@@ -43137,12 +43747,14 @@ public PutPlayerInWar(w, map)
 				SetPlayerColor(w, 0xFFFF0000);
 				SetPlayerPos(w, WarLocs1[6][loc][0], WarLocs1[6][loc][1], WarLocs1[6][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[6][loc][3]);
+				SetPlayerSkin(w, 106);
 			}
 			else if(WarTeam[w] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[6][loc][0], WarLocs2[6][loc][1], WarLocs2[6][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[6][loc][3]);
+				SetPlayerSkin(w, 102);
 			}
 			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}		
@@ -43178,12 +43790,14 @@ public PutPlayerInWar(w, map)
 				SetPlayerColor(w, 0xFFFF0000);
 				SetPlayerPos(w, WarLocs1[7][loc][0], WarLocs1[7][loc][1], WarLocs1[7][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[7][loc][3]);
+				SetPlayerSkin(w, 106);
 			}
 			else if(WarTeam[w] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[7][loc][0], WarLocs2[7][loc][1], WarLocs2[7][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[7][loc][3]);
+				SetPlayerSkin(w, 102);
 			}
 			SetPlayerWorldBounds(w, 1115.2135, 1018.2152, 1796.1735, 1725.0566);
 		}
@@ -45888,12 +46502,10 @@ CMD:mapinfo(playerid)
 	}
 	else if(gameMap == 6)
 	{
-		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You will spawn in the Los Santos Prison where you managed to get your hands on some guns and took over the prison.\n");
-		strcat(dick, "{FFFFFF}You will have to wait for the helicopter to come and pick you up. In the meantime you have to defend yourself from the heavily armed SWAT units which\n");
-		strcat(dick, "{FFFFFF}will be on their way to neutralize you.\n\n");
-		strcat(dick, "{9999FF}COPS:{ffffff} You will spawn at the HQ where you have to grab your weapons at the locker (/locker). After that you have to make your way to\n");
-		strcat(dick, "{FFFFFF}the prison where you have to neutralize the fugitives!");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Prison Break", dick, "OK", "");		
+		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You must defend yourself from the incoming wave of cops inside Madd Dogg's mansion.\n");
+		strcat(dick, "{9999FF}COPS:{ffffff} You will spend the first 30 seconds inside a plane. Then, you will be able to exit it.\n");
+		strcat(dick, "{ffffff}You will have to parachute on top of Madd Dogg's mansion, and then /enter through the main or back exit and clear the fugitives.\n");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Mansion Raid", dick, "OK", "");		
 	}
 	else if(gameMap == 7)
 	{
@@ -45938,12 +46550,10 @@ CMD:nextmap(playerid)
 	}
 	else if(nextGameMap == 6)
 	{
-		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You will spawn in the Los Santos Prison where you managed to get your hands on some guns and took over the prison.\n");
-		strcat(dick, "{FFFFFF}You will have to wait for the helicopter to come and pick you up. In the meantime you have to defend yourself from the heavily armed SWAT units which\n");
-		strcat(dick, "{FFFFFF}will be on their way to neutralize you.\n\n");
-		strcat(dick, "{9999FF}COPS:{ffffff} You will spawn at the HQ where you have to grab your weapons at the locker (/locker). After that you have to make your way to\n");
-		strcat(dick, "{FFFFFF}the prison where you have to neutralize the fugitives!");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Prison Break", dick, "OK", "");		
+		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You must defend yourself from the incoming wave of cops inside Madd Dogg's mansion.\n");
+		strcat(dick, "{9999FF}COPS:{ffffff} You will spend the first 30 seconds inside a plane. Then, you will be able to exit it.\n");
+		strcat(dick, "{ffffff}You will have to parachute on top of Madd Dogg's mansion, and then /enter through the main or back exit and clear the fugitives.\n");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Mansion Raid", dick, "OK", "");		
 	}
 	else if(nextGameMap == 7)
 	{
@@ -46328,11 +46938,15 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		PlayerInfo[playerid][CustomLoadoutCop][1] = strval(loadoutVals[1]);
 		PlayerInfo[playerid][CustomLoadoutCop][2] = strval(loadoutVals[2]);
 		PlayerInfo[playerid][CustomLoadoutCop][3] = strval(loadoutVals[3]);
-
+		
+		PlayerInfo[playerid][TurkWhitelist] = -1;
+		format(PlayerVerify[playerid][DiscordID], 256, "0");
+		format(PlayerVerify[playerid][VerifyCode], 256, "00000");
 		
 		cache_get_value_name_int(0, "TurkWhitelist", PlayerInfo[playerid][TurkWhitelist]);
 		cache_get_value_name(0, "Verified", PlayerVerify[playerid][DiscordID], 256); // if this is '0' it means not verified
 		cache_get_value_name(0, "VerificationCode", PlayerVerify[playerid][VerifyCode], 6);
+		cache_get_value_name_int(0, "LeftDiscord", PlayerVerify[playerid][LeftDiscord]);
 
 		//Twich gay
 

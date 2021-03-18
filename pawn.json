@@ -3,7 +3,6 @@
 	"repo": "LSCC",
 	"entry": "gamemodes/CopChase.pwn",
 	"output": "gamemodes/CopChase.amx",
-	"local": true,
 	"dependencies": [
 		"sampctl/samp-stdlib",
 		"oscar-broman/strlib",
@@ -16,31 +15,17 @@
 		"AliLogic/discord-command",
 		"samp-incognito/samp-streamer-plugin:v2.9.4",
 		"pBlueG/SA-MP-MySQL:R41-4",
-		"urShadow/Pawn.RakNet:1.3.0"
+		"urShadow/Pawn.RakNet:1.3.0",
+		"ScavengeSurvive/tick-difference"
 	],
-	"builds": [
-		{
-			"name": "live",
-			"args": [
-				"-;+",
-				"-(+",
-				"-d3",
-				"-Z+",
-				"-w239"
-			],
-			"includes": [
-				"gamemodes/mapping/",
-				"pawno/include"
-			],
-			"constants": {
-				"_DEBUG": "0"
-			}
-		}
-	],
+	"local": true,
 	"runtime": {
 		"version": "0.3.DL",
 		"mode": "Copchase",
 		"echo": "-",
+		"plugins": [
+			"xml"
+		],
 		"rcon_password": "REMOVED",
 		"port": 7777,
 		"hostname": "[0.3.DL] Los Santos Copchase",
@@ -77,9 +62,26 @@
 		"output": true,
 		"extra": {
 			"discord_bot_token": "REMOVED"
-		},
-		"plugins": [
-			"xml"
-		]
-	}
+		}
+	},
+	"builds": [
+		{
+			"name": "live",
+			"args": [
+				"-;+",
+				"-(+",
+				"-d3",
+				"-Z+",
+				"-w239"
+			],
+			"includes": [
+				"gamemodes/mapping/",
+				"pawno/include"
+			],
+			"constants": {
+				"_DEBUG": "0"
+			},
+			"compiler": {}
+		}
+	]
 }

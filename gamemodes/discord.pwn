@@ -14,6 +14,42 @@ stock SendDCByName(const channel[], const messageText[], {Float, _}:...)
     DCC_SendChannelMessage(channelId, formattedText);
 	return 1;
 }
+/*
+DISCORD:ounjail(DCC_Channel: channel, DCC_User: author, const params[])
+{
+	new namez[256], accid;
+	if(!sscanf(params, "s[256]", namez))
+	{
+        new string[512];
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+		new Cache: cache = mysql_query(Database, string);
+		cache_set_active(cache);
+		if(cache_num_rows())
+		{
+			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME];
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
+			strreplace(name, "_", " ");
+	       
+	        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
+			`Jailed` = %d WHERE `ID` = %d",\
+			0, accid);
+
+			mysql_query(Database, string);
+			//format(prntStr, 512, "AdmCmd: %s was offline-unjailed %s", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			//foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
+			DCC_SendChannelMessage(channel, sprintf("%s (Account ID %d) has been unjailed.", name, accid));
+		}
+		else
+		{
+			DCC_SendChannelMessage(channel, sprintf("**[!] An account with that name was not found**"));
+		}
+		cache_delete(cache);
+		return 1;
+	}
+	DCC_SendChannelMessage(channel, sprintf("[USAGE] `/ounjail [player name]`"));
+	return 1;
+}*/
 
 DISCORD:shotstats(DCC_Channel: channel, DCC_User: author, const params[])
 {
