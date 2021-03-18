@@ -25279,7 +25279,7 @@ CMD:credits(playerid)
 {
 	SendClientMessage(playerid, 0x00CCFFFF, "LS:CC {FFFFFF}Credits");
 	SendClientMessage(playerid, 0xFF0000FF, "Script by: {ffffff}KevY");
-	SendClientMessage(playerid, 0xFF0000FF, "Current developers: {ffffff}KevY & CodeName420");
+	SendClientMessage(playerid, 0xFF0000FF, "Current developers: {ffffff}KevY & CodeName420 & tw1tch");
 	SendClientMessage(playerid, 0xFF0000FF, "Management: {ffffff}KevY, CroatiaGM, Habbo, CodeName420");
 	SendClientMessage(playerid, 0x4FF898FF, "Mapping: {ffffff}Keanu Petrosayan, Spredde, CodeName420, unbelievable_10, y0utube, tw1tch...");
 	SendClientMessage(playerid, 0xFFFF00FF, "Staff: {ffffff}All members of the staff team for keeping the server safe and clean.");
