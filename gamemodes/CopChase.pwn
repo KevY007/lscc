@@ -455,7 +455,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.1-R1"
+#define SCRIPT_VERSION             			"5.7.2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -1909,6 +1909,7 @@ new PredictedTeam[MAX_PLAYERS];
 new locationTeamTP[MAX_PLAYERS];
 new bool:pairingOn[MAX_PLAYERS];
 new bool:isRobbingCar[MAX_PLAYERS];
+new bool:inPainkillerEffect[MAX_PLAYERS];
 new isRobbingPlayer[MAX_PLAYERS] = -1;
 new isRobbingTeleport[MAX_PLAYERS] = -1;
 new bool:wasRobbed[MAX_PLAYERS];
@@ -16042,6 +16043,7 @@ public OnPlayerConnect(playerid)
 	isRobbingPlayer[playerid] = -1;
 	adminSetTag[playerid] = false;
 	isRobbingCar[playerid] = false;
+	inPainkillerEffect[playerid] = false;
 	pairingOn[playerid] = true;
 	locationTeamTP[playerid] = 1;
 	PredictedTeam[playerid] = -1;
@@ -17945,7 +17947,8 @@ public PlayerActionTimer(playerid, action_type, target)
 			else
 			{
 				isHotwiring[playerid] = false;	
-				isRobbingCar[playerid] = false;				
+				isRobbingCar[playerid] = false;			
+				inPainkillerEffect[playerid] = false;	
 				isRobbingPlayer[playerid] = -1;
 			}
 		}
@@ -18647,6 +18650,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					MaxHP = GetPlayerMaxHealth(playerid);
 					if(count == 8) {
 						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Painkillers effect expired.");
+						inPainkillerEffect[playerid] = false;
 						KillTimer(ActionTimer[playerid]);
 						return 0;
 					}
@@ -18657,6 +18661,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					}
 					else {
 						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You reached the maximum health, painkillers effect stopped.");
+						inPainkillerEffect[playerid] = false;
 						KillTimer(ActionTimer[playerid]);
 					}
 				}
@@ -18807,8 +18812,8 @@ CMD:painkillers(playerid, const params[])
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 3000, true, "ddd", playerid, 11, playerid);
 	}
 	else if(!strcmp(option, "help")) {
-		static tutStr[6144];
-    	format(tutStr, 6144, "{FFD70F}Painkillers increases your HP by time.\n");
+		new tutStr[1250];
+		format(tutStr, 1250, "{FFD70F}Painkillers increase your HP by time.\n");
 		strcat(tutStr, "{FFD70F}You can buy Painkillers using (/painkillers buy) in the lobby.");
 		strcat(tutStr, "{FFD70F}You can use Painkillers (/painkillers use) while you are in a vehicle.");
 		strcat(tutStr, "{FFD70F}You can pass Painkillers to your friends. (/painkillers pass).");
@@ -21777,30 +21782,33 @@ public OnPlayerLogin(playerid)
 	else SendClientMessageEx(playerid, 0xFF0000FF, "[CHRISTMAS]{ffffff} You will be able to claim special gifts on 24th and 25th December, server-time! (/stime)");
 	*/
 
-	if(strcmp(PlayerInfo[playerid][MOTD], "N/A") && strcmp(PlayerInfo[playerid][MOTD], "vErySeCretMOTD NO SHARE6969"))
+	if(strcmp(PlayerInfo[playerid][MOTD], "N/A"))
 	{
-		new MOTD_Dialog[256];
-		strcat(MOTD_Dialog, "{ffff00}You have an unread message of the day:\n");
-		strcat(MOTD_Dialog, PlayerInfo[playerid][MOTD]);
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "MESSAGE OF THE DAY", MOTD_Dialog, "Close", "");
+		if(!strcmp(PlayerInfo[playerid][MOTD], "69420_WARN_DETECT_MOTD"))
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "AdmCmd: You were offline warned. %s", PlayerInfo[playerid][LastWarnReason]);
+			PlayerInfo[playerid][Warns]++;
+			CheckWarns(playerid);
+			
+			new Query2[256];
+			mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'N/A' WHERE `Name` = '%e'", PlayerName(playerid));
+			mysql_query(Database, Query2, false);
+			format(PlayerInfo[playerid][MOTD], 128, "N/A");
+		}
+		else
+		{
+			new MOTD_Dialog[256];
+			strcat(MOTD_Dialog, "{ffff00}You have an unread message of the day:\n");
+			strcat(MOTD_Dialog, PlayerInfo[playerid][MOTD]);
+			Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "MESSAGE OF THE DAY", MOTD_Dialog, "Close", "");
 
-		new Query2[256];
-		mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'N/A' WHERE `Name` = '%e'", PlayerName(playerid));
-		mysql_query(Database, Query2, false);
-		format(PlayerInfo[playerid][MOTD], 128, "N/A");
+			new Query2[256];
+			mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'N/A' WHERE `Name` = '%e'", PlayerName(playerid));
+			mysql_query(Database, Query2, false);
+			format(PlayerInfo[playerid][MOTD], 128, "N/A");
+		}
 	}
 
-	if(!strcmp(PlayerInfo[playerid][MOTD], "vErySeCretMOTD NO SHARE6969"))
-	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "AdmCmd: You were offline warned. %s", PlayerInfo[playerid][LastWarnReason]);
-		PlayerInfo[playerid][Warns]++;
-		CheckWarns(playerid);
-		
-		new Query2[256];
-		mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'N/A' WHERE `Name` = '%e'", PlayerName(playerid));
-		mysql_query(Database, Query2, false);
-		format(PlayerInfo[playerid][MOTD], 128, "N/A");
-	}
 	if(PlayerInfo[playerid][ClanID] != -1)
 	{
 		if(strcmp(ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][ClanMOTD], "N/A"))
@@ -23407,9 +23415,9 @@ CMD:omute(playerid, const params[])
 CMD:owarn(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new namez[256], minutes, reason[128], accid;
+	new namez[256], reason[64], accid;
 	
-	if(!sscanf(params, "s[256]ds[256]", namez, minutes, reason))
+	if(!sscanf(params, "s[256]s[64]", namez, reason))
 	{
         new string[512];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
@@ -23428,10 +23436,10 @@ CMD:owarn(playerid, const params[])
 
 	        AddToAdminRecordEx(accid, PlayerInfo[playerid][NameBeforeHide], "Offline-warned for %s", reason);
 
-	        new warnCHECK[256] = "vErySeCretMOTD NO SHARE6969";
+	        new warnCHECK[256] = "69420_WARN_DETECT_MOTD";
 
-			new reasonwadmin[127];
-			format(reasonwadmin, 127, "(%s) %s", PlayerInfo[playerid][NameBeforeHide], reason);
+			new reasonwadmin[128];
+			format(reasonwadmin, 128, "(%s) %s", PlayerInfo[playerid][NameBeforeHide], reason);
 			mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
 			`MOTD` = %s, `LastWarnReason` = '%e' WHERE `ID` = %d",\
 			warnCHECK, reasonwadmin, accid);
@@ -27195,6 +27203,7 @@ StopGame(reason)
 		wasRobbed[i] = false;
 		isRobbingPlayer[i] = -1;
 		isRobbingCar[i] = false;
+		inPainkillerEffect[i] = false;
 		PredictedTeam[i] = -1;
 		HasRequestedCar[i] = false;
 		BallasEnteredGrove[i] = false;
@@ -42216,22 +42225,13 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Car bombs will now affect players in vehicles differently (won't be insta-killed). Also, vehicles will now take damage from car bombs.\n");
-    strcat(update, "{00FF00}[+]{ffffff} {ffff00}Clan war members who crash will now be returned to the war{ffffff}.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added command for management to adjust at which percentage of the game fugitives receive shot tag.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Cop/fugitive ratio will now automatically be set to 60-40 or 70-30 depending on player count if there are no general admins+ online.\n");
-    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Session logs will now display how long a player has been AFK during their play session.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added auto-punishments for players who have more than 20 warns upon getting warned again.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Changed the way guns are given when being returned to match after crash. It *should* fix the no-guns issue.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where driveby w/o driver would not give fugitives shot tag.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Major improvements to the anti c-bug system.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Muted players can now use /report.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Only a number of fugitive skins will now be available for donator cops.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Bug where you wouldn't get your loadout back after using STIM pistol should now be fixed.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where spikes & roadblocks could be placed down inside interiors.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} All players will receive the same weapons in clan wars now.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Beanbag has been nerfed even more! Its distance has been decreased & the default time to take it out increased.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where cops could not enter ints despite the 7 second timer passing.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PAINKILLERS{ffffff} - when consumed, your health will slowly regenerate & you'll be able to freely move around.\n");
+    strcat(update, "{00FF00}[+]{ffffff} [STAFF] {ffff00}/owarn{ffffff} - for warning offline players ; {ffff00}/omute{ffffff} - for muting offline players.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used in Hood Defense event.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
+
     //strcat(update, "{FF0000}[-]{ffffff} Removed admin-jail anti-AFK system. This means you can now be AFK in admin jail, HOWEVER, admins can now also jail player for much longer.\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -44829,6 +44829,7 @@ CMD:steal(playerid, const params[])
 
 CMD:cancel(playerid)
 {
+	if(inPainkillerEffect[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't just magically stop a painkiller effect!");
 	if(isRobbingTeleport[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't cancel an interior robbery!");
 	if(PlayerInfo[playerid][inGame] == false && !Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase/clan war!");
 	if(ActionTime[playerid] <= 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't performing any action at the moment!");
