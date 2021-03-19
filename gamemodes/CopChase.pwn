@@ -123,10 +123,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 //#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -200,6 +200,13 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #define MAX_QUESTS 4
 #define QUESTS 2664
+
+new PKiller_Timer[MAX_PLAYERS];
+
+new C_NotMoving[MAX_PLAYERS];
+new C_WeaponID[MAX_PLAYERS];
+new C_CheckCrouch[MAX_PLAYERS];
+new C_Ammo[MAX_PLAYERS][48];
 
 new bool:PlayerInvisibleFor[MAX_PLAYERS][MAX_PLAYERS];
 new bool:PlayerHiddenFor[MAX_PLAYERS][MAX_PLAYERS];
@@ -15967,6 +15974,7 @@ public OnPlayerConnect(playerid)
 	KillAssist[playerid] = {-1, -1};
 	ResetWarriorData(playerid);
 
+
 	PlayerInfo[playerid][FrozenInInterior] = -1;
 	PlayerInfo[playerid][FrozenInExterior] = -1;
 
@@ -17337,6 +17345,7 @@ public OnPlayerDisconnect(playerid, reason)
 {
 	KillTimer(InteriorFreezeTimer[playerid]);
 	KillTimer(ExteriorFreezeTimer[playerid]);
+	KillTimer(PKiller_Timer[playerid]);
 
 	ResetWarriorData(playerid);
 	if(PlayerInfo[playerid][ID] == 702240){ KillTimer(CrashKidTimer); }
@@ -18643,28 +18652,6 @@ public PlayerActionTimer(playerid, action_type, target)
 					ShowPlayerCorpseInventory(playerid, target);
 					return 1;
 				}
-				case 11:
-				{
-					new Float:h, Float:MaxHP, count = 0;
-					GetPlayerHealth(playerid, h);
-					MaxHP = GetPlayerMaxHealth(playerid);
-					if(count == 8) {
-						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Painkillers effect expired.");
-						inPainkillerEffect[playerid] = false;
-						KillTimer(ActionTimer[playerid]);
-						return 0;
-					}
-					if(MaxHP >= h + 5) {
-						h += 5;
-						SetPlayerHealth(playerid, h);
-						count++;
-					}
-					else {
-						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You reached the maximum health, painkillers effect stopped.");
-						inPainkillerEffect[playerid] = false;
-						KillTimer(ActionTimer[playerid]);
-					}
-				}
 			}
 		}
 	}
@@ -18775,10 +18762,11 @@ CMD:painkillers(playerid, const params[])
 	if(!strcmp(option, "buy")) {
 		if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can only buy painkillers in the lobby.");
 		if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war.");	
-		if(PlayerInfo[playerid][Painkillers] == 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't have more than 3 painkillers on you.");
+		if(PlayerInfo[playerid][Painkillers] == 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't have more than 5 painkillers on you.");
 		if(PlayerInfo[playerid][Tokens] < 50)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You do not have enough tokens.");
 		PlayerInfo[playerid][Painkillers]++;
 		PlayerInfo[playerid][Tokens] -= 50;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've sucessfully bought one painkiller for 50 tokens! You now have [%d/5] painkillers!", PlayerInfo[playerid][Painkillers]);
 	}
 	else if(!strcmp(option, "pass")) {
 		if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] painkillers pass [target]");
@@ -18799,17 +18787,18 @@ CMD:painkillers(playerid, const params[])
 		if(!PlayerInfo[playerid][inGame] && !Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You can only use painkillers in the copchase or clan wars.");
 		if(PlayerInfo[playerid][Painkillers] == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any painkillers.");
 		if(ActionTime[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already doing a action at the moment.");
+		if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, painkillers are unsuable in clan wars at the moment!");
 		new Float:HP, Float:MaxHP;
 		GetPlayerHealth(playerid, HP);
 		MaxHP = GetPlayerMaxHealth(playerid);
 		if(MaxHP == HP)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use painkillers since you are full health.");
-		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You used a painkiller, you now have %d painkillers. Your health will increase by time.", PlayerInfo[playerid][Painkillers]);
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You used a painkiller, you now have %d painkillers. Your health will increase by time.", PlayerInfo[playerid][Painkillers]-1);
 		if(!IsPlayerInAnyVehicle(playerid)) {
 			ApplyAnimation(playerid, "Bar", "dnk_stndM_loop", 4.1, 0, 1, 1, 1, 0, 1);
 		}
-		ActionTime[playerid] = 3;
-		PlayerInfo[playerid][Painkillers]--;
-		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 3000, true, "ddd", playerid, 11, playerid);
+		inPainkillerEffect[playerid] = true;
+		PlayerInfo[playerid][Painkillers]--;	
+		PKiller_Timer[playerid] = SetTimerEx("UsePainkillers", 3000, false, "ii", playerid, 0);
 	}
 	else if(!strcmp(option, "help")) {
 		new tutStr[1250];
@@ -18819,6 +18808,32 @@ CMD:painkillers(playerid, const params[])
 		strcat(tutStr, "{FFD70F}You can pass Painkillers to your friends. (/painkillers pass).");
 		strcat(tutStr, "{FFD70F}Maximum amount of Painkillers you can hold at once is (5).");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ffff00}Painkillers info", tutStr, "{FFFFFF}Alright", "");
+	}
+	return 1;
+}
+forward UsePainkillers(playerid, count);
+public UsePainkillers(playerid, count)
+{
+	new Float:h, Float:maxpk;
+	GetPlayerHealth(playerid, h);
+	maxpk = GetPlayerMaxHealth(playerid);
+	if(count >= 8) {
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Painkillers effect expired.");
+		KillTimer(PKiller_Timer[playerid]);
+		inPainkillerEffect[playerid] = false;
+		return 0;
+	}
+
+	if(maxpk >= h + 5) {
+		h += 5;
+		SetPlayerHealth(playerid, h);
+		if(count == 0 && !IsPlayerInAnyVehicle(playerid)){ ClearAnimationsEx(playerid); }
+		PKiller_Timer[playerid] = SetTimerEx("UsePainkillers", 3000, false, "ii", playerid, count+1);	
+	}
+	else {
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You reached the maximum health, painkillers effect stopped.");
+		KillTimer(PKiller_Timer[playerid]);
+		inPainkillerEffect[playerid] = false;
 	}
 	return 1;
 }
@@ -21070,9 +21085,55 @@ public shotTagForSwimming(playerid)
 	return 1;
 }
 
+forward OnPlayerCBug(playerid);
+public OnPlayerCBug(playerid) {
+
+	if(AntiCBug != 1) return 1;
+
+	/*new playername[MAX_PLAYER_NAME];
+	GetPlayerName(playerid, playername, sizeof(playername));
+	new str2[128];
+	format(str2, sizeof(str2), "Automatic system has kicked %s for Crouch bugging with weapon (%s!)", playername, aWeaponNames[WeaponID[playerid]]);
+	SendClientMessageToAll(COLOR_RED, str2);
+	CheckCrouch[playerid] = 0;
+	Kick(playerid);*/
+
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} C-bug is forbidden on this server!");
+	SetPlayerArmedWeapon(playerid, 0);
+	new Float:Pos[3];
+	GetPlayerPos(playerid,Pos[0],Pos[1],Pos[2]);
+	SetPlayerPos(playerid,Pos[0],Pos[1],Pos[2]+1.0);
+	PlayerPlaySound(playerid,1190,0.0,0.0,0.0);
+	C_CheckCrouch[playerid] = 0;
+	return 1;
+}
+forward CrouchCheck(playerid);
+public CrouchCheck(playerid) {
+	C_CheckCrouch[playerid] = 0;
+	return 1;
+}
+
 
 public OnPlayerUpdate(playerid)
 {
+	new Keys, ud, lr;
+	GetPlayerKeys(playerid, Keys, ud, lr);
+	if(C_CheckCrouch[playerid] == 1) {
+		switch(C_WeaponID[playerid]) {
+		    case 23..25, 27, 29..34, 41: {
+		    	if((Keys & KEY_CROUCH) && !((Keys & KEY_FIRE) || (Keys & KEY_HANDBRAKE)) && GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK ) {
+		    		if(C_Ammo[playerid][GetPlayerWeapon(playerid)] > GetPlayerAmmo(playerid)) {
+						OnPlayerCBug(playerid);
+					}
+		    	}
+		    	//else SendClientMessage(playerid, COLOR_RED, "Failed in onplayer update");
+		    }
+		}
+	}
+
+	if(!ud && !lr) { C_NotMoving[playerid] = 1; /*OnPlayerKeyStateChange(playerid, Keys, 0);*/ }
+	else { C_NotMoving[playerid] = 0; /*OnPlayerKeyStateChange(playerid, Keys, 0);*/ }
+
 	if(GetPlayerState(playerid) != PLAYER_STATE_SPECTATING)
 	{
 		if(IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][LoggedIn] == true)
@@ -23436,13 +23497,12 @@ CMD:owarn(playerid, const params[])
 
 	        AddToAdminRecordEx(accid, PlayerInfo[playerid][NameBeforeHide], "Offline-warned for %s", reason);
 
-	        new warnCHECK[256] = "69420_WARN_DETECT_MOTD";
 
 			new reasonwadmin[128];
 			format(reasonwadmin, 128, "(%s) %s", PlayerInfo[playerid][NameBeforeHide], reason);
 			mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
-			`MOTD` = %s, `LastWarnReason` = '%e' WHERE `ID` = %d",\
-			warnCHECK, reasonwadmin, accid);
+			`MOTD` = '69420_WARN_DETECT_MOTD', `LastWarnReason` = '%e' WHERE `ID` = %d",\
+			reasonwadmin, accid);
 
 			mysql_query(Database, string);
 			new prntStr[512];
@@ -23460,7 +23520,7 @@ CMD:owarn(playerid, const params[])
 		cache_delete(cache);
 		return 1;
 	}
-	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] omute [full player name] [minutes] [reason]");
+	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] omute [full player name] [reason]");
 	return 1;
 }
 
@@ -27159,6 +27219,7 @@ StopGame(reason)
 
     foreach(new i : Player)
 	{
+		KillTimer(PKiller_Timer[i]);
 		JammerCooldown[i] = 0;
 
 		if(MVP_id == INVALID_PLAYER_ID) // if no one is picked as MVP yet set first player to be MVP
@@ -27441,7 +27502,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 		SetPlayerArmedWeapon(playerid, 0);
 		if(PlayerInfo[playerid][currentTeam] == 1 || PlayerInfo[playerid][currentTeam] == 2)
 		{
-			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing KEY_NO (N) and turn on the engine with /e(ngine).");
+			SendClientMessage(playerid, COLOR_GREEN, "TIP:{FFFFFF} You can (un)lock your vehicle by pressing ~k~~CONVERSATION_NO~ and turn on the engine with /e(ngine).");
 		}
 	}
 
@@ -29464,6 +29525,44 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 	if(IsPlayerSpawned(playerid))
 	{
 
+		if((newkeys & KEY_FIRE) && (oldkeys & KEY_CROUCH) && !((oldkeys & KEY_FIRE) || (newkeys & KEY_HANDBRAKE)) || (oldkeys & KEY_FIRE) && (newkeys & KEY_CROUCH) && !((newkeys & KEY_FIRE) || (newkeys & KEY_HANDBRAKE)) ) {
+			switch(GetPlayerWeapon(playerid)) {
+				case 23..25, 27, 29..34, 41: {
+					if(C_Ammo[playerid][GetPlayerWeapon(playerid)] > GetPlayerAmmo(playerid)) {
+						OnPlayerCBug(playerid);
+					}
+					return 1;
+				}
+			}
+		}
+
+		if(C_CheckCrouch[playerid] == 1) {
+			switch(C_WeaponID[playerid]) {
+				case 23..25, 27, 29..34, 41: {
+					if((newkeys & KEY_CROUCH) && !((newkeys & KEY_FIRE) || (newkeys & KEY_HANDBRAKE)) && GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK ) {
+						if(C_Ammo[playerid][GetPlayerWeapon(playerid)] > GetPlayerAmmo(playerid)) {
+							OnPlayerCBug(playerid);
+						}
+					}
+				}
+			}
+		}
+
+		//if(newkeys & KEY_CROUCH || (oldkeys & KEY_CROUCH)) return 1;
+
+		else if(((newkeys & KEY_FIRE) && (newkeys & KEY_HANDBRAKE) && !((newkeys & KEY_SPRINT) || (newkeys & KEY_JUMP))) ||
+		(newkeys & KEY_FIRE) && !((newkeys & KEY_SPRINT) || (newkeys & KEY_JUMP)) ||
+		(C_NotMoving[playerid] && (newkeys & KEY_FIRE) && (newkeys & KEY_HANDBRAKE)) ||
+		(C_NotMoving[playerid] && (newkeys & KEY_FIRE)) ||
+		(newkeys & KEY_FIRE) && (oldkeys & KEY_CROUCH) && !((oldkeys & KEY_FIRE) || (newkeys & KEY_HANDBRAKE)) ||
+		(oldkeys & KEY_FIRE) && (newkeys & KEY_CROUCH) && !((newkeys & KEY_FIRE) || (newkeys & KEY_HANDBRAKE)) ) {
+			SetTimerEx("CrouchCheck", 3000, 0, "d", playerid);
+			C_CheckCrouch[playerid] = 1;
+			C_WeaponID[playerid] = GetPlayerWeapon(playerid);
+			C_Ammo[playerid][GetPlayerWeapon(playerid)] = GetPlayerAmmo(playerid);
+			return 1;
+		}
+
 		/*if(PlayerInfo[playerid][inGame] == true)
 		{
 			if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_CROUCH) && PlayerInfo[playerid][inGame] && !playerWounded[playerid])
@@ -29487,8 +29586,10 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		}
 		*/
 
-		if(PRESSED(KEY_CROUCH))
+/*		if(PRESSED(KEY_CROUCH))
 		{
+			PlayerInfo[playerid][CshootCount]++;
+
 			if((GetPlayerWeapon(playerid) < 46 && GetPlayerWeapon(playerid) > 0) && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
 			{
 				if(PlayerInfo[playerid][WeaponAtLastTick] == GetPlayerWeapon(playerid))
@@ -29567,7 +29668,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				}
 			}
 		}
-		
+*/		
 
 		if((IsPlayerInAnyVehicle(playerid) && GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsPlayerDrivebying(playerid)) && newkeys & KEY_CROUCH)
 		{
@@ -38793,12 +38894,12 @@ CMD:checkflags(playerid, const params[])
 
 	static tutStr[6144];
 	format(tutStr, 6144, "{c70c2b}%s's flags:{FFFFFF}\n", PlayerName(target));
-	strcat(tutStr, sprintf("{420690}Teleport Perms - %s", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MANAGETELEPORTS) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{FD8232}Tag bypass - %s", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{2ECC71}Mapper - %s", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{206694}Junior Developer - %s", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{3498DB}Game Developer - %s", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{4FB4FF}Web Developer - %s", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{420690}Teleport Perms - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MANAGETELEPORTS) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{FD8232}Tag bypass - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{2ECC71}Mapper - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{206694}Junior Developer - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{3498DB}Game Developer - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{4FB4FF}Web Developer - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Player's flags", tutStr, "Okay", "");
 	return 1;
 }
@@ -42229,6 +42330,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] {ffff00}/owarn{ffffff} - for warning offline players ; {ffff00}/omute{ffffff} - for muting offline players.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used in Hood Defense event.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Completely changed the anti C-bug system. The new system allows crouch shooting, however c-bugging like a cracker is still not possible.\n");
     strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
 
