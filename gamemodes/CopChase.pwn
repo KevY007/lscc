@@ -1763,6 +1763,7 @@ enum ePlayerData
 	DJ,
 	fixesUsed,
 	MedKit,
+	Painkillers,
 	ReviveCount,
 	ToolKit,
 	ToolKitBuy,
@@ -9197,8 +9198,8 @@ SavePlayer(playerid, bool:disconnect = false)
 		PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
 		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = %d, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
-		PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed]);
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = %d, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d, `Painkillers` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
+		PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][Painkillers]);
 
 	printf(DB_Query);
 
@@ -12817,6 +12818,7 @@ public CompletePlayerBodybag(target, playerid, iscorpse)
 CMD:cuff(playerid, const params[])
 {
     if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
+	if(gameMap == 9)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot cuff in this event.");
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	new target;
@@ -18638,6 +18640,26 @@ public PlayerActionTimer(playerid, action_type, target)
 					ShowPlayerCorpseInventory(playerid, target);
 					return 1;
 				}
+				case 11:
+				{
+					new Float:h, Float:MaxHP, count = 0;
+					GetPlayerHealth(playerid, h);
+					MaxHP = GetPlayerMaxHealth(playerid);
+					if(count == 8) {
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Painkillers effect expired.");
+						KillTimer(ActionTimer[playerid]);
+						return 0;
+					}
+					if(MaxHP >= h + 5) {
+						h += 5;
+						SetPlayerHealth(playerid, h);
+						count++;
+					}
+					else {
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You reached the maximum health, painkillers effect stopped.");
+						KillTimer(ActionTimer[playerid]);
+					}
+				}
 			}
 		}
 	}
@@ -18702,7 +18724,7 @@ CMD:medkit(playerid, const params[])
 		if(gettime() < Cooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait before using a medkit again!");
 		//if(HP >= 100.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only use med kits if your health is below 100.0%!");
 		if(PlayerInfo[playerid][MedKit] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have no medkits!");
-		if(ActionTime[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already doing a action at the moment.");
+		if(ActionTime[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already doing an action at the moment.");
 		
 		PlayerInfo[playerid][MedKit]--;
 
@@ -18736,6 +18758,63 @@ CMD:medkit(playerid, const params[])
 		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} %s has passed you their medkit. You now have [ %d / %d ] medkits.", PlayerName(playerid, true), PlayerInfo[target][MedKit], PlayerInfo[target][MaxMedkits]);
 	}
 	else return cmd_medkithelp(playerid);
+	return 1;
+}
+
+CMD:painkillers(playerid, const params[])
+{
+	new option[256], target;
+	if(sscanf(params, "s[256]", option)) {
+		return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] painkillers [use/buy/pass/help]");
+	}
+	if(!strcmp(option, "buy")) {
+		if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can only buy painkillers in the lobby.");
+		if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war.");	
+		if(PlayerInfo[playerid][Painkillers] == 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't have more than 3 painkillers on you.");
+		if(PlayerInfo[playerid][Tokens] < 50)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You do not have enough tokens.");
+		PlayerInfo[playerid][Painkillers]++;
+		PlayerInfo[playerid][Tokens] -= 50;
+	}
+	else if(!strcmp(option, "pass")) {
+		if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] painkillers pass [target]");
+		if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot give this item to yourself, glupo.");
+		new Float:pX, Float:pY, Float:pZ;
+		GetPlayerPos(target, pX, pY, pZ);
+		if(!IsPlayerInRangeOfPoint(playerid, 3.0, pX, pY, pZ))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't near that player!");
+		if(PlayerInfo[playerid][Painkillers] == 0)	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any painkillers.");
+		if(PlayerInfo[target][Painkillers] == 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target has maximum amount of painkillers.");
+		cmd_me(playerid, sprintf("passes a painkiller to %s.", PlayerName(target, true)));
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You passed a painkiller to %s. You have %d painkillers now.", PlayerName(target, true), PlayerInfo[playerid][Painkillers]);
+		SendClientMessageEx(target, COLOR_GREEN, ">>{FFFFFF} %s passed a painkiller to you. You have %d painkillers now.", PlayerName(playerid, true), PlayerInfo[target][Painkillers]);
+		PlayerInfo[playerid][Painkillers]--;
+		PlayerInfo[target][Painkillers]++;
+	}
+	else if(!strcmp(option, "use")) {
+		if(ActionTime[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are performing another action at the moment!");
+		if(!PlayerInfo[playerid][inGame] && !Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You can only use painkillers in the copchase or clan wars.");
+		if(PlayerInfo[playerid][Painkillers] == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any painkillers.");
+		if(ActionTime[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already doing a action at the moment.");
+		new Float:HP, Float:MaxHP;
+		GetPlayerHealth(playerid, HP);
+		MaxHP = GetPlayerMaxHealth(playerid);
+		if(MaxHP == HP)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use painkillers since you are full health.");
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You used a painkiller, you now have %d painkillers. Your health will increase by time.", PlayerInfo[playerid][Painkillers]);
+		if(!IsPlayerInAnyVehicle(playerid)) {
+			ApplyAnimation(playerid, "Bar", "dnk_stndM_loop", 4.1, 0, 1, 1, 1, 0, 1);
+		}
+		ActionTime[playerid] = 3;
+		PlayerInfo[playerid][Painkillers]--;
+		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 3000, true, "ddd", playerid, 11, playerid);
+	}
+	else if(!strcmp(option, "help")) {
+		static tutStr[6144];
+    	format(tutStr, 6144, "{FFD70F}Painkillers increases your HP by time.\n");
+		strcat(tutStr, "{FFD70F}You can buy Painkillers using (/painkillers buy) in the lobby.");
+		strcat(tutStr, "{FFD70F}You can use Painkillers (/painkillers use) while you are in a vehicle.");
+		strcat(tutStr, "{FFD70F}You can pass Painkillers to your friends. (/painkillers pass).");
+		strcat(tutStr, "{FFD70F}Maximum amount of Painkillers you can hold at once is (5).");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ffff00}Painkillers info", tutStr, "{FFFFFF}Alright", "");
+	}
 	return 1;
 }
 
@@ -21341,7 +21420,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 public OnPlayerCommandPerformed(playerid,cmdtext[], success)
 {
 	PlayerAFK[playerid] = 0;
-	if(strcmp(cmdtext, "/changepass", true, 10) && strcmp(cmdtext, "o") && (strcmp(cmdtext, "/iamabot", true, 6) && !Iter_Contains(Bots, playerid)))
+	if(strcmp(cmdtext, "/changepass", true, 10) && strcmp(cmdtext, "/anany_sikerim_orospu_cocugu", true, 10) && strcmp(cmdtext, "o") && (strcmp(cmdtext, "/iamabot", true, 6) && !Iter_Contains(Bots, playerid)))
 	{
 		Log("Commands", PlayerInfo[playerid][NameBeforeHide], "N/A","%s", cmdtext);
 		foreach(new z : Player)
@@ -21698,7 +21777,7 @@ public OnPlayerLogin(playerid)
 	else SendClientMessageEx(playerid, 0xFF0000FF, "[CHRISTMAS]{ffffff} You will be able to claim special gifts on 24th and 25th December, server-time! (/stime)");
 	*/
 
-	if(strcmp(PlayerInfo[playerid][MOTD], "N/A"))
+	if(strcmp(PlayerInfo[playerid][MOTD], "N/A") && strcmp(PlayerInfo[playerid][MOTD], "vErySeCretMOTD NO SHARE6969"))
 	{
 		new MOTD_Dialog[256];
 		strcat(MOTD_Dialog, "{ffff00}You have an unread message of the day:\n");
@@ -21711,6 +21790,17 @@ public OnPlayerLogin(playerid)
 		format(PlayerInfo[playerid][MOTD], 128, "N/A");
 	}
 
+	if(!strcmp(PlayerInfo[playerid][MOTD], "vErySeCretMOTD NO SHARE6969"))
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "AdmCmd: You were offline warned. %s", PlayerInfo[playerid][LastWarnReason]);
+		PlayerInfo[playerid][Warns]++;
+		CheckWarns(playerid);
+		
+		new Query2[256];
+		mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'N/A' WHERE `Name` = '%e'", PlayerName(playerid));
+		mysql_query(Database, Query2, false);
+		format(PlayerInfo[playerid][MOTD], 128, "N/A");
+	}
 	if(PlayerInfo[playerid][ClanID] != -1)
 	{
 		if(strcmp(ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][ClanMOTD], "N/A"))
@@ -23262,6 +23352,107 @@ CMD:ojail(playerid, const params[])
 		return 1;
 	}
 	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ojail [full player name] [minutes] [reason]");
+	return 1;
+}
+
+CMD:omute(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new namez[256], minutes, reason[128], accid;
+	
+	if(!sscanf(params, "s[256]ds[256]", namez, minutes, reason))
+	{
+        new string[512];
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+		new Cache: cache = mysql_query(Database, string);
+		cache_set_active(cache);
+		if(cache_num_rows())
+		{
+			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME];
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
+			cache_get_value_name_int(0, "ID", accid);
+			new cLevel = 0;
+			cache_get_value_name_int(0, "Admin", cLevel);
+			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher admin than you!", name, accid), cache_delete(cache);
+			strreplace(name, "_", " ");
+	        new muteTime = minutes * 60;
+
+	        AddToAdminRecordEx(accid, PlayerInfo[playerid][NameBeforeHide], "Offline-muted for %d minutes: %s", minutes, reason);
+
+	        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
+			`Muted` = %d, `MuteTimeLeft` = %d, `MuteReason` = '%e' WHERE `ID` = %d",\
+			1, muteTime, reason, accid);
+
+			mysql_query(Database, string);
+			new prntStr[512];
+			format(prntStr, 512, "AdmCmd: %s has offline-muted %s for %s (%d minutes)", 
+			(PlayerInfo[playerid][Anonymous] == true || (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) ? "Anon" : ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), 
+			name, reason, minutes);
+			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been muted for %d minutes: %s.", name, accid, minutes, reason);
+			Log("omute", PlayerInfo[playerid][NameBeforeHide], name, "o-muted %s for %s. (%d mins)", TimeDate(), name, reason, minutes);
+		}
+		else
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] Any account with that name was not found!");
+		}
+		cache_delete(cache);
+		return 1;
+	}
+	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] omute [full player name] [minutes] [reason]");
+	return 1;
+}
+
+CMD:owarn(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new namez[256], minutes, reason[128], accid;
+	
+	if(!sscanf(params, "s[256]ds[256]", namez, minutes, reason))
+	{
+        new string[512];
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+		new Cache: cache = mysql_query(Database, string);
+		cache_set_active(cache);
+		if(cache_num_rows())
+		{
+			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME];
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
+			cache_get_value_name_int(0, "ID", accid);
+			new cLevel = 0;
+			cache_get_value_name_int(0, "Admin", cLevel);
+			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher admin than you!", name, accid), cache_delete(cache);
+			strreplace(name, "_", " ");
+
+	        AddToAdminRecordEx(accid, PlayerInfo[playerid][NameBeforeHide], "Offline-warned for %s", reason);
+
+	        new warnCHECK[256] = "vErySeCretMOTD NO SHARE6969";
+
+			new reasonwadmin[127];
+			format(reasonwadmin, 127, "(%s) %s", PlayerInfo[playerid][NameBeforeHide], reason);
+			mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
+			`MOTD` = %s, `LastWarnReason` = '%e' WHERE `ID` = %d",\
+			warnCHECK, reasonwadmin, accid);
+
+			mysql_query(Database, string);
+			new prntStr[512];
+			format(prntStr, 512, "AdmCmd: %s has offline-warned %s for %s", 
+			(PlayerInfo[playerid][Anonymous] == true || (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) ? "Anon" : ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), 
+			name, reason);
+			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been warned for %s.", name, accid, reason);
+			Log("owarn", PlayerInfo[playerid][NameBeforeHide], name, "o-warned %s for %s.", TimeDate(), name, reason);
+		}
+		else
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] Any account with that name was not found!");
+		}
+		cache_delete(cache);
+		return 1;
+	}
+	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] omute [full player name] [minutes] [reason]");
 	return 1;
 }
 
@@ -25005,7 +25196,7 @@ ShowRubyDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}+5m taser/beanbag range\n");
     strcat(tutStr, "{FFD70F}Can request one custom skin to be added to the server (contact the leadership for that).\n");
     strcat(tutStr, "{FFD70F}ALL vehicle prices significantly reduced (price is 75 percent lower)\n");
-    strcat(tutStr, "{FFD70F}+35 HP in Copchase. Total: 135 HP\\n");
+    strcat(tutStr, "{FFD70F}+35 HP in Copchase. Total: 135 HP.\n");
     strcat(tutStr, "{FFD70F}13,000 tokens bonus and 10 namechanges on purchase.\n");
     strcat(tutStr, "{FFD70F}The server owners will scream your name in real life.\n");
 
@@ -25077,16 +25268,15 @@ CMD:medkithelp(playerid)
 {
 	static tutStr[6144];
     format(tutStr, 6144, "{FFD70F}You can view how much medkits you have with /medkit mymedkits\n");
-    strcat(tutStr, "{FFD70F}You can buy a medkit with /medkit buy\n");
-    strcat(tutStr, "{FFD70F}You can use a medkit with /medkit use\n");
-    strcat(tutStr, "{FFD70F}Price of each medkit is 250 tokens\n");
-    strcat(tutStr, "{FFD70F}You can buy/use max of 3 medkits per round\n");
-    strcat(tutStr, "{FFD70F}You can buy a medkit only as a driver/passenger\n");
-    strcat(tutStr, "{FFD70F}You can use a medkit only when you're onfoot\n");
-    strcat(tutStr, "{FFD70F}When you use a medkit, animation of 10 seconds will be applied to your character\n");
-    strcat(tutStr, "{FFD70F}You can do /medkit use every 1 minute, this prevents spam and abuse\n");
-    strcat(tutStr, "{FFD70F}In order to use a medkit, you've to be in a crouching position\n");
-    strcat(tutStr, "{FFD70F}Medkits resets every round\n");
+    strcat(tutStr, "{FFD70F}You can buy a medkit with /medkit buy.\n");
+    strcat(tutStr, "{FFD70F}You can use a medkit with /medkit use.\n");
+    strcat(tutStr, "{FFD70F}Price of each medkit is 250 tokens.\n");
+    strcat(tutStr, "{FFD70F}You can buy/use max of 3 medkits per round.\n");
+    strcat(tutStr, "{FFD70F}You can pass a medkit to your teammates.\n");
+    strcat(tutStr, "{FFD70F}You can use a medkit only when you're onfoot.\n");
+    strcat(tutStr, "{FFD70F}When you use a medkit, animation of 10 seconds will be applied to your character.\n");
+    strcat(tutStr, "{FFD70F}You can do /medkit use every 1 minute, this prevents spam and abuse.\n");
+    strcat(tutStr, "{FFD70F}In order to use a medkit, you've to be in a crouching position.\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Medkit Help", tutStr, "Okay", "");
 	return 1;
 }
@@ -34724,6 +34914,10 @@ public OnPlayerDeath(playerid, killerid, reason)
 		{ // Won't spawn corpse in lobbies!
 			CreateCorpse(playerid);
 		}
+		if(IntRadioOn[PlayerInfo[playerid][InsideTp]] == true && PlayerInfo[playerid][InsideTp] != -1)
+		{
+			StopAudioStreamForPlayer(playerid);
+		}
 	}
 
 	FakeKillDeaths[playerid]++;
@@ -38467,13 +38661,18 @@ CMD:fakemakeadmin(playerid, const params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	new inStr[128];
 	format(inStr, 128, "%s has set %s's admin level to %s", PlayerName(playerid, true), PlayerName(target, true), AdminLevelNameEx(cash, true));
+	if(PlayerInfo[target][Admin] > 0)
+	{
+		new sex = minrandom(1000, 9999);
+		SendClientMessageEx(target, COLOR_GREEN, "[>] Your admin pin is %d. You can change it with /changemypin.", sex);
+	}
 	AdminMsgToAll(inStr);
 	return 1;
 }
 
 CMD:setflags(playerid, const params[])
 {
-    if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+    if(PlayerInfo[playerid][Admin] < 6 || !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
     new target, flag[128];
 	if(sscanf(params, "us[128]", target, flag)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setflags [target-id] [flag]");
 	
@@ -38572,6 +38771,26 @@ CMD:setflags(playerid, const params[])
 	}
 	else SendClientMessageEx(playerid, COLOR_GREY, "Invalid flag '%s' Possible values: [mapper, teleportperms, webdev, juniordev, gamedev, tagbypass]", flag);
 	
+	return 1;
+}
+
+CMD:checkflags(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6 || !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new target;
+	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkflags [target]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+
+	static tutStr[6144];
+	format(tutStr, 6144, "{c70c2b}%s's flags:{FFFFFF}\n", PlayerName(target));
+	strcat(tutStr, sprintf("{420690}Teleport Perms - %s", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MANAGETELEPORTS) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{FD8232}Tag bypass - %s", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{2ECC71}Mapper - %s", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{206694}Junior Developer - %s", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{3498DB}Game Developer - %s", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{4FB4FF}Web Developer - %s", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Player's flags", tutStr, "Okay", "");
 	return 1;
 }
 
@@ -41351,10 +41570,10 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 5)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only)", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds(all) /cough /jumpcar /turncar /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /clearbounty /fakemakeadmin ", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds(all) /cough /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /clearbounty /fakemakeadmin /fireworks /placefirework", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /changemapstatus (/cms)", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan /fireworks /placefirework", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
@@ -42741,6 +42960,7 @@ CMD:jammerall(playerid)
 {
 	if(gettime() < JammerCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't use a jammer for the next %d seconds!", JammerCooldown[playerid]-gettime());
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Only fugitives can utilize jammers!");
+	if(gameMap == 9)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer in this event.");
 	if(Jammer[playerid] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't use this while having a jammer active!");
 	if(PlayerInfo[playerid][Tokens] < 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Jammer for all costs 250 tokens!");
 	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in a vehicle to purchase jammer for multiple people!");
@@ -42800,6 +43020,7 @@ CMD:jammer(playerid)
 {
 	if(gettime() < JammerCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't use a jammer for the next %d seconds!", JammerCooldown[playerid]-gettime());
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Only fugitives can utilize jammers!");
+	if(gameMap == 9)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer in this event.");
 	if(Jammer[playerid] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have a jammer active!");
 	if(PlayerInfo[playerid][Tokens] < 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} A jammer costs 50 tokens!");
 
@@ -44292,7 +44513,7 @@ stock RestartQuests()
 		QuestProgress[i][3] = 0;
 	}
 
-	SendClientMessageToAllEx(COLOR_YELLOW, "[QUESTS]{ffffff} All quests have been reset - check {ffff00}/quests{ffffff} for a list of new quests!");
+	// SendClientMessageToAllEx(COLOR_YELLOW, "[QUESTS]{ffffff} All quests have been reset - check {ffff00}/quests{ffffff} for a list of new quests!");
 	return 1;
 }
 
@@ -45078,6 +45299,7 @@ TriggerActivityRewards()
 			}
 		}
 		PlayerInfo[i][DailyMinutes] = 0;
+		SendClientMessageEx(i, COLOR_GREEN, "[QUESTS]{FFFFFF} Daily Quests has been reset. Use /quests to check your new tasks!");
 	}
 	return 1;
 }
@@ -45154,7 +45376,6 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram /defusekit");
 	strcat(cmdStr, "\n{3366FF}[COP] /remove /place");
 
-	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit /activity");
 
@@ -46906,6 +47127,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		else useDonorM4[playerid] = true;
 
 		cache_get_value_name_int(0, "Medkits", PlayerInfo[playerid][MedKit]);
+		cache_get_value_name_int(0, "Painkillers", PlayerInfo[playerid][Painkillers]);
 		cache_get_value_name_int(0, "MaxMedkits", PlayerInfo[playerid][MaxMedkits]);
 		cache_get_value_name_int(0, "Lockpicks", PlayerInfo[playerid][Lockpicks]);
 
