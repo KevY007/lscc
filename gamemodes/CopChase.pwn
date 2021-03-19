@@ -13350,6 +13350,7 @@ CMD:lobby(playerid, const params[])
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(beingCuffed[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while being cuffed!");
+	if(Iter_Contains(Fugitives, playerid) && playerTazed[playerid] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot do this while tazed/beanbagged.");
 	if(playerWounded[playerid] > 0 && PlayerInfo[playerid][currentTeam] == 1)
 	{
 		foreach(new i : Player)
@@ -17618,6 +17619,13 @@ public OnPlayerDisconnect(playerid, reason)
 			if(!Iter_Contains(Bots, playerid)) 
 				SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
 		}
+		else if(reason == 1)
+		{
+			foreach(new i : Player)
+			{
+				SendClientMessageEx(i, COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
+			}
+		}
 	}
 
 	
@@ -18553,8 +18561,16 @@ public PlayerActionTimer(playerid, action_type, target)
 								new gName[32];
 								GetWeaponName(gunID, gName, sizeof(gName));
 
-								GivePlayerWeapon(playerid, gunID, 50);
-								SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You found a %s with 50 bullets in the house!", gName);
+								new ammo, weaponid;
+								for (new c = 0; c < 13; c++)
+								{
+									GetPlayerWeaponData(playerid, c, weaponid, ammo);
+									if(weaponid != 24 && weaponid != 23 && weaponid != 22)
+									{
+										GivePlayerWeapon(playerid, gunID, 50);
+										SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You found a %s with 50 bullets in the house!", gName);
+									}
+								}
 							}
 							GivePlayerTokens(playerid, tokens);
 							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens));
@@ -23520,7 +23536,7 @@ CMD:owarn(playerid, const params[])
 		cache_delete(cache);
 		return 1;
 	}
-	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] omute [full player name] [reason]");
+	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] owarn [full player name] [reason]");
 	return 1;
 }
 
@@ -28676,9 +28692,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					if(!IsPlayerInAnyVehicle(playerid))
 					{
-						damage += 13.5;
+						damage += 14.5;
 					}
-					else damage += 12.5;
+					else damage += 13.5;
 				}
 			}
 			case 30:
@@ -38782,7 +38798,7 @@ CMD:fakemakeadmin(playerid, const params[])
 
 CMD:setflags(playerid, const params[])
 {
-    if(PlayerInfo[playerid][Admin] < 6 || !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+    if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
     new target, flag[128];
 	if(sscanf(params, "us[128]", target, flag)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setflags [target-id] [flag]");
 	
@@ -38886,7 +38902,7 @@ CMD:setflags(playerid, const params[])
 
 CMD:checkflags(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 6 || !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new target;
 	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkflags [target]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
@@ -41658,7 +41674,7 @@ CMD:acmds(playerid)
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /r(ange)freeze /p2c /gotoloc /unban /game /oban /checkstats", AdminLevelNameEx(2, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /(un)banip /bringall /resetshotstats", AdminLevelNameEx(2, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /(un)banip /bringall /resetshotstats /omute /owarn", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /giveloadout /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ounjail /ocheckplayer /setskin /removeguns /(o)disableacc /enableacc", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam /ipban /ann /ann2 /removelastrecord /forceswapseats", AdminLevelNameEx(2, true)));
@@ -42333,6 +42349,7 @@ CMD:update(playerid)
     strcat(update, "{FFFF00}[~]{ffffff} Shotgun & Combat Shotgun have been buffed slightly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Completely changed the anti C-bug system. The new system allows crouch shooting, however c-bugging like a cracker is still not possible.\n");
     strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fugitives can no longer use {ffff00}(/lobby){ffffff} while beanbagged/tazed.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
 
     //strcat(update, "{FF0000}[-]{ffffff} Removed admin-jail anti-AFK system. This means you can now be AFK in admin jail, HOWEVER, admins can now also jail player for much longer.\n");
