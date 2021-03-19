@@ -28511,40 +28511,40 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 25:
 			{
-				damage = 42.5;
+				damage = 46.5;
 				penetration = 0.0;
 				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
 				{
-					damage = 60.0; //60.0
+					damage = 62.0; //60.0
 					penetration = 75.0; //80.0
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 				{
-					damage = 43.5; //45.9
+					damage = 44.5; //45.9
 					penetration = 65.0; //70.0
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
 				{
-					damage = 25.9;
+					damage = 27.9;
 					penetration = 50.0; //60.0
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 25.0)
 				{
-					damage = 20.9;
+					damage = 22.9;
 					penetration = 35.0;
 				}
 				if(bodypart == 9)
 				{
 					if(GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 					{
-						damage += 23.0;
+						damage += 24.0;
 						penetration += 5.0;
 					}
 					else if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 20.0)
 					{
-						damage += 17.5;
+						damage += 18.5;
 					}
-					else damage += 15.0;
+					else damage += 16.0;
 				}
 				if(tazerEquipped[playerid] && Iter_Contains(Cops, playerid)) { damage = 0; penetration = 0; }
 			}
@@ -28615,26 +28615,26 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 27:
 			{
-				damage = 22.5;
+				damage = 23.5;
 				penetration = 27.5;
 				if(GetDistanceBetweenPlayers(playerid, damagedid) <= 5.0)
 				{
-					damage = 27.5;
+					damage = 29.0;
 					penetration = 75.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 5.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 10.0)
 				{
-					damage = 25.0;
+					damage = 25.5;
 					penetration = 30.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 10.0 && GetDistanceBetweenPlayers(playerid, damagedid) <= 25.0)
 				{
-					damage = 20.0;
+					damage = 21.0;
 					penetration = 20.0;
 				}
 				if(GetDistanceBetweenPlayers(playerid, damagedid) > 25.0)
 				{
-					damage = 20.0;
+					damage = 20.5;
 					penetration = 0.0;
 				}
 				if(bodypart == 9)
@@ -42330,6 +42330,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] {ffff00}/owarn{ffffff} - for warning offline players ; {ffff00}/omute{ffffff} - for muting offline players.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used in Hood Defense event.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Shotgun & Combat Shotgun have been buffed slightly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Completely changed the anti C-bug system. The new system allows crouch shooting, however c-bugging like a cracker is still not possible.\n");
     strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
