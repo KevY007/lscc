@@ -1131,6 +1131,73 @@ DISCORD:tickrate(DCC_Channel: channel, DCC_User: author) {
 	return 1;
 }
 
+DISCORD:makedonator(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+	new user[46];
+    DCC_GetUserName(author, user);
+
+	new target, donorLevel;
+	// id are refering to codename, rotx, mendula, kevy, GeneralHB, GM bot and tw1tch (best developer).
+	if(author != 367360197900894209 || author != 253938879554387969 || author != 414173259874172929 || author != 319893828142366720 || author != 442098086047645697 || author != 762581519847653396 || author != 407502707696336897)	return DCC_SendChannelMessage(channel, "ERROR: You cannot use this command, nigga.");
+	if(sscanf(params, "ud", target, donorLevel)) return DCC_SendChannelMessage(channel, "USAGE: makedonator [playerid] [level]");		
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "*ERROR: Target is not connected*");
+    if(PlayerInfo[target][LoggedIn] == false) return DCC_SendChannelMessage(channel, "*ERROR: Target not logged in.*");
+	if(donorLevel > 5 || donorLevel < 0)	return DCC_SendChannelMessage(channel, "ERROR: Invalid donator level.");
+
+	SendClientMessageEx(target, COLOR_YELLOW, "[DONATOR]{FFFFFF} [DC] %s has given you donator %d.", user, donorLevel);
+	PlayerInfo[target][Donator] = donorLevel;
+
+    DCC_SendChannelMessage(channel, sprintf("**You successfully set %s's donator to %d.", PlayerName(target, true), donorLevel));
+	return 1;
+}
+
+DISCORD:omakedonator(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new namez[256], accid, donorLevel;
+	
+	if(author != 367360197900894209 || author != 253938879554387969 || author != 414173259874172929 || author != 319893828142366720 || author != 442098086047645697 || author != 762581519847653396 || author != 407502707696336897)	return DCC_SendChannelMessage(channel, "ERROR: You cannot use this command, nigga.");
+	if(!sscanf(params, "s[256]d", namez, donorLevel))
+	{
+        new string[512];
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+		new Cache: cache = mysql_query(Database, string);
+		cache_set_active(cache);
+		if(cache_num_rows())
+		{
+			new name[MAX_PLAYER_NAME];
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name_int(0, "ID", accid);
+
+			strreplace(name, "_", " ");
+			if(donorLevel > 5 || donorLevel < 0)	return DCC_SendChannelMessage(channel, "ERROR: Invalid donator level.");
+
+			mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
+				`Donator` = %d WHERE `ID` = %d", donorLevel, accid);
+
+			mysql_query(Database, string);
+
+			DCC_SendChannelMessage(channel, sprintf("**You successfully sent %s's donator to %d.**", name, donorLevel));
+		}
+		else
+		{
+			DCC_SendChannelMessage(channel, "*Any account with that name was not found!*");
+		}
+		cache_delete(cache);
+		return 1;
+	}
+	DCC_SendChannelMessage(channel, "USAGE: omakedonator [player name] [level]");
+	return 1;
+}
+
 public OnDiscordCommandPerformed(DCC_Channel: channel, DCC_User: author, bool: success) {
 
     if(DCC_FindChannelByName(CHAN_STAFF) != channel)

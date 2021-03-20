@@ -2,6 +2,9 @@ CreateV56Mapping()
 {
 	// Crack Palace Jail Door (anti-OP)
 	CreateDynamicObjectEx(19302, 2527.043212, -1316.220947, 1031.662475, 0.000000, 0.000000, 180.000000, 300.00, 300.00); 
+	
+	// CJ Garage block
+	CreateDynamicObjectEx(971, 2504.285156, -1691.172485, 12.560571, 0.000000, 0.000000, 0.000000, 600.00, 600.00);
 
 	// GOLDEN PORT SF BRIDGE 
 	new goldenport;

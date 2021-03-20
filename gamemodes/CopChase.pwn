@@ -12443,7 +12443,7 @@ CMD:sendtolobby(playerid, const params[])
     if (sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_RED, "You must specify a target to send.");
     if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
     if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
-	if(PlayerInfo[playerid][Admin] <= PlayerInfo[id][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "You cant use sendtolobby on higher admins.");
+	if(PlayerInfo[playerid][Admin] <= PlayerInfo[id][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_RED, "[!] You can't use sendtolobby on higher admins.");
 	if(Iter_Contains(Bots, id) && PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your lobby!");
     if(Iter_Contains(Fugitives, id)) Iter_Remove(Fugitives, id);
     if(Iter_Contains(Cops, id)) Iter_Remove(Cops, id);
@@ -18708,7 +18708,7 @@ CMD:medkit(playerid, const params[])
 		PlayerInfo[playerid][Tokens] -= (PlayerInfo[playerid][MedKit]*10) + 50;
 		ShowPlayerRewards(playerid, sprintf("%d TOKENS", (PlayerInfo[playerid][MedKit]*10) + 50), 3000, true);
 		PlayerInfo[playerid][MedKit] += 1;
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've sucessfully bought one medkit for %d tokens! You now have [%d/%d] medkits!", (PlayerInfo[playerid][MedKit]*2) + 50, PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits]);
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've successfully bought one medkit for %d tokens! You now have [%d/%d] medkits!", (PlayerInfo[playerid][MedKit]*2) + 50, PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits]);
 	}
 	else if(!strcmp(option, "upgrade"))
 	{
@@ -18782,7 +18782,7 @@ CMD:painkillers(playerid, const params[])
 		if(PlayerInfo[playerid][Tokens] < 50)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You do not have enough tokens.");
 		PlayerInfo[playerid][Painkillers]++;
 		PlayerInfo[playerid][Tokens] -= 50;
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've sucessfully bought one painkiller for 50 tokens! You now have [%d/5] painkillers!", PlayerInfo[playerid][Painkillers]);
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've successfully bought one painkiller for 50 tokens! You now have [%d/5] painkillers!", PlayerInfo[playerid][Painkillers]);
 	}
 	else if(!strcmp(option, "pass")) {
 		if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] painkillers pass [target]");
@@ -22732,7 +22732,7 @@ CMD:unmute(playerid, const params[])
 	PlayerInfo[target][MuteTimeLeft] = 0;
 	format(PlayerInfo[target][MuteReason], 127, sprintf("Unmuted by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 
-	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by {FF413B}%s %s", PlayerName(target, true), AdminLevelName(playerid, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by %s {FF413B}%s", PlayerName(target, true), AdminLevelName(playerid, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	Log("unmute", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Unmuted %s.", PlayerName(target, true));
 
 	return 1;
@@ -26374,6 +26374,7 @@ CMD:skin(playerid, const params[])
 	{
 		new option[256];
 		if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] skin <cop/fugitive/donator/admin/lobby/help>");
+		if(Iter_Contains(WarMembers, playerid))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use this in clan war.");
 		if(!strcmp(option, "cop"))
 		{
 		    ShowModelSelectionMenu(playerid, LEASkinList, "~b~~h~Law Enforcement Skins", 0x50A4F2BB, 0x81B1E3AA);
@@ -32052,7 +32053,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		}
 		PredictedTeam[i] = -1;
 
-		if(PlayerInfo[i][inGame] == false)
+		if(PlayerInfo[i][inGame] == false && !Iter_Contains(WarMembers, i))
 		{
 			TogglePlayerControllable(i, true);
 		}
@@ -34963,6 +34964,7 @@ CMD:clearchat(playerid)
 	for(new i = 0 ; i < 50 ; i++){
 		SendClientMessageToAll(-1, " ");
 	}
+	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s {FF413B}%s has cleared the chat.", AdminLevelName(playerid, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	return 1;
 }
 
@@ -39674,8 +39676,11 @@ PlayerSpectateID(playerid, target)
     SetPlayerTimeEx(playerid, PlayerTime[target], 1);
     SetPlayerWeatherEx(playerid, PlayerWeather[target]);
 
-	PrintAdminNotes(target, 3, 1, playerid);
-	PrintAdminNotes(target, 3, 4, playerid);
+	if(PlayerInfo[playerid][Admin] > 0)
+	{
+		PrintAdminNotes(target, 3, 1, playerid);
+		PrintAdminNotes(target, 3, 4, playerid);
+	}
 
     if(IsPlayerInAnyVehicle(target))
     {
@@ -42351,6 +42356,7 @@ CMD:update(playerid)
     strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fugitives can no longer use {ffff00}(/lobby){ffffff} while beanbagged/tazed.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where clan war members would get unfrozen when the copchase starts.\n");
 
     //strcat(update, "{FF0000}[-]{ffffff} Removed admin-jail anti-AFK system. This means you can now be AFK in admin jail, HOWEVER, admins can now also jail player for much longer.\n");
 
