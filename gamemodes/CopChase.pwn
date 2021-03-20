@@ -22732,7 +22732,7 @@ CMD:unmute(playerid, const params[])
 	PlayerInfo[target][MuteTimeLeft] = 0;
 	format(PlayerInfo[target][MuteReason], 127, sprintf("Unmuted by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 
-	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by {FF413B}%s %s", PlayerName(target, true), AdminLevelName(playerid, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by %s {FF413B}%s", PlayerName(target, true), AdminLevelName(playerid, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	Log("unmute", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Unmuted %s.", PlayerName(target, true));
 
 	return 1;
@@ -26374,6 +26374,7 @@ CMD:skin(playerid, const params[])
 	{
 		new option[256];
 		if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] skin <cop/fugitive/donator/admin/lobby/help>");
+		if(Iter_Contains(WarMembers, playerid))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use this in clan war.");
 		if(!strcmp(option, "cop"))
 		{
 		    ShowModelSelectionMenu(playerid, LEASkinList, "~b~~h~Law Enforcement Skins", 0x50A4F2BB, 0x81B1E3AA);
@@ -34963,6 +34964,7 @@ CMD:clearchat(playerid)
 	for(new i = 0 ; i < 50 ; i++){
 		SendClientMessageToAll(-1, " ");
 	}
+	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s {FF413B}%s has cleared the chat.", AdminLevelName(playerid, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	return 1;
 }
 
@@ -39674,8 +39676,11 @@ PlayerSpectateID(playerid, target)
     SetPlayerTimeEx(playerid, PlayerTime[target], 1);
     SetPlayerWeatherEx(playerid, PlayerWeather[target]);
 
-	PrintAdminNotes(target, 3, 1, playerid);
-	PrintAdminNotes(target, 3, 4, playerid);
+	if(PlayerInfo[playerid][Admin] > 0)
+	{
+		PrintAdminNotes(target, 3, 1, playerid);
+		PrintAdminNotes(target, 3, 4, playerid);
+	}
 
     if(IsPlayerInAnyVehicle(target))
     {
