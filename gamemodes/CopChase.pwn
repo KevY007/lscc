@@ -34363,8 +34363,7 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 				+3 Beanbag Rounds\t%s1000 Score\r\n\
 				+3m Beanbag Range\t%s2000 Kills\r\n\
 				+1 STIM shot\t%s3000 Score\r\n", PlayerInfo[playerid][Kills] >= 750 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Score] >= 3500 ? availCol : unavailCol,
-				PlayerInfo[playerid][Kills] >= 1000 ? availCol : unavailCol, 
+				PlayerInfo[playerid][Score] >= 3500 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol,
 				PlayerInfo[playerid][Kills] >= 2000 ? availCol : unavailCol,
 				PlayerInfo[playerid][Score] >= 3000 ? availCol : unavailCol);
