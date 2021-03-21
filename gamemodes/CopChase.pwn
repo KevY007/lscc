@@ -9723,6 +9723,7 @@ CMD:carbomb(playerid, const params[])
 							{
 								QuestInfo[playerid][CarbombKills]++;
 								QuestProgress[playerid][1]++;
+								PlayerInfo[playerid][BombKills]++;
 								if(QuestInfo[playerid][CarbombKills] == 3)
 								{
 									SendClientMessageEx(playerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the carbomb kills quest and received 250 tokens.");
