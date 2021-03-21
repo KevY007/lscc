@@ -32745,8 +32745,9 @@ public RobberyComplete()
 	if(!IsPlayerConnected(RobberySquadLeader) || RobberySquadLeader == -1) return 1;
 	if(PlayerInfo[RobberySquadLeader][currentTeam] != 2) return 1;
 	if(PlayerInfo[RobberySquadLeader][inGame] == false) return 1;
+
 	ClearAnimationsEx(RobberySquadLeader, 1);
-	ApplyAnimation(RobberySquadLeader, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+	//ApplyAnimation(RobberySquadLeader, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 
 	//if(!WinterCap[RobberySquadLeader])
 	SetPlayerAttachedObject(RobberySquadLeader, 9, 1550, 1, -0.300999,0.337999,-0.093999, 0.000000,-90.400001,166.100006);
@@ -33055,8 +33056,7 @@ CMD:robbank(playerid)
 	ClearAnimationsEx(playerid);
 	robberyProgress = 1;
 	robberyTimer = SetTimer("RobberyComplete", 23500, false);
-	ApplyAnimation(playerid, "BOMBER","BOM_PLANT",4.1, 1, 1, 1, 1, 25000, 1);
-	ApplyAnimation(playerid, "BOMBER","BOM_PLANT",4.1, 1, 1, 1, 1, 25000, 1);
+	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop", 4.1, 0, 1, 1, 1, 0, 1);
 
 	foreach(new p : Fugitives) SendClientMessageEx(p, COLOR_GOLD, "HEIST: {FFFFFF}%s has started robbing the bank. Protect them.", PlayerName(playerid, true));
 	foreach(new c : Cops) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: The Bank is being robbed by a group of criminals. All units report at Bank.");
