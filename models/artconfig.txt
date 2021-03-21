@@ -59,7 +59,7 @@ AddCharModel(230, 20075, "temple13soldier.dff", "templ13soldier.txd");
 AddCharModel(230, 20076, "whiteseb.dff", "whiteseb.txd");
 AddCharModel(230, 20077, "blackseb.dff", "blackseb.txd");
 AddCharModel(230, 20078, "gypsy.dff", "gypsy.txd");
-AddCharModel(0, 20079, "lsccstaff.dff", "lsccstaff.txd");
+AddCharModel(230, 20079, "lsccstaff.dff", "lsccstaff.txd");
 AddCharModel(12, 20080, "roze_donor.dff", "roze_donor.txd");
 AddCharModel(280, 20081, "persn6.dff", "persn6.txd");
 AddCharModel(285, 20082, "copciv1.dff", "copciv1.txd");
