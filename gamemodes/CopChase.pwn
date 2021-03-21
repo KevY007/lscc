@@ -1479,12 +1479,12 @@ new PlayerShotsHeads[MAX_PLAYERS];
 
 #define MAX_GAMEMAPS 32
 enum MapData{
-	ID,
+	gmID,
 	MapID,
 	TeamID,
 	Name[64],
 
-	Float:pX, Float:pY, Float:pZ, Float:pA
+	Float:gmpX, Float:gmpY, Float:gmpZ, Float:gmpA
 }
 new GameMap[MAX_GAMEMAPS][MapData];
 new Iterator:GameMaps<MAX_GAMEMAPS>;
@@ -1538,15 +1538,15 @@ public OnLoadGameMaps()
 	{ 
 		id = Iter_Free(GameMaps);
 
-		cache_get_value_name_int(i, "SpawnID", GameMap[id][ID]);
+		cache_get_value_name_int(i, "SpawnID", GameMap[id][gmID]);
 		cache_get_value_name_int(i, "GameMapID", GameMap[id][MapID]);
 		cache_get_value_name_int(i, "TeamID", GameMap[id][TeamID]);
 		cache_get_value_name(i, "MapName", GameMap[id][Name], 64);
 
-		cache_get_value_name_float(i, "pX", GameMap[id][pX]);
-		cache_get_value_name_float(i, "pY", GameMap[id][pY]);
-		cache_get_value_name_float(i, "pZ", GameMap[id][pZ]);
-		cache_get_value_name_float(i, "pA", GameMap[id][pA]);
+		cache_get_value_name_float(i, "pX", GameMap[id][gmpX]);
+		cache_get_value_name_float(i, "pY", GameMap[id][gmpY]);
+		cache_get_value_name_float(i, "pZ", GameMap[id][gmpZ]);
+		cache_get_value_name_float(i, "pA", GameMap[id][gmpA]);
 
 		Iter_Add(GameMaps, id);
     }
