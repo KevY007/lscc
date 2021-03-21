@@ -1580,7 +1580,7 @@ LoadGameMaps()
 	new Cache:mapLoad = mysql_query(Database, "SELECT * FROM `GameMaps`", true);
 	if(!cache_num_rows()) return 0;
 
-	for(new i = 0 ; i < cache_num_rows() ; i++)
+	for(new i = 0 ; i <= cache_num_rows() ; i++)
 	{
 		new id = Iter_Free(GameMaps);
 		if(id == -1) return 0;
@@ -1611,13 +1611,16 @@ ToggleMapActive(mapid, toggle)
 rspawn(gameMapCheck, teamidf=0)
 {
 	new ret = -1, cnt = 0;
+	new bool:good = false;
 	do
 	{
 		if(cnt > 1600) StopGame(0);
 
 		ret = Iter_Random(MapSpawns);
+		if(MapSpawn[ret][gmID] == gameMapCheck && MapSpawn[ret][TeamID] == teamidf) good = true;
+
 		cnt++;
-	} while(MapSpawn[ret][gmID] != gameMapCheck && MapSpawn[ret][TeamID] != teamidf);
+	} while(good == false);
 	return ret;
 }
 
@@ -1649,7 +1652,7 @@ LoadMapSpawns()
 	new Cache:mapLoad = mysql_query(Database, "SELECT * FROM `MapSpawns`", true);
 	if(!cache_num_rows()) return 0;
 
-	for(new i = 0 ; i < cache_num_rows() ; i++)
+	for(new i = 0 ; i <= cache_num_rows() ; i++)
 	{
 		new id = Iter_Free(MapSpawns);
 		if(id == -1) return 0;
