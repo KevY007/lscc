@@ -255,6 +255,8 @@ new bool:IsPlayerRussian[MAX_PLAYERS];
 
 new bool:WasInCopchase[MAX_PLAYERS];
 
+new bool:DMStatus = true;
+
 new PlayerAFK[MAX_PLAYERS],
 	Float:PlayerCurrentPos[MAX_PLAYERS][3];
 
@@ -1967,7 +1969,6 @@ enum ePlayerData
 	bool:hasShot,
 	Text3D:hasShotTag,
 	Donator,
-	DonorPoints,
 	bool:Reconnecting,
 	ReconnectStoredIP[17],
 	Float:LastX,
@@ -4197,7 +4198,7 @@ ShowShotStats(toshow, playerid)
 ShowCombatStats(toshow, playerid)
 {
 	SendClientMessageEx(toshow, COLOR_GREEN, "|_______________________________[COMBAT STATS]_______________________________|");
-	SendClientMessageEx(toshow, COLOR_WHITE, " Name: [%s] | Rounds Played: [%d] | Pistol Kills: [%d] | Shotgun Kills: [%d]", PlayerName(playerid, true), PlayerInfo[playerid][RoundsPlayed], PlayerInfo[playerid][PistolKills], PlayerInfo[playerid][ShotgunKills]);
+	SendClientMessageEx(toshow, COLOR_WHITE, " Name: [%s] | Rounds Played: [%d] | Pistol Kills: [%d] | Shotgun Kills: [%d] | SMG Kills: [%d]", PlayerName(playerid, true), PlayerInfo[playerid][RoundsPlayed], PlayerInfo[playerid][PistolKills], PlayerInfo[playerid][ShotgunKills], PlayerInfo[playerid][SMGKills]);
 	SendClientMessageEx(toshow, COLOR_WHITE, " Rifle Kills: [%d] | Sniper Kills: [%d] | Bomb Kills: [%d]", PlayerInfo[playerid][RifleKills], PlayerInfo[playerid][SniperKills], PlayerInfo[playerid][BombKills]);
 	SendClientMessageEx(toshow, COLOR_GREEN, "|_______________________________[COMBAT STATS]_______________________________|");
 	return 1;
@@ -9431,9 +9432,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit], PlayerInfo[playerid][Disabled], PlayerInfo[playerid][DisabledTime], PlayerInfo[playerid][DisabledReason]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Youtuber` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
-		`MuteReason` = '%e', `PlayTime` = %f, `DonorPoints` = %d", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
+		`MuteReason` = '%e', `PlayTime` = %f", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
 		PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
-		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][DonorPoints]);
+		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = %d, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d, `Painkillers` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
 		PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][Painkillers]);
@@ -9693,14 +9694,16 @@ CMD:carbomb(playerid, const params[])
 							if(IsPlayerInRangeOfPoint(pl, 7.0, vX, vY, vZ)) dmgtoveh = 200.0;
 							else if(IsPlayerInRangeOfPoint(pl, 12.0, vX, vY, vZ)) dmgtoveh = 125.0;
 						}
+						if(IsPlayerInRangeOfPoint(pl, 7.0, vX, vY, vZ))
+						{
+							if(GetPlayerVehicleSeat(pl) == 0) {
+								new Float:carHP;
+								GetVehicleHealth(car, carHP);
+								SetVehicleHealth(car, carHP - dmgtoveh);
 
-						if(GetPlayerVehicleSeat(pl) == 0){
-							new Float:carHP;
-	  						GetVehicleHealth(car, carHP);
-							SetVehicleHealth(car, carHP - dmgtoveh);
-
-							SendClientMessageEx(pl, COLOR_RED, "[CAR BOMB]{ffffff} Your vehicle has been damaged by the car bomb explosion.");
-							SendClientMessageEx(pl, COLOR_GREEN, "TIP:{ffffff} You can use a toolkit to repair your vehicle!");
+								SendClientMessageEx(pl, COLOR_RED, "[CAR BOMB]{ffffff} Your vehicle has been damaged by the car bomb explosion.");
+								SendClientMessageEx(pl, COLOR_GREEN, "TIP:{ffffff} You can use a toolkit to repair your vehicle!");
+							}
 						}
 					}
 
@@ -9722,6 +9725,7 @@ CMD:carbomb(playerid, const params[])
 							if(QuestInfo[playerid][CarbombKills] < 3)
 							{
 								QuestInfo[playerid][CarbombKills]++;
+								PlayerInfo[playerid][BombKills]++;
 								QuestProgress[playerid][1]++;
 								PlayerInfo[playerid][BombKills]++;
 								if(QuestInfo[playerid][CarbombKills] == 3)
@@ -12864,6 +12868,7 @@ CMD:combatstats(playerid, const params[])
 		if(sscanf(params, "u", target))
 		{
 			ShowCombatStats(playerid, playerid);
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You can use (/combatstats [playerid]) since you are an admin.");
 		}
 		else
 		{
@@ -14149,6 +14154,7 @@ CMD:dm(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
     if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
+	if(DMStatus == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Unfortunately, the DM arenas are disabled by an administrator.");
 	if(inDM[playerid] > -1)
 	{
 	    return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in /dm! Use /lobby to exit.");
@@ -14174,6 +14180,34 @@ CMD:dm(playerid, const params[])
 			format(dmArenas, 1024, "%s"COLOR_ADMINCOMMAND"%s\t{FFFFFF}%d\t%s\n", dmArenas, DMArenas[ix], arenaPlayers[ix], status);
 		}
 		Dialog_Show(playerid, DMARENA, DIALOG_STYLE_TABLIST_HEADERS, "Deathmatch Arenas", dmArenas, "Join", "Exit");
+	}
+	return 1;
+}
+
+CMD:toggledm(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
+	if(DMStatus == true)
+	{
+		foreach(new i : Player)
+		{
+			if(inDM[i] > -1)
+			{
+				new spawnLoc = random(2);
+				SetSpawnInfo(i, 0, PlayerInfo[i][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+				SpawnPlayer(i);
+				SendClientMessageEx(i, COLOR_ACMD, "AdmCmd: Admin %s has disabled DM arenas.", PlayerName(playerid, true));
+			}
+		}
+		DMStatus = false;
+	}
+	else
+	{
+		foreach(new i : Player)
+		{
+			SendClientMessageEx(i, COLOR_ACMD, "AdmCmd: Admin %s has enabled DM arenas.", PlayerName(playerid, true));
+		}
+		DMStatus = true;
 	}
 	return 1;
 }
@@ -31389,6 +31423,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			PlayerInfo[i][CarBombOn] = -1;
 			PlayerInfo[i][FixFlipCooldown] = 0;
    		    PlayerInfo[i][ToolKitBuy] = 0;
+			PlayerInfo[i][RoundsPlayed]++;
 
 			PlayerInfo[i][TireKitsBought] = 0;
 			Cooldown[i] = 0;
@@ -39719,7 +39754,8 @@ CMD:setwarns(playerid, const params[])
 	return 1;
 }
 
-CMD:setdp(playerid, const params[])
+// Developing donor points system paused, system was almost completed. Only shop command and dialog left.
+/*CMD:setdp(playerid, const params[])
 {
 	new target, value;
 	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -39749,7 +39785,7 @@ CMD:givedp(playerid, const params[])
 	return 1;
 }
 // will be finished later
-/*CMD:shop(playerid, const params[])
+CMD:shop(playerid, const params[])
 {
 	new dpShop[512] = "\
 	> Bronze Donator\n\
@@ -39760,7 +39796,7 @@ CMD:givedp(playerid, const params[])
 	> Namechange\n\
 	";
 	return 1;
-}*/
+}
 
 CMD:dpinfo(playerid, const params[])
 {
@@ -39804,7 +39840,7 @@ CMD:transferdp(playerid, const params[])
 	PlayerInfo[playerid][DonorPoints] -= cash;
 	PlayerInfo[target][DonorPoints] += cash;
 	return 1;
-}
+}*/
 
 CMD:pay(playerid, const params[]) return cmd_givetokens(playerid, params);
 CMD:paytokens(playerid, const params[]) return cmd_pay(playerid, params);
@@ -47758,9 +47794,9 @@ Dialog:REGISTER(playerid, response, listitem, inputtext[])
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "INSERT INTO `Accounts` (`Name`, `Password`, `Salt`, `Score`, `Kills`, `Deaths`, `SkinCop`, `SkinFugitive`, `Admin`, \
 		`Donator`, `Tokens`, `LobbySkin`, `Banned`, `BanTime`, `Banner`, `IP`, `BanDate`, `BanReason`, `Jailed`, `JailTimeLeft`, `JailReason`, `CopCar`, `FugitiveCar`, \
 		`Muted`, `MuteTimeLeft`, `MuteReason`, `Warns`, `Language`, `DJ`, `Namechanges`, `LastWarnReason`, `SkinsUnlocked`, `CarsUnlocked`, `ToysUnlocked`, \
-		`PlayTime`, `AdminPin`, `Arrests`, `Escapes`, `DeagleShotgunAmmo`, `RifleAmmo`, `SpecialFlags`, `DonorPoints`) \
+		`PlayTime`, `AdminPin`, `Arrests`, `Escapes`, `DeagleShotgunAmmo`, `RifleAmmo`, `SpecialFlags`) \
 		VALUES ('%e', '%e', '%e', %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, '%e', '%e', '%e', '%e', %d, %d, '%e', %d, %d, %d, %d, '%e', %d, %d, %d, %d, '%e', '%e', '%e', '%e', \
-		%f, %d, %d, %d, %d, %d, %d, %d)", PlayerName(playerid, false), PlayerInfo[playerid][Password], PlayerInfo[playerid][Salt], \
+		%f, %d, %d, %d, %d, %d, %d)", PlayerName(playerid, false), PlayerInfo[playerid][Password], PlayerInfo[playerid][Salt], \
 		PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 		PlayerInfo[playerid][Admin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Tokens], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], \
 		PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], PlayerInfo[playerid][IP], PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], \
@@ -47768,7 +47804,7 @@ Dialog:REGISTER(playerid, response, listitem, inputtext[])
 		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][Warns], PlayerInfo[playerid][Language], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Namechanges], \
 		PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][ToysUnlocked], \
 		PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
-		PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][DonorPoints]);
+		PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][SpecialFlags]);
 
  	mysql_pquery(Database, DB_Query, "OnPlayerRegister", "dd", playerid, Corrupt_Check[playerid]);
  	return 1;
