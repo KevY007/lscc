@@ -1114,6 +1114,10 @@ enum eTeleportInfo
 	MapIcon,
 	HourVisits,
 
+	hasBarricade, 
+	hasBoombox,
+	ExteriorToExterior, // used if you want to teleport someone & not put them inside interior aka to make InsideTp = -1
+
 	OwnerID,
 	BuyPrice,
 	SafeTokens,
@@ -6474,8 +6478,8 @@ SaveTeleports()
 	    format(DB_Query, 8192, "");
 
 	    mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Teleports` \
-		SET `Name` = '%e', `OwnerID` = %d, `HourVisits` = %d, `BuyPrice` = %d, `SafeTokens` = %d, `PickupID` = %d, `eVw` = %d, `eInt` = %d, `eX` = %f, `eY` = %f, `eZ` = %f, `eA` = %f", TeleportInfo[i][Name], \
-		TeleportInfo[i][OwnerID], TeleportInfo[i][HourVisits], TeleportInfo[i][BuyPrice], TeleportInfo[i][SafeTokens], TeleportInfo[i][PickupID], TeleportInfo[i][eVw], TeleportInfo[i][eInt], TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], TeleportInfo[i][eA]);
+		SET `Name` = '%e', `OwnerID` = %d, `hasBarricade` = %d, `hasBoombox` = %d, `ExteriorToExterior` = %d, `HourVisits` = %d, `BuyPrice` = %d, `SafeTokens` = %d, `PickupID` = %d, `eVw` = %d, `eInt` = %d, `eX` = %f, `eY` = %f, `eZ` = %f, `eA` = %f", TeleportInfo[i][Name], \
+		TeleportInfo[i][OwnerID], TeleportInfo[i][hasBarricade], TeleportInfo[i][hasBoombox], TeleportInfo[i][ExteriorToExterior], TeleportInfo[i][HourVisits], TeleportInfo[i][BuyPrice], TeleportInfo[i][SafeTokens], TeleportInfo[i][PickupID], TeleportInfo[i][eVw], TeleportInfo[i][eInt], TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], TeleportInfo[i][eA]);
 
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `iVw` = %d, `iInt` = %d, `iX` = %f, `iY` = %f, `iZ` = %f, `iA` = %f, `Fee` = %d", DB_Query, TeleportInfo[i][iVw], \
 			TeleportInfo[i][iInt], TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], TeleportInfo[i][iA], TeleportInfo[i][Fee]);
@@ -6592,6 +6596,10 @@ public OnLoadTeleports()
 		id = Iter_Free(Teleports);
 		cache_get_value_name_int(i, "ID", TeleportInfo[id][SQLID]);
 		cache_get_value_name_int(i, "PickupID", TeleportInfo[id][PickupID]);
+
+		cache_get_value_name_int(i, "hasBarricade", TeleportInfo[id][hasBarricade]);
+		cache_get_value_name_int(i, "hasBoombox", TeleportInfo[id][hasBoombox]);
+		cache_get_value_name_int(i, "ExteriorToExterior", TeleportInfo[id][ExteriorToExterior]);
 		
 		cache_get_value_name_int(i, "OwnerID", TeleportInfo[id][OwnerID]);		
 		cache_get_value_name_int(i, "BuyPrice", TeleportInfo[id][BuyPrice]);
@@ -6623,7 +6631,7 @@ public OnLoadTeleports()
 		cache_get_value_name(i, "Name", TeleportInfo[id][Name], 64);
 		Iter_Add(Teleports, id);
 
-		TeleportInfo[id][Pickup] = CreateDynamicPickup(TeleportInfo[id][PickupID], 1, TeleportInfo[id][eX], TeleportInfo[id][eY], TeleportInfo[id][eZ], \
+		TeleportInfo[id][Pickup] = CreateDynamicPickup(TeleportInfo[id][PickupID], 2, TeleportInfo[id][eX], TeleportInfo[id][eY], TeleportInfo[id][eZ], \
 			TeleportInfo[id][eVw], TeleportInfo[id][eInt]);
 
 		TeleportInfo[id][Label] = CreateDynamic3DTextLabel(" ", COLOR_GOLD, TeleportInfo[id][eX], TeleportInfo[id][eY], TeleportInfo[id][eZ], 50.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, TeleportInfo[id][eVw], TeleportInfo[id][eInt]);
@@ -10121,12 +10129,27 @@ CMD:enter(playerid)
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This teleport has a fee of %d tokens. It has been deducted from your tokens.", TeleportInfo[tid][Fee]);
 			}
 
-			new msgTp[64];
-			strcat(msgTp, "[COMMANDS] /setstation"); // yeah anyone can use this i guess
-			if(PlayerInfo[playerid][currentTeam] == 2) strcat(msgTp, " , /barricade"); // if is fugitive
-			if(TeleportInfo[tid][TeleportType] != 0 && isTeleportRobbed[i] == false && PlayerInfo[playerid][currentTeam] == 2) strcat(msgTp, " , /rob"); // if tp is robbable				
+			new msgTp[64], bool:hasParams;
+			hasParams = false;
+
+			if(TeleportInfo[tid][hasBoombox])
+			{
+				hasParams = true;
+				strcat(msgTp, "[COMMANDS] /setstation"); // yeah anyone can use this i guess
+			}
+			if(PlayerInfo[playerid][currentTeam] == 2 && TeleportInfo[tid][hasBarricade]) 
+			{
+				hasParams = true;
+				strcat(msgTp, " , /barricade"); // if is fugitive
+			}
+			if(TeleportInfo[tid][TeleportType] != 0 && isTeleportRobbed[i] == false && PlayerInfo[playerid][currentTeam] == 2) 
+			{
+				hasParams = true;
+				strcat(msgTp, " , /rob"); // if tp is robbable				
+			}
 			SendClientMessageEx(playerid, COLOR_DARKGREENLSRP, "|____________________[%s]____________________|", TeleportInfo[tid][Name]);
-			SendClientMessageEx(playerid, COLOR_GREY, msgTp);	
+			if(hasParams) SendClientMessageEx(playerid, COLOR_GREY, msgTp);	
+			else SendClientMessageEx(playerid, COLOR_GREY, "No commands are available for you here.");	
 
 			TeleportInfo[tid][HourVisits]++;	
 
@@ -10160,6 +10183,8 @@ CMD:enter(playerid)
 					}
 				}
 			}
+
+			if(TeleportInfo[tid][ExteriorToExterior] > 0) PlayerInfo[playerid][InsideTp] = -1;
 		}
 	}
 	return 1;
@@ -10267,6 +10292,7 @@ CMD:barricade(playerid, const params[])
 			if(IsPlayerInRangeOfPoint(playerid, 6.5, TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ]) && \
 				GetPlayerVirtualWorld(playerid) == TeleportInfo[i][iVw] && GetPlayerInterior(playerid) == TeleportInfo[i][iInt])
 			{
+				if(TeleportInfo[i][hasBarricade] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The entrances in this interior cannot be barricaded!");
 				if(BarricadedDoor[i] == true)
 				{
 					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This door is already barricaded!");
@@ -25795,6 +25821,43 @@ CMD:settp(playerid, const params[])
 		new option;
 		if(sscanf(scmd, "d", option)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [mapicon] (icon id)");
 		TeleportInfo[id][MapIconID] = option;
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
+	}
+	else if(!strcmp(variable, "boombox"))
+	{
+		new type;
+		if(sscanf(scmd, "d", type))
+		{
+			SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [boombox] [1 - yes | 0 - no]");
+			return 1;
+		}
+		if(type != 1 && type != 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid option");
+		TeleportInfo[id][hasBoombox] = type;
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
+	}
+	else if(!strcmp(variable, "barricade"))
+	{
+		new type;
+		if(sscanf(scmd, "d", type))
+		{
+			SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [barricade] [1 - yes | 0 - no]");
+			return 1;
+		}
+		if(type != 1 && type != 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid option");
+		TeleportInfo[id][hasBarricade] = type;
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
+	}
+	else if(!strcmp(variable, "exttoext"))
+	{
+		if(PlayerInfo[playerid][Admin] < 6 ) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, only management can use this command as it's experimental.");
+		new type;
+		if(sscanf(scmd, "d", type))
+		{
+			SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [exttoext] [1 - yes | 0 - no]");
+			return 1;
+		}
+		if(type != 1 && type != 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid option");
+		TeleportInfo[id][ExteriorToExterior] = type;
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
 	}
 	else if(!strcmp(variable, "type"))
@@ -42415,6 +42478,7 @@ CMD:update(playerid)
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
     strcat(update, "{00FF00}[+]{ffffff} Added a brand new interior for RotX's house - mapped by tw1tch & edited by CodeName420.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PAINKILLERS{ffffff} - when consumed, your health will slowly regenerate & you'll be able to freely move around.\n");
+    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added /settp parameters to disable whether an interior has a boombox & whether its entrance can be barricaded or not.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] {ffff00}/owarn{ffffff} - for warning offline players ; {ffff00}/omute{ffffff} - for muting offline players.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added {ffff00}/rforceautojoin{ffffff} to force autojoin for players in a specified range. Good for custom events.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
@@ -43001,6 +43065,8 @@ CMD:setstation(playerid, const params[])
 		else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Only the driver and front passenger can use this command!");	
 	}
 	else if(PlayerInfo[playerid][InsideTp] > -1){
+		if(TeleportInfo[PlayerInfo[playerid][InsideTp]][hasBoombox] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no boombox in this interior.");
+
 		new Cache:radios = mysql_query(Database, "SELECT DISTINCT Genre FROM `Radio` LIMIT 15", true);
 		if(!cache_num_rows()){
 			cache_delete(radios);
