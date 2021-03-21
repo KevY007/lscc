@@ -1477,6 +1477,89 @@ new PlayerShotsTotal[MAX_PLAYERS];
 new PlayerShotsHit[MAX_PLAYERS];
 new PlayerShotsHeads[MAX_PLAYERS];
 
+#define MAX_GAMEMAPS 32
+enum MapData{
+	ID,
+	MapID,
+	TeamID,
+	Name[64],
+
+	Float:pX, Float:pY, Float:pZ, Float:pA
+}
+new GameMap[MAX_GAMEMAPS][MapData];
+new Iterator:GameMaps<MAX_GAMEMAPS>;
+
+CreateGameMap(Float:x, Float:y, Float:z, Float:a, teamid, const name[], mapid)
+{
+	new id = Iter_Free(GameMaps);
+	if(id == -1) return 0;
+
+	if(mapid == 5 || mapid == 6 || mapid == 7 || mapid == 8 || mapid == 9) return 0; // not allowing event spawns to be touched
+
+	static DB_Query[1024];
+
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "INSERT INTO `GameMaps` (MapName, TeamID, pX, pY, pZ, pA, GameMapID) VALUES ('%e', %i, %f, %f, %f, %f, %i)",\
+	name, teamid, x, y, z, a, mapid);
+
+ 	mysql_tquery(Database, DB_Query);
+
+ 	LoadGameMaps();
+	return 1;
+}
+
+UnloadGameMapSafe(gmid, &next)
+{
+	Iter_SafeRemove(GameMaps, gmid, next);
+	return 1;
+}
+
+UnloadGameMap(gmid)
+{
+	UnloadGameMapSafe(gmid, gmid);
+	return 1;
+}
+
+UnloadGameMaps()
+{
+	foreach(new i : GameMaps)
+	{
+		UnloadGameMapSafe(i, i);
+	}
+	Iter_Clear(GameMaps);
+	return 1;
+}
+
+forward public OnLoadGameMaps();
+public OnLoadGameMaps()
+{
+	new id;
+	printf("[LS:CC] %d Gamemaps Found.", cache_num_rows());
+	for(new i = 0; i < cache_num_rows(); i++)
+	{ 
+		id = Iter_Free(GameMaps);
+
+		cache_get_value_name_int(i, "SpawnID", GameMap[id][ID]);
+		cache_get_value_name_int(i, "GameMapID", GameMap[id][MapID]);
+		cache_get_value_name_int(i, "TeamID", GameMap[id][TeamID]);
+		cache_get_value_name(i, "MapName", GameMap[id][Name], 64);
+
+		cache_get_value_name_float(i, "pX", GameMap[id][pX]);
+		cache_get_value_name_float(i, "pY", GameMap[id][pY]);
+		cache_get_value_name_float(i, "pZ", GameMap[id][pZ]);
+		cache_get_value_name_float(i, "pA", GameMap[id][pA]);
+
+		Iter_Add(GameMaps, id);
+    }
+	printf("[LS:CC] %d Gamemaps Loaded.", Iter_Count(GameMaps));
+	return 1;
+}
+
+LoadGameMaps()
+{
+	UnloadGameMaps();
+	mysql_tquery(Database, "SELECT * FROM `GameMaps`", "OnLoadGameMaps");
+}
+
 enum E_INTERIOR_DATA
 {
 	IntName[60],
@@ -42536,6 +42619,7 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{ffffff} Added a GameText message that'll appear when you enter a property's pickup (e.g. flying 'i' symbol).\n");
     strcat(update, "{00FF00}[+]{ffffff} Added a brand new interior for RotX's house - mapped by tw1tch & edited by CodeName420.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PAINKILLERS{ffffff} - when consumed, your health will slowly regenerate & you'll be able to freely move around.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added /settp parameters to disable whether an interior has a boombox & whether its entrance can be barricaded or not.\n");
