@@ -19969,18 +19969,28 @@ CMD:joincopchase(playerid)
    	if(model < 400 || model > 611) model = 596;
 
    	SetPlayerSkin(target, PlayerInfo[target][CopSkin]);
-    gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2], \
-    mapLocations[gameMap][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
+
 
 	if(PlayerInfo[target][Donator] > 0 && PlayerInfo[target][DonatorWheels] >= 1000 && IsVehicleCar(gameVehicle[target]))
 	{
 		AddVehicleComponent(gameVehicle[target], PlayerInfo[target][DonatorWheels]);
 	}
 
-	SetPlayerPos(target, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2] + 2.0);
+	new setspawn = rspawn(gameMap, 1);
+	if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
+	{
+		SetPlayerPos(target, MapSpawn[setspawn][gmpX], MapSpawn[setspawn][gmpY], MapSpawn[setspawn][gmpZ] + 2.0);
+	}
+	else
+	{
+		SetPlayerPos(target, mapLocations[gameMap-18][0][0], mapLocations[gameMap-18][0][1], mapLocations[gameMap-18][0][2] + 2.0);
+	}
 
 	if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
 	{
+		
+		gameVehicle[target] = CreateVehicle(model, MapSpawn[setspawn][gmpX], MapSpawn[setspawn][gmpY], MapSpawn[setspawn][gmpZ], \
+		MapSpawn[setspawn][gmpA], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
 		Iter_Add(GameVehicles, gameVehicle[target]);
 		vehicleTeam[gameVehicle[target]] = 1;
 		PutPlayerInVehicle(target, gameVehicle[target], 0);
@@ -20094,8 +20104,8 @@ CMD:setteam(playerid, const params[])
 			}
 			else
 			{
-				gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2], \
-					mapLocations[gameMap][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
+				gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap-18][0][0], mapLocations[gameMap-18][0][1], mapLocations[gameMap-18][0][2], \
+					mapLocations[gameMap-18][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
 			}
 
 			if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
@@ -20116,7 +20126,7 @@ CMD:setteam(playerid, const params[])
 			}
 			else
 			{
-				SetPlayerPos(target, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2] + 2.0);
+				SetPlayerPos(target, mapLocations[gameMap-18][0][0], mapLocations[gameMap-18][0][1], mapLocations[gameMap-18][0][2] + 2.0);
 			}
 		}
 
@@ -28304,8 +28314,8 @@ public SpawnBS()
 		if(PlayerInfo[i][currentTeam] == 1)
 		{
 			new rand = random(10);
-			SetPlayerPos(i, mapLocations[gameMap][rand][0], mapLocations[gameMap][rand][1], mapLocations[gameMap][rand][2]);
-			SetPlayerFacingAngle(i, mapLocations[gameMap][rand][3]);
+			SetPlayerPos(i, mapLocations[gameMap-18][rand][0], mapLocations[gameMap-18][rand][1], mapLocations[gameMap-18][rand][2]);
+			SetPlayerFacingAngle(i, mapLocations[gameMap-18][rand][3]);
 
 			SetPlayerHealth(i, 150);
 			if(!GameModifier[ONE_HP]) SetPlayerArmour(i, 255);
@@ -31607,7 +31617,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		{
 				new pos2 = random(9);
 				SetTimerEx("SetPlayerPosDelayed", 1 + (player * 100), false, "dffffdd", \
-				player, mapLocations[gameMap][pos2][0], mapLocations[gameMap][pos2][1], mapLocations[gameMap][pos2][2], \
+				player, mapLocations[gameMap-18][pos2][0], mapLocations[gameMap-18][pos2][1], mapLocations[gameMap-18][pos2][2], \
 				0.0, 0, 0);			
 		}
 
