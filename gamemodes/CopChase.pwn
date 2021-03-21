@@ -605,6 +605,9 @@ forward Float:GetDoorsZCoordForFloor(floorid);
 #define GROUND_Z_COORD      (14.511476)
 #define ELEVATOR_OFFSET     (0.059523)
 
+new
+    MySQL: Database;
+
 static FloorNames[6][] =
 {
 	"Ground Floor",
@@ -1478,47 +1481,88 @@ new PlayerShotsHit[MAX_PLAYERS];
 new PlayerShotsHeads[MAX_PLAYERS];
 
 #define MAX_GAMEMAPS 32
+#define MAX_SPAWNS_PER_MAP 50
 enum MapData{
-	gmID,
 	MapID,
-	TeamID,
-	Name[64],
-
-	Float:gmpX, Float:gmpY, Float:gmpZ, Float:gmpA
-}
+	Name[24], 
+	MapActive
+};
 new GameMap[MAX_GAMEMAPS][MapData];
 new Iterator:GameMaps<MAX_GAMEMAPS>;
 
-CreateGameMap(Float:x, Float:y, Float:z, Float:a, teamid, const name[], mapid)
+enum MapSpawnData{
+	Float:gmpX, Float:gmpY, Float:gmpZ, Float:gmpA,
+	TeamID,
+	gmID,
+	spID
+};
+new MapSpawn[MAX_SPAWNS_PER_MAP][MapSpawnData];
+new Iterator:MapSpawns<(MAX_SPAWNS_PER_MAP*MAX_GAMEMAPS)>;
+
+DeleteGameMap(gmid)
+{
+	if(!Iter_Contains(GameMaps, gmid)) return 0;
+
+	static DB_Query[512];
+	mysql_format(Database, DB_Query, sizeof DB_Query, "DELETE FROM `GameMaps` WHERE `MapID` = %d", GameMap[gmid][MapID]);
+	mysql_tquery(Database, DB_Query);
+
+	mysql_format(Database, DB_Query, sizeof DB_Query, "DELETE FROM `MapSpawns` WHERE `GameMapID` = %d", GameMap[gmid][MapID]);
+	mysql_tquery(Database, DB_Query);
+	
+	UnloadGameMap(gmid);
+	LoadMapSpawns();
+	
+	return 1;
+}
+DeleteMapSpawn(spawnid)
+{
+	if(!Iter_Contains(MapSpawns, spawnid)) return 0;
+
+	static DB_Query[512];
+	mysql_format(Database, DB_Query, sizeof DB_Query, "DELETE FROM `MapSpawns` WHERE `SpawnID` = %d", MapSpawn[spawnid][spID]);
+	mysql_tquery(Database, DB_Query);
+	
+	UnloadMapSpawn(spawnid);	
+	return 1;	
+}
+
+AddGameMap(const mname[])
 {
 	new id = Iter_Free(GameMaps);
 	if(id == -1) return 0;
 
-	if(mapid == 5 || mapid == 6 || mapid == 7 || mapid == 8 || mapid == 9) return 0; // not allowing event spawns to be touched
+	static mapQuery[96] = "";
+	mysql_format(Database, mapQuery, 64, "INSERT INTO `GameMaps` (MapName) VALUES ('%e')", mname);
+	mysql_tquery(Database, mapQuery);
 
-	static DB_Query[1024];
-
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "INSERT INTO `GameMaps` (MapName, TeamID, pX, pY, pZ, pA, GameMapID) VALUES ('%e', %i, %f, %f, %f, %f, %i)",\
-	name, teamid, x, y, z, a, mapid);
-
- 	mysql_tquery(Database, DB_Query);
-
- 	LoadGameMaps();
+	LoadGameMaps();
 	return 1;
 }
-
-UnloadGameMapSafe(gmid, &next)
+AddMapSpawn(mapID, teamID, Float:mX, Float:mY, Float:mZ, Float:mA)
 {
-	Iter_SafeRemove(GameMaps, gmid, next);
+	new id = Iter_Free(MapSpawns);
+	if(id == -1) return 0;
+
+	static mspawnQuery[128];
+	mysql_format(Database, mspawnQuery, 128, "INSERT INTO `MapSpawns` (GameMapID, TeamID, pX, pY, pZ, pA) VALUES (%i, %i, %f, %f, %f, %f)", mapID, teamID, mX, mY, mZ, mA);
+	mysql_tquery(Database, mspawnQuery);
+
+	LoadMapSpawns();
 	return 1;
 }
 
-UnloadGameMap(gmid)
+UnloadGameMapSafe(mapid, &next)
 {
-	UnloadGameMapSafe(gmid, gmid);
+	Iter_SafeRemove(GameMaps, mapid, next);
 	return 1;
 }
 
+UnloadGameMap(teleportid)
+{
+	UnloadGameMapSafe(teleportid, teleportid);
+	return 1;
+}
 UnloadGameMaps()
 {
 	foreach(new i : GameMaps)
@@ -1529,35 +1573,100 @@ UnloadGameMaps()
 	return 1;
 }
 
-forward public OnLoadGameMaps();
-public OnLoadGameMaps()
-{
-	new id;
-	printf("[LS:CC] %d Gamemaps Found.", cache_num_rows());
-	for(new i = 0; i < cache_num_rows(); i++)
-	{ 
-		id = Iter_Free(GameMaps);
-
-		cache_get_value_name_int(i, "SpawnID", GameMap[id][gmID]);
-		cache_get_value_name_int(i, "GameMapID", GameMap[id][MapID]);
-		cache_get_value_name_int(i, "TeamID", GameMap[id][TeamID]);
-		cache_get_value_name(i, "MapName", GameMap[id][Name], 64);
-
-		cache_get_value_name_float(i, "pX", GameMap[id][gmpX]);
-		cache_get_value_name_float(i, "pY", GameMap[id][gmpY]);
-		cache_get_value_name_float(i, "pZ", GameMap[id][gmpZ]);
-		cache_get_value_name_float(i, "pA", GameMap[id][gmpA]);
-
-		Iter_Add(GameMaps, id);
-    }
-	printf("[LS:CC] %d Gamemaps Loaded.", Iter_Count(GameMaps));
-	return 1;
-}
-
 LoadGameMaps()
 {
 	UnloadGameMaps();
-	mysql_tquery(Database, "SELECT * FROM `GameMaps`", "OnLoadGameMaps");
+
+	new Cache:mapLoad = mysql_query(Database, "SELECT * FROM `GameMaps`", true);
+	if(!cache_num_rows()) return 0;
+
+	for(new i = 0 ; i < cache_num_rows() ; i++)
+	{
+		new id = Iter_Free(GameMaps);
+		if(id == -1) return 0;
+
+		cache_get_value_name_int(i, "MapID", GameMap[id][MapID]);
+		cache_get_value_name(i, "MapName", GameMap[id][Name], 64);
+		cache_get_value_name_int(i, "MapActive", GameMap[id][MapActive]);
+
+		Iter_Add(GameMaps, id);
+	}
+	cache_delete(mapLoad);
+	printf("[LS:CC] Loaded %d game maps.", Iter_Count(GameMaps));
+
+	LoadMapSpawns();
+	return 1;
+}
+
+ToggleMapActive(mapid, toggle)
+{
+	GameMap[mapid][MapActive] = toggle;
+
+	static actQuery[64] = "";
+	mysql_format(Database, actQuery, 64, "UPDATE `GameMaps` SET `MapActive` = %d WHERE `MapID` = %d", toggle, GameMap[mapid][MapID]);
+	mysql_tquery(Database, actQuery);
+	return 1;
+}
+
+rspawn(gameMapCheck, teamidf=0)
+{
+	new ret = -1, cnt = 0;
+	do
+	{
+		if(cnt > 1600) StopGame(0);
+
+		ret = Iter_Random(MapSpawns);
+		cnt++;
+	} while(MapSpawn[ret][gmID] != gameMapCheck && MapSpawn[ret][TeamID] != teamidf);
+	return ret;
+}
+
+UnloadMapSpawnSafe(mapid, &next)
+{
+	Iter_SafeRemove(MapSpawns, mapid, next);
+	return 1;
+}
+
+UnloadMapSpawn(teleportid)
+{
+	UnloadMapSpawnSafe(teleportid, teleportid);
+	return 1;
+}
+UnloadMapSpawns()
+{
+	foreach(new i : MapSpawns)
+	{
+		UnloadMapSpawnSafe(i, i);
+	}
+	Iter_Clear(MapSpawns);
+	return 1;
+}
+
+LoadMapSpawns()
+{
+	UnloadMapSpawns();
+
+	new Cache:mapLoad = mysql_query(Database, "SELECT * FROM `MapSpawns`", true);
+	if(!cache_num_rows()) return 0;
+
+	for(new i = 0 ; i < cache_num_rows() ; i++)
+	{
+		new id = Iter_Free(MapSpawns);
+		if(id == -1) return 0;
+
+		cache_get_value_name_int(i, "SpawnID", MapSpawn[id][spID]);
+		cache_get_value_name_int(i, "GameMapID", MapSpawn[id][gmID]);
+		cache_get_value_name_int(i, "TeamID", MapSpawn[id][TeamID]);
+		cache_get_value_name_float(i, "pX", MapSpawn[id][gmpX]);
+		cache_get_value_name_float(i, "pY", MapSpawn[id][gmpY]);
+		cache_get_value_name_float(i, "pZ", MapSpawn[id][gmpZ]);
+		cache_get_value_name_float(i, "pA", MapSpawn[id][gmpA]);
+
+		Iter_Add(MapSpawns, id);
+	}
+	cache_delete(mapLoad);
+	printf("[LS:CC] Loaded %d game maps pawns.", Iter_Count(MapSpawns));	
+	return 1;
 }
 
 enum E_INTERIOR_DATA
@@ -2101,8 +2210,6 @@ new lastHitTick[MAX_PLAYERS];
 new bool:timeFrozen = false;
 new lastHitWeapon[MAX_PLAYERS];
 
-new
-    MySQL: Database;
 
 new Corrupt_Check[MAX_PLAYERS];
 new lastupdate[MAX_PLAYERS];
@@ -19919,13 +20026,23 @@ CMD:setteam(playerid, const params[])
 			
 			if(model < 400 || model > 611) model = 596;
 
+			new pos = rspawn(gameMap, 1);
 			
-			gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2], \
-				mapLocations[gameMap][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
 
 			if(PlayerInfo[target][Donator] > 0 && PlayerInfo[target][DonatorWheels] >= 1000 && IsVehicleCar(gameVehicle[target]))
 			{
 				AddVehicleComponent(gameVehicle[target], PlayerInfo[target][DonatorWheels]);
+			}
+
+			if(gameMap != 6 && gameMap != 7 && gameMap != 8 && gameMap != 9)
+			{
+				gameVehicle[target] = CreateVehicle(model, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ], \
+					MapSpawn[pos][gmpA], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);					
+			}
+			else
+			{
+				gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2], \
+					mapLocations[gameMap][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
 			}
 
 			if(gameMap != 6 && gameMap != 7 && gameMap != 8 && gameMap != 9)
@@ -19942,10 +20059,14 @@ CMD:setteam(playerid, const params[])
 				AttachVehicleAttachments(gameVehicle[target], target, 1000);
 
 				SetTimerEx("PutPlayerInVehicleDelayed", 2000, false, "ddd", target, gameVehicle[target], 0);
+				SetPlayerPos(target, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] + 2.0);
+			}
+			else
+			{
+				SetPlayerPos(target, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2] + 2.0);
 			}
 		}
 
-		SetPlayerPos(target, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2] + 2.0);
 		SendClientMessageEx(playerid, COLOR_GREEN, "%s's team is set to cop and they have been spawned into the game.", PlayerName(target, true));
 
 		UpdatePlayerToys(target);
@@ -19995,8 +20116,10 @@ CMD:setteam(playerid, const params[])
 
 			if(gameMap != 6 && gameMap != 7 && gameMap != 8 && gameMap != 9)
 			{
-				gameVehicle[target] = CreateVehicle(model, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2], \
-					mapFugitiveLocations[gameMap][0][3], random(253), random(253), 0, 0, false);
+				new pos = rspawn(gameMap, 2);
+
+				gameVehicle[target] = CreateVehicle(model, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ], \
+					MapSpawn[pos][gmpA], random(253), random(253), 0, 0, false);
 				vehicleTeam[gameVehicle[target]] = 2;
 				Iter_Add(GameVehicles, gameVehicle[target]);
 				Iter_Add(VehicleKeys[target], gameVehicle[target]);
@@ -20006,10 +20129,14 @@ CMD:setteam(playerid, const params[])
 				SetVehicleParamsEx(gameVehicle[target],true,lights,alarm,true,bonnet,boot,objective);
 
 				SetTimerEx("PutPlayerInVehicleDelayed", 2000, false, "ddd", target, gameVehicle[target], 0);
+				SetPlayerPos(target, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] + 2.0);
+			}
+			else
+			{
+				SetPlayerPos(target, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2] + 2.0);
 			}
 		}
 
-		SetPlayerPos(target, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2] + 2.0);
 
 		UpdatePlayerToys(target);
 		SendClientMessageEx(playerid, COLOR_GREEN, "%s's team is set to fugitive and they have been spawned into the game.", PlayerName(target, true));
@@ -25797,6 +25924,110 @@ CMD:createclan(playerid, const params[])
 	return 1;
 }
 
+CMD:createmap(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");	
+
+	new name[64];
+	if(sscanf(params, "s[64]", name)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] createmap (Map Name)");
+
+	new res = AddGameMap(name);
+	if(res == 0) return SendClientMessageEx(playerid, COLOR_RED, "Failed to create game map - maps limit reached (32)");
+
+	SendClientMessageEx(playerid, COLOR_GREEN, "[ADMIN] {ffffff} You successfully created a game map! Use {ffff00}/maps{ffffff} to see a list of game maps.");
+	SendClientMessageEx(playerid, COLOR_YELLOW, "[ADMIN] {ffffff} You must now add spawns for this map! Use {ffff00}/createspawn{ffffff} to do that.");
+	return 1;
+}
+CMD:deletemap(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+
+	new result;
+	if(sscanf(params, "d", result)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] deletemap [id]");
+	if(!Iter_Contains(GameMaps, result)) return SendClientMessageEx(playerid, COLOR_RED, "Invalid map ID!");
+	
+	DeleteGameMap(result);
+	SendClientMessageEx(playerid, 1, "{FFFF00}Deleted Game Map ID %d", result);
+	return 1;
+}
+CMD:deletespawn(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+
+	new result;
+	if(sscanf(params, "d", result)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] deletespawn [id]");
+	if(!Iter_Contains(MapSpawns, result)) return SendClientMessageEx(playerid, COLOR_RED, "Invalid spawn ID!");
+	
+	DeleteMapSpawn(result);
+	SendClientMessageEx(playerid, 1, "{FFFF00}Deleted Map Spawn ID %d", result);
+	return 1;
+}
+CMD:createspawn(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new mapid, teamid, Float:mapPos[4];
+
+	if(sscanf(params, "ii", mapid, teamid))
+	{
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] createspawn (Map ID)(Team ID)");
+		SendClientMessageEx(playerid, COLOR_USAGE, "[INFO] This will create a team spawn for a specified map.");
+		SendClientMessageEx(playerid, COLOR_USAGE, "[INFO] You can use /maps to get ID of the map you wish to add a spawn for.");
+		SendClientMessageEx(playerid, COLOR_USAGE, "[INFO] Team IDs: 0 - Helicopter Spawn ; 1 - Cop Spawn ; 2 - Fugitive Spawn");
+		SendClientMessageEx(playerid, COLOR_USAGE, "[INFO] The spawn position will be set to your current position. Same goes for the angle you're facing.");
+		return 1;
+	}
+	if(!Iter_Contains(GameMaps, mapid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid map ID! Use /maps for a list of maps!");
+	if(teamid < 0 || teamid > 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid team ID!");
+
+	new cntspawns = 0;
+	foreach(new sp : MapSpawns)
+	{
+		if(MapSpawn[sp][gmID] == mapid) cntspawns++;
+	}
+	if(cntspawns >= 50) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Map ID %d already reached spawns limit (50).", mapid);
+
+	new res = AddMapSpawn(mapid, teamid, mapPos[0], mapPos[1], mapPos[2], mapPos[3]);
+	if(res == 0) return SendClientMessageEx(playerid, COLOR_RED, "Failed to create map spawn! Most likely spawns limit was reached (max. 1600 spawns)");
+	
+	new team[16];
+	switch(teamid)
+	{
+		case 0: format(team, 16, "helicopter");
+		case 1: format(team, 16, "police");
+		default: format(team, 16, "fugitive");
+	}
+
+	SendClientMessageEx(playerid, COLOR_GREEN, "[MAPS]{ffffff} You've created a %s spawn for map {ffff00}%s{ffffff}.", team, GameMap[mapid][Name]);
+	SendClientMessageEx(playerid, COLOR_GREEN, "[TIP]{ffffff} You can use {ffff00}/mapspawns %d{ffffff} to check all spawns for this map.", mapid);
+	return 1;
+}
+CMD:maps(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+
+	new mapDialog[1024] = "";
+	foreach(new gm : GameMaps)
+	{
+		strcat(mapDialog, sprintf("{ffff00}ID:{ffffff}[%d] {ff0000}|{ffff00} Name:{ffffff}[%s] {ff0000}| %s\n",\
+		gm, GameMap[gm][Name], GameMap[gm][MapActive] == 1 ? "{00ff00}ACTIVE" : "{ff0000}DISABLED"));
+	}
+	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{9999ff}Game Maps", mapDialog, "OK", "");
+	return 1;
+}
+CMD:togglemap(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+
+	new map, tog;
+	if(sscanf(params, "dd", map, tog)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] togglemap (map ID)(0 - off | 1 - on)");
+	if(!Iter_Contains(GameMaps, map)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid map ID!");
+	if(tog != 0 && tog != 1) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] togglemap (map ID){ff0000}(0 - off | 1 - on)");
+
+	ToggleMapActive(map, tog);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have %s map %s.", GameMap[map][MapActive] == 1 ? "enabled" : "disabled", GameMap[map][Name]);
+	return 1;
+}
+
 CMD:createtp(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 4 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MANAGETELEPORTS))  
@@ -30977,8 +31208,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 	{
 		do
 		{
-			gameMap = random(sizeof(mapLocations));
-		} while(EnabledMap[gameMap] == false);
+			gameMap = Iter_Random(GameMaps);
+		} while(GameMap[gameMap][MapActive] != 1);
 
 		if(nextGameMap != -1)
 		{
@@ -31013,6 +31244,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			normalRounds = 0;
 		}
 	}
+
+	do
+	{
+		gameMap = Iter_Random(GameMaps);
+	} while(GameMap[gameMap][MapActive] != 1);
 
 	new Iterator:gamePlayers<MAX_PLAYERS>;
 	new Iterator:Donators<MAX_PLAYERS>;
@@ -31310,17 +31546,18 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 		SetPlayerSkin(player, PlayerInfo[player][CopSkin]);
 
+		new pos = rspawn(gameMap);
 		if(gameMap != 9)
 		{
 				SetTimerEx("SetPlayerPosDelayed", 1 + (player * 100), false, "dffffdd", \
-				player, mapLocations[gameMap][0][0], mapLocations[gameMap][0][1], mapLocations[gameMap][0][2] - 30.0, \
+				player, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 30.0, \
 				0.0, 0, 0);
 		}
 		else
 		{
-				new pos = random(9);
+				new pos2 = random(9);
 				SetTimerEx("SetPlayerPosDelayed", 1 + (player * 100), false, "dffffdd", \
-				player, mapLocations[gameMap][pos][0], mapLocations[gameMap][pos][1], mapLocations[gameMap][pos][2], \
+				player, mapLocations[gameMap][pos2][0], mapLocations[gameMap][pos2][1], mapLocations[gameMap][pos2][2], \
 				0.0, 0, 0);			
 		}
 
@@ -31359,27 +31596,22 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 		if(model == 560) hsiuVehs++;
 
-		new arrLoc = locs;
-		if(locs >= sizeof(mapLocations[]))
-		{
-			arrLoc = sizeof(mapLocations[])-1;
-		}
+		new arrLoc = rspawn(gameMap, 1);
 
-		vehicleX = mapLocations[gameMap][arrLoc][0]; 
-		vehicleY = mapLocations[gameMap][arrLoc][1]; 
-		vehicleZ = mapLocations[gameMap][arrLoc][2];
-		vehicleA = mapLocations[gameMap][arrLoc][3];
+		vehicleX = MapSpawn[arrLoc][gmpX];
+		vehicleY = MapSpawn[arrLoc][gmpY];
+		vehicleZ = MapSpawn[arrLoc][gmpZ];
+		vehicleA = MapSpawn[arrLoc][gmpA];
 		
 
 		if(model == 497 || model == 469)
 		{
-			heliloc++;
-			if(heliloc == 2) heliloc = 0;
+			heliloc = rspawn(gameMap, 0);
 
-			vehicleX = mapHeliLocations[gameMap][heliloc][0];
-			vehicleY = mapHeliLocations[gameMap][heliloc][1];
-			vehicleZ = mapHeliLocations[gameMap][heliloc][2];
-			vehicleA = mapHeliLocations[gameMap][heliloc][3];
+			vehicleX = MapSpawn[heliloc][gmpX];
+			vehicleY = MapSpawn[heliloc][gmpY];
+			vehicleZ = MapSpawn[heliloc][gmpZ];
+			vehicleA = MapSpawn[heliloc][gmpA];
 		}
 
 		if(gameMap != 6 && gameMap != 7 && gameMap != 9)
@@ -31460,7 +31692,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 	if(gameMap != 5 && gameMap != 6 && gameMap != 7 && gameMap != 8 && gameMap != 9)
 	{
-		new takenF[MAX_PLAYERS], pos = 0;
+		new takenF[MAX_PLAYERS], pos = rspawn(gameMap, 2);
 		new FugitivesCount = Iter_Count(Fugitives);
 
 		copsCanEnter = false;
@@ -31527,8 +31759,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 			}
 
-			gameVehicle[driver] = CreateVehicle(model, mapFugitiveLocations[gameMap][pos][0], mapFugitiveLocations[gameMap][pos][1], \
-				mapFugitiveLocations[gameMap][pos][2], mapFugitiveLocations[gameMap][pos][3], PlayerInfo[driver][FugitiveCarCol][0], PlayerInfo[driver][FugitiveCarCol][1], -1, 0, false);
+			gameVehicle[driver] = CreateVehicle(model, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], \
+				MapSpawn[pos][gmpZ], MapSpawn[pos][gmpA], PlayerInfo[driver][FugitiveCarCol][0], PlayerInfo[driver][FugitiveCarCol][1], -1, 0, false);
 
 			if(PlayerInfo[driver][Donator] > 0 && PlayerInfo[driver][DonatorWheels] >= 1000 && IsVehicleCar(gameVehicle[driver])) 
 			{
@@ -31552,7 +31784,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			if(gameMap !=  9)
 			{
 				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 100), false, "dffffdd", \
-					driver, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2] - 15.0, \
+					driver, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 15.0, \
 					0.0, 0, 0);
 			}
 			else
@@ -31586,7 +31818,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 				if(gameMap != 9)
 				{
 					SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 100), false, "dffffdd", \
-						fugitive, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2] - 15.0, \
+						fugitive, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 15.0, \
 						0.0, 0, 0);
 				}
 				else
@@ -45829,10 +46061,13 @@ CMD:isafk(playerid, const params[])
 
 		if(PlayerInfo[target][currentTeam] == 1)
 		{
-			for(new i = 0 ; i < 48; i++)
+			foreach(new i : MapSpawns)
 			{
-				if(IsPlayerInRangeOfPoint(target, 10.0, mapLocations[gameMap][i][0], mapLocations[gameMap][i][1], mapLocations[gameMap][i][2]))
-					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {ffff00}is not tabbed out, but still possibly AFK {c9c9c9}(standing near the spawn)!", PlayerName(target));
+				if(MapSpawn[i][gmID] == gameMap && MapSpawn[i][TeamID] == 1)
+				{
+					if(IsPlayerInRangeOfPoint(target, 10.0, MapSpawn[i][gmpX], MapSpawn[i][gmpY], MapSpawn[i][gmpZ]))
+						return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {ffff00}is not tabbed out, but still possibly AFK {c9c9c9}(standing near the spawn)!", PlayerName(target));
+				}
 			}
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {00ff00}isn't AFK{ffffff}!", PlayerName(target));
 		}
@@ -45840,8 +46075,11 @@ CMD:isafk(playerid, const params[])
 		{
 			for(new i = 0 ; i < 2; i++)
 			{
-				if(IsPlayerInRangeOfPoint(target, 10.0, mapFugitiveLocations[gameMap][i][0], mapFugitiveLocations[gameMap][i][1], mapFugitiveLocations[gameMap][i][2]))
-					return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {ffff00}is not tabbed out, but still possibly AFK {c9c9c9}(standing near the spawn)!", PlayerName(target));
+				if(MapSpawn[i][gmID] == gameMap && MapSpawn[i][TeamID] == 2)
+				{
+					if(IsPlayerInRangeOfPoint(target, 10.0, MapSpawn[i][gmpX], MapSpawn[i][gmpY], MapSpawn[i][gmpZ]))
+						return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {ffff00}is not tabbed out, but still possibly AFK {c9c9c9}(standing near the spawn)!", PlayerName(target));
+				}
 			}	
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player %s {00ff00}isn't AFK{ffffff}!", PlayerName(target));		
 		}
