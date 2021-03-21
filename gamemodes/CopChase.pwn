@@ -12272,6 +12272,51 @@ CMD:shotlisten(playerid, const params[])
     return 1;
 }
 
+CMD:rforceautojoin(playerid, const params[])
+{
+    return cmd_rangeforceautojoin(playerid, params);
+}
+
+CMD:rangeforceautojoin(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+    new Float:range, option[24];
+    if (sscanf(params, "fs[24]", range, option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] rangeforceautojoin [range]");
+	if(range < 1.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Range must be minimum 1.0!");
+	new Float:pos[3];
+	GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
+	new ON[24] = "{00FF33}ON";
+	new OFF[24] = "{FF0000}OFF";
+	foreach(new id : Player)
+	{
+		if(IsPlayerInRangeOfPoint(id, range, pos[0], pos[1], pos[2]))
+		{
+			if(id != playerid)
+			{
+				if(!strcmp(option, "on"))
+				{
+					SendClientMessageEx(id, COLOR_ACMD, "AdmCmd: %s %s has forced your auto join to %s", AdminLevelName(playerid), PlayerName(playerid, true), ON);
+					PlayerInfo[id][AutoJoin] = true;
+				}
+				else if(!strcmp(option, "off"))
+				{
+					SendClientMessageEx(id, COLOR_ACMD, "AdmCmd: %s %s has forced your auto join to %s", AdminLevelName(playerid), PlayerName(playerid, true), OFF);
+					PlayerInfo[id][AutoJoin] = false;
+				}
+			}
+		}
+	}
+	if(!strcmp(option, "on"))
+	{
+		SendAdminMessage(sprintf("%s has forced everyone's autojoin in a radius of %.1f meters to %s", PlayerName(playerid, true), range, ON));
+	}
+	else if(!strcmp(option, "off"))
+	{
+		SendAdminMessage(sprintf("%s has forced everyone's autojoin in a radius of %.1f meters to %s", PlayerName(playerid, true), range, OFF));
+	}
+    return 1;
+}
+
 CMD:forceautojoin(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
@@ -12667,6 +12712,7 @@ CMD:bodybag(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
+	if(gameMap == 9)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot bodybag in this event.");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 
 	if(!isnull(params) && !strcmp(params, "corpse", true, 6))
@@ -18854,6 +18900,16 @@ public UsePainkillers(playerid, count)
 	return 1;
 }
 
+CMD:mk(playerid, const params[])
+{
+	return cmd_medkit(playerid, params);
+}
+
+CMD:pk(playerid, const params[])
+{
+	return cmd_painkillers(playerid, params);
+}
+
 /*
 CMD:medkit(playerid, const params[])
 {
@@ -20152,7 +20208,7 @@ public OnPlayerSpawn(playerid)
 			else if(inDM[playerid] == 9)
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
-				SetPlayerVirtualWorld(playerid, 8);		
+				SetPlayerVirtualWorld(playerid, 9);		
 				SetPlayerHealth(playerid, 5.0);
 				SetPlayerArmour(playerid, 0.0);		
 			}
@@ -20160,7 +20216,7 @@ public OnPlayerSpawn(playerid)
 			{
 				GivePlayerWeapon(playerid, randomEx(22, 34), 25000);
 				GivePlayerWeapon(playerid, randomEx(22, 34), 25000);
-				SetPlayerVirtualWorld(playerid, 8);		
+				SetPlayerVirtualWorld(playerid, 11);		
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 100.0);		
 			}
@@ -34902,6 +34958,7 @@ CMD:gps(playerid)
 {
 	if(!PlayerInfo[playerid][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in copchase!");
 	if(PlayerInfo[playerid][currentTeam] != 1 || playerid == President) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
+	if(gameMap == 9)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use GPS in this event.");
 	if(GPS[playerid] == true)
 	{
 		GPS[playerid] = false;
@@ -39227,6 +39284,11 @@ CMD:agivetokenstoall(playerid, const params[])
 		SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s {FFFFFF}%s has given everyone %d tokens. You have total of %d tokens now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	}
 	return 1;
+}
+
+CMD:tranfernc(playerid, const params[])
+{
+    return cmd_transfernamechanges(playerid, params);
 }
 
 CMD:transfernamechanges(playerid, const params[])
