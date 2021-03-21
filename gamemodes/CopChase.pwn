@@ -1617,6 +1617,8 @@ ToggleMapActive(mapid, toggle)
 
 rspawn(gameMapCheck, teamidf=0)
 {
+	if(gameMapCheck >= GMAP_BANKROB && gameMapCheck <= GMAP_HOODDEF) return 0;
+
 	new ret = -1, cnt = 0;
 	new bool:good = false;
 	do
@@ -19987,8 +19989,7 @@ CMD:joincopchase(playerid)
 	}
 
 	if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
-	{
-		
+	{		
 		gameVehicle[target] = CreateVehicle(model, MapSpawn[setspawn][gmpX], MapSpawn[setspawn][gmpY], MapSpawn[setspawn][gmpZ], \
 		MapSpawn[setspawn][gmpA], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
 		Iter_Add(GameVehicles, gameVehicle[target]);
@@ -31271,16 +31272,18 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 
 	if(normalRounds < 7)
 	{
-		do
-		{
-			gameMap = Iter_Random(GameMaps);
-		} while(GameMap[gameMap][MapActive] != 1);
-
 		if(nextGameMap != -1)
 		{
 			gameMap = nextGameMap;
 			normalRounds++;
 		}
+		else{
+			do
+			{
+				gameMap = Iter_Random(GameMaps);
+			} while(GameMap[gameMap][MapActive] != 1);
+		}
+
 	}
 	else
 	{	
@@ -31309,6 +31312,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 			normalRounds = 0;
 		}
 	}
+
+	if(AntiBH == 1) gameMap = GMAP_MANSION;
 
 	new Iterator:gamePlayers<MAX_PLAYERS>;
 	new Iterator:Donators<MAX_PLAYERS>;
