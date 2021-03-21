@@ -2247,6 +2247,7 @@ new beingDragged[MAX_PLAYERS];
 new beingRevived[MAX_PLAYERS];
 new bool:isReviving[MAX_PLAYERS];
 new bool:isHotwiring[MAX_PLAYERS];
+new bool:selfReviving[MAX_PLAYERS];
 
 new tazeTimer[MAX_PLAYERS];
 new weaponAmmo[MAX_PLAYERS][13];
@@ -13482,6 +13483,20 @@ CMD:lobby(playerid, const params[])
 	}
 	if(PlayerInfo[playerid][inGame] == true)
 	{
+		// commented in case you wanna add it later
+		/*if(PlayerInfo[playerid][currentTeam] == 2)
+		{
+			new pos[3], count = 0;
+			GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
+			foreach(new i : Cops)
+			{
+				if(IsPlayerInRangeOfPoint(i, 10.0, pos[0], pos[1], pos[2]))
+				{
+					count++;
+				}
+			}
+			if(count > 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot go to lobby while cops are nearby.");
+		}*/
 		SetPlayerHealth(playerid, 0.0);
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in the game right now, you are being killed to exit the game.");
 		return 1;
@@ -18891,7 +18906,7 @@ CMD:painkillers(playerid, const params[])
 	}
 	else if(!strcmp(option, "use")) {
 		if(ActionTime[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are performing another action at the moment!");
-		if(inPainkillerEffect[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The effect from your painkiller hasn't expired yet Please wait.");
+		if(inPainkillerEffect[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The effect from your painkiller hasn't expired yet! Please wait.");
 		if(!PlayerInfo[playerid][inGame] && !Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You can only use painkillers in the copchase or clan wars.");
 		if(PlayerInfo[playerid][Painkillers] == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any painkillers.");
 		if(ActionTime[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already doing a action at the moment.");
@@ -32885,6 +32900,7 @@ CMD:selfrevive(playerid)
 	if(playerWounded[playerid] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this when brutally wounded!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase!");
 	if(canSelfRevive[playerid] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't revive yourself (yet)!");
+	if(beingRevived[playerid] == -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already being revived.");
 
 	new Float:pX, Float:pY, Float:pZ;
 	GetPlayerPos(playerid, pX, pY, pZ);
@@ -32909,6 +32925,7 @@ CMD:selfrevive(playerid)
 	if(enemyNearby) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't revive yourself if an enemy is less than 10 meters away from you!");
 
 	BodypartHits[playerid][6] += 3;
+	selfReviving[playerid] = true;
 	SetTimerEx("selfRevive", 5000, false, "ib", playerid, true);
 	SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You are now attempting to revive yourself!");
 	Action(playerid, "attempts to get back up on his feet.");
@@ -32930,6 +32947,7 @@ public selfRevive(id, bool:donor_heal)
 	BodypartHits[id][5]  = 0;
 	BodypartHits[id][4]  = 0;
 	canSelfRevive[id] = false;
+	selfReviving[id] = false;
 	for(new i = 0; i < 10; i++)
 	{
 		SetPlayerSkillLevel(id, i, 999);
@@ -32973,6 +32991,7 @@ CMD:revive(playerid, params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
 	if(playerWounded[target] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player isn't brutally wounded.");
 	if(playerWounded[target] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This player is dead.");
+	if(selfReviving[target] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is self reviving himself.");
 
 	if(DraggingPlayer[playerid] != -1 || DraggedPlayer[target] != -1)
 	{
@@ -42503,9 +42522,10 @@ CMD:update(playerid)
     strcat(update, "{FFFF00}[~]{ffffff} Changed the way ALL animations work - they SHOULD no longer freeze the player & stay 'stuck' after the anim is finished / will loop properly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Completely changed the anti C-bug system. The new system allows crouch shooting, however c-bugging like a cracker is still not possible.\n");
     strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fugitives can no longer use {ffff00}(/lobby){ffffff} while beanbagged/tazed.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fugitives can no longer use (/lobby) while beanbagged/tazed.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where clan war members would get unfrozen when the copchase starts.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where donators could use (/selfrevive) while already getting revived by another player.\n");
 
     //strcat(update, "{FF0000}[-]{ffffff} Removed admin-jail anti-AFK system. This means you can now be AFK in admin jail, HOWEVER, admins can now also jail player for much longer.\n");
 
