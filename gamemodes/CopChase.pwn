@@ -27019,7 +27019,8 @@ RewardBestClan()
 	}
 	SendAdminMessage(sprintf("Clan '%s' (%d) members received %d tokens as reward for being clan of the week.", ClanData[GetClanBySQL(cID)][Name], cID, prize), 5);
 	#if defined dcconnector_included
-	SendDCByName(CHAN_STAFF, sprintf("@everyone ```Clan '%s' with %d members received %d tokens as a reward for being clan of the week!```", ClanData[GetClanBySQL(cID)][Name], cID, prize));
+	SendDCByName(CHAN_STAFF, sprintf("```Clan '%s' with %d members received %d tokens as a reward for being clan of the week!```", ClanData[GetClanBySQL(cID)][Name], cID, prize));
+	SendDCByName(CHAN_STAFF, "!forcecotw %s", cID);
 	#endif
 	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 	return 1;
