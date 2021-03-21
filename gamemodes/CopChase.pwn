@@ -1881,6 +1881,13 @@ enum ePlayerData
 	Escapes,
 	RifleAmmoBought,
 	DeagleShotgunAmmoBought,
+	PistolKills,
+	ShotgunKills,
+	SMGKills,
+	RifleKills,
+	SniperKills,
+	BombKills,
+	RoundsPlayed,
 	CopCarCol[2],
 	DonatorWheels,
 	FugitiveCarCol[2],
@@ -4067,6 +4074,15 @@ ShowShotStats(toshow, playerid)
 	format(formatexstr, 128, " Accuracy: [%0.2f%%] | Head Accuracy: [%0.2f%%]", hitPercent, headshotPercent);
 	SendClientMessageEx(toshow, COLOR_WHITE, formatexstr);
 	SendClientMessageEx(toshow, COLOR_GREEN, "|_______________________________[SHOT STATS]_______________________________|");
+	return 1;
+}
+
+ShowCombatStats(toshow, playerid)
+{
+	SendClientMessageEx(toshow, COLOR_GREEN, "|_______________________________[COMBAT STATS]_______________________________|");
+	SendClientMessageEx(toshow, COLOR_WHITE, " Name: [%s] | Rounds Played: [%d] | Pistol Kills: [%d] | Shotgun Kills: [%d]", PlayerName(playerid, true), PlayerInfo[playerid][RoundsPlayed], PlayerInfo[playerid][PistolKills], PlayerInfo[playerid][ShotgunKills]);
+	SendClientMessageEx(toshow, COLOR_WHITE, " Rifle Kills: [%d] | Sniper Kills: [%d] | Bomb Kills: [%d]", PlayerInfo[playerid][RifleKills], PlayerInfo[playerid][SniperKills], PlayerInfo[playerid][BombKills]);
+	SendClientMessageEx(toshow, COLOR_GREEN, "|_______________________________[COMBAT STATS]_______________________________|");
 	return 1;
 }
 
@@ -9307,6 +9323,8 @@ SavePlayer(playerid, bool:disconnect = false)
 
 	printf(DB_Query);
 
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `RoundsPlayed` = %d, `PistolKills` = %d, `ShotgunKills` = %d, `SmgKills` = %d, `RifleKills` = %d, `SniperKills` = %d, `BombKills` = %d", DB_Query, PlayerInfo[playerid][RoundsPlayed], PlayerInfo[playerid][PistolKills], PlayerInfo[playerid][ShotgunKills], PlayerInfo[playerid][SMGKills], PlayerInfo[playerid][RifleKills], PlayerInfo[playerid][SniperKills], PlayerInfo[playerid][BombKills]);
+
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `FugitiveCarColor1` = %d, `FugitiveCarColor2` = %d, `MOTD` = 'N/A', \
 	`WeeklyKills` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
@@ -12712,6 +12730,30 @@ CMD:stats(playerid, const params[])
 {
 	ShowStats(playerid, playerid);
 	HidePlayerRewards(playerid);
+	return 1;
+}
+
+CMD:combatstats(playerid, const params[])
+{
+	if(!PlayerInfo[playerid][Admin])
+	{
+		ShowCombatStats(playerid, playerid);
+	}
+	else
+	{
+		new target;
+		if(sscanf(params, "u", target))
+		{
+			ShowCombatStats(playerid, playerid);
+		}
+		else
+		{
+			if(!IsPlayerConnected(target))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not connected.");
+			if(PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not logged in.");
+
+			ShowCombatStats(playerid, target);
+		}
+	}
 	return 1;
 }
 
@@ -35337,6 +35379,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 				{
 					QuestInfo[killerid][PistolKills]++;
 					QuestProgress[killerid][0]++;
+					PlayerInfo[killerid][PistolKills]++;
 					if(QuestInfo[killerid][PistolKills] == 10)
 					{
 						SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the pistol kills quest and received 250 tokens.");
@@ -35350,6 +35393,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 				{
 					QuestInfo[killerid][ShotgunKills]++;
 					QuestProgress[killerid][0]++;
+					PlayerInfo[killerid][ShotgunKills]++;
 					if(QuestInfo[killerid][ShotgunKills] == 10)
 					{
 						SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the shotgun kills quest and received 250 tokens.");
@@ -35363,6 +35407,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 				{
 					QuestInfo[killerid][SMGKills]++;
 					QuestProgress[killerid][0]++;
+					PlayerInfo[killerid][SMGKills]++;
 					if(QuestInfo[killerid][SMGKills] == 10)
 					{
 						SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the SMG kills quest and received 250 tokens.");
@@ -35376,6 +35421,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 				{
 					QuestInfo[killerid][AssaultKills]++;
 					QuestProgress[killerid][0]++;
+					PlayerInfo[killerid][RifleKills]++;
 					if(QuestInfo[killerid][AssaultKills] == 10)
 					{
 						SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the Assault Rifle kills quest and received 250 tokens.");
@@ -35389,6 +35435,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 				{
 					QuestInfo[killerid][RifleKills]++;
 					QuestProgress[killerid][0]++;
+					PlayerInfo[killerid][SniperKills]++;
 					if(QuestInfo[killerid][RifleKills] == 10)
 					{
 						SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the Rifle kills quest and received 250 tokens.");
@@ -39408,16 +39455,9 @@ CMD:setdp(playerid, const params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 
 	// Donor points can be set to minus if the player is fined or something.
-	if(playerid == target)
-	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} You set your donor points to %d.", value);
-	}
-	else
-	{
-		SendClientMessageEx(target, COLOR_YELLOW, "[DONOR POINTS]{FFFFFF} %s %s set your donator points to %d.", AdminLevelName(playerid, true), PlayerName(playerid, true), value);
-		SendAdminMessage(sprintf("%s set %s's donor points to %d.", PlayerName(playerid, true), PlayerName(target, true), value), 5);
-		PlayerInfo[target][DonorPoints] = value;
-	}
+	SendClientMessageEx(target, COLOR_YELLOW, "[DONOR POINTS]{FFFFFF} %s %s set your donator points to %d.", AdminLevelName(playerid, true), PlayerName(playerid, true), value);
+	SendAdminMessage(sprintf("%s set %s's donor points to %d.", PlayerName(playerid, true), PlayerName(target, true), value), 5);
+	PlayerInfo[target][DonorPoints] = value;
 	return 1;
 }
 
@@ -39431,7 +39471,7 @@ CMD:givedp(playerid, const params[])
 	if(value <= 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid value.");
 
 	PlayerInfo[target][DonorPoints] += value;
-	SendClientMessageEx(target, COLOR_YELLOW, "[DONOR POINTS]{FFFFFF} %s %s gave you %d donor points. You now have %d donor points.", AdminLevelName(playerid, true), PlayerName(playerid, true), value, PlayerInfo[target][DonorPoints]);
+	SendClientMessageEx(target, COLOR_YELLOW, "[DONOR POINTS]{FFFFFF} %s {FFFFFF}%s gave you %d donor points. You now have %d donor points.", AdminLevelName(playerid, true), PlayerName(playerid, true), value, PlayerInfo[target][DonorPoints]);
 	SendClientMessageEx(target, COLOR_YELLOW, "[DONOR POINTS]{FFFFFF} You gave %s %d donor points. They now have %d donor points.", PlayerName(playerid, true), value, PlayerInfo[target][DonorPoints]);
 	return 1;
 }
@@ -39468,6 +39508,8 @@ CMD:checkdp(playerid, const params[])
 	new target;
 	if(PlayerInfo[playerid][Admin] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this.");
 	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkdp [target]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 
 	SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} %s has a total of %d donor points.", PlayerName(target, true), PlayerInfo[target][DonorPoints]);
 	return 1;
@@ -39477,6 +39519,7 @@ CMD:transferdp(playerid, const params[])
 {
 	new target, cash;
 	if(sscanf(params, "ud", target, cash))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] transferdp [target] [value]");
+	if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot give donor points to yourself.");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(PlayerInfo[playerid][DonorPoints] == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are broke, go donate for some donor points. :)");
@@ -45018,6 +45061,29 @@ stock RestartQuests()
 		QuestProgress[i][1] = 0;
 		QuestProgress[i][2] = 0;
 		QuestProgress[i][3] = 0;
+
+		QuestInfo[i][PistolKills] = 0;
+		QuestInfo[i][ShotgunKills] = 0;
+		QuestInfo[i][SMGKills] = 0;
+		QuestInfo[i][AssaultKills] = 0;
+		QuestInfo[i][RifleKills] = 0;
+		QuestInfo[i][AnyWeapons] = 0;
+		QuestInfo[i][Escapes] = 0;
+		QuestInfo[i][Arrests] = 0;
+		QuestInfo[i][Jammers] = 0;
+		QuestInfo[i][MVPs] = 0;
+		QuestInfo[i][Tackles] = 0;
+		QuestInfo[i][CarbombKills] = 0;
+		QuestInfo[i][GameWins] = 0;
+		QuestInfo[i][DMKills] = 0;
+		QuestInfo[i][QKillstreak] = 0;
+		QuestInfo[i][CarsRobbed] = 0;
+		QuestInfo[i][InteriorsRobbed] = 0;
+		QuestInfo[i][MVPInRow] = 0;
+		QuestInfo[i][WinRace] = 0;
+		QuestInfo[i][CompleteBounty] = 0;
+		QuestInfo[i][Revive] = 0;
+		QuestInfo[i][CopsKilled] = 0;
 	}
 
 	// SendClientMessageToAllEx(COLOR_YELLOW, "[QUESTS]{ffffff} All quests have been reset - check {ffff00}/quests{ffffff} for a list of new quests!");
@@ -47517,71 +47583,71 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		
 		if(QuestContent[0] == QUEST_PISTOL)
 		{
-			QuestProgress[playerid][0] = QuestInfo[playerid][PistolKills];
+			QuestInfo[playerid][PistolKills] = QuestProgress[playerid][0];
 		}
 		else if(QuestContent[0] == QUEST_SHOTGUN)
 		{
-			QuestProgress[playerid][0] = QuestInfo[playerid][ShotgunKills];
+			QuestInfo[playerid][ShotgunKills] = QuestProgress[playerid][0] ;
 		}
 		else if(QuestContent[0] == QUEST_SMG)
 		{
-			QuestProgress[playerid][0] = QuestInfo[playerid][SMGKills];
+			QuestInfo[playerid][SMGKills] = QuestProgress[playerid][0];
 		}
 		else if(QuestContent[0] == QUEST_ASSAULT)
 		{
-			QuestProgress[playerid][0] = QuestInfo[playerid][AssaultKills];
+			QuestInfo[playerid][AssaultKills] = QuestProgress[playerid][0];
 		}
 		else if(QuestContent[0] == QUEST_RIFLE)
 		{
-			QuestProgress[playerid][0] = QuestInfo[playerid][RifleKills];
+			QuestInfo[playerid][RifleKills] = QuestProgress[playerid][0];
 		}
 		else if(QuestContent[0] == QUEST_ANYWEAP)
 		{
-			QuestProgress[playerid][0] = QuestInfo[playerid][AnyWeapons];
+			QuestInfo[playerid][AnyWeapons] = QuestProgress[playerid][0];
 		}
 		else if(QuestContent[1] == QUEST_ESCAPES)
 		{
-			QuestProgress[playerid][1] = QuestInfo[playerid][Escapes];
+			QuestInfo[playerid][Escapes] = QuestProgress[playerid][1];
 		}
 		else if(QuestContent[1] == QUEST_ARRESTS)
 		{
-			QuestProgress[playerid][1] = QuestInfo[playerid][Arrests];
+			QuestInfo[playerid][Arrests] = QuestProgress[playerid][1];
 		}
 		else if(QuestContent[1] == QUEST_JAMMERS)
 		{
-			QuestProgress[playerid][1] = QuestInfo[playerid][Jammers];
+			QuestInfo[playerid][Jammers] = QuestProgress[playerid][1];
 		}
 		else if(QuestContent[1] == QUEST_MVPS)
 		{
-			QuestProgress[playerid][1] = QuestInfo[playerid][MVPs];
+			QuestInfo[playerid][MVPs] = QuestProgress[playerid][1];
 		}
 		else if(QuestContent[1] == QUEST_TACKLES)
 		{
-			QuestProgress[playerid][1] = QuestInfo[playerid][Tackles];
+			QuestInfo[playerid][Tackles] = QuestProgress[playerid][1];
 		}
 		else if(QuestContent[1] == QUEST_CARBOMB)
 		{
-			QuestProgress[playerid][1] = QuestInfo[playerid][CarbombKills];
+			QuestInfo[playerid][CarbombKills] = QuestProgress[playerid][1];
 		}
 		if(QuestContent[2] == QUEST_GAMEWINS)
 		{
-			QuestProgress[playerid][2] = QuestInfo[playerid][GameWins];
+			QuestInfo[playerid][GameWins] = QuestProgress[playerid][2];
 		}
 		else if(QuestContent[2] == QUEST_DMKILLS)
 		{
-			QuestProgress[playerid][2] = QuestInfo[playerid][DMKills];
+			QuestInfo[playerid][DMKills] = QuestProgress[playerid][2];
 		}
 		else if(QuestContent[2] == QUEST_KILLSTREAK)
 		{
-			QuestProgress[playerid][2] = QuestInfo[playerid][QKillstreak];
+			QuestInfo[playerid][QKillstreak] = QuestProgress[playerid][2];
 		}
 		else if(QuestContent[2] == QUEST_ROBCAR)
 		{
-			QuestProgress[playerid][2] = QuestInfo[playerid][CarsRobbed];
+			QuestInfo[playerid][CarsRobbed] = QuestProgress[playerid][2];
 		}
 		else if(QuestContent[2] == QUEST_ROBINT)
 		{
-			QuestProgress[playerid][2] = QuestInfo[playerid][InteriorsRobbed];
+			QuestInfo[playerid][InteriorsRobbed] = QuestProgress[playerid][2];
 		}
 		else if(QuestContent[2] == QUEST_MVPINROW)
 		{
@@ -47590,19 +47656,19 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		}
 		if(QuestContent[3] == QUEST_RACE)
 		{
-			QuestProgress[playerid][3] = QuestInfo[playerid][WinRace];
+			QuestInfo[playerid][WinRace] = QuestProgress[playerid][3];
 		}
 		else if(QuestContent[3] == QUEST_BOUNTY)
 		{
-			QuestProgress[playerid][3] = QuestInfo[playerid][CompleteBounty];
+			QuestInfo[playerid][CompleteBounty] = QuestProgress[playerid][3];
 		}
 		else if(QuestContent[3] == QUEST_REVIVE)
 		{
-			QuestProgress[playerid][3] = QuestInfo[playerid][Revive];
+			QuestInfo[playerid][Revive] = QuestProgress[playerid][3];
 		}
 		else if(QuestContent[3] == QUEST_COPSKILLED)
 		{
-			QuestProgress[playerid][3] = QuestInfo[playerid][CopsKilled];
+			QuestInfo[playerid][CopsKilled] = QuestProgress[playerid][3];
 		}
 
 
