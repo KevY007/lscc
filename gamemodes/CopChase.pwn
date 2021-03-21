@@ -31348,8 +31348,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation e
 		}
 	}
 
-	if(AntiBH == 1) gameMap = GMAP_MANSION;
-
 	new Iterator:gamePlayers<MAX_PLAYERS>;
 	new Iterator:Donators<MAX_PLAYERS>;
 	new Iterator:DonatorsProcessed<MAX_PLAYERS>;
