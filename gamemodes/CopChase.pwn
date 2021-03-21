@@ -161,6 +161,7 @@ stock GetVehicleModelSeatCount(modelid) {
 #include "mapping\5.5.7-mappings.pwn"
 #include "mapping\5.5.9-mappings.pwn"
 #include "mapping\5.6-mappings.pwn"
+#include "mapping\5.7-mappings.pwn"
 //#include "mapping\snow-mappings.pwn"
 #include "mapping\gnaghouse.pwn"
 #include "mapping\sapplobby.pwn"
@@ -358,6 +359,7 @@ CreateMappings()
 	CreateV557Mapping();
 	CreateV559Mapping();
 	CreateV56Mapping();
+	CreateV57Mapping();
 	CreateGNAGHouseMapping();
 	CreateSAPPLobbyMapping();
 
@@ -397,6 +399,7 @@ InitMappings(playerid)
 	InitV557Mapping(playerid);
 	InitV559Mapping(playerid);
 	InitV56Mapping(playerid);
+	InitV57Mapping(playerid);
 	InitGNAGHouseMapping(playerid);
 	InitSAPPLobbyMapping(playerid);
 
@@ -12287,18 +12290,20 @@ CMD:rangeforceautojoin(playerid, const params[])
 	GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
 	new ON[24] = "{00FF33}ON";
 	new OFF[24] = "{FF0000}OFF";
+	new bool:toggle = (strcmp(option, "on") == 0); // false if it's OFF, true if it's ON
+
 	foreach(new id : Player)
 	{
 		if(IsPlayerInRangeOfPoint(id, range, pos[0], pos[1], pos[2]))
 		{
 			if(id != playerid)
 			{
-				if(!strcmp(option, "on"))
+				if(toggle)
 				{
 					SendClientMessageEx(id, COLOR_ACMD, "AdmCmd: %s %s has forced your auto join to %s", AdminLevelName(playerid), PlayerName(playerid, true), ON);
 					PlayerInfo[id][AutoJoin] = true;
 				}
-				else if(!strcmp(option, "off"))
+				else
 				{
 					SendClientMessageEx(id, COLOR_ACMD, "AdmCmd: %s %s has forced your auto join to %s", AdminLevelName(playerid), PlayerName(playerid, true), OFF);
 					PlayerInfo[id][AutoJoin] = false;
@@ -12306,11 +12311,11 @@ CMD:rangeforceautojoin(playerid, const params[])
 			}
 		}
 	}
-	if(!strcmp(option, "on"))
+	if(toggle)
 	{
 		SendAdminMessage(sprintf("%s has forced everyone's autojoin in a radius of %.1f meters to %s", PlayerName(playerid, true), range, ON));
 	}
-	else if(!strcmp(option, "off"))
+	else
 	{
 		SendAdminMessage(sprintf("%s has forced everyone's autojoin in a radius of %.1f meters to %s", PlayerName(playerid, true), range, OFF));
 	}
@@ -42408,8 +42413,10 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{ffffff} Added a brand new interior for RotX's house - mapped by tw1tch & edited by CodeName420.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PAINKILLERS{ffffff} - when consumed, your health will slowly regenerate & you'll be able to freely move around.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] {ffff00}/owarn{ffffff} - for warning offline players ; {ffff00}/omute{ffffff} - for muting offline players.\n");
+    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added {ffff00}/rforceautojoin{ffffff} to force autojoin for players in a specified range. Good for custom events.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used in Hood Defense event.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Shotgun & Combat Shotgun have been buffed slightly.\n");

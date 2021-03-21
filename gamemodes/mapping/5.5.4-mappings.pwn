@@ -74,7 +74,7 @@ CreateV554Mapping(){
 	CreateDynamicObject(11710, 2442.47437, -1628.79175, 28.93781,   0.00000, 0.00000, -90.35999);
 
 	// CroatiaGM's House Interior
-	new CroatiaInterior[126];
+/*	new CroatiaInterior[126];
 	CroatiaInterior[1] = CreateDynamicObjectEx(19449, 1258.789916, 1551.191284, 851.032958, 0.000000, 0.000000, 90.199989, 300.00, 300.00); 
 	SetDynamicObjectMaterial(CroatiaInterior[1], 0, 4828, "airport3_las", "gnhotelwall02_128", 0x00000000);
 	CroatiaInterior[2] = CreateDynamicObjectEx(19449, 1268.407714, 1551.227050, 851.032958, 0.000000, 0.000000, 90.199989, 300.00, 300.00); 
@@ -263,7 +263,7 @@ CreateV554Mapping(){
 	CroatiaInterior[122] = CreateDynamicObjectEx(638, 1258.950561, 1536.375976, 850.045349, 0.000000, 0.000000, -90.099998, 300.00, 300.00); 
 	CroatiaInterior[123] = CreateDynamicObjectEx(2240, 1261.413085, 1536.280761, 849.827087, 0.000000, 0.000000, 0.000000, 300.00, 300.00); 
 	CroatiaInterior[124] = CreateDynamicObjectEx(2399, 1263.845092, 1536.971435, 854.232299, 0.000000, 0.000000, 84.900001, 300.00, 300.00); 
-	CroatiaInterior[125] = CreateDynamicObjectEx(2390, 1263.911376, 1537.952026, 854.270141, 0.000000, 0.000000, 86.899993, 300.00, 300.00); 
+	CroatiaInterior[125] = CreateDynamicObjectEx(2390, 1263.911376, 1537.952026, 854.270141, 0.000000, 0.000000, 86.899993, 300.00, 300.00); */
 	return 1;
 }
 InitV554Mapping(playerid){
