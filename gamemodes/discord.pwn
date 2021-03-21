@@ -1136,19 +1136,22 @@ DISCORD:makedonator(DCC_Channel: channel, DCC_User: author, const params[])
     if(DCC_FindChannelByName(CHAN_STAFF) != channel)
         return 1;
 
-	new user[46];
+	new user[46], author_id[DCC_ID_SIZE];
     DCC_GetUserName(author, user);
+	
+	DCC_GetUserId(author, author_id);
 
-	new target[24], donorLevel;
+
+	new target[24], accid, donorLevel;
 	// id are refering to codename, rotx, mendula, kevy, GeneralHB, GM bot and tw1tch (best developer).
-	if(author != 367360197900894209 || author != 253938879554387969 || author != 414173259874172929 || author != 319893828142366720 || author != 442098086047645697 || author != 762581519847653396 || author != 407502707696336897)	return DCC_SendChannelMessage(channel, "ERROR: You cannot use this command, nigga.");
+	if(strcmp(author_id, "367360197900894209") && strcmp(author_id, "253938879554387969") && strcmp(author_id, "414173259874172929") && strcmp(author_id, "319893828142366720") && strcmp(author_id, "442098086047645697") && strcmp(author_id, "407502707696336897") && strcmp(author_id, "762581519847653396"))	return DCC_SendChannelMessage(channel, "ERROR: You cannot use this command, nigga.");
 	if(sscanf(params, "s[24]d", target, donorLevel)) return DCC_SendChannelMessage(channel, "USAGE: makedonator [playerid] [level]");		
 	if(donorLevel > 5 || donorLevel < 0)	return DCC_SendChannelMessage(channel, "ERROR: Invalid donator level.");
 
 	if(GetPlayerIDFromName(target) == INVALID_PLAYER_ID)
 	{
 		new string[512];
-		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", target);
 		new Cache: cache = mysql_query(Database, string);
 		cache_set_active(cache);
 		if(cache_num_rows())
