@@ -6526,7 +6526,7 @@ UpdateTeleport(id)
 	DestroyDynamic3DTextLabel(TeleportInfo[id][Label]);
 	DestroyDynamicMapIcon(TeleportInfo[id][MapIcon]);
 
-	TeleportInfo[id][Pickup] = CreateDynamicPickup(TeleportInfo[id][PickupID], 1, TeleportInfo[id][eX], TeleportInfo[id][eY], TeleportInfo[id][eZ], \
+	TeleportInfo[id][Pickup] = CreateDynamicPickup(TeleportInfo[id][PickupID], 2, TeleportInfo[id][eX], TeleportInfo[id][eY], TeleportInfo[id][eZ], \
 				TeleportInfo[id][eVw], TeleportInfo[id][eInt]);
 
 	new labelStr[128];
@@ -30756,6 +30756,31 @@ public UnfreezeTazer(playerid)
 	TogglePlayerControllable(playerid, true);
 
  	ClearAnimationsEx(playerid);
+	return 1;
+}
+public OnPlayerPickUpDynamicPickup(playerid, pickupid)
+{
+	if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT)
+	{
+		if(PlayerInfo[playerid][inGame])
+		{
+			foreach(new i : Teleports)
+			{
+				if(pickupid == TeleportInfo[i][Pickup])
+				{
+					new msg[128];
+
+					if(TeleportInfo[i][Fee] > 0)
+						format(msg, sizeof(msg), "~g~~h~~h~%s~n~~p~~h~Fee: ~w~None.", TeleportInfo[i][Name]);
+					else format(msg, sizeof(msg), "~g~~h~~h~%s~n~~p~~h~Fee: ~y~~h~%d", TeleportInfo[i][Name], TeleportInfo[i][Fee]);
+
+					GameTextForPlayer(playerid, msg, 5500, 4);
+					return 1;
+				}
+			}
+		}
+	}
+
 	return 1;
 }
 
