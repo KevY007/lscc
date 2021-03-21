@@ -1848,6 +1848,7 @@ enum ePlayerData
 	bool:hasShot,
 	Text3D:hasShotTag,
 	Donator,
+	DonorPoints,
 	bool:Reconnecting,
 	ReconnectStoredIP[17],
 	Float:LastX,
@@ -9297,9 +9298,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit], PlayerInfo[playerid][Disabled], PlayerInfo[playerid][DisabledTime], PlayerInfo[playerid][DisabledReason]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Youtuber` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
-		`MuteReason` = '%e', `PlayTime` = %f", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
+		`MuteReason` = '%e', `PlayTime` = %f, `DonorPoints` = %d", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
 		PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
-		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime]);
+		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][DonorPoints]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = %d, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d, `Painkillers` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
 		PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][Painkillers]);
@@ -39398,6 +39399,97 @@ CMD:setwarns(playerid, const params[])
 	return 1;
 }
 
+CMD:setdp(playerid, const params[])
+{
+	new target, value;
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	if(sscanf(params, "ud", target, value))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setdp [target] [value]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+
+	// Donor points can be set to minus if the player is fined or something.
+	if(playerid == target)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} You set your donor points to %d.", value);
+	}
+	else
+	{
+		SendClientMessageEx(target, COLOR_YELLOW, "[DONOR POINTS]{FFFFFF} %s %s set your donator points to %d.", AdminLevelName(playerid, true), PlayerName(playerid, true), value);
+		SendAdminMessage(sprintf("%s set %s's donor points to %d.", PlayerName(playerid, true), PlayerName(target, true), value), 5);
+		PlayerInfo[target][DonorPoints] = value;
+	}
+	return 1;
+}
+
+CMD:givedp(playerid, const params[])
+{
+	new target, value;
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	if(sscanf(params, "ud", target, value))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] givedp [target] [value]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+	if(value <= 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid value.");
+
+	PlayerInfo[target][DonorPoints] += value;
+	SendClientMessageEx(target, COLOR_YELLOW, "[DONOR POINTS]{FFFFFF} %s %s gave you %d donor points. You now have %d donor points.", AdminLevelName(playerid, true), PlayerName(playerid, true), value, PlayerInfo[target][DonorPoints]);
+	SendClientMessageEx(target, COLOR_YELLOW, "[DONOR POINTS]{FFFFFF} You gave %s %d donor points. They now have %d donor points.", PlayerName(playerid, true), value, PlayerInfo[target][DonorPoints]);
+	return 1;
+}
+// will be finished later
+/*CMD:shop(playerid, const params[])
+{
+	new dpShop[512] = "\
+	> Bronze Donator\n\
+	> Silver Donator\n\
+	> Gold Donator\n\
+	> Platinum Donator\n\
+	> Ruby Donator\n\
+	> Namechange\n\
+	";
+	return 1;
+}*/
+
+CMD:dpinfo(playerid, const params[])
+{
+	static tutStr[1024];
+	format(tutStr, 1024, "{FFFFFF}Basically, {fcba03}Donor Points{ffffff} is the currency you can use to receive different items.\n");
+	strcat(tutStr, "These items can be: Tokens, namechanges, extra clan slots, custom property location, custom interior and donator ranks.\n\n");
+	strcat(tutStr, "You receive the donor points once you donate and there is no limit how you can use them.\n");
+	strcat(tutStr, "You can create a gift by using {007EC7}(/creategift){FFFFFF} \n");
+	strcat(tutStr, "In order to get donor points, you have to donate on our website:{FFFF00} "SCRIPT_WEBSITE);
+	strcat(tutStr, "\nPlease report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
+	strcat(tutStr, "Discord:{FFFF00} "SCRIPT_DISCORD);
+	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Donor Points info", tutStr, "Okay", "");
+	return 1;
+}
+
+CMD:checkdp(playerid, const params[])
+{
+	new target;
+	if(PlayerInfo[playerid][Admin] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this.");
+	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkdp [target]");
+
+	SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} %s has a total of %d donor points.", PlayerName(target, true), PlayerInfo[target][DonorPoints]);
+	return 1;
+}
+
+CMD:transferdp(playerid, const params[])
+{
+	new target, cash;
+	if(sscanf(params, "ud", target, cash))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] transferdp [target] [value]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+	if(PlayerInfo[playerid][DonorPoints] == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are broke, go donate for some donor points. :)");
+	if(PlayerInfo[playerid][DonorPoints] < cash)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have this amount of donor points.");
+	if(cash <= 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "whatchu tryna do, nigga?");
+
+	SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully sent %d donor points to %s.", cash, PlayerName(target, true));
+	SendClientMessageEx(target, COLOR_GREEN, ">>{FFFFFF} %s sent you %d donor points.", PlayerName(playerid, true), cash);
+	PlayerInfo[playerid][DonorPoints] -= cash;
+	PlayerInfo[target][DonorPoints] += cash;
+	return 1;
+}
+
 CMD:pay(playerid, const params[]) return cmd_givetokens(playerid, params);
 CMD:paytokens(playerid, const params[]) return cmd_pay(playerid, params);
 
@@ -47321,9 +47413,9 @@ Dialog:REGISTER(playerid, response, listitem, inputtext[])
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "INSERT INTO `Accounts` (`Name`, `Password`, `Salt`, `Score`, `Kills`, `Deaths`, `SkinCop`, `SkinFugitive`, `Admin`, \
 		`Donator`, `Tokens`, `LobbySkin`, `Banned`, `BanTime`, `Banner`, `IP`, `BanDate`, `BanReason`, `Jailed`, `JailTimeLeft`, `JailReason`, `CopCar`, `FugitiveCar`, \
 		`Muted`, `MuteTimeLeft`, `MuteReason`, `Warns`, `Language`, `DJ`, `Namechanges`, `LastWarnReason`, `SkinsUnlocked`, `CarsUnlocked`, `ToysUnlocked`, \
-		`PlayTime`, `AdminPin`, `Arrests`, `Escapes`, `DeagleShotgunAmmo`, `RifleAmmo`, `SpecialFlags`) \
+		`PlayTime`, `AdminPin`, `Arrests`, `Escapes`, `DeagleShotgunAmmo`, `RifleAmmo`, `SpecialFlags`, `DonorPoints`) \
 		VALUES ('%e', '%e', '%e', %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, '%e', '%e', '%e', '%e', %d, %d, '%e', %d, %d, %d, %d, '%e', %d, %d, %d, %d, '%e', '%e', '%e', '%e', \
-		%f, %d, %d, %d, %d, %d, %d)", PlayerName(playerid, false), PlayerInfo[playerid][Password], PlayerInfo[playerid][Salt], \
+		%f, %d, %d, %d, %d, %d, %d, %d)", PlayerName(playerid, false), PlayerInfo[playerid][Password], PlayerInfo[playerid][Salt], \
 		PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 		PlayerInfo[playerid][Admin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Tokens], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], \
 		PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], PlayerInfo[playerid][IP], PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], \
@@ -47331,7 +47423,7 @@ Dialog:REGISTER(playerid, response, listitem, inputtext[])
 		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][Warns], PlayerInfo[playerid][Language], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Namechanges], \
 		PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][ToysUnlocked], \
 		PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
-		PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][SpecialFlags]);
+		PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][DonorPoints]);
 
  	mysql_pquery(Database, DB_Query, "OnPlayerRegister", "dd", playerid, Corrupt_Check[playerid]);
  	return 1;
