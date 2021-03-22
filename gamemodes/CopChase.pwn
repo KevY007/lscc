@@ -1587,7 +1587,11 @@ LoadGameMaps()
 	UnloadGameMaps();
 
 	new Cache:mapLoad = mysql_query(Database, "SELECT * FROM `GameMaps`", true);
-	if(!cache_num_rows()) return 0;
+	if(!cache_num_rows())
+	{
+		cache_delete(mapLoad);
+		return 0;
+	}
 
 	for(new i = 0 ; i <= cache_num_rows() ; i++)
 	{
@@ -1661,7 +1665,11 @@ LoadMapSpawns()
 	UnloadMapSpawns();
 
 	new Cache:mapLoad = mysql_query(Database, "SELECT * FROM `MapSpawns`", true);
-	if(!cache_num_rows()) return 0;
+	if(!cache_num_rows())
+	{
+		cache_delete(mapLoad);
+		return 0;
+	}
 
 	for(new i = 0 ; i <= cache_num_rows() ; i++)
 	{
@@ -1679,7 +1687,7 @@ LoadMapSpawns()
 		Iter_Add(MapSpawns, id);
 	}
 	cache_delete(mapLoad);
-	printf("[LS:CC] Loaded %d game maps pawns.", Iter_Count(MapSpawns));	
+	printf("[LS:CC] Loaded %d game map spawns.", Iter_Count(MapSpawns));	
 	return 1;
 }
 
@@ -11964,20 +11972,17 @@ CMD:sendalltolobby(playerid, const params[])
 CMD:bringall(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-    if(PlayerInfo[playerid][Admin] > 3)
+    new option[24];
+    if(sscanf(params, "s[24]", option))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bringall [yes/no]\nNOTE: Choose (Yes) if you want to teleport clan war players aswell.");
+   	if(!strcmp(option, "yes"))
     {
-        new option[24];
-        if(sscanf(params, "s[24]", option))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bringall [yes/no]\nNOTE: Choose (Yes) if you want to teleport clan war players aswell.");
-        if(!strcmp(option, "yes"))
-        {
-            foreach(new id : Player) if(IsPlayerSpawned(id)) SendPlayerToPlayer(id, playerid);
-        }
+        foreach(new id : Player) if(IsPlayerSpawned(id)) SendPlayerToPlayer(id, playerid);
     }
-    else
-    {
+	else if(!strcmp(option, "no"))
+	{
         foreach(new id : Player) if(IsPlayerSpawned(id) && !Iter_Contains(WarMembers, id)) SendPlayerToPlayer(id, playerid);
         AdminMsgToAll(sprintf("%s has teleported everyone.", PlayerName(playerid, true)));
-    }
+	}
     return 1;
 }
 
@@ -27367,12 +27372,12 @@ StopGame(reason)
 	if(dini_Int("Server.ini", "LastActivityReward") <= 0)
 	{
 		dini_IntSet("Server.ini", "LastActivityReward", gettime());
-		RestartQuests();
 	}
 	if(gettime() - dini_Int("Server.ini", "LastActivityReward") >= 86400)
 	{
 		#if !defined TEST_SERVER
 		TriggerActivityRewards();
+		RestartQuests();
 		dini_IntSet("Server.ini", "LastActivityReward", gettime());
 		#endif
 	}
@@ -39654,7 +39659,7 @@ CMD:snm_debug(playerid, const params[])
 	new mapid;
 	if(sscanf(params, "i", mapid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] snm_debug (map ID ; /maps ; bank - 34 mansion 35 president 36 bomb 37 hood 38)");
 
-	if(!Iter_Contains(GameMaps, mapid) && (mapid < GMAP_BANKROB && mapid > GMAP_HOODDEF)) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} INVALID MAP");
+	if(!Iter_Contains(GameMaps, mapid) && (mapid < GMAP_BANKROB && mapid > GMAP_HOODDEF)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} INVALID MAP");
 
 	nextGameMap = mapid;
 	SendClientMessageToAllEx(COLOR_YELLOW, "[DEBUG] Next map ID set to %d", nextGameMap);
@@ -40706,10 +40711,10 @@ CMD:o(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null") && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS)) name = AdminLevelName(playerid, true);
 	if(!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && PlayerInfo[playerid][Admin] > 0 && PlayerInfo[playerid][Anonymous] == false)    name = AdminLevelName(playerid, true);
     if(!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && PlayerInfo[playerid][Admin] > 0 && PlayerInfo[playerid][Anonymous] == true) name = DonatorLevelName(playerid, true);
-	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER)) name = "{2ECC71}Mapper";
-	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV)) name = "{206694}Junior Developer";
-	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV)) name = "{3498DB}Game Developer";
-	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV)) name = "{4FB4FF}Web Developer";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && PlayerInfo[playerid][Anonymous] == false) name = "{2ECC71}Mapper";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{206694}Junior Developer";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{3498DB}Game Developer";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{4FB4FF}Web Developer";
     if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && strcmp(CustomDonorTag[playerid], "null"))    name = DonatorLevelName(playerid, true);
 
 	//format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
