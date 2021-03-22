@@ -24962,7 +24962,8 @@ CMD:keybinds(playerid, const params[])
 	new enabled[24] = "{00FF33}ON{FFFFFF}", disabled[24] = "{FF0000}OFF{FFFFFF}";
 	
 	new strDlg[512];
-	format(strDlg, 512, "Beanbag/Tazer keybind\t%s\n", BeanbagKey[playerid] ? enabled : disabled);
+	format(strDlg, 512, "Keybind\tStatus");
+	strcat(strDlg, sprintf("Beanbag/Tazer keybind\t%s\n", BeanbagKey[playerid] ? enabled : disabled));
 	strcat(strDlg, sprintf("Enter/Exit keybind\t%s\n", EnterExitKey[playerid] ? enabled : disabled));
 	strcat(strDlg, sprintf("Lock/Unlock vehicle keybind\t%s\n", LockUnlockKey[playerid] ? enabled : disabled));
 	Dialog_Show(playerid, KEYBINDS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Keybinds Settings", strDlg, "Ok", "");
@@ -35803,73 +35804,89 @@ public OnPlayerDeath(playerid, killerid, reason)
 			GetWeaponName(reason, wName, 24);
 			if(strlen(wName) < 1) format(wName, sizeof wName, "Unknown/Fists");
 
-			if(QuestContent[0] == QUEST_PISTOL && reason == 22 || reason == 23 || reason == 24)
+			if(reason == 22 || reason == 23 || reason == 24)
 			{
-				if(QuestInfo[killerid][PistolKills] < 10)
+				PlayerInfo[killerid][PistolKills]++;
+				if(QuestContent[0] == QUEST_PISTOL)
 				{
-					QuestInfo[killerid][PistolKills]++;
-					QuestProgress[killerid][0]++;
-					PlayerInfo[killerid][PistolKills]++;
-					if(QuestInfo[killerid][PistolKills] == 10)
+					if(QuestInfo[killerid][PistolKills] < 10)
 					{
-						SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the pistol kills quest and received 250 tokens.");
-						PlayerInfo[killerid][Tokens] += 250;
+						QuestInfo[killerid][PistolKills]++;
+						QuestProgress[killerid][0]++;
+						if(QuestInfo[killerid][PistolKills] == 10)
+						{
+							SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the pistol kills quest and received 250 tokens.");
+							PlayerInfo[killerid][Tokens] += 250;
+						}
 					}
 				}
 			}
-			if(QuestContent[0] == QUEST_SHOTGUN && reason == 25 || reason == 26 || reason == 27)
+			if(reason == 25 || reason == 26 || reason == 27)
 			{
-				if(QuestInfo[killerid][ShotgunKills] < 10)
+				PlayerInfo[killerid][ShotgunKills]++;
+				if(QuestContent[0] == QUEST_SHOTGUN)
 				{
-					QuestInfo[killerid][ShotgunKills]++;
-					QuestProgress[killerid][0]++;
-					PlayerInfo[killerid][ShotgunKills]++;
-					if(QuestInfo[killerid][ShotgunKills] == 10)
+					if(QuestInfo[killerid][ShotgunKills] < 10)
 					{
-						SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the shotgun kills quest and received 250 tokens.");
-						PlayerInfo[killerid][Tokens] += 250;
+						QuestInfo[killerid][ShotgunKills]++;
+						QuestProgress[killerid][0]++;
+						PlayerInfo[killerid][ShotgunKills]++;
+						if(QuestInfo[killerid][ShotgunKills] == 10)
+						{
+							SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the shotgun kills quest and received 250 tokens.");
+							PlayerInfo[killerid][Tokens] += 250;
+						}
 					}
 				}
 			}
-			if(QuestContent[0] == QUEST_SMG && reason == 28 || reason == 29 || reason == 32)
+			if(reason == 28 || reason == 29 || reason == 32)
 			{
-				if(QuestInfo[killerid][SMGKills] < 10)
+				PlayerInfo[killerid][SMGKills]++;
+				if(QuestContent[0] == QUEST_SMG)
 				{
-					QuestInfo[killerid][SMGKills]++;
-					QuestProgress[killerid][0]++;
-					PlayerInfo[killerid][SMGKills]++;
-					if(QuestInfo[killerid][SMGKills] == 10)
+					if(QuestInfo[killerid][SMGKills] < 10)
 					{
-						SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the SMG kills quest and received 250 tokens.");
-						PlayerInfo[killerid][Tokens] += 250;
+						QuestInfo[killerid][SMGKills]++;
+						QuestProgress[killerid][0]++;
+						if(QuestInfo[killerid][SMGKills] == 10)
+						{
+							SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the SMG kills quest and received 250 tokens.");
+							PlayerInfo[killerid][Tokens] += 250;
+						}
 					}
 				}
 			}
-			if(QuestContent[0] == QUEST_ASSAULT && reason == 30 || reason == 31)
+			if(reason == 30 || reason == 31)
 			{
-				if(QuestInfo[killerid][AssaultKills] < 10)
+				PlayerInfo[killerid][RifleKills]++;
+				if(QuestContent[0] == QUEST_ASSAULT)
 				{
-					QuestInfo[killerid][AssaultKills]++;
-					QuestProgress[killerid][0]++;
-					PlayerInfo[killerid][RifleKills]++;
-					if(QuestInfo[killerid][AssaultKills] == 10)
+					if(QuestInfo[killerid][AssaultKills] < 10)
 					{
-						SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the Assault Rifle kills quest and received 250 tokens.");
-						PlayerInfo[killerid][Tokens] += 250;
+						QuestInfo[killerid][AssaultKills]++;
+						QuestProgress[killerid][0]++;
+						if(QuestInfo[killerid][AssaultKills] == 10)
+						{
+							SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the Assault Rifle kills quest and received 250 tokens.");
+							PlayerInfo[killerid][Tokens] += 250;
+						}
 					}
 				}
 			}
-			if(QuestContent[0] == QUEST_RIFLE && reason == 33 || reason == 34)
+			if(reason == 33 || reason == 34)
 			{
-				if(QuestInfo[killerid][RifleKills] < 10)
+				PlayerInfo[killerid][SniperKills]++;
+				if(QuestContent[0] == QUEST_RIFLE)
 				{
-					QuestInfo[killerid][RifleKills]++;
-					QuestProgress[killerid][0]++;
-					PlayerInfo[killerid][SniperKills]++;
-					if(QuestInfo[killerid][RifleKills] == 10)
+					if(QuestInfo[killerid][RifleKills] < 10)
 					{
-						SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the Rifle kills quest and received 250 tokens.");
-						PlayerInfo[killerid][Tokens] += 250;
+						QuestInfo[killerid][RifleKills]++;
+						QuestProgress[killerid][0]++;
+						if(QuestInfo[killerid][RifleKills] == 10)
+						{
+							SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the Rifle kills quest and received 250 tokens.");
+							PlayerInfo[killerid][Tokens] += 250;
+						}
 					}
 				}
 			}
