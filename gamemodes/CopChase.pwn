@@ -26222,7 +26222,7 @@ CMD:mapspawns(playerid, const params[])
 	{
 		if(MapSpawn[sp][gmID] == mapid)
 		{	
-			strcat(spawnsDialog, sprintf("{ffff00}ID:{ffffff}[%d] {00ff00}| {ffff00}Team:{ffffff}[%d] {00ff00}|{ffff00} X:{ffffff}[%.1f] {00ff00}|{ffff00} Y:{ffffff}[%.1f] {00ff00}|{ffff00} Z:{ffffff}[%.1f]",\
+			strcat(spawnsDialog, sprintf("{ffff00}ID:{ffffff}[%d] {00ff00}| {ffff00}Team:{ffffff}[%d] {00ff00}|{ffff00} X:{ffffff}[%.1f] {00ff00}|{ffff00} Y:{ffffff}[%.1f] {00ff00}|{ffff00} Z:{ffffff}[%.1f]\n",\
 			sp, MapSpawn[sp][TeamID], MapSpawn[sp][gmpX], MapSpawn[sp][gmpY], MapSpawn[sp][gmpZ]));
 			cnt++;
 		}
@@ -26238,10 +26238,10 @@ CMD:maps(playerid, const params[])
 	new mapDialog[1024] = "";
 	foreach(new gm : GameMaps)
 	{
-		if(gm < Iter_Count(GameMaps))
+		if(strcmp(GameMap[gm][Name], "\0"))
 		{
 			strcat(mapDialog, sprintf("{ffff00}ID:{ffffff}[%d] {ff0000}|{ffff00} Name:{ffffff}[%s] {ff0000}| %s\n",\
-			gm, GameMap[gm][Name], GameMap[gm][MapActive] == 1 ? "{00ff00}ACTIVE" : "{ff0000}DISABLED"));
+				gm, GameMap[gm][Name], GameMap[gm][MapActive] == 1 ? "{00ff00}ACTIVE" : "{ff0000}DISABLED"));
 		}
 	}
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{9999ff}Game Maps", mapDialog, "OK", "");
