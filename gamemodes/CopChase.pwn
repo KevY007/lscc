@@ -23427,7 +23427,7 @@ ChangePlayerName(playerid, newname[])
 	if(!IsPlayerConnected(playerid)) return 0;
 	if(!PlayerInfo[playerid][LoggedIn]) return 0;
 
-	new string[256];
+	new string[2048];
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Anticheat'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
 
@@ -23522,7 +23522,7 @@ CMD:namechange(playerid, const params[])
 			SavePlayer(playerid);
 
 			SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD70F}NAMECHANGE{FFFFFF}] Your name has been changed to %s", newname);
-			Log("Namechange", PlayerInfo[playerid][NameBeforeHide], newname, "Name changed to %s.", newname);
+			//Log("Namechange", PlayerInfo[playerid][NameBeforeHide], newname, "Name changed to %s.", newname);
 
 		}
 		else SendClientMessageEx(playerid, COLOR_RED, "Failed to change name.");
