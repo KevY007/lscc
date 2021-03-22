@@ -14789,16 +14789,26 @@ Dialog:LOGS_INPUTACMD(playerid, response, listitem, inputtext[])
 		mysql_format(Database, logsQ, 256, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, inputtext);
 
 		new Cache:lcache = mysql_query(Database, logsQ, true);
-		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}/%s{ffffff} logs for %s. Is that the correct command?", inputtext, target);
-		cache_delete(lcache);
+		if(!cache_num_rows())
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}/%s{ffffff} logs for %s. Is that the correct command?", inputtext, target);
+			cache_delete(lcache);
+			return 0;
+		}
 		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);
+		cache_delete(lcache);
 	}
 	else
 	{
 		new Cache:lcache = mysql_query(Database, Logs_SearchAdminAll(targetID, 0), true);
-		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}admin{ffffff} logs for %s at all!", target);
-		cache_delete(lcache);
-		mysql_tquery(Database, Logs_SearchAdminAll(targetID, 0), "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);		
+		if(!cache_num_rows()) 
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}admin{ffffff} logs for %s at all!", target);
+			cache_delete(lcache);
+			return 0;
+		}
+		mysql_tquery(Database, Logs_SearchAdminAll(targetID, 0), "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);	
+		cache_delete(lcache);	
 	}
 	return 1;
 }
@@ -14827,9 +14837,14 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 		mysql_format(Database, logsQ, 256, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = 'Commands' AND `Text` LIKE '%%%e%%' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, inputtext);
 
 		new Cache:lcache = mysql_query(Database, logsQ, true);
-		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}/%s{ffffff} logs for %s. Is that the correct command?", inputtext, target);
-		cache_delete(lcache);
+		if(!cache_num_rows())
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}/%s{ffffff} logs for %s. Is that the correct command?", inputtext, target);
+			cache_delete(lcache);
+			return 0;
+		}
 		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Commands", 0);
+		cache_delete(lcache);
 	}
 	else
 	{		
@@ -14837,9 +14852,14 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 		mysql_format(Database, logsQ, 256, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = 'Commands' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID);
 
 		new Cache:lcache = mysql_query(Database, logsQ, true);
-		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}command{ffffff} logs for %s at all!", target);
-		cache_delete(lcache);
+		if(!cache_num_rows())
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}command{ffffff} logs for %s at all!", target);
+			cache_delete(lcache);
+			return 0;
+		}
 		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Commands", 0);		
+		cache_delete(lcache);
 	}
 	return 1;
 }
