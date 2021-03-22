@@ -126,7 +126,7 @@ stock GetVehicleModelSeatCount(modelid) {
 #define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -20268,7 +20268,7 @@ CMD:setteam(playerid, const params[])
 			}
 			else
 			{
-				SetPlayerPos(target, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2] + 2.0);
+				SetPlayerPos(target, mapFugitiveLocations[gameMap-18][0][0], mapFugitiveLocations[gameMap-18][0][1], mapFugitiveLocations[gameMap-18][0][2] + 2.0);
 			}
 		}
 
@@ -27444,6 +27444,8 @@ RewardBestClan()
 
 StopGame(reason)
 {
+	printf("StopGame ran: StopGame(%d)", reason);
+
 	SaveClans();
 	AreRoadblocksOn = admin_picked_RB;
 	ClearAllSpectators();
@@ -28500,8 +28502,8 @@ public SpawnBS()
 		else if(PlayerInfo[i][currentTeam] == 2)
 		{
 			new rand = random(1);
-			SetPlayerPos(i, mapFugitiveLocations[gameMap][rand][0], mapFugitiveLocations[gameMap][rand][1], mapFugitiveLocations[gameMap][rand][2]);
-			SetPlayerFacingAngle(i, mapFugitiveLocations[gameMap][rand][3]);	
+			SetPlayerPos(i, mapFugitiveLocations[gameMap-18][rand][0], mapFugitiveLocations[gameMap-18][rand][1], mapFugitiveLocations[gameMap-18][rand][2]);
+			SetPlayerFacingAngle(i, mapFugitiveLocations[gameMap-18][rand][3]);	
 
 			SetPlayerHealth(i, 150);
 			if(!GameModifier[ONE_HP]) SetPlayerArmour(i, 200);
@@ -28563,7 +28565,7 @@ public SpawnPTP()
 		SetPlayerFacingAngle(z, 180.0);
 		SetPlayerInterior(z, 0);
 
-		SetTimerEx("SetPlayerPosDelayed", 100, false, "dffffdd", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5, 0, 0);
+		SetTimerEx("SetPlayerPosDelayed", 100, false, "dffffdd", z, mapFugitiveLocations[gameMap-18][0][0] + random(3), mapFugitiveLocations[gameMap-18][0][1] + random(3), mapFugitiveLocations[gameMap-18][0][2], mapFugitiveLocations[gameMap-18][0][3] + 3.5, 0, 0);
 		SetPlayerSkin(z, PlayerInfo[z][FugitiveSkin]);
 		
 		new ammo = 0;
@@ -32030,7 +32032,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			else
 			{
 				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 100), false, "dffffdd", \
-					driver, mapFugitiveLocations[gameMap][0][0], mapFugitiveLocations[gameMap][0][1], mapFugitiveLocations[gameMap][0][2], \
+					driver, mapFugitiveLocations[gameMap-18][0][0], mapFugitiveLocations[gameMap-18][0][1], mapFugitiveLocations[gameMap-18][0][2], \
 					0.0, 0, 0);				
 			}
 
@@ -32065,7 +32067,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				{
 					new posh = random(1);
 					SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 100), false, "dffffdd", \
-						fugitive, mapFugitiveLocations[gameMap][posh][0] + random(5), mapFugitiveLocations[gameMap][posh][1], mapFugitiveLocations[gameMap][posh][2], \
+						fugitive, mapFugitiveLocations[gameMap-18][posh][0] + random(5), mapFugitiveLocations[gameMap-18][posh][1], mapFugitiveLocations[gameMap-18][posh][2], \
 						0.0, 0, 0);					
 				}
 
@@ -32153,7 +32155,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				SetPlayerInterior(z, 0);
 				if(z != playerGiveGun) 
 				{
-					SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffffdd", z, mapFugitiveLocations[gameMap][0][0] + random(3), mapFugitiveLocations[gameMap][0][1] + random(3), mapFugitiveLocations[gameMap][0][2], mapFugitiveLocations[gameMap][0][3] + 3.5, 0, 0);
+					SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffffdd", z, mapFugitiveLocations[gameMap-18][0][0] + random(3), mapFugitiveLocations[gameMap-18][0][1] + random(3), mapFugitiveLocations[gameMap-18][0][2], mapFugitiveLocations[gameMap-18][0][3] + 3.5, 0, 0);
 				}
 				SetPlayerSkin(z, randomEx(20083, 20088)); // will set a heist skin
 				new ammo = 0;
@@ -37239,7 +37241,7 @@ public TimeUpdate()
 			{
 				switch(gameMap)
 				{
-					case 5, 6, 7, 8, 9: escapeValue += 2.50;
+					case GMAP_BANKROB..GMAP_HOODDEF: escapeValue += 2.50;
 					default: escapeValue += (longerCopChase == true ? 2.70 : 3.5725);
 				}
 			}
@@ -39712,6 +39714,7 @@ CMD:makedonator(playerid, const params[])
 	PlayerInfo[target][Donator] = cash;
 	
 	SendClientMessageEx(target, COLOR_YELLOW, "[DONATOR]{ffffff} Admin %s has given you donator %d!", PlayerName(playerid, true), cash);
+	SendClientMessageEx(target, COLOR_YELLOW, "[DONATOR]{FFFFFF} You can use (/donorperks) and (/cmds) to check your new perks.");
     SendClientMessageEx(playerid, COLOR_ACMD, "You have set %s's donator level to %d.", PlayerName(target, true), cash);
 	SavePlayer(target);
 	return 1;

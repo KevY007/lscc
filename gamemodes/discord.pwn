@@ -1136,6 +1136,7 @@ DISCORD:makedonator(DCC_Channel: channel, DCC_User: author, const params[])
     if(DCC_FindChannelByName(CHAN_STAFF) != channel)
         return 1;
 
+
 	new user[46], author_id[DCC_ID_SIZE];
     DCC_GetUserName(author, user);
 	
@@ -1177,7 +1178,12 @@ DISCORD:makedonator(DCC_Channel: channel, DCC_User: author, const params[])
 		new id = GetPlayerIDFromName(target);
 		if(PlayerInfo[id][LoggedIn] == true)
 		{
-			SendClientMessageEx(id, COLOR_YELLOW, "[DONATOR]{FFFFFF} [DC] %s has given you donator %d.", user, donorLevel);
+			if(strcmp(author_id, "762581519847653396")) // if it's set by GM bot it won't send its name
+				SendClientMessageEx(id, COLOR_YELLOW, "[DONATOR]{FFFFFF} [DC] %s has given you donator %d.", user, donorLevel);
+			else SendClientMessageEx(id, COLOR_YELLOW, "[DONATOR]{FFFFFF} Your donator level has been set to %d.", donorLevel);
+
+			SendClientMessageEx(id, COLOR_YELLOW, "[DONATOR]{FFFFFF} You can use (/donorperks) and (/cmds) to check your new perks.");
+
 			PlayerInfo[id][Donator] = donorLevel;
 			DCC_SendChannelMessage(channel, sprintf("**You successfully set %s's donator to %d.**", PlayerName(id, true), donorLevel));
 		}
