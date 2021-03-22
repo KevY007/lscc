@@ -33485,7 +33485,7 @@ CMD:selfrevive(playerid)
 	if(playerWounded[playerid] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this when brutally wounded!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase!");
 	if(canSelfRevive[playerid] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't revive yourself (yet)!");
-	if(beingRevived[playerid] == -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already being revived.");
+	if(beingRevived[playerid] != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already being revived.");
 
 	new Float:pX, Float:pY, Float:pZ;
 	GetPlayerPos(playerid, pX, pY, pZ);
@@ -33511,6 +33511,7 @@ CMD:selfrevive(playerid)
 
 	BodypartHits[playerid][6] += 3;
 	selfReviving[playerid] = true;
+	beingRevived[playerid] = playerid;
 	SetTimerEx("selfRevive", 5000, false, "ib", playerid, true);
 	SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You are now attempting to revive yourself!");
 	Action(playerid, "attempts to get back up on his feet.");
@@ -33570,7 +33571,8 @@ CMD:revive(playerid, params[])
 	if(gameStatus == 0) return SendClientMessageEx(target, COLOR_GREEN, ">> {FFFFFF}Your teammate couldn't revive you. (%s)", PlayerName(playerid));
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot.");
 	//if(PlayerInfo[playerid][ReviveCount] == 1) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You have already revived someone this round!");
-	if(IsPlayerConnected(beingRevived[target])) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}Target is already being revived.");
+	//if(IsPlayerConnected(beingRevived[target])) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}Target is already being revived."); //tbh idk who added this, but yeah
+	if(beingRevived[target] != -1)	return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}Target is already being revived.");
 	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching.");
 	if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}This player is not online.");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
