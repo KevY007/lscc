@@ -4177,6 +4177,9 @@ SendPlayerToPlayer(playerid, targetid)
 {
     new Float:x, Float:y, Float:z;
     GetPlayerPos(targetid, x, y, z);
+
+	if(PlayerInfo[targetid][InsideTp] > -1) { PlayerInfo[playerid][InsideTp] = PlayerInfo[targetid][InsideTp]; }
+
     if (GetPlayerState(playerid) == PLAYER_STATE_DRIVER || GetPlayerState(playerid) == PLAYER_STATE_PASSENGER)
     {
     	new vid = GetPlayerVehicleID(playerid);
@@ -26182,6 +26185,46 @@ CMD:createspawn(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_GREEN, "[TIP]{ffffff} You can use {ffff00}/mapspawns %d{ffffff} to check all spawns for this map.", mapid);
 	return 1;
 }
+CMD:gotospawn(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+
+	new mapid;
+	if(sscanf(params, "d", mapid)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] gotospawn [spawn ID ; /mapspawns]");
+	if(!Iter_Contains(MapSpawns, mapid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid spawn ID - /mapspawns!");	
+
+	SetPlayerPos(playerid, MapSpawn[mapid][gmpX], MapSpawn[mapid][gmpY], MapSpawn[mapid][gmpZ]);
+	SetPlayerFacingAngle(playerid, MapSpawn[mapid][gmpA]);
+	SetPlayerInterior(playerid, 0);
+	SetPlayerVirtualWorld(playerid, 0);
+	PlayerInfo[playerid][InsideTp] = -1;
+
+	SendClientMessageEx(playerid, COLOR_GREEN, "Teleported to spawn ID %d for map %s.", mapid, GameMap[MapSpawn[mapid][gmID]][Name]);
+	return 1;
+}
+CMD:mapspawns(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+
+	new mapid;
+	if(sscanf(params, "d", mapid)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] mapspawns [map ID]");
+	if(!Iter_Contains(GameMaps, mapid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid map ID!");
+
+	new spawnsDialog[1024] = "";
+	new cnt = 0;
+	foreach(new sp : MapSpawns)
+	{
+		if(MapSpawn[sp][gmID] == mapid)
+		{	
+			strcat(spawnsDialog, sprintf("{ffff00}ID:{ffffff}[%d] {00ff00}| {ffff00}Team:{ffffff}[%d] {00ff00}|{ffff00} X:{ffffff}[%.1f] {00ff00}|{ffff00} Y:{ffffff}[%.1f] {00ff00}|{ffff00} Z:{ffffff}[%.1f]",\
+			sp, MapSpawn[sp][TeamID], MapSpawn[sp][gmpX], MapSpawn[sp][gmpY], MapSpawn[sp][gmpZ]));
+			cnt++;
+		}
+	}
+	if(cnt == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No spawns were found for this map! Add some first, dumb.");
+	else Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("{9999ff}%s - Spawns", GameMap[mapid][Name]), spawnsDialog, "OK", "");
+	return 1;
+}
 CMD:maps(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -26189,8 +26232,11 @@ CMD:maps(playerid, const params[])
 	new mapDialog[1024] = "";
 	foreach(new gm : GameMaps)
 	{
-		strcat(mapDialog, sprintf("{ffff00}ID:{ffffff}[%d] {ff0000}|{ffff00} Name:{ffffff}[%s] {ff0000}| %s\n",\
-		gm, GameMap[gm][Name], GameMap[gm][MapActive] == 1 ? "{00ff00}ACTIVE" : "{ff0000}DISABLED"));
+		if(gm < Iter_Count(GameMaps))
+		{
+			strcat(mapDialog, sprintf("{ffff00}ID:{ffffff}[%d] {ff0000}|{ffff00} Name:{ffffff}[%s] {ff0000}| %s\n",\
+			gm, GameMap[gm][Name], GameMap[gm][MapActive] == 1 ? "{00ff00}ACTIVE" : "{ff0000}DISABLED"));
+		}
 	}
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{9999ff}Game Maps", mapDialog, "OK", "");
 	return 1;
@@ -31321,7 +31367,7 @@ new callsignUnits[5][2] =
 
 new SpeedyCars[4] = { 541, 402, 411, 451 };
 
-StartGame() // Originally by KevY, last updated by CodeName420 (Bomb Situation event WIP)
+StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic maps smhhh)
 {
     if(gameStatus != 0 && gameStatus != 2) return 0;
 	FirstKiller = -1;
@@ -43712,6 +43758,11 @@ CMD:setstation(playerid, const params[])
 		new Cache:radios = mysql_query(Database, rQuery, true);
 
 		if(!cache_num_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} A radio station with this ID does not exist!");
+
+		if(PlayerInfo[playerid][InsideTp] > -1)
+		{
+			if(TeleportInfo[PlayerInfo[playerid][InsideTp]][hasBoombox] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no boombox in this interior.");
+		}
 
 		new sURL[255], sName[64];
 		cache_get_value_name(0, "URL", sURL, 255);
