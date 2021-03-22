@@ -20056,8 +20056,8 @@ CMD:joincopchase(playerid)
 	}
 	else
 	{
-		printf("Set player positions to mapLocations[%d]", gameMap-18);
-		SetPlayerPos(target, mapLocations[gameMap-18][0][0], mapLocations[gameMap-18][0][1], mapLocations[gameMap-18][0][2] + 2.0);
+		
+		SetPlayerPos(target, mapLocations[gameMap-28][0][0], mapLocations[gameMap-28][0][1], mapLocations[gameMap-28][0][2] + 2.0);
 	}
 
 	if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
@@ -20177,9 +20177,9 @@ CMD:setteam(playerid, const params[])
 			}
 			else
 			{
-				gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap-18][0][0], mapLocations[gameMap-18][0][1], mapLocations[gameMap-18][0][2], \
-					mapLocations[gameMap-18][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
-				printf("Set veh player positions to mapLocations[%d]", gameMap-18);
+				gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap-28][0][0], mapLocations[gameMap-28][0][1], mapLocations[gameMap-28][0][2], \
+					mapLocations[gameMap-28][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
+				printf("Set veh player positions to mapLocations[%d]", gameMap-28);
 			}
 
 			if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
@@ -20200,8 +20200,8 @@ CMD:setteam(playerid, const params[])
 			}
 			else
 			{
-				SetPlayerPos(target, mapLocations[gameMap-18][0][0], mapLocations[gameMap-18][0][1], mapLocations[gameMap-18][0][2] + 2.0);
-				printf("Set player positions to mapLocations[%d]", gameMap-18);
+				SetPlayerPos(target, mapLocations[gameMap-28][0][0], mapLocations[gameMap-28][0][1], mapLocations[gameMap-28][0][2] + 2.0);
+				
 			}
 		}
 
@@ -20271,8 +20271,8 @@ CMD:setteam(playerid, const params[])
 			}
 			else
 			{
-				SetPlayerPos(target, mapFugitiveLocations[gameMap-18][0][0], mapFugitiveLocations[gameMap-18][0][1], mapFugitiveLocations[gameMap-18][0][2] + 2.0);
-				printf("Set player positions to mapLocations[%d]", gameMap-18);
+				SetPlayerPos(target, mapFugitiveLocations[gameMap-28][0][0], mapFugitiveLocations[gameMap-28][0][1], mapFugitiveLocations[gameMap-28][0][2] + 2.0);
+				
 			}
 		}
 
@@ -26216,19 +26216,20 @@ CMD:mapspawns(playerid, const params[])
 	if(sscanf(params, "d", mapid)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] mapspawns [map ID]");
 	if(!Iter_Contains(GameMaps, mapid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid map ID!");
 
-	new spawnsDialog[1024] = "";
 	new cnt = 0;
 	foreach(new sp : MapSpawns)
 	{
 		if(MapSpawn[sp][gmID] == mapid)
 		{	
-			strcat(spawnsDialog, sprintf("{ffff00}ID:{ffffff}[%d] {00ff00}| {ffff00}Team:{ffffff}[%d] {00ff00}|{ffff00} X:{ffffff}[%.1f] {00ff00}|{ffff00} Y:{ffffff}[%.1f] {00ff00}|{ffff00} Z:{ffffff}[%.1f]\n",\
-			sp, MapSpawn[sp][TeamID], MapSpawn[sp][gmpX], MapSpawn[sp][gmpY], MapSpawn[sp][gmpZ]));
+			SendClientMessageEx(playerid, COLOR_BLACK, "------------------------------");
+			SendClientMessageEx(playerid, COLOR_BLACK, "{ffff00}ID:{ffffff}[%d] {00ff00}| {ffff00}Team:{ffffff}[%d]", sp, MapSpawn[sp][TeamID]);
+			SendClientMessageEx(playerid, COLOR_BLACK, "{ffff00}X:{ffffff}[%.1f] {00ff00}|{ffff00} Y:{ffffff}[%.1f] {00ff00}|{ffff00} Z:{ffffff}[%.1f]\n", MapSpawn[sp][gmpX], MapSpawn[sp][gmpY], MapSpawn[sp][gmpZ]);
+			SendClientMessageEx(playerid, COLOR_BLACK, "------------------------------");
 			cnt++;
 		}
 	}
-	if(cnt == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No spawns were found for this map! Add some first, dumb.");
-	else Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("{9999ff}%s - Spawns", GameMap[mapid][Name]), spawnsDialog, "OK", "");
+	if(cnt == 0) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No spawns were found for this map! Add some first, dumb.");
+	else SendClientMessageEx(playerid, COLOR_GREEN, "Listed %d spawns for map %s.", cnt, GameMap[mapid][Name]);
 	return 1;
 }
 CMD:maps(playerid, const params[])
@@ -26238,11 +26239,9 @@ CMD:maps(playerid, const params[])
 	new mapDialog[1024] = "";
 	foreach(new gm : GameMaps)
 	{
-		if(strcmp(GameMap[gm][Name], "\0"))
-		{
-			strcat(mapDialog, sprintf("{ffff00}ID:{ffffff}[%d] {ff0000}|{ffff00} Name:{ffffff}[%s] {ff0000}| %s\n",\
-				gm, GameMap[gm][Name], GameMap[gm][MapActive] == 1 ? "{00ff00}ACTIVE" : "{ff0000}DISABLED"));
-		}
+		strcat(mapDialog, sprintf("{ffff00}ID:{ffffff}[%d] {ff0000}|{ffff00} Name:{ffffff}[%s] {ff0000}| %s\n",\
+			gm, GameMap[gm][Name], GameMap[gm][MapActive] == 1 ? "{00ff00}ACTIVE" : "{ff0000}DISABLED"));
+	
 	}
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{9999ff}Game Maps", mapDialog, "OK", "");
 	return 1;
@@ -28485,9 +28484,9 @@ public SpawnBS()
 		if(PlayerInfo[i][currentTeam] == 1)
 		{
 			new rand = random(10);
-			SetPlayerPos(i, mapLocations[gameMap-18][rand][0], mapLocations[gameMap-18][rand][1], mapLocations[gameMap-18][rand][2]);
-			SetPlayerFacingAngle(i, mapLocations[gameMap-18][rand][3]);
-			printf("Set player positions to mapLocations[%d]", gameMap-18);
+			SetPlayerPos(i, mapLocations[gameMap-28][rand][0], mapLocations[gameMap-28][rand][1], mapLocations[gameMap-28][rand][2]);
+			SetPlayerFacingAngle(i, mapLocations[gameMap-28][rand][3]);
+			
 
 			SetPlayerHealth(i, 150);
 			if(!GameModifier[ONE_HP]) SetPlayerArmour(i, 255);
@@ -28509,9 +28508,9 @@ public SpawnBS()
 		else if(PlayerInfo[i][currentTeam] == 2)
 		{
 			new rand = random(1);
-			SetPlayerPos(i, mapFugitiveLocations[gameMap-18][rand][0], mapFugitiveLocations[gameMap-18][rand][1], mapFugitiveLocations[gameMap-18][rand][2]);
-			SetPlayerFacingAngle(i, mapFugitiveLocations[gameMap-18][rand][3]);	
-			printf("Set player positions to mapLocations[%d]", gameMap-18);
+			SetPlayerPos(i, mapFugitiveLocations[gameMap-28][rand][0], mapFugitiveLocations[gameMap-28][rand][1], mapFugitiveLocations[gameMap-28][rand][2]);
+			SetPlayerFacingAngle(i, mapFugitiveLocations[gameMap-28][rand][3]);	
+			
 
 			SetPlayerHealth(i, 150);
 			if(!GameModifier[ONE_HP]) SetPlayerArmour(i, 200);
@@ -28573,9 +28572,9 @@ public SpawnPTP()
 		SetPlayerFacingAngle(z, 180.0);
 		SetPlayerInterior(z, 0);
 
-		SetTimerEx("SetPlayerPosDelayed", 100, false, "dffffdd", z, mapFugitiveLocations[gameMap-18][0][0] + random(3), mapFugitiveLocations[gameMap-18][0][1] + random(3), mapFugitiveLocations[gameMap-18][0][2], mapFugitiveLocations[gameMap-18][0][3] + 3.5, 0, 0);
+		SetTimerEx("SetPlayerPosDelayed", 100, false, "dffffdd", z, mapFugitiveLocations[gameMap-28][0][0] + random(3), mapFugitiveLocations[gameMap-28][0][1] + random(3), mapFugitiveLocations[gameMap-28][0][2], mapFugitiveLocations[gameMap-28][0][3] + 3.5, 0, 0);
 		SetPlayerSkin(z, PlayerInfo[z][FugitiveSkin]);
-		printf("Set player positions to mapLocations[%d]", gameMap-18);
+		
 		
 		new ammo = 0;
 		if(PlayerInfo[z][Donator] > 0) ammo += 100;
@@ -31798,9 +31797,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		{
 				new pos2 = random(9);
 				SetTimerEx("SetPlayerPosDelayed", 1 + (player * 100), false, "dffffdd", \
-				player, mapLocations[gameMap-18][pos2][0], mapLocations[gameMap-18][pos2][1], mapLocations[gameMap-18][pos2][2], \
+				player, mapLocations[gameMap-28][pos2][0], mapLocations[gameMap-28][pos2][1], mapLocations[gameMap-28][pos2][2], \
 				0.0, 0, 0);			
-				printf("Set player positions to mapLocations[%d]", gameMap-18);
+				
 		}
 
 		new model = -1;
@@ -31840,15 +31839,26 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 		new arrLoc = rspawn(gameMap, 1);
 
-		vehicleX = MapSpawn[arrLoc][gmpX];
-		vehicleY = MapSpawn[arrLoc][gmpY];
-		vehicleZ = MapSpawn[arrLoc][gmpZ];
-		vehicleA = MapSpawn[arrLoc][gmpA];
+		if(gameMap < GMAP_BANKROB || gameMap > GMAP_HOODDEF)
+		{
+			vehicleX = MapSpawn[arrLoc][gmpX];
+			vehicleY = MapSpawn[arrLoc][gmpY];
+			vehicleZ = MapSpawn[arrLoc][gmpZ];
+			vehicleA = MapSpawn[arrLoc][gmpA];
+		}
+		else
+		{
+			new spcar = random(10);
+			vehicleX = mapLocations[gameMap-28][spcar][0];
+			vehicleY = mapLocations[gameMap-28][spcar][1];
+			vehicleZ = mapLocations[gameMap-28][spcar][2];
+			vehicleA = mapLocations[gameMap-28][spcar][3];			
+		}
 		
 
 		if(model == 497 || model == 469)
 		{
-			if(gameMap < GMAP_BANKROB && gameMap > GMAP_HOODDEF)
+			if(gameMap < GMAP_BANKROB || gameMap > GMAP_HOODDEF)
 			{
 				heliloc = rspawn(gameMap, 0);
 
@@ -31859,10 +31869,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			}
 			else
 			{
-				vehicleX = mapHeliLocations[gameMap][0][0];
-				vehicleY = mapHeliLocations[gameMap][0][1];
-				vehicleZ = mapHeliLocations[gameMap][0][2];
-				vehicleA = mapHeliLocations[gameMap][0][3];			
+				vehicleX = mapHeliLocations[gameMap-28][0][0];
+				vehicleY = mapHeliLocations[gameMap-28][0][1];
+				vehicleZ = mapHeliLocations[gameMap-28][0][2];
+				vehicleA = mapHeliLocations[gameMap-28][0][3];			
 			}
 		}
 
@@ -32042,9 +32052,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			else
 			{
 				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 100), false, "dffffdd", \
-					driver, mapFugitiveLocations[gameMap-18][0][0], mapFugitiveLocations[gameMap-18][0][1], mapFugitiveLocations[gameMap-18][0][2], \
+					driver, mapFugitiveLocations[gameMap-28][0][0], mapFugitiveLocations[gameMap-28][0][1], mapFugitiveLocations[gameMap-28][0][2], \
 					0.0, 0, 0);		
-				printf("Set player positions to mapLocations[%d]", gameMap-18);		
+						
 			}
 
 			SetPlayerSkin(driver, PlayerInfo[driver][FugitiveSkin]);
@@ -32078,9 +32088,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				{
 					new posh = random(1);
 					SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 100), false, "dffffdd", \
-						fugitive, mapFugitiveLocations[gameMap-18][posh][0] + random(5), mapFugitiveLocations[gameMap-18][posh][1], mapFugitiveLocations[gameMap-18][posh][2], \
+						fugitive, mapFugitiveLocations[gameMap-28][posh][0] + random(5), mapFugitiveLocations[gameMap-28][posh][1], mapFugitiveLocations[gameMap-28][posh][2], \
 						0.0, 0, 0);			
-					printf("Set player positions to mapLocations[%d]", gameMap-18);		
+							
 				}
 
 				SetPlayerSkin(fugitive, PlayerInfo[fugitive][FugitiveSkin]);
@@ -32167,8 +32177,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				SetPlayerInterior(z, 0);
 				if(z != playerGiveGun) 
 				{
-					SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffffdd", z, mapFugitiveLocations[gameMap-18][0][0] + random(3), mapFugitiveLocations[gameMap-18][0][1] + random(3), mapFugitiveLocations[gameMap-18][0][2], mapFugitiveLocations[gameMap-18][0][3] + 3.5, 0, 0);
-					printf("Set player positions to mapLocations[%d]", gameMap-18);
+					SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffffdd", z, mapFugitiveLocations[gameMap-28][0][0] + random(3), mapFugitiveLocations[gameMap-28][0][1] + random(3), mapFugitiveLocations[gameMap-28][0][2], mapFugitiveLocations[gameMap-28][0][3] + 3.5, 0, 0);
+					
 				}
 				SetPlayerSkin(z, randomEx(20083, 20088)); // will set a heist skin
 				new ammo = 0;
