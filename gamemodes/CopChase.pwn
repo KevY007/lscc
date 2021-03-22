@@ -5634,7 +5634,7 @@ new Float:mapHeliLocations[][2][4] =
 };
 
 new bool:EnabledMap[sizeof(mapLocations)];
-
+/*
 new mapNames[][] =
 {
 	"Grove Street",
@@ -5658,7 +5658,7 @@ new mapNames[][] =
 	"LV Casino",
 	"Los Flores"
 };
-
+*/
 new Float:derbyLocs[][] =
 {
 	{3296.9072,456.3866,5.3092,359.2556},
@@ -11117,7 +11117,7 @@ public HourUpdateTimer()
 	if(PlayerVotedMap > 0) 
 	{
 		PlayerVotedMap--; // decreasing time before players can vote for next map
-		if(PlayerVotedMap == 0) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, "Six hours have passed, players can now use {ffff00}/selectnextmap");
+		if(PlayerVotedMap == 0) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, "Six hours have passed, players can now use {ffff00}/selectnextmap & /setevent");
 	}
 	UpdateLobbyLeaderboard();
 	foreach(new i : Clans)
@@ -26255,6 +26255,16 @@ CMD:togglemap(playerid, const params[])
 	if(!Iter_Contains(GameMaps, map)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid map ID!");
 	if(tog != 0 && tog != 1) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] togglemap (map ID){ff0000}(0 - off | 1 - on)");
 
+	if(tog == 0)
+	{
+		new cnt = 0;
+		foreach(new gm : GameMaps)
+		{
+			if(GameMap[gm][MapActive] == 1) cnt++;
+		}
+		if(cnt == 1){ return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot disable all maps! Please enable another map first."); }
+	}
+
 	ToggleMapActive(map, tog);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have %s map %s.", GameMap[map][MapActive] == 1 ? "enabled" : "disabled", GameMap[map][Name]);
 	return 1;
@@ -31446,6 +31456,23 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
     hasFugitivesShot = false;
     gameStatus = 1;
 
+	if(nextGameMap >= GMAP_BANKROB && nextGameMap <= GMAP_HOODDEF)
+	{
+		new pcount = 0;
+		foreach(new i : Player)
+		{
+			if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(WarMembers, i)\
+			&& !isPlayerAFK(i, 3) && GetPlayerState(i) != PLAYER_STATE_SPECTATING && PlayerInfo[i][Jailed] == 0)
+			{
+				pcount++;
+			}
+		}
+		if(pcount < 3)
+		{
+			nextGameMap = -1; // setting next map to none so it chooses a random one
+		}
+	}
+
 	if(normalRounds < 7)
 	{
 		if(nextGameMap != -1)
@@ -31467,7 +31494,16 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		{
 			new counter = 0;
 			new AntiCrashCounter = 0;
-			foreach(new i : Player) {counter++;}
+			foreach(new i : Player) {			
+
+				if(PlayerInfo[i][LoggedIn] == true && PlayerInfo[i][AutoJoin] == true)
+				{
+					if(!isPlayerAFK(i, 3) && GetPlayerState(i) != PLAYER_STATE_SPECTATING && PlayerInfo[i][Jailed] == 0)
+					{
+						counter++;
+					}
+				}
+			}
 			if(counter < 3) {normalRounds = 0;}
 			else if(counter >= 3) {
 				do
@@ -32778,7 +32814,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				SendClientMessageEx(i, 0x69C76EFF, "[HABERLER]{ffffff} Uc adaya(LS-LV-SF) baglanan butun kopruler polisler tarafindan kapatilmıs durumda!");
 			}
 			new fmt[100];
-			format(fmt, sizeof(fmt), "~b~~h~%s", mapNames[gameMap]);
+			format(fmt, sizeof(fmt), "~b~~h~%s", GameMap[gameMap][Name]);
 			GameTextForPlayer(i, fmt, 3000, 1);
 		}
 	}
@@ -32851,7 +32887,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	CallElevator(-1, 0);
 
 	#if defined dcconnector_included
-	SendDCByName(CHAN_STAFF, "> Copchase has started in %s. %d Fugitives & %d Cops.", mapNames[gameMap], Iter_Count(Fugitives), Iter_Count(Cops));
+	SendDCByName(CHAN_STAFF, "> Copchase has started in %s. %d Fugitives & %d Cops.", GameMap[gameMap][Name], Iter_Count(Fugitives), Iter_Count(Cops));
 	#endif
 	return 1;
 }
@@ -39812,6 +39848,161 @@ CMD:snm_debug(playerid, const params[])
 	SendClientMessageToAllEx(COLOR_YELLOW, "[DEBUG] Next map ID set to %d", nextGameMap);
 	return 1;
 }
+
+
+Dialog:MAP_SELECTION(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	//if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(PlayerInfo[playerid][Admin] <= 0)
+	{
+		if(PlayerInfo[playerid][Youtuber] >= 1)
+		{
+			if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
+		}
+		else
+		{
+			if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
+		}
+	}	    
+	
+	if(!Iter_Contains(GameMaps, listitem)) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
+	if(GameMap[listitem][MapActive] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This map is currently disabled!");
+	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", GameMap[listitem][Name], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	nextGameMap = listitem;
+	if(PlayerInfo[playerid][Admin] <= 0)
+	{
+		if(PlayerInfo[playerid][Youtuber] >= 1)
+		{
+			YoutuberStartEvent = false;
+		}
+		else
+		{
+			PlayerVotedMap = 10;
+		}
+	}
+	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", GameMap[listitem][Name], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	return 1;
+}
+Dialog:EVENTS_SELECTION(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	if(PlayerInfo[playerid][Admin] <= 0)
+	{
+		if(PlayerInfo[playerid][Youtuber] >= 1)
+		{
+			if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
+		}
+		else
+		{
+			if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
+		}
+	}	
+
+	new pCount = 0;
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][LoggedIn] == true && PlayerInfo[i][AutoJoin] == true){ pCount++; }
+	}
+	if(pCount < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Events can't be set if there's less than 3 players online!");
+
+	switch(listitem)
+	{
+		case 0: 
+		{
+			nextGameMap = GMAP_BANKROB; 
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Bank Robbery{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		}
+		case 1:
+		{
+			nextGameMap = GMAP_MANSION; 
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Mansion Raid{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		}
+		case 2:
+		{
+			nextGameMap = GMAP_PRESIDENT; 
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Protect the President{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		}
+		case 3: 
+		{
+			nextGameMap = GMAP_BOMBS; 
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Bomb Situation{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		}
+		case 4:
+		{
+			nextGameMap = GMAP_HOODDEF; 
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Hood Defense{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		}
+		default:{ SendClientMessageEx(playerid, COLOR_RED, "Fatal error (0x69420_FUCK)"); return 1; }
+	}
+
+	if(PlayerInfo[playerid][Admin] <= 0)
+	{
+		if(PlayerInfo[playerid][Youtuber] >= 1)
+		{
+			YoutuberStartEvent = false;
+		}
+		else
+		{
+			PlayerVotedMap = 10;
+		}
+	}
+	LogInstant("Map Change", "Server", "%s Next game map changed to event %d by %s", listitem, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	return 1;
+}
+
+CMD:setevent(playerid)
+{
+	if(PlayerInfo[playerid][Admin] <= 0)
+	{
+		if(PlayerInfo[playerid][Youtuber] >= 1)
+		{
+			if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
+		}
+		else
+		{
+			if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
+		}
+	}	
+
+	static eventsDialog[128] = "";
+	strcat(eventsDialog, "{99ff99}Bank Robbery\n");
+	strcat(eventsDialog, "{9999ff}Mansion Raid\n");
+	strcat(eventsDialog, "{faff99}Protect the President\n");
+	strcat(eventsDialog, "{ff9197}Bomb Situation\n");
+	strcat(eventsDialog, "{ff85fb}Hood Defense");
+	Dialog_Show(playerid, EVENT_SELECTION, DIALOG_STYLE_LIST, "{ffffff}Events List", eventsDialog, "Select", "Cancel");
+	return 1;
+}
+
+CMD:snm(playerid) return cmd_selectnextmap(playerid);
+CMD:selectnextmap(playerid)
+{
+	if(PlayerInfo[playerid][Admin] <= 0)
+	{
+		if(PlayerInfo[playerid][Youtuber] >= 1)
+		{
+			if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
+		}
+		else
+		{
+			if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
+		}
+	}
+	new cnt = 0;
+	static mapsDialog[2128] = "";
+	format(mapsDialog, 2128, "{ffff99}ID\tMap Name\tStatus\n");
+	foreach(new gm : GameMaps)
+	{
+		strcat(mapsDialog, sprintf("{ffffff}%d\t%s\t%s\n", gm, GameMap[gm][Name], GameMap[gm][MapActive] > 0 ? "{00ff00}ENABLED" : "{FF0000}DISABLED"));
+		cnt++;
+	}
+	if(cnt == 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No maps were found!");
+
+	Dialog_Show(playerid, MAP_SELECTION, DIALOG_STYLE_TABLIST_HEADERS, "{99ff99}Game Maps", mapsDialog, "Select", "Cancel");
+	return 1;
+}
+
 /*
 CMD:snm(playerid)return cmd_selectnextmap(playerid);
 CMD:selectnextmap(playerid)
@@ -39834,7 +40025,7 @@ CMD:selectnextmap(playerid)
 	new addStr[256];
 	for(new index = 0; index < sizeof(mapLocations); index++)
 	{
-	    format(addStr, 256, "{FFFFFF}%d\t{FFFFFF}%s\t%s\n", index, mapNames[index], EnabledMap[index] == true ? "{00ff00}ENABLED" : "{ff0000}DISABLED");
+	    format(addStr, 256, "{FFFFFF}%d\t{FFFFFF}%s\t%s\n", index, GameMap[index][Name], EnabledMap[index] == true ? "{00ff00}ENABLED" : "{ff0000}DISABLED");
 	    strcat(strDlg, addStr);
 	    count++;
 	}
@@ -42116,7 +42307,7 @@ CMD:gotoloc(playerid, const params[])
 		new addStr[256];
 		for(new index = 0; index < sizeof(mapLocations); index++)
 		{
-			format(addStr, 256, "{FFFFFF}%d\t{FFFFFF}%s\n", index, mapNames[index]);
+			format(addStr, 256, "{FFFFFF}%d\t{FFFFFF}%s\n", index, GameMap[index][Name]);
 			strcat(strDlg, addStr);
 			count++;
 		}
@@ -42147,8 +42338,8 @@ Dialog:TPTOLOC(playerid, response, listitem, inputtext[])
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 1000, false, "d", playerid);
 
-	if(gameMap >= GMAP_BANKROB && gameMap <= GMAP_HOODDEF) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have teleported to the {FF413B}%s{ffffff} event spawn!", mapNames[listitem]);
-	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have teleported to {FF413B}%s{ffffff}!", mapNames[listitem]);
+	if(gameMap >= GMAP_BANKROB && gameMap <= GMAP_HOODDEF) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have teleported to the {FF413B}%s{ffffff} event spawn!", GameMap[listitem][Name]);
+	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have teleported to {FF413B}%s{ffffff}!", GameMap[listitem][Name]);
 
 	return 1;
 }
@@ -42565,7 +42756,7 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/removeveh /fixallvehs /set(time/weather) /avehcolor ", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/handle(assist)ance /lastveh /bringveh /fpscheck", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap /stopvotekick", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /anotes", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /setevent /anotes", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr) /removecorpses /dmlisten", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/masked /requestban /addtowar", AdminLevelNameEx(1, true)));
@@ -42823,7 +43014,7 @@ CMD:randomhostname(playerid)
 	}
 	return 1;
 }
-
+/*
 CMD:changemapstatus(playerid) return cmd_cms(playerid);
 CMD:cms(playerid)
 {
@@ -42835,7 +43026,7 @@ CMD:cms(playerid)
 	new addStr[256];
 	for(new index = 0; index < sizeof(mapLocations); index++)
 	{
-	    format(addStr, 256, "{FFFFFF}%d\t{FFFFFF}%s\t%s\n", index, mapNames[index], EnabledMap[index] == true ? "{00ff00}ENABLED" : "{ff0000}DISABLED");
+	    format(addStr, 256, "{FFFFFF}%d\t{FFFFFF}%s\t%s\n", index, GameMap[index][Name], EnabledMap[index] == true ? "{00ff00}ENABLED" : "{ff0000}DISABLED");
 	    strcat(strDlg, addStr);
 	    count++;
 	}
@@ -42866,15 +43057,15 @@ Dialog:CHANGEMAPSTATUS(playerid, response, listitem, inputtext[])
 	}
 
 	EnabledMap[listitem] = !EnabledMap[listitem];
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have %s map %s!", EnabledMap[listitem] == true ? "enabled" : "disabled", mapNames[listitem]);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have %s map %s!", EnabledMap[listitem] == true ? "enabled" : "disabled", GameMap[listitem][Name]);
 
 	if(PlayerInfo[playerid][Anonymous] == false)
 	{
-		foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Map %s has been %s by %s.", mapNames[listitem], EnabledMap[listitem] == true ? "enabled" : "disabled", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Map %s has been %s by %s.", GameMap[listitem][Name], EnabledMap[listitem] == true ? "enabled" : "disabled", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
-	LogInstant("Map Status", "Server", "%s Map %s was %s by %s.", mapNames[listitem], EnabledMap[listitem] == true ? "enabled" : "disabled", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	LogInstant("Map Status", "Server", "%s Map %s was %s by %s.", GameMap[listitem][Name], EnabledMap[listitem] == true ? "enabled" : "disabled", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	return 1;
-}
+}*/
 
 CMD:boardmsg(playerid, const params[])
 {
@@ -46479,7 +46670,7 @@ CMD:cmds(playerid)
    	}
 	if(PlayerInfo[playerid][Youtuber] >= 1)
     {
-    	strcat(cmdStr, "\n\n{FF0000}[You{ffffff}Tube{ff0000}]{FFFFFF} /selectnextmap (/snm) /countdown");
+    	strcat(cmdStr, "\n\n{FF0000}[You{ffffff}Tube{ff0000}]{FFFFFF} /selectnextmap (/snm) /setevent /countdown");
    	}
    	if(PlayerInfo[playerid][Donator] >= 1)
    	{
@@ -47784,7 +47975,7 @@ CMD:mapinfo(playerid)
 		strcat(dick, "{9999FF}COPS:{ffffff} You must chase the fugitives and either arrest them, or neutralize them in case they attempt to shoot you.\n");		
 		strcat(dick, "{ffffff}You can pit their vehicle to get them off the road. You can also use tools such as (/tracker) which will allow you to track their vehicle.\n");
 		strcat(dick, "{ffffff}You can use the beanbag or taser (deploy by pressing Y or /taser) to help you apprehend suspects who haven't shot yet.");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("%s", mapNames[gameMap]), dick, "OK", "");				
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("%s", GameMap[gameMap][Name]), dick, "OK", "");				
 	}
 	else if(gameMap == GMAP_BANKROB)
 	{
@@ -47894,7 +48085,7 @@ Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 	//if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
     if(listitem > sizeof(mapLocations) || listitem < 0) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
 	if(EnabledMap[listitem] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This map is currently disabled!");
-	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", GameMap[listitem][Name], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	nextGameMap = listitem;
 	if(PlayerInfo[playerid][Admin] <= 0)
 	{
@@ -47907,7 +48098,7 @@ Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 			PlayerVotedMap = 10;
 		}
 	}
-	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", mapNames[listitem], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", GameMap[listitem][Name], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	return 1;
 }
 
