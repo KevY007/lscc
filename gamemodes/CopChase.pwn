@@ -1600,7 +1600,7 @@ LoadGameMaps()
 		return 0;
 	}
 
-	for(new i = 0 ; i <= cache_num_rows() ; i++)
+	for(new i = 0 ; i < cache_num_rows() ; i++)
 	{
 		new id = Iter_Free(GameMaps);
 		if(id == -1) return 0;
@@ -1678,7 +1678,7 @@ LoadMapSpawns()
 		return 0;
 	}
 
-	for(new i = 0 ; i <= cache_num_rows() ; i++)
+	for(new i = 0 ; i < cache_num_rows() ; i++)
 	{
 		new id = Iter_Free(MapSpawns);
 		if(id == -1) return 0;
@@ -39884,7 +39884,7 @@ Dialog:MAP_SELECTION(playerid, response, listitem, inputtext[])
 	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", GameMap[listitem][Name], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	return 1;
 }
-Dialog:EVENTS_SELECTION(playerid, response, listitem, inputtext[])
+Dialog:EVENT_SELECTION(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
 	if(PlayerInfo[playerid][Admin] <= 0)
@@ -39966,6 +39966,7 @@ CMD:setevent(playerid)
 	}	
 
 	static eventsDialog[128] = "";
+	format(eventsDialog, 128, "");
 	strcat(eventsDialog, "{99ff99}Bank Robbery\n");
 	strcat(eventsDialog, "{9999ff}Mansion Raid\n");
 	strcat(eventsDialog, "{faff99}Protect the President\n");
