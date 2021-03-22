@@ -12567,7 +12567,7 @@ CMD:rangeforceautojoin(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new Float:range, option[24];
-    if (sscanf(params, "fs[24]", range, option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] rangeforceautojoin [range]");
+    if (sscanf(params, "fs[24]", range, option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] rangeforceautojoin [range] [on/off]");
 	if(range < 1.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Range must be minimum 1.0!");
 	new Float:pos[3];
 	GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
@@ -24966,7 +24966,7 @@ CMD:keybinds(playerid, const params[])
 	new enabled[24] = "{00FF33}ON{FFFFFF}", disabled[24] = "{FF0000}OFF{FFFFFF}";
 	
 	new strDlg[512];
-	format(strDlg, 512, "Keybind\tStatus");
+	format(strDlg, 512, "Keybind\tStatus\n");
 	strcat(strDlg, sprintf("Beanbag/Tazer keybind\t%s\n", BeanbagKey[playerid] ? enabled : disabled));
 	strcat(strDlg, sprintf("Enter/Exit keybind\t%s\n", EnterExitKey[playerid] ? enabled : disabled));
 	strcat(strDlg, sprintf("Lock/Unlock vehicle keybind\t%s\n", LockUnlockKey[playerid] ? enabled : disabled));
@@ -24980,7 +24980,8 @@ Dialog:KEYBINDS(playerid, response, listitem, inputtext[])
 
 	new enabled[24] = "{00FF33}ON{FFFFFF}", disabled[24] = "{FF0000}OFF{FFFFFF}";
 	new strDlg[512];
-	format(strDlg, 512, "Beanbag/Tazer keybind\t%s\n", BeanbagKey[playerid] ? enabled : disabled);
+	format(strDlg, 512, "Keybind\tStatus\n");
+	strcat(strDlg, sprintf("Beanbag/Tazer keybind\t%s\n", BeanbagKey[playerid] ? enabled : disabled));
 	strcat(strDlg, sprintf("Enter/Exit keybind\t%s\n", EnterExitKey[playerid] ? enabled : disabled));
 	strcat(strDlg, sprintf("Lock/Unlock vehicle keybind\t%s\n", LockUnlockKey[playerid] ? enabled : disabled));
 
@@ -33495,7 +33496,7 @@ CMD:selfrevive(playerid)
 	if(playerWounded[playerid] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this when brutally wounded!");
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase!");
 	if(canSelfRevive[playerid] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't revive yourself (yet)!");
-	if(beingRevived[playerid] == -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already being revived.");
+	if(beingRevived[playerid] != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already being revived.");
 
 	new Float:pX, Float:pY, Float:pZ;
 	GetPlayerPos(playerid, pX, pY, pZ);
@@ -33521,6 +33522,7 @@ CMD:selfrevive(playerid)
 
 	BodypartHits[playerid][6] += 3;
 	selfReviving[playerid] = true;
+	beingRevived[playerid] = playerid;
 	SetTimerEx("selfRevive", 5000, false, "ib", playerid, true);
 	SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You are now attempting to revive yourself!");
 	Action(playerid, "attempts to get back up on his feet.");
@@ -33580,7 +33582,8 @@ CMD:revive(playerid, params[])
 	if(gameStatus == 0) return SendClientMessageEx(target, COLOR_GREEN, ">> {FFFFFF}Your teammate couldn't revive you. (%s)", PlayerName(playerid));
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot.");
 	//if(PlayerInfo[playerid][ReviveCount] == 1) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}You have already revived someone this round!");
-	if(IsPlayerConnected(beingRevived[target])) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}Target is already being revived.");
+	//if(IsPlayerConnected(beingRevived[target])) return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}Target is already being revived."); //tbh idk who added this, but yeah
+	if(beingRevived[target] != -1)	return SendClientMessageEx(playerid, COLOR_GREEN, ">> {FFFFFF}Target is already being revived.");
 	if(GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not crouching.");
 	if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}This player is not online.");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
@@ -48202,6 +48205,13 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name(0, "CarsUnlocked", PlayerInfo[playerid][CarsUnlocked], 1024);
 		cache_get_value_name(0, "ToysUnlocked", PlayerInfo[playerid][ToysUnlocked], 1024);
 		cache_get_value_name(0, "LoadoutsUnlocked", PlayerInfo[playerid][LoadoutsUnlocked], 1024);
+
+		cache_get_value_name_int(0, "PistolKills", PlayerInfo[playerid][PistolKills]);
+		cache_get_value_name_int(0, "ShotgunKills", PlayerInfo[playerid][ShotgunKills]);
+		cache_get_value_name_int(0, "SmgKills", PlayerInfo[playerid][SMGKills]);
+		cache_get_value_name_int(0, "RifleKills", PlayerInfo[playerid][RifleKills]);
+		cache_get_value_name_int(0, "SniperKills", PlayerInfo[playerid][SniperKills]);
+		cache_get_value_name_int(0, "BombKills", PlayerInfo[playerid][BombKills]);
 
 		new customLoadoutStr[128];
 		cache_get_value_name(0, "CustomLoadout", customLoadoutStr, 128);
