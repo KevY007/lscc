@@ -226,6 +226,13 @@ new FakeKillCheckTimer[MAX_PLAYERS];
 new bool:FakeKillCheckOn[MAX_PLAYERS];
 new FakeKillDeaths[MAX_PLAYERS];
 
+
+// KEYBINDS SYSTEM
+new bool:BeanbagKey[MAX_PLAYERS];
+new bool:EnterExitKey[MAX_PLAYERS];
+new bool:LockUnlockKey[MAX_PLAYERS];
+
+
 new bool:h_drivebying[MAX_PLAYERS];
 new bool:Spawning[MAX_PLAYERS];
 forward OnPlayerStartDriveby(playerid);
@@ -21896,6 +21903,9 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][Youtuber] = 0;
 	PlayerInfo[playerid][CarEquipment] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
+	BeanbagKey[playerid] = true;
+	EnterExitKey[playerid] = true;
+	LockUnlockKey[playerid] = true;
 	format(PlayerInfo[playerid][Email], 321, "N/A");
 	format(PlayerInfo[playerid][MusicKit], 321, "https://iradeo.com/stream/160195.pls");
 	SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
@@ -24941,6 +24951,49 @@ CMD:gay(playerid)
 CMD:help(playerid)
 {
 	Dialog_Show(playerid, HELP, DIALOG_STYLE_LIST, "{0099FF}Los Santos Copchase", "{FF413B}> {FFFFFF}Commands\n{FF413B}> {FFFFFF}Tutorial\n{FF413B}> {FFFFFF}Rewards", "Select", "Exit");
+	return 1;
+}
+
+CMD:keybinds(playerid, const params[])
+{
+	new enabled[24] = "{00FF33}ON{FFFFFF}", disabled[24] = "{FF0000}OFF{FFFFFF}";
+	
+	new strDlg[512];
+	format(strDlg, 512, "Beanbag/Tazer keybind\t%s\n", BeanbagKey[playerid] ? enabled : disabled);
+	strcat(strDlg, sprintf("Enter/Exit keybind\t%s\n", EnterExitKey[playerid] ? enabled : disabled));
+	strcat(strDlg, sprintf("Lock/Unlock vehicle keybind\t%s\n", LockUnlockKey[playerid] ? enabled : disabled));
+	Dialog_Show(playerid, KEYBINDS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Keybinds Settings", strDlg, "Ok", "");
+	return 1;
+}
+
+Dialog:KEYBINDS(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	new enabled[24] = "{00FF33}ON{FFFFFF}", disabled[24] = "{FF0000}OFF{FFFFFF}";
+	new strDlg[512];
+	format(strDlg, 512, "Beanbag/Tazer keybind\t%s\n", BeanbagKey[playerid] ? enabled : disabled);
+	strcat(strDlg, sprintf("Enter/Exit keybind\t%s\n", EnterExitKey[playerid] ? enabled : disabled));
+	strcat(strDlg, sprintf("Lock/Unlock vehicle keybind\t%s\n", LockUnlockKey[playerid] ? enabled : disabled));
+
+	switch(listitem)
+	{
+		case 0:
+		{
+			BeanbagKey[playerid] = !BeanbagKey[playerid];
+			Dialog_Show(playerid, KEYBINDS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Keybinds Settings", strDlg, "Toggle", "Cancel");
+		}
+		case 1:
+		{
+			EnterExitKey[playerid] = !EnterExitKey[playerid];
+			Dialog_Show(playerid, KEYBINDS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Keybinds Settings", strDlg, "Toggle", "Cancel");
+		}
+		case 2:
+		{
+			LockUnlockKey[playerid] = !LockUnlockKey[playerid];
+			Dialog_Show(playerid, KEYBINDS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Keybinds Settings", strDlg, "Toggle", "Cancel");
+		}
+	}
 	return 1;
 }
 
@@ -30346,8 +30399,10 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			// Next Weapon
 			if(newkeys & KEY_LOOK_LEFT)
 			{
+				new car = GetPlayerVehicleID(playerid);
+    			if(DBStatus[car] == false && PlayerInfo[playerid][currentTeam] == 2)    return 0;
 				new curWeap = GetPVarInt(playerid, "switch_WeaponID"), weapSlot = GetWeaponSlot(curWeap), weapID, weapAmmo;
-			
+				
 				for(new i = weapSlot + 1; i <= 7; i++)
 				{
 					GetPlayerWeaponData(playerid, i, weapID, weapAmmo);
@@ -30362,6 +30417,8 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			// Previous Weapon
 			if(newkeys & KEY_LOOK_RIGHT)
 			{
+				new car = GetPlayerVehicleID(playerid);
+    			if(DBStatus[car] == false && PlayerInfo[playerid][currentTeam] == 2)    return 0;
 				new curWeap = GetPVarInt(playerid, "switch_WeaponID"), weapSlot = GetWeaponSlot(curWeap), weapID, weapAmmo;
 			
 				for(new i = weapSlot - 1; i >= 2; i--)
@@ -30412,7 +30469,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
     {
 		if(PlayerInfo[playerid][inGame] == true)
 		{
-		    if(PRESSED(KEY_YES))
+		    if(PRESSED(KEY_YES) && BeanbagKey[playerid] == true)
 		    {
 				if(PlayerInfo[playerid][currentTeam] == 1)
 				{
@@ -30434,7 +30491,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					}
 				}
 		    }
-			if((newkeys & KEY_NO))
+			if((newkeys & KEY_NO) && LockUnlockKey[playerid] == true)
 			{
 				if(GetVehicleModel(playerid) != 497 && GetVehicleModel(playerid) != 469)
 				{
@@ -30444,7 +30501,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					}
 				}
 			}
-			if(PRESSED( KEY_CTRL_BACK ) && !IsPlayerInAnyVehicle(playerid))
+			if(PRESSED( KEY_CTRL_BACK ) && !IsPlayerInAnyVehicle(playerid) && EnterExitKey[playerid] == true)
 			{
 				if(PlayerInfo[playerid][InsideTp] == -1)
 				{
@@ -43097,6 +43154,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Added a GameText message that'll appear when you enter a property's pickup (e.g. flying 'i' symbol).\n");
     strcat(update, "{00FF00}[+]{ffffff} Added a brand new interior for RotX's house - mapped by tw1tch & edited by CodeName420.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PAINKILLERS{ffffff} - when consumed, your health will slowly regenerate & you'll be able to freely move around.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/keybinds{ffffff} which allows you to toggle any keybind.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added /settp parameters to disable whether an interior has a boombox & whether its entrance can be barricaded or not.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] {ffff00}/owarn{ffffff} - for warning offline players ; {ffff00}/omute{ffffff} - for muting offline players.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added {ffff00}/rforceautojoin{ffffff} to force autojoin for players in a specified range. Good for custom events.\n");
