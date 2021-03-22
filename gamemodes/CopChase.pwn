@@ -14916,6 +14916,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 		if(!cache_num_rows())
 		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Found no %s logs on this player.", inputtext);
 			cache_delete(cache);
 		}
 		else
@@ -23521,6 +23522,8 @@ CMD:namechange(playerid, const params[])
 			SavePlayer(playerid);
 
 			SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD70F}NAMECHANGE{FFFFFF}] Your name has been changed to %s", newname);
+			Log("Namechange", PlayerInfo[playerid][NameBeforeHide], newname, "Name changed to %s.", newname);
+
 		}
 		else SendClientMessageEx(playerid, COLOR_RED, "Failed to change name.");
 		return 1;
