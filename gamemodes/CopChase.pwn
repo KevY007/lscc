@@ -21578,21 +21578,24 @@ public OnPlayerCBug(playerid) {
 
 	if(AntiCBug != 1) return 1;
 
-	/*new playername[MAX_PLAYER_NAME];
-	GetPlayerName(playerid, playername, sizeof(playername));
-	new str2[128];
-	format(str2, sizeof(str2), "Automatic system has kicked %s for Crouch bugging with weapon (%s!)", playername, aWeaponNames[WeaponID[playerid]]);
-	SendClientMessageToAll(COLOR_RED, str2);
-	CheckCrouch[playerid] = 0;
-	Kick(playerid);*/
+	if(acBypass[playerid] == false)
+	{
+		/*new playername[MAX_PLAYER_NAME];
+		GetPlayerName(playerid, playername, sizeof(playername));
+		new str2[128];
+		format(str2, sizeof(str2), "Automatic system has kicked %s for Crouch bugging with weapon (%s!)", playername, aWeaponNames[WeaponID[playerid]]);
+		SendClientMessageToAll(COLOR_RED, str2);
+		CheckCrouch[playerid] = 0;
+		Kick(playerid);*/
 
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} C-bug is forbidden on this server!");
-	SetPlayerArmedWeapon(playerid, 0);
-	new Float:Pos[3];
-	GetPlayerPos(playerid,Pos[0],Pos[1],Pos[2]);
-	SetPlayerPos(playerid,Pos[0],Pos[1],Pos[2]+1.0);
-	PlayerPlaySound(playerid,1190,0.0,0.0,0.0);
-	C_CheckCrouch[playerid] = 0;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} C-bug is forbidden on this server!");
+		SetPlayerArmedWeapon(playerid, 0);
+		new Float:Pos[3];
+		GetPlayerPos(playerid,Pos[0],Pos[1],Pos[2]);
+		SetPlayerPos(playerid,Pos[0],Pos[1],Pos[2]+1.0);
+		PlayerPlaySound(playerid,1190,0.0,0.0,0.0);
+		C_CheckCrouch[playerid] = 0;
+	}
 	return 1;
 }
 forward CrouchCheck(playerid);
