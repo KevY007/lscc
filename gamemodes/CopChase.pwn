@@ -12051,7 +12051,7 @@ CMD:setskinlobby(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new hp; // hp = skin ID
     if (sscanf(params, "i", hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setskinlobby [ID]");
-    foreach(new id : Player) if(IsPlayerSpawned(id) && PlayerInfo[id][LoggedIn] == true && PlayerInfo[id][inGame] == false && PlayerInfo[id][currentTeam] == 0 && inDM[id] == -1) SetPlayerSkin(id, hp);
+    foreach(new id : Player) if(IsPlayerSpawned(id) && !Iter_Contains(WarMembers, id) && PlayerInfo[id][LoggedIn] == true && PlayerInfo[id][inGame] == false && PlayerInfo[id][currentTeam] == 0 && inDM[id] == -1) SetPlayerSkin(id, hp);
     AdminMsgToAll(sprintf("%s has set everyone in lobby skin to %d .", PlayerName(playerid, true), hp));
 	return 1;
 }
@@ -12129,7 +12129,7 @@ CMD:giveguntolobby(playerid, const params[])
 	
 	foreach(new p : Player) 
 	{
-		if(IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == false && PlayerInfo[p][currentTeam] == 0 && inDM[p] == -1) 
+		if(IsPlayerSpawned(p) && !Iter_Contains(WarMembers, p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == false && PlayerInfo[p][currentTeam] == 0 && inDM[p] == -1) 
 		{
 			GivePlayerWeapon(p, weaponid, ammo);
 		}
@@ -23900,8 +23900,8 @@ CMD:oban(playerid, const params[])
 CMD:ounjail(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new namez[256], accid;
-	if(!sscanf(params, "s[256]", namez))
+	new namez[24], accid;
+	if(!sscanf(params, "s[24]", namez))
 	{
         new string[512];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
@@ -26209,6 +26209,8 @@ CMD:createmap(playerid, const params[])
 
 	new name[64];
 	if(sscanf(params, "s[64]", name)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] createmap (Map Name)");
+	new len = strlen(name);
+	if(len >= 63) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Map name must be less than 63 characters! Your name contained %d chars.", len);
 
 	new res = AddGameMap(name);
 	if(res == 0) return SendClientMessageEx(playerid, COLOR_RED, "Failed to create game map - maps limit reached (32)");
@@ -43742,7 +43744,7 @@ CMD:n_word_count(playerid)
 	return 1;
 }
 
-/*
+
 Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
@@ -43751,30 +43753,27 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	format(update, 2150, "");
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where using /setteam or /joincopchase would spawn vehicles in events that usually don't.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Anti C-bug system has been altered a bit. It'll now set your armed weapon to nothing instead of making you fall.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Deagle body damage has been buffed to make more sense.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Roadblocks can now be placed in any map by players with 1500+ score (/place rb).\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where admin notes would be shown to normal players upon spectating a player with admin notes.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where dying while using medkit would unfreeze a player and let them walk around while dead.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} The bug where you could heal to infinity with medkits should no longer occur. The message which says how many health you got should also be correct now.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Management's stats will no longer be displayed in the lobby leaderboard. This was done so we can abuse our management permissions.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Non-Turkish players should no longer be kicked for not being on the whitelist upon connecting. If it does somehow happen, there's instructions what to do now.\n");
-    strcat(update, "{FF0000}[-]{ffffff} Removed the leftover message which would display how much HP & AR a player has when entering an interior.\n");
-	strcat(update, "{FF0000}[-]{ffffff} Removed Prison Break event.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Changed the way ALL animations work - they SHOULD no longer freeze the player & stay 'stuck' after the anim is finished / will loop properly.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Completely changed the anti C-bug system. The new system allows crouch shooting, however c-bugging like a cracker is still not possible.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fugitives can no longer use (/lobby) while beanbagged/tazed.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where clan war members would get unfrozen when the copchase starts.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where donators could use (/selfrevive) while already getting revived by another player.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
-}*/
+}
 
 CMD:update(playerid)
 {
     new update[2500];
     format(update, 2500, "");
 
-    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
     strcat(update, "{00FF00}[+]{ffffff} Added a GameText message that'll appear when you enter a property's pickup (e.g. flying 'i' symbol).\n");
     strcat(update, "{00FF00}[+]{ffffff} Added a brand new interior for RotX's house - mapped by tw1tch & edited by CodeName420.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PAINKILLERS{ffffff} - when consumed, your health will slowly regenerate & you'll be able to freely move around.\n");
@@ -43785,17 +43784,10 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added {ffff00}/rforceautojoin{ffffff} to force autojoin for players in a specified range. Good for custom events.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Modified the (/loadout) menu, it is now easier to change and customize your loadouts.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used in Hood Defense event.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Changed the loadout dialogs a bit to make them more clear & understandable. Also, when selecting custom loadout, the customization screen will be shown now.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Hitmarker & hitsound should no longer play/show when you shoot at, but don't damage a player, a.k.a. they should display properly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Shotgun & Combat Shotgun have been buffed slightly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Deagle has been nerfed slightly. Also, one-tap headshot with Deagle will now only be possible on close ranges to make it less OP.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Changed the way ALL animations work - they SHOULD no longer freeze the player & stay 'stuck' after the anim is finished / will loop properly.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Completely changed the anti C-bug system. The new system allows crouch shooting, however c-bugging like a cracker is still not possible.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fugitives can no longer use (/lobby) while beanbagged/tazed.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where clan war members would get unfrozen when the copchase starts.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where donators could use (/selfrevive) while already getting revived by another player.\n");
 
     //strcat(update, "{FF0000}[-]{ffffff} Removed admin-jail anti-AFK system. This means you can now be AFK in admin jail, HOWEVER, admins can now also jail player for much longer.\n");
 
