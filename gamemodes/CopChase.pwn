@@ -35143,7 +35143,19 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 {
-	if(!response) return 1;
+	if(!response) {
+		Dialog_Show(playerid, LOADOUT_FUGI, DIALOG_STYLE_TABLIST_HEADERS, "Fugitive Loadout", \
+			"Items\tRequirements\n\
+			{ff3d3d}Custom Loadout\t{ff3d3d}Free/Progression\n\
+			AK, Shotgun, Deagle\tDefault/Free\n\
+			Shotgun, Deagle, Bat, 1 Molotov\t2,500 Tokens & 500 Score\n\
+			AK, Deagle, Rifle, Bat, 1 Molotov\t5,000 Tokens & 1000 Score\n\
+			Tec9, Silenced 9MM, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
+			AK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
+			UZI, Shotgun, M4, 1 Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
+			Extra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Back");
+		return 1;
+	}
 
 	new availCol[12] = "{00FF33}";
 	new unavailCol[12] = "{FF0000}";
@@ -35225,7 +35237,19 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 
 Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 {
-	if(!response) return 1;
+	if(!response) {
+		Dialog_Show(playerid, LOADOUT_COP, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
+			"Items\tRequirements\n\
+			{009dff}Custom Loadout\t{009dff}Free/Progression\n\
+			M4, Shotgun, Deagle\tDefault/Free\n\
+			Shotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
+			Deagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
+			Silenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
+			Deagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
+			SWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
+			Bomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Back");
+		return 1;
+	}
 
 	new availCol[12] = "{00FF33}";
 	new unavailCol[12] = "{FF0000}";
@@ -35382,7 +35406,7 @@ CMD:loadout(playerid, const params[])
 				"Handgun Slot\n\
 				Secondary Slot\n\
 				Heavy/Perk One\n\
-				Perk Two", ">>", "Exit");		
+				Perk Two", ">>", "Back");		
 		}
 		else if(!strcmp(team, "cop"))
 		{
@@ -35390,7 +35414,7 @@ CMD:loadout(playerid, const params[])
 				"Handgun Slot\n\
 				Secondary Slot\n\
 				Heavy/Perk One\n\
-				Perk Two", ">>", "Exit");		
+				Perk Two", ">>", "Back");		
 		}
 		else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout customize <cop/fugitive>");
 	}
@@ -36397,7 +36421,7 @@ showFugiCustomize(playerid)
 				"Handgun Slot\n\
 				Secondary Slot\n\
 				Heavy/Perk One\n\
-				Perk Two", ">>", "Exit");
+				Perk Two", ">>", "Back");
 }
 
 showCopCustomize(playerid)
@@ -36406,7 +36430,7 @@ showCopCustomize(playerid)
 				"Handgun Slot\n\
 				Secondary Slot\n\
 				Heavy/Perk One\n\
-				Perk Two", ">>", "Exit");
+				Perk Two", ">>", "Back");
 }
 
 CMD:damages(playerid, const params[])
