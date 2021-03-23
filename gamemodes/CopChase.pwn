@@ -19766,6 +19766,16 @@ CMD:god(playerid, const params[])
 	}
 	return 1;
 }
+CMD:vehiclegod(playerid, const params[])
+{
+	if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any vehicle.");
+    new vehicleid = GetPlayerVehicleID(playerid);
+	new vHP = 999999999;
+	if(!IsValidVehicle(vehicleid) || !IsVehicleCar(vehicleid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be close enough to a /compatible/ vehicle or inside it.");
+    SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Vehicle Godmode has been turned {00FF33}ON");
+    SetVehicleHealth(vehicleid, vHP);
+    return 1;
+}
 CMD:wep(playerid, const params[]) return cmd_gun(playerid, params);
 CMD:weapon(playerid, const params[]) return cmd_gun(playerid, params);
 CMD:weapons(playerid, const params[]) return cmd_gun(playerid, params);
