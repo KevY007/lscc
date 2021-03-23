@@ -34160,6 +34160,46 @@ Dialog:BUYLOADOUT(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+Dialog:LOADOUT_SELL_SELECTION(playerid, response, listitem, inputtext[])
+{
+	if(!response) {
+		Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
+				"Cop\n\
+				Fugitive\n\
+				Sell", "Select", "Exit");
+		return 1;
+	}
+
+	switch(listitem)
+	{
+		case 0:
+		{
+			Dialog_Show(playerid, LOADOUT_COP_SELL, DIALOG_STYLE_TABLIST_HEADERS, "Sell Cop Loadout", \
+							"Items\tRequirements\n\
+							M4, Shotgun, Deagle\tDefault/Free\n\
+							Shotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
+							Deagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
+							Silenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
+							Deagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
+							SWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
+							Bomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Back");
+		}
+		case 1:
+		{
+			Dialog_Show(playerid, LOADOUT_FUGI_SELL, DIALOG_STYLE_TABLIST_HEADERS, "Sell Fugitive Loadout", \
+							"Items\tRequirements\n\
+							AK, Shotgun, Deagle\tDefault/Free\n\
+							Shotgun, Deagle, Bat, 1 Molotov\t2,500 Tokens & 500 Score\n\
+							AK, Deagle, Rifle, Bat, 1 Molotov\t5,000 Tokens & 1000 Score\n\
+							Tec9, Silenced 9MM, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
+							AK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
+							UZI, Shotgun, M4, 1x Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
+							Extra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Back");
+		}
+	}
+	return 1;
+}
+
 Dialog:MAIN_LOADOUT(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
@@ -34192,6 +34232,12 @@ Dialog:MAIN_LOADOUT(playerid, response, listitem, inputtext[])
 			UZI, Shotgun, M4, 1 Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
 			Extra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Back");
 		}
+		case 2: 
+		{
+			Dialog_Show(playerid, LOADOUT_SELL_SELECTION, DIALOG_STYLE_LIST, "Loadout Sell Selection", \
+				"Cop\n\
+				Fugitive", "Select", "Back");
+		}
 	}
 	return 1;
 }
@@ -34201,7 +34247,8 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 	if(!response) {
 		Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
 				"Cop\n\
-				Fugitive", "Select", "Exit");
+				Fugitive\n\
+				Sell", "Select", "Exit");
 		return 1;
 	}
 
@@ -34323,7 +34370,8 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 	if(!response) {
 		Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
 				"Cop\n\
-				Fugitive", "Select", "Exit");
+				Fugitive\n\
+				Sell", "Select", "Exit");
 		return 1;
 	}
 
@@ -34444,7 +34492,13 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 
 Dialog:LOADOUT_FUGI_SELL(playerid, response, listitem, inputtext[])
 {
-	if(!response) return 1;
+	if(!response) {
+		Dialog_Show(playerid, LOADOUT_SELL_SELECTION, DIALOG_STYLE_LIST, "Loadout Sell Selection", \
+				"Cop\n\
+				Fugitive", "Select", "Back");
+		return 1;
+	}
+
 	switch(listitem)
 	{
 		case 0:
@@ -34535,7 +34589,13 @@ Dialog:LOADOUT_FUGI_SELL(playerid, response, listitem, inputtext[])
 
 Dialog:LOADOUT_COP_SELL(playerid, response, listitem, inputtext[])
 {
-	if(!response) return 1;
+	if(!response) {
+		Dialog_Show(playerid, LOADOUT_SELL_SELECTION, DIALOG_STYLE_LIST, "Loadout Sell Selection", \
+				"Cop\n\
+				Fugitive", "Select", "Back");
+		return 1;
+	}
+
 	switch(listitem)
 	{
 		case 0:
@@ -35340,9 +35400,21 @@ CMD:stimbullet(playerid, const params[])
 CMD:loadout(playerid, const params[])
 {
 	new option[128], team[64];
-	if(sscanf(params, "s[256]S(N/A)[64]", option, team)) return Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
+	if(sscanf(params, "s[256]S(N/A)[64]", option, team)) {
+		SendClientMessageEx(playerid, COLOR_COP, "|________________________[ Loadout Help ]________________________|");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout - Open loadout menu");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout cop - Set cop loadout");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout fugitive - Set fugitive loadout");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout customize cop - Customize cop custom loadout");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout customize fugitive - Customize fugitive custom loadout");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout sell cop - Sell cop loadouts");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout sell fugitive - Sell fugitive loadouts");
+		SendClientMessageEx(playerid, COLOR_COP, "|________________________[ Loadout Help ]________________________|");
+		return Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
 				"Cop\n\
-				Fugitive", "Select", "Exit");
+				Fugitive\n\
+				Sell", "Select", "Exit");
+	}
 	if(!strcmp(option, "cop"))
 	{
 		Dialog_Show(playerid, LOADOUT_COP, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
@@ -35396,7 +35468,16 @@ CMD:loadout(playerid, const params[])
 				SWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
 				Bomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Back");			
 		}
-		else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout sell <cop/fugitive>");
+		else
+		{
+			SendClientMessageEx(playerid, COLOR_COP, "|________________________[ Loadout Sell Help ]________________________|");
+			SendClientMessageEx(playerid, COLOR_STATS, "| /loadout sell cop - Sell cop loadouts");
+			SendClientMessageEx(playerid, COLOR_STATS, "| /loadout sell fugitive - Sell fugitive loadouts");
+			SendClientMessageEx(playerid, COLOR_COP, "|________________________[ Loadout Help ]________________________|");
+			return Dialog_Show(playerid, LOADOUT_SELL_SELECTION, DIALOG_STYLE_LIST, "Loadout Sell Selection", \
+				"Cop\n\
+				Fugitive", "Select", "Back");
+		}
 	}
 	else if(!strcmp(option, "customize"))
 	{
@@ -35420,9 +35501,15 @@ CMD:loadout(playerid, const params[])
 	}
 	else
 	{
-	    return Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
-				"Cop\n\
-				Fugitive", "Select", "Exit");	
+		SendClientMessageEx(playerid, COLOR_COP, "|________________________[ Loadout Help ]________________________|");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout - Open loadout menu");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout cop - Set cop loadout");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout fugitive - Set fugitive loadout");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout customize cop - Customize cop custom loadout");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout customize fugitive - Customize fugitive custom loadout");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout sell cop - Sell cop loadouts");
+		SendClientMessageEx(playerid, COLOR_STATS, "| /loadout sell fugitive - Sell fugitive loadouts");
+		return SendClientMessageEx(playerid, COLOR_COP, "|________________________[ Loadout Help ]________________________|");
 	}
 	
 	return 1;
