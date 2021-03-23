@@ -25694,6 +25694,20 @@ CMD:languages(playerid)
 	return 1;
 }
 
+DonatorRankColor(level)
+{
+	new name[48];
+	switch(level)
+	{
+		case 1: format(name, sizeof(name), "{CD7F32}Bronze Donator{FFFFFF}");
+		case 2: format(name, sizeof(name), "{C0C0C0}Silver Donator{FFFFFF}");
+		case 3: format(name, sizeof(name), "{FFD70F}Gold Donator{FFFFFF}");
+		case 4: format(name, sizeof(name), "{9DB7C9}Platinum Donator{FFFFFF}");
+		case 5: format(name, sizeof(name), "{e0115f}Ruby Donator{FFFFFF}");
+	}
+	return name;
+}
+
 ShowBronzeDonatorPerks(playerid)
 {
 	static tutStr[6364];
@@ -46337,6 +46351,154 @@ CMD:cancel(playerid)
 	cancelledAction[playerid] = true;
 	ActionTime[playerid] = 0;
 	SendClientMessage(playerid, COLOR_ACMD, "SERVER: Action cancelled, stand-by.");
+	return 1;
+}
+
+CMD:redeem(playerid, const parmas[])
+{
+	Dialog_Show(playerid, CODE_REDEEM, DIALOG_STYLE_INPUT, "Code Redeeming", \
+	"{ffffff}You must enter a code to redeem your prize.\n\
+	{00FF00}-{ffffff} Code is received upon donation or given by Management team.", "Redeem", "Cancel");
+	return 1;
+}
+
+Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+	
+	if(strlen(inputtext) > 20)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error, code maximum length is 20 characters.");
+	
+	new redeem[512];
+	mysql_format(Database, redeem, sizeof(redeem), "SELECT * FROM `codes` WHERE `Code` = '%e'", inputtext);
+	new Cache:codeCache = mysql_query(Database, redeem, true);
+	if(!cache_num_rows())
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid code.");
+		cache_delete(codeCache);
+		return 0;
+	}
+	else
+	{
+		new type, value, uses;
+		cache_get_value_name_int(0, "RewardType", type);
+		cache_get_value_name_int(0, "RewardValue", value);
+		cache_get_value_name_int(0, "Uses", uses);
+
+		switch(type)
+		{
+			case 0: // bundles
+			{
+				uses--;
+				switch(value)
+				{
+					case 0: // Bronze Donator bundle
+					{
+						PlayerInfo[playerid][Donator] = 1;
+						PlayerInfo[playerid][Tokens] += 1000;
+						PlayerInfo[playerid][Namechanges] += 1;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %s's bundle.", DonatorRankColor(1));
+					}
+					case 1: // Silver Donator bundle
+					{
+						PlayerInfo[playerid][Donator] = 2;
+						PlayerInfo[playerid][Tokens] += 2000;
+						PlayerInfo[playerid][Namechanges] += 3;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %s's bundle.", DonatorRankColor(2));
+					}
+					case 2: // Gold Donator bundle
+					{
+						PlayerInfo[playerid][Donator] = 3;
+						PlayerInfo[playerid][Tokens] += 3000;
+						PlayerInfo[playerid][Namechanges] += 5;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %s's bundle.", DonatorRankColor(3));
+					}
+					case 3: // Platinum Donator bundle
+					{
+						PlayerInfo[playerid][Donator] = 4;
+						PlayerInfo[playerid][Tokens] += 5000;
+						PlayerInfo[playerid][Namechanges] += 8;
+						PlayerInfo[playerid][DJ] = 1;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %s's bundle.", DonatorRankColor(4));
+					}
+					case 4: // Ruby Donator bundle
+					{
+						PlayerInfo[playerid][Donator] = 5;
+						PlayerInfo[playerid][Tokens] += 13000;
+						PlayerInfo[playerid][Namechanges] += 10;
+						PlayerInfo[playerid][DJ] = 1;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %s's bundle.", DonatorRankColor(5));
+					}
+				}
+			}
+			case 1:
+			{
+				uses--;
+				switch(value)
+				{
+					case 1:
+					{
+						PlayerInfo[playerid][Donator] = 1;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %s.", DonatorRankColor(1));
+					}
+					case 2:
+					{
+						PlayerInfo[playerid][Donator] = 2;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %s.", DonatorRankColor(2));
+					}
+					case 3:
+					{
+						PlayerInfo[playerid][Donator] = 3;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %s.", DonatorRankColor(3));
+					}
+					case 4:
+					{
+						PlayerInfo[playerid][Donator] = 4;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %s.", DonatorRankColor(4));
+					}
+					case 5:
+					{
+						PlayerInfo[playerid][Donator] = 5;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %s.", DonatorRankColor(5));
+					}					
+				}
+			}
+			case 2:
+			{
+				uses--;
+				if(value > 0)
+				{
+					PlayerInfo[playerid][Namechanges] += value;
+					SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %d namechanges.", value);
+				}
+				else
+				{
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error occured while receiving the namechanges, contact an administrator. (ERROR: 1)");
+					// ERROR 1 = namechanges value is invalid (equals 0 or below 0), database error while generating the code.
+				}
+			}
+			case 3:
+			{
+				uses--;
+				if(value > 0)
+				{
+					PlayerInfo[playerid][Tokens] += value;
+					SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %d tokens.", value);
+				}
+				else
+				{
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error occured while receiving the tokens, contact an administrator. (ERROR: 2)");
+					// ERROR 2 = tokens value is invalid (equals 0 or below 0), database error while generating the code.
+				}
+			}
+		}
+		if(uses == 0)
+		{
+			new codeQuery[512];
+			mysql_format(Database, codeQuery, sizeof codeQuery, "DELETE FROM `codes` WHERE `Code` = '%e'", inputtext);
+			mysql_tquery(Database, codeQuery);
+		}
+		cache_delete(codeCache);
+	}
 	return 1;
 }
 
