@@ -23913,9 +23913,10 @@ CMD:ounjail(playerid, const params[])
 		cache_set_active(cache);
 		if(cache_num_rows())
 		{
-			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME];
+			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME], accid;
 			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
 			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
+			cache_get_value_name_int(0, "ID", accid);
 			strreplace(name, "_", " ");
 	       
 	        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
@@ -23924,7 +23925,7 @@ CMD:ounjail(playerid, const params[])
 
 			mysql_query(Database, string);
 			new prntStr[512];
-			format(prntStr, 512, "AdmCmd: %s was offline-unjailed %s", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			format(prntStr, 512, "AdmCmd: %s was offline-unjailed by %s", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been unjailed.", name, accid);
 		}
