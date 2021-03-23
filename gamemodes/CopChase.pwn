@@ -19513,7 +19513,7 @@ CMD:nitrous(playerid)
 {	
 	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
 	
-	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not in the copchase!");
+	//if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not in the copchase!");
 	if(PlayerInfo[playerid][Donator] < 4)
 	{
 		if(PlayerInfo[playerid][Tokens] < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have enough tokens.");
@@ -19571,7 +19571,7 @@ CMD:hydraulics(playerid, const params[])
 {	
 	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
 	
-	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not in the copchase!");
+	//if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not in the copchase!");
 	new option[256];
 	if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] hydraulics <buy> (250 tokens cost)");
 
