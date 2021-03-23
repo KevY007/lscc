@@ -1636,10 +1636,10 @@ rspawn(gameMapCheck, teamidf=0)
 	new bool:good = false;
 	do
 	{
-		if(cnt > 1600) StopGame(0);
+		if(cnt > 1600){ StopGame(0); break; }
 
 		ret = Iter_Random(MapSpawns);
-		if(MapSpawn[ret][gmID] == gameMapCheck && MapSpawn[ret][TeamID] == teamidf) good = true;
+		if(MapSpawn[ret][gmID] == GameMap[gameMapCheck][MapID] && MapSpawn[ret][TeamID] == teamidf) good = true;
 
 		cnt++;
 	} while(good == false);
@@ -1667,14 +1667,12 @@ UnloadMapSpawns()
 	return 1;
 }
 
-LoadMapSpawns()
+forward public OnLoadMapSpawns();
+public OnLoadMapSpawns()
 {
-	UnloadMapSpawns();
-
-	new Cache:mapLoad = mysql_query(Database, "SELECT * FROM `MapSpawns`", true);
 	if(!cache_num_rows())
 	{
-		cache_delete(mapLoad);
+		//cache_delete(mapLoad);
 		return 0;
 	}
 
@@ -1693,8 +1691,14 @@ LoadMapSpawns()
 
 		Iter_Add(MapSpawns, id);
 	}
-	cache_delete(mapLoad);
-	printf("[LS:CC] Loaded %d game map spawns.", Iter_Count(MapSpawns));	
+	printf("[LS:CC] Loaded %d game map spawns.", Iter_Count(MapSpawns));
+	return 1;
+}
+
+LoadMapSpawns()
+{
+	UnloadMapSpawns();
+	mysql_tquery(Database, "SELECT * FROM `MapSpawns`", "OnLoadMapSpawns");
 	return 1;
 }
 
