@@ -29523,23 +29523,31 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			case 24:
 			{
 				damage = 55.0;
-				penetration = 55.0;
+				penetration = 45.0;
 				switch(bodypart)
 				{
 					case 7, 8: 
 					{ 
 						damage -= 9.5; 
-						penetration = 90.0; 
+						penetration = 55.0; 
 					}
 					case 9: 
 					{ 
-						damage += 25.5; 
-						penetration = 90.0; 
+						if(GetDistanceBetweenPlayers(playerid, damagedid) < 11.0)
+						{
+							damage += 25.5; 
+							penetration = 80.0; 
+						}
+						else
+						{
+							damage += 17.5; 
+							penetration = 65.0; 							
+						}
 					}
 					case 5, 6: 
 					{ 
 						damage -= 9.5; 
-						penetration = 90.0; 
+						penetration = 55.0; 
 					}
 				}
 			}
@@ -29560,6 +29568,27 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(playerWounded[damagedid] == 2) { damage = 0.0; penetration = 0.0; }
 		if(PlayerInfo[playerid][UsingSTIMBullets] == true) { damage = 0.0; penetration = 0.0; }
+
+		if(damage > 0.0)
+		{
+			if(damagedid != INVALID_PLAYER_ID)
+			{
+				if(DMHitsound[playerid] == true)
+				{
+					if(PlayerInfo[playerid][Donator] > 0){ PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0); }
+					else
+					{
+						if(inDM[playerid] > -1) { PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0); }
+					}
+				}
+				if(HitmarkerOn[playerid] == true && GetPlayerWeapon(playerid) != 34)
+				{
+					PlayerTextDrawShow(playerid, Hitmarker[playerid]);
+					KillTimer(HitmarkerTimer[playerid]); // killing it just in case
+					HitmarkerTimer[playerid] = SetTimerEx("removeHitmarker", 150, false, "i", playerid);
+				}			
+			}
+		}
 
 		if(Iter_Contains(WarMembers, playerid) && Iter_Contains(WarMembers, damagedid))
 		{
@@ -31313,25 +31342,6 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	}
 	PlayerShotsTotal[playerid]++;
 
-	if(hittype == BULLET_HIT_TYPE_PLAYER)
-	{
-		if(playerid != INVALID_PLAYER_ID)
-		{
-			if(DMHitsound[playerid] == true)
-			{
-				if(PlayerInfo[playerid][Donator] > 0){ PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0); }
-				else
-				{
-					if(inDM[playerid] > -1) { PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0); }
-				}
-			}
-			if(HitmarkerOn[playerid] == true && GetPlayerWeapon(playerid) != 34)
-			{
-				PlayerTextDrawShow(playerid, Hitmarker[playerid]);
-				HitmarkerTimer[playerid] = SetTimerEx("removeHitmarker", 150, false, "i", playerid);
-			}			
-		}
-	}
 
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 1)
 	{
@@ -43775,7 +43785,9 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added {ffff00}/rforceautojoin{ffffff} to force autojoin for players in a specified range. Good for custom events.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Modified the (/loadout) menu, it is now easier to change and customize your loadouts.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used in Hood Defense event.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Hitmarker & hitsound should no longer play/show when you shoot at, but don't damage a player, a.k.a. they should display properly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Shotgun & Combat Shotgun have been buffed slightly.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Deagle has been nerfed slightly. Also, one-tap headshot with Deagle will now only be possible on close ranges to make it less OP.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Changed the way ALL animations work - they SHOULD no longer freeze the player & stay 'stuck' after the anim is finished / will loop properly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Completely changed the anti C-bug system. The new system allows crouch shooting, however c-bugging like a cracker is still not possible.\n");
     strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
