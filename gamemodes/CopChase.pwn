@@ -1512,7 +1512,7 @@ enum MapSpawnData{
 	gmID,
 	spID
 };
-new MapSpawn[MAX_SPAWNS_PER_MAP][MapSpawnData];
+new MapSpawn[(MAX_SPAWNS_PER_MAP*MAX_GAMEMAPS)][MapSpawnData];
 new Iterator:MapSpawns<(MAX_SPAWNS_PER_MAP*MAX_GAMEMAPS)>;
 
 DeleteGameMap(gmid)
@@ -1632,10 +1632,12 @@ rspawn(gameMapCheck, teamidf=0)
 {
 	if(gameMapCheck >= GMAP_BANKROB && gameMapCheck <= GMAP_HOODDEF) return 0;
 
-	new ret = -1, cnt = 0;
+	new ret = -1;
+	new cnt = 0;
 	new bool:good = false;
 	do
 	{
+		printf("RSPAWN iteration %d : ret value is %d", cnt, ret);
 		if(cnt > 1600){ StopGame(0); break; }
 
 		ret = Iter_Random(MapSpawns);
