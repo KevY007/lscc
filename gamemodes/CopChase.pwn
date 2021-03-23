@@ -1519,12 +1519,12 @@ DeleteGameMap(gmid)
 {
 	if(!Iter_Contains(GameMaps, gmid)) return 0;
 
-	static DB_Query[512];
+	static DB_Query[64], DB_Query2[64];
 	mysql_format(Database, DB_Query, sizeof DB_Query, "DELETE FROM `GameMaps` WHERE `MapID` = %d", GameMap[gmid][MapID]);
 	mysql_tquery(Database, DB_Query);
 
-	mysql_format(Database, DB_Query, sizeof DB_Query, "DELETE FROM `MapSpawns` WHERE `GameMapID` = %d", GameMap[gmid][MapID]);
-	mysql_tquery(Database, DB_Query);
+	mysql_format(Database, DB_Query2, sizeof DB_Query, "DELETE FROM `MapSpawns` WHERE `GameMapID` = %d", GameMap[gmid][MapID]);
+	mysql_tquery(Database, DB_Query2);
 	
 	UnloadGameMap(gmid);
 	LoadMapSpawns();
@@ -1551,9 +1551,7 @@ AddGameMap(const mname[])
 
 	static mapQuery[96] = "";
 	mysql_format(Database, mapQuery, 64, "INSERT INTO `GameMaps` (MapName) VALUES ('%e')", mname);
-	mysql_tquery(Database, mapQuery);
-
-	LoadGameMaps();
+	mysql_tquery(Database, mapQuery, "LoadGameMaps");
 	return 1;
 }
 AddMapSpawn(mapID, teamID, Float:mX, Float:mY, Float:mZ, Float:mA)
@@ -1562,7 +1560,7 @@ AddMapSpawn(mapID, teamID, Float:mX, Float:mY, Float:mZ, Float:mA)
 	if(id == -1) return 0;
 
 	static mspawnQuery[128];
-	mysql_format(Database, mspawnQuery, 128, "INSERT INTO `MapSpawns` (GameMapID, TeamID, pX, pY, pZ, pA) VALUES (%i, %i, %f, %f, %f, %f)", mapID, teamID, mX, mY, mZ, mA);
+	mysql_format(Database, mspawnQuery, 128, "INSERT INTO `MapSpawns` (GameMapID, TeamID, pX, pY, pZ, pA) VALUES (%i, %i, %f, %f, %f, %f)", GameMap[mapID][MapID], teamID, mX, mY, mZ, mA);
 	mysql_tquery(Database, mspawnQuery);
 
 	LoadMapSpawns();
@@ -1590,7 +1588,8 @@ UnloadGameMaps()
 	return 1;
 }
 
-LoadGameMaps()
+forward public LoadGameMaps();
+public LoadGameMaps()
 {
 	UnloadGameMaps();
 
@@ -9481,18 +9480,11 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][CustomLoadoutCop][3]);
 
 	new result[4] = {0, 0, 0, 0};
-	if(BeanbagKey[playerid] == true) {
-		result[0] = 1;
-	}
-	else if(EnterExitKey[playerid] == true) {
-		result[1] = 1;
-	}
-	else if(LockUnlockKey[playerid] == true) {
-		result[2] = 1;
-	}
-	else if(MegaphoneKey[playerid] == true) {
-		result[3] = 1;
-	}
+	result[0] = BeanbagKey[playerid] == true ? 1 : 0;
+	result[1] = EnterExitKey[playerid] == true ? 1 : 0;
+	result[2] = LockUnlockKey[playerid] == true ? 1 : 0;
+	result[3] = MegaphoneKey[playerid] == true ? 1 : 0;
+
 	new keybindsOption[64];
 	format(keybindsOption, sizeof(keybindsOption), "%d/%d/%d/%d", result[0], result[1], result[2], result[3]);
 
