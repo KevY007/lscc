@@ -11998,7 +11998,7 @@ CMD:bringall(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new option[24];
-    if(sscanf(params, "s[24]", option))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bringall [yes/no]\nNOTE: Choose (Yes) if you want to teleport clan war players aswell.");
+    if(sscanf(params, "s[24]", option))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bringall [yes/no]\nNOTE: Choose (No) if you DON'T want to teleport clan war members.");
    	if(!strcmp(option, "yes"))
     {
         foreach(new id : Player) if(IsPlayerSpawned(id)) SendPlayerToPlayer(id, playerid);
@@ -12007,6 +12007,10 @@ CMD:bringall(playerid, const params[])
 	{
         foreach(new id : Player) if(IsPlayerSpawned(id) && !Iter_Contains(WarMembers, id)) SendPlayerToPlayer(id, playerid);
         AdminMsgToAll(sprintf("%s has teleported everyone.", PlayerName(playerid, true)));
+	}
+	else
+	{
+		foreach(new id : Player) if(IsPlayerSpawned(id)) SendPlayerToPlayer(id, playerid);
 	}
     return 1;
 }
