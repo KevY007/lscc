@@ -46475,11 +46475,11 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 			}
 			case 2:
 			{
-				uses--;
 				if(value > 0)
 				{
 					PlayerInfo[playerid][Namechanges] += value;
 					SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %d namechanges.", value);
+					uses--;
 				}
 				else
 				{
@@ -46489,11 +46489,11 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 			}
 			case 3:
 			{
-				uses--;
 				if(value > 0)
 				{
 					PlayerInfo[playerid][Tokens] += value;
 					SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %d tokens.", value);
+					uses--;
 				}
 				else
 				{
