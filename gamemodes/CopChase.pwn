@@ -12088,6 +12088,35 @@ CMD:giveguntoall(playerid, const params[])
 	return 1;
 }
 
+CMD:giveguntolobby(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	new ammo, wep[32];
+	if(sscanf(params, "ds[32]", ammo, wep)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] giveguntolobby [ammo] [weapon name/id]");
+	new weaponid = -1;
+	if(IsNumeric(wep))
+	{
+		if(strval(wep) < 0 || strval(wep) > 46) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid weapon ID!");
+		weaponid = strval(wep);
+	}
+	else weaponid = GetWeaponIDFromName(wep);
+
+	if(weaponid == -1) 
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have specified an invalid weapon.");
+	
+	foreach(new p : Player) 
+	{
+		if(IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == false && PlayerInfo[p][currentTeam] == 0 && inDM[p] == -1) 
+		{
+			GivePlayerWeapon(p, weaponid, ammo);
+		}
+	}
+
+	if(!PlayerInfo[playerid][Anonymous]) AdminMsgToAll(sprintf("%s has given everyone in lobby %s with %d ammo.", PlayerName(playerid, true), GetWeaponNameFromID(weaponid), ammo));
+	else SendClientMessageEx(playerid, COLOR_ACMD, "You've given everyone in lobby a %s with %d ammo.", GetWeaponNameFromID(weaponid), ammo);
+	return 1;
+}
+
 CMD:rgfa(playerid, const params[])return cmd_removegunsfromall(playerid, params);
 CMD:removegunsfromall(playerid, const params[])
 {
