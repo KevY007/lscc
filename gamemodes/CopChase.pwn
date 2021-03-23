@@ -15726,7 +15726,7 @@ CMD:pm(playerid, const params[])
 	PlayerInfo[iPlayer][LastPMFrom] = playerid;
 
 	PlayerPlaySound(playerid, 1085, 0.0, 0.0, 0.0);
-	PlayerPlaySound(iPlayer, 1085, 0.0, 0.0, 0.0);
+	PlayerPlaySound(iPlayer, 5201, 0.0, 0.0, 0.0);
   
 	if(isPlayerAFK(iPlayer) || (Iter_Contains(Bots, iPlayer) && random(4) == 0)) 
 		SendClientMessageEx(playerid, COLOR_GREY, "%s is currently AFK. They may not respond", PlayerName(iPlayer, true));
