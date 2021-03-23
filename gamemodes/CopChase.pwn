@@ -34177,7 +34177,7 @@ Dialog:MAIN_LOADOUT(playerid, response, listitem, inputtext[])
 			Silenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
 			Deagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
 			SWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
-			Bomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");
+			Bomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Back");
 		}
 		case 1:
 		{
@@ -34190,7 +34190,7 @@ Dialog:MAIN_LOADOUT(playerid, response, listitem, inputtext[])
 			Tec9, Silenced 9MM, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
 			AK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
 			UZI, Shotgun, M4, 1 Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
-			Extra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");
+			Extra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Back");
 		}
 	}
 	return 1;
@@ -34198,8 +34198,12 @@ Dialog:MAIN_LOADOUT(playerid, response, listitem, inputtext[])
 
 Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 {
-	if(!response)
-         return 1;
+	if(!response) {
+		Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
+				"Cop\n\
+				Fugitive", ">>", "Exit");
+		return 1;
+	}
 
 	switch(listitem)
 	{
@@ -34316,8 +34320,12 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 
 Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 {
-	if(!response)
-         return 1;
+	if(!response) {
+		Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
+				"Cop\n\
+				Fugitive", ">>", "Exit");
+		return 1;
+	}
 
 	switch(listitem)
 	{
@@ -34656,9 +34664,19 @@ Dialog:SELLLOADOUT(playerid, response, listitem, inputtext[])
 
 Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 {
-	if(!response) return 1;
-
 	new ld_team = GetPVarInt(playerid, "EditLoadoutTeam");
+
+	if(!response)
+	{
+		if (ld_team == 0) { //Fugitive
+			showFugiCustomize(playerid);
+			return 1;
+		} else if (ld_team == 1) { //Cop
+			showCopCustomize(playerid);
+			return 1;
+		}
+	}
+
 	new ld_section = GetPVarInt(playerid, "EditLoadoutSection");
 
 	/*                  FUGITIVE CUSTOM LOADOUT EDITING                      */
@@ -35149,7 +35167,7 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 				PlayerInfo[playerid][InteriorsRobbed] >= 20 ? availCol : unavailCol, 
 				PlayerInfo[playerid][InteriorsRobbed] >= 15 ? availCol : unavailCol);
 
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Handgun", eDialogStr, "Select", "Exit");
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Handgun", eDialogStr, "Select", "Back");
 		}
 		case 1:
 		{
@@ -35165,7 +35183,7 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 				PlayerInfo[playerid][InteriorsRobbed] >= 50 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Kills] >= 5000 ? availCol : unavailCol);
 
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", eDialogStr, "Select", "Exit");
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", eDialogStr, "Select", "Back");
 		}
 		case 2:
 		{
@@ -35182,7 +35200,7 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 				PlayerInfo[playerid][InteriorsRobbed] >= 40 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 2500 ? availCol : unavailCol);
 
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Heavy/Perk 1", eDialogStr, "Select", "Exit");
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Heavy/Perk 1", eDialogStr, "Select", "Back");
 		}
 		case 3:
 		{
@@ -35199,7 +35217,7 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 				PlayerInfo[playerid][Kills] >= 7500 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Escapes] >= 50 ? availCol : unavailCol);
 
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", eDialogStr, "Select", "Exit");
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", eDialogStr, "Select", "Back");
 		}
 	}
 	return 1;
@@ -35230,7 +35248,7 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 				PlayerInfo[playerid][Arrests] >= 20 ? availCol : unavailCol,
 				PlayerInfo[playerid][Kills] >= 150 ? availCol : unavailCol);
 
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Handgun", eDialogStr, "Select", "Exit");
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Handgun", eDialogStr, "Select", "Back");
 		}
 		case 1:
 		{
@@ -35246,7 +35264,7 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 				PlayerInfo[playerid][Arrests] >= 50 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Arrests] >= 175 ? availCol : unavailCol);
 
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", eDialogStr, "Select", "Exit");
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Secondary", eDialogStr, "Select", "Back");
 		}
 		case 2:
 		{
@@ -35261,7 +35279,7 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 				PlayerInfo[playerid][Kills] >= 2000 ? availCol : unavailCol,
 				PlayerInfo[playerid][Score] >= 3000 ? availCol : unavailCol);
 
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Heavy/Perk 1", eDialogStr, "Select", "Exit");
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Heavy/Perk 1", eDialogStr, "Select", "Back");
 		}
 		case 3:
 		{
@@ -35274,7 +35292,7 @@ Dialog:LOADOUT_COP_CUSTOM(playerid, response, listitem, inputtext[])
 				PlayerInfo[playerid][Arrests] >= 50 ? availCol : unavailCol,
 				PlayerInfo[playerid][Score] >= 3000 ? availCol : unavailCol);
 
-			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", eDialogStr, "Select", "Exit");
+			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", eDialogStr, "Select", "Back");
 		}
 	}
 	return 1;
@@ -35300,7 +35318,7 @@ CMD:loadout(playerid, const params[])
 	new option[128], team[64];
 	if(sscanf(params, "s[256]S(N/A)[64]", option, team)) return Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
 				"Cop\n\
-				Fugitive", ">>", "Exit");	
+				Fugitive", ">>", "Exit");
 	if(!strcmp(option, "cop"))
 	{
 		Dialog_Show(playerid, LOADOUT_COP, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
@@ -35312,7 +35330,7 @@ CMD:loadout(playerid, const params[])
 			Silenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
 			Deagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
 			SWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
-			Bomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");
+			Bomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Back");
 	}
 	else if(!strcmp(option, "fugitive"))
 	{
@@ -35325,7 +35343,7 @@ CMD:loadout(playerid, const params[])
 			Tec9, Silenced 9MM, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
 			AK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
 			UZI, Shotgun, M4, 1 Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
-			Extra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");
+			Extra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Back");
 	}
 	else if(!strcmp(option, "sell"))
 	{
