@@ -34160,6 +34160,42 @@ Dialog:BUYLOADOUT(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+Dialog:MAIN_LOADOUT(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	switch(listitem)
+	{
+		case 0:
+		{
+			Dialog_Show(playerid, LOADOUT_COP, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
+			"Items\tRequirements\n\
+			{009dff}Custom Loadout\t{009dff}Free/Progression\n\
+			M4, Shotgun, Deagle\tDefault/Free\n\
+			Shotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
+			Deagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
+			Silenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
+			Deagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
+			SWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
+			Bomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");
+		}
+		case 1:
+		{
+			Dialog_Show(playerid, LOADOUT_FUGI, DIALOG_STYLE_TABLIST_HEADERS, "Fugitive Loadout", \
+			"Items\tRequirements\n\
+			{ff3d3d}Custom Loadout\t{ff3d3d}Free/Progression\n\
+			AK, Shotgun, Deagle\tDefault/Free\n\
+			Shotgun, Deagle, Bat, 1 Molotov\t2,500 Tokens & 500 Score\n\
+			AK, Deagle, Rifle, Bat, 1 Molotov\t5,000 Tokens & 1000 Score\n\
+			Tec9, Silenced 9MM, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
+			AK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
+			UZI, Shotgun, M4, 1 Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
+			Extra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");
+		}
+	}
+	return 1;
+}
+
 Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 {
 	if(!response)
@@ -34169,13 +34205,14 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 	{
 		case 0:
 		{
-			PlayerInfo[playerid][LoadoutCop] = 0;
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are on the default loadout now.");
+			PlayerInfo[playerid][LoadoutCop] = -1;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are on your custom loadout, use /loadout customize cop to edit it.");
+			showCopCustomize(playerid);
 		}
 		case 1:
 		{
-			PlayerInfo[playerid][LoadoutCop] = -1;
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are on your custom loadout, use /loadout customize cop to edit it.");
+			PlayerInfo[playerid][LoadoutCop] = 0;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are on the default loadout now.");
 		}
 		case 2:
 		{
@@ -34286,13 +34323,15 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 	{
 		case 0:
 		{
-			PlayerInfo[playerid][LoadoutFugitive] = 0;
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are on the default loadout now.");
+			PlayerInfo[playerid][LoadoutFugitive] = -1;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are on your custom loadout, use /loadout customize fugitive to edit it.");
+			showFugiCustomize(playerid);
 		}
 		case 1:
 		{
-			PlayerInfo[playerid][LoadoutFugitive] = -1;
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are on your custom loadout, use /loadout customize fugitive to edit it.");
+
+			PlayerInfo[playerid][LoadoutFugitive] = 0;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are on the default loadout now.");
 		}
 		case 2:
 		{
@@ -35259,32 +35298,34 @@ CMD:stimbullet(playerid, const params[])
 CMD:loadout(playerid, const params[])
 {
 	new option[128], team[64];
-	if(sscanf(params, "s[256]S(N/A)[64]", option, team)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout <cop/fugitive/sell/customize>");
+	if(sscanf(params, "s[256]S(N/A)[64]", option, team)) return Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
+				"Cop\n\
+				Fugitive", ">>", "Exit");	
 	if(!strcmp(option, "cop"))
 	{
 		Dialog_Show(playerid, LOADOUT_COP, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
-			"ID\tItems\tRequirements\n\
-			0\tM4, Shotgun, Deagle\tDefault/Free\n\
-			-1\tUser Defined\tFree/Progression\n\
-			4\tShotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
-			5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
-			6\tSilenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
-			7\tDeagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
-			10\tSWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
-			12\tBomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");
+			"Items\tRequirements\n\
+			{009dff}Custom Loadout\t{009dff}Free/Progression\n\
+			M4, Shotgun, Deagle\tDefault/Free\n\
+			Shotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
+			Deagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
+			Silenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
+			Deagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
+			SWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
+			Bomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");
 	}
 	else if(!strcmp(option, "fugitive"))
 	{
 		Dialog_Show(playerid, LOADOUT_FUGI, DIALOG_STYLE_TABLIST_HEADERS, "Fugitive Loadout", \
-			"ID\tItems\tRequirements\n\
-			0\tAK, Shotgun, Deagle\tDefault/Free\n\
-			-1\tUser Defined\tFree/Progression\n\
-			1\tShotgun, Deagle, Bat, 1 Molotov\t2,500 Tokens & 500 Score\n\
-			2\tAK, Deagle, Rifle, Bat, 1 Molotov\t5,000 Tokens & 1000 Score\n\
-			3\tTec9, Silenced 9MM, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
-			8\tAK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
-			{C0C0C0}9\tUZI, Shotgun, M4, 1 Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
-			11\tExtra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");
+			"Items\tRequirements\n\
+			{ff3d3d}Custom Loadout\t{ff3d3d}Free/Progression\n\
+			AK, Shotgun, Deagle\tDefault/Free\n\
+			Shotgun, Deagle, Bat, 1 Molotov\t2,500 Tokens & 500 Score\n\
+			AK, Deagle, Rifle, Bat, 1 Molotov\t5,000 Tokens & 1000 Score\n\
+			Tec9, Silenced 9MM, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
+			AK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
+			UZI, Shotgun, M4, 1 Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
+			Extra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");
 	}
 	else if(!strcmp(option, "sell"))
 	{
@@ -35292,26 +35333,26 @@ CMD:loadout(playerid, const params[])
 		if(!strcmp(team, "fugitive"))
 		{
 			Dialog_Show(playerid, LOADOUT_FUGI_SELL, DIALOG_STYLE_TABLIST_HEADERS, "Fugitive Loadout", \
-				"ID\tItems\tRequirements\n\
-				0\tAK, Shotgun, Deagle\tDefault/Free\n\
-				1\tShotgun, Deagle, Bat, 1 Molotov\t2,500 Tokens & 500 Score\n\
-				2\tAK, Deagle, Rifle, Bat, 1 Molotov\t5,000 Tokens & 1000 Score\n\
-				3\tTec9, Silenced 9MM, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
-				8\tAK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
-				{C0C0C0}9\tUZI, Shotgun, M4, 1x Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
-				11\tExtra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");			
+				"Items\tRequirements\n\
+				AK, Shotgun, Deagle\tDefault/Free\n\
+				Shotgun, Deagle, Bat, 1 Molotov\t2,500 Tokens & 500 Score\n\
+				AK, Deagle, Rifle, Bat, 1 Molotov\t5,000 Tokens & 1000 Score\n\
+				Tec9, Silenced 9MM, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
+				AK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
+				{C0C0C0}UZI, Shotgun, M4, 1x Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
+				Extra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");			
 		}
 		else if(!strcmp(team, "cop"))
 		{
 			Dialog_Show(playerid, LOADOUT_COP_SELL, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
-				"ID\tItems\tRequirements\n\
-				0\tM4, Shotgun, Deagle\tDefault/Free\n\
-				4\tShotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
-				5\tDeagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
-				6\tSilenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
-				7\tDeagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
-				10\tSWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
-				12\tBomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");			
+				"Items\tRequirements\n\
+				M4, Shotgun, Deagle\tDefault/Free\n\
+				Shotgun, Deagle, Rifle\t8,000 Tokens & 1500 Score\n\
+				Deagle, SPAS-12\t10,000 Tokens & 2000 Score\n\
+				Silenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
+				Deagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
+				SWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
+				Bomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");			
 		}
 		else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout sell <cop/fugitive>");
 	}
@@ -35337,7 +35378,9 @@ CMD:loadout(playerid, const params[])
 	}
 	else
 	{
-	    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout <cop/fugitive/sell/customize>");
+	    return Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
+				"Cop\n\
+				Fugitive", ">>", "Exit");	
 	}
 	
 	return 1;
