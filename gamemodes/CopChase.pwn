@@ -9480,10 +9480,24 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][CustomLoadoutCop][0], PlayerInfo[playerid][CustomLoadoutCop][1], PlayerInfo[playerid][CustomLoadoutCop][2], \
 	PlayerInfo[playerid][CustomLoadoutCop][3]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `CarEquipment` = %d, `UnlockedCarEquipment` = '%e', `CustomLoadout` = '%e'", DB_Query, PlayerInfo[playerid][CarEquipment], PlayerInfo[playerid][UnlockedCarEquipment], \
-	eCustomLoadoutStr);
+	new result[4] = {0, 0, 0, 0};
+	if(BeanbagKey[playerid] == true) {
+		result[0] = 1;
+	}
+	else if(EnterExitKey[playerid] == true) {
+		result[1] = 1;
+	}
+	else if(LockUnlockKey[playerid] == true) {
+		result[2] = 1;
+	}
+	else if(MegaphoneKey[playerid] == true) {
+		result[3] = 1;
+	}
+	new keybindsOption[64];
+	format(keybindsOption, sizeof(keybindsOption), "%d/%d/%d/%d", result[0], result[1], result[2], result[3]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DonatorWheels` = %d", DB_Query, PlayerInfo[playerid][DonatorWheels]);
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `CarEquipment` = %d, `UnlockedCarEquipment` = '%e', `CustomLoadout` = '%e', `KeyBinds` = '%e'", DB_Query, PlayerInfo[playerid][CarEquipment], PlayerInfo[playerid][UnlockedCarEquipment], \
+	eCustomLoadoutStr, keybindsOption);
 
 	if(disconnect == true)
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
@@ -23966,7 +23980,9 @@ CMD:omute(playerid, const params[])
 	
 	if(!sscanf(params, "s[256]ds[256]", namez, minutes, reason))
 	{
-        new string[512];
+		if(GetPlayerIDFromName(namez) != INVALID_PLAYER_ID) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} That player is online! Their ID is %d.", GetPlayerIDFromName(namez));
+        
+		new string[512];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
 		new Cache: cache = mysql_query(Database, string);
 		cache_set_active(cache);
@@ -24015,7 +24031,9 @@ CMD:owarn(playerid, const params[])
 	
 	if(!sscanf(params, "s[256]s[64]", namez, reason))
 	{
-        new string[512];
+		if(GetPlayerIDFromName(namez) != INVALID_PLAYER_ID) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} That player is online! Their ID is %d.", GetPlayerIDFromName(namez));
+        
+		new string[512];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
 		new Cache: cache = mysql_query(Database, string);
 		cache_set_active(cache);
@@ -43740,16 +43758,18 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Added a brand new interior for RotX's house - mapped by tw1tch & edited by CodeName420.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PAINKILLERS{ffffff} - when consumed, your health will slowly regenerate & you'll be able to freely move around.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/keybinds{ffffff} which allows you to toggle any keybind.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}CODE REDEEMING{ffffff} system, it will be easier and faster now to receive your donation perk.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added /settp parameters to disable whether an interior has a boombox & whether its entrance can be barricaded or not.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] {ffff00}/owarn{ffffff} - for warning offline players ; {ffff00}/omute{ffffff} - for muting offline players.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added {ffff00}/rforceautojoin{ffffff} to force autojoin for players in a specified range. Good for custom events.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Modified the (/loadout) menu, it is now easier to change and customize your loadouts.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used in Hood Defense event.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Shotgun & Combat Shotgun have been buffed slightly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Changed the way ALL animations work - they SHOULD no longer freeze the player & stay 'stuck' after the anim is finished / will loop properly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Completely changed the anti C-bug system. The new system allows crouch shooting, however c-bugging like a cracker is still not possible.\n");
     strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fugitives can no longer use (/lobby) while beanbagged/tazed.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where clan war members would get unfrozen when the copchase starts.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where donators could use (/selfrevive) while already getting revived by another player.\n");
@@ -46406,7 +46426,8 @@ CMD:redeem(playerid, const parmas[])
 {
 	Dialog_Show(playerid, CODE_REDEEM, DIALOG_STYLE_INPUT, "Code Redeeming", \
 	"{ffffff}You must enter a code to redeem your prize.\n\
-	{00FF00}-{ffffff} Code is received upon donation or given by Management team.", "Redeem", "Cancel");
+	{00FF00}-{ffffff} Code is received upon donation or given by {AB0707}Management team{FFFFFF}.\n\n\
+	Report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned{ffffff}.", "Redeem", "Cancel");
 	return 1;
 }
 
@@ -46416,7 +46437,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 	
 	if(strlen(inputtext) > 20)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error, code maximum length is 20 characters.");
 	
-	new redeem[512];
+	new redeem[68];
 	mysql_format(Database, redeem, sizeof(redeem), "SELECT * FROM `codes` WHERE `Code` = '%e'", inputtext);
 	new Cache:codeCache = mysql_query(Database, redeem, true);
 	if(!cache_num_rows())
@@ -46553,7 +46574,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 				}
 			}
 		}
-		new codeQuery[512];
+		new codeQuery[128];
 		if(uses == 0)
 		{
 			mysql_format(Database, codeQuery, sizeof(codeQuery), "DELETE FROM `codes` WHERE `Code` = '%e'", inputtext);
@@ -48886,8 +48907,9 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name_int(0, "SniperKills", PlayerInfo[playerid][SniperKills]);
 		cache_get_value_name_int(0, "BombKills", PlayerInfo[playerid][BombKills]);
 
-		new customLoadoutStr[128];
+		new customLoadoutStr[128], keybindsOption[128];
 		cache_get_value_name(0, "CustomLoadout", customLoadoutStr, 128);
+		cache_get_value_name(0, "KeyBinds", keybindsOption, 128);
 
 		new loadoutSep[2][64], loadoutVals[4][4];
         strexplode(loadoutSep, customLoadoutStr, "|");
@@ -48903,7 +48925,24 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		PlayerInfo[playerid][CustomLoadoutCop][1] = strval(loadoutVals[1]);
 		PlayerInfo[playerid][CustomLoadoutCop][2] = strval(loadoutVals[2]);
 		PlayerInfo[playerid][CustomLoadoutCop][3] = strval(loadoutVals[3]);
-		
+
+		new keybindsVal[64][32];
+		new bool:results[4] = {false, false, false, false};
+
+		strexplode(keybindsVal, keybindsOption, "/");
+		for(new i = 0; i < 4; i++)
+		{
+			if(strval(keybindsVal[i]) == 1)
+			{
+				results[i] = true;
+			}
+		}
+
+		BeanbagKey[playerid] = results[0];
+		EnterExitKey[playerid] = results[1];
+		LockUnlockKey[playerid] = results[2];
+		MegaphoneKey[playerid] = results[3];
+				
 		PlayerInfo[playerid][TurkWhitelist] = -1;
 		format(PlayerVerify[playerid][DiscordID], 256, "0");
 		format(PlayerVerify[playerid][VerifyCode], 256, "00000");
