@@ -35434,12 +35434,8 @@ CMD:loadout(playerid, const params[])
 		return Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
 				"Cop\n\
 				Fugitive\n\
-<<<<<<< Updated upstream
 				Sell", "Select", "Exit");
 	}
-=======
-				Sell", ">>", "Exit");
->>>>>>> Stashed changes
 	if(!strcmp(option, "cop"))
 	{
 		Dialog_Show(playerid, LOADOUT_COP, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
@@ -46499,6 +46495,20 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 				{
 					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error occured while receiving the tokens, contact an administrator. (ERROR: 2)");
 					// ERROR 2 = tokens value is invalid (equals 0 or below 0), database error while generating the code.
+				}
+			}
+			case 4:
+			{
+				if(value > 0)
+				{
+					PlayerInfo[playerid][Score] += value;
+					SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %d score.", value);
+					uses--;
+				}
+				else
+				{
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error occured while receiving the score, contact an administrator. (ERROR: 3)");
+					// ERROR 3 = tokens value is invalid (equals 0 or below 0), database error while generating the code.
 				}
 			}
 		}
