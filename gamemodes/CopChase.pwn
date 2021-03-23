@@ -34201,7 +34201,7 @@ Dialog:LOADOUT_COP(playerid, response, listitem, inputtext[])
 	if(!response) {
 		Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
 				"Cop\n\
-				Fugitive", ">>", "Exit");
+				Fugitive", "Select", "Exit");
 		return 1;
 	}
 
@@ -34323,7 +34323,7 @@ Dialog:LOADOUT_FUGI(playerid, response, listitem, inputtext[])
 	if(!response) {
 		Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
 				"Cop\n\
-				Fugitive", ">>", "Exit");
+				Fugitive", "Select", "Exit");
 		return 1;
 	}
 
@@ -35342,7 +35342,7 @@ CMD:loadout(playerid, const params[])
 	new option[128], team[64];
 	if(sscanf(params, "s[256]S(N/A)[64]", option, team)) return Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
 				"Cop\n\
-				Fugitive", ">>", "Exit");
+				Fugitive", "Select", "Exit");
 	if(!strcmp(option, "cop"))
 	{
 		Dialog_Show(playerid, LOADOUT_COP, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
@@ -35422,7 +35422,7 @@ CMD:loadout(playerid, const params[])
 	{
 	    return Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
 				"Cop\n\
-				Fugitive", ">>", "Exit");	
+				Fugitive", "Select", "Exit");	
 	}
 	
 	return 1;
