@@ -26309,7 +26309,7 @@ CMD:mapspawns(playerid, const params[])
 	new cnt = 0;
 	foreach(new sp : MapSpawns)
 	{
-		if(MapSpawn[sp][gmID] == mapid)
+		if(MapSpawn[sp][gmID] == GameMap[mapid][MapID])
 		{	
 			SendClientMessageEx(playerid, COLOR_BLACK, "------------------------------");
 			SendClientMessageEx(playerid, COLOR_BLACK, "{ffff00}ID:{ffffff}[%d] {00ff00}| {ffff00}Team:{ffffff}[%d]", sp, MapSpawn[sp][TeamID]);
