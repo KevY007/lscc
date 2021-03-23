@@ -19768,6 +19768,7 @@ CMD:god(playerid, const params[])
 }
 CMD:vehiclegod(playerid, const params[])
 {
+	if(PlayerInfo[playerid][Admin] < 4)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
 	if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any vehicle.");
     new vehicleid = GetPlayerVehicleID(playerid);
 	new vHP = 999999999;
