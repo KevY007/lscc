@@ -12032,6 +12032,15 @@ CMD:setskinall(playerid, const params[])
     AdminMsgToAll(sprintf("%s has set everyone's skin to %d .", PlayerName(playerid, true), hp));
 	return 1;
 }
+CMD:setskinlobby(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+    new hp; // hp = skin ID
+    if (sscanf(params, "i", hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setskinlobby [ID]");
+    foreach(new id : Player) if(IsPlayerSpawned(id) && PlayerInfo[id][LoggedIn] == true && PlayerInfo[id][inGame] == false && PlayerInfo[id][currentTeam] == 0 && inDM[id] == -1) SetPlayerSkin(id, hp);
+    AdminMsgToAll(sprintf("%s has set everyone in lobby skin to %d .", PlayerName(playerid, true), hp));
+	return 1;
+}
 CMD:settime(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
@@ -43067,8 +43076,8 @@ CMD:acmds(playerid)
     if(PlayerInfo[playerid][Admin] >= 3)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getip /arevive /ogetip /oipban /viewloginhistory /checkip", AdminLevelNameEx(3, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /givegun /getgpci /ogetgpci /serverlogs /resetderby", AdminLevelNameEx(3, true)));
-    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /removeallvehs /setteamar", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /giveguntolobby /givegun /getgpci /ogetgpci /serverlogs /resetderby", AdminLevelNameEx(3, true)));
+    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /setskinlobby /removeallvehs /setteamar", AdminLevelNameEx(3, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /ocheckstats /setteamhp /playerstatus /gamemodifiers", AdminLevelNameEx(3, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 4)
