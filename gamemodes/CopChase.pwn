@@ -23904,7 +23904,7 @@ CMD:oban(playerid, const params[])
 CMD:ounjail(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new namez[24], accid;
+	new namez[24];
 	if(!sscanf(params, "s[24]", namez))
 	{
         new string[512];
@@ -30146,7 +30146,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			Log("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(damagedid), \
 			GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
 
-			Log("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", TimeDate(), PlayerName(playerid), \
+			Log("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(playerid), \
 			GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
 		}
 	}
