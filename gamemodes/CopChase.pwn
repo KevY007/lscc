@@ -23904,7 +23904,7 @@ CMD:oban(playerid, const params[])
 CMD:ounjail(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new namez[24];
+	new namez[24], accid;
 	if(!sscanf(params, "s[24]", namez))
 	{
         new string[512];
