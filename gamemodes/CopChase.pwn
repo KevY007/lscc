@@ -23913,10 +23913,11 @@ CMD:ounjail(playerid, const params[])
 		cache_set_active(cache);
 		if(cache_num_rows())
 		{
-			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME], accid;
+			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME];
 			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
 			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
 			cache_get_value_name_int(0, "ID", accid);
+
 			strreplace(name, "_", " ");
 	       
 	        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
