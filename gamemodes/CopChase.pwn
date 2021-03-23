@@ -34636,11 +34636,13 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					{
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = 0;
+						showFugiCustomize(playerid);
 					}
 					case 1: // Desert Eagle
 					{
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout handgun set to {FFFFFF}Deagle.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 2: // Colt .45
 					{
@@ -34648,6 +34650,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout handgun set to {FFFFFF}Colt .45.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 3: // SDPistol
 					{
@@ -34655,6 +34658,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout handgun set to {FFFFFF}SD Pistol.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 4: // Tec9
 					{
@@ -34662,6 +34666,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout handgun set to {FFFFFF}Tec9.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 5: // Uzi
 					{
@@ -34669,6 +34674,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout handgun set to {FFFFFF}UZI.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 				}
 			}
@@ -34680,12 +34686,14 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					{
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = 0;
+						showFugiCustomize(playerid);
 					}
 					case 1: // Shotgun
 					{
 						if(PlayerInfo[playerid][CustomLoadoutFugi][2] == 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have Shotgun in Heavy/Perk section, you cannot have two shotguns.");
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}Shotgun.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 2: // AK47
 					{
@@ -34693,6 +34701,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}AK47.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 3: // M4
 					{
@@ -34700,6 +34709,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}M4.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 4: // MP5
 					{
@@ -34707,6 +34717,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}MP5.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 5: // SPAS12
 					{
@@ -34715,6 +34726,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}SPAS12.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 6: // Sawed-off
 					{
@@ -34722,6 +34734,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout secondary set to {FFFFFF}Sawed Off.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 				}
 			}
@@ -34733,6 +34746,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					{
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = 0;
+						showFugiCustomize(playerid);
 					}
 					case 1: // County Rifle
 					{
@@ -34740,6 +34754,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}County Rifle.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 2: // Shotgun
 					{
@@ -34749,6 +34764,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}Shotgun.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 3: // +1 Grenade
 					{
@@ -34756,6 +34772,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}+1 Grenade.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 4: // +1 Molotov
 					{
@@ -34763,6 +34780,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}+1 Molotov.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 5: // +1 CarBomb
 					{
@@ -34770,6 +34788,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}+1 CarBomb.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 6: // +1 Jammer Level
 					{
@@ -34777,6 +34796,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout heavy/perk set to {FFFFFF}+1 Jammer Level.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 				}
 			}
@@ -34788,6 +34808,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					{
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = 0;
+						showFugiCustomize(playerid);
 					}
 					case 1: // +1 Grenade
 					{
@@ -34795,6 +34816,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}+1 Grenade.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 2: // +1 Molotov
 					{
@@ -34802,6 +34824,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}+1 Molotov.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 3: // +1 CarBomb
 					{
@@ -34809,6 +34832,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}+1 CarBomb.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 4: // +1 Jammer Level
 					{
@@ -34816,6 +34840,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}+1 Jammer Level.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 5: // 1x Explosive Bullet
 					{
@@ -34824,6 +34849,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}1x Explosive Bullet.");
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}This item can be used by /reload.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 					case 6: // 250 AR
 					{
@@ -34831,6 +34857,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}250 AR.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
+						showFugiCustomize(playerid);
 					}
 				}
 			}
@@ -34851,11 +34878,13 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					{
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = 0;
+						showCopCustomize(playerid);
 					}
 					case 1: // Desert Eagle
 					{
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout handgun set to {FFFFFF}Deagle.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 2: // SDPistol
 					{
@@ -34863,6 +34892,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout handgun set to {FFFFFF}SDPistol.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 3: // Tec9
 					{
@@ -34870,6 +34900,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout handgun set to {FFFFFF}Tec9.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 4: // Uzi
 					{
@@ -34877,6 +34908,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout handgun set to {FFFFFF}Uzi.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 5: // Colt .45
 					{
@@ -34884,6 +34916,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout handgun set to {FFFFFF}Colt .45.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 				}
 			}
@@ -34895,12 +34928,14 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					{
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = 0;
+						showCopCustomize(playerid);
 					}
 					case 1: // Shotgun
 					{
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}Shotgun.");
 						if(PlayerInfo[playerid][CustomLoadoutCop][2] == 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have Shotgun in Heavy/Perk section, you cannot have two shotguns.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 2: // M4
 					{
@@ -34908,6 +34943,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}M4.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 3: // AK47
 					{
@@ -34915,6 +34951,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}AK47.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 4: // MP5
 					{
@@ -34922,6 +34959,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}MP5.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 5: // SPAS12
 					{
@@ -34930,6 +34968,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}SPAS12.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 6: // Sawed-off
 					{
@@ -34937,6 +34976,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout secondary set to {FFFFFF}Sawed Off.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 				}
 			}
@@ -34948,6 +34988,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					{
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = 0;
+						showCopCustomize(playerid);
 					}
 					case 1: // County Rifle
 					{
@@ -34955,6 +34996,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}County Rifle.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 2: // Donator shotgun
 					{
@@ -34964,6 +35006,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}Shotgun.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 3: // +3 Beanbag Rounds
 					{
@@ -34971,6 +35014,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+3 Beanbag Rounds.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 4: // +3m Beanbag Range
 					{
@@ -34978,6 +35022,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+3m Beanbag Range.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 5: // +1 STIM shot
 					{
@@ -34985,6 +35030,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout heavy/perk set to {FFFFFF}+1 STIM shot.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 				}
 			}
@@ -34996,6 +35042,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					{
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> {FFFFFF}Slot cleared.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = 0;
+						showCopCustomize(playerid);
 					}
 					case 1: // Only 1s to deploy beanbag
 					{
@@ -35003,6 +35050,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}1s beanbag deploy time.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 2: // +10m Beanbag Range
 					{
@@ -35010,6 +35058,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}+3m beanbag range.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 3: // Heavy Armour & Bomb Suit
 					{
@@ -35017,6 +35066,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}Bomb Suit + Heavy AR.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 					case 4: // +1 STIM shot
 					{
@@ -35024,6 +35074,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Cop custom loadout 2nd perk set to {FFFFFF}+1 STIM shot.");
 						PlayerInfo[playerid][CustomLoadoutCop][ld_section] = listitem;
+						showCopCustomize(playerid);
 					}
 				}
 			}
@@ -36277,6 +36328,24 @@ UnlockAchievementForPlayer(playerid, prize, msg[])
 	GivePlayerTokens(playerid, prize);
 	PlayerInfo[playerid][Score] += 5;
 	return 1;
+}
+
+showFugiCustomize(playerid)
+{
+	Dialog_Show(playerid, LOADOUT_FUGI_CUSTOM, DIALOG_STYLE_LIST, "Custom Fugitive Loadout", \
+				"Handgun Slot\n\
+				Secondary Slot\n\
+				Heavy/Perk One\n\
+				Perk Two", ">>", "Exit");
+}
+
+showCopCustomize(playerid)
+{
+	Dialog_Show(playerid, LOADOUT_COP_CUSTOM, DIALOG_STYLE_LIST, "Custom Cop Loadout", \
+				"Handgun Slot\n\
+				Secondary Slot\n\
+				Heavy/Perk One\n\
+				Perk Two", ">>", "Exit");
 }
 
 CMD:damages(playerid, const params[])
