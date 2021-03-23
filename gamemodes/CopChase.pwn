@@ -35535,7 +35535,7 @@ CMD:loadout(playerid, const params[])
 			SendClientMessageEx(playerid, COLOR_COP, "|________________________[ Loadout Sell Help ]________________________|");
 			SendClientMessageEx(playerid, COLOR_STATS, "| /loadout sell cop - Sell cop loadouts");
 			SendClientMessageEx(playerid, COLOR_STATS, "| /loadout sell fugitive - Sell fugitive loadouts");
-			SendClientMessageEx(playerid, COLOR_COP, "|________________________[ Loadout Help ]________________________|");
+			SendClientMessageEx(playerid, COLOR_COP, "|________________________[ Loadout Sell Help ]________________________|");
 			return Dialog_Show(playerid, LOADOUT_SELL_SELECTION, DIALOG_STYLE_LIST, "Loadout Sell Selection", \
 				"Cop\n\
 				Fugitive", "Select", "Back");
