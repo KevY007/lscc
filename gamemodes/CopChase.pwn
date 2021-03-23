@@ -231,6 +231,7 @@ new FakeKillDeaths[MAX_PLAYERS];
 new bool:BeanbagKey[MAX_PLAYERS];
 new bool:EnterExitKey[MAX_PLAYERS];
 new bool:LockUnlockKey[MAX_PLAYERS];
+new bool:MegaphoneKey[MAX_PLAYERS];
 
 
 new bool:h_drivebying[MAX_PLAYERS];
@@ -13040,6 +13041,7 @@ CMD:bodybag(playerid, const params[])
 			}
 		}
 		if(targetCorpse == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not near a corpse that can be bodybagged!");
+		if(playerWounded[playerid] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Failed to bodybag: You are wounded.");
 
   		SetTimerEx("CompletePlayerBodybag", 5000, false, "ddi", targetCorpse, playerid,1);
 
@@ -16770,6 +16772,7 @@ public OnPlayerConnect(playerid)
 	beingCuffed[playerid] = -1;
 	beingDragged[playerid] = -1;
 	beingRevived[playerid] = -1;
+	selfReviving[playerid] = false;
 	isReviving[playerid] = false;
 	isHotwiring[playerid] = false;
 	InitMappings(playerid);
@@ -18390,6 +18393,7 @@ public PlayerActionTimer(playerid, action_type, target)
 				isRobbingCar[playerid] = false;			
 				inPainkillerEffect[playerid] = false;	
 				isRobbingPlayer[playerid] = -1;
+				isRobbingTeleport[playerid] = -1;
 			}
 		}
 		else if(!cancelledAction[playerid])
@@ -21913,6 +21917,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	BeanbagKey[playerid] = true;
 	EnterExitKey[playerid] = true;
 	LockUnlockKey[playerid] = true;
+	MegaphoneKey[playerid] = true;
 	format(PlayerInfo[playerid][Email], 321, "N/A");
 	format(PlayerInfo[playerid][MusicKit], 321, "https://iradeo.com/stream/160195.pls");
 	SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
@@ -24967,10 +24972,11 @@ CMD:keybinds(playerid, const params[])
 	
 	new strDlg[512];
 	format(strDlg, 512, "Keybind\tStatus\n");
-	strcat(strDlg, sprintf("Beanbag/Tazer keybind\t%s\n", BeanbagKey[playerid] ? enabled : disabled));
-	strcat(strDlg, sprintf("Enter/Exit keybind\t%s\n", EnterExitKey[playerid] ? enabled : disabled));
-	strcat(strDlg, sprintf("Lock/Unlock vehicle keybind\t%s\n", LockUnlockKey[playerid] ? enabled : disabled));
-	Dialog_Show(playerid, KEYBINDS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Keybinds Settings", strDlg, "Ok", "");
+	strcat(strDlg, sprintf("Beanbag/Tazer (Y) keybind\t%s\n", BeanbagKey[playerid] ? enabled : disabled));
+	strcat(strDlg, sprintf("Enter/Exit (H) keybind\t%s\n", EnterExitKey[playerid] ? enabled : disabled));
+	strcat(strDlg, sprintf("Lock/Unlock vehicle (N) keybind\t%s\n", LockUnlockKey[playerid] ? enabled : disabled));
+	strcat(strDlg, sprintf("Megaphone (LCTRL) keybind\t%s\n", MegaphoneKey[playerid] ? enabled : disabled));
+	Dialog_Show(playerid, KEYBINDS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Keybinds Settings", strDlg, "Toggle", "Cancel");
 	return 1;
 }
 
@@ -24979,28 +24985,28 @@ Dialog:KEYBINDS(playerid, response, listitem, inputtext[])
 	if(!response) return 1;
 
 	new enabled[24] = "{00FF33}ON{FFFFFF}", disabled[24] = "{FF0000}OFF{FFFFFF}";
-	new strDlg[512];
-	format(strDlg, 512, "Keybind\tStatus\n");
-	strcat(strDlg, sprintf("Beanbag/Tazer keybind\t%s\n", BeanbagKey[playerid] ? enabled : disabled));
-	strcat(strDlg, sprintf("Enter/Exit keybind\t%s\n", EnterExitKey[playerid] ? enabled : disabled));
-	strcat(strDlg, sprintf("Lock/Unlock vehicle keybind\t%s\n", LockUnlockKey[playerid] ? enabled : disabled));
 
 	switch(listitem)
 	{
 		case 0:
 		{
 			BeanbagKey[playerid] = !BeanbagKey[playerid];
-			Dialog_Show(playerid, KEYBINDS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Keybinds Settings", strDlg, "Toggle", "Cancel");
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You toggled your beanbag keybind and it is now (%s).", BeanbagKey[playerid] ? enabled : disabled);
 		}
 		case 1:
 		{
 			EnterExitKey[playerid] = !EnterExitKey[playerid];
-			Dialog_Show(playerid, KEYBINDS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Keybinds Settings", strDlg, "Toggle", "Cancel");
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You toggled your enter and exit keybind and it is now (%s).", EnterExitKey[playerid] ? enabled : disabled);
 		}
 		case 2:
 		{
 			LockUnlockKey[playerid] = !LockUnlockKey[playerid];
-			Dialog_Show(playerid, KEYBINDS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Keybinds Settings", strDlg, "Toggle", "Cancel");
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You toggled your vehicle lock and unlock keybind and it is now (%s).", LockUnlockKey[playerid] ? enabled : disabled);
+		}
+		case 3:
+		{
+			MegaphoneKey[playerid] = !MegaphoneKey[playerid];
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You toggled your megaphone keybind and it is now (%s).", MegaphoneKey[playerid] ? enabled : disabled);
 		}
 	}
 	return 1;
@@ -28029,6 +28035,7 @@ StopGame(reason)
 		canPlayaGetFinished[i] = false;
 		beingDragged[i] = -1;
 		beingRevived[i] = -1;
+		selfReviving[i] = false;
 		isReviving[i] = false;
 		isHotwiring[i] = false;
 		Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_GOLD, " ");
@@ -30457,7 +30464,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		}
 		if(IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][currentTeam] == 1)
 		{
-			if(newkeys &  KEY_ACTION)
+			if((newkeys &  KEY_ACTION) && MegaphoneKey[playerid] == true)
 			{
 				new msg = random(7);
 				switch(msg)
@@ -35427,8 +35434,12 @@ CMD:loadout(playerid, const params[])
 		return Dialog_Show(playerid, MAIN_LOADOUT, DIALOG_STYLE_LIST, "Loadout Menu", \
 				"Cop\n\
 				Fugitive\n\
+<<<<<<< Updated upstream
 				Sell", "Select", "Exit");
 	}
+=======
+				Sell", ">>", "Exit");
+>>>>>>> Stashed changes
 	if(!strcmp(option, "cop"))
 	{
 		Dialog_Show(playerid, LOADOUT_COP, DIALOG_STYLE_TABLIST_HEADERS, "Cop Loadout", \
@@ -36120,7 +36131,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 					}
 				}
 			}
-			if(reason == 25 || reason == 26 || reason == 27)
+			else if(reason == 25 || reason == 26 || reason == 27)
 			{
 				PlayerInfo[killerid][ShotgunKills]++;
 				if(QuestContent[0] == QUEST_SHOTGUN)
@@ -36138,7 +36149,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 					}
 				}
 			}
-			if(reason == 28 || reason == 29 || reason == 32)
+			else if(reason == 28 || reason == 29 || reason == 32)
 			{
 				PlayerInfo[killerid][SMGKills]++;
 				if(QuestContent[0] == QUEST_SMG)
@@ -36155,7 +36166,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 					}
 				}
 			}
-			if(reason == 30 || reason == 31)
+			else if(reason == 30 || reason == 31)
 			{
 				PlayerInfo[killerid][RifleKills]++;
 				if(QuestContent[0] == QUEST_ASSAULT)
@@ -36172,7 +36183,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 					}
 				}
 			}
-			if(reason == 33 || reason == 34)
+			else if(reason == 33 || reason == 34)
 			{
 				PlayerInfo[killerid][SniperKills]++;
 				if(QuestContent[0] == QUEST_RIFLE)
@@ -48811,6 +48822,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name(0, "ToysUnlocked", PlayerInfo[playerid][ToysUnlocked], 1024);
 		cache_get_value_name(0, "LoadoutsUnlocked", PlayerInfo[playerid][LoadoutsUnlocked], 1024);
 
+		cache_get_value_name_int(0, "RoundsPlayed", PlayerInfo[playerid][RoundsPlayed]);
 		cache_get_value_name_int(0, "PistolKills", PlayerInfo[playerid][PistolKills]);
 		cache_get_value_name_int(0, "ShotgunKills", PlayerInfo[playerid][ShotgunKills]);
 		cache_get_value_name_int(0, "SmgKills", PlayerInfo[playerid][SMGKills]);
