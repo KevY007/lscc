@@ -46512,10 +46512,15 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 				}
 			}
 		}
+		new codeQuery[512];
 		if(uses == 0)
 		{
-			new codeQuery[512];
-			mysql_format(Database, codeQuery, sizeof codeQuery, "DELETE FROM `codes` WHERE `Code` = '%e'", inputtext);
+			mysql_format(Database, codeQuery, sizeof(codeQuery), "DELETE FROM `codes` WHERE `Code` = '%e'", inputtext);
+			mysql_tquery(Database, codeQuery);
+		}
+		else
+		{
+			mysql_format(Database, codeQuery, sizeof(codeQuery), "UPDATE `codes` SET `Uses` = %d WHERE `Code` = '%e'", uses, inputtext);
 			mysql_tquery(Database, codeQuery);
 		}
 		cache_delete(codeCache);
