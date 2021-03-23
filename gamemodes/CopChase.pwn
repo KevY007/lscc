@@ -35382,7 +35382,7 @@ CMD:loadout(playerid, const params[])
 				Tec9, Silenced 9MM, Bat, 1 Grenade\t7,500 Tokens & 1500 Score\n\
 				AK, Shotgun, SDPistol, 1 Car Bomb\t8,000 Tokens & 2000 Score\n\
 				{C0C0C0}UZI, Shotgun, M4, 1x Carbomb\t7,500 Tokens, 1.5k Score & Silver Donator\n\
-				Extra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Exit");			
+				Extra Armour (350 AR), Shotgun, Deagle\t9,500 Tokens & 1000 Score", "Select", "Back");			
 		}
 		else if(!strcmp(team, "cop"))
 		{
@@ -35394,7 +35394,7 @@ CMD:loadout(playerid, const params[])
 				Silenced 9MM, Shotgun\t7,500 Tokens & 2500 Score\n\
 				Deagle, Shotgun, MP5\t11,000 Tokens & 2500 Score\n\
 				SWAT Armour (255 AR), Shotgun, Deagle\t9,000 Tokens & 1000 Score\n\
-				Bomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Exit");			
+				Bomb Suit (prevents carbomb damage), Deagle, MP5\t7,500 tokens & 500 Score", "Select", "Back");			
 		}
 		else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] loadout sell <cop/fugitive>");
 	}
