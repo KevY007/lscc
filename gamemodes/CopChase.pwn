@@ -44286,7 +44286,7 @@ CMD:radio(playerid, const params[]) return cmd_setstation(playerid, params);
 CMD:setstation(playerid, const params[])
 {	
 	if(!IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][InsideTp] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
-	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
+	if(PlayerInfo[playerid][inGame] == false && !IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
 	if(!canBoombox[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please wait 5 seconds before using this again!");
 
 	RadioForAll[playerid] = false;
@@ -44358,7 +44358,7 @@ CMD:setstation(playerid, const params[])
 Dialog:CHOOSE_GENRE(playerid, response, listitem, inputtext[]){
 	if(!response) return 1;
 	if((!IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][InsideTp] == -1) && !RadioForAll[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
-	if(PlayerInfo[playerid][inGame] == false && !RadioForAll[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
+	if(PlayerInfo[playerid][inGame] == false && !RadioForAll[playerid] && !IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
 	if(!canBoombox[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please wait 15 seconds before using this again!");
 
 	static radioQ[256];
@@ -44384,7 +44384,7 @@ Dialog:CHOOSE_GENRE(playerid, response, listitem, inputtext[]){
 Dialog:CHOOSE_STATION(playerid, response, listitem, inputtext[]){
 	if(!response) return 1;
 	if((!IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][InsideTp] == -1) && !RadioForAll[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
-	if(PlayerInfo[playerid][inGame] == false && !RadioForAll[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
+	if(PlayerInfo[playerid][inGame] == false && !RadioForAll[playerid] && !IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
 	if(!canBoombox[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please wait 15 seconds before using this again!");
 
 	new sName[64];
