@@ -19120,16 +19120,17 @@ public PlayerActionTimer(playerid, action_type, target)
 								new gName[32];
 								GetWeaponName(gunID, gName, sizeof(gName));
 
-								new ammo, weaponid;
+								new ammo, weaponid, count = 0;
 								for (new c = 0; c < 13; c++)
 								{
 									GetPlayerWeaponData(playerid, c, weaponid, ammo);
-									if(weaponid != 24 && weaponid != 23 && weaponid != 22)
+									if(weaponid == 24 || weaponid == 23 || weaponid == 22)
 									{
-										GivePlayerWeapon(playerid, gunID, 50);
-										SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You found a %s with 50 bullets in the house!", gName);
+										count++;
 									}
 								}
+								GivePlayerWeapon(playerid, gunID, 50);
+								SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You found a %s with 50 bullets in the house!", gName);
 							}
 							GivePlayerTokens(playerid, tokens);
 							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens));
