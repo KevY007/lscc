@@ -1631,24 +1631,31 @@ ToggleMapActive(mapid, toggle)
 	return 1;
 }
 
-rspawn(gameMapCheck, teamidf=0)
+rspawn(mCheck, teamidf=0)
 {
-	if(gameMapCheck >= GMAP_BANKROB && gameMapCheck <= GMAP_HOODDEF) return 0;
+	if(mCheck >= GMAP_BANKROB && mCheck <= GMAP_HOODDEF) return 0;
 
-	new ret = -1;
+	new Iterator:goodSpawns<(MAX_SPAWNS_PER_MAP*MAX_GAMEMAPS)>;
 	new cnt = 0;
-	new bool:good = false;
-	do
+	foreach(new sp : MapSpawns)
 	{
-		printf("RSPAWN iteration %d : ret value is %d", cnt, ret);
-		if(cnt > 1600){ StopGame(0); break; }
+		if(MapSpawn[sp][gmID] == GameMap[mCheck][MapID])
+		{
+			if(MapSpawn[sp][TeamID] == teamidf)
+			{
+				Iter_Add(goodSpawns, sp);
+				cnt++;
+			}
+		}
+	}
+	if(cnt == 0)
+	{
+		SendAdminMessage(sprintf("Failed to get a proper spawn for map ID %d , team ID %d.", mCheck, teamidf));
+		StopGame(0);
+		return 0;
+	}
 
-		ret = Iter_Random(MapSpawns);
-		if(MapSpawn[ret][gmID] == GameMap[gameMapCheck][MapID] && MapSpawn[ret][TeamID] == teamidf) good = true;
-
-		cnt++;
-	} while(good == false);
-	return ret;
+	return Iter_Random(goodSpawns);
 }
 
 UnloadMapSpawnSafe(mapid, &next)
@@ -36282,9 +36289,12 @@ public OnPlayerDeath(playerid, killerid, reason)
 		{ // Won't spawn corpse in lobbies!
 			CreateCorpse(playerid);
 		}
-		if(IntRadioOn[PlayerInfo[playerid][InsideTp]] == true && PlayerInfo[playerid][InsideTp] != -1)
+		if(PlayerInfo[playerid][InsideTp] > -1)
 		{
-			StopAudioStreamForPlayer(playerid);
+			if(IntRadioOn[PlayerInfo[playerid][InsideTp]] == true)
+			{
+				StopAudioStreamForPlayer(playerid);
+			}
 		}
 	}
 
