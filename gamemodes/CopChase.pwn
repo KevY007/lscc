@@ -19129,8 +19129,11 @@ public PlayerActionTimer(playerid, action_type, target)
 										count++;
 									}
 								}
-								GivePlayerWeapon(playerid, gunID, 50);
-								SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You found a %s with 50 bullets in the house!", gName);
+								if(count == 0)
+								{
+									GivePlayerWeapon(playerid, gunID, 50);
+									SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You found a %s with 50 bullets in the house!", gName);
+								}
 							}
 							GivePlayerTokens(playerid, tokens);
 							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens));
@@ -29658,7 +29661,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(Iter_Contains(WarMembers, playerid)) damage = damage*1.35; // making it more fun kinda
 
-		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 8 && inDM[damagedid] == 8)) damage *= 2.75;
+		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 9 && inDM[damagedid] == 9)) damage *= 2.75;
 		if(GameModifier[ONE_SHOT_KILL] == true) damage = 69420.0;
 
 		if(GodMode[damagedid] == true)
