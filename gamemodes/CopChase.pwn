@@ -878,6 +878,7 @@ ToggleGameModifier(playerid, mod)
 }
 
 new bool:RadioForAll[MAX_PLAYERS];
+new bool:RadioForSelf[MAX_PLAYERS];
 
 enum ReportData
 {
@@ -1499,6 +1500,8 @@ enum MapData{
 };
 new GameMap[MAX_GAMEMAPS][MapData];
 new Iterator:GameMaps<MAX_GAMEMAPS>;
+new MapsDialogPage[MAX_PLAYERS];
+new LastMapShown[MAX_PLAYERS];
 
 #define GMAP_BANKROB 33
 #define GMAP_MANSION 34
@@ -15935,6 +15938,26 @@ CMD:stream(playerid, const params[])
 	if(!strcmp(url, "dayumboy")) format(url, 128, "https://k003.kiwi6.com/hotlink/ph8juljwkm/extremefeaturedzombie-nightmare.mp3");
     if(!strcmp(url, "uktop40")) format(url, 128, "http://relay2.181.fm:8070");
   	if(!strcmp(url, "uktop40ex")) format(url, 128, "http://relay.181.fm:8070");
+	if(!strcmp(url, "server"))
+	{
+		RadioForSelf[playerid] = true;
+		new Cache:radios = mysql_query(Database, "SELECT DISTINCT Genre FROM `Radio` LIMIT 15", true);
+		if(!cache_num_rows()){
+			cache_delete(radios);
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a senior admin+ to add some.");
+		}
+
+		new StationsDialog[1024];
+		for(new i = 0 ; i < cache_num_rows() ; i++){
+			new sGenre[64];
+			cache_get_value_name(i, "Genre", sGenre, 64);
+
+			strcat(StationsDialog, sprintf("%s\n", sGenre));
+		}
+		Dialog_Show(playerid, CHOOSE_GENRE, DIALOG_STYLE_LIST, "{9999ff}Choose a genre:", StationsDialog, "Select", "Cancel");
+		cache_delete(radios);	
+		return 1;
+	}	  
 	PlayAudioStreamForPlayer(playerid, url);
 	return 1;
 }
@@ -16459,6 +16482,8 @@ public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
+	MapsDialogPage[playerid] = 1;
+	LastMapShown[playerid] = 0;
 	JammerCooldown[playerid] = 0;
 	LottoCooldown[playerid] = 0;
 
@@ -16472,6 +16497,7 @@ public OnPlayerConnect(playerid)
 
 	PlayerInfo[playerid][LastMinuteUpdate] = gettime();
 
+	RadioForAll[playerid] = false;
 	RadioForAll[playerid] = false;
 
 	usedGay[playerid] = false;
@@ -26357,15 +26383,12 @@ CMD:mapspawns(playerid, const params[])
 CMD:maps(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-
-	new mapDialog[1024] = "";
+	
 	foreach(new gm : GameMaps)
 	{
-		strcat(mapDialog, sprintf("{ffff00}ID:{ffffff}[%d] {ff0000}|{ffff00} Name:{ffffff}[%s] {ff0000}| %s\n",\
-			gm, GameMap[gm][Name], GameMap[gm][MapActive] == 1 ? "{00ff00}ACTIVE" : "{ff0000}DISABLED"));
-	
+		SendClientMessage(playerid, COLOR_BLACK, sprintf("{ffff00}ID:{ffffff}[%d] {ff0000}|{ffff00} Name:{ffffff}[%s] {ff0000}| %s\n",\
+			gm, GameMap[gm][Name], GameMap[gm][MapActive] == 1 ? "{00ff00}ACTIVE" : "{ff0000}DISABLED"));	
 	}
-	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{9999ff}Game Maps", mapDialog, "OK", "");
 	return 1;
 }
 CMD:togglemap(playerid, const params[])
@@ -40224,40 +40247,6 @@ CMD:snm_debug(playerid, const params[])
 }
 
 
-Dialog:MAP_SELECTION(playerid, response, listitem, inputtext[])
-{
-	if(!response) return 1;
-	//if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
-	if(PlayerInfo[playerid][Admin] <= 0)
-	{
-		if(PlayerInfo[playerid][Youtuber] >= 1)
-		{
-			if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
-		}
-		else
-		{
-			if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
-		}
-	}	    
-	
-	if(!Iter_Contains(GameMaps, listitem)) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", listitem);
-	if(GameMap[listitem][MapActive] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This map is currently disabled!");
-	foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", GameMap[listitem][Name], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
-	nextGameMap = listitem;
-	if(PlayerInfo[playerid][Admin] <= 0)
-	{
-		if(PlayerInfo[playerid][Youtuber] >= 1)
-		{
-			YoutuberStartEvent = false;
-		}
-		else
-		{
-			PlayerVotedMap = 10;
-		}
-	}
-	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", GameMap[listitem][Name], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
-	return 1;
-}
 Dialog:EVENT_SELECTION(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
@@ -40364,18 +40353,81 @@ CMD:selectnextmap(playerid)
 			if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
 		}
 	}
+	LastMapShown[playerid] = 0;
+	ShowMapsDialog(playerid, 1, 0);
+
+	return 1;
+}
+
+Dialog:MAP_SELECTION(playerid, response, listitem, inputtext[])
+{
+	if(!response){
+		if(MapsDialogPage[playerid] == 1) return 1;
+		else ShowMapsDialog(playerid, MapsDialogPage[playerid]-1, LastMapShown[playerid]-7);
+	}
+	//if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(PlayerInfo[playerid][Admin] <= 0)
+	{
+		if(PlayerInfo[playerid][Youtuber] >= 1)
+		{
+			if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
+		}
+		else
+		{
+			if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
+		}
+	}	  
+	if(listitem == 0)  {
+		ShowMapsDialog(playerid, MapsDialogPage[playerid]+1, LastMapShown[playerid]+1);
+	}
+	else
+	{
+		new selectedMap = 0;
+		new gottenID[10][10];
+		strexplode(gottenID, inputtext, ":");
+		selectedMap = strval(gottenID[0]);
+
+		if(!Iter_Contains(GameMaps, selectedMap)) return SendClientMessageEx(playerid, COLOR_GREY, "Invalid map selection: %d", selectedMap);
+		if(GameMap[selectedMap][MapActive] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This map is currently disabled!");
+		foreach(new p : Player) SendClientMessageEx(p, COLOR_GOLD, "Next game map has been changed to {99cc00}%s{FFD700} by %s. {99cc00}(/nextmap)", GameMap[selectedMap][Name], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		nextGameMap = selectedMap;
+		if(PlayerInfo[playerid][Admin] <= 0)
+		{
+			if(PlayerInfo[playerid][Youtuber] >= 1)
+			{
+				YoutuberStartEvent = false;
+			}
+			else
+			{
+				PlayerVotedMap = 10;
+			}
+		}
+		LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", GameMap[selectedMap][Name], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	}
+
+	return 1;
+}
+ShowMapsDialog(playerid, page, lastgm)
+{
 	new cnt = 0;
 	static mapsDialog[2128] = "";
 	format(mapsDialog, 2128, "{ffff99}ID\tMap Name\tStatus\n");
-	foreach(new gm : GameMaps)
-	{
-		strcat(mapsDialog, sprintf("{ffffff}%d\t%s\t%s\n", gm, GameMap[gm][Name], GameMap[gm][MapActive] > 0 ? "{00ff00}ENABLED" : "{FF0000}DISABLED"));
-		cnt++;
-	}
-	if(cnt == 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No maps were found!");
+	strcat(mapsDialog, "{ffff99}Next Page\t{ffff99}>>\t{ffff99}>>\n");
 
-	Dialog_Show(playerid, MAP_SELECTION, DIALOG_STYLE_TABLIST_HEADERS, "{99ff99}Game Maps", mapsDialog, "Select", "Cancel");
-	return 1;
+	for(new gm = lastgm ; gm < lastgm+8 ; gm++)
+	{
+		if(Iter_Contains(GameMaps, gm))
+		{
+			strcat(mapsDialog, sprintf("{ffffff}%d:\t%s\t%s\n", gm, GameMap[gm][Name], GameMap[gm][MapActive] > 0 ? "{00ff00}ENABLED" : "{FF0000}DISABLED"));
+			cnt++;
+			LastMapShown[playerid] = gm;
+		}
+		else break;
+	}
+	if(cnt == 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No more maps were found!");
+	MapsDialogPage[playerid] = page;
+	Dialog_Show(playerid, MAP_SELECTION, DIALOG_STYLE_TABLIST_HEADERS, "{99ff99}Game Maps", mapsDialog, "Select", MapsDialogPage[playerid] == 1 ? "Close" : "Back");
+	return cnt;
 }
 
 /*
@@ -43787,6 +43839,8 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
     strcat(update, "{FFFF00}[~]{ffffff} Completely changed the anti C-bug system. The new system allows crouch shooting, however c-bugging like a cracker is still not possible.\n");
     strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fugitives can no longer use (/lobby) while beanbagged/tazed.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Shotgun & Combat Shotgun have been buffed slightly.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Deagle has been nerfed slightly. Also, one-tap headshot with Deagle will now only be possible on close ranges to make it less OP.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where clan war members would get unfrozen when the copchase starts.\n");
@@ -43804,6 +43858,8 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{ffffff} A new deathmatch arena has been added - {ffff00}Air Hangar{ffffff} (by RotX & y0utube)!\n");
+    strcat(update, "{00FF00}[+]{ffffff} Entering {ffff00}/stream server{ffffff} will now allow you to play a server radio station for yourself, like an mp3 player.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added a GameText message that'll appear when you enter a property's pickup (e.g. flying 'i' symbol).\n");
     strcat(update, "{00FF00}[+]{ffffff} Added a brand new interior for RotX's house - mapped by tw1tch & edited by CodeName420.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PAINKILLERS{ffffff} - when consumed, your health will slowly regenerate & you'll be able to freely move around.\n");
@@ -43816,8 +43872,6 @@ CMD:update(playerid)
     strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used in Hood Defense event.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Changed the loadout dialogs a bit to make them more clear & understandable. Also, when selecting custom loadout, the customization screen will be shown now.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Hitmarker & hitsound should no longer play/show when you shoot at, but don't damage a player, a.k.a. they should display properly.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Shotgun & Combat Shotgun have been buffed slightly.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Deagle has been nerfed slightly. Also, one-tap headshot with Deagle will now only be possible on close ranges to make it less OP.\n");
 
     //strcat(update, "{FF0000}[-]{ffffff} Removed admin-jail anti-AFK system. This means you can now be AFK in admin jail, HOWEVER, admins can now also jail player for much longer.\n");
 
@@ -44271,6 +44325,10 @@ PlayRadio(playerid, const url[255], const radioName[]){
 		PlayAudioStreamForAll(url);
 		return 1;
 	}
+	if(RadioForSelf[playerid]){
+		PlayAudioStreamForPlayer(playerid, url);
+		return 1;
+	}
 
 	new target = -1;
 
@@ -44355,6 +44413,7 @@ CMD:setstation(playerid, const params[])
 	if(!canBoombox[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please wait 5 seconds before using this again!");
 
 	RadioForAll[playerid] = false;
+	RadioForSelf[playerid] = false;
 	new target = -1;
 	if(!sscanf(params, "i", target)){
 		static rQuery[128];
@@ -44422,8 +44481,8 @@ CMD:setstation(playerid, const params[])
 }
 Dialog:CHOOSE_GENRE(playerid, response, listitem, inputtext[]){
 	if(!response) return 1;
-	if((!IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][InsideTp] == -1) && !RadioForAll[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
-	if(PlayerInfo[playerid][inGame] == false && !RadioForAll[playerid] && !IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
+	if((!IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][InsideTp] == -1) && !RadioForAll[playerid] && !RadioForSelf[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
+	if(PlayerInfo[playerid][inGame] == false && !RadioForAll[playerid] && !RadioForSelf[playerid] && !IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
 	if(!canBoombox[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please wait 15 seconds before using this again!");
 
 	static radioQ[256];
@@ -44448,8 +44507,8 @@ Dialog:CHOOSE_GENRE(playerid, response, listitem, inputtext[]){
 }
 Dialog:CHOOSE_STATION(playerid, response, listitem, inputtext[]){
 	if(!response) return 1;
-	if((!IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][InsideTp] == -1) && !RadioForAll[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
-	if(PlayerInfo[playerid][inGame] == false && !RadioForAll[playerid] && !IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
+	if((!IsPlayerInAnyVehicle(playerid) && PlayerInfo[playerid][InsideTp] == -1) && !RadioForAll[playerid] && !RadioForSelf[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a vehicle or interior to use this!");
+	if(PlayerInfo[playerid][inGame] == false && !RadioForAll[playerid] && !RadioForSelf[playerid] && !IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in-game to use this!");
 	if(!canBoombox[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please wait 15 seconds before using this again!");
 
 	new sName[64];
