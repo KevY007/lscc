@@ -48900,7 +48900,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		{
 			QuestInfo[playerid][AnyWeapons] = QuestProgress[playerid][0];
 		}
-		else if(QuestContent[1] == QUEST_ESCAPES)
+		if(QuestContent[1] == QUEST_ESCAPES)
 		{
 			QuestInfo[playerid][Escapes] = QuestProgress[playerid][1];
 		}
