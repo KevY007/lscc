@@ -32047,7 +32047,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 		SetPlayerSkin(player, PlayerInfo[player][CopSkin]);
 
-		new pos = rspawn(gameMap);
+		new pos = rspawn(gameMap, 1);
 		if(gameMap != GMAP_HOODDEF)
 		{
 				SetTimerEx("SetPlayerPosDelayed", 1 + (player * 100), false, "dffffdd", \
@@ -32304,7 +32304,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			vehicleToBeIn[driver] = gameVehicle[driver];
 		   	vehicleSeat[driver] = 0;
 
-			if(gameMap !=  9)
+			if(gameMap !=  GMAP_HOODDEF)
 			{
 				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 100), false, "dffffdd", \
 					driver, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 15.0, \
@@ -32313,7 +32313,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			else
 			{
 				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 100), false, "dffffdd", \
-					driver, mapFugitiveLocations[gameMap-28][0][0], mapFugitiveLocations[gameMap-28][0][1], mapFugitiveLocations[gameMap-28][0][2], \
+					driver, mapFugitiveLocations[GMAP_HOODDEF-28][0][0], mapFugitiveLocations[GMAP_HOODDEF-28][0][1], mapFugitiveLocations[GMAP_HOODDEF-28][0][2], \
 					0.0, 0, 0);		
 						
 			}
