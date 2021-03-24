@@ -4362,6 +4362,13 @@ new DMSpawns[][][DMSpawnInfo] =
 		{2220.8418, 1619.7401, 999.9733, 92.6688, 1},
 		{2218.7793,1593.4897,999.9778,270.5555, 1}
 	},
+	{ // Air Hangar
+		{1612.8719, 1164.0336, 14.2188, 42.5777, 10},
+		{1603.5322, 1191.6245, 10.8125, 144.3887, 10},
+		{1575.9974, 1211.1012, 10.8125, 176.5579, 10},
+		{1597.2054, 1170.1692, 14.2205, 230.5330, 10},
+		{1561.5896, 1168.2494, 10.8052, 268.3296, 10}
+	},
 	{ // LVPD DEAGLE ONLY - SAME AS LVPD
 	    {239.2567, 180.0637, 1003.0300, 270.0, 3},
 	    {239.3636, 141.9164, 1003.0234, 0.0, 3},
@@ -4401,6 +4408,7 @@ new DMArenas[][] =
 	"Liberty City Resturant",
 	"Jefferson Motel",
 	"Caligula's Basement",
+	"Air Hangar",
 	"{FFFF00}[DEAGLE ONLY]{ffffff} - LVPD",
 	"{FFFF00}[3X MORE DAMAGE]{ffffff} - LVPD",
 	"{FFFF00}[ONE SHOT KILL]{ffffff} - RC Battle Grounds",
@@ -12654,10 +12662,12 @@ CMD:rangeforceautojoin(playerid, const params[])
 	if(toggle)
 	{
 		SendAdminMessage(sprintf("%s has forced everyone's autojoin in a radius of %.1f meters to %s", PlayerName(playerid, true), range, ON));
+		PlayerInfo[playerid][AutoJoin] = true;
 	}
 	else
 	{
 		SendAdminMessage(sprintf("%s has forced everyone's autojoin in a radius of %.1f meters to %s", PlayerName(playerid, true), range, OFF));
+		PlayerInfo[playerid][AutoJoin] = false;
 	}
     return 1;
 }
@@ -14271,8 +14281,8 @@ CMD:toggledm(playerid, const params[])
 				new spawnLoc = random(2);
 				SetSpawnInfo(i, 0, PlayerInfo[i][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 				SpawnPlayer(i);
-				SendClientMessageEx(i, COLOR_ACMD, "AdmCmd: Admin %s has disabled DM arenas.", PlayerName(playerid, true));
 			}
+			SendClientMessageEx(i, COLOR_ACMD, "AdmCmd: Admin %s has disabled DM arenas.", PlayerName(playerid, true));
 		}
 		DMStatus = false;
 	}
@@ -20661,7 +20671,7 @@ public OnPlayerSpawn(playerid)
 
             SetPlayerInterior(playerid, DMSpawns[inDM[playerid]][spawnLoc][dInt]);			
 
-			if(inDM[playerid] != 7 && inDM[playerid] != 8 && inDM[playerid] != 9 && inDM[playerid] != 10)
+			if(inDM[playerid] != 8 && inDM[playerid] != 9 && inDM[playerid] != 10 && inDM[playerid] != 11)
 			{
 				GivePlayerWeapon(playerid, 10, 1);
 				GivePlayerWeapon(playerid, 24, 25000);
@@ -20673,36 +20683,44 @@ public OnPlayerSpawn(playerid)
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 100.0);
 			}
-			else if(inDM[playerid] == 7)
+			else if(inDM[playerid] == 8) // deagle only
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
-				SetPlayerVirtualWorld(playerid, 7);		
+				SetPlayerVirtualWorld(playerid, 8);		
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 100.0);
 			}
-			else if(inDM[playerid] == 8) // insane damages
+			else if(inDM[playerid] == 9) // insane damages
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				GivePlayerWeapon(playerid, 31, 25000);
 				GivePlayerWeapon(playerid, 29, 25000);
 				GivePlayerWeapon(playerid, 33, 25000);
 				GivePlayerWeapon(playerid, 25, 25000);
-				SetPlayerVirtualWorld(playerid, 8);			
+				SetPlayerVirtualWorld(playerid, 9);			
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 100.0);	
 			}
-			else if(inDM[playerid] == 9)
+			else if(inDM[playerid] == 10) // one shot kill
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
-				SetPlayerVirtualWorld(playerid, 9);		
+				SetPlayerVirtualWorld(playerid, 11);		
 				SetPlayerHealth(playerid, 5.0);
 				SetPlayerArmour(playerid, 0.0);		
 			}
-			else if(inDM[playerid] == 10)
+			else if(inDM[playerid] == 11) // random weapons
 			{
-				GivePlayerWeapon(playerid, randomEx(22, 34), 25000);
-				GivePlayerWeapon(playerid, randomEx(22, 34), 25000);
-				SetPlayerVirtualWorld(playerid, 11);		
+				new gun1 = randomEx(22, 34), gun2 = randomEx(22, 34);
+				if(gun1 == gun2)
+				{
+					while(gun1 == gun2)
+					{
+						gun2 = randomEx(22, 34);
+					}
+				}
+				GivePlayerWeapon(playerid, gun1, 25000);
+				GivePlayerWeapon(playerid, gun2, 25000);
+				SetPlayerVirtualWorld(playerid, 12);		
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 100.0);		
 			}
