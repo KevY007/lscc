@@ -22031,6 +22031,14 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][Youtuber] = 0;
 	PlayerInfo[playerid][CarEquipment] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
+
+	PlayerInfo[playerid][RoundsPlayed] = 0;
+	PlayerInfo[playerid][PistolKills] = 0;
+	PlayerInfo[playerid][ShotgunKills] = 0;
+	PlayerInfo[playerid][SMGKills] = 0;
+	PlayerInfo[playerid][RifleKills] = 0;
+	PlayerInfo[playerid][SniperKills] = 0;
+	PlayerInfo[playerid][BombKills] = 0;
 	BeanbagKey[playerid] = true;
 	EnterExitKey[playerid] = true;
 	LockUnlockKey[playerid] = true;
@@ -39634,7 +39642,7 @@ Dialog:CLANMEMBERS_SELECTION(playerid, response, listitem, inputtext[])
 		{
 			foreach(new i : Player)
 			{
-				if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID])
+				if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID] && PlayerInfo[i][Anonymous] == false)
 				{
 					SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[%s]{ffffff}%s {c9c9c9}(%d){ffffff} - Tier %d", PlayerInfo[i][ClanRank], PlayerName(i, true), i, PlayerInfo[i][ClanTier]);
 				}
@@ -41402,7 +41410,7 @@ CMD:spec(playerid, const params[])
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] spec <target id> or <off>");
 	
  	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
-	if(PlayerInfo[target][Admin] == 6 && PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_RED, "haha no");
+	if(PlayerInfo[target][Admin] == 6 && PlayerInfo[playerid][Admin] < 6 && PlayerInfo[target][Anonymous] == false) return SendClientMessageEx(playerid, COLOR_RED, "haha no");
 	if(Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID]) && PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot spec yourself!");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
