@@ -121,7 +121,7 @@ stock GetVehicleModelSeatCount(modelid) {
 }
 
 
-//#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 #define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
@@ -2205,6 +2205,17 @@ stock GetPosBehindVehicle(vehicleid, &Float:x, &Float:y, &Float:z, Float:offset=
     return 1;
 }
 
+stock GetPosBehindPlayer(playerid, &Float:x, &Float:y, &Float:z, Float:offset=0.5)
+{
+	new Float:playerPos[3];
+	GetPlayerPos(playerid, playerPos[0], playerPos[1], playerPos[2]);
+	GetXYBehindPlayer(playerid, playerPos[0], playerPos[1], offset);
+	x = playerPos[0];
+	y = playerPos[1];
+	z = playerPos[2];
+	return 1;
+}
+
 GetXYBehindVehicle(vehicleid, &Float:q, &Float:w, Float:distance)
 {
     new Float:a;
@@ -2212,6 +2223,15 @@ GetXYBehindVehicle(vehicleid, &Float:q, &Float:w, Float:distance)
     GetVehicleZAngle(vehicleid, a);
     q += (distance * -floatsin(-a, degrees));
     w += (distance * -floatcos(-a, degrees));
+}
+
+GetXYBehindPlayer(playerid, &Float:q, &Float:w, Float:distance)
+{
+	new Float:a;
+	GetPlayerPos(playerid, q, w, a);
+	GetPlayerFacingAngle(playerid, a);
+	q += (distance * -floatsin(-a, degrees));
+	w += (distance * -floatcos(-a, degrees));
 }
 
 stock GetPTPDestName(dest_id)
@@ -12572,6 +12592,16 @@ CMD:aimbotchecking(playerid, const params[])
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /slapdist to change the slap power for this mode.");
 		}
 		case 2:
+		{
+			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {00FF33}SIDEWAYS.", PlayerName(playerid, true), PlayerName(id, true)));
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /slapdist to change the sideways slap power for this mode.");			
+		}
+		case 3:
+		{
+			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {00FF33}BACKWARDS.", PlayerName(playerid, true), PlayerName(id, true)));
+			//SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /slapdist to change the slap power for this mode.");			
+		}
+		default:
 		{
 			PlayerInfo[id][AimbotChecking] = 0;
 			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {FF0000}OFF.", PlayerName(playerid, true), PlayerName(id, true)));
@@ -29766,6 +29796,26 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				GetPlayerPos(damagedid, x, y, z);
 				SetPlayerPos(damagedid, x, y, z+PlayerInfo[playerid][SlapDistance]);
 				damage = damage / 2;
+
+				SendClientMessageEx(damagedid, COLOR_GREY, "> You were slapped in the air because the player that shot you is being checked for aimbot.");
+			}
+			case 2:
+			{
+				new Float: x, Float: y, Float: z;
+				GetPlayerPos(damagedid, x, y, z);
+				SetPlayerPos(damagedid, x+PlayerInfo[playerid][SlapDistance], y+PlayerInfo[playerid][SlapDistance], z);
+				damage = damage / 2;				
+
+				SendClientMessageEx(damagedid, COLOR_GREY, "> You were slapped sideways because the player that shot you is being checked for aimbot.");
+			}
+			case 3:
+			{
+				new Float: x, Float: y, Float: z;
+				GetPosBehindPlayer(playerid, x, y, z, 7.5);
+				SetPlayerPos(damagedid, x, y, z);
+				damage = damage / 2;			
+
+				SendClientMessageEx(damagedid, COLOR_GREY, "> You were teleported behind the player that shot you because they are being checked for aimbot.");	
 			}
 		}
 
@@ -40363,7 +40413,11 @@ Dialog:MAP_SELECTION(playerid, response, listitem, inputtext[])
 {
 	if(!response){
 		if(MapsDialogPage[playerid] == 1) return 1;
-		else return ShowMapsDialog(playerid, MapsDialogPage[playerid]-1, LastMapShown[playerid]-7);
+		else{
+			new mapToShow = (LastMapShown[playerid] - 18) < 0 ? 0 : LastMapShown[playerid]-18;
+			ShowMapsDialog(playerid, MapsDialogPage[playerid]-1, mapToShow);
+			return 1;
+		}
 	}
 	//if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
 	if(PlayerInfo[playerid][Admin] <= 0)
@@ -40409,7 +40463,6 @@ Dialog:MAP_SELECTION(playerid, response, listitem, inputtext[])
 }
 ShowMapsDialog(playerid, page, lastgm)
 {
-	printf("ShowMapsDialog(playerid, %d, %d)", page, lastgm);
 	new cnt = 0;
 	static mapsDialog[2128] = "";
 	format(mapsDialog, 2128, "{ffff99}ID\tMap Name\tStatus\n");
