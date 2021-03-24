@@ -1512,19 +1512,19 @@ enum MapSpawnData{
 	gmID,
 	spID
 };
-new MapSpawn[MAX_SPAWNS_PER_MAP][MapSpawnData];
+new MapSpawn[(MAX_SPAWNS_PER_MAP*MAX_GAMEMAPS)][MapSpawnData];
 new Iterator:MapSpawns<(MAX_SPAWNS_PER_MAP*MAX_GAMEMAPS)>;
 
 DeleteGameMap(gmid)
 {
 	if(!Iter_Contains(GameMaps, gmid)) return 0;
 
-	static DB_Query[512];
+	static DB_Query[64], DB_Query2[64];
 	mysql_format(Database, DB_Query, sizeof DB_Query, "DELETE FROM `GameMaps` WHERE `MapID` = %d", GameMap[gmid][MapID]);
 	mysql_tquery(Database, DB_Query);
 
-	mysql_format(Database, DB_Query, sizeof DB_Query, "DELETE FROM `MapSpawns` WHERE `GameMapID` = %d", GameMap[gmid][MapID]);
-	mysql_tquery(Database, DB_Query);
+	mysql_format(Database, DB_Query2, sizeof DB_Query, "DELETE FROM `MapSpawns` WHERE `GameMapID` = %d", GameMap[gmid][MapID]);
+	mysql_tquery(Database, DB_Query2);
 	
 	UnloadGameMap(gmid);
 	LoadMapSpawns();
@@ -1551,9 +1551,7 @@ AddGameMap(const mname[])
 
 	static mapQuery[96] = "";
 	mysql_format(Database, mapQuery, 64, "INSERT INTO `GameMaps` (MapName) VALUES ('%e')", mname);
-	mysql_tquery(Database, mapQuery);
-
-	LoadGameMaps();
+	mysql_tquery(Database, mapQuery, "LoadGameMaps");
 	return 1;
 }
 AddMapSpawn(mapID, teamID, Float:mX, Float:mY, Float:mZ, Float:mA)
@@ -1562,7 +1560,7 @@ AddMapSpawn(mapID, teamID, Float:mX, Float:mY, Float:mZ, Float:mA)
 	if(id == -1) return 0;
 
 	static mspawnQuery[128];
-	mysql_format(Database, mspawnQuery, 128, "INSERT INTO `MapSpawns` (GameMapID, TeamID, pX, pY, pZ, pA) VALUES (%i, %i, %f, %f, %f, %f)", mapID, teamID, mX, mY, mZ, mA);
+	mysql_format(Database, mspawnQuery, 128, "INSERT INTO `MapSpawns` (GameMapID, TeamID, pX, pY, pZ, pA) VALUES (%i, %i, %f, %f, %f, %f)", GameMap[mapID][MapID], teamID, mX, mY, mZ, mA);
 	mysql_tquery(Database, mspawnQuery);
 
 	LoadMapSpawns();
@@ -1590,7 +1588,8 @@ UnloadGameMaps()
 	return 1;
 }
 
-LoadGameMaps()
+forward public LoadGameMaps();
+public LoadGameMaps()
 {
 	UnloadGameMaps();
 
@@ -1633,14 +1632,16 @@ rspawn(gameMapCheck, teamidf=0)
 {
 	if(gameMapCheck >= GMAP_BANKROB && gameMapCheck <= GMAP_HOODDEF) return 0;
 
-	new ret = -1, cnt = 0;
+	new ret = -1;
+	new cnt = 0;
 	new bool:good = false;
 	do
 	{
-		if(cnt > 1600) StopGame(0);
+		printf("RSPAWN iteration %d : ret value is %d", cnt, ret);
+		if(cnt > 1600){ StopGame(0); break; }
 
 		ret = Iter_Random(MapSpawns);
-		if(MapSpawn[ret][gmID] == gameMapCheck && MapSpawn[ret][TeamID] == teamidf) good = true;
+		if(MapSpawn[ret][gmID] == GameMap[gameMapCheck][MapID] && MapSpawn[ret][TeamID] == teamidf) good = true;
 
 		cnt++;
 	} while(good == false);
@@ -1668,14 +1669,12 @@ UnloadMapSpawns()
 	return 1;
 }
 
-LoadMapSpawns()
+forward public OnLoadMapSpawns();
+public OnLoadMapSpawns()
 {
-	UnloadMapSpawns();
-
-	new Cache:mapLoad = mysql_query(Database, "SELECT * FROM `MapSpawns`", true);
 	if(!cache_num_rows())
 	{
-		cache_delete(mapLoad);
+		//cache_delete(mapLoad);
 		return 0;
 	}
 
@@ -1694,8 +1693,14 @@ LoadMapSpawns()
 
 		Iter_Add(MapSpawns, id);
 	}
-	cache_delete(mapLoad);
-	printf("[LS:CC] Loaded %d game map spawns.", Iter_Count(MapSpawns));	
+	printf("[LS:CC] Loaded %d game map spawns.", Iter_Count(MapSpawns));
+	return 1;
+}
+
+LoadMapSpawns()
+{
+	UnloadMapSpawns();
+	mysql_tquery(Database, "SELECT * FROM `MapSpawns`", "OnLoadMapSpawns");
 	return 1;
 }
 
@@ -9481,18 +9486,11 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][CustomLoadoutCop][3]);
 
 	new result[4] = {0, 0, 0, 0};
-	if(BeanbagKey[playerid] == true) {
-		result[0] = 1;
-	}
-	else if(EnterExitKey[playerid] == true) {
-		result[1] = 1;
-	}
-	else if(LockUnlockKey[playerid] == true) {
-		result[2] = 1;
-	}
-	else if(MegaphoneKey[playerid] == true) {
-		result[3] = 1;
-	}
+	result[0] = BeanbagKey[playerid] == true ? 1 : 0;
+	result[1] = EnterExitKey[playerid] == true ? 1 : 0;
+	result[2] = LockUnlockKey[playerid] == true ? 1 : 0;
+	result[3] = MegaphoneKey[playerid] == true ? 1 : 0;
+
 	new keybindsOption[64];
 	format(keybindsOption, sizeof(keybindsOption), "%d/%d/%d/%d", result[0], result[1], result[2], result[3]);
 
@@ -11998,7 +11996,7 @@ CMD:bringall(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new option[24];
-    if(sscanf(params, "s[24]", option))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bringall [yes/no]\nNOTE: Choose (Yes) if you want to teleport clan war players aswell.");
+    if(sscanf(params, "s[24]", option))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bringall [yes/no]\nNOTE: Choose (No) if you DON'T want to teleport clan war members.");
    	if(!strcmp(option, "yes"))
     {
         foreach(new id : Player) if(IsPlayerSpawned(id)) SendPlayerToPlayer(id, playerid);
@@ -12007,6 +12005,10 @@ CMD:bringall(playerid, const params[])
 	{
         foreach(new id : Player) if(IsPlayerSpawned(id) && !Iter_Contains(WarMembers, id)) SendPlayerToPlayer(id, playerid);
         AdminMsgToAll(sprintf("%s has teleported everyone.", PlayerName(playerid, true)));
+	}
+	else
+	{
+		foreach(new id : Player) if(IsPlayerSpawned(id)) SendPlayerToPlayer(id, playerid);
 	}
     return 1;
 }
@@ -12051,7 +12053,7 @@ CMD:setskinlobby(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new hp; // hp = skin ID
     if (sscanf(params, "i", hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setskinlobby [ID]");
-    foreach(new id : Player) if(IsPlayerSpawned(id) && PlayerInfo[id][LoggedIn] == true && PlayerInfo[id][inGame] == false && PlayerInfo[id][currentTeam] == 0 && inDM[id] == -1) SetPlayerSkin(id, hp);
+    foreach(new id : Player) if(IsPlayerSpawned(id) && !Iter_Contains(WarMembers, id) && PlayerInfo[id][LoggedIn] == true && PlayerInfo[id][inGame] == false && PlayerInfo[id][currentTeam] == 0 && inDM[id] == -1) SetPlayerSkin(id, hp);
     AdminMsgToAll(sprintf("%s has set everyone in lobby skin to %d .", PlayerName(playerid, true), hp));
 	return 1;
 }
@@ -12129,7 +12131,7 @@ CMD:giveguntolobby(playerid, const params[])
 	
 	foreach(new p : Player) 
 	{
-		if(IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == false && PlayerInfo[p][currentTeam] == 0 && inDM[p] == -1) 
+		if(IsPlayerSpawned(p) && !Iter_Contains(WarMembers, p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == false && PlayerInfo[p][currentTeam] == 0 && inDM[p] == -1) 
 		{
 			GivePlayerWeapon(p, weaponid, ammo);
 		}
@@ -15722,7 +15724,7 @@ CMD:pm(playerid, const params[])
 	PlayerInfo[iPlayer][LastPMFrom] = playerid;
 
 	PlayerPlaySound(playerid, 1085, 0.0, 0.0, 0.0);
-	PlayerPlaySound(iPlayer, 1085, 0.0, 0.0, 0.0);
+	PlayerPlaySound(iPlayer, 5201, 0.0, 0.0, 0.0);
   
 	if(isPlayerAFK(iPlayer) || (Iter_Contains(Bots, iPlayer) && random(4) == 0)) 
 		SendClientMessageEx(playerid, COLOR_GREY, "%s is currently AFK. They may not respond", PlayerName(iPlayer, true));
@@ -23900,8 +23902,8 @@ CMD:oban(playerid, const params[])
 CMD:ounjail(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new namez[256], accid;
-	if(!sscanf(params, "s[256]", namez))
+	new namez[24], accid;
+	if(!sscanf(params, "s[24]", namez))
 	{
         new string[512];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
@@ -23912,6 +23914,8 @@ CMD:ounjail(playerid, const params[])
 			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME];
 			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
 			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
+			cache_get_value_name_int(0, "ID", accid);
+
 			strreplace(name, "_", " ");
 	       
 	        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
@@ -23920,7 +23924,7 @@ CMD:ounjail(playerid, const params[])
 
 			mysql_query(Database, string);
 			new prntStr[512];
-			format(prntStr, 512, "AdmCmd: %s was offline-unjailed %s", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			format(prntStr, 512, "AdmCmd: %s was offline-unjailed by %s", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been unjailed.", name, accid);
 		}
@@ -26209,6 +26213,8 @@ CMD:createmap(playerid, const params[])
 
 	new name[64];
 	if(sscanf(params, "s[64]", name)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] createmap (Map Name)");
+	new len = strlen(name);
+	if(len >= 63) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Map name must be less than 63 characters! Your name contained %d chars.", len);
 
 	new res = AddGameMap(name);
 	if(res == 0) return SendClientMessageEx(playerid, COLOR_RED, "Failed to create game map - maps limit reached (32)");
@@ -26312,7 +26318,7 @@ CMD:mapspawns(playerid, const params[])
 	new cnt = 0;
 	foreach(new sp : MapSpawns)
 	{
-		if(MapSpawn[sp][gmID] == mapid)
+		if(MapSpawn[sp][gmID] == GameMap[mapid][MapID])
 		{	
 			SendClientMessageEx(playerid, COLOR_BLACK, "------------------------------");
 			SendClientMessageEx(playerid, COLOR_BLACK, "{ffff00}ID:{ffffff}[%d] {00ff00}| {ffff00}Team:{ffffff}[%d]", sp, MapSpawn[sp][TeamID]);
@@ -29526,23 +29532,31 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			case 24:
 			{
 				damage = 55.0;
-				penetration = 55.0;
+				penetration = 45.0;
 				switch(bodypart)
 				{
 					case 7, 8: 
 					{ 
 						damage -= 9.5; 
-						penetration = 90.0; 
+						penetration = 55.0; 
 					}
 					case 9: 
 					{ 
-						damage += 25.5; 
-						penetration = 90.0; 
+						if(GetDistanceBetweenPlayers(playerid, damagedid) < 11.0)
+						{
+							damage += 25.5; 
+							penetration = 80.0; 
+						}
+						else
+						{
+							damage += 17.5; 
+							penetration = 65.0; 							
+						}
 					}
 					case 5, 6: 
 					{ 
 						damage -= 9.5; 
-						penetration = 90.0; 
+						penetration = 55.0; 
 					}
 				}
 			}
@@ -29563,6 +29577,27 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(playerWounded[damagedid] == 2) { damage = 0.0; penetration = 0.0; }
 		if(PlayerInfo[playerid][UsingSTIMBullets] == true) { damage = 0.0; penetration = 0.0; }
+
+		if(damage > 0.0)
+		{
+			if(damagedid != INVALID_PLAYER_ID)
+			{
+				if(DMHitsound[playerid] == true)
+				{
+					if(PlayerInfo[playerid][Donator] > 0){ PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0); }
+					else
+					{
+						if(inDM[playerid] > -1) { PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0); }
+					}
+				}
+				if(HitmarkerOn[playerid] == true && GetPlayerWeapon(playerid) != 34)
+				{
+					PlayerTextDrawShow(playerid, Hitmarker[playerid]);
+					KillTimer(HitmarkerTimer[playerid]); // killing it just in case
+					HitmarkerTimer[playerid] = SetTimerEx("removeHitmarker", 150, false, "i", playerid);
+				}			
+			}
+		}
 
 		if(Iter_Contains(WarMembers, playerid) && Iter_Contains(WarMembers, damagedid))
 		{
@@ -30113,7 +30148,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			Log("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(damagedid), \
 			GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
 
-			Log("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", TimeDate(), PlayerName(playerid), \
+			Log("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(playerid), \
 			GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
 		}
 	}
@@ -31316,25 +31351,6 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	}
 	PlayerShotsTotal[playerid]++;
 
-	if(hittype == BULLET_HIT_TYPE_PLAYER)
-	{
-		if(playerid != INVALID_PLAYER_ID)
-		{
-			if(DMHitsound[playerid] == true)
-			{
-				if(PlayerInfo[playerid][Donator] > 0){ PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0); }
-				else
-				{
-					if(inDM[playerid] > -1) { PlayerPlaySound(playerid, 17802, 0.0, 0.0, 0.0); }
-				}
-			}
-			if(HitmarkerOn[playerid] == true && GetPlayerWeapon(playerid) != 34)
-			{
-				PlayerTextDrawShow(playerid, Hitmarker[playerid]);
-				HitmarkerTimer[playerid] = SetTimerEx("removeHitmarker", 150, false, "i", playerid);
-			}			
-		}
-	}
 
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 1)
 	{
@@ -43735,7 +43751,7 @@ CMD:n_word_count(playerid)
 	return 1;
 }
 
-/*
+
 Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
@@ -43744,30 +43760,27 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	format(update, 2150, "");
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where using /setteam or /joincopchase would spawn vehicles in events that usually don't.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Anti C-bug system has been altered a bit. It'll now set your armed weapon to nothing instead of making you fall.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Deagle body damage has been buffed to make more sense.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Roadblocks can now be placed in any map by players with 1500+ score (/place rb).\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where admin notes would be shown to normal players upon spectating a player with admin notes.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where dying while using medkit would unfreeze a player and let them walk around while dead.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} The bug where you could heal to infinity with medkits should no longer occur. The message which says how many health you got should also be correct now.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Management's stats will no longer be displayed in the lobby leaderboard. This was done so we can abuse our management permissions.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Non-Turkish players should no longer be kicked for not being on the whitelist upon connecting. If it does somehow happen, there's instructions what to do now.\n");
-    strcat(update, "{FF0000}[-]{ffffff} Removed the leftover message which would display how much HP & AR a player has when entering an interior.\n");
-	strcat(update, "{FF0000}[-]{ffffff} Removed Prison Break event.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Changed the way ALL animations work - they SHOULD no longer freeze the player & stay 'stuck' after the anim is finished / will loop properly.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Completely changed the anti C-bug system. The new system allows crouch shooting, however c-bugging like a cracker is still not possible.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fugitives can no longer use (/lobby) while beanbagged/tazed.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where clan war members would get unfrozen when the copchase starts.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where donators could use (/selfrevive) while already getting revived by another player.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
-}*/
+}
 
 CMD:update(playerid)
 {
     new update[2500];
     format(update, 2500, "");
 
-    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
     strcat(update, "{00FF00}[+]{ffffff} Added a GameText message that'll appear when you enter a property's pickup (e.g. flying 'i' symbol).\n");
     strcat(update, "{00FF00}[+]{ffffff} Added a brand new interior for RotX's house - mapped by tw1tch & edited by CodeName420.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PAINKILLERS{ffffff} - when consumed, your health will slowly regenerate & you'll be able to freely move around.\n");
@@ -43778,15 +43791,10 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added {ffff00}/rforceautojoin{ffffff} to force autojoin for players in a specified range. Good for custom events.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Modified the (/loadout) menu, it is now easier to change and customize your loadouts.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used in Hood Defense event.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Changed the loadout dialogs a bit to make them more clear & understandable. Also, when selecting custom loadout, the customization screen will be shown now.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Hitmarker & hitsound should no longer play/show when you shoot at, but don't damage a player, a.k.a. they should display properly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Shotgun & Combat Shotgun have been buffed slightly.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Changed the way ALL animations work - they SHOULD no longer freeze the player & stay 'stuck' after the anim is finished / will loop properly.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Completely changed the anti C-bug system. The new system allows crouch shooting, however c-bugging like a cracker is still not possible.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fugitives can no longer use (/lobby) while beanbagged/tazed.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where clan war members would get unfrozen when the copchase starts.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where donators could use (/selfrevive) while already getting revived by another player.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Deagle has been nerfed slightly. Also, one-tap headshot with Deagle will now only be possible on close ranges to make it less OP.\n");
 
     //strcat(update, "{FF0000}[-]{ffffff} Removed admin-jail anti-AFK system. This means you can now be AFK in admin jail, HOWEVER, admins can now also jail player for much longer.\n");
 
