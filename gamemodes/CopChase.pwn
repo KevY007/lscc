@@ -43931,7 +43931,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added /settp parameters to disable whether an interior has a boombox & whether its entrance can be barricaded or not.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] {ffff00}/owarn{ffffff} - for warning offline players ; {ffff00}/omute{ffffff} - for muting offline players.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added {ffff00}/rforceautojoin{ffffff} to force autojoin for players in a specified range. Good for custom events.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Modified the (/loadout) menu, it is now easier to change and customize your loadouts.\n");
+    //strcat(update, "{FFFF00}[~]{ffffff} Modified the (/loadout) menu, it is now easier to change and customize your loadouts.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used in Hood Defense event.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Changed the loadout dialogs a bit to make them more clear & understandable. Also, when selecting custom loadout, the customization screen will be shown now.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Hitmarker & hitsound should no longer play/show when you shoot at, but don't damage a player, a.k.a. they should display properly.\n");
