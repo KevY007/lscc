@@ -26246,7 +26246,10 @@ CMD:createspawn(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new mapid, teamid, Float:mapPos[4];
 	GetPlayerPos(playerid, mapPos[0], mapPos[1], mapPos[2]);
-	GetPlayerFacingAngle(playerid, mapPos[3]);
+
+	if(!IsPlayerInAnyVehicle(playerid)) GetPlayerFacingAngle(playerid, mapPos[3]);
+	else GetVehicleZAngle(GetPlayerVehicleID(playerid), mapPos[3]);
+	
 	if(sscanf(params, "ii", mapid, teamid))
 	{
 		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] createspawn (Map ID)(Team ID)");
