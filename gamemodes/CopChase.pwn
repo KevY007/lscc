@@ -46448,7 +46448,7 @@ CMD:redeem(playerid, const parmas[])
 {
 	Dialog_Show(playerid, CODE_REDEEM, DIALOG_STYLE_INPUT, "Code Redeeming", \
 	"{ffffff}You must enter a code to redeem your prize.\n\
-	{00FF00}-{ffffff} Code is received upon donation or given by {AB0707}Management team{FFFFFF}.\n\n\
+	{00FF00}-{ffffff} Code is received upon donation or given by {AB0707}Management team{FFFFFF}.\n\n\n\
 	Report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned{ffffff}.", "Redeem", "Cancel");
 	return 1;
 }
