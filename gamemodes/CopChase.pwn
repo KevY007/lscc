@@ -10326,6 +10326,8 @@ CMD:enter(playerid)
 		{
 			if((PlayerInfo[playerid][currentTeam] != 1 && PlayerInfo[playerid][Donator] < 4) && PlayerInfo[playerid][ID] != TeleportInfo[i][OwnerID] && PlayerInfo[playerid][Score] > 500)
 			{
+				if(TeleportInfo[i][Fee] > 10000)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This interior is currently unenterable.");
+				
 				if(PlayerInfo[playerid][Tokens] < TeleportInfo[i][Fee] && TeleportInfo[i][Fee] > 0)
 				{
 					return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot afford to pay entrance fees.");
@@ -18103,7 +18105,10 @@ public OnPlayerDisconnect(playerid, reason)
 		{
 			foreach(new i : Player)
 			{
-				SendClientMessageEx(i, COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
+				if(PlayerInfo[i][Admin] > 0)
+				{	
+					SendClientMessageEx(i, COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
+				}
 			}
 		}
 	}
