@@ -123,7 +123,7 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
 #include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
@@ -43921,6 +43921,7 @@ CMD:update(playerid)
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
     strcat(update, "{00FF00}[+]{ffffff} A new deathmatch arena has been added - {ffff00}Air Hangar{ffffff} (by RotX & tw1tch)!\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/combatstats{ffffff} which will show you some stats such as number of pistol kills, shotgun kills, rounds played, etc.\n");
     strcat(update, "{00FF00}[+]{ffffff} Entering {ffff00}/stream server{ffffff} will now allow you to play a server radio station for yourself, like an mp3 player.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added a GameText message that'll appear when you enter a property's pickup (e.g. flying 'i' symbol).\n");
     strcat(update, "{00FF00}[+]{ffffff} Added a brand new interior for RotX's house - mapped by tw1tch & edited by CodeName420.\n");
