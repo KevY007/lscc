@@ -31666,9 +31666,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	Iter_Clear(Fugitives);
 	Iter_Clear(Cops);
 
-	for(new i = 0 ; i < 25 ; i++){
+	/*for(new i = 0 ; i < 25 ; i++){
 		SendClientMessageToAll(-1, " ");
-	}
+	}*/
 
 	new weather;
 	new time;
