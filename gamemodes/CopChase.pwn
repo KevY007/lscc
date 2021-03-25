@@ -14325,6 +14325,7 @@ CMD:toggledm(playerid, const params[])
 				new spawnLoc = random(2);
 				SetSpawnInfo(i, 0, PlayerInfo[i][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 				SpawnPlayer(i);
+				inDM[i] = -1;
 			}
 			SendClientMessageEx(i, COLOR_ACMD, "AdmCmd: Admin %s has disabled DM arenas.", PlayerName(playerid, true));
 		}
