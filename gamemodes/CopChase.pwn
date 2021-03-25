@@ -9796,9 +9796,7 @@ CMD:carbomb(playerid, const params[])
 							if(QuestInfo[playerid][CarbombKills] < 3)
 							{
 								QuestInfo[playerid][CarbombKills]++;
-								PlayerInfo[playerid][BombKills]++;
 								QuestProgress[playerid][1]++;
-								PlayerInfo[playerid][BombKills]++;
 								if(QuestInfo[playerid][CarbombKills] == 3)
 								{
 									SendClientMessageEx(playerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the carbomb kills quest and received 250 tokens.");
@@ -9809,6 +9807,7 @@ CMD:carbomb(playerid, const params[])
 						SendDeathMessage(playerid, pl, 51);
 						PlayerInfo[playerid][Kills]++;
 						PlayerInfo[pl][Deaths]++;
+						PlayerInfo[playerid][BombKills]++;
 
 						RoundKills[playerid][34]++; // i'll just count the sniper ID here idk too lazy to make new id for this shit
 						RoundKills[playerid][35]++;
@@ -10534,6 +10533,12 @@ public breakIntoBuilding(playerid, tpid)
 {
 	new bool:canPass;
 	canPass = true;
+	if(!IsPlayerConnected(playerid))
+	{
+		DoorBeingRammed[tpid] = false;
+		canPass = false;
+		UpdateDynamic3DTextLabelText(BarricadedText[tpid], 0xFF5429FF, "** DOOR IS PARTIALLY BROKEN (( STOPPED BREAKING )) **");
+	}
 	if(!IsPlayerInRangeOfPoint(playerid, 3.0, TeleportInfo[tpid][eX], TeleportInfo[tpid][eY], TeleportInfo[tpid][eZ]))
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You moved too far away from the door!");
@@ -10541,7 +10546,6 @@ public breakIntoBuilding(playerid, tpid)
 		canPass = false;
 		Action(playerid, "fails to break open the door.");
 		UpdateDynamic3DTextLabelText(BarricadedText[tpid], 0xFF5429FF, "** DOOR IS PARTIALLY BROKEN (( STOPPED BREAKING )) **");
-
 	}
 	if(playerWounded[playerid] > 0)
 	{
@@ -18535,7 +18539,7 @@ public PlayerActionTimer(playerid, action_type, target)
 
 			switch(action_type)
 			{
-				case 0:
+				case 0: // medkit
 				{
 					if(playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Your are wounded or dead - failed to use medkit!");
 
@@ -19058,7 +19062,7 @@ public PlayerActionTimer(playerid, action_type, target)
 				case 9: // interior robbery
 				{
 					isRobbingTeleport[playerid] = -1;
-					if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[INTERIOR ROBBERY]{ffffff} Robbery failed - you are no longer a fugitive!");
+					if(PlayerInfo[playerid][currentTeam] != 2 && !Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[INTERIOR ROBBERY]{ffffff} Robbery failed - you are no longer a fugitive!");
 					if(playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[INTERIOR ROBBERY]{ffffff} Robbery failed - You are injured or dead!");
 					if(PlayerInfo[playerid][InsideTp] != target) return SendClientMessageEx(playerid, COLOR_ACMD, "[INTERIOR ROBBERY]{ffffff} Robbery failed - You are not inside the interior!");
 					if(playerTazed[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[INTERIOR ROBBERY]{ffffff} Robbery failed - You are tazed/beanbagged!");
@@ -19384,10 +19388,10 @@ CMD:painkillers(playerid, const params[])
 	else if(!strcmp(option, "help")) {
 		new tutStr[1250];
 		format(tutStr, 1250, "{FFD70F}Painkillers increase your HP by time.\n");
-		strcat(tutStr, "{FFD70F}You can buy Painkillers using (/painkillers buy) in the lobby.");
-		strcat(tutStr, "{FFD70F}You can use Painkillers (/painkillers use) while you are in a vehicle.");
-		strcat(tutStr, "{FFD70F}You can pass Painkillers to your friends. (/painkillers pass).");
-		strcat(tutStr, "{FFD70F}Maximum amount of Painkillers you can hold at once is (5).");
+		strcat(tutStr, "{FFD70F}You can buy Painkillers using (/painkillers buy) in the lobby.\n");
+		strcat(tutStr, "{FFD70F}You can use Painkillers (/painkillers use) while you are in a vehicle.\n");
+		strcat(tutStr, "{FFD70F}You can pass Painkillers to your friends. (/painkillers pass).\n");
+		strcat(tutStr, "{FFD70F}Maximum amount of Painkillers you can hold at once is (5).\n");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ffff00}Painkillers info", tutStr, "{FFFFFF}Alright", "");
 	}
 	return 1;
