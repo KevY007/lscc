@@ -1635,6 +1635,8 @@ rspawn(mCheck, teamidf=0)
 {
 	if(mCheck >= GMAP_BANKROB && mCheck <= GMAP_HOODDEF) return 0;
 
+	//printf("[RSPAWN CALL] %s (%d) requested spawn ; MAP: %s (%d) ; TeamID: %d", PlayerName(playerid), playerid, GameMap[mCheck][Name], teamidf);
+
 	new Iterator:goodSpawns<(MAX_SPAWNS_PER_MAP*MAX_GAMEMAPS)>;
 	new cnt = 0;
 	foreach(new sp : MapSpawns)
@@ -1654,7 +1656,8 @@ rspawn(mCheck, teamidf=0)
 		StopGame(0);
 		return 0;
 	}
-
+	// cnt = Iter_Random(goodSpawns);
+	//printf("[RSPAWN RETURN] FOR: %s (%d) in map %d requested team %d | RETURNED: Spawn ID %d , for team ID %d in map %d", cnt, MapSpawn[cnt][TeamID], MapSpawn[cnt][gmID]);
 	return Iter_Random(goodSpawns);
 }
 
@@ -32103,14 +32106,12 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 		if(model == 560) hsiuVehs++;
 
-		new arrLoc = rspawn(gameMap, 1);
-
 		if(gameMap < GMAP_BANKROB || gameMap > GMAP_HOODDEF)
 		{
-			vehicleX = MapSpawn[arrLoc][gmpX];
-			vehicleY = MapSpawn[arrLoc][gmpY];
-			vehicleZ = MapSpawn[arrLoc][gmpZ];
-			vehicleA = MapSpawn[arrLoc][gmpA];
+			vehicleX = MapSpawn[pos][gmpX];
+			vehicleY = MapSpawn[pos][gmpY];
+			vehicleZ = MapSpawn[pos][gmpZ];
+			vehicleA = MapSpawn[pos][gmpA];
 		}
 		else
 		{
@@ -32220,7 +32221,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 	if(gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
 	{
-		new takenF[MAX_PLAYERS], pos = rspawn(gameMap, 2);
+		new takenF[MAX_PLAYERS];
 		new FugitivesCount = Iter_Count(Fugitives);
 
 		copsCanEnter = false;
@@ -32231,9 +32232,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			SetWantedLevel(f, 1);
 		}
 
+		new pos = 0;
 		while(FugitivesCount > 0)
 		{
 			new driver = Iter_Random(Fugitives);
+			pos = rspawn(gameMap, 2);
 
 			while(takenF[driver] == 1)
 			{
@@ -32363,8 +32366,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 				seat++;
 			}
-			pos++;
-			if(pos >= 1) pos = 1;
 		}
 	}
 	else
