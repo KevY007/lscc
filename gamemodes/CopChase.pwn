@@ -694,6 +694,7 @@ new CountdownCount = 666;
 new ElevatorBoostTimer; 
 
 new ClearClanTimer[MAX_PLAYERS];
+new ClearSwapseats[MAX_PLAYERS];
 
 new Float:FugitivePercentage;
 new Float:EventFugitivePercentage;
@@ -26337,6 +26338,8 @@ CMD:createclan(playerid, const params[])
 		return 1;
 	}
 
+	if(strlen(clanName) < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Minimum characters for clan name is 4.");
+
 	if(!CreateClan(clanName, playerid))
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "Server has reached maximum amount of clans, there can be no more space for clans.");
@@ -41516,7 +41519,7 @@ public AddSpectatorBack(playerid)
 CMD:spec(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][Admin] <= 0) return SendClientMessageEx(playerid, COLOR_RED, "You cannot use this command (You have to leave game using /kill)!");
-	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war!!");	
+	if(Iter_Contains(WarMembers, playerid) && diedInWar[playerid] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war!!");	
 
 	if(!strcmp(params, "off", true) && strlen(params) > 2)
 	{
@@ -41990,6 +41993,8 @@ CMD:swapseats(playerid, const params[])
 			PlayerName(playerid, true), playerid, playerid);
 
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "You have sent a seat swapping request to %s (%d).", PlayerName(targetid, true), targetid);
+		ClearSwapseats[playerid] = SetTimerEx("ClearSwapSeats", 10000, false, "d", playerid);
+		ClearSwapseats[targetid] = SetTimerEx("ClearSwapSeats", 10000, false, "d", targetid);
 	}
 	else {
 
@@ -42009,12 +42014,27 @@ CMD:swapseats(playerid, const params[])
 		SetPlayerPos(playerid, pX, pY, pZ);
 		SetPlayerPos(targetid, pX, pY, pZ);
 
-		SetTimerEx("PutPlayerInVehicleDelayedEx", GetPlayerPing(playerid) + GetPlayerPing(targetid) + 250, false, "ddd", targetid, vid, playerSeat);
-		SetTimerEx("PutPlayerInVehicleDelayedEx", GetPlayerPing(playerid) + GetPlayerPing(targetid) + 250, false, "ddd", playerid, vid, targetSeat);
+		new ping1, ping2, sum;
+		ping1 = GetPlayerPing(playerid);
+		ping2 = GetPlayerPing(targetid);
+
+		sum = ping1 + ping2 + 250;
+
+		SetTimerEx("PutPlayerInVehicleDelayedEx", sum, false, "ddd", targetid, vid, playerSeat);
+		SetTimerEx("PutPlayerInVehicleDelayedEx", sum, false, "ddd", playerid, vid, targetSeat);
 
 		SendClientMessage(playerid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 		SendClientMessage(targetid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 	}
+	return 1;
+}
+
+forward public ClearSwapSeats(playerid);
+public ClearSwapSeats(playerid)
+{
+	KillTimer(ClearSwapseats[playerid]);
+	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, ">> Swapseats offer timed out.");
+	SwappingWith[playerid] = -1;
 	return 1;
 }
 
@@ -45361,6 +45381,12 @@ public ClanWarHandler(init, accept)
 		{
 			SendClientMessageEx(w, COLOR_YELLOW, "Round ended!{ffffff} Please wait...");
 			SendClientMessageEx(w, COLOR_YELLOW, "[INFO]{ffffff} If this is a bug, screenshot it and send to developers. (ID:0)");
+			if(GetPlayerState(w) == PLAYER_STATE_SPECTATING)
+			{
+				TogglePlayerSpectating(w, false);
+				gSpectateID[w] = INVALID_PLAYER_ID;
+				gSpectateType[w] = SPEC_TYPE_NONE;
+			}
 		}
 		printf("[CLAN WAR] All members of %s are dead! Advancing from round %d to round %d.", ClanData[GetClanBySQL(WarClan[0])][Name], WarRound-1, WarRound);
 		return 1;
