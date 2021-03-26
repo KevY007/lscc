@@ -13829,7 +13829,7 @@ CMD:lobby(playerid, const params[])
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(beingCuffed[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while being cuffed!");
-	if(Iter_Contains(Fugitives, playerid) && playerTazed[playerid] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot do this while tazed/beanbagged.");
+	if(Iter_Contains(Fugitives, playerid) && playerTazed[playerid] == true && playerWounded[playerid] == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot do this while tazed/beanbagged.");
 	if(playerWounded[playerid] > 0 && PlayerInfo[playerid][currentTeam] == 1)
 	{
 		foreach(new i : Player)
