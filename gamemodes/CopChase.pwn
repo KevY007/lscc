@@ -695,6 +695,7 @@ new ElevatorBoostTimer;
 
 new ClearClanTimer[MAX_PLAYERS];
 new ClearSwapseats[MAX_PLAYERS];
+new CheckSwapseats[MAX_PLAYERS];
 
 new Float:FugitivePercentage;
 new Float:EventFugitivePercentage;
@@ -10523,7 +10524,7 @@ CMD:ram(playerid)
 				if(PlayerInfo[z][InsideTp] == i)
 				{
 					SendClientMessageEx(z, COLOR_ME2, "** BANG! BANG! - Sounds coming from the door **");
-					if(IntRadioOn[i] == false) PlayAudioStreamForPlayer(z, "https://iradeo.com/stream/159249.pls"); // some shitty door bang sound i edited in audacity
+					// if(IntRadioOn[i] == false) PlayAudioStreamForPlayer(z, "https://iradeo.com/stream/159249.pls"); // some shitty door bang sound i edited in audacity
 				}
 			}
 			Action(playerid, "is now attempting to kick the door down...");
@@ -25210,26 +25211,44 @@ Dialog:KEYBINDS(playerid, response, listitem, inputtext[])
 		{
 			BeanbagKey[playerid] = !BeanbagKey[playerid];
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You toggled your beanbag keybind and it is now (%s).", BeanbagKey[playerid] ? enabled : disabled);
+			SetTimerEx("KeybindsDialog", 500, false, "d", playerid);
 		}
 		case 1:
 		{
 			EnterExitKey[playerid] = !EnterExitKey[playerid];
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You toggled your enter and exit keybind and it is now (%s).", EnterExitKey[playerid] ? enabled : disabled);
+			SetTimerEx("KeybindsDialog", 500, false, "d", playerid);
 		}
 		case 2:
 		{
 			LockUnlockKey[playerid] = !LockUnlockKey[playerid];
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You toggled your vehicle lock and unlock keybind and it is now (%s).", LockUnlockKey[playerid] ? enabled : disabled);
+			SetTimerEx("KeybindsDialog", 500, false, "d", playerid);
 		}
 		case 3:
 		{
 			MegaphoneKey[playerid] = !MegaphoneKey[playerid];
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You toggled your megaphone keybind and it is now (%s).", MegaphoneKey[playerid] ? enabled : disabled);
+			SetTimerEx("KeybindsDialog", 500, false, "d", playerid);
 		}
 	}
 	return 1;
 }
 
+forward KeybindsDialog(playerid);
+public KeybindsDialog(playerid)
+{
+	new enabled[24] = "{00FF33}ON{FFFFFF}", disabled[24] = "{FF0000}OFF{FFFFFF}";
+	
+	new strDlg[512];
+	format(strDlg, 512, "Keybind\tStatus\n");
+	strcat(strDlg, sprintf("Beanbag/Tazer (Y) keybind\t%s\n", BeanbagKey[playerid] ? enabled : disabled));
+	strcat(strDlg, sprintf("Enter/Exit (H) keybind\t%s\n", EnterExitKey[playerid] ? enabled : disabled));
+	strcat(strDlg, sprintf("Lock/Unlock vehicle (N) keybind\t%s\n", LockUnlockKey[playerid] ? enabled : disabled));
+	strcat(strDlg, sprintf("Megaphone (LCTRL) keybind\t%s\n", MegaphoneKey[playerid] ? enabled : disabled));
+	Dialog_Show(playerid, KEYBINDS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Keybinds Settings", strDlg, "Toggle", "Cancel");
+	return 1;
+}
 forward StopAllStreams(playerid);
 public StopAllStreams(playerid){
 	PlayerPlaySound(playerid, 0, 0.0, 0.0, 0.0);
@@ -42009,22 +42028,46 @@ CMD:swapseats(playerid, const params[])
 
 		new Float: pX, Float: pY, Float: pZ;
 		GetPlayerPos(playerid, pX, pY, pZ);
+
+		SetPVarInt(playerid, "vehicleID", vid);
+		SetPVarInt(playerid, "seat", targetSeat);
+		SetPVarInt(targetid, "vehicleID", vid);
+		SetPVarInt(targetid, "seat", playerSeat);
+
 		pZ -= 20.0;
 
 		SetPlayerPos(playerid, pX, pY, pZ);
 		SetPlayerPos(targetid, pX, pY, pZ);
 
-		new ping1, ping2, sum;
+		/*new ping1, ping2, sum;
 		ping1 = GetPlayerPing(playerid);
 		ping2 = GetPlayerPing(targetid);
 
-		sum = ping1 + ping2 + 250;
+		sum = ping1 + ping2 + 250;*/
 
-		SetTimerEx("PutPlayerInVehicleDelayedEx", sum, false, "ddd", targetid, vid, playerSeat);
-		SetTimerEx("PutPlayerInVehicleDelayedEx", sum, false, "ddd", playerid, vid, targetSeat);
+		SetTimerEx("PutPlayerInVehicleDelayedEx", 500, false, "ddd", targetid, vid, playerSeat);
+		SetTimerEx("PutPlayerInVehicleDelayedEx", 500, false, "ddd", playerid, vid, targetSeat);
+
+		CheckSwapseats[playerid] = SetTimerEx("SwapseatsCheck", 550, false, "d", playerid);
+		CheckSwapseats[targetid] = SetTimerEx("SwapseatsCheck", 550, false, "d", targetid);
 
 		SendClientMessage(playerid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 		SendClientMessage(targetid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
+	}
+	return 1;
+}
+
+forward public SwapseatsCheck(playerid);
+public SwapseatsCheck(playerid)
+{
+	KillTimer(CheckSwapseats[playerid]);
+	new seat, vid;
+	vid = GetPVarInt(playerid, "vehicleID");
+	seat = GetPVarInt(playerid, "seat");
+
+	if(!IsPlayerInVehicle(playerid, vid))
+	{
+		SetTimerEx("PutPlayerInVehicleDelayedEx", 250, false, "ddd", playerid, vid, seat);
 	}
 	return 1;
 }
