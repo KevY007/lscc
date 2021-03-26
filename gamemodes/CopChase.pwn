@@ -25187,15 +25187,7 @@ CMD:help(playerid)
 
 CMD:keybinds(playerid, const params[])
 {
-	new enabled[24] = "{00FF33}ON{FFFFFF}", disabled[24] = "{FF0000}OFF{FFFFFF}";
-	
-	new strDlg[512];
-	format(strDlg, 512, "Keybind\tStatus\n");
-	strcat(strDlg, sprintf("Beanbag/Tazer (Y) keybind\t%s\n", BeanbagKey[playerid] ? enabled : disabled));
-	strcat(strDlg, sprintf("Enter/Exit (H) keybind\t%s\n", EnterExitKey[playerid] ? enabled : disabled));
-	strcat(strDlg, sprintf("Lock/Unlock vehicle (N) keybind\t%s\n", LockUnlockKey[playerid] ? enabled : disabled));
-	strcat(strDlg, sprintf("Megaphone (LCTRL) keybind\t%s\n", MegaphoneKey[playerid] ? enabled : disabled));
-	Dialog_Show(playerid, KEYBINDS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Keybinds Settings", strDlg, "Toggle", "Cancel");
+	KeybindsDialog(playerid);
 	return 1;
 }
 
@@ -25211,32 +25203,31 @@ Dialog:KEYBINDS(playerid, response, listitem, inputtext[])
 		{
 			BeanbagKey[playerid] = !BeanbagKey[playerid];
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You toggled your beanbag keybind and it is now (%s).", BeanbagKey[playerid] ? enabled : disabled);
-			SetTimerEx("KeybindsDialog", 500, false, "d", playerid);
+			KeybindsDialog(playerid);
 		}
 		case 1:
 		{
 			EnterExitKey[playerid] = !EnterExitKey[playerid];
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You toggled your enter and exit keybind and it is now (%s).", EnterExitKey[playerid] ? enabled : disabled);
-			SetTimerEx("KeybindsDialog", 500, false, "d", playerid);
+			KeybindsDialog(playerid);
 		}
 		case 2:
 		{
 			LockUnlockKey[playerid] = !LockUnlockKey[playerid];
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You toggled your vehicle lock and unlock keybind and it is now (%s).", LockUnlockKey[playerid] ? enabled : disabled);
-			SetTimerEx("KeybindsDialog", 500, false, "d", playerid);
+			KeybindsDialog(playerid);
 		}
 		case 3:
 		{
 			MegaphoneKey[playerid] = !MegaphoneKey[playerid];
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You toggled your megaphone keybind and it is now (%s).", MegaphoneKey[playerid] ? enabled : disabled);
-			SetTimerEx("KeybindsDialog", 500, false, "d", playerid);
+			KeybindsDialog(playerid);
 		}
 	}
 	return 1;
 }
 
-forward KeybindsDialog(playerid);
-public KeybindsDialog(playerid)
+KeybindsDialog(playerid)
 {
 	new enabled[24] = "{00FF33}ON{FFFFFF}", disabled[24] = "{FF0000}OFF{FFFFFF}";
 	
