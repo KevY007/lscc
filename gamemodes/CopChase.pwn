@@ -475,7 +475,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.2"
+#define SCRIPT_VERSION             			"5.7.2-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -513,10 +513,11 @@ AntiDeAMX()
 #define FREEROAM_SPAWN_Z					25.0680
 #define FREEROAM_SPAWN_A					0.2429
 
-//#define COLOR_COP							0x8D8DFFFF  >> LSRP cop color
+#define COLOR_COP							0x8D8DFFFF // LSRP cops color
+#define COLOR_FUGITIVE 						0xFF8652FF			
 
-#define COLOR_COP							0x4F81F7FF
-#define COLOR_FUGITIVE						0xE64B30AA
+//#define COLOR_COP							0x4F81F7FF
+//#define COLOR_FUGITIVE					0xE64B30AA the more "vibrant" colors
 
 #define COLOR_GROVE							0x13BF00FF
 #define COLOR_BALLAS						0xDB40DEFF
