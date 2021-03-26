@@ -41529,7 +41529,7 @@ public AddSpectatorBack(playerid)
 CMD:spec(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][Admin] <= 0) return SendClientMessageEx(playerid, COLOR_RED, "You cannot use this command (You have to leave game using /kill)!");
-	if(Iter_Contains(WarMembers, playerid) && diedInWar[playerid] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war!!");	
+	if(Iter_Contains(WarMembers, playerid) && diedInWar[playerid] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this whilst still alive in clan war!");	
 
 	if(!strcmp(params, "off", true) && strlen(params) > 2)
 	{
@@ -41553,7 +41553,7 @@ CMD:spec(playerid, const params[])
 	
  	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(PlayerInfo[target][Admin] == 6 && PlayerInfo[playerid][Admin] < 6 && PlayerInfo[target][Anonymous] == false) return SendClientMessageEx(playerid, COLOR_RED, "haha no");
-	if(Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID]) && PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
+	if(Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot spec yourself!");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
@@ -45420,6 +45420,10 @@ public ClanWarHandler(init, accept)
 				TogglePlayerSpectating(w, false);
 				gSpectateID[w] = INVALID_PLAYER_ID;
 				gSpectateType[w] = SPEC_TYPE_NONE;
+				new spawnLoc = random(2);
+				SetSpawnInfo(w, 0, PlayerInfo[w][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+				SpawnPlayer(w);
+				TextdrawStatusHandler(w);				
 			}
 		}
 		printf("[CLAN WAR] All members of %s are dead! Advancing from round %d to round %d.", ClanData[GetClanBySQL(WarClan[0])][Name], WarRound-1, WarRound);
@@ -45435,6 +45439,16 @@ public ClanWarHandler(init, accept)
 		{
 			SendClientMessageEx(w, COLOR_YELLOW, "Round ended!{ffffff} Please wait...");
 			SendClientMessageEx(w, COLOR_YELLOW, "[INFO]{ffffff} If this is a bug, screenshot it and send to developers. (ID:1)");
+			if(GetPlayerState(w) == PLAYER_STATE_SPECTATING)
+			{
+				TogglePlayerSpectating(w, false);
+				gSpectateID[w] = INVALID_PLAYER_ID;
+				gSpectateType[w] = SPEC_TYPE_NONE;
+				new spawnLoc = random(2);
+				SetSpawnInfo(w, 0, PlayerInfo[w][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+				SpawnPlayer(w);
+				TextdrawStatusHandler(w);	
+			}
 		}
 		printf("[CLAN WAR] All members of %s are dead! Advancing from round %d to round %d.", ClanData[GetClanBySQL(WarClan[1])][Name], WarRound-1, WarRound);
 		return 1;
@@ -45453,6 +45467,16 @@ public ClanWarHandler(init, accept)
 		{
 			SendClientMessageEx(w, COLOR_YELLOW, "Round ended!{ffffff} Please wait...");
 			SendClientMessageEx(w, COLOR_YELLOW, "[INFO]{ffffff} If this is a bug, screenshot it and send to developers. (ID:2)");
+			if(GetPlayerState(w) == PLAYER_STATE_SPECTATING)
+			{
+				TogglePlayerSpectating(w, false);
+				gSpectateID[w] = INVALID_PLAYER_ID;
+				gSpectateType[w] = SPEC_TYPE_NONE;
+				new spawnLoc = random(2);
+				SetSpawnInfo(w, 0, PlayerInfo[w][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+				SpawnPlayer(w);
+				TextdrawStatusHandler(w);	
+			}			
 		}
 		printf("[CLAN WAR] Members of both teams are dead! Advancing from round %d to round %d.", WarRound-1, WarRound);		
 	}
