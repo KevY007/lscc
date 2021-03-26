@@ -2350,6 +2350,8 @@ new IPSTACK_ACCESSKEY[48] = "NaN";
 new PROXYCHECK_ACCESSKEY[48] = "NaN";
 new UseExperimentalFeatures = 0;
 
+new bool:ExperimentalSwapSeats = false;
+
 #define BOMB_OBJECT 2922
 new BOMB_TIME = 200; // how much before explosion
 #define DEFUSE_TIME 8 // how much it takes to defuse
@@ -11283,6 +11285,7 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 	ServerRestart = false;
+	ExperimentalSwapSeats = false;
 
 	ShotTagPercentage = 60.0;
 
@@ -40931,6 +40934,22 @@ CMD:givetokenstoall(playerid, const params[])
 	return 1;
 }
 
+CMD:swapseats_experimental(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+
+	ExperimentalSwapSeats =  = !ExperimentalSwapSeats;
+
+	if(ExperimentalSwapSeats)
+	{
+		SendClientMessageToAllEx(COLOR_BLUE, "[EXPERIMENTAL]{ffffff} %s has turned on experimental swap seats feature!", PlayerName(playerid));
+		SendClientMessageToAllEx(COLOR_BLUE, "[EXPERIMENTAL]{ffffff} This is a TEST-ONLY feature which may not work as intended.");
+		SendClientMessageToAllEx(COLOR_BLUE, "[EXPERIMENTAL]{ffffff} This feature makes /swapseats a lot faster & hopefully less buggier. :)");
+	}
+	else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You turned off experimental swap seats feature.");
+	return 1;
+}
+
 CMD:sopt(playerid, const params[]) return cmd_serveroptions(playerid, params);
 
 CMD:serveroptions(playerid, const params[])
@@ -42037,11 +42056,13 @@ CMD:swapseats(playerid, const params[])
 
 		sum = ping1 + ping2 + 250;*/
 
-		SetTimerEx("PutPlayerInVehicleDelayedEx", 500, false, "ddd", targetid, vid, playerSeat);
-		SetTimerEx("PutPlayerInVehicleDelayedEx", 500, false, "ddd", playerid, vid, targetSeat);
+		new timeToSwap = ExperimentalSwapSeats == true ? 75 : 500;
 
-		CheckSwapseats[playerid] = SetTimerEx("SwapseatsCheck", 550, false, "d", playerid);
-		CheckSwapseats[targetid] = SetTimerEx("SwapseatsCheck", 550, false, "d", targetid);
+		SetTimerEx("PutPlayerInVehicleDelayedEx", timeToSwap, false, "ddd", targetid, vid, playerSeat);
+		SetTimerEx("PutPlayerInVehicleDelayedEx", timeToSwap, false, "ddd", playerid, vid, targetSeat);
+
+		CheckSwapseats[playerid] = SetTimerEx("SwapseatsCheck", timeToSwap+50, false, "d", playerid);
+		CheckSwapseats[targetid] = SetTimerEx("SwapseatsCheck", timeToSwap+50, false, "d", targetid);
 
 		SendClientMessage(playerid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 		SendClientMessage(targetid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
