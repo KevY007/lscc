@@ -35840,8 +35840,16 @@ GiveFugitiveWeapons(f)
 				switch(PlayerInfo[f][CustomLoadoutFugi][1])
 				{
 					case 1: GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
-					case 2: GivePlayerWeapon(f, 30, 70 + extraRifleAmmo);
-					case 3: GivePlayerWeapon(f, 31, 70 + extraRifleAmmo);
+					case 2: 
+					{
+						GivePlayerWeapon(f, 30, 70 + extraRifleAmmo);
+						if(gameDriveby) SetPlayerArmedWeapon(f, 30);
+					}
+					case 3: 
+					{
+						GivePlayerWeapon(f, 31, 70 + extraRifleAmmo);
+						if(gameDriveby) SetPlayerArmedWeapon(f, 31);
+					}
 					case 4: GivePlayerWeapon(f, 29, 60 + extraRifleAmmo);
 					case 5: GivePlayerWeapon(f, 27, 80 + (extraDglShotAmmo / 2));
 					case 6: GivePlayerWeapon(f, 26, 35 + (extraDglShotAmmo / 2));
@@ -35958,6 +35966,7 @@ GiveFugitiveWeapons(f)
 		GivePlayerWeapon(f, 29, 100);
 		GivePlayerWeapon(f, 30, 200);
 		GivePlayerWeapon(f, 16, 1);	
+		if(gameDriveby)	SetPlayerArmedWeapon(f, 30);
 	}
 
 	if(GetPlayerState(f) == PLAYER_STATE_DRIVER || GetPlayerVehicleSeat(f) == 0) SetPlayerArmedWeapon(f, 0);
@@ -36026,8 +36035,16 @@ GiveCopWeapons(c)
 					switch(PlayerInfo[c][CustomLoadoutCop][1])
 					{
 						case 1: GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
-						case 2: GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
-						case 3: GivePlayerWeapon(c, 30, 60 + extraRifleAmmo);
+						case 2: 
+						{
+							GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
+							if(gameDriveby)	SetPlayerArmedWeapon(c, 31);
+						}
+						case 3:
+						{
+							GivePlayerWeapon(c, 30, 60 + extraRifleAmmo);
+							if(gameDriveby)	SetPlayerArmedWeapon(c, 30);
+						}
 						case 4: GivePlayerWeapon(c, 29, 60 + extraRifleAmmo);
 						case 5: GivePlayerWeapon(c, 27, 80 + (extraDglShotAmmo / 2));
 						case 6: GivePlayerWeapon(c, 26, 35 + (extraDglShotAmmo / 2));
@@ -36136,6 +36153,7 @@ GiveCopWeapons(c)
 		GivePlayerWeapon(c, 29, 100);
 		GivePlayerWeapon(c, 30, 200);
 		GivePlayerWeapon(c, 16, 1);
+		if(gameDriveby)	SetPlayerArmedWeapon(c, 30);
 	}
 
 	if(GetPlayerState(c) == PLAYER_STATE_DRIVER || GetPlayerVehicleSeat(c) == 0) SetPlayerArmedWeapon(c, 0);
