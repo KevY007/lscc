@@ -29671,32 +29671,32 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 24:
 			{
-				damage = 55.0;
-				penetration = 45.0;
+				damage = 58.0;
+				penetration = 55.5;
 				switch(bodypart)
 				{
 					case 7, 8: 
 					{ 
-						damage -= 9.5; 
+						damage -= 11.5; 
 						penetration = 55.0; 
 					}
 					case 9: 
 					{ 
-						if(GetDistanceBetweenPlayers(playerid, damagedid) < 11.0)
+						if(GetDistanceBetweenPlayers(playerid, damagedid) < 13.0)
 						{
 							damage += 25.5; 
 							penetration = 80.0; 
 						}
 						else
 						{
-							damage += 17.5; 
-							penetration = 65.0; 							
+							damage += 18.5; 
+							penetration = 75.0; 							
 						}
 					}
 					case 5, 6: 
 					{ 
-						damage -= 9.5; 
-						penetration = 55.0; 
+						damage -= 12.0; 
+						penetration = 50.0; 
 					}
 				}
 			}
