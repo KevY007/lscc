@@ -618,6 +618,8 @@ forward Float:GetDoorsZCoordForFloor(floorid);
 new
     MySQL: Database;
 
+new bool:ServerRestart;
+
 static FloorNames[6][] =
 {
 	"Ground Floor",
@@ -11277,6 +11279,7 @@ public OnGameModeInit()
 	#if defined PROFILER_PROFILER_INC
 	Profiler_Start();
 	#endif
+	ServerRestart = false;
 
 	ShotTagPercentage = 60.0;
 
@@ -18177,11 +18180,11 @@ public OnPlayerDisconnect(playerid, reason)
 
 	if(Iter_Contains(Bots, playerid)) reason = 1; // reason = Leaving.
 	
-	if((PlayerInfo[playerid][Admin] >= 4 && GetPVarInt(playerid, "PHidden") == 1) == false)
+	if(PlayerInfo[playerid][Admin] <= 4)
 	{
 		if(reason != 1) // removing the "Leaving" msg
 		{
-			if(!Iter_Contains(Bots, playerid)) 
+			if(!Iter_Contains(Bots, playerid) && ServerRestart == false) 
 				SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
 		}
 		else if(reason == 1)
@@ -38771,6 +38774,7 @@ CMD:restart(playerid, const params[])
 	{
 		SavePlayer(p);
 	}
+	ServerRestart = true;
 	return 1;
 }
 
