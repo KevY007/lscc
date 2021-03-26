@@ -40938,7 +40938,7 @@ CMD:swapseats_experimental(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 6) return 0;
 
-	ExperimentalSwapSeats =  = !ExperimentalSwapSeats;
+	ExperimentalSwapSeats = !ExperimentalSwapSeats;
 
 	if(ExperimentalSwapSeats)
 	{
