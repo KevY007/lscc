@@ -10548,6 +10548,7 @@ public breakIntoBuilding(playerid, tpid)
 		DoorBeingRammed[tpid] = false;
 		canPass = false;
 		Action(playerid, "fails to break open the door.");
+		ClearAnimationsEx(playerid, 1);
 		UpdateDynamic3DTextLabelText(BarricadedText[tpid], 0xFF5429FF, "** DOOR IS PARTIALLY BROKEN (( STOPPED BREAKING )) **");
 	}
 	if(playerWounded[playerid] > 0)
@@ -10564,6 +10565,7 @@ public breakIntoBuilding(playerid, tpid)
 		canPass = false;		
 		DoorBeingRammed[tpid] = false;
 		Action(playerid, "fails to break open the door.");
+		ClearAnimationsEx(playerid, 1);
 		UpdateDynamic3DTextLabelText(BarricadedText[tpid], 0xFF5429FF, "** DOOR IS PARTIALLY BROKEN (( STOPPED BREAKING IN )) **");
 	}
 	if(canPass == true){
@@ -19343,9 +19345,8 @@ CMD:medkit(playerid, const params[])
 CMD:painkillers(playerid, const params[])
 {
 	new option[256], target;
-	if(sscanf(params, "s[256]", option)) {
-		return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] painkillers [use/buy/pass/help]");
-	}
+	if(sscanf(params, "s[256]U(-1)", option, target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] painkillers [use/buy/pass/help]");
+	
 	if(!strcmp(option, "buy")) {
 		if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can only buy painkillers in the lobby.");
 		if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war.");	
@@ -19355,27 +19356,14 @@ CMD:painkillers(playerid, const params[])
 		PlayerInfo[playerid][Tokens] -= 50;
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've successfully bought one painkiller for 50 tokens! You now have [%d/5] painkillers!", PlayerInfo[playerid][Painkillers]);
 	}
-	else if(!strcmp(option, "pass")) {
-		if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] painkillers pass [target]");
-		if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot give this item to yourself, glupo.");
-		new Float:pX, Float:pY, Float:pZ;
-		GetPlayerPos(target, pX, pY, pZ);
-		if(!IsPlayerInRangeOfPoint(playerid, 3.0, pX, pY, pZ))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't near that player!");
-		if(PlayerInfo[playerid][Painkillers] == 0)	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any painkillers.");
-		if(PlayerInfo[target][Painkillers] == 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target has maximum amount of painkillers.");
-		cmd_me(playerid, sprintf("passes a painkiller to %s.", PlayerName(target, true)));
-		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You passed a painkiller to %s. You have %d painkillers now.", PlayerName(target, true), PlayerInfo[playerid][Painkillers]);
-		SendClientMessageEx(target, COLOR_GREEN, ">>{FFFFFF} %s passed a painkiller to you. You have %d painkillers now.", PlayerName(playerid, true), PlayerInfo[target][Painkillers]);
-		PlayerInfo[playerid][Painkillers]--;
-		PlayerInfo[target][Painkillers]++;
-	}
 	else if(!strcmp(option, "use")) {
 		if(ActionTime[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are performing another action at the moment!");
 		if(inPainkillerEffect[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The effect from your painkiller hasn't expired yet! Please wait.");
 		if(!PlayerInfo[playerid][inGame] && !Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You can only use painkillers in the copchase or clan wars.");
 		if(PlayerInfo[playerid][Painkillers] == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any painkillers.");
 		if(ActionTime[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already doing a action at the moment.");
-		if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, painkillers are unsuable in clan wars at the moment!");
+		if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, painkillers are unusable in clan wars at the moment!");
+		
 		new Float:HP, Float:MaxHP;
 		GetPlayerHealth(playerid, HP);
 		MaxHP = GetPlayerMaxHealth(playerid);
@@ -19398,8 +19386,25 @@ CMD:painkillers(playerid, const params[])
 		strcat(tutStr, "{FFD70F}Maximum amount of Painkillers you can hold at once is (5).\n");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ffff00}Painkillers info", tutStr, "{FFFFFF}Alright", "");
 	}
+	else if(!strcmp(option, "pass"))
+	{
+		if(!IsPlayerConnected(target))	return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Invalid player ID!");
+		if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot give this item to yourself, glupo.");
+		new Float:pX, Float:pY, Float:pZ;
+		GetPlayerPos(target, pX, pY, pZ);
+		if(!IsPlayerInRangeOfPoint(playerid, 3.0, pX, pY, pZ))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't near that player!");
+		if(PlayerInfo[playerid][Painkillers] <= 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any painkillers.");
+		if(PlayerInfo[target][Painkillers] >= 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target has maximum amount of painkillers.");
+
+		cmd_me(playerid, sprintf("passes a painkiller to %s.", PlayerName(target, true)));
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You passed a painkiller to %s. You have %d painkillers now.", PlayerName(target, true), PlayerInfo[playerid][Painkillers]);
+		SendClientMessageEx(target, COLOR_GREEN, ">>{FFFFFF} %s passed a painkiller to you. You have %d painkillers now.", PlayerName(playerid, true), PlayerInfo[target][Painkillers]);
+		PlayerInfo[playerid][Painkillers]--;
+		PlayerInfo[target][Painkillers]++;
+	}
 	return 1;
 }
+
 forward UsePainkillers(playerid, count);
 public UsePainkillers(playerid, count)
 {
@@ -31570,7 +31575,7 @@ public OnPlayerPickUpDynamicPickup(playerid, pickupid)
 				{
 					new msg[128];
 
-					if(TeleportInfo[i][Fee] > 0)
+					if(TeleportInfo[i][Fee] <= 0)
 						format(msg, sizeof(msg), "~g~~h~~h~%s~n~~p~~h~Fee: ~w~None.", TeleportInfo[i][Name]);
 					else format(msg, sizeof(msg), "~g~~h~~h~%s~n~~p~~h~Fee: ~y~~h~%d", TeleportInfo[i][Name], TeleportInfo[i][Fee]);
 
