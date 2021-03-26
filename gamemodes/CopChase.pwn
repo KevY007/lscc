@@ -22852,6 +22852,35 @@ CMD:lastveh(playerid, const params[])
 	return 1;
 }
 
+CMD:kickall(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new confirmation[8];
+	if(sscanf(params, "s[8]", confirmation))
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This will kick ALL players from the server.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please enter {ffff00}/kickall yes{ffffff} to confirm.");
+		return 1;
+	}
+	if(strcmp(confirmation, "yes"))
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This will kick ALL players from the server.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Please enter {ffff00}/kickall yes{ffffff} to confirm.");
+		return 1;		
+	}
+
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][Admin] < 6)
+		{
+			SetTimerEx("KickPlayerEx", 10*i, false, "i", i);
+			SendClientMessageEx(i, COLOR_ACMD, "Management %s has kicked all players from the server.", PlayerInfo[playerid][NameBeforeHide]);
+		}
+	}
+	SendClientMessageToAllEx(COLOR_ACMD, "All players have been kicked from the server by %s.", PlayerInfo[playerid][NameBeforeHide]);
+	return 1;
+}
+
 CMD:kick(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
