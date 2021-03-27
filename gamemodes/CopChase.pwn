@@ -19370,6 +19370,8 @@ CMD:painkillers(playerid, const params[])
 		if(inPainkillerEffect[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The effect from your painkiller hasn't expired yet! Please wait.");
 		if(!PlayerInfo[playerid][inGame] && !Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You can only use painkillers in the copchase or clan wars.");
 		if(PlayerInfo[playerid][Painkillers] == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any painkillers.");
+		if(GameModifier[ONE_HP] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "fuck off");
+		if(playerWounded[playerid] > 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot do this right now.");
 		if(ActionTime[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already doing a action at the moment.");
 		if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, painkillers are unusable in clan wars at the moment!");
 		
@@ -19402,6 +19404,7 @@ CMD:painkillers(playerid, const params[])
 		new Float:pX, Float:pY, Float:pZ;
 		GetPlayerPos(target, pX, pY, pZ);
 		if(!IsPlayerInRangeOfPoint(playerid, 3.0, pX, pY, pZ))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't near that player!");
+		if(!IsPlayerSpawned(playerid) || !IsPlayerSpawned(target)) return SendClientMessage(playerid, COLOR_ACMD, "lmao not anymore");
 		if(PlayerInfo[playerid][Painkillers] <= 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any painkillers.");
 		if(PlayerInfo[target][Painkillers] >= 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target has maximum amount of painkillers.");
 
@@ -45517,7 +45520,7 @@ public AntiCWCamp()
 		{
 			UpdateWarTDs(w);
 			//SendClientMessageEx(w, COLOR_ACMD, "[ANTI CW CAMP]{ffffff} %d seconds remaining until the round ends!", ((WAR_ROUND_TIME*60) - (AntiCWCampCount*60)));
-			if(AntiCWCampCount == WAR_ROUND_TIME-1)
+			if(AntiCWCampCount == WAR_ROUND_TIME-1 && diedInWar[w] == false)
 			{
 				SendClientMessageEx(w, COLOR_ACMD, "[!]{ffffff} You will die when the round ends and both teams' points will be decreased! {ffff00}You've been warned.");
 				GivePlayerWeapon(w, 33, 3);
