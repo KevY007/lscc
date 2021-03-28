@@ -28099,10 +28099,10 @@ StopGame(reason)
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
 	}
 
-	if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 1209600)
+	/*if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 1209600)
 	{
 		ClearLogs();
-	}
+	}*/
 
 	/*		ACTIVITY REWARDS - TRIGGERED EVERY 24 HOURS		*/
 	if(dini_Int("Server.ini", "LastActivityReward") <= 0)
@@ -39282,7 +39282,7 @@ public Countdown(max_count)
 }
 
 
-ClearLogs()
+/*ClearLogs()
 {
 	dini_IntSet("Server.ini", "LastLogClear", gettime());
 	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'PM'");
@@ -39303,7 +39303,7 @@ CMD:clearlogs(playerid, const params[])
 	ClearLogs();
 	SendAdminMessage(sprintf("%s has cleared server logs.", PlayerName(playerid, true)));
 	return 1;
-}
+}*/
 
 CMD:donatorchat(playerid, const params[]) return cmd_dc(playerid, params);
 
@@ -45080,11 +45080,12 @@ CMD:tag(playerid, const params[])
 
 	if(strfind(tag, "nigger", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 	if(strfind(tag, "`", true) != -1) { strreplace(tag, "`", "'"); }
-	if(strfind(tag, "Admin", true) != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
-	if(strfind(tag, "Owner", true) != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
-	if(strfind(tag, "Developer", true) != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
-	if(strfind(tag, "Management", true) != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
-	if(strfind(tag, "Moderator", true) != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
+	if(strfind(tag, "Admin", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
+	if(strfind(tag, "Owner", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
+	if(strfind(tag, "Developer", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
+	if(strfind(tag, "Management", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
+	if(strfind(tag, "Moderator", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
+	if(strfind(tag, "Former Staff", true) != -1 || strfind(tag, "FormerStaff", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 
     format(CustomDonorTag[playerid], 16, "%s", tag);
     if(!strcmp(tag, "null")) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have disabled your custom donator tag!");
