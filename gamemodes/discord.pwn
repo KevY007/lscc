@@ -1035,7 +1035,7 @@ DISCORD:a(DCC_Channel: channel, DCC_User: author, const params[])
 	{
 	    if(PlayerInfo[i][LoggedIn] && PlayerInfo[i][Admin] > 0)
 	    {
-	        SendClientMessageEx(i, COLOR_WHITE, 0x2E8FF0FF"[ADMIN CHAT][Discord] %s: %s", user, textI);
+	        SendClientMessageEx(i, 0x2E8FF0FF, "[ADMIN CHAT][Discord] %s: %s", user, textI);
 		}
 	}
 

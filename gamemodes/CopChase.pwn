@@ -123,10 +123,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -516,7 +516,7 @@ AntiDeAMX()
 #define FREEROAM_SPAWN_A					0.2429
 
 #define COLOR_COP							0x8D8DFFFF // LSRP cops color
-#define COLOR_FUGITIVE 						0xFF8652FF			
+#define COLOR_FUGITIVE 						0xF28D00FF			
 
 //#define COLOR_COP							0x4F81F7FF
 //#define COLOR_FUGITIVE					0xE64B30AA the more "vibrant" colors
@@ -28102,7 +28102,7 @@ RewardBestClan()
 	SendAdminMessage(sprintf("Clan '%s' (%d) members received %d tokens as reward for being clan of the week.", ClanData[GetClanBySQL(cID)][Name], cID, prize), 5);
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, sprintf("```Clan '%s' with %d members received %d tokens as a reward for being clan of the week!```", ClanData[GetClanBySQL(cID)][Name], cID, prize));
-	SendDCByName(CHAN_STAFF, sprintf("!forcecotw '%s' %d %d %d", ClanData[GetClanBySQL(cID)][Name], cID, prize, ClanData[GetClanBySQL(cID)][TotalKills])); //Ime //Memberi //Tokeni //Killovi
+	SendDCByName(CHAN_STAFF, sprintf("!forcecotw '%s' %d %d %d", ClanData[GetClanBySQL(cID)][Name], cID, prize, ClanData[GetClanBySQL(cID)][Kills])); //Ime //Memberi //Tokeni //Killovi
 
 	SendDCByName(CHAN_CLAN_ANN, sprintf("Congratulations to members of **%s** for winning **clan of the week** with **%d kills this week**!", ClanName, weekKills));
 	#endif
@@ -30437,16 +30437,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			PlayerTextDrawSetString(damagedid, Indicator[damagedid], sprintf("GET: %d hit(s) %.0f dmg", IndicatorTake[damagedid], IndicatorTaken[damagedid]));
 		}
 
-		if(playerWounded[damagedid] == 2)
-		{
-			if(hitmarkerDisplay == true)
-			{
-				hitmarkerType = 2;
-				DisplayHitmarker(playerid, hitmarkerType, 150);
-				hitmarkerDisplay = false;
-			}			
-		}
-
 		if(playerWounded[damagedid] == 1 && canPlayaGetFinished[damagedid] == true && \
 		(PlayerInfo[damagedid][currentTeam] != PlayerInfo[playerid][currentTeam]) && PlayerInfo[playerid][UsingSTIMBullets] == false\
 		 && beingCuffed[damagedid] == -1)
@@ -31748,21 +31738,24 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	if(hittype == BULLET_HIT_TYPE_PLAYER)
 	{
 		new bool:hitmarkerDisplay = false, hitmarkerType = 0;
-		if(playerWounded[hitid] == 2 || (PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam]))
+		if(PlayerInfo[hitid][inGame] == true && PlayerInfo[playerid][inGame] == true)
 		{
-			if(HitmarkerOn[playerid] == true && GetPlayerWeapon(playerid) != 34)
+			if(playerWounded[hitid] == 2 || (PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam]))
 			{
-				hitmarkerDisplay = true;
-				//DisplayHitmarker(playerid);
-			}	
+				if(HitmarkerOn[playerid] == true && GetPlayerWeapon(playerid) != 34)
+				{
+					hitmarkerDisplay = true;
+					//DisplayHitmarker(playerid);
+				}	
 
-			if(hitmarkerDisplay == true)
-			{
-				hitmarkerType = 2;
-				DisplayHitmarker(playerid, hitmarkerType, 250);
-				hitmarkerDisplay = false;
-			}
-		}			
+				if(hitmarkerDisplay == true)
+				{
+					hitmarkerType = 2;
+					DisplayHitmarker(playerid, hitmarkerType, 250);
+					hitmarkerDisplay = false;
+				}
+			}		
+		}	
 	}
 
 	if(hittype == BULLET_HIT_TYPE_PLAYER && playerWounded[hitid] == 1 && beingCuffed[hitid] == -1\
@@ -37037,7 +37030,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		GameTextForPlayer(playerid, deathText, 3500, 4);
 
 		new bool:hitmarkerDisplay = false, hitmarkerType = 0;
-		if(HitmarkerOn[playerid] == true && GetPlayerWeapon(playerid) != 34)
+		if(HitmarkerOn[killerid] == true && GetPlayerWeapon(killerid) != 34)
 		{
 			hitmarkerDisplay = true;
 			//DisplayHitmarker(playerid);
@@ -37046,7 +37039,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		if(hitmarkerDisplay == true)
 		{
 			hitmarkerType = 3;
-			DisplayHitmarker(playerid, hitmarkerType, 250, true);
+			DisplayHitmarker(killerid, hitmarkerType, 250, true);
 			hitmarkerDisplay = false;
 		}	
 
@@ -42314,7 +42307,7 @@ CMD:nametags(playerid, const params[])
 		
 		foreach(new i : Player)
 		{
-			if(IsPlayerInRangeOfPoint(i, 69.0, pX, pY, pZ))
+			if(IsPlayerInRangeOfPoint(i, 69.0, pX, pY, pZ) && i != target)
 			{
 				new Float:HP, Float:AR;
 				GetPlayerHealth(i, HP);
@@ -42322,7 +42315,7 @@ CMD:nametags(playerid, const params[])
 
 				new Str[256];
 				format(Str, 256, "{FFFF77}%s\n{FF8888}HP: %.1f {FFFFFF}|| {CCCCFF}AR: %.1f", PlayerName(i, true), HP, AR);
-				NameTagLabel[playerid][i] = CreatePlayer3DTextLabel(playerid, Str, 0xFFFF88FF, 0.0, 0.0, 0.3, 69.0, i, INVALID_VEHICLE_ID, 1);
+				NameTagLabel[playerid][i] = CreatePlayer3DTextLabel(playerid, Str, 0xFFFF88FF, 0.0, 0.0, 0.3, 300.0, i, INVALID_VEHICLE_ID, 0);
 			}
 		}
 		NameTags[playerid] = SetTimerEx("UpdateNametags", 1000, true, "d", playerid);
@@ -42811,9 +42804,6 @@ CMD:swapseats(playerid, const params[])
 
 		SetPlayerPos(playerid, pX, pY, pZ);
 		SetPlayerPos(targetid, pX, pY, pZ + 2.0);
-
-		SetPlayerVirtualWorld(playerid, 69);
-		SetPlayerVirtualWorld(targetid, 69);
 
 		TogglePlayerControllable(playerid, false);
 		TogglePlayerControllable(targetid, false);
@@ -44900,6 +44890,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Using (/cuff) without any parameters will now attempt to cuff the nearest fugitive to player.\n");
     strcat(update, "{00FF00}[+]{ffffff} When you get killed in DM, you will spectate your killer for two seconds before respawning.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added a \"Former Staff\" flag for ex-admins. They also get access to a special (/fa) chat to communicate with admins.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Hitmarkers will now be different colors depending on situation, e.g. light red when you down a player, red when you finish them off...\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added alias /fss for /forceswapseats.\n");
     strcat(update, "{FFFF00}[~]{ffffff} /swapseats has been revamped and should no longer bug out randomly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Clan war rounds will now advance instantly if all members from one team are killed.\n");
