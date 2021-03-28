@@ -17866,22 +17866,22 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 	if(corrupt_check != Corrupt_Check[playerid]) return Kick(playerid);
 	if (cache_num_rows())
 	{ 
+		new oldIP[17], oldGPCI[64];
 		cache_get_value_name(0, "Password", PlayerInfo[playerid][Password], 65);
 		cache_get_value_name(0, "Salt", PlayerInfo[playerid][Salt], 11);
-		cache_get_value_name(0, "IP", PlayerInfo[playerid][IP], 17);
-		cache_get_value_name(0, "GPCI", PlayerInfo[playerid][GPCI], 64);
+		cache_get_value_name(0, "IP", oldIP, 17);
+		cache_get_value_name(0, "GPCI", oldGPCI, 64);
 
-		new currentIP[17], currentGPCI[64];
-		GetPlayerIp(playerid, currentIP, 17);
-		gpci(playerid, currentGPCI, 64);
+		//GetPlayerIp(playerid, oldIP, 17);
+		//gpci(playerid, oldGPCI, 64);
 
-		printf("(%s) CURRENT IP: %s | LAST IP: %s", PlayerName(playerid), currentIP, PlayerInfo[playerid][IP]);
-		printf("(%s) CURRENT GPCI: %s | LAST GPCI: %s", PlayerName(playerid), currentGPCI, PlayerInfo[playerid][GPCI]);
+		printf("(%s) CURRENT IP: %s | LAST IP: %s", PlayerName(playerid), oldIP, PlayerInfo[playerid][IP]);
+		printf("(%s) CURRENT GPCI: %s | LAST GPCI: %s", PlayerName(playerid), oldGPCI, PlayerInfo[playerid][GPCI]);
 
 		PlayerInfo[playerid][Player_Cache] = cache_save();
 		cache_unset_active();
 
-		if(strcmp(currentIP, PlayerInfo[playerid][IP]) || strcmp(currentGPCI, PlayerInfo[playerid][GPCI]))
+		if(strcmp(oldIP, PlayerInfo[playerid][IP]) || strcmp(oldGPCI, PlayerInfo[playerid][GPCI]))
 		{
 			new szStrN[512];
 			format(szStrN, 512, "{FFFFFF}Welcome back %s!\n{FFFFFF}This account is {00ff33}REGISTERED {FFFFFF}and in order to play with this account, you have to login first.", PlayerName(playerid, true));
@@ -17889,9 +17889,8 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 		}
 		else
 		{
-			LoadPlayerStats(playerid);
-			OnPlayerLogin(playerid);
 			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} You were logged in automatically because your info matches our records, welcome back!");
+			SetTimerEx("AutoLoginDelay", 500 + GetPlayerPing(playerid), false, "i", playerid);
 		}
 	} 
 	else
@@ -17900,6 +17899,14 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 	   	format(szStrN, 512, "{FFFFFF}Welcome %s!\n{FFFFFF}This account is {ff0000}NOT REGISTERED {FFFFFF}and in order to play here, you have to register an account.", PlayerName(playerid, true));
 		Dialog_Show(playerid, REGISTER, DIALOG_STYLE_PASSWORD, "Register - Copchase", szStrN, "Register", "Quit");
 	}
+	return 1;
+}
+
+forward AutoLoginDelay(pid);
+public AutoLoginDelay(pid)
+{
+	LoadPlayerStats(pid);
+	OnPlayerLogin(pid);
 	return 1;
 }
 
@@ -39400,7 +39407,7 @@ CMD:a(playerid, const params[])
 
 CMD:fa(playerid, const params[])
 {
-	if((!PlayerInfo[playerid][Admin]) || (!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_FORMERSTAFF))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if((!PlayerInfo[playerid][Admin]) && (!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_FORMERSTAFF))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 
 	new text[256];
 	if(sscanf(params, "s[256]", text))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fa <text>");
@@ -42570,10 +42577,16 @@ CMD:swapseats(playerid, const params[])
 		SetPVarInt(targetid, "vehicleID", vid);
 		SetPVarInt(targetid, "seat", playerSeat);
 
+		SetPVarInt(playerid, "oldVW", GetPlayerVirtualWorld(playerid));
+		SetPVarInt(targetid, "oldVW", GetPlayerVirtualWorld(targetid));
+
 		pZ += 5.0;
 
 		SetPlayerPos(playerid, pX, pY, pZ);
 		SetPlayerPos(targetid, pX, pY, pZ);
+
+		SetPlayerVirtualWorld(playerid, 69);
+		SetPlayerVirtualWorld(targetid, 69);
 
 		TogglePlayerControllable(playerid, false);
 		TogglePlayerControllable(targetid, false);
@@ -42599,6 +42612,9 @@ public SwapSeatsTimer(playerid, vehicleid, seat)
 {
 	if(!IsValidVehicle(vehicleid)) return 0;
 
+	new vw = GetPVarInt(playerid, "oldVW");
+	SetPlayerVirtualWorld(playerid, vw);
+
 	TogglePlayerControllable(playerid, true);
 	PutPlayerInVehicle(playerid, vehicleid, seat);
   	return 1;
@@ -42612,6 +42628,8 @@ public SwapseatsCheck(playerid)
 	new seat, vid;
 	vid = GetPVarInt(playerid, "vehicleID");
 	seat = GetPVarInt(playerid, "seat");
+	new vw = GetPVarInt(playerid, "oldVW");
+	SetPlayerVirtualWorld(playerid, vw);
 
 	if(!IsValidVehicle(vid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The vehicle in which you swapped seats has been destroyed!");
 
