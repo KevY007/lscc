@@ -4221,6 +4221,24 @@ new VehicleNames[][] =
  	"Tiller", "Utility Trailer"
 };
 
+bool:isAlphanumeric(const text[])
+{
+	for(new i = 0 ; i < strlen(text) ; i++)
+	{
+		if(text[i] >= 48 && text[i] <= 57) continue; // checks 0-9
+		else
+		{
+			if(text[i] >= 65 && text[i] <= 90) continue; // checks A-Z (uppercase)
+			else
+			{
+				if(text[i] >= 97 && text[i] <= 122) continue; // checks a-z (lowercase)
+				else return false;
+			}
+		}
+	}
+	return true;
+}
+
 SendPlayerToPlayer(playerid, targetid)
 {
     new Float:x, Float:y, Float:z;
@@ -26392,7 +26410,8 @@ CMD:createclan(playerid, const params[])
 
 	if(strlen(clanName) < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Minimum characters for clan name is 4.");
 	if(strlen(clanTag) != 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Clan tag must be only 3 characters!");
-
+	if(!isAlphanumeric(clanTag)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use A-Z & 0-9 in your clan tag!");
+	StrToUpper(clanTag);
 	if(!CreateClan(clanName, playerid, clanTag))
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "Server has reached maximum amount of clans, there can be no more space for clans.");
@@ -40068,15 +40087,19 @@ Dialog:CLAN_TAGINPUT(playerid, response, listitem, inputtext[])
 
 	new cTag[8];
 	format(cTag, 8, inputtext);
+	StrToUpper(cTag);
 	if(strlen(cTag) != 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your clan tag must be THREE characters - no more, no less.");
-
-	new iteratedClan = -1;
+	if(!isAlphanumeric(cTag)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use A-Z & 0-9 in your clan tag!");
+	new iteratedClan = 0;
 	foreach(new c : Clans)
 	{
 		iteratedClan = GetClanBySQL(c);
-		if(!strcmp(ClanData[iteratedClan][ClanTag], cTag))
+		if(iteratedClan != -1)
 		{
-			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, this clan tag was already taken by %s!", ClanData[iteratedClan][Name]);
+			if(!strcmp(ClanData[iteratedClan][ClanTag], sprintf("[%s]", cTag)))
+			{
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, this clan tag was already taken by %s!", ClanData[iteratedClan][Name]);
+			}
 		}
 	}
 
