@@ -12030,6 +12030,9 @@ UpdateLobbyLeaderboard()
 forward public ExitGamemode();
 public ExitGamemode() return SendRconCommand("exit");
 
+CMD:get(playerid, const params[]) return cmd_bring(playerid, params);
+CMD:tphere(playerid, const params[]) return cmd_bring(playerid, params);
+
 CMD:bring(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
@@ -12371,6 +12374,8 @@ CMD:setvehhp(playerid, params[])
     SetVehicleHealth(vid, Float:vHP);
     return 1;
 }
+
+CMD:tp(playerid, const params[]) return cmd_goto(playerid, params);
 
 CMD:goto(playerid, const params[])
 {
@@ -19410,7 +19415,7 @@ CMD:painkillers(playerid, const params[])
 	
 	if(!strcmp(option, "buy")) {
 		if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can only buy painkillers in the lobby.");
-		if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war.");	
+		//if(Iter_Contains(WarMembers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war.");	
 		if(PlayerInfo[playerid][Painkillers] == 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't have more than 5 painkillers on you.");
 		if(PlayerInfo[playerid][Tokens] < 50)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You do not have enough tokens.");
 		PlayerInfo[playerid][Painkillers]++;
