@@ -20941,6 +20941,7 @@ public OnPlayerSpawn(playerid)
 		SetPlayerVirtualWorld(playerid, 10);
 		SetPlayerSkin(playerid, 264);
 		SendClientMessageEx(playerid, COLOR_ACMD, ">>{ffffff} You have been killed, please wait for the round to finish...");
+		ClanWarHandler(WarClan[0], WarClan[1]);
 	}
 
 	if(UnfreezeTimer) SetTimerEx("Unfreeze", 2500, false, "d", playerid);
@@ -36718,7 +36719,6 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 			}
 		}
-		ClanWarHandler(WarClan[0], WarClan[1]);
 	}
 
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2 && (RobberySquadLeader == playerid && gameMap == GMAP_BANKROB))
