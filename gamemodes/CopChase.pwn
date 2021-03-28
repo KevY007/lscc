@@ -39400,7 +39400,7 @@ CMD:a(playerid, const params[])
 
 CMD:fa(playerid, const params[])
 {
-	if((!PlayerInfo[playerid][Admin]) || (!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_FORMERSTAFF))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if((!PlayerInfo[playerid][Admin]) && (!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_FORMERSTAFF))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 
 	new text[256];
 	if(sscanf(params, "s[256]", text))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fa <text>");
