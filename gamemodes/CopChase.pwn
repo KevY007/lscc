@@ -45085,6 +45085,8 @@ CMD:tag(playerid, const params[])
 	if(strfind(tag, "Developer", true) != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 	if(strfind(tag, "Management", true) != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 	if(strfind(tag, "Moderator", true) != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
+	if(strfind(tag, "Former Staff", true) != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
+	if(strfind(tag, "FormerStaff", true) != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 
     format(CustomDonorTag[playerid], 16, "%s", tag);
     if(!strcmp(tag, "null")) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have disabled your custom donator tag!");
