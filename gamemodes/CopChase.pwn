@@ -19716,12 +19716,9 @@ CMD:bigboom(playerid)
 	SendClientMessage(playerid, COLOR_RED, ">> You have exploded all players. gg");
 	foreach(new target : Player)
 	{
-		if(PlayerInfo[target][Admin] < 6)
-		{
-			new Float:ttX, Float:ttY, Float:ttZ;
-			GetPlayerPos(target, ttX, ttY, ttZ);
-			CreateExplosion(ttX, ttY, ttZ, 11, 5.0);
-		}
+		new Float:ttX, Float:ttY, Float:ttZ;
+		GetPlayerPos(target, ttX, ttY, ttZ);
+		CreateExplosion(ttX, ttY, ttZ, 11, 5.0);
 	}
 	return 1;
 }
