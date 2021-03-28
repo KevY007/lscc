@@ -237,6 +237,7 @@ new bool:MegaphoneKey[MAX_PLAYERS];
 new bool:h_drivebying[MAX_PLAYERS];
 new bool:Spawning[MAX_PLAYERS];
 new bool:NametagStatus[MAX_PLAYERS];
+new PlayerText3D:NameTagLabel[MAX_PLAYERS][MAX_PLAYERS];
 forward OnPlayerStartDriveby(playerid);
 forward OnPlayerStopDriveby(playerid);
 stock IsPlayerDrivebying(playerid)
@@ -1077,6 +1078,7 @@ SetWantedLevel(playerid, wanted)
 new PlayerText:Hitmarker[MAX_PLAYERS];
 new HitmarkerTimer[MAX_PLAYERS];
 new bool:HitmarkerOn[MAX_PLAYERS];
+new bool:isHitmarkerShown[MAX_PLAYERS];
 
 new PlayerText:TokenDisplayTD[MAX_PLAYERS][2];
 
@@ -2068,6 +2070,7 @@ enum ePlayerData
 	AimbotChecking,
 	Float:SlapDistance,
 	UpdateTimer,
+	SessionUpdateTimer,
 	bool: DonatorStatus,
 	DrunkLevelLast,
 	FPS,
@@ -12121,7 +12124,12 @@ CMD:bringall(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new option[24];
-    if(sscanf(params, "s[24]", option))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bringall [yes/no]\nNOTE: Choose (No) if you DON'T want to teleport clan war members.");
+    if(sscanf(params, "s[24]", option))
+	{
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bringall [yes/no]\nNOTE: Choose (No) if you DON'T want to teleport clan war members.");
+        foreach(new id : Player) if(IsPlayerSpawned(id)) SendPlayerToPlayer(id, playerid);
+        AdminMsgToAll(sprintf("%s has teleported everyone.", PlayerName(playerid, true)));		
+	}
    	if(!strcmp(option, "yes"))
     {
         foreach(new id : Player) if(IsPlayerSpawned(id)) SendPlayerToPlayer(id, playerid);
@@ -12131,10 +12139,7 @@ CMD:bringall(playerid, const params[])
         foreach(new id : Player) if(IsPlayerSpawned(id) && !Iter_Contains(WarMembers, id)) SendPlayerToPlayer(id, playerid);
         AdminMsgToAll(sprintf("%s has teleported everyone.", PlayerName(playerid, true)));
 	}
-	else
-	{
-		foreach(new id : Player) if(IsPlayerSpawned(id)) SendPlayerToPlayer(id, playerid);
-	}
+	else SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bringall [yes/no]\nNOTE: Choose (No) if you DON'T want to teleport clan war members.");
     return 1;
 }
 
@@ -15107,7 +15112,7 @@ Logs_SearchAdminAll(accid, offset)
 		ORDER BY `ID` DESC LIMIT 12 OFFSET %i", accid, offset);*/
 	mysql_format(Database, ret, 2014, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND (`LogType` != 'Anticheat' AND `LogType` != 'Namechange' AND `LogType` != 'Damage'\
 	AND `LogType` != 'Kills' AND `LogType` != 'Deaths' AND `LogType` != 'Misc' AND `LogType` != 'Commands' AND `LogType` != 'PM' AND `LogType` != 'ISP'\
-	AND `LogType` != 'IP' AND `LogType` != 'Givetokens' AND `LogType` != 'Session' AND `LogType` != 'Server Options' AND `LogType` != 'Game' AND `LogType` != 'Map Change') \
+	AND `LogType` != 'IP' AND `LogType` != 'Givetokens' AND `LogType` != 'Session' AND `LogType` != 'Server Options' AND `LogType` != 'Chat' AND `LogType` != 'Game' AND `LogType` != 'Map Change') \
 	ORDER BY `ID` DESC LIMIT 12 OFFSET %i", accid, offset);	
 
 	return ret;
@@ -16633,6 +16638,8 @@ public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
+	isHitmarkerShown[playerid] = false;
+
 	MapsDialogPage[playerid] = 1;
 	LastMapShown[playerid] = 0;
 	JammerCooldown[playerid] = 0;
@@ -16942,6 +16949,7 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][SpecialFlags] = 0;
 
 	PlayerInfo[playerid][UpdateTimer] = SetTimerEx("PlayerUpdateTimer", 1000, true, "d", playerid);
+	PlayerInfo[playerid][SessionUpdateTimer] = SetTimerEx("SessionUpdateTimerFunc", 1000, true, "d", playerid);
 
 	for(new num = 0; num < 100; num++) SendClientMessageEx(playerid, -1, " ");
 
@@ -18121,6 +18129,7 @@ public OnPlayerDisconnect(playerid, reason)
 
 	SetWantedLevel(playerid, 0);
 	KillTimer(PlayerInfo[playerid][UpdateTimer]);
+	KillTimer(PlayerInfo[playerid][SessionUpdateTimer]);
 
 	if(PlayerInfo[playerid][NOSTimerActive]) {
 		PlayerInfo[playerid][NOSTimerActive] = false;
@@ -21521,41 +21530,14 @@ public WeaponHacksCheck(playerid)
 	return 1;
 }
 
-forward public PlayerUpdateTimer(playerid);
-public PlayerUpdateTimer(playerid)
+forward SessionUpdateTimerFunc(playerid);
+public SessionUpdateTimerFunc(playerid)
 {
-	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 4) HidePlayerFromMap(playerid);
-
 	if(gettime() - PlayerInfo[playerid][LastMinuteUpdate] >= 60)
 	{
 		PlayerInfo[playerid][LastMinuteUpdate] += 60;
 		PlayerInfo[playerid][DailyMinutes]++;
 	}
-
-	if(Iter_Contains(Bots, playerid))
-	{
-		new botid = playerid;
-
-		PlayerInfo[botid][AutoJoin] = false;
-		SetPlayerVirtualWorld(botid, 9982);
-
-		if(random(2) == 0) botMessageTimer[botid]++;
-
-		if(botMessageTimer[botid] >= minrandom(60, 120))
-		{
-			switch(random(4))
-			{
-				case 0..1:
-				{
-					cmd_o(botid, botRandomMsg[random(sizeof(botRandomMsg))]);
-					
-					botMessageTimer[botid] = 0;
-				}
-			}
-		}
-
-	}
-	
 	AFKCheck(playerid);
 	PlayerInfo[playerid][ConnectionSeconds]++;
 	if(PlayerInfo[playerid][ConnectionSeconds] == 60)
@@ -21582,6 +21564,113 @@ public PlayerUpdateTimer(playerid)
 				PlayerInfo[playerid][AFKHours]++;
 			}
 		}
+	}
+	if(PlayerInfo[playerid][inGame] == true)
+	{
+		if(AntiCarSurf == 1)
+		{
+			if(acBypass[playerid] == false)
+			{
+				new surfcar = INVALID_VEHICLE_ID;
+				surfcar = GetPlayerSurfingVehicleID(playerid);
+
+				if(surfcar != INVALID_VEHICLE_ID)
+				{
+					if(!IsVehicleBoat(surfcar))
+					{
+						if(GetVehicleSpeed(surfcar) > 25.0)
+						{
+							GameTextForPlayer(playerid, "~r~CARSURFING ~w~IS NOT ALLOWED!", 3000, 4);
+							new Float:pos[3];
+							GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
+							SetPlayerPos(playerid, pos[0], pos[1], pos[2] + 1.0);
+
+							TogglePlayerControllable(playerid, false);
+							SetTimerEx("Unfreeze", 500, false, "d", playerid);
+							Action(playerid, "falls off the vehicle's roof.");
+							NearMessage(playerid,sprintf("%s says: Oh shit, I'm an idiot! Why was I standing on top of a moving vehicle?"\
+							,PlayerName(playerid, true)),COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+						}
+					}
+				}
+			}
+		}
+	}	
+	if(GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
+	{
+		#if defined ANTICHEAT
+		new vehicleid = GetPlayerVehicleID(playerid);
+		if(GetVehicleSpeed(vehicleid) > GetVehicleMaxSpeed(GetVehicleModel(vehicleid)) + 10.0)
+		{
+			if(AntiCheatTakeAction(playerid, false))
+			{
+				new Float: X, Float: Y, Float: Z;
+				GetPlayerPos(playerid, X, Y, Z);
+
+				if((Z - LastSpeedZ[playerid] <= -0.6) == false)
+				{
+					SetPVarInt(playerid, "SpeedHackWarns", GetPVarInt(playerid, "SpeedHackWarns") + 1);
+
+					Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Possible speed hack! (%s: %d/%d km/h)", 
+						GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), 
+						GetVehicleMaxSpeed(GetVehicleModel(vehicleid)));
+
+					SendAdminMessage(sprintf("[AC] %s (%d) has possible speed hacks! (%s: %d/%d km/h)", PlayerInfo[playerid][Name], playerid, \
+					GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), GetVehicleMaxSpeed(GetVehicleModel(vehicleid))), 1);
+			
+					if(GetAdminCount(true, 2) == 0) 
+					{
+						if(GetPVarInt(playerid, "SpeedHackWarns") >= 3)
+						{
+							SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for speed hacking! (0x02)");
+							Kick(playerid);
+							SetPVarInt(playerid, "SpeedHackWarns", 0);
+						}
+					}
+				}
+			}
+		}
+		#endif
+	}
+}
+
+forward public PlayerUpdateTimer(playerid);
+public PlayerUpdateTimer(playerid)
+{
+	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 4) HidePlayerFromMap(playerid);
+
+	if(GetPlayerState(playerid) != PLAYER_STATE_SPECTATING && NametagStatus[playerid] == true)
+	{
+		NametagStatus[playerid] = false;
+		KillTimer(NameTags[playerid]);
+		foreach(new i : Player)
+		{
+			DeletePlayer3DTextLabel(playerid, NameTagLabel[playerid][i]);
+		}			
+	}
+
+	if(Iter_Contains(Bots, playerid))
+	{
+		new botid = playerid;
+
+		PlayerInfo[botid][AutoJoin] = false;
+		SetPlayerVirtualWorld(botid, 9982);
+
+		if(random(2) == 0) botMessageTimer[botid]++;
+
+		if(botMessageTimer[botid] >= minrandom(60, 120))
+		{
+			switch(random(4))
+			{
+				case 0..1:
+				{
+					cmd_o(botid, botRandomMsg[random(sizeof(botRandomMsg))]);
+					
+					botMessageTimer[botid] = 0;
+				}
+			}
+		}
+
 	}
 
 	if(HUDStatus[playerid] == true)
@@ -21662,35 +21751,6 @@ public PlayerUpdateTimer(playerid)
 				if(DefusingBomb[playerid] == false)
 				{
 					SendClientMessageEx(playerid, COLOR_ACMD, "[#]{FFFFFF} You located the bomb! Use {ffff00}/def{ffffff} to defuse it!");
-				}
-			}
-		}
-
-		if(AntiCarSurf == 1)
-		{
-			if(acBypass[playerid] == false)
-			{
-				new surfcar = INVALID_VEHICLE_ID;
-				surfcar = GetPlayerSurfingVehicleID(playerid);
-
-				if(surfcar != INVALID_VEHICLE_ID)
-				{
-					if(!IsVehicleBoat(surfcar))
-					{
-						if(GetVehicleSpeed(surfcar) > 25.0)
-						{
-							GameTextForPlayer(playerid, "~r~CARSURFING ~w~IS NOT ALLOWED!", 3000, 4);
-							new Float:pos[3];
-							GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
-							SetPlayerPos(playerid, pos[0], pos[1], pos[2] + 1.0);
-
-							TogglePlayerControllable(playerid, false);
-							SetTimerEx("Unfreeze", 500, false, "d", playerid);
-							Action(playerid, "falls off the vehicle's roof.");
-							NearMessage(playerid,sprintf("%s says: Oh shit, I'm an idiot! Why was I standing on top of a moving vehicle?"\
-							,PlayerName(playerid, true)),COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
-						}
-					}
 				}
 			}
 		}
@@ -21972,42 +22032,6 @@ public PlayerUpdateTimer(playerid)
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][2]);
 			PlayerTextDrawShow(playerid, SpeedTD[playerid][3]);
 		}
-	}
-	else if(GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
-	{
-		#if defined ANTICHEAT
-		new vehicleid = GetPlayerVehicleID(playerid);
-		if(GetVehicleSpeed(vehicleid) > GetVehicleMaxSpeed(GetVehicleModel(vehicleid)) + 10.0)
-		{
-			if(AntiCheatTakeAction(playerid, false))
-			{
-				new Float: X, Float: Y, Float: Z;
-				GetPlayerPos(playerid, X, Y, Z);
-
-				if((Z - LastSpeedZ[playerid] <= -0.6) == false)
-				{
-					SetPVarInt(playerid, "SpeedHackWarns", GetPVarInt(playerid, "SpeedHackWarns") + 1);
-
-					Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Possible speed hack! (%s: %d/%d km/h)", 
-						GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), 
-						GetVehicleMaxSpeed(GetVehicleModel(vehicleid)));
-
-					SendAdminMessage(sprintf("[AC] %s (%d) has possible speed hacks! (%s: %d/%d km/h)", PlayerInfo[playerid][Name], playerid, \
-					GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), GetVehicleMaxSpeed(GetVehicleModel(vehicleid))), 1);
-			
-					if(GetAdminCount(true, 2) == 0) 
-					{
-						if(GetPVarInt(playerid, "SpeedHackWarns") >= 3)
-						{
-							SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for speed hacking! (0x02)");
-							Kick(playerid);
-							SetPVarInt(playerid, "SpeedHackWarns", 0);
-						}
-					}
-				}
-			}
-		}
-		#endif
 	}
 	if(GetPlayerState(playerid) != PLAYER_STATE_SPECTATING)
 	{
@@ -29616,8 +29640,10 @@ public canBeFinished(deadid)
 	return 1;
 }
 
-DisplayHitmarker(playerid, type=0)
+DisplayHitmarker(playerid, type=0, htime=150, bool:is_priority = false) // is_priority will show all previous hitmarkers
 {
+	if(isHitmarkerShown[playerid] && !is_priority) return 1;
+
 	switch(type)
 	{
 		case 0: PlayerTextDrawColor(playerid, Hitmarker[playerid], -1); // default when hit
@@ -29626,9 +29652,10 @@ DisplayHitmarker(playerid, type=0)
 		case 3: PlayerTextDrawColor(playerid, Hitmarker[playerid], 0xD60D21FF); // darker red, when you finish someone off / shot a corpse
 	}
 
+	isHitmarkerShown[playerid] = true;
 	PlayerTextDrawShow(playerid, Hitmarker[playerid]);
 	KillTimer(HitmarkerTimer[playerid]); // killing it just in case
-	HitmarkerTimer[playerid] = SetTimerEx("removeHitmarker", 150, false, "i", playerid);
+	HitmarkerTimer[playerid] = SetTimerEx("removeHitmarker", htime, false, "i", playerid);
 	return 1;
 }
 
@@ -30162,7 +30189,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				if(hitmarkerDisplay == true)
 				{
 					hitmarkerType = 2;
-					DisplayHitmarker(playerid, hitmarkerType);
+					DisplayHitmarker(playerid, hitmarkerType, 250);
 					hitmarkerDisplay = false;
 				}
 				return 0;
@@ -30383,7 +30410,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(hitmarkerDisplay == true)
 			{
 				hitmarkerType = 0;
-				DisplayHitmarker(playerid, hitmarkerType);
+				DisplayHitmarker(playerid, hitmarkerType, 150);
 				hitmarkerDisplay = false;
 			}
 
@@ -30410,6 +30437,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			PlayerTextDrawSetString(damagedid, Indicator[damagedid], sprintf("GET: %d hit(s) %.0f dmg", IndicatorTake[damagedid], IndicatorTaken[damagedid]));
 		}
 
+		if(playerWounded[damagedid] == 2)
+		{
+			if(hitmarkerDisplay == true)
+			{
+				hitmarkerType = 2;
+				DisplayHitmarker(playerid, hitmarkerType, 150);
+				hitmarkerDisplay = false;
+			}			
+		}
+
 		if(playerWounded[damagedid] == 1 && canPlayaGetFinished[damagedid] == true && \
 		(PlayerInfo[damagedid][currentTeam] != PlayerInfo[playerid][currentTeam]) && PlayerInfo[playerid][UsingSTIMBullets] == false\
 		 && beingCuffed[damagedid] == -1)
@@ -30423,7 +30460,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(hitmarkerDisplay == true)
 			{
 				hitmarkerType = 3;
-				DisplayHitmarker(playerid, hitmarkerType);
+				DisplayHitmarker(playerid, hitmarkerType, 350, true);
 				hitmarkerDisplay = false;
 			}
 
@@ -30486,7 +30523,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(hitmarkerDisplay == true)
 			{
 				hitmarkerType = 1;
-				DisplayHitmarker(playerid, hitmarkerType);
+				DisplayHitmarker(playerid, hitmarkerType, 350, true);
 				hitmarkerDisplay = false;
 			}
 
@@ -30744,7 +30781,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		if(hitmarkerDisplay == true)
 		{
 			hitmarkerType = 0;
-			DisplayHitmarker(playerid, hitmarkerType);
+			DisplayHitmarker(playerid, hitmarkerType, 150);
 			hitmarkerDisplay = false;
 		}
 
@@ -31452,6 +31489,7 @@ public fixLimousineTiresPTP(limo_id)
 forward removeHitmarker(playerid);
 public removeHitmarker(playerid){
 	PlayerTextDrawHide(playerid, Hitmarker[playerid]);
+	isHitmarkerShown[playerid] = false;
 	KillTimer(HitmarkerTimer[playerid]);
 	return 1;
 }
@@ -31707,6 +31745,26 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		PlayerInfo[playerid][WeaponAtLastTick] = weaponid;
 	}
 
+	if(hittype == BULLET_HIT_TYPE_PLAYER)
+	{
+		new bool:hitmarkerDisplay = false, hitmarkerType = 0;
+		if(playerWounded[hitid] == 2 || (PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam]))
+		{
+			if(HitmarkerOn[playerid] == true && GetPlayerWeapon(playerid) != 34)
+			{
+				hitmarkerDisplay = true;
+				//DisplayHitmarker(playerid);
+			}	
+
+			if(hitmarkerDisplay == true)
+			{
+				hitmarkerType = 2;
+				DisplayHitmarker(playerid, hitmarkerType, 250);
+				hitmarkerDisplay = false;
+			}
+		}			
+	}
+
 	if(hittype == BULLET_HIT_TYPE_PLAYER && playerWounded[hitid] == 1 && beingCuffed[hitid] == -1\
 	 && canPlayaGetFinished[hitid] == true && (PlayerInfo[hitid][currentTeam] != PlayerInfo[playerid][currentTeam])\
 	 && PlayerInfo[playerid][UsingSTIMBullets] == false)
@@ -31716,6 +31774,20 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		{
 			if(DamageInfo[hitid][dmgid][dmgDamage] != 0) count++;
 		}
+
+		new bool:hitmarkerDisplay = false, hitmarkerType = 0;
+		if(HitmarkerOn[playerid] == true && GetPlayerWeapon(playerid) != 34)
+		{
+			hitmarkerDisplay = true;
+			//DisplayHitmarker(playerid);
+		}	
+
+		if(hitmarkerDisplay == true)
+		{
+			hitmarkerType = 3;
+			DisplayHitmarker(playerid, hitmarkerType, 350, true);
+			hitmarkerDisplay = false;
+		}		
 
 		TogglePlayerControllable(hitid, false);
 
@@ -36964,6 +37036,20 @@ public OnPlayerDeath(playerid, killerid, reason)
 		format(deathText, sizeof(deathText), "~w~You have been killed by ~r~%s (%d) ~w~!", PlayerName(killerid), killerid);
 		GameTextForPlayer(playerid, deathText, 3500, 4);
 
+		new bool:hitmarkerDisplay = false, hitmarkerType = 0;
+		if(HitmarkerOn[playerid] == true && GetPlayerWeapon(playerid) != 34)
+		{
+			hitmarkerDisplay = true;
+			//DisplayHitmarker(playerid);
+		}	
+
+		if(hitmarkerDisplay == true)
+		{
+			hitmarkerType = 3;
+			DisplayHitmarker(playerid, hitmarkerType, 250, true);
+			hitmarkerDisplay = false;
+		}	
+
 		if(playerid != killerid)
 		{
 			TogglePlayerSpectating(playerid, true);
@@ -42144,8 +42230,12 @@ CMD:spec(playerid, const params[])
 
 		if(NametagStatus[playerid] == true)
 		{
+			Log("nametags", PlayerInfo[playerid][NameBeforeHide], "N/A", "Nametags auto toggled off after /spec off.");
 			NametagStatus[playerid] = false;
-			DeletePlayer3DTextLabel(playerid, nigga);
+			foreach(new i : Player)
+			{
+				DeletePlayer3DTextLabel(playerid, NameTagLabel[playerid][i]);
+			}
 		}
 
 		if(SpecPlayer[playerid][PutBack]) SendClientMessageEx(playerid, COLOR_ACMD, "[>]{c9c9c9} You are being put back into the cop chase, please wait...");
@@ -42194,16 +42284,33 @@ CMD:spec(playerid, const params[])
 	return 1;
 }
 
+CMD:nt(playerid, const params[]) return cmd_nametags(playerid, params);
+
 CMD:nametags(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 3)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
 	if(GetPlayerState(playerid) != PLAYER_STATE_SPECTATING)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to be spectating to use this command.");
-	
-	SendAdminMessage(sprintf("%s has turned nametags on. (/nametags)", PlayerName(playerid, true)));
+	if(NametagStatus[playerid] == true)
+	{
+		Log("nametags", PlayerInfo[playerid][NameBeforeHide], "N/A", "Toggled nametags OFF.");
+		SendAdminMessage(sprintf("%s has turned spectate nametags OFF. (/nametags)", PlayerName(playerid, true)));
+		NametagStatus[playerid] = false;
+		KillTimer(NameTags[playerid]);
+		foreach(new i : Player)
+		{
+			DeletePlayer3DTextLabel(playerid, NameTagLabel[playerid][i]);
+		}		
+		return 1;
+	}
+
+	SendAdminMessage(sprintf("%s has turned spectate nametags ON. (/nametags)", PlayerName(playerid, true)));
 	NametagStatus[playerid] = true;
 	if(gSpectateID[playerid] != INVALID_PLAYER_ID)
 	{
 		new target = gSpectateID[playerid];
+		new Float:pX, Float:pY, Float: pZ;
+		GetPlayerPos(target, pX, pY, pZ);
+		Log("nametags", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), "Toggled nametags ON while spectating %s.", PlayerName(target));
 		
 		foreach(new i : Player)
 		{
@@ -42213,15 +42320,12 @@ CMD:nametags(playerid, const params[])
 				GetPlayerHealth(i, HP);
 				GetPlayerArmour(i, AR);
 
-				new Float:pX, Float:pY, Float:pZ;
-				GetPlayerPos(i, pX, pY, pZ);
-
 				new Str[256];
-				format(Str, 256, "%s || HP: %s | AR: %s", PlayerName(i, true), HP, AR);
-				new PlayerText3D:nigga = CreatePlayer3DTextLabel(playerid, Str, 0x008080FF, pX, pY, pZ, 69.0, target, INVALID_VEHICLE_ID, 1);
+				format(Str, 256, "{FFFF77}%s\n{FF8888}HP: %.1f {FFFFFF}|| {CCCCFF}AR: %.1f", PlayerName(i, true), HP, AR);
+				NameTagLabel[playerid][i] = CreatePlayer3DTextLabel(playerid, Str, 0xFFFF88FF, 0.0, 0.0, 0.3, 69.0, i, INVALID_VEHICLE_ID, 1);
 			}
 		}
-		NameTags[playerid] = SetTimerEx("UpdateNametags", 750, true, "d", playerid);
+		NameTags[playerid] = SetTimerEx("UpdateNametags", 1000, true, "d", playerid);
 	}
 	else
 	{
@@ -42249,15 +42353,15 @@ public UpdateNametags(playerid)
 				GetPlayerArmour(i, AR);
 
 				new Str[256];
-				format(Str, 256, "%s {FFFFFF}|| {008080}HP: %s {FFFFFF}| {008080}AR: %s", PlayerName(i, true), HP, AR);
-				UpdatePlayer3DTextLabel(playerid, count, 0x008080FF, Str);
+				format(Str, 256, "{FFFF77}%s || {FF8888}HP: %.1f {FFFFFF}|| {CCCCFF}AR: %.1f", PlayerName(i, true), HP, AR);
+				UpdatePlayer3DTextLabelText(playerid, NameTagLabel[playerid][i], 0xFFFF77FF, Str);
 			}
 		}
 	}
 	else
 	{
 		KillTimer(NameTags[playerid]);
-		SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} Nametags is disabled since you stopped spectating.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} Nametags have been disabled since you stopped spectating.");
 	}
 	return 1;
 }
@@ -42703,9 +42807,6 @@ CMD:swapseats(playerid, const params[])
 		SetPVarInt(targetid, "vehicleID", vid);
 		SetPVarInt(targetid, "seat", playerSeat);
 
-		SetPVarInt(playerid, "oldVW", GetPlayerVirtualWorld(playerid));
-		SetPVarInt(targetid, "oldVW", GetPlayerVirtualWorld(targetid));
-
 		pZ += 5.0;
 
 		SetPlayerPos(playerid, pX, pY, pZ);
@@ -42738,9 +42839,6 @@ public SwapSeatsTimer(playerid, vehicleid, seat)
 {
 	if(!IsValidVehicle(vehicleid)) return 0;
 
-	new vw = GetPVarInt(playerid, "oldVW");
-	SetPlayerVirtualWorld(playerid, vw);
-
 	TogglePlayerControllable(playerid, true);
 	PutPlayerInVehicle(playerid, vehicleid, seat);
   	return 1;
@@ -42754,13 +42852,6 @@ public SwapseatsCheck(playerid)
 	new seat, vid;
 	vid = GetPVarInt(playerid, "vehicleID");
 	seat = GetPVarInt(playerid, "seat");
-
-	new vw = GetPVarInt(playerid, "oldVW");
-
-	if(GetPlayerVirtualWorld(playerid) != vw)
-	{
-		SetPlayerVirtualWorld(playerid, vw);
-	}
 
 	if(!IsValidVehicle(vid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The vehicle in which you swapped seats has been destroyed!");
 
@@ -44088,6 +44179,23 @@ CMD:getloc(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "Country:{ffffff} %s", PlayerInfo[target][Country]);
 
 	Log("getloc", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), "Checked %s's real life location.", PlayerName(target));
+	return 1;
+}
+
+CMD:playerupdaterate(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+
+	new rate = 0;
+	if(sscanf(params, "i", rate)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] playerupdaterate (rate in ms ; default 1000)");
+	if(rate < 0 || rate > 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "Rate can only be between 0 and 1000!");
+
+	foreach(new i : Player)
+	{
+		KillTimer(PlayerInfo[i][UpdateTimer]);
+		PlayerInfo[i][UpdateTimer] = SetTimerEx("PlayerUpdateTimer", rate, true, "d", i);
+	}
+	SendClientMessageToAllEx(COLOR_YELLOW, "[DEBUG]{ffff99} %s has set the player update rate to %d milliseconds!", PlayerName(playerid), rate);
 	return 1;
 }
 
