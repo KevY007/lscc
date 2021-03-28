@@ -17890,7 +17890,7 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 		else
 		{
 			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} You were logged in automatically because your info matches our records, welcome back!");
-			SetTimerEx("AutoLoginDelay", 500 + GetPlayerPing(playerid), false, "i", playerid);
+			SetTimerEx("AutoLoginDelay", 500, false, "i", playerid);
 		}
 	} 
 	else
