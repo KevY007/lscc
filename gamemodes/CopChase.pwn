@@ -44392,6 +44392,9 @@ CMD:mask(playerid)
 	return 1;
 }
 
+CMD:korona(playerid, const params[]) return cmd_cough(playerid, params);
+CMD:leon(playerid, const params[]) return cmd_cough(playerid, params);
+
 CMD:cough(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
@@ -45327,6 +45330,7 @@ CMD:myweather(playerid, const params[])
 
 CMD:jm(playerid) return cmd_jammer(playerid);
 CMD:jma(playerid) return cmd_jammerall(playerid);
+CMD:jmall(playerid) return cmd_jammerall(playerid);
 
 CMD:jammerall(playerid)
 {
