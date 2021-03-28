@@ -35662,12 +35662,12 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 				+1 Car Bomb\t%s40 Interior Robs\r\n\
 				+1 Jammer Level (+60 seconds)\t%s35 Escapes\r\n\
 				1x Explosive Bullet\t%s7500 Kills\r\n\
-				Heavy Armour (250 AR)\t%s50 Escapes\r\n", PlayerInfo[playerid][Score] >= 750 ? availCol : unavailCol, 
+				Heavy Armour (150 AR)\t%s25 Escapes\r\n", PlayerInfo[playerid][Score] >= 750 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol, 
 				PlayerInfo[playerid][InteriorsRobbed] >= 40 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Escapes] >= 35 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Kills] >= 7500 ? availCol : unavailCol, 
-				PlayerInfo[playerid][Escapes] >= 50 ? availCol : unavailCol);
+				PlayerInfo[playerid][Escapes] >= 25 ? availCol : unavailCol);
 
 			Dialog_Show(playerid, CUSTOMLOADOUT_EDIT, DIALOG_STYLE_TABLIST, "Edit Loadout >> Perk Two", eDialogStr, "Select", "Back");
 		}
@@ -35995,7 +35995,7 @@ GiveFugitiveWeapons(f)
 					}
 					case 6: 
 					{
-						if(!GameModifier[ONE_HP]) SetPlayerArmour(f, 250.0);
+						if(!GameModifier[ONE_HP]) SetPlayerArmour(f, 150.0);
 						else SetPlayerArmour(f, 0.0);
 					}
 				}
@@ -36618,14 +36618,18 @@ public OnPlayerDeath(playerid, killerid, reason)
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You (somehow) died and have been disqualified from the race!");
 	}
 
-	if(inDM[playerid] > -1 && inDM[killerid] > -1)
+	if(inDM[playerid] > -1 && inDM[killerid] > -1 && killerid != INVALID_PLAYER_ID)
 	{
 		new deathText[70];
 		format(deathText, sizeof(deathText), "~w~You have been killed by ~r~%s (%d) ~w~!", PlayerName(killerid), killerid);
 		GameTextForPlayer(playerid, deathText, 3500, 4);
-		TogglePlayerSpectating(playerid, true);
-    	PlayerSpectatePlayer(playerid, killerid);
-		SetTimerEx("DMSpecOff", 2000, false, "i", playerid);
+
+		if(playerid != killerid)
+		{
+			TogglePlayerSpectating(playerid, true);
+			PlayerSpectatePlayer(playerid, killerid);
+			SetTimerEx("DMSpecOff", 2000, false, "i", playerid);
+		}
 
 		SendClientMessageEx(killerid, COLOR_GREEN, "[KILL] You killed player %s!", PlayerName(playerid, true));
 		if(QuestContent[2] == QUEST_DMKILLS)
@@ -44261,6 +44265,7 @@ CMD:update(playerid)
     strcat(update, "{FFFF00}[~]{ffffff} Slightly nerfed default beanbag range.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Increased time which has to pass before leaving /dm after being shot at from 1.5s to 3.5s.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Beanbag protection (when exiting vehicles) will now last 3.5s instead of 2s.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Nerfed fugitive heavy armour perk from 250AR to 150AR. It now also requires 25 escapes instead of 50.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where admins couldn't spectate clan war members.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where \"outside\" teleports (such as ladder spots) would give fugitives shot tags.\n");
     strcat(update, "{FF0000}[-]{ffffff} Insane Damage & One Shot Kill game modifiers will no longer affect clan war members.\n");
