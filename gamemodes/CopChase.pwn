@@ -29628,8 +29628,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 33:
 			{
-				damage = 40.0;
-				penetration = 100.0;
+				damage = 60.0;
+				penetration = 75.0;
 				if(bodypart == 9)
 				{
 					if(GetVehicleModel(GetPlayerVehicleID(damagedid) != 409))
@@ -29638,7 +29638,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					}
 					else
 					{
-						damage = 50.0;
+						damage = 60.0;
 						penetration = 75.0;
 					}
 				}
