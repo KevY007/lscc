@@ -8179,6 +8179,11 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 
 				mysql_tquery(Database, szQuery);
 
+				if(strcmp(countryName, PlayerInfo[playerid][Country]))
+				{
+					SendAdminMessage(sprintf("POSSIBLE VPN: %s's country has changed from %s to %s!", PlayerName(playerid), PlayerInfo[playerid][Country], countryName), 3);
+				}
+
 				format(PlayerInfo[playerid][Country], 64, countryName);
 				format(PlayerInfo[playerid][City], 64, cityName);
 
@@ -9600,8 +9605,8 @@ SavePlayer(playerid, bool:disconnect = false)
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
 		PlayerInfo[playerid][Warns], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][ID]);
 	else
-		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `GPCI` = '%e', `IP` = '%e', `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
-		PlayerInfo[playerid][Warns], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][ID]);
+		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `GPCI` = '%e', `IP` = '%e', `Country` = '%e', `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
+		PlayerInfo[playerid][Warns], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][Country], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][ID]);
 
 	mysql_tquery(Database, DB_Query);
 
@@ -15257,7 +15262,8 @@ CMD:logs(playerid, const params[])
 		IP\n\
 		ISP\n\
 		Givetokens\n\
-		Session\n"); 
+		Session\n\
+		Chat"); 
 	// WHEN ADDING NEW LOGS BE SURE TO ADD THE NEW LOG ENTRIES IN ONGAMEMODEINIT AND CHANGEPLAYERNAME FUNCTION SO LOGS CAN BE TRANSFERRED ON NC
 
 	SetPVarInt(playerid, "LogPlayer", targetID);
@@ -15996,14 +16002,19 @@ public OnPlayerText(playerid, text[])
 		strcat(string2, stringa[splitpos]);
 		stringa[splitpos] = EOS;
 	}
+
 	if(len > 100)
 	{
 		NearMessage(playerid,stringa,COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+
 		NearMessage(playerid,string2,COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A",".. %s", string2);
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","%s ..", stringa);
 	}
 	else
 	{
  		NearMessage(playerid,stringa,COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","%s", stringa);
 	}
     return 0;
 }
@@ -17848,13 +17859,28 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 	{ 
 		cache_get_value_name(0, "Password", PlayerInfo[playerid][Password], 65);
 		cache_get_value_name(0, "Salt", PlayerInfo[playerid][Salt], 11);
+		cache_get_value_name(0, "IP", PlayerInfo[playerid][IP], 17);
+		cache_get_value_name(0, "GPCI", PlayerInfo[playerid][GPCI], 64);
+
+		new currentIP[17], currentGPCI[64];
+		GetPlayerIp(playerid, currentIP, 17);
+		gpci(playerid, currentGPCI, 64);
 
 		PlayerInfo[playerid][Player_Cache] = cache_save();
 		cache_unset_active();
 
-	    new szStrN[512];
- 		format(szStrN, 512, "{FFFFFF}Welcome back %s!\n{FFFFFF}This account is {00ff33}REGISTERED {FFFFFF}and in order to play with this account, you have to login first.", PlayerName(playerid, true));
-		Dialog_Show(playerid, LOGIN, DIALOG_STYLE_PASSWORD, "Login - Copchase", szStrN, "Login", "Quit");
+		if(strcmp(currentIP, PlayerInfo[playerid][IP]) || strcmp(currentGPCI, PlayerInfo[playerid][GPCI]))
+		{
+			new szStrN[512];
+			format(szStrN, 512, "{FFFFFF}Welcome back %s!\n{FFFFFF}This account is {00ff33}REGISTERED {FFFFFF}and in order to play with this account, you have to login first.", PlayerName(playerid, true));
+			Dialog_Show(playerid, LOGIN, DIALOG_STYLE_PASSWORD, "Login - Copchase", szStrN, "Login", "Quit");
+		}
+		else
+		{
+			LoadPlayerStats(playerid);
+			OnPlayerLogin(playerid);
+			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} You were logged in automatically because your info matches our records, welcome back!");
+		}
 	} 
 	else
 	{
@@ -29643,18 +29669,18 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 33:
 			{
-				damage = 60.0;
-				penetration = 75.0;
+				damage = 70.0;
+				penetration = 85.0;
 				if(bodypart == 9)
 				{
 					if(GetVehicleModel(GetPlayerVehicleID(damagedid) != 409))
 					{
-						damage = 75.0; penetration = 95.0;
+						damage = 70.0; penetration = 80.0;
 					}
 					else
 					{
-						damage = 60.0;
-						penetration = 75.0;
+						damage = 55.0;
+						penetration = 65.0;
 					}
 				}
 				if(Tracker[playerid] == true && Iter_Contains(Cops, playerid)) { damage = 5; penetration = 0; }
@@ -29923,9 +29949,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
-					SetVehicleHealth(vehicleid, (vHp - (damage * 5.0)));
-					damage = damage / 4;
-					penetration = 75.0;
+					SetVehicleHealth(vehicleid, (vHp - (damage * 5.25)));
+					damage = damage / 3;
+					penetration = 80.0;
 				}
 				case 409:
 				{
@@ -35677,7 +35703,7 @@ Dialog:LOADOUT_FUGI_CUSTOM(playerid, response, listitem, inputtext[])
 				+1 Car Bomb\t%s40 Interior Robs\r\n\
 				+1 Jammer Level (+60 seconds)\t%s35 Escapes\r\n\
 				1x Explosive Bullet\t%s7500 Kills\r\n\
-				Heavy Armour (150 AR)\t%s25 Escapes\r\n", PlayerInfo[playerid][Score] >= 750 ? availCol : unavailCol, 
+				Heavy Armour (175 AR)\t%s25 Escapes\r\n", PlayerInfo[playerid][Score] >= 750 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Score] >= 1000 ? availCol : unavailCol, 
 				PlayerInfo[playerid][InteriorsRobbed] >= 40 ? availCol : unavailCol, 
 				PlayerInfo[playerid][Escapes] >= 35 ? availCol : unavailCol, 
@@ -36010,7 +36036,7 @@ GiveFugitiveWeapons(f)
 					}
 					case 6: 
 					{
-						if(!GameModifier[ONE_HP]) SetPlayerArmour(f, 150.0);
+						if(!GameModifier[ONE_HP]) SetPlayerArmour(f, 175.0);
 						else SetPlayerArmour(f, 0.0);
 					}
 				}
@@ -36379,7 +36405,8 @@ CMD:shout(playerid, const params[])
 	GetPlayerPos(playerid,px,py,pz);
 	new iStr[288];
   	format(iStr, sizeof(iStr), "%s shouts: %s", PlayerName(playerid, true, true), iText);
-  
+
+  	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(SHOUT) %s", iText);
     NearMessage(playerid,iStr,COLOR_WHITE,100.0,COLOR_WHITE,COLOR_PLAYER_GREY);
   	SetPlayerChatBubble(playerid, iText, 0xFFFFFFFF, 100.0, 4000);
   	return 1;
@@ -36392,6 +36419,7 @@ CMD:low(playerid, const params[])
  	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] low (text)");
 	new iStr[288];
   	format(iStr, sizeof(iStr), "%s [low]: %s", PlayerName(playerid, true, true), iText);
+	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(LOW) %s", iText);
     NearMessage(playerid,iStr,COLOR_PLAYER_GREY,5.0,COLOR_PLAYER_DARKGREY,COLOR_PLAYER_DARKGREY);
   	return 1;
 }
@@ -36435,6 +36463,7 @@ CMD:m(playerid, const params[])
 	if(!near) return SendClientMessageEx(playerid, COLOR_RED, "You must be near a Police Vehicle to use this command!");
 	new iStr[288];
   	format(iStr, sizeof(iStr), "[MEGAPHONE] %s: %s", PlayerName(playerid), iText);
+	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/m) %s", iText);
   	
     NearMessage(playerid,iStr,COLOR_YELLOW,200.0,COLOR_YELLOW,COLOR_YELLOW);
   	SetPlayerChatBubble(playerid, iText, 0xFFFF00FF, 200.0, 4000);
@@ -41515,7 +41544,8 @@ CMD:cw(playerid, const params[])
 	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any vehicle!");
 	new option[256];
 	if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] cw [text]");
-	
+
+	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/cw) %s", option);
 	foreach(new p : Player)
 	{
 	    if(IsPlayerSpawned(p) && IsPlayerInAnyVehicle(p))
@@ -41911,8 +41941,15 @@ CMD:o(playerid, const params[])
 				{
 					SendClientMessageEx(f, -1, text);
 					SendClientMessageEx(f, -1, string2);
+
+					Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) ..%s", string2);
+					Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s..", text);
 				}
-				else SendClientMessageEx(f, -1, text);
+				else 
+				{
+					SendClientMessageEx(f, -1, text);
+					Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s", text);
+				}
 			}
 		}		
 	}
@@ -42861,10 +42898,13 @@ CMD:b(playerid,params[])
 	{
 		NearMessage(playerid,string,COLOR_WHITE,40.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
 		NearMessage(playerid,string2,COLOR_WHITE,40.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/b).. %s", string2);
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/b) %s ..", string);
 	}
 	else
 	{
 	    NearMessage(playerid,string,COLOR_WHITE,40.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/b) %s", string);
 	}
 	return 1;
 }
@@ -44274,13 +44314,17 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{ffffff} {ffff00}AUTO LOGIN{ffffff} - You will be logged in automatically & won't have to enter any passwords if...\n");
+    strcat(update, "{FFFFFF}... your last login information matches your current login information (IP, GPCI, etc.).\n");
     strcat(update, "{00FF00}[+]{ffffff} Using (/cuff) without any parameters will now attempt to cuff the nearest fugitive to player.\n");
     strcat(update, "{00FF00}[+]{ffffff} When you get killed in DM, you will spectate your killer for two seconds before respawning.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Clan war rounds will now advance instantly if all members from one team are killed.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Slightly nerfed default beanbag range.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Increased time which has to pass before leaving /dm after being shot at from 1.5s to 3.5s.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Beanbag protection (when exiting vehicles) will now last 3.5s instead of 2s.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Nerfed fugitive heavy armour perk from 250AR to 150AR. It now also requires 25 escapes instead of 50.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Nerfed fugitive heavy armour perk from 250AR to 175AR. It now also requires 25 escapes instead of 50.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} The damage passengers in FBI Trucks take has been increased a little to make it less OP.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Rifle base damage has been buffed a little to make it more worth using. The damage it deals to vehicle passengers has been nerfed.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where admins couldn't spectate clan war members.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where \"outside\" teleports (such as ladder spots) would give fugitives shot tags.\n");
     strcat(update, "{FF0000}[-]{ffffff} Insane Damage & One Shot Kill game modifiers will no longer affect clan war members.\n");
@@ -49222,31 +49266,9 @@ Dialog:REGISTER(playerid, response, listitem, inputtext[])
  	return 1;
 }
 
-Dialog:LOGIN(playerid, response, listitem, inputtext[])
+LoadPlayerStats(playerid)
 {
-	if(PlayerInfo[playerid][LoggedIn] == true) return 1;
-    if(!response) return Kick(playerid);
-    if(isnull(inputtext))
-    {
-        PlayerInfo[playerid][LoginTries]++;
-        if(PlayerInfo[playerid][LoginTries] >= 3)
-    	{
-     		SendClientMessageEx(playerid, COLOR_RED, "You have been kicked for failing login attempts 3 times!");
-       		SendAdminMessage(sprintf("%s failed login 3 times", PlayerName(playerid)));
-	        Kick(playerid);
-	        return 1;
-	    }
-        new szStrN[512];
-    	format(szStrN, 512, "{FF0000}Invalid password! You have {990000}%d {FF0000}more tries!\n{FFFFFF}Welcome back %s!\n{FFFFFF}This account is {00ff33}REGISTERED {FFFFFF}and in order to play with this account, you have to login first.", 3-PlayerInfo[playerid][LoginTries], PlayerName(playerid, true));
-        Dialog_Show(playerid, LOGIN, DIALOG_STYLE_PASSWORD, "Login - Copchase", szStrN, "Login", "Quit");
-	}
-	new Salted_Key[65];
-	SHA256_PassHash(inputtext, PlayerInfo[playerid][Salt], Salted_Key, 65);
-    if(!strcmp(Salted_Key, PlayerInfo[playerid][Password]))
-	{
-		KillTimer(PlayerInfo[playerid][LoginTimer]);
-	   
-	    cache_set_active(PlayerInfo[playerid][Player_Cache]);
+		cache_set_active(PlayerInfo[playerid][Player_Cache]);
 	   
 		cache_get_value_name_int(0, "ID", PlayerInfo[playerid][ID]);
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
@@ -49302,6 +49324,8 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
 		cache_get_value_name_int(0, "tagColor", PlayerInfo[playerid][tagColor]);
 		printf("Loading %s's color (debug) -> %06x && color = %d (where -1 is NO COL)", PlayerName(playerid, false), PlayerInfo[playerid][tagColor], PlayerInfo[playerid][tagColor]);
+
+		cache_get_value_name(0, "Country", PlayerInfo[playerid][Country], 64);
 
 		cache_get_value_name_int(0, "QuestProgress1", QuestProgress[playerid][0]);
         cache_get_value_name_int(0, "QuestProgress2", QuestProgress[playerid][1]);
@@ -49536,6 +49560,35 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 
 		cache_unset_active();
 		cache_delete(PlayerInfo[playerid][Player_Cache]);
+
+		return 1;
+}
+
+Dialog:LOGIN(playerid, response, listitem, inputtext[])
+{
+	if(PlayerInfo[playerid][LoggedIn] == true) return 1;
+    if(!response) return Kick(playerid);
+    if(isnull(inputtext))
+    {
+        PlayerInfo[playerid][LoginTries]++;
+        if(PlayerInfo[playerid][LoginTries] >= 3)
+    	{
+     		SendClientMessageEx(playerid, COLOR_RED, "You have been kicked for failing login attempts 3 times!");
+       		SendAdminMessage(sprintf("%s failed login 3 times", PlayerName(playerid)));
+	        Kick(playerid);
+	        return 1;
+	    }
+        new szStrN[512];
+    	format(szStrN, 512, "{FF0000}Invalid password! You have {990000}%d {FF0000}more tries!\n{FFFFFF}Welcome back %s!\n{FFFFFF}This account is {00ff33}REGISTERED {FFFFFF}and in order to play with this account, you have to login first.", 3-PlayerInfo[playerid][LoginTries], PlayerName(playerid, true));
+        Dialog_Show(playerid, LOGIN, DIALOG_STYLE_PASSWORD, "Login - Copchase", szStrN, "Login", "Quit");
+	}
+	new Salted_Key[65];
+	SHA256_PassHash(inputtext, PlayerInfo[playerid][Salt], Salted_Key, 65);
+    if(!strcmp(Salted_Key, PlayerInfo[playerid][Password]))
+	{
+		KillTimer(PlayerInfo[playerid][LoginTimer]);
+	   
+		LoadPlayerStats(playerid);
 
 		if(PlayerInfo[playerid][Admin] > 0/* || PlayerInfo[playerid][_2FA_Enabled]*/)
 	    {
