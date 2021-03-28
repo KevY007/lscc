@@ -20942,6 +20942,7 @@ public OnPlayerSpawn(playerid)
 		SetPlayerPos(playerid, JAIL_X,JAIL_Y,JAIL_Z);
 		SetPlayerInterior(playerid, JAIL_INT);
 		SetPlayerVirtualWorld(playerid, 10);
+		SetPlayerSkin(playerid, 264);
 		SendClientMessageEx(playerid, COLOR_ACMD, ">>{ffffff} You have been killed, please wait for the round to finish...");
 	}
 
@@ -36692,6 +36693,20 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 	if(Iter_Contains(WarMembers, playerid))
 	{
+		foreach(new w : WarMembers)
+		{
+			if(gSpectateID[w] == playerid)
+			{
+				TogglePlayerSpectating(w, false);
+				gSpectateID[w] = INVALID_PLAYER_ID;
+				gSpectateType[w] = SPEC_TYPE_NONE;
+				SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][0][0], LobbySpawns[ActiveLobbyMap][0][1], LobbySpawns[ActiveLobbyMap][0][2], LobbySpawns[ActiveLobbyMap][0][3], 0, 0, 0, 0, 0, 0);
+				SpawnPlayer(playerid);
+				TextdrawStatusHandler(playerid);
+				SendClientMessageEx(w, COLOR_GREY, "The player you were spectating died in clan war, sending you to the CW lobby...");
+			}
+		}
+
 		diedInWar[playerid] = true;
 		if(killerid != INVALID_PLAYER_ID)
 		{
@@ -41743,7 +41758,7 @@ CMD:spec(playerid, const params[])
 	
  	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(PlayerInfo[target][Admin] == 6 && PlayerInfo[playerid][Admin] < 6 && PlayerInfo[target][Anonymous] == false) return SendClientMessageEx(playerid, COLOR_RED, "haha no");
-	if(Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
+	if((Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID])) && PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot spec yourself!");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
@@ -41773,7 +41788,7 @@ CMD:spec(playerid, const params[])
 	gSpectateID[playerid] = target;
 	gSpectateType[playerid] = SPEC_TYPE_PLAYER;
 	
-	SetTimerEx("DelayedSpectateID", 1000, false, "dd", playerid, target);
+	SetTimerEx("DelayedSpectateID", 500, false, "dd", playerid, target);
 
 	SendClientMessageEx( playerid, COLOR_ACMD, "[SPEC]{FFFFFF} You are now spectating %s (%i).", PlayerName(target, true), target);
 	TextdrawStatusHandler(playerid);
@@ -44248,6 +44263,7 @@ CMD:update(playerid)
     strcat(update, "{FFFF00}[~]{ffffff} Slightly nerfed default beanbag range.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Increased time which has to pass before leaving /dm after being shot at from 1.5s to 3.5s.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Beanbag protection (when exiting vehicles) will now last 3.5s instead of 2s.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where admins couldn't spectate clan war members.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where \"outside\" teleports (such as ladder spots) would give fugitives shot tags.\n");
     strcat(update, "{FF0000}[-]{ffffff} Insane Damage & One Shot Kill game modifiers will no longer affect clan war members.\n");
 
