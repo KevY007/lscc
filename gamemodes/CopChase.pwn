@@ -13367,7 +13367,23 @@ CMD:cuff(playerid, const params[])
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	new target;
-	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] cuff (target id)");
+	if(sscanf(params, "u", target))
+	{
+		new Float:lowestDist = 20000.0, Float:dist = 0.0;
+		new lowestDistPlayer = -1;
+		new Float:pX, Float:pY, Float:pZ;
+		GetPlayerPos(playerid, pX, pY, pZ);
+		foreach(new fug : Fugitives)
+		{
+			if(IsPlayerInRangeOfPoint(fug, 4.0, pX, pY, pZ))
+			{
+				dist = GetDistanceBetweenPlayers(playerid, fug);
+				if(dist < lowestDist){ lowestDist = dist; lowestDistPlayer = fug; }
+			}
+		}
+		if(lowestDistPlayer == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There are no fugitives near you!");
+		target = lowestDistPlayer;
+	}
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][inGame] == false) return SendClientMessageEx(playerid, COLOR_RED, "Target is not in copchase!");
 	if(PlayerInfo[target][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_RED, "Target is not a Fugitive!");
@@ -44179,7 +44195,7 @@ CMD:n_word_count(playerid)
 	return 1;
 }
 
-
+/*
 Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
@@ -44203,29 +44219,16 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
-}
+}*/
 
 CMD:update(playerid)
 {
     new update[2500];
     format(update, 2500, "");
 
-    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} A new deathmatch arena has been added - {ffff00}Air Hangar{ffffff} (by RotX & tw1tch)!\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/combatstats{ffffff} which will show you some stats such as number of pistol kills, shotgun kills, rounds played, etc.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Entering {ffff00}/stream server{ffffff} will now allow you to play a server radio station for yourself, like an mp3 player.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added a GameText message that'll appear when you enter a property's pickup (e.g. flying 'i' symbol).\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added a brand new interior for RotX's house - mapped by tw1tch & edited by CodeName420.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PAINKILLERS{ffffff} - when consumed, your health will slowly regenerate & you'll be able to freely move around.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/keybinds{ffffff} which allows you to toggle any keybind.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}CODE REDEEMING{ffffff} system, it will be easier and faster now to receive your donation perk.\n");
-    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added /settp parameters to disable whether an interior has a boombox & whether its entrance can be barricaded or not.\n");
-    strcat(update, "{00FF00}[+]{ffffff} [STAFF] {ffff00}/owarn{ffffff} - for warning offline players ; {ffff00}/omute{ffffff} - for muting offline players.\n");
-    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added {ffff00}/rforceautojoin{ffffff} to force autojoin for players in a specified range. Good for custom events.\n");
-    //strcat(update, "{FFFF00}[~]{ffffff} Modified the (/loadout) menu, it is now easier to change and customize your loadouts.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used in Hood Defense event.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Changed the loadout dialogs a bit to make them more clear & understandable. Also, when selecting custom loadout, the customization screen will be shown now.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Hitmarker & hitsound should no longer play/show when you shoot at, but don't damage a player, a.k.a. they should display properly.\n");
+    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{ffffff} Using (/cuff) without any parameters will now attempt to cuff the nearest fugitive to player.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Clan war rounds will now advance instantly if all members from one team are killed.\n");
 
     //strcat(update, "{FF0000}[-]{ffffff} Removed admin-jail anti-AFK system. This means you can now be AFK in admin jail, HOWEVER, admins can now also jail player for much longer.\n");
 
