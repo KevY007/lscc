@@ -9552,8 +9552,8 @@ SavePlayer(playerid, bool:disconnect = false)
 
 	//Quest Save
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
-	SET `TurkWhitelist` = %d, `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
-	PlayerInfo[playerid][TurkWhitelist], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
+	SET `TurkWhitelist` = %d, `Country` = '%e', `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
+	PlayerInfo[playerid][TurkWhitelist], PlayerInfo[playerid][Country], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 	PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Namechanges], PlayerInfo[playerid][ToysUnlocked]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
@@ -9604,8 +9604,8 @@ SavePlayer(playerid, bool:disconnect = false)
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
 		PlayerInfo[playerid][Warns], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][ID]);
 	else
-		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `GPCI` = '%e', `IP` = '%e', `Country` = '%e', `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
-		PlayerInfo[playerid][Warns], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][Country], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][ID]);
+		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `GPCI` = '%e', `IP` = '%e', `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
+		PlayerInfo[playerid][Warns], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][LoadoutsUnlocked], PlayerInfo[playerid][ID]);
 
 	mysql_tquery(Database, DB_Query);
 
