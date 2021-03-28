@@ -2,6 +2,7 @@
 #include <discord-command>
 
 #define CHAN_STAFF "staff-bot"
+#define CHAN_CLAN_ANN "clan-announcements"
 
 stock SendDCByName(const channel[], const messageText[], {Float, _}:...)
 {

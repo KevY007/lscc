@@ -123,10 +123,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -475,7 +475,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.2-R1"
+#define SCRIPT_VERSION             			"5.7.3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -1462,6 +1462,8 @@ enum eClanInfo
 {
 	SQLID,
 	Name[65],
+	ClanTag[8],
+	ShowTag,
 	MemberSlots,
 	Kills,
 	Deaths,
@@ -4219,6 +4221,24 @@ new VehicleNames[][] =
  	"Tiller", "Utility Trailer"
 };
 
+bool:isAlphanumeric(const text[])
+{
+	for(new i = 0 ; i < strlen(text) ; i++)
+	{
+		if(text[i] >= 48 && text[i] <= 57) continue; // checks 0-9
+		else
+		{
+			if(text[i] >= 65 && text[i] <= 90) continue; // checks A-Z (uppercase)
+			else
+			{
+				if(text[i] >= 97 && text[i] <= 122) continue; // checks a-z (lowercase)
+				else return false;
+			}
+		}
+	}
+	return true;
+}
+
 SendPlayerToPlayer(playerid, targetid)
 {
     new Float:x, Float:y, Float:z;
@@ -6561,7 +6581,16 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 						else if(PlayerInfo[playerid][Score] >= 20000)
 						{
 							format(name, sizeof(name), "{FF0000}O.G.");
-						}				
+						}	
+						new cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+						if(ClanData[cIter][ShowTag] == 0)
+							format(name, sizeof(name), "Player");
+						else
+						{
+							if(!color)
+								format(name, sizeof(name), ClanData[cIter][ClanTag]);
+							else format(name, sizeof(name), "{67cf63}%s", ClanData[cIter][ClanTag]);
+						}									
 					}
 				}
 
@@ -6612,7 +6641,18 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 				}
 			}		
 		}
-		if(PlayerInfo[playerid][DonatorStatus] && realname == false) format(name, sizeof(name), "Player");
+		if(PlayerInfo[playerid][DonatorStatus] && realname == false) 
+		{
+			new cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+			if(ClanData[cIter][ShowTag] == 0)
+				format(name, sizeof(name), "Player");
+			else
+			{
+				if(!color)
+					format(name, sizeof(name), ClanData[cIter][ClanTag]);
+				else format(name, sizeof(name), "{67cf63}%s", ClanData[cIter][ClanTag]);
+			}
+		}
 	}
 	else
 	{
@@ -6697,6 +6737,16 @@ AdminLevelName(playerid, bool:color = false)
 			if(PlayerInfo[playerid][Score] < 10000){ format(name, 35, "Player"); }
 			else if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000) { format(name, 35, "{ff0000}Legend{ffffff}"); }
 			else if(PlayerInfo[playerid][Score] >= 20000) { format(name, 35, "{ff0000}O.G.{ffffff}"); }
+
+			new cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+			if(ClanData[cIter][ShowTag] == 0)
+				format(name, sizeof(name), "Player");
+			else
+			{
+				if(!color)
+					format(name, sizeof(name), ClanData[cIter][ClanTag]);
+				else format(name, sizeof(name), "{67cf63}%s", ClanData[cIter][ClanTag]);
+			}		
 		}
 		else
 		{
@@ -6972,8 +7022,8 @@ SaveClan(i)
 	format(DB_Query, 8192, "");
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Clans` \
-	SET `Name` = '%e', `MemberSlots` = %d, `TotalKills` = %d, `TotalDeaths` = %d, `PeaceHours` = %d, `ClanMOTD` = '%e', `ClanSkin` = %d",
-	ClanData[i][Name], ClanData[i][MemberSlots], ClanData[i][Kills], ClanData[i][Deaths], ClanData[i][PeaceHours], ClanData[i][ClanMOTD], ClanData[i][ClanSkin]);
+	SET `Name` = '%e', `ClanTag` = '%e', `ShowTag` = %d, `MemberSlots` = %d, `TotalKills` = %d, `TotalDeaths` = %d, `PeaceHours` = %d, `ClanMOTD` = '%e', `ClanSkin` = %d",
+	ClanData[i][Name], ClanData[i][ClanTag], ClanData[i][ShowTag], ClanData[i][MemberSlots], ClanData[i][Kills], ClanData[i][Deaths], ClanData[i][PeaceHours], ClanData[i][ClanMOTD], ClanData[i][ClanSkin]);
 	
 	mysql_format(Database, DB_Query, sizeof DB_Query, "%s, `CarsUnlocked` = '%e', `WarWins` = %d WHERE `ID` = %d", DB_Query, ClanData[i][CarsUnlocked], ClanData[i][WarWins], ClanData[i][SQLID]);
 	mysql_tquery(Database, DB_Query);
@@ -7033,7 +7083,7 @@ public OnClanCreate(name[], leader, corrupt_check)
 	return 1;
 }
 
-CreateClan(name[], leader)
+CreateClan(name[], leader, clantag[])
 {
 	if(!IsPlayerConnected(leader)) return 0;
 
@@ -7042,8 +7092,8 @@ CreateClan(name[], leader)
 
 	static DB_Query[1024];
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "INSERT INTO `Clans` (`Name`) \
-		VALUES ('%e')", name);
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "INSERT INTO `Clans` (`Name`, `ClanTag`) \
+		VALUES ('%e', '%e')", name, clantag);
 
  	mysql_tquery(Database, DB_Query, "OnClanCreate", "sdd", name, leader, Corrupt_Check[leader]);
 	return 1;
@@ -7059,6 +7109,8 @@ public OnLoadClans()
 		cache_get_value_name_int(i, "ID", ClanData[id][SQLID]);
 		
 		cache_get_value_name(i, "Name", ClanData[id][Name], 24);
+		cache_get_value_name(i, "ClanTag", ClanData[id][ClanTag], 8);
+		cache_get_value_name_int(i, "ShowTag", ClanData[id][ShowTag]);
 		cache_get_value_name_int(i, "MemberSlots", ClanData[id][MemberSlots]);
 		cache_get_value_name_int(i, "TotalKills", ClanData[id][Kills]);
 		cache_get_value_name_int(i, "TotalDeaths", ClanData[id][Deaths]);
@@ -26345,19 +26397,22 @@ CMD:createclan(playerid, const params[])
 	if(PlayerInfo[playerid][Tokens] < 30000)
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 30,000 tokens to create a clan or donate.");
 
-	new clanName[64];
-	if(sscanf(params, "s[64]", clanName)) 
+	new clanName[64], clanTag[8];
+	if(sscanf(params, "s[64]s[8]", clanName, clanTag)) 
 	{
-		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] createclan (name)");
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] createclan (name)(tag)");
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}It will cost 30,000 tokens to create a clan, be ware of the price.");
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This action is undo-able and not refundable! Select a name carefully.");
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clan name's cannot be changed by you. Clan name changes cost 2$.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}CLAN TAG: Three-character tag which will be shown before your name, to represent your clan.");
 		return 1;
 	}
 
-	if(strlen(clanName) < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Minimum characters for clan name is 4.");
-
-	if(!CreateClan(clanName, playerid))
+	if(strlen(clanName) < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Minimum characters for clan name is 4.");
+	if(strlen(clanTag) != 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Clan tag must be only 3 characters!");
+	if(!isAlphanumeric(clanTag)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use A-Z & 0-9 in your clan tag!");
+	StrToUpper(clanTag);
+	if(!CreateClan(clanName, playerid, clanTag))
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "Server has reached maximum amount of clans, there can be no more space for clans.");
 		SendClientMessageEx(playerid, COLOR_ACMD, "If you still wish to make a clan, you can donate to get a reserved space immediately.");
@@ -27711,6 +27766,8 @@ RewardBestClan()
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, sprintf("```Clan '%s' with %d members received %d tokens as a reward for being clan of the week!```", ClanData[GetClanBySQL(cID)][Name], cID, prize));
 	SendDCByName(CHAN_STAFF, "!forcecotw %s", cID);
+
+	SendDCByName(CHAN_CLAN_ANN, sprintf("Congratulations to members of **%s** for winning **clan of the week** with **%d kills this week**!", ClanName, weekKills));
 	#endif
 	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 	return 1;
@@ -39361,7 +39418,7 @@ CMD:c(playerid, const params[])
 	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] c [Text]");
 	
 	new text[256];
-	format(text, sizeof(text),"[%s] %s: %s", PlayerInfo[playerid][ClanRank], PlayerName(playerid, true), iText);
+	format(text, sizeof(text),"[%s{189A0E}] %s: %s", PlayerInfo[playerid][ClanRank], PlayerName(playerid, true), iText);
 	new string2[135], splitpos;
 	new len = strlen(text);
 	if(len > 135)
@@ -39374,7 +39431,7 @@ CMD:c(playerid, const params[])
 				break;
 			}
 		}
-		strcat(string2, sprintf("[%s] %s: ..", PlayerInfo[playerid][ClanRank], PlayerName(playerid, true)));
+		strcat(string2, sprintf("[%s{189A0E}] %s: ..", PlayerInfo[playerid][ClanRank], PlayerName(playerid, true)));
 		strcat(string2, text[splitpos]);
 		text[splitpos] = EOS;
 	}	
@@ -39952,6 +40009,39 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 
 		ShowModelSelectionMenu(playerid, CLANSkinList, "Set Clan Skin");
 	}
+	else if(!strcmp(inputtext, "> Toggle Clan Tag"))
+	{
+		if(PlayerInfo[playerid][ClanTier] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this.");
+
+		new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+		if(!strcmp(ClanData[clanIter][ClanTag], "[N/A]"))
+		{
+			if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Your clan doesn't have a tag yet! Ask your leader to set one.");
+			new dialogMsg[512] = "";
+			strcat(dialogMsg, "{ffffff}Since update 5.7.3, clans can have their own {ffff00}clan tag{ffffff}!\n");
+			strcat(dialogMsg, "{ffffff}Clan tags can only be three characters. They will appear before your name.\n");
+			strcat(dialogMsg, "{ffffff}Example: If your clan name was Balkanska YT Scena, your clan tag can be [BYT].\n");
+			strcat(dialogMsg, "{ffffff}Example: That would make your messages in chat look like: (( [OOC] [BYT] CodeName420: sex ))\n\n");
+			strcat(dialogMsg, "{ff0000}NOTE:{ffffff} Type your clan tag here. No need to put the [ & ]. Only put your three characters (e.g. BYT).\n");
+
+			Dialog_Show(playerid, CLAN_TAGINPUT, DIALOG_STYLE_INPUT, "{ffffff}Set your clan tag", dialogMsg, "Set", "Cancel");
+			return 1;
+		}
+		else
+		{
+			if(ClanData[clanIter][ShowTag] == 0){ ClanData[clanIter][ShowTag] = 1; }
+			else ClanData[clanIter][ShowTag] = 0;
+
+			foreach(new i : Player)
+			{
+				if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID]){
+					SendClientMessageEx(i, COLOR_POWDERBLUE, "[CLAN] {ffff88}%s has toggled %s {ffff88}the clan tag to be shown!",\
+					PlayerName(playerid), ClanData[clanIter][ShowTag] == 0 ? "{ff0000}OFF" : "{00ff00}ON");
+				}
+			}
+			return 1;
+		}
+	}
 	else if(!strcmp(inputtext, "> Transfer Vehicle"))
 	{
 		if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this.");
@@ -39992,6 +40082,40 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 
 		Dialog_Show(playerid, OFFSETTIER_PLAYER, DIALOG_STYLE_INPUT, "Set Tier Offline", "Type in the full name of the player whose tier you wish to set:", "Next", "Cancel");
 	}
+	return 1;
+}
+Dialog:CLAN_TAGINPUT(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+         return 1;
+
+	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any clan!");
+	if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this!");
+
+	new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+	if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xSEX2.");
+
+	new cTag[8];
+	format(cTag, 8, inputtext);
+	StrToUpper(cTag);
+	if(strlen(cTag) != 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your clan tag must be THREE characters - no more, no less.");
+	if(!isAlphanumeric(cTag)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use A-Z & 0-9 in your clan tag!");
+	new iteratedClan = 0;
+	foreach(new c : Clans)
+	{
+		iteratedClan = GetClanBySQL(c);
+		if(iteratedClan != -1)
+		{
+			if(!strcmp(ClanData[iteratedClan][ClanTag], sprintf("[%s]", cTag)))
+			{
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, this clan tag was already taken by %s!", ClanData[iteratedClan][Name]);
+			}
+		}
+	}
+
+	format(ClanData[clanIter][ClanTag], 8, "[%s]", cTag);
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "[CLAN] {ffffff}Congratulations, you successfully set your clan tag to {ffff00}%s", ClanData[clanIter][ClanTag]);
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "[CLAN] {ffffff}You must now toggle it ON in your (/clan) settings.");
 	return 1;
 }
 Dialog:OFFSETTIER_PLAYER(playerid, response, listitem, inputtext[])
@@ -40156,7 +40280,7 @@ CMD:clan(playerid, const params[])
 	";
 
 	if(PlayerInfo[playerid][ClanTier] <= 1)
-		strcat(strDlg, "> Invite Player\n> Kick Member\n> Set Rank\n> Upgrade Slots\n");
+		strcat(strDlg, "> Invite Player\n> Kick Member\n> Set Rank\n> Upgrade Slots\n> Toggle Clan Tag\n");
 
 	if(PlayerInfo[playerid][ClanTier] == 0)
 		strcat(strDlg, "> Set Tier\n> Set MOTD\n> Clan Skin\n> Transfer Vehicle\n> Kick Offline Member\n> Offline Set Tier");
@@ -42074,8 +42198,8 @@ CMD:swapseats(playerid, const params[])
 		SetTimerEx("PutPlayerInVehicleDelayedEx", timeToSwap, false, "ddd", targetid, vid, playerSeat);
 		SetTimerEx("PutPlayerInVehicleDelayedEx", timeToSwap, false, "ddd", playerid, vid, targetSeat);
 
-		CheckSwapseats[playerid] = SetTimerEx("SwapseatsCheck", timeToSwap+50, false, "d", playerid);
-		CheckSwapseats[targetid] = SetTimerEx("SwapseatsCheck", timeToSwap+50, false, "d", targetid);
+		CheckSwapseats[playerid] = SetTimerEx("SwapseatsCheck", timeToSwap+GetPlayerPing(playerid), false, "d", playerid);
+		CheckSwapseats[targetid] = SetTimerEx("SwapseatsCheck", timeToSwap+GetPlayerPing(targetid), false, "d", targetid);
 
 		SendClientMessage(playerid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 		SendClientMessage(targetid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
