@@ -973,13 +973,8 @@ CreateV57Mapping()
     SetDynamicObjectMaterial(zeznelaHouse, 0, 14789, "ab_sfgymmain", "gun_ceiling2_128", 0xff999999);
     zeznelaHouse = CreateDynamicObject(19377, 306.245483, 307.386169, 2002.224854, 0.000000, -90.000023, 0.000000, houseVW, houseInt);
     SetDynamicObjectMaterial(zeznelaHouse, 0, 6295, "lawland2", "boardwalk2_la", 0xff999999);
-    zeznelaHouse = CreateDynamicObject(1567, 310.204987, 312.085510, 2002.309814, 0.000000, 0.000000, 180.000000, houseVW, houseInt);
-    SetDynamicObjectMaterial(zeznelaHouse, 0, 18646, "none", "none", 0xff999999);
-    SetDynamicObjectMaterial(zeznelaHouse, 1, 18646, "none", "none", 0xff999999);
     zeznelaHouse = CreateDynamicObject(19396, 309.456146, 312.091187, 2004.061523, 0.000000, 0.000000, 90.000000, houseVW, houseInt);
     SetDynamicObjectMaterial(zeznelaHouse, 0, 12855, "cunte_cop", "sw_brick05", 0xff666666);
-    zeznelaHouse = CreateDynamicObject(1535, 306.178558, 308.867889, 2002.299805, 0.000000, 0.000000, 0.000000, houseVW, houseInt);
-    SetDynamicObjectMaterial(zeznelaHouse, 0, 18646, "none", "none", 0xff999999);
     zeznelaHouse = CreateDynamicObject(19396, 309.445984, 312.131226, 2004.061523, 0.000000, 0.000000, 90.099998, houseVW, houseInt);
     SetDynamicObjectMaterial(zeznelaHouse, 0, 12855, "cunte_cop", "sw_brick05", 0xff666666);
     zeznelaHouse = CreateDynamicObject(1742, 310.848969, 303.628601, 2002.309814, 0.000000, 0.000000, 270.000000, houseVW, houseInt);
@@ -1180,9 +1175,6 @@ CreateV57Mapping()
     SetDynamicObjectMaterial(zeznelaHouse, 1, 16005, "des_stownmain2", "newall4-4", 0xff999999);
     zeznelaHouse = CreateDynamicObject(2962, 303.859894, 311.322327, 2003.270752, 0.000000, 0.000000, 0.000000, houseVW, houseInt);
     SetDynamicObjectMaterial(zeznelaHouse, 0, 19894, "laptopsamp1", "laptopscreen2", 0xff999999);
-    zeznelaHouse = CreateDynamicObject(1567, 303.645203, 310.735565, 2002.309814, 0.000000, 0.000000, 270.000000, houseVW, houseInt);
-    SetDynamicObjectMaterial(zeznelaHouse, 0, 18646, "none", "none", 0xff999999);
-    SetDynamicObjectMaterial(zeznelaHouse, 1, 18646, "none", "none", 0xff999999);
     zeznelaHouse = CreateDynamicObject(2386, 304.023651, 311.767395, 2003.340820, 0.000000, 0.000000, 90.000000, houseVW, houseInt);
     SetDynamicObjectMaterial(zeznelaHouse, 0, 18646, "none", "none", 0xff999999);
     zeznelaHouse = CreateDynamicObject(19460, 305.936218, 313.820923, 2004.061523, 0.000000, 0.000000, 90.000000, houseVW, houseInt);
@@ -1545,8 +1537,6 @@ CreateV57Mapping()
     zeznelaHouse = CreateDynamicObject(19172, 298.491455, 305.001495, 2000.170654, -89.999916, 0.000000, 0.000000, houseVW, houseInt);
     SetDynamicObjectMaterial(zeznelaHouse, 0, 16005, "des_stownmain2", "newall4-4", 0xff999999);
     SetDynamicObjectMaterial(zeznelaHouse, 1, 1676, "wshxrefpump", "metalic128", 0xff999999);
-    zeznelaHouse = CreateDynamicObject(1535, 299.464996, 312.022095, 1998.148438, 0.000000, 0.000000, 0.000000, houseVW, houseInt);
-    SetDynamicObjectMaterial(zeznelaHouse, 0, 18646, "none", "none", 0xff999999);
     zeznelaHouse = CreateDynamicObject(19377, 302.926361, 316.825165, 1998.073486, 0.000000, -90.000023, 0.000000, houseVW, houseInt);
     SetDynamicObjectMaterial(zeznelaHouse, 0, 2423, "cj_ff_counters", "cj_laminate1", 0xff999999);
     zeznelaHouse = CreateDynamicObject(19377, 298.486542, 303.216461, 2002.335327, 0.000000, -90.000023, 0.000000, houseVW, houseInt);
