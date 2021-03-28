@@ -1890,6 +1890,7 @@ enum (<<= 1)
 	FLAG_JUNIORDEV,
 	FLAG_GAMEDEV,
 	FLAG_WEBDEV,
+	FLAG_FORMERSTAFF,
 	FLAG_TAGBYPASS
 };
 
@@ -15985,6 +15986,8 @@ public OnPlayerText(playerid, text[])
 
 	if(strfind(text, "nigga", true) != -1) N_word_count++;
 
+	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","%s", text);
+
   	new
 	string2[128],
 	splitpos;
@@ -16006,9 +16009,6 @@ public OnPlayerText(playerid, text[])
 		strcat(string2, sprintf("%s says:", PlayerName(playerid, true)));
 		
 		strcat(string2, stringa[splitpos]);
-
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A",".. %s", text);
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","%s ..", stringa[splitpos]);
 
 		stringa[splitpos] = EOS;
 	}
@@ -17874,6 +17874,9 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 		new currentIP[17], currentGPCI[64];
 		GetPlayerIp(playerid, currentIP, 17);
 		gpci(playerid, currentGPCI, 64);
+
+		printf("(%s) CURRENT IP: %s | LAST IP: %s", PlayerName(playerid), currentIP, PlayerInfo[playerid][IP]);
+		printf("(%s) CURRENT GPCI: %s | LAST GPCI: %s", PlayerName(playerid), currentGPCI, PlayerInfo[playerid][GPCI]);
 
 		PlayerInfo[playerid][Player_Cache] = cache_save();
 		cache_unset_active();
@@ -39395,6 +39398,52 @@ CMD:a(playerid, const params[])
 	return 1;
 }
 
+CMD:fa(playerid, const params[])
+{
+	if(!PlayerInfo[playerid][Admin] || !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_FORMERSTAFF)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+
+	new text[256];
+	if(sscanf(params, "s[256]", text))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fa <text>");
+
+	new prntStr[256];
+	format(prntStr, 256, "[FA] %s: %s", PlayerName(playerid, true), text);
+
+	
+	new len = strlen(prntStr);
+	new string2[128];
+	format(string2, 128, "");
+	new splitpos = 100;
+    if(len > 128)
+	{
+		for(new c = 128; c > 0; c--)
+		{
+			if(prntStr[c] == ' ' || prntStr[c] ==  ',' || prntStr[c] ==  '.')
+			{
+			    splitpos = c;
+			    break;
+			}
+			if(c <= 1)
+			{
+			    splitpos = 100;
+			}
+		}
+	    strcat(string2, "..");
+		strcat(string2, prntStr[splitpos]);
+		prntStr[splitpos] = EOS;
+	}
+
+	foreach(new i : Player)
+	{
+	    if((PlayerInfo[i][LoggedIn] && PlayerInfo[i][Admin] > 0 && PlayerInfo[i][StreamerMode] == false) || (PlayerInfo[i][LoggedIn] && HasFlag(PlayerInfo[i][SpecialFlags], FLAG_FORMERSTAFF) && PlayerInfo[i][StreamerMode] == false))
+	    {
+	        SendClientMessageEx(i, 0x63415CFF, prntStr);
+	        if(len > 128) SendClientMessageEx(i, 0x63415CFF, string2);
+		}
+	}
+
+	return 1;
+}
+
 Dialog:LOCKER(playerid, response, listitem, inputtext[])
 {
 	if(!response)
@@ -40738,7 +40787,22 @@ CMD:setflags(playerid, const params[])
 			SendClientMessageEx(target, COLOR_ACMD, "%s has given you tagbypass status.", PlayerName(playerid, true));
 		}
 	}
-	else SendClientMessageEx(playerid, COLOR_GREY, "Invalid flag '%s' Possible values: [mapper, teleportperms, webdev, juniordev, gamedev, tagbypass]", flag);
+	else if(!strcmp(flag, "formerstaff"))
+	{
+		if(HasFlag(PlayerInfo[target][SpecialFlags], FLAG_FORMERSTAFF))
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] & ~FLAG_FORMERSTAFF;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have removed %s's former staff status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has removed your former staff status.", PlayerName(playerid, true));
+		}
+		else
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] | FLAG_FORMERSTAFF;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have given %s former staff status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has given you former staff status.", PlayerName(playerid, true));
+		}
+	}
+	else SendClientMessageEx(playerid, COLOR_GREY, "Invalid flag '%s' Possible values: [mapper, teleportperms, webdev, juniordev, gamedev, tagbypass, formerstaff]", flag);
 	
 	return 1;
 }
@@ -40752,13 +40816,14 @@ CMD:checkflags(playerid, const params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 
 	static tutStr[6144];
-	format(tutStr, 6144, "{c70c2b}%s's flags:{FFFFFF}\n", PlayerName(target));
+	format(tutStr, 6144, "{c70c2b}%s's flags:{FFFFFF}\n\n", PlayerName(target));
 	strcat(tutStr, sprintf("{420690}Teleport Perms - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MANAGETELEPORTS) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{FD8232}Tag bypass - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{2ECC71}Mapper - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{206694}Junior Developer - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{3498DB}Game Developer - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{4FB4FF}Web Developer - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{63415C}Former Staff - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Player's flags", tutStr, "Okay", "");
 	return 1;
 }
@@ -42089,6 +42154,7 @@ CMD:o(playerid, const params[])
 
   	new iText[ 256 ];
   	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] o(oc) (text)");
+	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s", iText);
 
 	if(strfind(iText, "nigger", true) != -1) strreplace(iText, "nigger", "cool guy");
 	if(strfind(iText, "nigga", true) != -1){ N_word_count++; }
@@ -42105,6 +42171,7 @@ CMD:o(playerid, const params[])
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{206694}Junior Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{3498DB}Game Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{4FB4FF}Web Developer";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_FORMERSTAFF) && PlayerInfo[playerid][Anonymous] == false)	name = "{63415C}Former Staff";
     if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && strcmp(CustomDonorTag[playerid], "null"))    name = DonatorLevelName(playerid, true);
 
 	//format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
@@ -42129,9 +42196,6 @@ CMD:o(playerid, const params[])
 		//strcat(string2, sprintf("{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: ..", name, PlayerName(playerid, true), playerid));
 		strcat(string2, sprintf("(( [OOC] %s {FFFFFF}%s (%d): ..", name, PlayerName(playerid, true), playerid));
 		strcat(string2, text[splitpos]);
-
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) ..%s", text[splitpos]);
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s..", iText);
 
 		text[splitpos] = EOS;
 	}
@@ -42879,6 +42943,7 @@ CMD:fakename(playerid, const params[])
 		SetPlayerName(playerid, eFirst);
 		SetPlayerScore(playerid, random(1000));
 		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, eFirst);
+		PlayerInfo[playerid][Anonymous] = true;
 		
 		new pVw = GetPlayerVirtualWorld(playerid);
 		SetPlayerVirtualWorld(playerid, 69);
@@ -42894,6 +42959,7 @@ CMD:fakename(playerid, const params[])
 		UpdatePlayerToys(playerid);
 	    SetPVarInt(playerid, "PFakeName", 0);
 	    SendClientMessageEx(playerid, COLOR_RED, "Reverted name. (You might wanna use /fakejoin)");
+		PlayerInfo[playerid][Anonymous] = false;
 
 		new pVw = GetPlayerVirtualWorld(playerid);
 		SetPlayerVirtualWorld(playerid, 69);
@@ -43115,6 +43181,7 @@ CMD:b(playerid,params[])
     else
     {
       	format(string,sizeof(string),"%s: (( %s ))", PlayerName(playerid, true), params);
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s", params);
     }
     new stringac[288];
     format(stringac, 288, "(( %s ))", params);
