@@ -36672,8 +36672,10 @@ public OnPlayerDeath(playerid, killerid, reason)
 				{
 					SendClientMessageEx(c, COLOR_LIGHTYELLOW, "[%s] %s has killed %s [%s].", ClanData[GetClanBySQL(PlayerInfo[killerid][ClanID])][Name], PlayerName(killerid, true), PlayerName(playerid, true), ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][Name]);
 				}
+
 			}
 		}
+		ClanWarHandler(WarClan[0], WarClan[1]);
 	}
 
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2 && (RobberySquadLeader == playerid && gameMap == GMAP_BANKROB))
@@ -45614,7 +45616,8 @@ public ClanWarHandler(init, accept)
 	}
 	else if(aliveMembers[1] > 0 && aliveMembers[0] > 0) // both clans members are alive
 	{
-		return printf("[CLAN WAR] %s has %d members alive. ; %s has %d members alive.", ClanData[GetClanBySQL(WarClan[0])][Name], aliveMembers[0], ClanData[GetClanBySQL(WarClan[1])][Name], aliveMembers[1]);
+		return 1;
+		//return printf("[CLAN WAR] %s has %d members alive. ; %s has %d members alive.", ClanData[GetClanBySQL(WarClan[0])][Name], aliveMembers[0], ClanData[GetClanBySQL(WarClan[1])][Name], aliveMembers[1]);
 	}
 	else if(aliveMembers[1] == 0 && aliveMembers[0] == 0) // both clans members are dead
 	{
