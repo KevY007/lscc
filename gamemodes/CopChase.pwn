@@ -126,7 +126,7 @@ stock GetVehicleModelSeatCount(modelid) {
 #define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -43480,15 +43480,6 @@ CMD:getloc(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "Country:{ffffff} %s", PlayerInfo[target][Country]);
 
 	Log("getloc", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), "Checked %s's real life location.", PlayerName(target));
-	return 1;
-}
-
-CMD:sexnaex(playerid, const params[])
-{
-	new msg[256];
-	if(sscanf(params, "s[256]", msg)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] sexnaex (msg)");
-
-	SendDCByName(CHAN_CLAN_ANN, msg);
 	return 1;
 }
 
