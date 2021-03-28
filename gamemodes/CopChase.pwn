@@ -27765,7 +27765,7 @@ RewardBestClan()
 	SendAdminMessage(sprintf("Clan '%s' (%d) members received %d tokens as reward for being clan of the week.", ClanData[GetClanBySQL(cID)][Name], cID, prize), 5);
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, sprintf("```Clan '%s' with %d members received %d tokens as a reward for being clan of the week!```", ClanData[GetClanBySQL(cID)][Name], cID, prize));
-	SendDCByName(CHAN_STAFF, "!forcecotw %s", cID);
+	SendDCByName(CHAN_STAFF, sprintf("!forcecotw '%s' %d %d %d", ClanData[GetClanBySQL(cID)][Name], cID, prize, ClanData[GetClanBySQL(cID)][TotalKills])); //Ime //Memberi //Tokeni //Killovi
 
 	SendDCByName(CHAN_CLAN_ANN, sprintf("Congratulations to members of **%s** for winning **clan of the week** with **%d kills this week**!", ClanName, weekKills));
 	#endif
