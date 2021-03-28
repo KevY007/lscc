@@ -15985,6 +15985,8 @@ public OnPlayerText(playerid, text[])
 
 	if(strfind(text, "nigga", true) != -1) N_word_count++;
 
+	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","%s", text);
+
   	new
 	string2[128],
 	splitpos;
@@ -16006,9 +16008,6 @@ public OnPlayerText(playerid, text[])
 		strcat(string2, sprintf("%s says:", PlayerName(playerid, true)));
 		
 		strcat(string2, stringa[splitpos]);
-
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A",".. %s", text);
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","%s ..", stringa[splitpos]);
 
 		stringa[splitpos] = EOS;
 	}
@@ -17874,6 +17873,9 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 		new currentIP[17], currentGPCI[64];
 		GetPlayerIp(playerid, currentIP, 17);
 		gpci(playerid, currentGPCI, 64);
+
+		printf("(%s) CURRENT IP: %s | LAST IP: %s", PlayerName(playerid), currentIP, PlayerInfo[playerid][IP]);
+		printf("(%s) CURRENT GPCI: %s | LAST GPCI: %s", PlayerName(playerid), currentGPCI, PlayerInfo[playerid][GPCI]);
 
 		PlayerInfo[playerid][Player_Cache] = cache_save();
 		cache_unset_active();
@@ -42089,6 +42091,7 @@ CMD:o(playerid, const params[])
 
   	new iText[ 256 ];
   	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] o(oc) (text)");
+	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s", iText);
 
 	if(strfind(iText, "nigger", true) != -1) strreplace(iText, "nigger", "cool guy");
 	if(strfind(iText, "nigga", true) != -1){ N_word_count++; }
@@ -42129,9 +42132,6 @@ CMD:o(playerid, const params[])
 		//strcat(string2, sprintf("{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: ..", name, PlayerName(playerid, true), playerid));
 		strcat(string2, sprintf("(( [OOC] %s {FFFFFF}%s (%d): ..", name, PlayerName(playerid, true), playerid));
 		strcat(string2, text[splitpos]);
-
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) ..%s", text[splitpos]);
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s..", iText);
 
 		text[splitpos] = EOS;
 	}
@@ -43115,6 +43115,7 @@ CMD:b(playerid,params[])
     else
     {
       	format(string,sizeof(string),"%s: (( %s ))", PlayerName(playerid, true), params);
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s", params);
     }
     new stringac[288];
     format(stringac, 288, "(( %s ))", params);
