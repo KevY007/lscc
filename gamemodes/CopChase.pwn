@@ -2352,8 +2352,6 @@ new IPSTACK_ACCESSKEY[48] = "NaN";
 new PROXYCHECK_ACCESSKEY[48] = "NaN";
 new UseExperimentalFeatures = 0;
 
-new bool:ExperimentalSwapSeats = false;
-
 #define BOMB_OBJECT 2922
 new BOMB_TIME = 200; // how much before explosion
 #define DEFUSE_TIME 8 // how much it takes to defuse
@@ -11337,7 +11335,6 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 	ServerRestart = false;
-	ExperimentalSwapSeats = false;
 
 	ShotTagPercentage = 60.0;
 
@@ -20663,7 +20660,7 @@ public CrashCheck(playerid)
 				
 				PlayerInfo[playerid][hasShot] = dini_Bool("CrashedPlayers.ini", sprintf("%s-HasShot", PlayerName(playerid, false)));
 
-				ResetPlayerWeapons(playerid);
+				//ResetPlayerWeapons(playerid);
 				if(PlayerInfo[playerid][currentTeam] == 1) GiveCopWeapons(playerid);
 				else GiveFugitiveWeapons(playerid);
 			}
@@ -41119,22 +41116,6 @@ CMD:givetokenstoall(playerid, const params[])
 	return 1;
 }
 
-CMD:swapseats_experimental(playerid)
-{
-	if(PlayerInfo[playerid][Admin] < 6) return 0;
-
-	ExperimentalSwapSeats = !ExperimentalSwapSeats;
-
-	if(ExperimentalSwapSeats)
-	{
-		SendClientMessageToAllEx(COLOR_BLUE, "[EXPERIMENTAL]{ffffff} %s has turned on experimental swap seats feature!", PlayerName(playerid));
-		SendClientMessageToAllEx(COLOR_BLUE, "[EXPERIMENTAL]{ffffff} This is a TEST-ONLY feature which may not work as intended.");
-		SendClientMessageToAllEx(COLOR_BLUE, "[EXPERIMENTAL]{ffffff} This feature makes /swapseats a lot faster & hopefully less buggier. :)");
-	}
-	else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You turned off experimental swap seats feature.");
-	return 1;
-}
-
 CMD:sopt(playerid, const params[]) return cmd_serveroptions(playerid, params);
 
 CMD:serveroptions(playerid, const params[])
@@ -42219,8 +42200,8 @@ CMD:swapseats(playerid, const params[])
 		SetPlayerChatBubble(playerid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
 		SetPlayerChatBubble(targetid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
 
-		RemovePlayerFromVehicle(playerid);
-		RemovePlayerFromVehicle(targetid);
+		//RemovePlayerFromVehicle(playerid);
+		//RemovePlayerFromVehicle(targetid);
 
 		new Float: pX, Float: pY, Float: pZ;
 		GetPlayerPos(playerid, pX, pY, pZ);
@@ -42230,42 +42211,54 @@ CMD:swapseats(playerid, const params[])
 		SetPVarInt(targetid, "vehicleID", vid);
 		SetPVarInt(targetid, "seat", playerSeat);
 
-		pZ -= 20.0;
+		pZ += 5.0;
 
 		SetPlayerPos(playerid, pX, pY, pZ);
 		SetPlayerPos(targetid, pX, pY, pZ);
+
+		TogglePlayerControllable(playerid, false);
+		TogglePlayerControllable(targetid, false);
 
 		/*new ping1, ping2, sum;
 		ping1 = GetPlayerPing(playerid);
 		ping2 = GetPlayerPing(targetid);
 
 		sum = ping1 + ping2 + 250;*/
+		SetTimerEx("SwapSeatsTimer", 150, false, "ddd", targetid, vid, playerSeat);
+		SetTimerEx("SwapSeatsTimer", 150, false, "ddd", playerid, vid, targetSeat);
 
-		new timeToSwap = ExperimentalSwapSeats == true ? 75 : 500;
-
-		SetTimerEx("PutPlayerInVehicleDelayedEx", timeToSwap, false, "ddd", targetid, vid, playerSeat);
-		SetTimerEx("PutPlayerInVehicleDelayedEx", timeToSwap, false, "ddd", playerid, vid, targetSeat);
-
-		CheckSwapseats[playerid] = SetTimerEx("SwapseatsCheck", timeToSwap+GetPlayerPing(playerid), false, "d", playerid);
-		CheckSwapseats[targetid] = SetTimerEx("SwapseatsCheck", timeToSwap+GetPlayerPing(targetid), false, "d", targetid);
+		CheckSwapseats[playerid] = SetTimerEx("SwapseatsCheck", 500+GetPlayerPing(playerid), false, "d", playerid);
+		CheckSwapseats[targetid] = SetTimerEx("SwapseatsCheck", 500+GetPlayerPing(targetid), false, "d", targetid);
 
 		SendClientMessage(playerid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 		SendClientMessage(targetid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 	}
 	return 1;
 }
+forward public SwapSeatsTimer(playerid, vehicleid, seat);
+public SwapSeatsTimer(playerid, vehicleid, seat)
+{
+	if(!IsValidVehicle(vehicleid)) return 0;
+
+	TogglePlayerControllable(playerid, true);
+	PutPlayerInVehicle(playerid, vehicleid, seat);
+  	return 1;
+}
 
 forward public SwapseatsCheck(playerid);
 public SwapseatsCheck(playerid)
 {
+	TogglePlayerControllable(playerid, true);
 	KillTimer(CheckSwapseats[playerid]);
 	new seat, vid;
 	vid = GetPVarInt(playerid, "vehicleID");
 	seat = GetPVarInt(playerid, "seat");
 
+	if(!IsValidVehicle(vid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The vehicle in which you swapped seats has been destroyed!");
+
 	if(!IsPlayerInVehicle(playerid, vid))
 	{
-		SetTimerEx("PutPlayerInVehicleDelayedEx", 250, false, "ddd", playerid, vid, seat);
+		SetTimerEx("PutPlayerInVehicleDelayedEx", 50 + GetPlayerPing(playerid), false, "ddd", playerid, vid, seat);
 	}
 	return 1;
 }
