@@ -551,6 +551,7 @@ AntiDeAMX()
 #define SELECTION_CAR_FUGITIVE              10
 #define SELECTION_CAR_SELLPLAYER			11
 #define SELECTION_CAR_TRANSFERCLAN			12
+#define SELECTION_AVEH_GUI					13
 
 #define MAX_LOGIN_HISTORY 					500
 
@@ -14475,6 +14476,10 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 	{
 		cmd_vehicle(playerid, sprintf("%d", modelid));
 	}
+	if(extraid == SELECTION_AVEH_GUI)
+	{
+		cmd_aveh(playerid, sprintf("%d", modelid));
+	}
 	if(extraid == SELECTION_FREEROAM_SKINS)
 	{
 		if(PlayerInfo[playerid][InFreeroam] == false) return SendClientMessageEx(playerid, COLOR_RED, "You can only use this in freeroam!");
@@ -18544,31 +18549,41 @@ CMD:aveh(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 4 && PlayerInfo[playerid][InFreeroam] == false)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF} FREEROAM ONLY!");
     if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	new veh[32];
-	if(sscanf(params, "s[32]", veh)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] aveh [vehicle name/id]");
-    new model = -1;
-	if(IsNumeric(veh))
+	if(sscanf(params, "s[32]", veh)) 
 	{
-		if(strval(veh) < 400 || strval(veh) > 611) return SendClientMessageEx(playerid, COLOR_RED, "Invalid vehicle id!");
-		model = strval(veh);
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] aveh [vehicle name/id]");
+		new vehiclesArray[211];
+		new cur = 0;
+		for(new ix = 400; ix < 611; ix++) vehiclesArray[cur] = ix, cur++;
+		ShowModelSelectionMenuEx(playerid, vehiclesArray, sizeof(vehiclesArray), "Vehicles", SELECTION_FREEROAM_VEHICLE);
 	}
-	else model = GetVehicleModelIDFromName(veh);
-	if(model == -1) return SendClientMessageEx(playerid, COLOR_RED, "You have specified an invalid vehicle!");
-	new Float:playX, Float:playY, Float:playZ;
-	GetPlayerPos(playerid, playX, playY, playZ);
-	new interior = GetPlayerInterior(playerid);
-	new vw = GetPlayerVirtualWorld(playerid);
-	new Float:pFace;
- 	GetPlayerFacingAngle(playerid, pFace);
-	new vVar = CreateVehicle(model, playX, playY, playZ + 1.25, pFace, random(254), random(254), -1, 0, false);
-	vehicleTeam[vVar] = 0;
-	LinkVehicleToInterior(vVar, interior);
-	SetVehicleVirtualWorld(vVar, vw);
-	SetVehicleParamsEx(vVar,true,false,false,false,false,false,false);
-	PutPlayerInVehicle(playerid, vVar, 0);
-	Iter_Add(AdminVehicles, vVar);
-	AttachVehicleAttachments(vVar, playerid, 1000);
-	SendAdminMessage(sprintf("%s spawned a %s. (modelid: %d) (sqlid: %d)", PlayerName(playerid, true), GetVehicleNameFromModel(model), model, vVar), PlayerInfo[playerid][Admin]);
-	Log("aveh", PlayerInfo[playerid][NameBeforeHide], GetVehicleNameFromModel(model), "Spawned a %s. (modelid: %d) (sqlid: %d)", TimeDate(), GetVehicleNameFromModel(model), model, vVar);
+	else
+	{
+		new model = -1;
+		if(IsNumeric(veh))
+		{
+			if(strval(veh) < 400 || strval(veh) > 611) return SendClientMessageEx(playerid, COLOR_RED, "Invalid vehicle id!");
+			model = strval(veh);
+		}
+		else model = GetVehicleModelIDFromName(veh);
+		if(model == -1) return SendClientMessageEx(playerid, COLOR_RED, "You have specified an invalid vehicle!");
+		new Float:playX, Float:playY, Float:playZ;
+		GetPlayerPos(playerid, playX, playY, playZ);
+		new interior = GetPlayerInterior(playerid);
+		new vw = GetPlayerVirtualWorld(playerid);
+		new Float:pFace;
+		GetPlayerFacingAngle(playerid, pFace);
+		new vVar = CreateVehicle(model, playX, playY, playZ + 1.25, pFace, random(254), random(254), -1, 0, false);
+		vehicleTeam[vVar] = 0;
+		LinkVehicleToInterior(vVar, interior);
+		SetVehicleVirtualWorld(vVar, vw);
+		SetVehicleParamsEx(vVar,true,false,false,false,false,false,false);
+		PutPlayerInVehicle(playerid, vVar, 0);
+		Iter_Add(AdminVehicles, vVar);
+		AttachVehicleAttachments(vVar, playerid, 1000);
+		SendAdminMessage(sprintf("%s spawned a %s. (modelid: %d) (sqlid: %d)", PlayerName(playerid, true), GetVehicleNameFromModel(model), model, vVar), PlayerInfo[playerid][Admin]);
+		Log("aveh", PlayerInfo[playerid][NameBeforeHide], GetVehicleNameFromModel(model), "Spawned a %s. (modelid: %d) (sqlid: %d)", TimeDate(), GetVehicleNameFromModel(model), model, vVar);
+	}
 	return 1;
 }
 
