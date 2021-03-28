@@ -26391,7 +26391,7 @@ CMD:createclan(playerid, const params[])
 	}
 
 	if(strlen(clanName) < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Minimum characters for clan name is 4.");
-	if(strlen(clanTag) < 3 || strlen(clanTag) > 3)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Clan tag must be only 3 characters!");
+	if(strlen(clanTag) != 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Clan tag must be only 3 characters!");
 
 	if(!CreateClan(clanName, playerid, clanTag))
 	{
@@ -40068,7 +40068,7 @@ Dialog:CLAN_TAGINPUT(playerid, response, listitem, inputtext[])
 
 	new cTag[8];
 	format(cTag, 8, inputtext);
-	if(strval(inputtext) != 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your clan tag must be THREE characters - no more, no less.");
+	if(strlen(cTag) != 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your clan tag must be THREE characters - no more, no less.");
 
 	new iteratedClan = -1;
 	foreach(new c : Clans)
