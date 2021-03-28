@@ -44890,6 +44890,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Using (/cuff) without any parameters will now attempt to cuff the nearest fugitive to player.\n");
     strcat(update, "{00FF00}[+]{ffffff} When you get killed in DM, you will spectate your killer for two seconds before respawning.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added a \"Former Staff\" flag for ex-admins. They also get access to a special (/fa) chat to communicate with admins.\n");
+    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Entering (/ahev) w/o any parameters will now show a model selection for vehicles just like /v does in freeroam.\n");
     strcat(update, "{00FF00}[+]{ffffff} Hitmarkers will now be different colors depending on situation, e.g. light red when you down a player, red when you finish them off...\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added alias /fss for /forceswapseats.\n");
     strcat(update, "{FFFF00}[~]{ffffff} /swapseats has been revamped and should no longer bug out randomly.\n");
