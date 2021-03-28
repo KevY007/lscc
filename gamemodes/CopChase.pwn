@@ -42547,7 +42547,7 @@ CMD:swapseats(playerid, const params[])
 
 	SwappingWith[playerid] = targetid;
 
-	lastSwapTime[playerid] = gettime() + 5;
+	lastSwapTime[playerid] = gettime() + 10;
 
 	if(SwappingWith[targetid] != playerid) {
 
@@ -42583,7 +42583,7 @@ CMD:swapseats(playerid, const params[])
 		pZ += 5.0;
 
 		SetPlayerPos(playerid, pX, pY, pZ);
-		SetPlayerPos(targetid, pX, pY, pZ);
+		SetPlayerPos(targetid, pX, pY, pZ + 2.0);
 
 		SetPlayerVirtualWorld(playerid, 69);
 		SetPlayerVirtualWorld(targetid, 69);
@@ -42628,8 +42628,13 @@ public SwapseatsCheck(playerid)
 	new seat, vid;
 	vid = GetPVarInt(playerid, "vehicleID");
 	seat = GetPVarInt(playerid, "seat");
+
 	new vw = GetPVarInt(playerid, "oldVW");
-	SetPlayerVirtualWorld(playerid, vw);
+
+	if(GetPlayerVirtualWorld(playerid) != vw)
+	{
+		SetPlayerVirtualWorld(playerid, vw);
+	}
 
 	if(!IsValidVehicle(vid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The vehicle in which you swapped seats has been destroyed!");
 
