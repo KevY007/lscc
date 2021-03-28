@@ -13917,9 +13917,9 @@ CMD:lobby(playerid, const params[])
 
 	if(inDM[playerid] > -1)
 	{
-		if(GetTickCount() - LastShotTime[playerid] <= 1500)
+		if(GetTickCount() - LastShotTime[playerid] <= 3500)
 		{
-			return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been shot in the last 1.5s and cannot get out of dm too fast.");
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been shot in the last 3.5s and cannot get out of dm too fast.");
 		}
 	}
 
@@ -29805,8 +29805,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(Iter_Contains(WarMembers, playerid)) damage = damage*1.35; // making it more fun kinda
 
-		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 9 && inDM[damagedid] == 9)) damage *= 2.75;
-		if(GameModifier[ONE_SHOT_KILL] == true) damage = 69420.0;
+		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 9 && inDM[damagedid] == 9)) 
+		{
+			if(!Iter_Contains(WarMembers, playerid) && !Iter_Contains(WarMembers, damagedid))
+				damage *= 2.75;
+		}
+		if(GameModifier[ONE_SHOT_KILL] == true) 
+		{
+			if(!Iter_Contains(WarMembers, playerid) && !Iter_Contains(WarMembers, damagedid))
+				damage = 69420.0;
+		}
 
 		if(GodMode[damagedid] == true)
 		{
@@ -44235,12 +44243,13 @@ CMD:update(playerid)
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
     strcat(update, "{00FF00}[+]{ffffff} Using (/cuff) without any parameters will now attempt to cuff the nearest fugitive to player.\n");
+    strcat(update, "{00FF00}[+]{ffffff} When you get killed in DM, you will spectate your killer for two seconds before respawning.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Clan war rounds will now advance instantly if all members from one team are killed.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Slightly nerfed default beanbag range.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Increased time which has to pass before leaving /dm after being shot at from 1.5s to 3.5s.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Beanbag protection (when exiting vehicles) will now last 3.5s instead of 2s.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where \"outside\" teleports (such as ladder spots) would give fugitives shot tags.\n");
-
-    //strcat(update, "{FF0000}[-]{ffffff} Removed admin-jail anti-AFK system. This means you can now be AFK in admin jail, HOWEVER, admins can now also jail player for much longer.\n");
+    strcat(update, "{FF0000}[-]{ffffff} Insane Damage & One Shot Kill game modifiers will no longer affect clan war members.\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
