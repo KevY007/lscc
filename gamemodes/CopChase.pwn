@@ -29614,6 +29614,22 @@ public canBeFinished(deadid)
 	return 1;
 }
 
+DisplayHitmarker(playerid, type=0)
+{
+	switch(type)
+	{
+		case 0: PlayerTextDrawColor(playerid, Hitmarker[playerid], -1); // default when hit
+		case 1: PlayerTextDrawColor(playerid, Hitmarker[playerid], 0xFC8D8DFF); // light red, when you down someone
+		case 2: PlayerTextDrawColor(playerid, Hitmarker[playerid], 0x799481FF); // grey, when you hit teammate
+		case 3: PlayerTextDrawColor(playerid, Hitmarker[playerid], 0xD60D21FF); // darker red, when you finish someone off / shot a corpse
+	}
+
+	PlayerTextDrawShow(playerid, Hitmarker[playerid]);
+	KillTimer(HitmarkerTimer[playerid]); // killing it just in case
+	HitmarkerTimer[playerid] = SetTimerEx("removeHitmarker", 150, false, "i", playerid);
+	return 1;
+}
+
 public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 {	
 	LastShotTime[damagedid] = GetTickCount();
@@ -30114,6 +30130,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		if(playerWounded[damagedid] == 2) { damage = 0.0; penetration = 0.0; }
 		if(PlayerInfo[playerid][UsingSTIMBullets] == true) { damage = 0.0; penetration = 0.0; }
 
+		new bool:hitmarkerDisplay = false, hitmarkerType = 0;
 		if(damage > 0.0)
 		{
 			if(damagedid != INVALID_PLAYER_ID)
@@ -30128,9 +30145,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				}
 				if(HitmarkerOn[playerid] == true && GetPlayerWeapon(playerid) != 34)
 				{
-					PlayerTextDrawShow(playerid, Hitmarker[playerid]);
-					KillTimer(HitmarkerTimer[playerid]); // killing it just in case
-					HitmarkerTimer[playerid] = SetTimerEx("removeHitmarker", 150, false, "i", playerid);
+					hitmarkerDisplay = true;
+					//DisplayHitmarker(playerid);
 				}			
 			}
 		}
@@ -30140,6 +30156,13 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(WarTeam[playerid] == WarTeam[damagedid] && GameModifier[FRIENDLY_FIRE] == false)
 			{
 				GameTextForPlayer(playerid, "~y~WATCH YOUR FIRE ~n~~r~NO TEAMKILL", 3000, 4);	
+
+				if(hitmarkerDisplay == true)
+				{
+					hitmarkerType = 2;
+					DisplayHitmarker(playerid, hitmarkerType);
+					hitmarkerDisplay = false;
+				}
 				return 0;
 			}		
 		}
@@ -30355,6 +30378,12 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		{
 			if(IndicatorGiveTimer[playerid] != 0) KillTimer(IndicatorGiveTimer[playerid]);
 
+			if(hitmarkerDisplay == true)
+			{
+				hitmarkerType = 0;
+				DisplayHitmarker(playerid, hitmarkerType);
+				hitmarkerDisplay = false;
+			}
 
 			IndicatorHits[playerid]++;
 			IndicatorDamage[playerid] += damage;
@@ -30387,6 +30416,13 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			for(new dmgid = 0; dmgid < MAX_DAMAGES; dmgid++)
 			{
 				if(DamageInfo[damagedid][dmgid][dmgDamage] != 0) count++;
+			}
+
+			if(hitmarkerDisplay == true)
+			{
+				hitmarkerType = 3;
+				DisplayHitmarker(playerid, hitmarkerType);
+				hitmarkerDisplay = false;
 			}
 
 			TogglePlayerControllable(damagedid, false);
@@ -30443,6 +30479,13 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					}
 				}
 				
+			}
+
+			if(hitmarkerDisplay == true)
+			{
+				hitmarkerType = 1;
+				DisplayHitmarker(playerid, hitmarkerType);
+				hitmarkerDisplay = false;
 			}
 
 			PlayerInfo[playerid][Score]++;
@@ -30694,6 +30737,13 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					}
 				}
 			}
+		}
+
+		if(hitmarkerDisplay == true)
+		{
+			hitmarkerType = 0;
+			DisplayHitmarker(playerid, hitmarkerType);
+			hitmarkerDisplay = false;
 		}
 
 		GetPlayerHealth(damagedid, hp);
