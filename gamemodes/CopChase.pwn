@@ -16006,6 +16006,10 @@ public OnPlayerText(playerid, text[])
 		strcat(string2, sprintf("%s says:", PlayerName(playerid, true)));
 		
 		strcat(string2, stringa[splitpos]);
+
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A",".. %s", text);
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","%s ..", stringa[splitpos]);
+
 		stringa[splitpos] = EOS;
 	}
 
@@ -16014,13 +16018,10 @@ public OnPlayerText(playerid, text[])
 		NearMessage(playerid,stringa,COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
 
 		NearMessage(playerid,string2,COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A",".. %s", string2);
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","%s ..", stringa);
 	}
 	else
 	{
  		NearMessage(playerid,stringa,COLOR_WHITE,51.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","%s", stringa);
 	}
     return 0;
 }
@@ -18564,7 +18565,7 @@ CMD:aveh(playerid, const params[])
 		new vehiclesArray[211];
 		new cur = 0;
 		for(new ix = 400; ix < 611; ix++) vehiclesArray[cur] = ix, cur++;
-		ShowModelSelectionMenuEx(playerid, vehiclesArray, sizeof(vehiclesArray), "Vehicles", SELECTION_FREEROAM_VEHICLE);
+		ShowModelSelectionMenuEx(playerid, vehiclesArray, sizeof(vehiclesArray), "Vehicles", SELECTION_AVEH_GUI);
 	}
 	else
 	{
@@ -37600,7 +37601,7 @@ AttachSirens(vehicleid)
 
     if(GetVehicleModel(vehicleid) == 426)
     {
-    	VehicleSirenObject[0][vehicleid] = CreateDynamicObject(18646, 10.0, 10.0, 10.0, 0, 0, 0);
+    	VehicleSirenObject[0][vehicleid] = CreateDynamicObject(18646, 10.0, 10.0, 9.65, 0, 0, 0);
         AttachDynamicObjectToVehicle(VehicleSirenObject[0][vehicleid], vehicleid, -0.000000, 0.834999, 0.344999, 0.000000, 0.000000, 0.000000);
     }
     else if(GetVehicleModel(vehicleid) == 490)
@@ -42131,6 +42132,10 @@ CMD:o(playerid, const params[])
 		//strcat(string2, sprintf("{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: ..", name, PlayerName(playerid, true), playerid));
 		strcat(string2, sprintf("(( [OOC] %s {FFFFFF}%s (%d): ..", name, PlayerName(playerid, true), playerid));
 		strcat(string2, text[splitpos]);
+
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) ..%s", text[splitpos]);
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s..", iText);
+
 		text[splitpos] = EOS;
 	}
 
@@ -42177,14 +42182,10 @@ CMD:o(playerid, const params[])
 				{
 					SendClientMessageEx(f, -1, text);
 					SendClientMessageEx(f, -1, string2);
-
-					Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) ..%s", string2);
-					Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s..", text);
 				}
 				else 
 				{
 					SendClientMessageEx(f, -1, text);
-					Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s", text);
 				}
 			}
 		}		
@@ -42659,6 +42660,8 @@ CMD:drag(playerid, const params[])
 	return 1;
 }
 
+CMD:fss(playerid, const params[]) return cmd_forceswapseats(playerid, params);
+
 CMD:forceswapseats(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command.");
@@ -42682,21 +42685,38 @@ CMD:forceswapseats(playerid, const params[])
 	SwappingWith[targetid] = -1;
 	SwappingWith[targetid2] = -1;
 
+	SetPlayerChatBubble(playerid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 1000);
 	SetPlayerChatBubble(targetid2, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 1000);
-	SetPlayerChatBubble(targetid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 1000);
 
-	RemovePlayerFromVehicle(targetid2);
-	RemovePlayerFromVehicle(targetid);
+	//RemovePlayerFromVehicle(playerid);
+	//RemovePlayerFromVehicle(targetid);
 
 	new Float: pX, Float: pY, Float: pZ;
-	GetPlayerPos(targetid2, pX, pY, pZ);
-	pZ -= 20.0;
+	GetPlayerPos(playerid, pX, pY, pZ);
+
+	SetPVarInt(targetid2, "vehicleID", vid);
+	SetPVarInt(targetid2, "seat", targetSeat);
+	SetPVarInt(targetid, "vehicleID", vid);
+	SetPVarInt(targetid, "seat", playerSeat);
+
+	pZ += 5.0;
 
 	SetPlayerPos(targetid2, pX, pY, pZ);
 	SetPlayerPos(targetid, pX, pY, pZ);
 
-	SetTimerEx("PutPlayerInVehicleDelayedEx", GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 250, false, "ddd", targetid, vid, playerSeat);
-	SetTimerEx("PutPlayerInVehicleDelayedEx", GetPlayerPing(targetid2) + GetPlayerPing(targetid) + 250, false, "ddd", targetid2, vid, targetSeat);
+	TogglePlayerControllable(targetid2, false);
+	TogglePlayerControllable(targetid, false);
+
+	/*new ping1, ping2, sum;
+	ping1 = GetPlayerPing(playerid);
+	ping2 = GetPlayerPing(targetid);
+
+	sum = ping1 + ping2 + 250;*/
+	SetTimerEx("SwapSeatsTimer", 150, false, "ddd", targetid, vid, playerSeat);
+	SetTimerEx("SwapSeatsTimer", 150, false, "ddd", targetid2, vid, targetSeat);
+
+	CheckSwapseats[targetid2] = SetTimerEx("SwapseatsCheck", 500+GetPlayerPing(targetid2), false, "d", targetid2);
+	CheckSwapseats[targetid] = SetTimerEx("SwapseatsCheck", 500+GetPlayerPing(targetid), false, "d", targetid);
 
 	SendClientMessage(playerid, COLOR_WHITE, "Forced swapseat.");
 	
@@ -43128,19 +43148,20 @@ CMD:b(playerid,params[])
 	      	strcat(string2,sprintf("%s{FFFFFF} %s: ((", PlayerName(playerid, true)));
 	    }
 		strcat(string2, string[splitpos]);
+
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/b).. %s", string[splitpos]);
+		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/b) %s ..", string);
+
 		string[splitpos] = EOS;
 	}
 	if(len > 100)
 	{
 		NearMessage(playerid,string,COLOR_WHITE,40.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
 		NearMessage(playerid,string2,COLOR_WHITE,40.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/b).. %s", string2);
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/b) %s ..", string);
 	}
 	else
 	{
 	    NearMessage(playerid,string,COLOR_WHITE,40.0,COLOR_PLAYER_GREY,COLOR_PLAYER_DARKGREY);
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/b) %s", string);
 	}
 	return 1;
 }
@@ -44554,6 +44575,8 @@ CMD:update(playerid)
     strcat(update, "{FFFFFF}... your last login information matches your current login information (IP, GPCI, etc.).\n");
     strcat(update, "{00FF00}[+]{ffffff} Using (/cuff) without any parameters will now attempt to cuff the nearest fugitive to player.\n");
     strcat(update, "{00FF00}[+]{ffffff} When you get killed in DM, you will spectate your killer for two seconds before respawning.\n");
+    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added alias /fss for /forceswapseats.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} /swapseats has been revamped and should no longer bug out randomly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Clan war rounds will now advance instantly if all members from one team are killed.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Slightly nerfed default beanbag range.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Increased time which has to pass before leaving /dm after being shot at from 1.5s to 3.5s.\n");
