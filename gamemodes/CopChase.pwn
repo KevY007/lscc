@@ -10446,7 +10446,7 @@ CMD:enter(playerid)
 				}
 			}
 
-			if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
+			if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false && TeleportInfo[i][ExteriorToExterior] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
 
 			PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 
@@ -22064,7 +22064,13 @@ public UnfreezeInInterior(playerid)
 	SetPlayerVirtualWorld(playerid, PlayerInfo[playerid][FrozenInInterior]);
 	PlayerInfo[playerid][FrozenInInterior] = -1;
 
-	if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+	new tpid = PlayerInfo[playerid][InsideTp];
+	new bool:giveShotTag = true;
+	if(tpid > -1)
+	{
+		if(TeleportInfo[tpid][ExteriorToExterior] == 1) giveShotTag = false;
+	}
+	if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2 && giveShotTag == true) 
 	{
 		SetPlayerShot(playerid, "Barricaded Suspects");
 		if(copsCanEnter == false && copsEnterTimer == false)
@@ -28698,7 +28704,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 		if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false)
 		{
 			SetPlayerChatBubble(playerid, "(( BEANBAG PROTECTION ))", COLOR_GROVE, 10.0, 2000);
-			SetTimerEx("DisableBeanbagProtection", 2000, false, "i", playerid);		
+			SetTimerEx("DisableBeanbagProtection", 3500, false, "i", playerid);		
 			beanbagProtection[playerid] = true;
 		}
 
@@ -29385,12 +29391,12 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 						new Float:dist = 10.5;
 						switch(weaponid)
 						{
-							case 23: dist = 8.5;
+							case 23: dist = 7.5;
 							case 25: 
 							{
-								dist = 10.5;
-								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 2.75;
-								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 2.75;
+								dist = 8.5;
+								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 2.5;
+								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 2.5;
 							}
 						}
 
@@ -31018,7 +31024,8 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				KillTimer(InteriorFreezeTimer[playerid]);
 				PlayerInfo[playerid][FrozenInInterior] = -1;
 
-				if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+				new tpid = PlayerInfo[playerid][InsideTp];
+				if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2 && TeleportInfo[tpid][ExteriorToExterior] == 0) 
 				{
 					SetPlayerShot(playerid, "Barricaded Suspects");
 					if(copsCanEnter == false && copsEnterTimer == false)
@@ -31036,7 +31043,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				KillTimer(ExteriorFreezeTimer[playerid]);
 				PlayerInfo[playerid][FrozenInExterior] = -1;
 
-				if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+				/*if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 				{
 					SetPlayerShot(playerid, "Barricaded Suspects");
 					if(copsCanEnter == false && copsEnterTimer == false)
@@ -31044,7 +31051,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 						CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
 						copsEnterTimer = true;
 					}
-				}
+				}*/
 			}
 
 		    new Float:pos[3];
@@ -44229,6 +44236,9 @@ CMD:update(playerid)
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
     strcat(update, "{00FF00}[+]{ffffff} Using (/cuff) without any parameters will now attempt to cuff the nearest fugitive to player.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Clan war rounds will now advance instantly if all members from one team are killed.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Slightly nerfed default beanbag range.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Beanbag protection (when exiting vehicles) will now last 3.5s instead of 2s.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where \"outside\" teleports (such as ladder spots) would give fugitives shot tags.\n");
 
     //strcat(update, "{FF0000}[-]{ffffff} Removed admin-jail anti-AFK system. This means you can now be AFK in admin jail, HOWEVER, admins can now also jail player for much longer.\n");
 
