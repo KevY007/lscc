@@ -44642,6 +44642,7 @@ CMD:update(playerid)
     strcat(update, "{FFFFFF}... your last login information matches your current login information (IP, GPCI, etc.).\n");
     strcat(update, "{00FF00}[+]{ffffff} Using (/cuff) without any parameters will now attempt to cuff the nearest fugitive to player.\n");
     strcat(update, "{00FF00}[+]{ffffff} When you get killed in DM, you will spectate your killer for two seconds before respawning.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added a \"Former Staff\" flag for ex-admins. They also get access to a special (/fa) chat to communicate with admins.\n");
     strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added alias /fss for /forceswapseats.\n");
     strcat(update, "{FFFF00}[~]{ffffff} /swapseats has been revamped and should no longer bug out randomly.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Clan war rounds will now advance instantly if all members from one team are killed.\n");
