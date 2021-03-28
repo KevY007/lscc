@@ -39574,8 +39574,8 @@ CMD:fa(playerid, const params[])
 	{
 	    if((PlayerInfo[i][LoggedIn] && PlayerInfo[i][Admin] > 0 && PlayerInfo[i][StreamerMode] == false) || (PlayerInfo[i][LoggedIn] && HasFlag(PlayerInfo[i][SpecialFlags], FLAG_FORMERSTAFF) && PlayerInfo[i][StreamerMode] == false))
 	    {
-	        SendClientMessageEx(i, 0xa34890FF, prntStr);
-	        if(len > 128) SendClientMessageEx(i, 0xa34890FF, string2);
+	        SendClientMessageEx(i, 0x0d7c7cFF, prntStr);
+	        if(len > 128) SendClientMessageEx(i, 0x0d7c7cFF, string2);
 		}
 	}
 
@@ -40961,7 +40961,7 @@ CMD:checkflags(playerid, const params[])
 	strcat(tutStr, sprintf("{206694}Junior Developer - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{3498DB}Game Developer - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{4FB4FF}Web Developer - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{a34890}Former Staff - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{0d7c7c}Former Staff - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Player's flags", tutStr, "Okay", "");
 	return 1;
 }
@@ -42401,7 +42401,7 @@ CMD:o(playerid, const params[])
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{206694}Junior Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{3498DB}Game Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{4FB4FF}Web Developer";
-	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_FORMERSTAFF) && PlayerInfo[playerid][Anonymous] == false)	name = "{a34890}Former Staff";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_FORMERSTAFF) && PlayerInfo[playerid][Anonymous] == false)	name = "{0d7c7c}Former Staff";
     if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && strcmp(CustomDonorTag[playerid], "null"))    name = DonatorLevelName(playerid, true);
 
 	//format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
