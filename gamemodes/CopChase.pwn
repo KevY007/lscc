@@ -36531,6 +36531,9 @@ public OnPlayerDeath(playerid, killerid, reason)
 		new deathText[70];
 		format(deathText, sizeof(deathText), "~w~You have been killed by ~r~%s (%d) ~w~!", PlayerName(killerid), killerid);
 		GameTextForPlayer(playerid, deathText, 3500, 4);
+		TogglePlayerSpectating(playerid, true);
+    	PlayerSpectatePlayer(playerid, killerid);
+		SetTimerEx("DMSpecOff", 2000, false, "i", playerid);
 
 		SendClientMessageEx(killerid, COLOR_GREEN, "[KILL] You killed player %s!", PlayerName(playerid, true));
 		if(QuestContent[2] == QUEST_DMKILLS)
@@ -36800,6 +36803,13 @@ public OnPlayerDeath(playerid, killerid, reason)
 	    if(Iter_Contains(Cops, playerid)) Iter_Remove(Cops, playerid);
 	    if(Iter_Contains(Fugitives, playerid)) Iter_Remove(Fugitives, playerid);
 	}
+    return 1;
+}
+
+forward public DMSpecOff(playerid);
+public DMSpecOff(playerid)
+{
+    TogglePlayerSpectating(playerid, false);
     return 1;
 }
 
