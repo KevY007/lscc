@@ -236,6 +236,7 @@ new bool:MegaphoneKey[MAX_PLAYERS];
 
 new bool:h_drivebying[MAX_PLAYERS];
 new bool:Spawning[MAX_PLAYERS];
+new bool:NametagStatus[MAX_PLAYERS];
 forward OnPlayerStartDriveby(playerid);
 forward OnPlayerStopDriveby(playerid);
 stock IsPlayerDrivebying(playerid)
@@ -698,6 +699,7 @@ new ElevatorBoostTimer;
 new ClearClanTimer[MAX_PLAYERS];
 new ClearSwapseats[MAX_PLAYERS];
 new CheckSwapseats[MAX_PLAYERS];
+new NameTags[MAX_PLAYERS];
 
 new Float:FugitivePercentage;
 new Float:EventFugitivePercentage;
@@ -42140,6 +42142,12 @@ CMD:spec(playerid, const params[])
 		SpawnPlayer(playerid);
 		TextdrawStatusHandler(playerid);
 
+		if(NametagStatus[playerid] == true)
+		{
+			NametagStatus[playerid] = false;
+			DeletePlayer3DTextLabel(playerid, nigga);
+		}
+
 		if(SpecPlayer[playerid][PutBack]) SendClientMessageEx(playerid, COLOR_ACMD, "[>]{c9c9c9} You are being put back into the cop chase, please wait...");
 		return 1;
 	}
@@ -42183,6 +42191,74 @@ CMD:spec(playerid, const params[])
 
 	SendClientMessageEx( playerid, COLOR_ACMD, "[SPEC]{FFFFFF} You are now spectating %s (%i).", PlayerName(target, true), target);
 	TextdrawStatusHandler(playerid);
+	return 1;
+}
+
+CMD:nametags(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
+	if(GetPlayerState(playerid) != PLAYER_STATE_SPECTATING)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to be spectating to use this command.");
+	
+	SendAdminMessage(sprintf("%s has turned nametags on. (/nametags)", PlayerName(playerid, true)));
+	NametagStatus[playerid] = true;
+	if(gSpectateID[playerid] != INVALID_PLAYER_ID)
+	{
+		new target = gSpectateID[playerid];
+		
+		foreach(new i : Player)
+		{
+			if(IsPlayerInRangeOfPoint(i, 69.0, pX, pY, pZ))
+			{
+				new Float:HP, Float:AR;
+				GetPlayerHealth(i, HP);
+				GetPlayerArmour(i, AR);
+
+				new Float:pX, Float:pY, Float:pZ;
+				GetPlayerPos(i, pX, pY, pZ);
+
+				new Str[256];
+				format(Str, 256, "%s || HP: %s | AR: %s", PlayerName(i, true), HP, AR);
+				new PlayerText3D:nigga = CreatePlayer3DTextLabel(playerid, Str, 0x008080FF, pX, pY, pZ, 69.0, target, INVALID_VEHICLE_ID, 1);
+			}
+		}
+		NameTags[playerid] = SetTimerEx("UpdateNametags", 750, true, "d", playerid);
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} An error occured, you aren't spectating anyone.");
+	}
+	return 1;
+}
+
+forward public UpdateNametags(playerid);
+public UpdateNametags(playerid)
+{
+	if(NametagStatus[playerid] == true)
+	{
+		new target = gSpectateID[playerid];
+
+		new Float:pX, Float:pY, Float:pZ;
+		GetPlayerPos(target, pX, pY, pZ);
+
+		foreach(new i : Player)
+		{
+			if(IsPlayerInRangeOfPoint(i, 69.0, pX, pY, pZ))
+			{
+				new Float:HP, Float:AR;
+				GetPlayerHealth(i, HP);
+				GetPlayerArmour(i, AR);
+
+				new Str[256];
+				format(Str, 256, "%s {FFFFFF}|| {008080}HP: %s {FFFFFF}| {008080}AR: %s", PlayerName(i, true), HP, AR);
+				UpdatePlayer3DTextLabel(playerid, count, 0x008080FF, Str);
+			}
+		}
+	}
+	else
+	{
+		KillTimer(NameTags[playerid]);
+		SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} Nametags is disabled since you stopped spectating.");
+	}
 	return 1;
 }
 
@@ -46083,9 +46159,10 @@ public ClanWarHandler(init, accept)
 				TogglePlayerSpectating(w, false);
 				gSpectateID[w] = INVALID_PLAYER_ID;
 				gSpectateType[w] = SPEC_TYPE_NONE;
-				new spawnLoc = random(2);
-				SetSpawnInfo(w, 0, PlayerInfo[w][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+				SetSpawnInfo(w, 0, PlayerInfo[w][CopSkin], JAIL_X, JAIL_Y, JAIL_Z, JAIL_A, 0, 0, 0, 0, 0, 0);
 				SpawnPlayer(w);
+		    	SetPlayerInterior(w, JAIL_INT);
+				SetPlayerVirtualWorld(w, 2);
 				TextdrawStatusHandler(w);				
 			}
 		}
@@ -46107,9 +46184,10 @@ public ClanWarHandler(init, accept)
 				TogglePlayerSpectating(w, false);
 				gSpectateID[w] = INVALID_PLAYER_ID;
 				gSpectateType[w] = SPEC_TYPE_NONE;
-				new spawnLoc = random(2);
-				SetSpawnInfo(w, 0, PlayerInfo[w][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+				SetSpawnInfo(w, 0, PlayerInfo[w][CopSkin], JAIL_X, JAIL_Y, JAIL_Z, JAIL_A, 0, 0, 0, 0, 0, 0);
 				SpawnPlayer(w);
+		    	SetPlayerInterior(w, JAIL_INT);
+				SetPlayerVirtualWorld(w, 2);
 				TextdrawStatusHandler(w);	
 			}
 		}
@@ -46136,10 +46214,11 @@ public ClanWarHandler(init, accept)
 				TogglePlayerSpectating(w, false);
 				gSpectateID[w] = INVALID_PLAYER_ID;
 				gSpectateType[w] = SPEC_TYPE_NONE;
-				new spawnLoc = random(2);
-				SetSpawnInfo(w, 0, PlayerInfo[w][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+				SetSpawnInfo(w, 0, PlayerInfo[w][CopSkin], JAIL_X, JAIL_Y, JAIL_Z, JAIL_A, 0, 0, 0, 0, 0, 0);
 				SpawnPlayer(w);
-				TextdrawStatusHandler(w);	
+		    	SetPlayerInterior(w, JAIL_INT);
+				SetPlayerVirtualWorld(w, 2);
+				TextdrawStatusHandler(w);
 			}			
 		}
 		printf("[CLAN WAR] Members of both teams are dead! Advancing from round %d to round %d.", WarRound-1, WarRound);		
