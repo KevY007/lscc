@@ -2352,8 +2352,6 @@ new IPSTACK_ACCESSKEY[48] = "NaN";
 new PROXYCHECK_ACCESSKEY[48] = "NaN";
 new UseExperimentalFeatures = 0;
 
-new bool:ExperimentalSwapSeats = false;
-
 #define BOMB_OBJECT 2922
 new BOMB_TIME = 200; // how much before explosion
 #define DEFUSE_TIME 8 // how much it takes to defuse
@@ -10446,7 +10444,7 @@ CMD:enter(playerid)
 				}
 			}
 
-			if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
+			if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false && TeleportInfo[i][ExteriorToExterior] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
 
 			PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 
@@ -11337,7 +11335,6 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 	ServerRestart = false;
-	ExperimentalSwapSeats = false;
 
 	ShotTagPercentage = 60.0;
 
@@ -13372,7 +13369,23 @@ CMD:cuff(playerid, const params[])
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	new target;
-	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] cuff (target id)");
+	if(sscanf(params, "u", target))
+	{
+		new Float:lowestDist = 20000.0, Float:dist = 0.0;
+		new lowestDistPlayer = -1;
+		new Float:pX, Float:pY, Float:pZ;
+		GetPlayerPos(playerid, pX, pY, pZ);
+		foreach(new fug : Fugitives)
+		{
+			if(IsPlayerInRangeOfPoint(fug, 4.0, pX, pY, pZ))
+			{
+				dist = GetDistanceBetweenPlayers(playerid, fug);
+				if(dist < lowestDist){ lowestDist = dist; lowestDistPlayer = fug; }
+			}
+		}
+		if(lowestDistPlayer == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There are no fugitives near you!");
+		target = lowestDistPlayer;
+	}
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][inGame] == false) return SendClientMessageEx(playerid, COLOR_RED, "Target is not in copchase!");
 	if(PlayerInfo[target][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_RED, "Target is not a Fugitive!");
@@ -13906,9 +13919,9 @@ CMD:lobby(playerid, const params[])
 
 	if(inDM[playerid] > -1)
 	{
-		if(GetTickCount() - LastShotTime[playerid] <= 1500)
+		if(GetTickCount() - LastShotTime[playerid] <= 3500)
 		{
-			return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been shot in the last 1.5s and cannot get out of dm too fast.");
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been shot in the last 3.5s and cannot get out of dm too fast.");
 		}
 	}
 
@@ -20652,7 +20665,7 @@ public CrashCheck(playerid)
 				
 				PlayerInfo[playerid][hasShot] = dini_Bool("CrashedPlayers.ini", sprintf("%s-HasShot", PlayerName(playerid, false)));
 
-				ResetPlayerWeapons(playerid);
+				//ResetPlayerWeapons(playerid);
 				if(PlayerInfo[playerid][currentTeam] == 1) GiveCopWeapons(playerid);
 				else GiveFugitiveWeapons(playerid);
 			}
@@ -20931,7 +20944,9 @@ public OnPlayerSpawn(playerid)
 		SetPlayerPos(playerid, JAIL_X,JAIL_Y,JAIL_Z);
 		SetPlayerInterior(playerid, JAIL_INT);
 		SetPlayerVirtualWorld(playerid, 10);
+		SetPlayerSkin(playerid, 264);
 		SendClientMessageEx(playerid, COLOR_ACMD, ">>{ffffff} You have been killed, please wait for the round to finish...");
+		ClanWarHandler(WarClan[0], WarClan[1]);
 	}
 
 	if(UnfreezeTimer) SetTimerEx("Unfreeze", 2500, false, "d", playerid);
@@ -22053,7 +22068,13 @@ public UnfreezeInInterior(playerid)
 	SetPlayerVirtualWorld(playerid, PlayerInfo[playerid][FrozenInInterior]);
 	PlayerInfo[playerid][FrozenInInterior] = -1;
 
-	if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+	new tpid = PlayerInfo[playerid][InsideTp];
+	new bool:giveShotTag = true;
+	if(tpid > -1)
+	{
+		if(TeleportInfo[tpid][ExteriorToExterior] == 1) giveShotTag = false;
+	}
+	if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2 && giveShotTag == true) 
 	{
 		SetPlayerShot(playerid, "Barricaded Suspects");
 		if(copsCanEnter == false && copsEnterTimer == false)
@@ -28687,7 +28708,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 		if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false)
 		{
 			SetPlayerChatBubble(playerid, "(( BEANBAG PROTECTION ))", COLOR_GROVE, 10.0, 2000);
-			SetTimerEx("DisableBeanbagProtection", 2000, false, "i", playerid);		
+			SetTimerEx("DisableBeanbagProtection", 3500, false, "i", playerid);		
 			beanbagProtection[playerid] = true;
 		}
 
@@ -29374,12 +29395,12 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 						new Float:dist = 10.5;
 						switch(weaponid)
 						{
-							case 23: dist = 8.5;
+							case 23: dist = 7.5;
 							case 25: 
 							{
-								dist = 10.5;
-								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 2.75;
-								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 2.75;
+								dist = 8.5;
+								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 2.5;
+								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 2.5;
 							}
 						}
 
@@ -29788,8 +29809,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(Iter_Contains(WarMembers, playerid)) damage = damage*1.35; // making it more fun kinda
 
-		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 9 && inDM[damagedid] == 9)) damage *= 2.75;
-		if(GameModifier[ONE_SHOT_KILL] == true) damage = 69420.0;
+		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 9 && inDM[damagedid] == 9)) 
+		{
+			if(!Iter_Contains(WarMembers, playerid) && !Iter_Contains(WarMembers, damagedid))
+				damage *= 2.75;
+		}
+		if(GameModifier[ONE_SHOT_KILL] == true) 
+		{
+			if(!Iter_Contains(WarMembers, playerid) && !Iter_Contains(WarMembers, damagedid))
+				damage = 69420.0;
+		}
 
 		if(GodMode[damagedid] == true)
 		{
@@ -31007,7 +31036,8 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				KillTimer(InteriorFreezeTimer[playerid]);
 				PlayerInfo[playerid][FrozenInInterior] = -1;
 
-				if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+				new tpid = PlayerInfo[playerid][InsideTp];
+				if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2 && TeleportInfo[tpid][ExteriorToExterior] == 0) 
 				{
 					SetPlayerShot(playerid, "Barricaded Suspects");
 					if(copsCanEnter == false && copsEnterTimer == false)
@@ -31025,7 +31055,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				KillTimer(ExteriorFreezeTimer[playerid]);
 				PlayerInfo[playerid][FrozenInExterior] = -1;
 
-				if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
+				/*if(PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 2) 
 				{
 					SetPlayerShot(playerid, "Barricaded Suspects");
 					if(copsCanEnter == false && copsEnterTimer == false)
@@ -31033,7 +31063,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 						CopsEnterTimer = SetTimer("AllowCopsEnter", 9000, false);
 						copsEnterTimer = true;
 					}
-				}
+				}*/
 			}
 
 		    new Float:pos[3];
@@ -36666,6 +36696,20 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 	if(Iter_Contains(WarMembers, playerid))
 	{
+		foreach(new w : WarMembers)
+		{
+			if(gSpectateID[w] == playerid)
+			{
+				TogglePlayerSpectating(w, false);
+				gSpectateID[w] = INVALID_PLAYER_ID;
+				gSpectateType[w] = SPEC_TYPE_NONE;
+				SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][0][0], LobbySpawns[ActiveLobbyMap][0][1], LobbySpawns[ActiveLobbyMap][0][2], LobbySpawns[ActiveLobbyMap][0][3], 0, 0, 0, 0, 0, 0);
+				SpawnPlayer(playerid);
+				TextdrawStatusHandler(playerid);
+				SendClientMessageEx(w, COLOR_GREY, "The player you were spectating died in clan war, sending you to the CW lobby...");
+			}
+		}
+
 		diedInWar[playerid] = true;
 		if(killerid != INVALID_PLAYER_ID)
 		{
@@ -36677,6 +36721,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 				{
 					SendClientMessageEx(c, COLOR_LIGHTYELLOW, "[%s] %s has killed %s [%s].", ClanData[GetClanBySQL(PlayerInfo[killerid][ClanID])][Name], PlayerName(killerid, true), PlayerName(playerid, true), ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][Name]);
 				}
+
 			}
 		}
 	}
@@ -41076,22 +41121,6 @@ CMD:givetokenstoall(playerid, const params[])
 	return 1;
 }
 
-CMD:swapseats_experimental(playerid)
-{
-	if(PlayerInfo[playerid][Admin] < 6) return 0;
-
-	ExperimentalSwapSeats = !ExperimentalSwapSeats;
-
-	if(ExperimentalSwapSeats)
-	{
-		SendClientMessageToAllEx(COLOR_BLUE, "[EXPERIMENTAL]{ffffff} %s has turned on experimental swap seats feature!", PlayerName(playerid));
-		SendClientMessageToAllEx(COLOR_BLUE, "[EXPERIMENTAL]{ffffff} This is a TEST-ONLY feature which may not work as intended.");
-		SendClientMessageToAllEx(COLOR_BLUE, "[EXPERIMENTAL]{ffffff} This feature makes /swapseats a lot faster & hopefully less buggier. :)");
-	}
-	else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You turned off experimental swap seats feature.");
-	return 1;
-}
-
 CMD:sopt(playerid, const params[]) return cmd_serveroptions(playerid, params);
 
 CMD:serveroptions(playerid, const params[])
@@ -41715,7 +41744,7 @@ CMD:spec(playerid, const params[])
 	
  	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(PlayerInfo[target][Admin] == 6 && PlayerInfo[playerid][Admin] < 6 && PlayerInfo[target][Anonymous] == false) return SendClientMessageEx(playerid, COLOR_RED, "haha no");
-	if(Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
+	if((Iter_Contains(WarMembers, target) && (PlayerInfo[playerid][ClanID] != PlayerInfo[target][ClanID])) && PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only spectate your clan members in clan war!");
 	if(target == playerid) return SendClientMessageEx(playerid, COLOR_RED, "You cannot spec yourself!");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
@@ -41745,7 +41774,7 @@ CMD:spec(playerid, const params[])
 	gSpectateID[playerid] = target;
 	gSpectateType[playerid] = SPEC_TYPE_PLAYER;
 	
-	SetTimerEx("DelayedSpectateID", 1000, false, "dd", playerid, target);
+	SetTimerEx("DelayedSpectateID", 500, false, "dd", playerid, target);
 
 	SendClientMessageEx( playerid, COLOR_ACMD, "[SPEC]{FFFFFF} You are now spectating %s (%i).", PlayerName(target, true), target);
 	TextdrawStatusHandler(playerid);
@@ -42176,8 +42205,8 @@ CMD:swapseats(playerid, const params[])
 		SetPlayerChatBubble(playerid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
 		SetPlayerChatBubble(targetid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
 
-		RemovePlayerFromVehicle(playerid);
-		RemovePlayerFromVehicle(targetid);
+		//RemovePlayerFromVehicle(playerid);
+		//RemovePlayerFromVehicle(targetid);
 
 		new Float: pX, Float: pY, Float: pZ;
 		GetPlayerPos(playerid, pX, pY, pZ);
@@ -42187,42 +42216,54 @@ CMD:swapseats(playerid, const params[])
 		SetPVarInt(targetid, "vehicleID", vid);
 		SetPVarInt(targetid, "seat", playerSeat);
 
-		pZ -= 20.0;
+		pZ += 5.0;
 
 		SetPlayerPos(playerid, pX, pY, pZ);
 		SetPlayerPos(targetid, pX, pY, pZ);
+
+		TogglePlayerControllable(playerid, false);
+		TogglePlayerControllable(targetid, false);
 
 		/*new ping1, ping2, sum;
 		ping1 = GetPlayerPing(playerid);
 		ping2 = GetPlayerPing(targetid);
 
 		sum = ping1 + ping2 + 250;*/
+		SetTimerEx("SwapSeatsTimer", 150, false, "ddd", targetid, vid, playerSeat);
+		SetTimerEx("SwapSeatsTimer", 150, false, "ddd", playerid, vid, targetSeat);
 
-		new timeToSwap = ExperimentalSwapSeats == true ? 75 : 500;
-
-		SetTimerEx("PutPlayerInVehicleDelayedEx", timeToSwap, false, "ddd", targetid, vid, playerSeat);
-		SetTimerEx("PutPlayerInVehicleDelayedEx", timeToSwap, false, "ddd", playerid, vid, targetSeat);
-
-		CheckSwapseats[playerid] = SetTimerEx("SwapseatsCheck", timeToSwap+GetPlayerPing(playerid), false, "d", playerid);
-		CheckSwapseats[targetid] = SetTimerEx("SwapseatsCheck", timeToSwap+GetPlayerPing(targetid), false, "d", targetid);
+		CheckSwapseats[playerid] = SetTimerEx("SwapseatsCheck", 500+GetPlayerPing(playerid), false, "d", playerid);
+		CheckSwapseats[targetid] = SetTimerEx("SwapseatsCheck", 500+GetPlayerPing(targetid), false, "d", targetid);
 
 		SendClientMessage(playerid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 		SendClientMessage(targetid, COLOR_WHITE, "You have swapped your seats, misusage of this command can result in jails/bans.");
 	}
 	return 1;
 }
+forward public SwapSeatsTimer(playerid, vehicleid, seat);
+public SwapSeatsTimer(playerid, vehicleid, seat)
+{
+	if(!IsValidVehicle(vehicleid)) return 0;
+
+	TogglePlayerControllable(playerid, true);
+	PutPlayerInVehicle(playerid, vehicleid, seat);
+  	return 1;
+}
 
 forward public SwapseatsCheck(playerid);
 public SwapseatsCheck(playerid)
 {
+	TogglePlayerControllable(playerid, true);
 	KillTimer(CheckSwapseats[playerid]);
 	new seat, vid;
 	vid = GetPVarInt(playerid, "vehicleID");
 	seat = GetPVarInt(playerid, "seat");
 
+	if(!IsValidVehicle(vid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The vehicle in which you swapped seats has been destroyed!");
+
 	if(!IsPlayerInVehicle(playerid, vid))
 	{
-		SetTimerEx("PutPlayerInVehicleDelayedEx", 250, false, "ddd", playerid, vid, seat);
+		SetTimerEx("PutPlayerInVehicleDelayedEx", 50 + GetPlayerPing(playerid), false, "ddd", playerid, vid, seat);
 	}
 	return 1;
 }
@@ -44182,7 +44223,7 @@ CMD:n_word_count(playerid)
 	return 1;
 }
 
-
+/*
 Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
@@ -44206,31 +44247,23 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
-}
+}*/
 
 CMD:update(playerid)
 {
     new update[2500];
     format(update, 2500, "");
 
-    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} A new deathmatch arena has been added - {ffff00}Air Hangar{ffffff} (by RotX & tw1tch)!\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/combatstats{ffffff} which will show you some stats such as number of pistol kills, shotgun kills, rounds played, etc.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Entering {ffff00}/stream server{ffffff} will now allow you to play a server radio station for yourself, like an mp3 player.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added a GameText message that'll appear when you enter a property's pickup (e.g. flying 'i' symbol).\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added a brand new interior for RotX's house - mapped by tw1tch & edited by CodeName420.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PAINKILLERS{ffffff} - when consumed, your health will slowly regenerate & you'll be able to freely move around.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/keybinds{ffffff} which allows you to toggle any keybind.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}CODE REDEEMING{ffffff} system, it will be easier and faster now to receive your donation perk.\n");
-    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added /settp parameters to disable whether an interior has a boombox & whether its entrance can be barricaded or not.\n");
-    strcat(update, "{00FF00}[+]{ffffff} [STAFF] {ffff00}/owarn{ffffff} - for warning offline players ; {ffff00}/omute{ffffff} - for muting offline players.\n");
-    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added {ffff00}/rforceautojoin{ffffff} to force autojoin for players in a specified range. Good for custom events.\n");
-    //strcat(update, "{FFFF00}[~]{ffffff} Modified the (/loadout) menu, it is now easier to change and customize your loadouts.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used in Hood Defense event.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Changed the loadout dialogs a bit to make them more clear & understandable. Also, when selecting custom loadout, the customization screen will be shown now.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Hitmarker & hitsound should no longer play/show when you shoot at, but don't damage a player, a.k.a. they should display properly.\n");
-
-    //strcat(update, "{FF0000}[-]{ffffff} Removed admin-jail anti-AFK system. This means you can now be AFK in admin jail, HOWEVER, admins can now also jail player for much longer.\n");
+    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{ffffff} Using (/cuff) without any parameters will now attempt to cuff the nearest fugitive to player.\n");
+    strcat(update, "{00FF00}[+]{ffffff} When you get killed in DM, you will spectate your killer for two seconds before respawning.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Clan war rounds will now advance instantly if all members from one team are killed.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Slightly nerfed default beanbag range.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Increased time which has to pass before leaving /dm after being shot at from 1.5s to 3.5s.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Beanbag protection (when exiting vehicles) will now last 3.5s instead of 2s.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where admins couldn't spectate clan war members.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where \"outside\" teleports (such as ladder spots) would give fugitives shot tags.\n");
+    strcat(update, "{FF0000}[-]{ffffff} Insane Damage & One Shot Kill game modifiers will no longer affect clan war members.\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -45619,7 +45652,8 @@ public ClanWarHandler(init, accept)
 	}
 	else if(aliveMembers[1] > 0 && aliveMembers[0] > 0) // both clans members are alive
 	{
-		return printf("[CLAN WAR] %s has %d members alive. ; %s has %d members alive.", ClanData[GetClanBySQL(WarClan[0])][Name], aliveMembers[0], ClanData[GetClanBySQL(WarClan[1])][Name], aliveMembers[1]);
+		return 1;
+		//return printf("[CLAN WAR] %s has %d members alive. ; %s has %d members alive.", ClanData[GetClanBySQL(WarClan[0])][Name], aliveMembers[0], ClanData[GetClanBySQL(WarClan[1])][Name], aliveMembers[1]);
 	}
 	else if(aliveMembers[1] == 0 && aliveMembers[0] == 0) // both clans members are dead
 	{
