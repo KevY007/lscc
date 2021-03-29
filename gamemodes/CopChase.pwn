@@ -11008,11 +11008,11 @@ CMD:buyparachute(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can only use this command in copchase.");
 	if(Iter_Contains(WarMembers, playerid))	return SendClientMessageEx(playerid, COLOR_ACMD, "nice try");
 
-	if(sscanf(params, "s[16]", text))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] /buyparachute [confirm]\nP/S: This costs 75 tokens.");
+	if(sscanf(params, "s[16]", text))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] /buyparachute [confirm]\nP/S: This costs 250 tokens.");
 	if(!strcmp(text, "confirm"))
 	{
 		GivePlayerWeapon(playerid, 46, 1);
-		PlayerInfo[playerid][Tokens] -= 75;
+		PlayerInfo[playerid][Tokens] -= 250;
 	}
 	else
 	{
@@ -32858,11 +32858,17 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		{
 			SetWantedLevel(f, 1);
 		}
-
 		new pos = 0;
 		while(FugitivesCount > 0)
 		{
-			new driver = Iter_Random(Fugitives);
+			new donor, driver = Iter_Random(Fugitives);
+			foreach(new c : Fugitives)
+			{
+				if(PlayerInfo[c][GrantFugitive])
+				{
+					donor = c;
+				}
+			}
 			pos = rspawn(gameMap, 2);
 
 			while(takenF[driver] == 1)
@@ -32917,6 +32923,14 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 			}
 
+			if(PlayerInfo[donor][GrantFugitive])
+			{
+				model = PlayerInfo[donor][FugitiveCar];
+
+				gameVehicle[donor] = CreateVehicle(model, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], \
+				MapSpawn[pos][gmpZ], MapSpawn[pos][gmpA], PlayerInfo[donor][FugitiveCarCol][0], PlayerInfo[donor][FugitiveCarCol][1], -1, 0, false);
+			}
+			
 			gameVehicle[driver] = CreateVehicle(model, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], \
 				MapSpawn[pos][gmpZ], MapSpawn[pos][gmpA], PlayerInfo[driver][FugitiveCarCol][0], PlayerInfo[driver][FugitiveCarCol][1], -1, 0, false);
 
@@ -47689,7 +47703,8 @@ CMD:tools(playerid)
 	{c3ffb3}Tire kit\t25 tokens\tAllows you to repair vehicle tires.\n\
 	{f6ffb3}Toolkit\t50 tokens\tAdds 300HP to your vehicle.\n\
 	{fce5a9}Defuse kit\t500 tokens\tDisarms car bombs.\n\
-	{fccda9}Mask\t250 tokens\tHides your nametag"\
+	{fccda9}Mask\t250 tokens\tHides your nametag\n\
+	{fccda9}Parachute\t250 tokens\tGives you a parachute"\
 	,"Buy", "Use");
 	return 1;
 }
@@ -47706,6 +47721,7 @@ Dialog:TOOLSHOP(playerid, response, listitem, inputtext[])
 			case 3: cmd_toolkit(playerid, "use");
 			case 4: cmd_defusekit(playerid, "use");
 			case 5: cmd_mask(playerid);
+			case 6: cmd_buypara(playerid, "confirm");
 			default: return 0;
 		}
 		return 1;
@@ -47720,6 +47736,7 @@ Dialog:TOOLSHOP(playerid, response, listitem, inputtext[])
 			case 3: cmd_toolkit(playerid, "buy");
 			case 4: cmd_defusekit(playerid, "buy");
 			case 5: cmd_mask(playerid);
+			case 6: cmd_buypara(playerid, "confirm");
 			default: return 0;			
 		}
 		return 1;
