@@ -212,6 +212,8 @@ new C_Ammo[MAX_PLAYERS][48];
 new bool:PlayerInvisibleFor[MAX_PLAYERS][MAX_PLAYERS];
 new bool:PlayerHiddenFor[MAX_PLAYERS][MAX_PLAYERS];
 
+new bool:boughtPara[MAX_PLAYERS];
+
 new PlayerText:TD_Wheels[MAX_PLAYERS][23];
 new TD_Page[MAX_PLAYERS];
 
@@ -6594,8 +6596,14 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 							format(name, sizeof(name), "{FF0000}O.G.");
 						}	
 						new cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
-						if(ClanData[cIter][ShowTag] == 0)
+						if(cIter == -1) 
+						{
 							format(name, sizeof(name), "Player");
+						}
+						else if(ClanData[cIter][ShowTag] == 0)
+						{
+							format(name, sizeof(name), "Player");
+						}
 						else
 						{
 							if(!color)
@@ -11004,17 +11012,16 @@ CMD:buyammo(playerid, const params[])
 
 CMD:buyparachute(playerid, const params[])
 {
-	new text[16];
-	if(PlayerInfo[playerid][inGame] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can only use this command in copchase.");
-	if(Iter_Contains(WarMembers, playerid))	return SendClientMessageEx(playerid, COLOR_ACMD, "nice try");
-	if(boughtParachute[playerid] == true)	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You can buy this once before copchase.");
-
-	if(sscanf(params, "s[16]", text))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] /buyparachute [confirm]\nP/S: This costs 250 tokens.");
-	if(!strcmp(text, "confirm"))
+	new text[24];
+	if(PlayerInfo[playerid][inGame] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can use this only in copchase.");
+	if(Iter_Contains(WarMembers, playerid))	return SendClientMessageEx(playerid, COLOR_ACMD, "nice try, pal");
+	if(boughtPara[playerid] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can use it once per copchase.");
+	if(sscanf(params, "s[24]", text))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] buyparachute [confirm]");
+	if(!strcmp(text, "confirm", false))
 	{
 		GivePlayerWeapon(playerid, 46, 1);
 		PlayerInfo[playerid][Tokens] -= 250;
-		boughtParachute[playerid] = true;
+		boughtPara[playerid] = true;
 	}
 	else
 	{
@@ -11023,10 +11030,7 @@ CMD:buyparachute(playerid, const params[])
 	return 1;
 }
 
-CMD:buypara(playerid, const params[])
-{
-	return cmd_buypara(playerid, params);
-}
+CMD:buypara(playerid, const params[])	return cmd_buyparachute(playerid, params);
 
 CMD:toys(playerid, const params[])
 {
@@ -11392,7 +11396,7 @@ public LotteryTimer()
 }
 
 new bool:HasRequestedCar[MAX_PLAYERS];
-new bool:boughtParachute[MAX_PLAYERS];
+
 
 new bool:longerCopChase;
 
@@ -16790,7 +16794,7 @@ public OnPlayerConnect(playerid)
 	adminSetTag[playerid] = false;
 	isRobbingCar[playerid] = false;
 	inPainkillerEffect[playerid] = false;
-	boughtParachute[playerid] = false;
+	boughtPara[playerid] = false;
 	pairingOn[playerid] = true;
 	locationTeamTP[playerid] = 1;
 	PredictedTeam[playerid] = -1;
@@ -21306,7 +21310,8 @@ public OnPlayerSpawn(playerid)
 		SetPlayerVirtualWorld(playerid, 10);
 		SetPlayerSkin(playerid, 264);
 		SendClientMessageEx(playerid, COLOR_ACMD, ">>{ffffff} You have been killed, please wait for the round to finish...");
-		ClanWarHandler(WarClan[0], WarClan[1]);
+		
+		//ClanWarHandler(WarClan[0], WarClan[1]);
 	}
 
 	if(UnfreezeTimer) SetTimerEx("Unfreeze", 2500, false, "d", playerid);
@@ -28733,7 +28738,7 @@ StopGame(reason)
 		inPainkillerEffect[i] = false;
 		PredictedTeam[i] = -1;
 		HasRequestedCar[i] = false;
-		boughtParachute[i] = false;
+		boughtPara[i] = false;
 		BallasEnteredGrove[i] = false;
 		IsOutOfTerritory[i] = false;
 		PlayerInfo[i][DefuseKits] = 0;
