@@ -10095,6 +10095,41 @@ CMD:sellproperty(playerid, const params[])
 	return 1;
 }
 
+CMD:findproperty(playerid)
+{
+	new strDlg[512], count = 0;
+	format(strDlg, 512, "ID\tProperty Name\tPrice");
+	foreach(new tp : Teleports)
+	{
+		if(TeleportInfo[tp][OwnerID] == -1)
+		{
+			strcat(strDlg, sprintf("%d\t%s\t%d", TeleportInfo[tp][SQLID], TeleportInfo[tp][Name], TeleportInfo[tp][BuyPrice]));
+			count++;
+		}
+	}
+	if(count == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There are no available properties for sale right now.");
+
+	Dialog_Show(playerid, PROPERTYFORSALE, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Properties for sale", strDlg, "Locate", "Cancel");
+	return 1;
+}
+
+Dialog:PROPERTYFORSALE(playerid, response, listitem, inputtext[]) 
+{
+	if(!response)	return 0;
+
+	new count;
+	foreach(new tp : Teleports)
+	{
+		if((TeleportInfo[tp][OwnerID] == -1) && (count++ == listitem))
+		{
+			SetPlayerCheckpoint(playerid, TeleportInfo[tp][eX], TeleportInfo[tp][eY], TeleportInfo[tp][eZ], 2.0);
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to the direction of the property.");
+			return 1;
+		}
+	}
+	return 1;
+}
+
 CMD:safe(playerid)
 {
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return 1;
@@ -10965,6 +11000,30 @@ CMD:buyammo(playerid, const params[])
 	strcat(dialogString, "Handgun & Shotgun Ammo\t10\t2000 Tokens\n");
 	Dialog_Show(playerid, BUYAMMO, DIALOG_STYLE_TABLIST_HEADERS, "Buy Permanent Weapon Ammo", dialogString, "Buy", "Cancel");
 	return 1;
+}
+
+CMD:buyparachute(playerid, const params[])
+{
+	new text[16];
+	if(PlayerInfo[playerid][inGame] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can only use this command in copchase.");
+	if(Iter_Contains(WarMembers, playerid))	return SendClientMessageEx(playerid, COLOR_ACMD, "nice try");
+
+	if(sscanf(params, "s[16]", text))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] /buyparachute [confirm]\nP/S: This costs 75 tokens.");
+	if(!strcmp(text, "confirm"))
+	{
+		GivePlayerWeapon(playerid, 46, 1);
+		PlayerInfo[playerid][Tokens] -= 75;
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to confirm the purchase.");
+	}
+	return 1;
+}
+
+CMD:buypara(playerid, const params[])
+{
+	return cmd_buypara(playerid, params);
 }
 
 CMD:toys(playerid, const params[])
