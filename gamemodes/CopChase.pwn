@@ -18559,6 +18559,7 @@ CMD:requestcar(playerid)
 	{
 		if(PlayerInfo[playerid][Score] < 2000) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You, as a platinum+ donator, can't request a car below 2000 score!");
 	}
+	if(escapeValue < 20.0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You cannot requestcar before 20 percentage of the game progress.");
 	if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request cars inside interiors!");
 	if(gameMap == GMAP_BANKROB || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command during events!");
 
@@ -48153,6 +48154,14 @@ CMD:cartake(playerid)
 			Action(playerid, sprintf("grabs some beanbag bullets from his %s's trunk.", GetVehicleNameFromModelEx(GetVehicleModel(car), vehicleTeam[car])));
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You grabbed 4 extra beanbag bullets from your car.");
 		}
+		case 4: // toolkit
+		{
+			if(PlayerInfo[playerid][ToolKit] >= 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have maximum amount of toolkits in your inventory.");
+
+			PlayerInfo[playerid][ToolKitBuy] += 1;
+			Action(playerid, sprintf("grabs a toolkit box from his %s's trunk.", GetVehicleNameFromModelEx(GetVehicleModel(car), vehicleTeam[car])));
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You grabbed a toolkit box from your car.");
+		}
 		default:
 		{
 			SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: Error code: SIKERIM_69 - contact the developers.");
@@ -48170,7 +48179,8 @@ CMD:carequipment(playerid)
 	{FF413B}0\t{ffffff}None\tFree, great price!\n\
 	{FF413B}1\t{ffffff}Kevlar vest\t500 tokens\n\
 	{FF413B}2\t{ffffff}Extra medkit\t450 tokens\n\
-	{FF413B}3\t{ffffff}+4 beanbag rounds\t250 tokens", "Select", "Close");
+	{FF413B}3\t{ffffff}+4 beanbag rounds\t250 tokens\n\
+	{FF413B}4\t{ffffff}Toolkit\t250 tokens", "Select", "Close");
 	return 1;
 }
 
@@ -48234,6 +48244,22 @@ Dialog:CAREQUIPMENT(playerid, response, listitem, inputtext[])
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed car equipment to +4 beanbag rounds!");
 			}			
 		}
+		case 4:
+		{
+			if(!HasUnlockedCarEquipment(playerid, 4))
+			{	
+				if(PlayerInfo[playerid][Tokens] < 250) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have enough tokens!");
+				
+				selectionID[playerid] = 4;
+				Dialog_Show(playerid, BUYCAREQUIPMENT, DIALOG_STYLE_MSGBOX, sprintf("Car Equipment %d", 4), \
+				"{ffff00}Description:{ffffff} You'll be able to grab toolkit box from your trunk.", "Buy", "Exit");				
+			}
+			else
+			{
+				PlayerInfo[playerid][CarEquipment] = 4;
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have changed car equipment to toolkit!");
+			}			
+		}	
 	}
 	return 1;
 }
@@ -48246,6 +48272,7 @@ Dialog:BUYCAREQUIPMENT(playerid, response, listitem, inputtext[])
 		case 1: price = 500;
 		case 2: price = 450;
 		case 3: price = 250;
+		case 4: price = 250;
 	}
 
 	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_RED, "This equipment costs atleast %d Tokens!", price);
