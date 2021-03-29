@@ -6663,7 +6663,8 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 		if(PlayerInfo[playerid][DonatorStatus] && realname == false) 
 		{
 			new cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
-			if(ClanData[cIter][ShowTag] == 0)
+			if(cIter == -1) format(name, sizeof(name), "Player");
+			else if(ClanData[cIter][ShowTag] == 0)
 				format(name, sizeof(name), "Player");
 			else
 			{
@@ -6758,7 +6759,8 @@ AdminLevelName(playerid, bool:color = false)
 			else if(PlayerInfo[playerid][Score] >= 20000) { format(name, 35, "{ff0000}O.G.{ffffff}"); }
 
 			new cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
-			if(ClanData[cIter][ShowTag] == 0)
+			if(cIter == -1) format(name, sizeof(name), "Player");
+			else if(ClanData[cIter][ShowTag] == 0)
 				format(name, sizeof(name), "Player");
 			else
 			{
