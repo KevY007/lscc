@@ -25496,7 +25496,24 @@ CMD:dragout(playerid, const params[])
 	new target;
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not in the copchase!");
 	if(!Iter_Contains(Cops, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only cops can use this command!");
-	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dragout [playerid]");
+	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
+	if(sscanf(params, "u", target))
+	{
+		new Float:lowestDist = 20000.0, Float:dist = 0.0;
+		new lowestDistPlayer = -1;
+		new Float:pX, Float:pY, Float:pZ;
+		GetPlayerPos(playerid, pX, pY, pZ);
+		foreach(new fug : Fugitives)
+		{
+			if(IsPlayerInRangeOfPoint(fug, 4.0, pX, pY, pZ))
+			{
+				dist = GetDistanceBetweenPlayers(playerid, fug);
+				if(dist < lowestDist){ lowestDist = dist; lowestDistPlayer = fug; }
+			}
+		}
+		if(lowestDistPlayer == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There are no fugitives near you!");
+		target = lowestDistPlayer;
+	}
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(IsPlayerConnected(beingDragged[target])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already dragged/being dragged!");
@@ -46326,6 +46343,161 @@ public ClanWarHandler(init, accept)
 	return 1;
 }
 
+CMD:leavewar(playerid, const params[])
+{
+	new count = 0;
+	if(!Iter_Contains(WarMembers, playerid))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can only do this when you are in a war.");
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID])
+		{
+			count++;
+		}
+	}
+	if(count == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot leave the war, no online members to replace with you.");
+
+	ShowReplacementWar(playerid);
+	return 1;
+}
+
+ShowReplacementWar(playerid)
+{
+	if(WarTeam[playerid] == 0)
+	{
+		KillTimer(ClearClanTimer[playerid]);
+		new initDialog[1024];
+		strcat(initDialog, "{ffffff}Enter ID/name of player to add to clan war.\nAVAILABLE PLAYERS:"); 
+		foreach(new i : Player)
+		{
+			if(PlayerInfo[i][ClanID] == WarClan[0])
+			{
+				if(!Iter_Contains(WarMembers, i))
+				{
+					strcat(initDialog, sprintf("\n{ffff00}%s{ffffff} %s - {FF413B}ID %d", PlayerInfo[i][ClanRank], PlayerName(i, true), i));
+				}
+			}
+		}
+		Dialog_Show(playerid, ADDWARMEMBERS, DIALOG_STYLE_INPUT, "Add war members:", initDialog, "Add", "Cancel War");
+	}
+	else if(WarTeam[playerid] == 1)
+	{
+		new accDialog[1024];
+		strcat(accDialog, "{ffffff}Enter ID/name of player to add to clan war.\nAVAILABLE PLAYERS:"); 
+		foreach(new i : Player)
+		{	
+			if(PlayerInfo[i][ClanID] == WarClan[1])
+			{
+				if(!Iter_Contains(WarMembers, i))
+				{
+					strcat(accDialog, sprintf("\n{ffff00}%s{ffffff} %s - {FF413B}ID %d", PlayerInfo[i][ClanRank], PlayerName(i, true), i));
+				}
+			}
+		}
+		Dialog_Show(playerid, REPLACEWARMEMBER, DIALOG_STYLE_INPUT, "Replace war member:", accDialog, "Replace", "Cancel");
+	}
+	else return 0;
+	return 1;
+}
+
+Dialog:REPLACEWARMEMBER(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 0;
+
+	if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any clan!");
+
+	new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+	if(clanIter == -1)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
+		return 1;
+	}
+
+	new target;
+	if(sscanf(inputtext, "u", target))
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Invalid target.");
+		ShowReplacementWar(playerid);
+		return 1;
+	}
+	if(!IsPlayerConnected(target))
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+		ShowReplacementWar(playerid);
+		return 1;
+	}
+	if(PlayerInfo[target][LoggedIn] == false)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+		ShowReplacementWar(playerid);
+		return 1;
+	}
+	if(Iter_Contains(WarMembers, target))
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already part of war!");
+		ShowReplacementWar(playerid);
+		return 1;
+	}
+	if(PlayerInfo[target][ClanID] != PlayerInfo[playerid][ClanID])
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your clan!");
+		ShowReplacementWar(playerid);
+		return 1;
+	}
+	if(PlayerInfo[target][Jailed] > 0)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is in jail!");
+		ShowReplacementWar(playerid);
+		return 1;
+	}
+
+	Iter_Add(WarMembers, target);
+	Iter_Remove(WarMembers, playerid);
+	
+	if(PlayerInfo[target][ClanID] == WarClan[0]) 
+	{
+		WarTeam[target] = 0;
+	}
+	else if(PlayerInfo[target][ClanID] == WarClan[1]) 
+	{
+		WarTeam[target] = 1;
+	}
+
+	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} You were added to a clan war as a replacement for %s.", PlayerName(playerid, true));
+	diedInWar[target] = true;
+
+	if(GetPlayerState(target) == PLAYER_STATE_SPECTATING)
+	{
+		TogglePlayerSpectating(target, false);
+		gSpectateID[target] = INVALID_PLAYER_ID;
+		gSpectateType[target] = SPEC_TYPE_NONE;
+		PlayerInfo[target][inGame] = false;
+		PlayerInfo[target][AutoJoin] = false;
+		SetSpawnInfo(target, 0, PlayerInfo[target][CopSkin], JAIL_X, JAIL_Y, JAIL_Z, JAIL_A, 0, 0, 0, 0, 0, 0);
+		SetPlayerInterior(target, JAIL_INT);
+		SpawnPlayer(target);
+		TextdrawStatusHandler(target);	
+	}
+	if(GetPlayerState(playerid) == PLAYER_STATE_SPECTATING)
+	{
+		TogglePlayerSpectating(playerid, false);
+		gSpectateID[playerid] = INVALID_PLAYER_ID;
+		gSpectateType[playerid] = SPEC_TYPE_NONE;	
+	}
+
+	PlayerInfo[playerid][inGame] = false;
+	PlayerInfo[playerid][AutoJoin] = true;
+	new spawnLoc = random(2);
+	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+	SpawnPlayer(playerid);
+	TextdrawStatusHandler(playerid);
+	ForceToLobby(playerid);
+
+	foreach(new w : WarMembers)
+	{
+		SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN]{FFFFFF} %s was replaced with %s in %s clan.", PlayerName(playerid, true), PlayerName(target, true), ClanData[GetClanBySQL(PlayerInfo[target][ClanID])][Name]);
+	}
+	return 1;
+}
 
 new AntiCWCampTimer;
 forward AntiCWCamp();
