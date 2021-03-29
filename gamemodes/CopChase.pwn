@@ -11007,12 +11007,14 @@ CMD:buyparachute(playerid, const params[])
 	new text[16];
 	if(PlayerInfo[playerid][inGame] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can only use this command in copchase.");
 	if(Iter_Contains(WarMembers, playerid))	return SendClientMessageEx(playerid, COLOR_ACMD, "nice try");
+	if(boughtParachute[playerid] == true)	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You can buy this once before copchase.");
 
 	if(sscanf(params, "s[16]", text))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] /buyparachute [confirm]\nP/S: This costs 250 tokens.");
 	if(!strcmp(text, "confirm"))
 	{
 		GivePlayerWeapon(playerid, 46, 1);
 		PlayerInfo[playerid][Tokens] -= 250;
+		boughtParachute[playerid] = true;
 	}
 	else
 	{
@@ -11390,6 +11392,7 @@ public LotteryTimer()
 }
 
 new bool:HasRequestedCar[MAX_PLAYERS];
+new bool:boughtParachute[MAX_PLAYERS];
 
 new bool:longerCopChase;
 
@@ -16787,6 +16790,7 @@ public OnPlayerConnect(playerid)
 	adminSetTag[playerid] = false;
 	isRobbingCar[playerid] = false;
 	inPainkillerEffect[playerid] = false;
+	boughtParachute[playerid] = false;
 	pairingOn[playerid] = true;
 	locationTeamTP[playerid] = 1;
 	PredictedTeam[playerid] = -1;
@@ -28729,6 +28733,7 @@ StopGame(reason)
 		inPainkillerEffect[i] = false;
 		PredictedTeam[i] = -1;
 		HasRequestedCar[i] = false;
+		boughtParachute[i] = false;
 		BallasEnteredGrove[i] = false;
 		IsOutOfTerritory[i] = false;
 		PlayerInfo[i][DefuseKits] = 0;
@@ -46560,6 +46565,7 @@ Dialog:REPLACEWARMEMBER(playerid, response, listitem, inputtext[])
 
 	PlayerInfo[playerid][inGame] = false;
 	PlayerInfo[playerid][AutoJoin] = true;
+	WarTeam[playerid] = -1;
 	new spawnLoc = random(2);
 	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
