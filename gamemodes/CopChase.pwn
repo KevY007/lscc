@@ -10108,14 +10108,14 @@ CMD:sellproperty(playerid, const params[])
 CMD:findproperty(playerid)
 {
 	new strDlg[512], count = 0;
-	format(strDlg, 512, "ID\tProperty Name\tPrice");
+	format(strDlg, 512, "ID\tProperty Name\tPrice\n");
 	foreach(new tp : Teleports)
 	{
 		if(TeleportInfo[tp][OwnerID] == -1)
 		{
 			if(count < 15)
 			{
-				strcat(strDlg, sprintf("%d\t%s\t%d", TeleportInfo[tp][SQLID], TeleportInfo[tp][Name], TeleportInfo[tp][BuyPrice]));
+				strcat(strDlg, sprintf("%d\t%s\t%d\n", tp, TeleportInfo[tp][Name], TeleportInfo[tp][BuyPrice]));
 				count++;
 			}
 			else
@@ -14902,6 +14902,7 @@ public OnPlayerModelSelection(playerid, response, listid, modelid)
 				}
 	        }
 			if(modelid == 92 || modelid == 99) return SendClientMessageEx(playerid, COLOR_RED, "Sorry, skater skins are not allowed to be used!");
+			if(modelid == 0) return SendClientMessage(playerid, COLOR_ACMD, "Sike you thought");
 
 		    SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You've sucessfully set your skin to %d!", modelid);
 			PlayerInfo[playerid][CopSkin] = modelid;
