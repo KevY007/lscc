@@ -36400,6 +36400,7 @@ CMD:loadout(playerid, const params[])
 
 GiveFugitiveWeapons(f)
 {
+	new driveGun = 0;
 	if(gameMap != GMAP_HOODDEF)
 	{
 		new extraDglShotAmmo = PlayerInfo[f][DeagleShotgunAmmoBought] / 2;
@@ -36458,12 +36459,12 @@ GiveFugitiveWeapons(f)
 					case 2: 
 					{
 						GivePlayerWeapon(f, 30, 70 + extraRifleAmmo);
-						if(gameDriveby) SetPlayerArmedWeapon(f, 30);
+						if(gameDriveby) driveGun = 30;
 					}
 					case 3: 
 					{
 						GivePlayerWeapon(f, 31, 70 + extraRifleAmmo);
-						if(gameDriveby) SetPlayerArmedWeapon(f, 31);
+						if(gameDriveby) driveGun = 31;
 					}
 					case 4: GivePlayerWeapon(f, 29, 60 + extraRifleAmmo);
 					case 5: GivePlayerWeapon(f, 27, 80 + (extraDglShotAmmo / 2));
@@ -36510,7 +36511,7 @@ GiveFugitiveWeapons(f)
 				GivePlayerWeapon(f, 5, 1);
 				GivePlayerWeapon(f, 18, 1);
 
-				if(gameDriveby) SetPlayerArmedWeapon(f, 25);
+				if(gameDriveby) driveGun = 25;
 			}
 			case 2:
 			{
@@ -36521,7 +36522,8 @@ GiveFugitiveWeapons(f)
 				GivePlayerWeapon(f, 5, 1);
 				GivePlayerWeapon(f, 18, 1);
 
-				if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
+				//if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
+				if(gameDriveby) driveGun = PlayerInfo[f][Donator] && useDonorM4[f] ? 31 : 30;
 			}
 			case 3:
 			{
@@ -36530,7 +36532,7 @@ GiveFugitiveWeapons(f)
 				GivePlayerWeapon(f, 16, 1);
 				GivePlayerWeapon(f, 5, 1);
 
-				if(gameDriveby) SetPlayerArmedWeapon(f, 32);
+				if(gameDriveby) driveGun = 32;
 			}
 			case 8:
 			{
@@ -36541,7 +36543,7 @@ GiveFugitiveWeapons(f)
 				PlayerInfo[f][CarBomb] = 1;
 				PlayerInfo[f][CarBombOn] = -1;
 
-				if(gameDriveby) SetPlayerArmedWeapon(f, 30);
+				if(gameDriveby) driveGun = 30;
 			}
 			case 9:
 			{
@@ -36551,7 +36553,7 @@ GiveFugitiveWeapons(f)
 				PlayerInfo[f][CarBomb] = 1;
 				PlayerInfo[f][CarBombOn] = -1;
 
-				if(gameDriveby) SetPlayerArmedWeapon(f, 31);
+				if(gameDriveby) driveGun = 31;
 			}
 			case 11:
 			{
@@ -36570,7 +36572,8 @@ GiveFugitiveWeapons(f)
 				if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
 				else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
 
-				if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
+				//if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
+				if(gameDriveby) driveGun = PlayerInfo[f][Donator] && useDonorM4[f] ? 31 : 30;
 			}
 		}
 	}
@@ -36581,15 +36584,22 @@ GiveFugitiveWeapons(f)
 		GivePlayerWeapon(f, 29, 100);
 		GivePlayerWeapon(f, 30, 200);
 		GivePlayerWeapon(f, 16, 1);	
-		if(gameDriveby)	SetPlayerArmedWeapon(f, 30);
+		if(gameDriveby)	driveGun = 30;
 	}
-
+	if(driveGun != 0)
+	{
+		if(GetPlayerState(f) == PLAYER_STATE_PASSENGER)
+		{
+			SetPlayerArmedWeapon(f, driveGun);
+		}
+	}
 	if(GetPlayerState(f) == PLAYER_STATE_DRIVER || GetPlayerVehicleSeat(f) == 0) SetPlayerArmedWeapon(f, 0);
 	return 1;
 }
 
 GiveCopWeapons(c)
 {
+	new driveGun = 0;
 	if(gameMap != GMAP_HOODDEF)
 	{
 		if(c != President)
@@ -36653,12 +36663,12 @@ GiveCopWeapons(c)
 						case 2: 
 						{
 							GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
-							if(gameDriveby)	SetPlayerArmedWeapon(c, 31);
+							if(gameDriveby)	driveGun = 31;
 						}
 						case 3:
 						{
 							GivePlayerWeapon(c, 30, 60 + extraRifleAmmo);
-							if(gameDriveby)	SetPlayerArmedWeapon(c, 30);
+							if(gameDriveby)	driveGun = 30;
 						}
 						case 4: GivePlayerWeapon(c, 29, 60 + extraRifleAmmo);
 						case 5: GivePlayerWeapon(c, 27, 80 + (extraDglShotAmmo / 2));
@@ -36697,21 +36707,21 @@ GiveCopWeapons(c)
 					GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
 					GivePlayerWeapon(c, 33, 10 + extraSniperAmmo);
 
-					if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+					if(gameDriveby) driveGun = 33;
 				}
 				case 5:
 				{
 					GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
 					GivePlayerWeapon(c, 27, 100 + (extraDglShotAmmo / 2));
 
-					if(gameDriveby) SetPlayerArmedWeapon(c, 27);
+					if(gameDriveby) driveGun = 27;
 				}
 				case 6:
 				{
 					GivePlayerWeapon(c, 25, 30 + extraDglShotAmmo);
 					GivePlayerWeapon(c, 23, 99 + extraDglShotAmmo);
 
-					if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+					if(gameDriveby) driveGun = 25;
 				}
 				case 7:
 				{
@@ -36719,7 +36729,7 @@ GiveCopWeapons(c)
 					GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
 					GivePlayerWeapon(c, 29, 120 + extraRifleAmmo);
 
-					if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+					if(gameDriveby) driveGun = 29;
 				}
 				case 10:
 				{
@@ -36728,7 +36738,7 @@ GiveCopWeapons(c)
 					GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
 					GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
 
-					if(gameDriveby) SetPlayerArmedWeapon(c, 25);
+					if(gameDriveby) driveGun = 25;
 				}
 				case 12:
 				{
@@ -36736,6 +36746,7 @@ GiveCopWeapons(c)
 					GivePlayerWeapon(c, 29, 150);
 					PlayerInfo[c][DefuseKits] = 1;
 					SendClientMessage(c, COLOR_POWDERBLUE, ">>{ffffff} You have a bomb vest and will take significantly less damage from carbombs!");
+					if(gameDriveby) driveGun = 29;
 				}
 				default:
 				{
@@ -36745,17 +36756,17 @@ GiveCopWeapons(c)
 					if(useDonorM4[c] == true && PlayerInfo[c][Donator] >= 1)
 					{
 						GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
-						if(gameDriveby == true) SetPlayerArmedWeapon(c, 31);
+						if(gameDriveby == true) driveGun = 31;
 					}
 					else if(useDonorM4[c] == false && PlayerInfo[c][Donator] >= 1)
 					{
 						GivePlayerWeapon(c, 30, 80 + extraRifleAmmo);
-						if(gameDriveby == true) SetPlayerArmedWeapon(c, 30);				
+						if(gameDriveby == true) driveGun = 30;				
 					}	
 					else
 					{
 						GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
-						if(gameDriveby == true) SetPlayerArmedWeapon(c, 31);					
+						if(gameDriveby == true) driveGun = 31;				
 					}			
 				}
 			}
@@ -36768,7 +36779,14 @@ GiveCopWeapons(c)
 		GivePlayerWeapon(c, 29, 100);
 		GivePlayerWeapon(c, 30, 200);
 		GivePlayerWeapon(c, 16, 1);
-		if(gameDriveby)	SetPlayerArmedWeapon(c, 30);
+		if(gameDriveby)	driveGun = 30;
+	}
+	if(driveGun != 0)
+	{
+		if(GetPlayerState(c) == PLAYER_STATE_PASSENGER)
+		{
+			SetPlayerArmedWeapon(c, driveGun);
+		}
 	}
 
 	if(GetPlayerState(c) == PLAYER_STATE_DRIVER || GetPlayerVehicleSeat(c) == 0) SetPlayerArmedWeapon(c, 0);
