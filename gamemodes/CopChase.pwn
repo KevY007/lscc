@@ -10113,8 +10113,15 @@ CMD:findproperty(playerid)
 	{
 		if(TeleportInfo[tp][OwnerID] == -1)
 		{
-			strcat(strDlg, sprintf("%d\t%s\t%d", TeleportInfo[tp][SQLID], TeleportInfo[tp][Name], TeleportInfo[tp][BuyPrice]));
-			count++;
+			if(count < 15)
+			{
+				strcat(strDlg, sprintf("%d\t%s\t%d", TeleportInfo[tp][SQLID], TeleportInfo[tp][Name], TeleportInfo[tp][BuyPrice]));
+				count++;
+			}
+			else
+			{
+				break;
+			}
 		}
 	}
 	if(count == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There are no available properties for sale right now.");
@@ -12745,35 +12752,68 @@ CMD:sethp(playerid, const params[])
 CMD:aimbotchecking(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-    new id;
-    if (sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] aimbotchecking [player]");
+    new id, option;
+    if(sscanf(params, "ui", id, option))
+	{
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] aimbotchecking [player] [option]");
+		SendClientMessageEx(playerid, COLOR_USAGE, "0. DISABLE - 1. UPWARDS - 2. SIDEWAYS - 3. BACKWARDS");
+		return 1;
+	}
     if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
     if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
 
-   	PlayerInfo[id][AimbotChecking]++;
-	switch(PlayerInfo[id][AimbotChecking])
-   	{
+	switch(option)
+	{
+		case 0:
+		{
+			if(PlayerInfo[id][AimbotChecking] == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Aimbot checking is already disabled for target.");
+
+			PlayerInfo[id][AimbotChecking] = 0;
+			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {FF0000}OFF.", PlayerName(playerid, true), PlayerName(id, true)));
+		}
 		case 1:
 		{
-			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {00FF33}UPWARD.", PlayerName(playerid, true), PlayerName(id, true)));
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /slapdist to change the slap power for this mode.");
+			if(PlayerInfo[id][AimbotChecking] == 1)
+			{
+				PlayerInfo[id][AimbotChecking] = 0;
+				SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {FF0000}OFF.", PlayerName(playerid, true), PlayerName(id, true)));
+			}
+			else
+			{
+				PlayerInfo[id][AimbotChecking] = 1;
+				SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {00FF33}UPWARD.", PlayerName(playerid, true), PlayerName(id, true)));
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /slapdist to change the slap power for this mode.");
+			}
 		}
 		case 2:
 		{
-			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {00FF33}SIDEWAYS.", PlayerName(playerid, true), PlayerName(id, true)));
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /slapdist to change the sideways slap power for this mode.");			
+			if(PlayerInfo[id][AimbotChecking] == 2)
+			{
+				PlayerInfo[id][AimbotChecking] = 0;
+				SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {FF0000}OFF.", PlayerName(playerid, true), PlayerName(id, true)));
+			}
+			else
+			{
+				PlayerInfo[id][AimbotChecking] = 2;
+				SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {00FF33}SIDEWAYS.", PlayerName(playerid, true), PlayerName(id, true)));
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /slapdist to change the slap power for this mode.");
+			}
 		}
 		case 3:
 		{
-			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {00FF33}BACKWARDS.", PlayerName(playerid, true), PlayerName(id, true)));
-			//SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /slapdist to change the slap power for this mode.");			
+			if(PlayerInfo[id][AimbotChecking] == 3)
+			{
+				PlayerInfo[id][AimbotChecking] = 0;
+				SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {FF0000}OFF.", PlayerName(playerid, true), PlayerName(id, true)));
+			}
+			else
+			{
+				PlayerInfo[id][AimbotChecking] = 3;
+				SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {00FF33}BACKWARDS.", PlayerName(playerid, true), PlayerName(id, true)));
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /slapdist to change the slap power for this mode.");
+			}
 		}
-		default:
-		{
-			PlayerInfo[id][AimbotChecking] = 0;
-			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {FF0000}OFF.", PlayerName(playerid, true), PlayerName(id, true)));
-		}   		
-   	}
+	}
     return 1;
 }
 
@@ -25578,8 +25618,11 @@ CMD:dragout(playerid, const params[])
 		{
 			if(IsPlayerInRangeOfPoint(fug, 4.0, pX, pY, pZ))
 			{
-				dist = GetDistanceBetweenPlayers(playerid, fug);
-				if(dist < lowestDist){ lowestDist = dist; lowestDistPlayer = fug; }
+				if(IsPlayerInAnyVehicle(fug))
+				{
+					dist = GetDistanceBetweenPlayers(playerid, fug);
+					if(dist < lowestDist){ lowestDist = dist; lowestDistPlayer = fug; }
+				}
 			}
 		}
 		if(lowestDistPlayer == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There are no fugitives near you!");
@@ -45000,31 +45043,24 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	return 1;
 }*/
 
+//strcat(update, "{00FF00}[+]{ffffff} \n");
+//strcat(update, "{FFFF00}[~]{ffffff} \n");
+//strcat(update, "{FF0000}[-]{ffffff} \n");
 CMD:update(playerid)
 {
     new update[2500];
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} {ffff00}AUTO LOGIN{ffffff} - You will be logged in automatically & won't have to enter any passwords if...\n");
-    strcat(update, "{FFFFFF}... your last login information matches your current login information (IP, GPCI, etc.).\n");
-    strcat(update, "{00FF00}[+]{ffffff} Using (/cuff) without any parameters will now attempt to cuff the nearest fugitive to player.\n");
-    strcat(update, "{00FF00}[+]{ffffff} When you get killed in DM, you will spectate your killer for two seconds before respawning.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added a \"Former Staff\" flag for ex-admins. They also get access to a special (/fa) chat to communicate with admins.\n");
-    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Entering (/ahev) w/o any parameters will now show a model selection for vehicles just like /v does in freeroam.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Hitmarkers will now be different colors depending on situation, e.g. light red when you down a player, red when you finish them off...\n");
-    strcat(update, "{00FF00}[+]{ffffff} [STAFF] Added alias /fss for /forceswapseats.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} /swapseats has been revamped and should no longer bug out randomly.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Clan war rounds will now advance instantly if all members from one team are killed.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Slightly nerfed default beanbag range.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Increased time which has to pass before leaving /dm after being shot at from 1.5s to 3.5s.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Beanbag protection (when exiting vehicles) will now last 3.5s instead of 2s.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Nerfed fugitive heavy armour perk from 250AR to 175AR. It now also requires 25 escapes instead of 50.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} The damage passengers in FBI Trucks take has been increased a little to make it less OP.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Rifle base damage has been buffed a little to make it more worth using. The damage it deals to vehicle passengers has been nerfed.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where admins couldn't spectate clan war members.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where \"outside\" teleports (such as ladder spots) would give fugitives shot tags.\n");
-    strcat(update, "{FF0000}[-]{ffffff} Insane Damage & One Shot Kill game modifiers will no longer affect clan war members.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}(/leavewar){ffffff} so players can now leave war but only if there is another online member to replace with.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}(/findproperty){ffffff} to show you a list of the unpurchased properties.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}(/buyparachute){ffffff} so you can buy a parachute in-game, and it is also available in /tools.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added tool kits in (/carequipment), so you can just take it from your trunk with (/cartake) when your vehicle is totalled.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Using (/dragout) without any parameters will now attempt to dragout the nearest fugitive to you.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} /requestcar can no longer be used before 20 percentage of the game progress.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where Assault Rifles won't be equipped upon receiving your loadout.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where some players couldn't use the OOC chat.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where clan war points would be duplicated.\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
