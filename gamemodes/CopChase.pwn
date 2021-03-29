@@ -479,7 +479,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.3"
+#define SCRIPT_VERSION             			"5.7.3-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -26857,7 +26857,7 @@ CMD:credits(playerid)
 CMD:makeclan(playerid, const params[]){ return cmd_createclan(playerid, params); }
 CMD:buyclan(playerid, const params[]){ return cmd_createclan(playerid, params); }
 
-CMD:createclan(playerid, const params[])
+/*CMD:createclan(playerid, const params[])
 {
     if(PlayerInfo[playerid][ClanID] != -1)  
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are already in a clan.");
@@ -26891,8 +26891,91 @@ CMD:createclan(playerid, const params[])
 		ShowPlayerRewards(playerid, "-30 000 TOKENS", 3000, true);
 	}
 	return 1;
+}*/
+
+CreateClanDialog(playerid)
+{
+	new strDlg[256];
+	format(strDlg, 256, "[!] {FFFFFF}It will cost 30,000 tokens to create a clan, be ware of the price.\n");
+	strcat(strDlg, "[!] {FFFFFF}This action is undo-able and not refundable! Select a name carefully.\n");
+	strcat(strDlg, "[!] {FFFFFF}Clan name's cannot be changed by you. Clan name changes cost 2$.\n\n");
+	strcat(strDlg, "Enter a clan name:");
+	Dialog_Show(playerid, CREATECLAN, DIALOG_STYLE_INPUT, "Create Clan", strDlg, "Next", "Cancel");
+	return 1;
 }
 
+ClanTagDialog(playerid)
+{
+	new strDlg[256];
+	format(strDlg, 256, "[!] {FFFFFF}It will cost 30,000 tokens to create a clan, be ware of the price.\n");
+	strcat(strDlg, "[!] {FFFFFF}This action is undo-able and not refundable! Select a tag carefully.\n");
+	strcat(strDlg, "[!] {FFFFFF}CLAN TAG: Three-character tag which will be shown before your name, to represent your clan.\n\n");
+	strcat(strDlg, "Enter a clan tag:");
+	Dialog_Show(playerid, CLANTAG, DIALOG_STYLE_INPUT, "Create Clan", strDlg, "Create", "Cancel");
+	return 1;
+}
+
+CMD:createclan(playerid, const params[])
+{
+	if(PlayerInfo[playerid][ClanID] != -1)  
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are already in a clan.");
+
+	if(PlayerInfo[playerid][Tokens] < 30000)
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 30,000 tokens to create a clan or donate.");
+
+	CreateClanDialog(playerid);
+	return 1;
+}
+
+Dialog:CREATECLAN(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	new clanName[64];
+	format(inputtext, 64, clanName);
+	if(strlen(clanName) < 4)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Minimum characters for clan name is 4.");
+		CreateClanDialog(playerid);
+		return 1;
+	}
+	SetPVarString(playerid, "NewClanName", clanName);
+	return 1;
+}
+
+Dialog:CLANTAG(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	new clanTag[8];
+	format(inputtext, 8, clanTag);
+	if(strlen(clanTag) != 3)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Clan tag must be only 3 characters!");
+		ClanTagDialog(playerid);
+		return 1;
+	}
+	if(!isAlphanumeric(clanTag))
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use A-Z & 0-9 in your clan tag!");
+		ClanTagDialog(playerid);
+		return 1;
+	}
+	new clanName[64];
+	GetPVarString(playerid, "NewClanName", clanName, 64);
+	StrToUpper(clanTag);
+	if(!CreateClan(clanName, playerid, clanTag))
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "Server has reached maximum amount of clans, there can be no more space for clans.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "If you still wish to make a clan, you can donate to get a reserved space immediately.");
+	}
+	else 
+	{
+		PlayerInfo[playerid][Tokens] -= 30000;
+		ShowPlayerRewards(playerid, "-30 000 TOKENS", 3000, true);
+	}
+	return 1;
+}
 CMD:createmap(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");	
@@ -45058,6 +45141,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{ffffff} Added tool kits in (/carequipment), so you can just take it from your trunk with (/cartake) when your vehicle is totalled.\n");
     strcat(update, "{00FF00}[+]{ffffff} Using (/dragout) without any parameters will now attempt to dragout the nearest fugitive to you.\n");
     strcat(update, "{FFFF00}[~]{ffffff} /requestcar can no longer be used before 20 percentage of the game progress.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Modified /createclan a bit, so it's now easier to use.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where Assault Rifles won't be equipped upon receiving your loadout.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where some players couldn't use the OOC chat.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where clan war points would be duplicated.\n");
