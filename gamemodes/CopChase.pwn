@@ -1966,6 +1966,7 @@ enum ePlayerData
 	Banned,
 	DailyMinutes,
 	LastMinuteUpdate,
+	Float:FugitiveChance,
 	Float:PlayTime,
 	BanTime,
 	BanDate[128],
@@ -16743,11 +16744,15 @@ new bool:beanbagProtection[MAX_PLAYERS];
 
 new CrashKidTimer;
 
+new Float:DEFAULT_FUGI_CHANCE = 10.0;
+
 public OnPlayerConnect(playerid)
 {
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
 	isHitmarkerShown[playerid] = false;
+
+	PlayerInfo[playerid][FugitiveChance] = DEFAULT_FUGI_CHANCE; // default chance to be fugitive is 10%
 
 	MapsDialogPage[playerid] = 1;
 	LastMapShown[playerid] = 0;
@@ -32729,7 +32734,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 //	if(gameMap != GMAP_BANKROB && gameMap != GMAP_PRESIDENT) CreateBridgeRoadblocks();
 //	else DestroyBridgeRoadblocks();
 
-	for(new a = 0; a < fugitives; a++)
+
+
+	/*for(new a = 0; a < fugitives; a++)
 	{
 		new guy = INVALID_PLAYER_ID;
 
@@ -32783,6 +32790,37 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 		if(PlayerInfo[guy][GrantFugitive])
 			SendClientMessageEx(guy, COLOR_GREEN, "You have GrantFugitive flag, you have been guaranteed fugitive!");
+	}*/
+
+	new Float:highestPercentage = 0.0, highestPercentPlayer = -1, bool:passes = true;
+	for(new a = 0 ; a < fugitives ; a++)
+	{
+		foreach(new p : gamePlayers)
+		{
+			if(PlayerInfo[p][FugitiveChance] > highestPercentage){ highestPercentPlayer = p; }
+		}
+		passes = true;
+		if(Iter_Contains(Fugitives, highestPercentPlayer))
+		{
+			new unfuck_cnt = 0;
+			do
+			{
+				highestPercentPlayer = Iter_Random(gamePlayers);
+				unfuck_cnt++;
+
+				if(unfuck_cnt >= fugitives){ passes = false; break; }
+			}
+			while(Iter_Contains(Fugitives, highestPercentPlayer));
+		}
+
+		if(passes == true)
+		{
+			PlayerInfo[highestPercentPlayer][inGame] = true;
+			PlayerInfo[highestPercentPlayer][currentTeam] = 2;
+			Iter_Add(Fugitives, highestPercentPlayer);
+
+			PlayerInfo[highestPercentPlayer][FugitiveChance] = DEFAULT_FUGI_CHANCE; // resetting their fugitive chance to the default one
+		}
 	}
 
 	foreach(new p : gamePlayers)
@@ -32796,6 +32834,12 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		    PlayerInfo[p][inGame] = true;
 			PlayerInfo[p][currentTeam] = 1;
 			Iter_Add(Cops, p);
+
+			new Float:fugChanceToAdd = 3.0;
+
+			if((PlayerInfo[p][FugitiveChance]+fugChanceToAdd) >= 100.0)
+				PlayerInfo[p][FugitiveChance] = 100.0;
+			else PlayerInfo[p][FugitiveChance] += fugChanceToAdd;
 		}
 	}
 
