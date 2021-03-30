@@ -1337,7 +1337,7 @@ new bool: botPMMsg = true;
 // ----- CLAN WAR SHIT (attempt #2) -----
 // VW for clan wars is 10.
 
-new bool:ClanWarOn = false; // is a clan war being led now
+new bool:ClanWarOn[MAX_WARS] = false; // is a clan war being led now
 new WarTeam[MAX_PLAYERS][MAX_WARS];
 new Iterator:WarMembers[MAX_WARS]<MAX_PLAYERS>;
 new Iterator:WarMapsPlayed[MAX_WARS]<8>;
@@ -7176,7 +7176,7 @@ LoadClans()
 forward ClearClanWar(id);
 public ClearClanWar(id)
 {
-	ClanWarOn = false;
+	ClanWarOn[id] = false;
 	MINIMUM_WAR_MEMBERS = 3;
 	foreach(new w : WarMembers[id])
 	{
@@ -11449,7 +11449,9 @@ public OnGameModeInit()
 
 	MINIMUM_WAR_MEMBERS = 3;
 	SetTimer("HourUpdateTimer", 3600000, true);
-	ClanWarOn = false;
+	
+	for(new i = 0 ; i < MAX_WARS ; i++){ ClanWarOn[i] = false; }
+
 	BombPlanted = false;
 
 	PlayerVotedMap = 0;
@@ -20975,40 +20977,42 @@ CMD:setteam(playerid, const params[])
 forward CrashCheck(playerid);
 public CrashCheck(playerid)
 {
-	if(dini_Exists("CrashedWarriors.ini") && ClanWarOn == true)
+	if(dini_Exists("CrashedWarriors.ini"))
 	{
 		printf("crashedwarriors exists dini file epic", playerid);
 		if(dini_Isset("CrashedWarriors.ini", sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide])))
 		{
-			printf("his name is in crashers", playerid);
-
-			new team = dini_Int(("CrashedWarriors.ini"), sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide]));
 			new id = dini_Int(("CrashedWarriors.ini"), sprintf("%s-WarID", PlayerInfo[playerid][NameBeforeHide]));
-			warID[playerid] = id;
-			if(WarMembers[team][id] >= MINIMUM_WAR_MEMBERS)
+			if(id == -1 || id >= MAX_WARS) return 0;
+			if(ClanWarOn[id] == true)
 			{
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry champ, looks like someone replaced your spot in the clan war. Delete that aimbot so you stop crashing.");
-				KillTimer(CrashTimer[playerid]);
-				return 1;
+				new team = dini_Int(("CrashedWarriors.ini"), sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide]));
+				warID[playerid] = id;
+				if(WarMembers[team][id] >= MINIMUM_WAR_MEMBERS)
+				{
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry champ, looks like someone replaced your spot in the clan war. Delete that aimbot so you stop crashing.");
+					KillTimer(CrashTimer[playerid]);
+					return 1;
+				}
+
+				PlayerInfo[playerid][AutoJoin] = false;
+
+
+				Iter_Add(WarMembers[id], playerid);
+				WarTeam[playerid][id] = team;
+				WarMembers[team][id]++;
+				ToggleWarTextdraws(playerid, true);
+				SetTimerEx("PutPlayerInWar", 500, false, "ii", playerid, CURRENT_WAR_MAP);
+
+				foreach(new w : WarMembers[id])
+				{
+					SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s has crashed & been added back to the clan war on team %s!",\
+					PlayerName(playerid), ClanData[GetClanBySQL(WarClan[team][id])][Name]);
+				}	
+
+				dini_Unset("CrashedWarriors.ini", sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide]));
+				dini_Unset("CrashedWarriors.ini", sprintf("%s-WarID", PlayerInfo[playerid][NameBeforeHide]));
 			}
-
-			PlayerInfo[playerid][AutoJoin] = false;
-
-
-			Iter_Add(WarMembers[id], playerid);
-			WarTeam[playerid][id] = team;
-			WarMembers[team][id]++;
-			ToggleWarTextdraws(playerid, true);
-			SetTimerEx("PutPlayerInWar", 500, false, "ii", playerid, CURRENT_WAR_MAP);
-
-			foreach(new w : WarMembers[id])
-			{
-				SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s has crashed & been added back to the clan war on team %s!",\
-				PlayerName(playerid), ClanData[GetClanBySQL(WarClan[team][id])][Name]);
-			}	
-
-			dini_Unset("CrashedWarriors.ini", sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide]));
-			dini_Unset("CrashedWarriors.ini", sprintf("%s-WarID", PlayerInfo[playerid][NameBeforeHide]));
 		}
 		KillTimer(CrashTimer[playerid]);
 		return 1;
@@ -44131,7 +44135,11 @@ CMD:playertocar(playerid, const params[]) return cmd_p2c(playerid, params);
 CMD:addtowar(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
-	if(!ClanWarOn) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No clan war is currently in progress!");
+	
+	new bool:warIsOn = false;
+	for(new i = 0 ; i < MAX_WARS ; i++){ if(ClanWarOn[i] == true) warIsOn = true; }
+	
+	if(!warIsOn) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No clan wars are currently in progress!");
 	new target, team, warid, noob;
 	if(sscanf(params, "uii", target, team, warid))
 	{
@@ -44701,7 +44709,7 @@ CMD:wardebug(playerid, const params[])
 	new minmembers;
 	if(sscanf(params, "i", minmembers)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] wardebug [members required to start war] | FOR DEBUG PURPOSES ONLY!");
 	if(minmembers < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Number must be 1 or higher!");
-	if(ClanWarOn) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] A clan war is in progress! You can't adjust this now.");
+	//if(ClanWarOn) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] A clan war is in progress! You can't adjust this now.");
 
 	MINIMUM_WAR_MEMBERS = minmembers;
 	SendAdminMessage(sprintf("Management %s has changed minimum war members required to %d.", PlayerName(playerid, true), minmembers), 5);
@@ -46255,7 +46263,11 @@ CMD:war(playerid, const params[])
 	if(PlayerInfo[playerid][ClanTier] > 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Only tier 0 and 1 can initiate a clan war!");
 	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must have 1000 tokens to start a clan war!");
 	if(ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][PeaceHours] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your clan was recently in a war and can't be part of another for %d more hours!", ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][PeaceHours]);
-	if(ClanWarOn) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} A clan war is already in progress, you can't start a clan war now!");	
+	
+	new busyWars = 0;
+	for(new i = 0 ; i < MAX_WARS ; i++){ if(ClanWarOn[i] == true) busyWars++; }
+	
+	if(busyWars >= MAX_WARS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} All possible clan war slots (%d) are taken, you'll have to wait for one to free up to start a war.!", MAX_WARS);	
 	if(GetPVarInt(playerid, "RequestingWarWith") != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You already requested a war with %s !", PlayerName(GetPVarInt(playerid, "RequestingWarWith")));
 
 	if(GetClanBySQL(PlayerInfo[playerid][ClanID]) == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Your clan is invalid! Error 0xDE2");
@@ -46369,10 +46381,7 @@ CMD:acceptwar(playerid, const params[])
 
 	if(PlayerInfo[initiator][ClanID] == -1 || GetClanBySQL(PlayerInfo[initiator][ClanID]) == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Target's clan is invalid!");
 
-	if(warID[initiator] == 2 && warID[playerid] == 2)
-	{
-		ClanWarOn = true;
-	}
+	ClanWarOn[warID[initiator]] = true;
 
 	if(warID[initiator] != warID[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error occured, contact the developer. (ERROR CODE: JEDI_GOVNA_69)");
 	
@@ -46582,7 +46591,7 @@ public ClanWarHandler(init, accept)
 	new id = warID[init];
 	if(id == -1)	return 0;
 
-	if(!ClanWarOn)
+	if(!ClanWarOn[id])
 	{
 		KillTimer(ClanTimer);
 		return 1;
@@ -47280,7 +47289,7 @@ public PutPlayerInWar(w, map)
 
 AdvanceWarRound(id)
 {
-	if(!ClanWarOn) return 0;
+	if(!ClanWarOn[id]) return 0;
 
 	new aliveNiggas[2];
 	foreach(new w : WarMembers[id])
@@ -47421,7 +47430,7 @@ AdvanceWarRound(id)
 forward StartClanWar(id);
 public StartClanWar(id)
 {
-	if(ClanWarOn == false) return 0;
+	if(ClanWarOn[id] == false) return 0;
 
 	printf("[CLAN WAR] Clan war between %s and %s starting...", ClanData[GetClanBySQL(WarClan[0][id])][Name], ClanData[GetClanBySQL(WarClan[1][id])][Name]);
 
