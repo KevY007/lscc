@@ -6601,11 +6601,17 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 						new cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
 						if(cIter == -1) 
 						{
-							format(name, sizeof(name), "Player");
+							if(!strcmp(name, ""))
+							{
+								format(name, sizeof(name), "Player");
+							}
 						}
 						else if(ClanData[cIter][ShowTag] == 0)
 						{
-							format(name, sizeof(name), "Player");
+							if(!strcmp(name, ""))
+							{
+								format(name, sizeof(name), "Player");
+							}
 						}
 						else
 						{
