@@ -33001,14 +33001,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		new pos = 0;
 		while(FugitivesCount > 0)
 		{
-			new donor, driver = Iter_Random(Fugitives);
-			foreach(new c : Fugitives)
-			{
-				if(PlayerInfo[c][GrantFugitive])
-				{
-					donor = c;
-				}
-			}
+			new driver = Iter_Random(Fugitives);
 			pos = rspawn(gameMap, 2);
 
 			while(takenF[driver] == 1)
@@ -33061,14 +33054,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 					}
 				}
 
-			}
-
-			if(PlayerInfo[donor][GrantFugitive])
-			{
-				model = PlayerInfo[donor][FugitiveCar];
-
-				gameVehicle[donor] = CreateVehicle(model, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], \
-				MapSpawn[pos][gmpZ], MapSpawn[pos][gmpA], PlayerInfo[donor][FugitiveCarCol][0], PlayerInfo[donor][FugitiveCarCol][1], -1, 0, false);
 			}
 			
 			gameVehicle[driver] = CreateVehicle(model, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], \
