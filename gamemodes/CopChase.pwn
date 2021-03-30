@@ -1338,7 +1338,7 @@ new bool: botPMMsg = true;
 // VW for clan wars is 10.
 
 new bool:ClanWarOn = false; // is a clan war being led now
-new WarTeam[MAX_PLAYERS][MAX_WARS] = -1;
+new WarTeam[MAX_PLAYERS][MAX_WARS];
 new Iterator:WarMembers[MAX_WARS]<MAX_PLAYERS>;
 new Iterator:WarMapsPlayed[MAX_WARS]<8>;
 new warID[MAX_PLAYERS] = -1;
