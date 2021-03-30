@@ -16828,10 +16828,12 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][PauseWeaponAC] = 0;
 	PlayerInfo[playerid][LastPMFrom] = -1;
 
-	new id = warID[playerid];
-
 	warID[playerid] = -1;
-	WarTeam[playerid][id] = -1;
+	for(new i = 0 ; i < MAX_WARS ; i++)
+	{
+		WarTeam[playerid][i] = -1;
+	}
+
 	SetPVarInt(playerid, "RequestingWarWith", -1);
 	SetPVarInt(playerid, "RequestedWarMembers", 3);
 	SetPVarInt(playerid, "RequestedWarRounds", 3);
@@ -32823,9 +32825,14 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	new Float:highestPercentage = 0.0, highestPercentPlayer = -1, bool:passes = true;
 	for(new a = 0 ; a < fugitives ; a++)
 	{
+		highestPercentPlayer = -1; highestPercentage = 0.0;
 		foreach(new p : gamePlayers)
 		{
-			if(PlayerInfo[p][FugitiveChance] > highestPercentage){ highestPercentPlayer = p; }
+			if(PlayerInfo[p][FugitiveChance] > highestPercentage)
+			{ 
+				highestPercentPlayer = p; 
+				highestPercentage = PlayerInfo[p][FugitiveChance];
+			}
 		}
 		passes = true;
 		if(Iter_Contains(Fugitives, highestPercentPlayer))
@@ -44525,6 +44532,21 @@ CMD:playerupdaterate(playerid, const params[])
 		PlayerInfo[i][UpdateTimer] = SetTimerEx("PlayerUpdateTimer", rate, true, "d", i);
 	}
 	SendClientMessageToAllEx(COLOR_YELLOW, "[DEBUG]{ffff99} %s has set the player update rate to %d milliseconds!", PlayerName(playerid), rate);
+	return 1;
+}
+
+CMD:fugpercent(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	new Float:perc, targ;
+
+	if(!sscanf(params, "uf", targ, perc))
+	{
+		PlayerInfo[targ][FugitiveChance] = perc;
+		SendClientMessageEx(playerid, COLOR_YELLOW, "Set %s's fugitive chance to %.1f.", PlayerName(targ), perc);
+		SendClientMessageEx(targ, COLOR_YELLOW, "%s set your fugitive chance to %.1f.", PlayerName(playerid), perc);
+	}
+	else return 0;
 	return 1;
 }
 
