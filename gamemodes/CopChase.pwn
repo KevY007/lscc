@@ -6185,7 +6185,8 @@ new RandomMSG[][] =
 	"You can easily swap seats with another player using the (/swapseats) command.",
 	"If there are no admins on, high-score players can use (/votekick) to kick cheaters!",
 	"You can unlock achievements for certain actions - escaping as fugitive, arresting fugitives, etc.",
-	"Do you prefer rain over sun? You can set your weather with (/myweather)!"
+	"Do you prefer rain over sun? You can set your weather with (/myweather)!",
+	"If you want to earn some tokens, you can complete the (/quests)."
 };
 
 new RandomHostnames[][] =
@@ -8220,9 +8221,12 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 
 				mysql_tquery(Database, szQuery);
 
-				if(strcmp(countryName, PlayerInfo[playerid][Country]))
+				if(strcmp(PlayerInfo[playerid][Country], "Earth"))
 				{
-					SendAdminMessage(sprintf("POSSIBLE VPN: %s's country has changed from %s to %s!", PlayerName(playerid), PlayerInfo[playerid][Country], countryName), 3);
+					if(strcmp(countryName, PlayerInfo[playerid][Country]))
+					{
+						SendAdminMessage(sprintf("POSSIBLE VPN: %s's country has changed from %s to %s!", PlayerName(playerid), PlayerInfo[playerid][Country], countryName), 3);
+					}
 				}
 
 				format(PlayerInfo[playerid][Country], 64, countryName);
@@ -10130,11 +10134,11 @@ CMD:findproperty(playerid)
 	format(strDlg, 512, "ID\tProperty Name\tPrice\n");
 	foreach(new tp : Teleports)
 	{
-		if(TeleportInfo[tp][OwnerID] == -1)
+		if(TeleportInfo[tp][OwnerID] == -1 && TeleportInfo[tp][BuyPrice] != -1)
 		{
-			if(count < 15)
+			if(count < 18)
 			{
-				strcat(strDlg, sprintf("%d\t%s\t%d\n", tp, TeleportInfo[tp][Name], TeleportInfo[tp][BuyPrice]));
+				strcat(strDlg, sprintf("{FFFFFF}%d\t{0080FF}%s\t{44975C}%d\n", tp, TeleportInfo[tp][Name], TeleportInfo[tp][BuyPrice]));
 				count++;
 			}
 			else
@@ -10303,6 +10307,8 @@ CMD:propertyinfo(playerid, const params[])
 		else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid option! Valid options are: {c9c9c9}loc");
 	}
 }
+
+CMD:pi(playerid, const params[])	return cmd_propertyinfo(playerid, params);
 
 CMD:manageproperty(playerid, const params[])
 {
@@ -10510,10 +10516,9 @@ CMD:enter(playerid)
 		if(IsPlayerInRangeOfPoint(playerid, 6.5, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ]) && \
 			GetPlayerVirtualWorld(playerid) == TeleportInfo[i][eVw] && GetPlayerInterior(playerid) == TeleportInfo[i][eInt])
 		{
+			if(TeleportInfo[i][Fee] > 10000)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This interior is currently unenterable.");
 			if((PlayerInfo[playerid][currentTeam] != 1 && PlayerInfo[playerid][Donator] < 4) && PlayerInfo[playerid][ID] != TeleportInfo[i][OwnerID] && PlayerInfo[playerid][Score] > 500)
 			{
-				if(TeleportInfo[i][Fee] > 10000)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This interior is currently unenterable.");
-				
 				if(PlayerInfo[playerid][Tokens] < TeleportInfo[i][Fee] && TeleportInfo[i][Fee] > 0)
 				{
 					return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot afford to pay entrance fees.");
@@ -30334,9 +30339,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			case 29:
 			{
-				damage = 19.5;
-				penetration = 50.0;
-				if(bodypart == 9) { damage += 6.5; penetration = 70.0; }
+				damage = 20.5;
+				penetration = 55.0;
+				if(bodypart == 9) { damage += 7.5; penetration = 70.0; }
 			}
 			case 32:
 			{
@@ -37789,6 +37794,7 @@ CMD:placeroadblock(playerid)
 {
 	if(PlayerInfo[playerid][PlacedBlockades] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have placed %d/%d blockades!", PlayerInfo[playerid][PlacedBlockades], 3);
 
+	if(GetPVarInt(playerid, "RoadblockTime") > gettime()) return SendClientMessageEx(playerid, COLOR_RED, "You must wait atleast 3 seconds when placing another roadblock.");
 	if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Nice try!");
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	//if(gameMap != GMAP_BANKROB && !PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "You can only place roadblocks in heist maps!");
@@ -37799,6 +37805,8 @@ CMD:placeroadblock(playerid)
  	GetPlayerPos(playerid, X, Y, Z);
   	GetPlayerFacingAngle(playerid, A);
   	GetXYInFrontOfPlayer(playerid, X, Y, 2.5);
+	
+	SetPVarInt(playerid, "RoadblockTime", gettime() + 3);
    	new result = CreateRoadblock(X, Y, Z-0.90, A);
 	if(result != -1)
 	{
@@ -45981,6 +45989,55 @@ CMD:bounty(playerid, const params[])
 		SendClientMessageToAllEx(COLOR_LIMEGREEN, "|______________________________[BOUNTY]______________________________|");			
 	}
 	else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Option {ff6437}%s{ffffff} is invalid. Valid options are {ffff00}normal, anonymous.", option);
+	return 1;
+}
+
+CMD:bountyonall(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
+	new amount, text[16], TotalAmount;
+	
+	if(sscanf(params, "is[16](-1)", amount, text))
+	{
+		SendClientMessage(playerid, COLOR_GREY, "[USAGE] bountyonall (amount)");
+		SendClientMessage(playerid, COLOR_GREY, "You'll be asked to confirm after typing the amount.");
+		return 1;
+	}
+	if(amount > 5000 || amount < 100)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Maximum amount of tokens is 5000 and minimum is 100.");
+	new count = 0;
+	foreach(new i : Player)
+	{
+		if(!IsPlayerConnected(i))
+		{
+			if(PlayerInfo[i][LoggedIn] == true)
+			{
+				count++;
+			}
+		}
+	}
+	if(count == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Processing failed since players aren't online or not logged in.");
+	else
+	{
+		TotalAmount = amount * count;
+	}
+
+	if(TotalAmount > PlayerInfo[playerid][Tokens])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have enough tokens. (%d is needed)", TotalAmount);
+
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Total amount you will spend is %d, do you confirm?", TotalAmount);
+	SendClientMessageEx(playerid, COLOR_GREY, "To confirm, use (/bountyonall [amount] [confirm]).");
+
+	if(!strcmp(text, "confirm"))
+	{
+		PlayerInfo[playerid][Tokens] -= amount;
+		foreach(new i : Player)
+		{
+			if(PlayerInfo[i][LoggedIn] == true)
+			{
+				PlayerInfo[i][Bounty] += amount;
+				SendClientMessageEx(i, COLOR_GREEN, "[BOUNTY]{FFFFFF} %s has placed a %d bounty on everyone. (Total spent: %d)", PlayerName(playerid, true), amount, TotalAmount);
+			}
+		}
+	}
 	return 1;
 }
 
