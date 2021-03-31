@@ -22782,6 +22782,19 @@ public SetPlayerSpectatingDelayed(playerid, bool:tog)
 	return 1;
 }
 
+forward public PlayerSpectatePlayerDelayed(playerid, bool:tog, bool:killerid);
+public PlayerSpectatePlayerDelayed(playerid, bool:tog, bool:killerid)
+{
+	if(PlayerInfo[playerid][LoggedIn] == false) return 1;
+	if(tog == false)
+	{
+		gSpectateID[playerid] = INVALID_PLAYER_ID;
+		gSpectateType[playerid] = SPEC_TYPE_NONE;
+	}
+	PlayerSpectatePlayer(playerid, killerid);
+	return 1;
+}
+
 forward public OnLoadToyData(playerid, corrupt_check);
 public OnLoadToyData(playerid, corrupt_check)
 {
@@ -37393,6 +37406,11 @@ public OnPlayerDeath(playerid, killerid, reason)
 		if(playerid != killerid)
 		{
 			TogglePlayerSpectating(playerid, true);
+			/*new Float:playerx, Float:playery, Float:playerz, Float:killerx, Float:killery, Float:killerz;
+			GetPlayerPos(playerid, playerx, playery, playerz);
+			GetPlayerPos(killerid, killerx, killery, killerz);
+			InterpolateCameraPos(playerid, playerx, playery, playerz + 0.75, killerx, killery, killerz, 450, CAMERA_MOVE);
+			SetTimerEx("PlayerSpectatePlayerDelayed", 420, false, "ddd", playerid, false, killerid);*/
 			PlayerSpectatePlayer(playerid, killerid);
 			SetTimerEx("DMSpecOff", 2000, false, "i", playerid);
 		}
