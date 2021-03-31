@@ -3879,28 +3879,29 @@ public OnPlayerEnterRaceCheckpoint(playerid)
 			}
 			case 17:
 			{
-				PlayerPlaySound(playerid, 3200, 0.0, 0.0, 0.0);				
+				PlayerPlaySound(playerid, 3200, 0.0, 0.0, 0.0);			
+				IncreaseFugitiveChance(playerid, 0.05);	
 				switch(inRace[playerid])
 				{
 					case 0:
 					{
 						PlayerInfo[playerid][Score] += 2;
-						ShowPlayerRewards(playerid, "+2 SCORE");
+						ShowPlayerRewards(playerid, "+2 SCORE~n~+0.05% FUG. CHANCE");
 					}
 					case 1:
 					{
 						PlayerInfo[playerid][Score] += 4;
-						ShowPlayerRewards(playerid, "+4 SCORE");
+						ShowPlayerRewards(playerid, "+4 SCORE~n~+0.05% FUG. CHANCE");
 					}
 					case 2:
 					{
 						PlayerInfo[playerid][Score] += 3;
-						ShowPlayerRewards(playerid, "+3 SCORE");
+						ShowPlayerRewards(playerid, "+3 SCORE~n~+0.05% FUG. CHANCE");
 					}
 					case 3:
 					{
 						PlayerInfo[playerid][Score] += 3;
-						ShowPlayerRewards(playerid, "+3 SCORE");
+						ShowPlayerRewards(playerid, "+3 SCORE~n~+0.05% FUG. CHANCE");
 					}
 				}
 
@@ -28628,6 +28629,8 @@ StopGame(reason)
 			foreach(new i : Fugitives)
 			{
 				PlayerInfo[i][Escapes]++;
+				IncreaseFugitiveChance(i, 1.5);
+
 				if(QuestContent[1] == QUEST_ESCAPES)
 				{
 					if(QuestInfo[i][Escapes] < 5)
@@ -28663,27 +28666,27 @@ StopGame(reason)
 				{
 					GivePlayerTokens(i, 100);
 					PlayerInfo[i][Score] += 5;
-					ShowPlayerRewards(i, "+100 TOKENS~n~+5 SCORE", 4500);
+					ShowPlayerRewards(i, "+100 TOKENS~n~+5 SCORE~n~+1.5% FUG. CHANCE", 4500);
 				}
 				if(gameMap == GMAP_BANKROB)
 				{
 					PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 250);					
-					ShowPlayerRewards(i, "+250 TOKENS~n~+5 SCORE", 4500);
+					ShowPlayerRewards(i, "+250 TOKENS~n~+5 SCORE~n~+1.5% FUG. CHANCE", 4500);
 				}
 				if(gameMap == GMAP_PRESIDENT)
 				{
 					PlayerInfo[i][Score] += 5, GivePlayerTokens(i, 400);					 
-					ShowPlayerRewards(i, "+400 TOKENS~n~+5 SCORE", 4500);
+					ShowPlayerRewards(i, "+400 TOKENS~n~+5 SCORE~n~+1.5% FUG. CHANCE", 4500);
 				}
 				if(gameMap == GMAP_BOMBS)
 				{
 					PlayerInfo[i][Score] += 7, GivePlayerTokens(i, 300);					
-					ShowPlayerRewards(i, "+300 TOKENS~n~+7 SCORE", 4500);
+					ShowPlayerRewards(i, "+300 TOKENS~n~+7 SCORE~n~+1.5% FUG. CHANCE", 4500);
 				}
 				if(gameMap == GMAP_HOODDEF)
 				{
 					PlayerInfo[i][Score] += 9, GivePlayerTokens(i, 300);					
-					ShowPlayerRewards(i, "+300 TOKENS~n~+9 SCORE", 4500);
+					ShowPlayerRewards(i, "+300 TOKENS~n~+9 SCORE~n~+1.5% FUG. CHANCE", 4500);
 				}
 			}
 		}
@@ -28694,9 +28697,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. Fugitives failed to stash the cash.");
 			    foreach(new i : Player)
 			    {
+					IncreaseFugitiveChance(i, 0.1);
 			        PlayerInfo[i][Score] += 10;
 			        GivePlayerTokens(i, 250);
-					ShowPlayerRewards(i, "+250 TOKENS~n~+10 SCORE", 4500);
+					ShowPlayerRewards(i, "+250 TOKENS~n~+10 SCORE~n~+0.1% FUG. CHANCE", 4500);
 			    }
 			}
 			else if (gameMap == GMAP_MANSION)
@@ -28719,10 +28723,11 @@ StopGame(reason)
 
 					if(PlayerInfo[i][currentTeam] == 2)
 					{
+						IncreaseFugitiveChance(i, 1.5);
 						PlayerInfo[i][Escapes]++;
 						PlayerInfo[i][Score] += 5;
 						GivePlayerTokens(i, 250);
-						ShowPlayerRewards(i, "+250 TOKENS~n~+5 SCORE~n~+1 ESCAPE", 4500);
+						ShowPlayerRewards(i, "+250 TOKENS~n~+5 SCORE~n~+1 ESCAPE~n~+1.5% FUG. CHANCE", 4500);
 					}
 				}
 				return 1;
@@ -28735,9 +28740,10 @@ StopGame(reason)
 
 				foreach(new i : Player)
 				{
+					IncreaseFugitiveChance(i, 0.25);
 					PlayerInfo[i][Score] += 1;
 					GivePlayerTokens(i, 50);
-					ShowPlayerRewards(i, "+50 TOKENS~n~+1 SCORE", 4500);
+					ShowPlayerRewards(i, "+50 TOKENS~n~+1 SCORE~n~+0.25% FUG. CHANCE", 4500);
 				}
 			}
 			else if (gameMap == GMAP_BOMBS)
@@ -28745,9 +28751,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "The terrorists didn't plant the bomb in time. Military wins.");
 				foreach(new i : Cops)
 				{
+					IncreaseFugitiveChance(i, 2.0);
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 300);
-					ShowPlayerRewards(i, "+300 TOKENS~n~+10 SCORE", 4500);
+					ShowPlayerRewards(i, "+300 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
 				}
 			}
 			else if(gameMap == GMAP_HOODDEF)
@@ -28755,9 +28762,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "Ballas didn't take over Grove Street in time. GSF wins.");
 				foreach(new i : Cops)
 				{
+					IncreaseFugitiveChance(i, 2.0);
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 300);
-					ShowPlayerRewards(i, "+300 TOKENS~n~+10 SCORE", 4500);
+					ShowPlayerRewards(i, "+300 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
 				}				
 			}
 			else
@@ -28765,10 +28773,11 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. Fugitives escaped.");
 			    foreach(new i : Fugitives)
 			    {
+					IncreaseFugitiveChance(i, 2.0);
 			    	PlayerInfo[i][Escapes]++;
 			        PlayerInfo[i][Score] += 5;
 			        GivePlayerTokens(i, 100);
-					ShowPlayerRewards(i, "+100 TOKENS~n~+5 SCORE~n~+1 ESCAPE", 4500);
+					ShowPlayerRewards(i, "+100 TOKENS~n~+5 SCORE~n~+1 ESCAPE~n~+2.0% FUG. CHANCE", 4500);
 			    }
 			}
 		}
@@ -28797,13 +28806,14 @@ StopGame(reason)
 			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. Fugitives were detained successfully");
 			foreach(new i : Cops)
 			{
+				IncreaseFugitiveChance(i, 2.0);
 			    PlayerInfo[i][Score] += 5;
 			    GivePlayerTokens(i, 100);
-				ShowPlayerRewards(i, "+100 TOKENS~n~+5 SCORE", 4500);
+				ShowPlayerRewards(i, "+100 TOKENS~n~+5 SCORE~n~+2.0% FUG. CHANCE", 4500);
 			    if(gameMap == GMAP_BANKROB || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS)
 				{ 
 					PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 235; 
-					ShowPlayerRewards(i, "+235 TOKENS~n~+10 SCORE", 4500); 
+					ShowPlayerRewards(i, "+235 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500); 
 				}
 			}
 		}
@@ -28814,9 +28824,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "The heist has been successful. Fugitives stashed the Burrito loaded with cash.");
 				foreach(new i : Fugitives)
 				{
+					IncreaseFugitiveChance(i, 1.5);
 				    PlayerInfo[i][Score] += 10;
 				    GivePlayerTokens(i, 500);
-					ShowPlayerRewards(i, "+500 TOKENS~n~+10 SCORE", 4500);
+					ShowPlayerRewards(i, "+500 TOKENS~n~+10 SCORE~n~+1.5% FUG. CHANCE", 4500);
 				}
 			}
 			else if(gameMap == GMAP_PRESIDENT)
@@ -28824,9 +28835,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "President was successfully transported to the city hall.");
 				foreach(new i : Cops)
 				{
+					IncreaseFugitiveChance(i, 2.0);
 				    PlayerInfo[i][Score] += 5;
 				    GivePlayerTokens(i, 500);	
-					ShowPlayerRewards(i, "+500 TOKENS~n~+5 SCORE", 4500);			
+					ShowPlayerRewards(i, "+500 TOKENS~n~+5 SCORE~n~+2.0% FUG. CHANCE", 4500);			
 				}
 			}
 			else if(gameMap == GMAP_BOMBS)
@@ -28834,9 +28846,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "Terrorists have successfully blown up the ship!");
 				foreach(new i : Fugitives)
 				{
+					IncreaseFugitiveChance(i, 1.5);
 				    PlayerInfo[i][Score] += 5;
 				    GivePlayerTokens(i, 500);	
-					ShowPlayerRewards(i, "+500 TOKENS~n~+5 SCORE", 4500);			
+					ShowPlayerRewards(i, "+500 TOKENS~n~+5 SCORE~n~+1.5% FUG. CHANCE", 4500);			
 				}
 			}
 			else if(gameMap == GMAP_HOODDEF)
@@ -28844,9 +28857,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "Ballas have successfully taken over the Grove Street Families' territory!");
 				foreach(new i : Fugitives)
 				{
+					IncreaseFugitiveChance(i, 1.5);
 				    PlayerInfo[i][Score] += 10;
 				    GivePlayerTokens(i, 350);
-					ShowPlayerRewards(i, "+350 TOKENS~n~+10 SCORE", 4500);
+					ShowPlayerRewards(i, "+350 TOKENS~n~+10 SCORE~n~+1.5% FUG. CHANCE", 4500);
 				}				
 			}
 		}
@@ -28861,9 +28875,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "The military has successfully defused the bomb.");
 				foreach(new i : Cops)
 				{
+					IncreaseFugitiveChance(i, 2.0);
 				    PlayerInfo[i][Score] += 5;
 				    GivePlayerTokens(i, 500);	
-					ShowPlayerRewards(i, "+500 TOKENS~n~+5 SCORE", 4500);			
+					ShowPlayerRewards(i, "+500 TOKENS~n~+5 SCORE~n~+2.0% FUG. CHANCE", 4500);			
 				}
 			}
 		}
@@ -28874,9 +28889,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "The cops have successfully cleared Madd Dogg's mansion.");
 				foreach(new i : Cops)
 				{
+					IncreaseFugitiveChance(i, 2.0);
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 250);
-					ShowPlayerRewards(i, "+250 TOKENS~n~+10 SCORE", 4500);
+					ShowPlayerRewards(i, "+250 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
 				}				
 			}
 			if(gameMap == GMAP_PRESIDENT && ProtectPresidentStage == 0)
@@ -28884,9 +28900,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "All fugitives are dead, the president is now safe.");
 				foreach(new i : Cops)
 				{
+					IncreaseFugitiveChance(i, 2.0);
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 250);
-					ShowPlayerRewards(i, "+250 TOKENS~n~+10 SCORE", 4500);
+					ShowPlayerRewards(i, "+250 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
 				}
 			}
 			if(gameMap == GMAP_PRESIDENT && ProtectPresidentStage > 0)
@@ -28894,9 +28911,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "All fugitives are dead, the president is now safe and at his destination.");
 				foreach(new i : Cops)
 				{
+					IncreaseFugitiveChance(i, 2.0);
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 450);
-					ShowPlayerRewards(i, "+450 TOKENS~n~+10 SCORE", 4500);
+					ShowPlayerRewards(i, "+450 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
 				}				
 			}
 			if(gameMap != GMAP_BANKROB && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
@@ -28917,9 +28935,10 @@ StopGame(reason)
 							}
 						}
 					}
+					IncreaseFugitiveChance(i, 2.0);
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 125);
-					ShowPlayerRewards(i, "+125 TOKENS~n~+10 SCORE", 4500);
+					ShowPlayerRewards(i, "+125 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
 				}
 			}
 			else if(gameMap == GMAP_BANKROB)
@@ -28933,9 +28952,10 @@ StopGame(reason)
 					SendClientMessageToAllEx(COLOR_GOLD, "Fugitives failed to stash the cash.");
 					foreach(new i : Cops)
 					{
+						IncreaseFugitiveChance(i, 2.0);
 						PlayerInfo[i][Score] += 10;
 						GivePlayerTokens(i, 250);
-						ShowPlayerRewards(i, "+250 TOKENS~n~+10 SCORE", 4500);
+						ShowPlayerRewards(i, "+250 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
 					}
 				}
 			}
@@ -28944,9 +28964,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(0xE6BD9EFF, "The military has eliminated all terrorists.");
 				foreach(new i : Cops)
 				{
+					IncreaseFugitiveChance(i, 2.0);
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 375);
-					ShowPlayerRewards(i, "+375 TOKENS~n~+10 SCORE", 4500);
+					ShowPlayerRewards(i, "+375 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
 				}
 			}
 			else if(gameMap == GMAP_HOODDEF)
@@ -28954,9 +28975,10 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "GSF has killed all the Ballas and has successfully defended their block.");
 				foreach(new i : Cops)
 				{
+					IncreaseFugitiveChance(i, 2.0);
 					PlayerInfo[i][Score] += 10;
 					GivePlayerTokens(i, 350);
-					ShowPlayerRewards(i, "+350 TOKENS~n~+10 SCORE", 4500);
+					ShowPlayerRewards(i, "+350 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
 				}
 			}
 		}
@@ -31029,7 +31051,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 							PlayerInfo[KillAssist[damagedid][0]][Tokens] += 3;
 							PlayerInfo[KillAssist[damagedid][0]][Score] += 1;
 
-							ShowPlayerRewards(KillAssist[damagedid][0], "+3 TOKENS~n~+1 SCORE");
+							ShowPlayerRewards(KillAssist[damagedid][0], "+3 TOKENS~n~+1 SCORE~n~+0.1% FUG. CHANCE");
+							IncreaseFugitiveChance(KillAssist[damagedid][0], 0.1);
 
 							KillAssist[damagedid] = {-1, -1};
 						}
@@ -31048,7 +31071,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					RoundKills[playerid][35]++;
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);					
-					ShowPlayerRewards(playerid, "+1 SCORE~n~+5 TOKENS", 3000);
+					ShowPlayerRewards(playerid, "+1 SCORE~n~+5 TOKENS~n~+0.4% FUG. CHANCE", 3000);
+					IncreaseFugitiveChance(KillAssist[damagedid][0], 0.4);
 					SetWantedLevel(playerid, 6);
 				}
 				else if(PlayerInfo[playerid][currentTeam] == 1)
@@ -31075,7 +31099,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 							PlayerInfo[KillAssist[damagedid][0]][Tokens] += 3;
 							PlayerInfo[KillAssist[damagedid][0]][Score] += 1;
 
-							ShowPlayerRewards(KillAssist[damagedid][0], "+3 TOKENS~n~+1 SCORE");
+							ShowPlayerRewards(KillAssist[damagedid][0], "+3 TOKENS~n~+1 SCORE~n~+0.1% FUG. CHANCE");
+							IncreaseFugitiveChance(KillAssist[damagedid][0], 0.1);
 
 							KillAssist[damagedid] = {-1, -1};
 						}
@@ -31084,7 +31109,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					RoundKills[playerid][35]++;
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);
-					ShowPlayerRewards(playerid, "+1 SCORE~n~+5 TOKENS", 3000);
+					ShowPlayerRewards(playerid, "+1 SCORE~n~+5 TOKENS~n~+0.4% FUG. CHANCE", 3000);
+					IncreaseFugitiveChance(KillAssist[damagedid][0], 0.4);
 					SetWantedLevel(damagedid, 0);
 
 					if(gameMap == GMAP_BOMBS)
@@ -32563,6 +32589,31 @@ new callsignUnits[5][2] =
 
 new SpeedyCars[4] = { 541, 402, 411, 451 };
 
+IncreaseFugitiveChance(playerid, Float:amount)
+{
+	if(floatcmp(floatadd(PlayerInfo[playerid][FugitiveChance], amount), 100.0) >= 0) PlayerInfo[playerid][FugitiveChance] = 100.0;
+	else PlayerInfo[playerid][FugitiveChance] = floatadd(PlayerInfo[playerid][FugitiveChance], amount);
+
+	return 1;
+}
+ResetFugitiveChance(playerid)
+{
+	new Float:amount = 10.0;
+	switch(PlayerInfo[playerid][Donator]){
+		case 0: amount = 10.0;
+		case 1: amount = 15.0;
+		case 2: amount = 17.5;
+		case 3: amount = 20.0;
+		case 4: amount = 23.5;
+		case 5: amount = 30.0;
+		default: amount = 10.0;
+	}
+	if(PlayerInfo[playerid][GrantFugitive]) amount = 101.0; // if chances are set to 101, it'll always be above normal players so epic gamer moment
+
+	PlayerInfo[playerid][FugitiveChance] = amount;
+	return 1;
+}
+
 StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic maps smhhh)
 {
     if(gameStatus != 0 && gameStatus != 2) return 0;
@@ -32991,7 +33042,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			PlayerInfo[highestPercentPlayer][currentTeam] = 2;
 			Iter_Add(Fugitives, highestPercentPlayer);
 
-			PlayerInfo[highestPercentPlayer][FugitiveChance] = DEFAULT_FUGI_CHANCE; // resetting their fugitive chance to the default one
+			ResetFugitiveChance(highestPercentPlayer);
+			SendClientMessageEx(highestPercentPlayer, COLOR_FUGITIVE, "[COPCHASE]{ffffbb} You were selected as a fugitive this round & your fugitive chances have reset to {ffff00}%.2f percent.", PlayerInfo[highestPercentPlayer][FugitiveChance]);
 		}
 	}
 
@@ -33007,11 +33059,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			PlayerInfo[p][currentTeam] = 1;
 			Iter_Add(Cops, p);
 
-			new Float:fugChanceToAdd = 3.0;
-
-			if((PlayerInfo[p][FugitiveChance]+fugChanceToAdd) >= 100.0)
-				PlayerInfo[p][FugitiveChance] = 100.0;
-			else PlayerInfo[p][FugitiveChance] += fugChanceToAdd;
+			IncreaseFugitiveChance(p, 1.0);
+			SendClientMessageEx(p, COLOR_COP, "[COPCHASE]{bbbbff} Your fugitive chances have increased by 1.0 percent and are now {ffff00}%.2f percent.", PlayerInfo[p][FugitiveChance]);
 		}
 	}
 
@@ -37513,6 +37562,9 @@ public OnPlayerDeath(playerid, killerid, reason)
 			CameraShit[playerid] = SetTimerEx("CameraSHIT", 250, true, "ifffi", playerid, kPos[0], kPos[1], kPos[2], killerid);
 		}
 
+
+		ShowPlayerRewards(killerid, "+0.03% FUG. CHANCE", 1500);
+		IncreaseFugitiveChance(killerid, 0.03);
 		SendClientMessageEx(killerid, COLOR_GREEN, "[KILL] You killed player %s!", PlayerName(playerid, true));
 		if(QuestContent[2] == QUEST_DMKILLS)
 		{
@@ -37951,15 +38003,31 @@ CMD:placeroadblock(playerid)
   	GetXYInFrontOfPlayer(playerid, X, Y, 2.5);
 	
 	SetPVarInt(playerid, "RoadblockTime", gettime() + 3);
+
+	ApplyAnimation(playerid, "POLICE", "DOOR_KICK", 4.1, 1, 0, 0, 1, 2000, 1);
+	SetTimerEx("PlaceRoadblockDelayed", 2000, false, "iffff", playerid, X, Y, Z, A);
+
+	Action(playerid, "starts placing down a roadblock.");
+	SendClientMessageEx(playerid, COLOR_ACMD, "[ROADBLOCK]{ffffff} You are placing down a roadblock - this will take 2 seconds.");
+	return 1;
+}
+forward PlaceRoadblockDelayed(playerid, X, Y, Z, A);
+public PlaceRoadblockDelayed(playerid, X, Y, Z, A)
+{
+	if(!Iter_Contains(Cops, playerid) || PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are no longer a cop!");
+	if(playerWounded[playerid] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are wounded or dead!");
+
+	ClearAnimationsEx(playerid);
    	new result = CreateRoadblock(X, Y, Z-0.90, A);
 	if(result != -1)
 	{
-	    SendClientMessageEx(playerid, COLOR_GREEN, "You have placed a roadblock");
+	    SendClientMessageEx(playerid, COLOR_GREEN, "You have placed down a roadblock.");
 		PlayerInfo[playerid][PlacedBlockades]++;
 	}
 	else
 	{
-		SendClientMessageEx(playerid, COLOR_RED, "Failed to place roadblock. There are total %d/%d roadblocks used.", Iter_Count(Roadblocks), MAX_ROADBLOCKS);
+		SendClientMessageEx(playerid, COLOR_RED, "Failed to place roadblock. There are total %d/%d maximum roadblocks used.", Iter_Count(Roadblocks), MAX_ROADBLOCKS);
+		return 1;
 	}
 
 	new msgFrmt[128];
@@ -38053,6 +38121,7 @@ CMD:placespike(playerid)
    	new result = CreateSpike(X, Y, Z-0.90, A);
 	if(result != -1)
 	{
+		ApplyAnimation(playerid, "POLICE", "DOOR_KICK", 4.1, 0, 0, 0, 1, 1500, 1);
 	    SendClientMessageEx(playerid, COLOR_GREEN, "You have placed a tire deflation device on the ground");
 	    cmd_me(playerid, "places a tire deflation device on the ground.");
 		PlayerInfo[playerid][PlacedBlockades]++;
@@ -38672,6 +38741,10 @@ public TimeUpdate()
 						tackleMode[i] = false;
 						PlayerTextDrawShow(i, StartingText[i]);
 						PlayerTextDrawSetString(i, StartingText[i], "~g~Game is starting..");
+
+						if(!PlayerInfo[i][GrantFugitive])
+							SendClientMessageEx(i, 0x9999FFFF, "[LS:CC]{BBBBFF} Your chances to be a fugitive this round: {ffffff}%.2f percent!", PlayerInfo[i][FugitiveChance]);
+						else SendClientMessageEx(i, 0x9999FFFF, "[LS:CC]{BBBBFF} Your chances to be a fugitive this round: {ffffff}30.25 percent!");
 					}
 				}
 				SendClientMessageToAllEx(COLOR_ACMD, "{00FF33}-> {FFFFFF}Copchase is about to start in 10 seconds.");
@@ -45452,6 +45525,8 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/tog autologin{ffffff} to turn off auto login because it seemed to glitch some players out.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/bountyonall{ffffff} to set a bounty for all players on the server.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added some new textdraws to the login/register screen for aesthetic purposes. :)\n");
+    strcat(update, "{00FF00}[+]{ffffff} Placing down roadblocks will now take two seconds & will apply an animation to the cop. Also there is now a 3-second delay to roadblocks.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Placing down spikes will now apply an animation to the cop placing them.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed the (/leavewar) command glitching out for a specific clan war team.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} The 'Legend' and 'O.G.' tags not showing up should now be fixed.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} \"Ironed\" out the registration system a bit & fixed some bugs where newly-registered players wouldn't be shown the tutorial and skin selection.\n");
@@ -49123,6 +49198,19 @@ CMD:wintercap(playerid, const params[])
 		return 1;
 	}
 }*/
+CMD:mfc(playerid) return cmd_myfugchance(playerid);
+CMD:myfugchance(playerid)
+{
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Your current chances to be a fugitive next round are {ffffff}%.2f percent.", PlayerInfo[playerid][FugitiveChance]);
+	new bool:sendTip = (random(100) >= 75);
+	
+	if(sendTip)
+	{
+		if(PlayerInfo[playerid][Donator] == 0) SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} Tired of being a cop? Donators always have the advantage when it comes to fugitive chances. {c9c9c9}(ls-cc.info/donate)");
+		else SendClientMessageEx(playerid, COLOR_GREEN, ">> {ffffff}You are a donator & have have higher base chance to be fugitive. Thank you for supporting LS-CC. :)");
+	}
+	return 1;
+}
 
 CMD:cmds(playerid)
 {
@@ -49130,7 +49218,7 @@ CMD:cmds(playerid)
     format(cmdStr, 8220, "\
 					{F4DCDC}[GAME] /car /skin /anims /scrollwep /report /rules /autojoin /cw /toys /buytoys");
 
-	strcat(cmdStr, "\n{F4DCDC}[GAME] /seecp /ame /me /do /b /o(oc) /s(hout) /low /admins /spec /medkit /toolkit /nitrous");
+	strcat(cmdStr, "\n{F4DCDC}[GAME] /myfugchance (/mfc) /seecp /ame /me /do /b /o(oc) /s(hout) /low /admins /spec /medkit /toolkit /nitrous");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /damages /autobuy(nos|mask) /firstshooter /squad /medkithelp /toolkithelp /revivehelp /revive /lockpick");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /tirekit /rentvehicle /teleports /loadout /removecp /tackle /passgun /swapseats");
 	strcat(cmdStr, "\n{F4DCDC}[GAME] /hydraulics /carequipment ; /reload - for loadout perks ; /view");
@@ -49139,7 +49227,7 @@ CMD:cmds(playerid)
 
 	strcat(cmdStr, "\n\n{3366FF}[COP] /removespike /rappel /cartake /placespike /placeroadblock /removeroadblock /r /m(egaphone) /tr(acker)");
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram /defusekit");
-	strcat(cmdStr, "\n{3366FF}[COP] /remove /place");
+	strcat(cmdStr, "\n{3366FF}[COP] /remove /place - These are short & easy commands to place/remove barricades or spikes.");
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit /activity");
