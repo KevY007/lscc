@@ -9606,8 +9606,8 @@ SavePlayer(playerid, bool:disconnect = false)
 
 	//Quest Save
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
-	SET `TurkWhitelist` = %d, `AutoLogin` = %d, `Country` = '%e', `GPCI` = '%e', `IP` = '%e', `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
-	PlayerInfo[playerid][TurkWhitelist], PlayerInfo[playerid][AutoLogin], PlayerInfo[playerid][Country], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
+	SET `TurkWhitelist` = %d, `AutoLogin` = %d, `Country` = '%e', `GPCI` = '%e', `IP` = '%e', `FugitiveChance` = %f, `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
+	PlayerInfo[playerid][TurkWhitelist], PlayerInfo[playerid][AutoLogin], PlayerInfo[playerid][Country], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][FugitiveChance], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 	PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Namechanges], PlayerInfo[playerid][ToysUnlocked]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
@@ -18118,7 +18118,7 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 		}
 		else
 		{
-			GameTextForPlayer(playerid, "~w~Welcome back to~n~~b~~h~Los~b~~h~Santos ~b~~h~Copchase!", 3000, 4);
+			GameTextForPlayer(playerid, "~w~Welcome back to~n~~b~~h~Los ~b~~h~Santos ~b~~h~Copchase!", 3000, 4);
 			LoadPlayerStats(playerid);
 			OnPlayerLogin(playerid);			
 			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} You were logged in automatically because your info matches our records, welcome back! {c9c9c9}(/tog autologin to disable)");
@@ -44793,10 +44793,9 @@ CMD:fugpercent(playerid, const params[])
 	if(!sscanf(params, "uf", targ, perc))
 	{
 		PlayerInfo[targ][FugitiveChance] = perc;
-		SendClientMessageEx(playerid, COLOR_YELLOW, "Set %s's fugitive chance to %.1f.", PlayerName(targ), perc);
-		SendClientMessageEx(targ, COLOR_YELLOW, "%s set your fugitive chance to %.1f.", PlayerName(playerid), perc);
+		SendClientMessageEx(playerid, COLOR_YELLOW, "Set %s's fugitive chances to %.2f.", PlayerName(targ), perc);
 	}
-	else return 0;
+	else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fugpercent (target)(percent)");
 	return 1;
 }
 
@@ -50782,6 +50781,7 @@ LoadPlayerStats(playerid)
 	   
 		cache_get_value_name_int(0, "ID", PlayerInfo[playerid][ID]);
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
+		cache_get_value_name_float(0, "FugitiveChance", PlayerInfo[playerid][FugitiveChance]);
 		cache_get_value_name_int(0, "ClaimedGift", PlayerInfo[playerid][ClaimedGift]);
 		cache_get_value_name_int(0, "Kills", PlayerInfo[playerid][Kills]);
 		cache_get_value_name_int(0, "AutoLogin", PlayerInfo[playerid][AutoLogin]);
