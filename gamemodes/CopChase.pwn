@@ -16452,7 +16452,7 @@ public OnPlayerFinishedDownloading(playerid, virtualworld)
 {
 	if(PlayerInfo[playerid][LoggedIn] == false)
 	{
-		TextDrawShowForPlayer(playerid, LogoText);
+		//TextDrawShowForPlayer(playerid, LogoText);
 
      	KillTimer(PlayerInfo[playerid][LoginTimer]);
 	    TogglePlayerSpectating(playerid, true);
@@ -17195,7 +17195,7 @@ public OnPlayerConnect(playerid)
 	InitMappings(playerid);
 	pDrunkLevelLast[playerid] = 0;
 
-	TextDrawShowForPlayer(playerid, LogoText);
+	//TextDrawShowForPlayer(playerid, LogoText);
 
 	ResetPlayerDamages(playerid);
 	if(Iter_Contains(DerbyPlayers, playerid)) Iter_Remove(DerbyPlayers, playerid);
@@ -17891,23 +17891,19 @@ public OnPlayerConnect(playerid)
 
     PlayerInfo[playerid][Name] = PlayerNameEx(playerid);
 
-	TogglePlayerSpectating(playerid, false);
+	TogglePlayerSpectating(playerid, true);
 	SetPlayerVirtualWorld(playerid, 1);
 	TogglePlayerControllable(playerid, false);
-
-	new spawnLoc = random(2);
-	SetSpawnInfo(playerid, 0, 20066, LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2]+10.0, LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
-    SpawnPlayer(playerid);
 
 	new Query[256];
 	mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", PlayerName(playerid)); 
 	mysql_pquery(Database, Query, "OnPlayerAccountCheck", "dd", playerid, Corrupt_Check[playerid]);
 	
-	TextDrawShowForPlayer(playerid, LogoText);
+	//TextDrawShowForPlayer(playerid, LogoText);
 
 	new CamPos = ActiveLobbyMap;
 
-	//SetPlayerPos(playerid, ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]+10.0);
+	SetPlayerPos(playerid, ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]+10.0);
 	SetPlayerCameraPos(playerid,  ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]);
 	SetPlayerCameraLookAt(playerid, ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]);
 
@@ -22633,7 +22629,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 
  	PlayerInfo[playerid][ID] = cache_insert_id();
 
-	TextDrawHideForPlayer(playerid, LogoText);
+	//TextDrawHideForPlayer(playerid, LogoText);
 
 	gpci(playerid, PlayerInfo[playerid][GPCI], 41);
 
@@ -22725,7 +22721,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	new spawnLoc = random(2);
 	SetSpawnInfo(playerid, 0, 20066, LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
-	//SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
+	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
 	SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
 
 	SendClientMessage(playerid, COLOR_ACMD, "SERVER: For security measures, please enter your e-mail using {ffff00}/email{FF413B}.");
@@ -22792,15 +22788,15 @@ public SetPlayerSpectatingDelayed(playerid, bool:tog)
 	return 1;
 }
 
-forward public PlayerSpectatePlayerDelayed(playerid, bool:tog, bool:killerid);
-public PlayerSpectatePlayerDelayed(playerid, bool:tog, bool:killerid)
+forward public PlayerSpectatePlayerDelayed(playerid, killerid);
+public PlayerSpectatePlayerDelayed(playerid, killerid)
 {
 	if(PlayerInfo[playerid][LoggedIn] == false) return 1;
-	if(tog == false)
-	{
-		gSpectateID[playerid] = INVALID_PLAYER_ID;
-		gSpectateType[playerid] = SPEC_TYPE_NONE;
-	}
+	if(killerid == INVALID_PLAYER_ID) return 1;
+	SetCameraBehindPlayer(playerid);
+	
+	gSpectateID[playerid] = killerid;
+	gSpectateType[playerid] = SPEC_TYPE_PLAYER;
 	PlayerSpectatePlayer(playerid, killerid);
 	return 1;
 }
@@ -22879,7 +22875,7 @@ public OnPlayerLogin(playerid)
 
 	StopAudioStreamForPlayer(playerid); // stop the login music
 
-	TextDrawHideForPlayer(playerid, LogoText);
+	//TextDrawHideForPlayer(playerid, LogoText);
 
 	foreach(new p : Player)
 	{
@@ -23074,7 +23070,7 @@ public OnPlayerLogin(playerid)
 	new spawnLoc = random(2);
 	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
-	//SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
+	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
     
 	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM `PlayerToys` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]); 
 	mysql_tquery(Database, Query, "OnLoadToyData", "dd", playerid, Corrupt_Check[playerid]);
@@ -29960,6 +29956,8 @@ DisplayHitmarker(playerid, type=0, htime=150, bool:is_priority = false) // is_pr
 		case 2: PlayerTextDrawColor(playerid, Hitmarker[playerid], 0x799481FF); // grey, when you hit teammate
 		case 3: PlayerTextDrawColor(playerid, Hitmarker[playerid], 0xD60D21FF); // darker red, when you finish someone off / shot a corpse
 	}
+
+	if(type == 3 || type == 2) PlayerPlaySound(playerid, 1135, 0.0, 0.0, 0.0);
 
 	isHitmarkerShown[playerid] = true;
 	PlayerTextDrawShow(playerid, Hitmarker[playerid]);
@@ -37414,13 +37412,18 @@ public OnPlayerDeath(playerid, killerid, reason)
 		if(playerid != killerid)
 		{
 			TogglePlayerSpectating(playerid, true);
-			/*new Float:playerx, Float:playery, Float:playerz, Float:killerx, Float:killery, Float:killerz;
-			GetPlayerPos(playerid, playerx, playery, playerz);
-			GetPlayerPos(killerid, killerx, killery, killerz);
-			InterpolateCameraPos(playerid, playerx, playery, playerz + 0.75, killerx, killery, killerz, 450, CAMERA_MOVE);
-			SetTimerEx("PlayerSpectatePlayerDelayed", 420, false, "ddd", playerid, false, killerid);*/
-			PlayerSpectatePlayer(playerid, killerid);
-			SetTimerEx("DMSpecOff", 2000, false, "i", playerid);
+			new Float:pPos[3], Float:pBehPos[3], Float:kPos[3];
+			GetPosBehindPlayer(playerid, pBehPos[0], pBehPos[1], pBehPos[2], 1.0);
+			GetPlayerPos(playerid, pPos[0], pPos[1], pPos[2]);
+			GetPlayerPos(killerid, kPos[0], kPos[1], kPos[2]);
+
+			new pingCheck = GetPlayerPing(playerid);
+
+			InterpolateCameraPos(playerid, pBehPos[0], pBehPos[1], pBehPos[2] + 0.75, kPos[0], kPos[1], kPos[2] + 0.75, 500, CAMERA_MOVE);
+			InterpolateCameraLookAt(playerid, pPos[0], pPos[1], pPos[2] + 0.7, kPos[0], kPos[1], kPos[2] + 0.7, 500+pingCheck, CAMERA_MOVE);
+			SetTimerEx("PlayerSpectatePlayerDelayed", 400+pingCheck, false, "dd", playerid, killerid);
+			//PlayerSpectatePlayer(playerid, killerid);
+			SetTimerEx("DMSpecOff", 2000+pingCheck, false, "i", playerid);
 		}
 
 		SendClientMessageEx(killerid, COLOR_GREEN, "[KILL] You killed player %s!", PlayerName(playerid, true));
@@ -37714,6 +37717,7 @@ forward public DMSpecOff(playerid);
 public DMSpecOff(playerid)
 {
     TogglePlayerSpectating(playerid, false);
+	SetCameraBehindPlayer(playerid);
     return 1;
 }
 
