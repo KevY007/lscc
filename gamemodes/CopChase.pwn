@@ -21671,32 +21671,35 @@ public WeaponHacksCheck(playerid)
 			}
 			case 2:
 			{
-				SetPVarInt(playerid, "WeaponAmHackWarns", GetPVarInt(playerid, "WeaponAmHackWarns") + 1);
-
-				SendAdminMessage(sprintf("[AC/AMMO] %s may have spawned AMMUNATION on %s. (%d/%d ammo) (%d/5 checks)", PlayerInfo[playerid][Name], \
-					GetWeaponNameFromID(eHackValue), eHackAmmo, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)], GetPVarInt(playerid, "WeaponAmHackWarns")), 1);
-
-				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "May be using ammo hack [%s/%d/%d]", GetWeaponNameFromID(eHackValue), eHackAmmo, \
-					PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
-
-				if(GetPVarInt(playerid, "WeaponAmHackWarns") >= 2)
+				if(eHackAmmo < 24900)
 				{
-					SetPlayerWeapon(playerid, eHackValue, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
-				}
+					SetPVarInt(playerid, "WeaponAmHackWarns", GetPVarInt(playerid, "WeaponAmHackWarns") + 1);
 
-				if(GetPVarInt(playerid, "WeaponAmHackWarns") >= 5)
-				{
-					SetPVarInt(playerid, "WeaponAmHackWarns", 0);
+					SendAdminMessage(sprintf("[AC/AMMO] %s may have spawned AMMUNATION on %s. (%d/%d ammo) (%d/5 checks)", PlayerInfo[playerid][Name], \
+						GetWeaponNameFromID(eHackValue), eHackAmmo, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)], GetPVarInt(playerid, "WeaponAmHackWarns")), 1);
 
-					SetPlayerWeapon(playerid, eHackValue, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
-					if(GetAdminCount(true, 2) == 0)
+					Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "May be using ammo hack [%s/%d/%d]", GetWeaponNameFromID(eHackValue), eHackAmmo, \
+						PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
+
+					if(GetPVarInt(playerid, "WeaponAmHackWarns") >= 2)
 					{
-						SendAdminMessage(sprintf("[AC/AMMO] %s has been kicked for spawning ammo.", PlayerInfo[playerid][Name]), 1);
+						SetPlayerWeapon(playerid, eHackValue, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
+					}
 
-						SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been kicked by the anti-cheat, sir.");
+					if(GetPVarInt(playerid, "WeaponAmHackWarns") >= 5)
+					{
+						SetPVarInt(playerid, "WeaponAmHackWarns", 0);
 
-						Kick(playerid);
-						return 1;
+						SetPlayerWeapon(playerid, eHackValue, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
+						if(GetAdminCount(true, 2) == 0)
+						{
+							SendAdminMessage(sprintf("[AC/AMMO] %s has been kicked for spawning ammo.", PlayerInfo[playerid][Name]), 1);
+
+							SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been kicked by the anti-cheat, sir.");
+
+							Kick(playerid);
+							return 1;
+						}
 					}
 				}
 			}
