@@ -123,10 +123,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -282,10 +282,11 @@ enum pAFKPos
 }
 new PlayerLastPos[MAX_PLAYERS][pAFKPos];
 
-new MINIMUM_WAR_MEMBERS = 3; // can be adjusted by normal players now
-new WAR_ROUNDS = 5;	// can be selected upon starting the war
-new CURRENT_WAR_MAP = 0; // idenfitying which random map is being played, for /addtowar and shit
-new WAR_ROUND_TIME = 5; // can be selected (in minutes) how much each round lasts
+#define MAX_WARS 3
+new MINIMUM_WAR_MEMBERS[MAX_WARS] = 3; // can be adjusted by normal players now
+new WAR_ROUNDS[MAX_WARS] = 5;	// can be selected upon starting the war
+new CURRENT_WAR_MAP[MAX_WARS] = 0; // idenfitying which random map is being played, for /addtowar and shit
+new WAR_ROUND_TIME[MAX_WARS] = 5; // can be selected (in minutes) how much each round lasts
 
 ShowPlayerOnScoreBoard(playerid, toplayerid, bool:show)
 {
@@ -532,7 +533,6 @@ AntiDeAMX()
 #define MAX_ROADBLOCKS						50
 #define MAX_TELEPORTS						200
 #define MAX_CLANS							200
-#define MAX_WARS							3
 #define MAX_CORPSES							200
 
 #define	MAX_DAMAGES							25
@@ -1347,7 +1347,7 @@ new WarRound[3] = -1;
 new WarPoints[2][3]; // 0 - initiating clan ; 1 - accepting clan, two array dimensional for the war id
 new WarMembers[2][3]; // shows how many members each team has
 new bool:diedInWar[MAX_PLAYERS] = false;
-new ClanTimer; // clan war handler
+new ClanTimer[MAX_WARS]; // clan war handler
 
 enum eClanWarriorData
 {
@@ -7183,11 +7183,10 @@ forward ClearClanWar(id);
 public ClearClanWar(id)
 {
 	ClanWarOn[id] = false;
-	MINIMUM_WAR_MEMBERS = 3;
+	MINIMUM_WAR_MEMBERS[id] = 3;
 	foreach(new w : WarMembers[id])
 	{
 		SetPlayerHealth(w, 0.0);
-		warID[w] = -1;
 	}
 	Iter_Clear(WarMembers[id]);
 	Iter_Clear(WarMapsPlayed[id]);
@@ -7198,22 +7197,25 @@ public ClearClanWar(id)
 	WarPoints[1][id] = 0;
 	WarMembers[0][id] = 0;
 	WarMembers[1][id] = 0;
-	KillTimer(ClanTimer);
+	KillTimer(ClanTimer[id]);
 	foreach(new p : Player)
 	{
 		if(warID[p] == id)
 		{
+			warID[p] = -1;
 			WarTeam[p][id] = -1;
 			SetPVarInt(p, "RequestingWarWith", -1);
 			SetPVarInt(p, "RequestedWarMembers", 3);
 			SetPVarInt(p, "RequestedWarRounds", 5);
 			SetPVarInt(p, "RequestedWarTime", 5);
 			diedInWar[p] = false;
+
+			ToggleWarTextdraws(p, false);
 		}
 	}
 	dini_Remove("CrashedWarriors.ini");
 
-	printf("[CLAN WAR] Clan war has been cleared.");
+	printf("[CLAN WAR] Clan war %d has been cleared.", id);
 	return 1;
 }
 
@@ -11453,10 +11455,17 @@ public OnGameModeInit()
 	ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
 	LobbyMapTimer = 3;
 
-	MINIMUM_WAR_MEMBERS = 3;
+	for(new i = 0 ; i < MAX_WARS ; i++)
+	{
+		ClanWarOn[i] = false;
+		MINIMUM_WAR_MEMBERS[i] = 3;
+		WAR_ROUNDS[i] = 5;	// can be selected upon starting the war
+		CURRENT_WAR_MAP[i] = 0; // idenfitying which random map is being played, for /addtowar and shit
+		WAR_ROUND_TIME[i] = 5; // can be selected (in minutes) how much each round lasts		
+	}
+
 	SetTimer("HourUpdateTimer", 3600000, true);
-	
-	for(new i = 0 ; i < MAX_WARS ; i++){ ClanWarOn[i] = false; }
+
 
 	BombPlanted = false;
 
@@ -18298,18 +18307,21 @@ public OnPlayerDisconnect(playerid, reason)
 	}
 
 	new warid = warID[playerid];
-	if(WarTeam[playerid][warid] != -1)
+	if(warid != -1)
 	{
-		printf("%d crashed in clan war", playerid);
-		if(!dini_Exists("CrashedWarriors.ini"))
+		if(WarTeam[playerid][warid] != -1)
 		{
-			printf("dini file doesnt exist, creating it");
-			dini_Create("CrashedWarriors.ini");
-			printf("created file crashed warriors", playerid);
+			printf("%d crashed in clan war", playerid);
+			if(!dini_Exists("CrashedWarriors.ini"))
+			{
+				printf("dini file doesnt exist, creating it");
+				dini_Create("CrashedWarriors.ini");
+				printf("created file crashed warriors", playerid);
+			}
+			dini_IntSet("CrashedWarriors.ini", sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide]), WarTeam[playerid][warid]);
+			dini_IntSet("CrashedWarriors.ini", sprintf("%s-WarID", PlayerInfo[playerid][NameBeforeHide]), warid);
+			printf("added %d's team to it", playerid);
 		}
-		dini_IntSet("CrashedWarriors.ini", sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide]), WarTeam[playerid][warid]);
-		dini_IntSet("CrashedWarriors.ini", sprintf("%s-WarID", PlayerInfo[playerid][NameBeforeHide]), warid);
-		printf("added %d's team to it", playerid);
 	}
 	
 	if(PlayerInfo[playerid][LoggedIn])
@@ -20996,7 +21008,7 @@ public CrashCheck(playerid)
 			{
 				new team = dini_Int(("CrashedWarriors.ini"), sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide]));
 				warID[playerid] = id;
-				if(WarMembers[team][id] >= MINIMUM_WAR_MEMBERS)
+				if(WarMembers[team][id] >= MINIMUM_WAR_MEMBERS[id])
 				{
 					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry champ, looks like someone replaced your spot in the clan war. Delete that aimbot so you stop crashing.");
 					KillTimer(CrashTimer[playerid]);
@@ -21010,7 +21022,7 @@ public CrashCheck(playerid)
 				WarTeam[playerid][id] = team;
 				WarMembers[team][id]++;
 				ToggleWarTextdraws(playerid, true);
-				SetTimerEx("PutPlayerInWar", 500, false, "ii", playerid, CURRENT_WAR_MAP);
+				SetTimerEx("PutPlayerInWar", 500, false, "ii", playerid, CURRENT_WAR_MAP[id]);
 
 				foreach(new w : WarMembers[id])
 				{
@@ -44198,8 +44210,8 @@ CMD:addtowar(playerid, const params[])
 
 	if(avail == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid war id.");
 	noob = warid;
-	if(team == 0 && WarMembers[0][warid] >= MINIMUM_WAR_MEMBERS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 0 already has %d members in war!", MINIMUM_WAR_MEMBERS); 
-	if(team == 1 && WarMembers[1][warid] >= MINIMUM_WAR_MEMBERS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 1 already has %d members in war!", MINIMUM_WAR_MEMBERS); 
+	if(team == 0 && WarMembers[0][warid] >= MINIMUM_WAR_MEMBERS[warid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 0 already has %d members in war!", MINIMUM_WAR_MEMBERS[warid]); 
+	if(team == 1 && WarMembers[1][warid] >= MINIMUM_WAR_MEMBERS[warid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 1 already has %d members in war!", MINIMUM_WAR_MEMBERS[warid]); 
 	if(GetPlayerState(target) == PLAYER_STATE_SPECTATING)
 	{
 		TogglePlayerSpectating(target, false);
@@ -44216,7 +44228,7 @@ CMD:addtowar(playerid, const params[])
 	WarTeam[target][warid] = team;
 	WarMembers[team][warid]++;
 	ToggleWarTextdraws(target, true);
-	SetTimerEx("PutPlayerInWar", 500, false, "ii", target, CURRENT_WAR_MAP);
+	SetTimerEx("PutPlayerInWar", 500, false, "ii", target, CURRENT_WAR_MAP[warid]);
 
 	SendAdminMessage(sprintf("%s %s has added %s (%d) to clan war team %s.", AdminLevelName(playerid), PlayerName(playerid), PlayerName(target), target, ClanData[GetClanBySQL(WarClan[team][warid])][Name]));
 	foreach(new w : WarMembers[warid])
@@ -44729,18 +44741,6 @@ CMD:bombdebug(playerid, const params[])
 
 	BOMB_TIME = minmembers;
 	SendAdminMessage(sprintf("Management %s has changed bomb time to %d.", PlayerName(playerid, true), minmembers), 5);
-	return 1;
-}
-CMD:wardebug(playerid, const params[])
-{
-	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
-	new minmembers;
-	if(sscanf(params, "i", minmembers)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] wardebug [members required to start war] | FOR DEBUG PURPOSES ONLY!");
-	if(minmembers < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Number must be 1 or higher!");
-	//if(ClanWarOn) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] A clan war is in progress! You can't adjust this now.");
-
-	MINIMUM_WAR_MEMBERS = minmembers;
-	SendAdminMessage(sprintf("Management %s has changed minimum war members required to %d.", PlayerName(playerid, true), minmembers), 5);
 	return 1;
 }
 
@@ -46236,12 +46236,19 @@ ToggleWarTextdraws(playerid, bool:on)
 }
 UpdateWarTDs(playerid, warid)
 {
+	if(!Iter_Contains(WarMembers[warid], playerid))
+	{
+		ToggleWarTextdraws(playerid, false);
+		return 1;
+	}
+
 	//PlayerTextDrawSetString(playerid, ClanWarTD[playerid][2], sprintf("%d/%d", WarRound[id]+1, WAR_ROUNDS));
-	PlayerTextDrawSetString(playerid, ClanWarTD[playerid][2], sprintf("%d MIN. LEFT", WAR_ROUND_TIME - AntiCWCampCount));
+	PlayerTextDrawSetString(playerid, ClanWarTD[playerid][2], sprintf("%d MIN. LEFT", WAR_ROUND_TIME[warid] - AntiCWCampCount));
 	PlayerTextDrawSetString(playerid, ClanWarTD[playerid][7], sprintf("%d", WarPoints[WarTeam[playerid][warid]][warid]));
 
 	if(WarTeam[playerid][warid] == 0) PlayerTextDrawSetString(playerid, ClanWarTD[playerid][8], sprintf("%d", WarPoints[1][warid]));
 	else PlayerTextDrawSetString(playerid, ClanWarTD[playerid][8], sprintf("%d", WarPoints[0][warid]));
+	return 1;
 }
 
 CMD:wc(playerid, const params[])
@@ -46351,19 +46358,16 @@ CMD:war(playerid, const params[])
 	SetPVarInt(playerid, "RequestedWarRounds", rounds);
 	SetPVarInt(playerid, "RequestedWarTime", rtime);
 	
-	new nigga = -1;
-	foreach(new i : Player)
+	new freeSlot = 0;
+	for(new i = 0 ; i < MAX_WARS ; i++)
 	{
-		if(warID[i] != -1)
-		{
-			if(warID[i] > nigga)
-			{
-				nigga = warID[i];
-			}
-		}
+		if(ClanWarOn[i] == true) freeSlot = i+1;
 	}
-	warID[playerid] = nigga + 1;
-	warID[target] = nigga + 1;
+	if(ClanWarOn[freeSlot] == true || freeSlot >= MAX_WARS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There has been an error - all clan war slots are taken!");
+
+	warID[playerid] = freeSlot;
+	warID[target] = freeSlot;
+
 	SetPVarInt(playerid, "warID", warID[playerid]);
 	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s's clan wants to go to war with your clan. Use {ffff00}/acceptwar %d{ffffff} to accept.", PlayerName(playerid), playerid);
 	SendClientMessageEx(target, COLOR_POWDERBLUE, "[CLAN WAR SETTINGS]{ffffff} ROUNDS: %d ; ROUND TIME: %d ; TEAM SIZE: %d", rounds, rtime, members);
@@ -46401,6 +46405,7 @@ CMD:acceptwar(playerid, const params[])
 	if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must have 1000 tokens to start a clan war!");
 	if(ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][PeaceHours] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Three clan wars are going on right now, you need to wait for atleast one to end.");
 
+
 	new initiator = INVALID_PLAYER_ID;
 	if(sscanf(params, "u", initiator)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] acceptwar (ID/PartOfName)");
 	if(!IsPlayerConnected(initiator) || PlayerInfo[initiator][LoggedIn] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target not connected or logged in!");
@@ -46408,6 +46413,15 @@ CMD:acceptwar(playerid, const params[])
 	if(GetPVarInt(initiator, "RequestingWarWith") != playerid) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target didn't request a war with you! {c9c9c9}kinda sad ngl...");
 
 	if(PlayerInfo[initiator][ClanID] == -1 || GetClanBySQL(PlayerInfo[initiator][ClanID]) == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}Target's clan is invalid!");
+
+	new busyWars = 0;
+	for(new i = 0 ; i < MAX_WARS ; i++){ if(ClanWarOn[i] == true) busyWars++; }
+	if(busyWars >= MAX_WARS)
+	{
+		ClearWarRequest(initiator, playerid);
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} All possible clan war slots (%d) are taken, you'll have to wait for one to free up to start a war.!", MAX_WARS);	
+		return 1;
+	}
 
 	ClanWarOn[warID[initiator]] = true;
 
@@ -46433,11 +46447,11 @@ CMD:acceptwar(playerid, const params[])
 	PlayerInfo[playerid][AutoJoin] = false;
 	PlayerInfo[initiator][AutoJoin] = false;
 
-	MINIMUM_WAR_MEMBERS = GetPVarInt(initiator, "RequestedWarMembers");
-	WAR_ROUNDS = GetPVarInt(initiator, "RequestedWarRounds");
-	WAR_ROUND_TIME = GetPVarInt(initiator, "RequestedWarTime");
+	MINIMUM_WAR_MEMBERS[id] = GetPVarInt(initiator, "RequestedWarMembers");
+	WAR_ROUNDS[id] = GetPVarInt(initiator, "RequestedWarRounds");
+	WAR_ROUND_TIME[id] = GetPVarInt(initiator, "RequestedWarTime");
 
-	if(MINIMUM_WAR_MEMBERS > 1)
+	if(MINIMUM_WAR_MEMBERS[id] > 1)
 	{
 		ShowWarDialog(playerid);
 		ShowWarDialog(initiator);
@@ -46574,7 +46588,7 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 		SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN WAR]{ffffff} %s has added %s to the war!", PlayerName(playerid, true), PlayerName(target, true));
 	}
 
-	if(WarMembers[WarTeam[playerid][id]][id] >= MINIMUM_WAR_MEMBERS)
+	if(WarMembers[WarTeam[playerid][id]][id] >= MINIMUM_WAR_MEMBERS[id])
 	{
 		foreach(new w : WarMembers[id])
 		{
@@ -46583,7 +46597,7 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 	}
 	else ShowWarDialog(playerid);
 
-	if(WarMembers[0][id] == MINIMUM_WAR_MEMBERS && WarMembers[1][id] == MINIMUM_WAR_MEMBERS)
+	if(WarMembers[0][id] == MINIMUM_WAR_MEMBERS[id] && WarMembers[1][id] == MINIMUM_WAR_MEMBERS[id])
 	{
 		foreach(new w : WarMembers[id])
 		{
@@ -46613,15 +46627,14 @@ Dialog:ADDWARMEMBERS(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
-forward ClanWarHandler(init, accept);
-public ClanWarHandler(init, accept)
+forward ClanWarHandler(init, accept, id);
+public ClanWarHandler(init, accept, id)
 {
-	new id = warID[init];
-	if(id == -1)	return 0;
+	if(id == -1) return 0;
 
 	if(!ClanWarOn[id])
 	{
-		KillTimer(ClanTimer);
+		KillTimer(ClanTimer[id]);
 		return 1;
 	}
 	new aliveMembers[2] = {0,0};
@@ -46727,7 +46740,7 @@ CMD:leavewar(playerid, const params[])
 	if(warID[playerid] == -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can only do this when you are in a war.");
 	foreach(new i : Player)
 	{
-		if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID])
+		if(PlayerInfo[i][ClanID] == PlayerInfo[playerid][ClanID] && i != playerid)
 		{
 			count++;
 		}
@@ -46756,7 +46769,7 @@ ShowReplacementWar(playerid)
 				}
 			}
 		}
-		Dialog_Show(playerid, ADDWARMEMBERS, DIALOG_STYLE_INPUT, "Add war members:", initDialog, "Add", "Cancel War");
+		Dialog_Show(playerid, REPLACEWARMEMBER, DIALOG_STYLE_INPUT, "Add war members:", initDialog, "Add", "Cancel");
 	}
 	else if(WarTeam[playerid][id] == 1)
 	{
@@ -46877,7 +46890,7 @@ Dialog:REPLACEWARMEMBER(playerid, response, listitem, inputtext[])
 
 	foreach(new w : WarMembers[id])
 	{
-		SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN]{FFFFFF} %s was replaced with %s in %s clan.", PlayerName(playerid, true), PlayerName(target, true), ClanData[GetClanBySQL(PlayerInfo[target][ClanID])][Name]);
+		SendClientMessageEx(w, COLOR_POWDERBLUE, "[CLAN]{FFFFFF} %s was replaced by %s in %s clan.", PlayerName(playerid, true), PlayerName(target, true), ClanData[GetClanBySQL(PlayerInfo[target][ClanID])][Name]);
 	}
 	return 1;
 }
@@ -46886,20 +46899,20 @@ new AntiCWCampTimer;
 forward AntiCWCamp(id);
 public AntiCWCamp(id)
 {
-	if(AntiCWCampCount < WAR_ROUND_TIME)
+	if(AntiCWCampCount < WAR_ROUND_TIME[id])
 	{
 		AntiCWCampCount++;
 		foreach(new w : WarMembers[id])
 		{
 			UpdateWarTDs(w, id);
 			//SendClientMessageEx(w, COLOR_ACMD, "[ANTI CW CAMP]{ffffff} %d seconds remaining until the round ends!", ((WAR_ROUND_TIME*60) - (AntiCWCampCount*60)));
-			if(AntiCWCampCount == WAR_ROUND_TIME-1 && diedInWar[w] == false)
+			if(AntiCWCampCount == WAR_ROUND_TIME[id]-1 && diedInWar[w] == false)
 			{
 				SendClientMessageEx(w, COLOR_ACMD, "[!]{ffffff} You will die when the round ends and both teams' points will be decreased! {ffff00}You've been warned.");
 				GivePlayerWeapon(w, 33, 3);
 			}
 		}
-		if(AntiCWCampCount == WAR_ROUND_TIME-1) AntiCWCampCount = WAR_ROUND_TIME; // putting it here to prevent "0 seconds remaining" bug
+		if(AntiCWCampCount == WAR_ROUND_TIME[id]-1) AntiCWCampCount = WAR_ROUND_TIME[id]; // putting it here to prevent "0 seconds remaining" bug
 	}
 	else
 	{
@@ -46949,7 +46962,7 @@ public PutPlayerInWar(w, map)
 	new id = warID[w];
 	if(WarRound[id] > 8) return printf("[CLAN WAR] Attempted to put player %s (%d) in war round but failed - invalid round (possible war end)!", PlayerName(w), w);
 
-	CURRENT_WAR_MAP = map;
+	CURRENT_WAR_MAP[id] = map;
 	UpdateWarTDs(w, id);
 	switch(map)
 	{
@@ -46963,7 +46976,7 @@ public PutPlayerInWar(w, map)
 
 			HidePlayerRewards(w);
 
-			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS), 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS[id]), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 10);
 			SetPlayerVirtualWorld(w, 26+id);
@@ -47012,7 +47025,7 @@ public PutPlayerInWar(w, map)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[0][id])][Name], WarPoints[0][id]);
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1][id])][Name], WarPoints[1][id]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
-			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS), 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS[id]), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 5);
 			SetPlayerVirtualWorld(w, 26+id);
@@ -47056,7 +47069,7 @@ public PutPlayerInWar(w, map)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1][id])][Name], WarPoints[1][id]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 
-			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS), 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS[id]), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 0);
 			SetPlayerVirtualWorld(w, 26+id);
@@ -47100,7 +47113,7 @@ public PutPlayerInWar(w, map)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1][id])][Name], WarPoints[1][id]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 				
-			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS), 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS[id]), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 15);
 			SetPlayerVirtualWorld(w, 26+id);
@@ -47143,7 +47156,7 @@ public PutPlayerInWar(w, map)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1][id])][Name], WarPoints[1][id]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 				
-			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS), 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS[id]), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 1);
 			SetPlayerVirtualWorld(w, 26+id);
@@ -47186,7 +47199,7 @@ public PutPlayerInWar(w, map)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1][id])][Name], WarPoints[1][id]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 				
-			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS), 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS[id]), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 1);
 			SetPlayerVirtualWorld(w, 26+id);
@@ -47228,7 +47241,7 @@ public PutPlayerInWar(w, map)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1][id])][Name], WarPoints[1][id]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 				
-			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS), 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS[id]), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 1);
 			SetPlayerVirtualWorld(w, 26+id);
@@ -47271,7 +47284,7 @@ public PutPlayerInWar(w, map)
 			SendClientMessageEx(w, COLOR_WHITE, "%s > %d", ClanData[GetClanBySQL(WarClan[1][id])][Name], WarPoints[1][id]);
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 				
-			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS), 3000, 6);
+			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS[id]), 3000, 6);
 			ResetPlayerWeapons(w);
 			SetPlayerInterior(w, 0);
 			SetPlayerVirtualWorld(w, 26+id);
@@ -47332,7 +47345,7 @@ AdvanceWarRound(id)
 		return 0; // prevent round advance
 	}
 
-	if(WarRound[id] == WAR_ROUNDS) WarRound[id] = 10; // in case all rounds have passed make it end
+	if(WarRound[id] == WAR_ROUNDS[id]) WarRound[id] = 10; // in case all rounds have passed make it end
 
 	switch(WarRound[id])
 	{
@@ -47463,7 +47476,7 @@ public StartClanWar(id)
 	printf("[CLAN WAR] Clan war between %s and %s starting...", ClanData[GetClanBySQL(WarClan[0][id])][Name], ClanData[GetClanBySQL(WarClan[1][id])][Name]);
 
 	WarRound[id] = 0;
-	ClanTimer = SetTimerEx("ClanWarHandler", 15000, true, "ii", WarClan[0][id], WarClan[1][id]);
+	ClanTimer[id] = SetTimerEx("ClanWarHandler", 15000, true, "iii", WarClan[0][id], WarClan[1][id], id);
 
 	new map = 0;
 	do
