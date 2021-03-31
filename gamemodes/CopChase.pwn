@@ -3213,7 +3213,7 @@ new Killstreak[MAX_PLAYERS];
 forward FakeKillCheckHack(playerid, deaths);
 public FakeKillCheckHack(playerid, deaths)
 {
-	printf("Fake kill timer for %s ended! Player has %d deaths, %d deaths 3 seconds ago.", PlayerName(playerid, true), FakeKillDeaths[playerid], deaths);
+	//printf("Fake kill timer for %s ended! Player has %d deaths, %d deaths 3 seconds ago.", PlayerName(playerid, true), FakeKillDeaths[playerid], deaths);
 	if(FakeKillDeaths[playerid] >= deaths+10)
 	{
 		printf("%s has too many deaths! Banning them now...", PlayerName(playerid, true));
@@ -3230,7 +3230,7 @@ public FakeKillCheckHack(playerid, deaths)
 	FakeKillDeaths[playerid] = 0;
 	KillTimer(FakeKillCheckTimer[playerid]);
 	FakeKillCheckOn[playerid] = false;
-	printf("Cleared fake kill deaths timer for %s .", PlayerName(playerid, true));
+	//printf("Cleared fake kill deaths timer for %s .", PlayerName(playerid, true));
 	return 1;
 }
 
@@ -6639,15 +6639,15 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 		{
 			if(!color) 
 			{
-				print("line 5859 passed");
+				//print("line 5859 passed");
 				format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
 			}
 			else if(color)
 			{
-				print("line 5870 passed");
+				//print("line 5870 passed");
 				if(TagColor[playerid] == -1)
 				{
-					print("line 5873 passed");
+					//print("line 5873 passed");
 					switch(PlayerInfo[playerid][Donator])
 					{
 						case 3:format(name, sizeof(name), "{FFD70F}%s", CustomDonorTag[playerid]);
@@ -6658,13 +6658,13 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 				}
 				else
 				{
-					print("line 5884 passed");
+					//print("line 5884 passed");
 					format(name, sizeof(name), "%s%s", DonorColors[TagColor[playerid]], CustomDonorTag[playerid]);
 				}
 
 				if(PlayerInfo[playerid][tagColor] != -1 && PlayerInfo[playerid][Donator] >= 4)
 				{
-					print("line coloar nigaer passed");
+					//print("line coloar nigaer passed");
 					format(name, sizeof(name), "{%06x}%s", PlayerInfo[playerid][tagColor], CustomDonorTag[playerid]);
 				}
 			}		
@@ -6687,15 +6687,15 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 	{
 		if(!color)
 		{
-			print("!color line 5890 passed");
+			//print("!color line 5890 passed");
 			format(name, sizeof(name), "%s", CustomDonorTag[playerid]);
 		}
 		else if(color)
 		{
-			print("line 5895 passed");
+			//print("line 5895 passed");
 			if(TagColor[playerid] == -1)
 			{
-				print("line 5898 passed");
+				//print("line 5898 passed");
 				switch(PlayerInfo[playerid][Donator])
 				{
 					case 3:format(name, sizeof(name), "{FFD70F}%s", CustomDonorTag[playerid]);
@@ -6706,7 +6706,7 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 			}
 			else
 			{
-				print("line 5909 passed");
+				//print("line 5909 passed");
 				format(name, sizeof(name), "%s%s", DonorColors[TagColor[playerid]], CustomDonorTag[playerid]);
 			}
 		}			
@@ -8206,7 +8206,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 			isProxy = xml_get_bool(xml, "query/proxy");
 			xml_get_string(xml, "query/isp", theISP);
 
-			printf("IS HOSTING: %s", (isHosting == false ? "yes" : "no"));
+			//printf("IS HOSTING: %s", (isHosting == false ? "yes" : "no"));
 
 			format(PlayerInfo[playerid][ISP], 64, theISP);
 			Log("ISP", PlayerName(playerid), PlayerInfo[playerid][ISP], "Connected from ISP: %s", PlayerInfo[playerid][ISP]);
@@ -8244,7 +8244,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 				}
 			}
 			xml_close(xml);
-			printf("xml closing");
+			//printf("xml closing");
 		}
 
 		fremove(string);
@@ -9610,7 +9610,7 @@ SavePlayer(playerid, bool:disconnect = false)
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = %d, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d, `Painkillers` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
 		PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][Painkillers]);
 
-	printf(DB_Query);
+	//printf(DB_Query);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `RoundsPlayed` = %d, `PistolKills` = %d, `ShotgunKills` = %d, `SmgKills` = %d, `RifleKills` = %d, `SniperKills` = %d, `BombKills` = %d", DB_Query, PlayerInfo[playerid][RoundsPlayed], PlayerInfo[playerid][PistolKills], PlayerInfo[playerid][ShotgunKills], PlayerInfo[playerid][SMGKills], PlayerInfo[playerid][RifleKills], PlayerInfo[playerid][SniperKills], PlayerInfo[playerid][BombKills]);
 
@@ -12144,7 +12144,7 @@ UpdateLobbyLeaderboard()
 		SetDynamicObjectMaterialText(LobbyScoreboard[3], 0, sprintf("{9999ff}MOST ARRESTS:{ffffff} %d\n%s", LeaderStats, LeaderName), 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);	
 	}
 	cache_delete(lbcache);
-	printf("[LEADERBOARD] Lobby leaderboard has been updated.");
+	//printf("[LEADERBOARD] Lobby leaderboard has been updated.");
 	return 1;
 }
 
@@ -15330,7 +15330,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	static string[2048];
 	mysql_format(Database, string, sizeof(string), "SELECT * FROM `Logs` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, targetID);
-	printf(string);
+	//printf(string);
 
 	//format(string, sizeof(string), "SELECT * FROM `%e` WHERE `Header` LIKE '%%%e%%' OR `Text` LIKE '%%%e%%' LIMIT 10 OFFSET 0", inputtext, target, target);
 
@@ -15379,7 +15379,7 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 	{
 		mysql_format(Database, string, sizeof(string), Logs_SearchAdminAll(targetID, page));
 	}
-	printf(string);
+	//printf(string);
 
 	//format(string, sizeof(string), "SELECT * FROM `%e` WHERE `Header` LIKE '%%%e%%' OR `Text` LIKE '%%%e%%' ORDER BY ROWID DESC LIMIT 10 OFFSET %d", table, target, target, page * 9);
 	
@@ -15423,7 +15423,7 @@ CMD:logs(playerid, const params[])
 	SetPVarInt(playerid, "LogPlayer", targetID);
 	SetPVarString(playerid, "LogPlayerName", target);
 
-	printf("[DEBUG] VIEWING LOGS FOR DBID: %d" , targetID);
+	//printf("[DEBUG] VIEWING LOGS FOR DBID: %d" , targetID);
 
 	Dialog_Show(playerid, LOGSMAIN, DIALOG_STYLE_LIST, "Player Logs", dlgInfo, "Select", "Exit");
 	return 1;
@@ -16504,7 +16504,7 @@ public PROXYCHECK_HTTPREQUEST(playerid, response_code, data[])
 	if(!strcmp(PROXYCHECK_ACCESSKEY, "NaN")) return SendAdminMessage(sprintf("Please update the Proxy Check API key in /serveroptions."));
 	if(!IsPlayerConnected(playerid)) return 1;
 
-	printf("Proxy Check for %s (response: %d): %s", PlayerName(playerid), response_code, data);
+	//printf("Proxy Check for %s (response: %d): %s", PlayerName(playerid), response_code, data);
 
 	if(response_code != 200) return 1;
 
@@ -18036,8 +18036,8 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 		//GetPlayerIp(playerid, oldIP, 17);
 		//gpci(playerid, oldGPCI, 64);
 
-		printf("(%s) CURRENT IP: %s | LAST IP: %s", PlayerName(playerid), oldIP, PlayerInfo[playerid][IP]);
-		printf("(%s) CURRENT GPCI: %s | LAST GPCI: %s", PlayerName(playerid), oldGPCI, PlayerInfo[playerid][GPCI]);
+		//printf("(%s) CURRENT IP: %s | LAST IP: %s", PlayerName(playerid), oldIP, PlayerInfo[playerid][IP]);
+		//printf("(%s) CURRENT GPCI: %s | LAST GPCI: %s", PlayerName(playerid), oldGPCI, PlayerInfo[playerid][GPCI]);
 
 		PlayerInfo[playerid][Player_Cache] = cache_save();
 		cache_unset_active();
@@ -18311,16 +18311,16 @@ public OnPlayerDisconnect(playerid, reason)
 	{
 		if(WarTeam[playerid][warid] != -1)
 		{
-			printf("%d crashed in clan war", playerid);
+			//printf("%d crashed in clan war", playerid);
 			if(!dini_Exists("CrashedWarriors.ini"))
 			{
-				printf("dini file doesnt exist, creating it");
+				//printf("dini file doesnt exist, creating it");
 				dini_Create("CrashedWarriors.ini");
-				printf("created file crashed warriors", playerid);
+				//printf("created file crashed warriors", playerid);
 			}
 			dini_IntSet("CrashedWarriors.ini", sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide]), WarTeam[playerid][warid]);
 			dini_IntSet("CrashedWarriors.ini", sprintf("%s-WarID", PlayerInfo[playerid][NameBeforeHide]), warid);
-			printf("added %d's team to it", playerid);
+			//printf("added %d's team to it", playerid);
 		}
 	}
 	
@@ -20879,7 +20879,7 @@ CMD:setteam(playerid, const params[])
 			{
 				gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap-28][0][0], mapLocations[gameMap-28][0][1], mapLocations[gameMap-28][0][2], \
 					mapLocations[gameMap-28][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
-				printf("Set veh player positions to mapLocations[%d]", gameMap-28);
+				//printf("Set veh player positions to mapLocations[%d]", gameMap-28);
 			}
 
 			if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
@@ -20999,7 +20999,7 @@ public CrashCheck(playerid)
 {
 	if(dini_Exists("CrashedWarriors.ini"))
 	{
-		printf("crashedwarriors exists dini file epic", playerid);
+		//printf("crashedwarriors exists dini file epic", playerid);
 		if(dini_Isset("CrashedWarriors.ini", sprintf("%s-Team", PlayerInfo[playerid][NameBeforeHide])))
 		{
 			new id = dini_Int(("CrashedWarriors.ini"), sprintf("%s-WarID", PlayerInfo[playerid][NameBeforeHide]));
@@ -21362,7 +21362,7 @@ public OnPlayerSpawn(playerid)
 
 		if(Iter_Contains(DerbyPlayers, playerid))
 		{
-			printf("%s derby: going to da derby after spawn", PlayerName(playerid, true));
+			//printf("%s derby: going to da derby after spawn", PlayerName(playerid, true));
 			JoinDerby(playerid);
 		}
 		if(PlayerInfo[playerid][Jailed] > 0)
@@ -22114,7 +22114,7 @@ public PlayerUpdateTimer(playerid)
 	if(Iter_Contains(DerbyPlayers, playerid)) 
 	{
 		GetPlayerPos(playerid, x, y, z);
-		printf("%s derby: oo update 1", PlayerName(playerid, true));
+		//printf("%s derby: oo update 1", PlayerName(playerid, true));
 		if(z <= -1.3637)
 		{
 			if(IsValidVehicle(LastVeh[playerid]))
@@ -22123,15 +22123,15 @@ public PlayerUpdateTimer(playerid)
 				{
 					Iter_Remove(DerbyVehicles, LastVeh[playerid]);
 					DestroyVehicle(LastVeh[playerid]);
-					printf("%s derby: oo update destroy car", PlayerName(playerid, true));
+					//printf("%s derby: oo update destroy car", PlayerName(playerid, true));
 				}
 			}
-			printf("%s derby: oo update 2", PlayerName(playerid, true));
+			//printf("%s derby: oo update 2", PlayerName(playerid, true));
 			foreach(new p : DerbyPlayers) SendClientMessageEx(p, COLOR_RED, "%s has been eliminated (Fell Off)", PlayerName(playerid, true));
 			//Iter_Remove(DerbyPlayers, playerid);
-			printf("%s derby: oo update 3", PlayerName(playerid, true));
+			//printf("%s derby: oo update 3", PlayerName(playerid, true));
 			SetPlayerHealth(playerid, 0.0);
-			printf("%s derby: oo update 4", PlayerName(playerid, true));
+			//printf("%s derby: oo update 4", PlayerName(playerid, true));
 		}
 	}
 
@@ -22703,7 +22703,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 
 	new req[192];
 	format(req, sizeof(req),"www.ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
-	printf("IPLOC REQUEST: %s", req);
+	//printf("IPLOC REQUEST: %s", req);
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
 
 	new spawnLoc = random(2);
@@ -23034,7 +23034,7 @@ public OnPlayerLogin(playerid)
 	}
 	new req[192];
 	format(req, sizeof(req),"www.ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
-	printf("IPLOC REQUEST: %s", req);
+	//printf("IPLOC REQUEST: %s", req);
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
 
 	if(strlen(PlayerInfo[playerid][AdminNotes]) >= 8)
@@ -23131,7 +23131,7 @@ public OnPlayerLogin(playerid)
 	{
 		new crashTime = minrandom(30000, 120000);
 		CrashKidTimer = SetTimerEx("CrashKid", crashTime, false, "i", playerid);
-		printf("[NITRO] Starting nitro timers: %d", crashTime);
+		//printf("[NITRO] Starting nitro timers: %d", crashTime);
 	}
 
 	return 1;
@@ -23643,7 +23643,7 @@ Dialog:REMOVELASTRECORD_CONFIRM(playerid, response, listitem, inputtext[])
 		{
 			format(PlayerInfo[target][MuteReason], 127, "Removed by %s", PlayerName(playerid, true));
 			mysql_format(Database, szquery, sizeof(szquery), "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Muted%%' ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
-			printf(szquery);
+			//printf(szquery);
 			mysql_tquery(Database, szquery);
 
 			SendAdminMessage(sprintf("%s has removed %s's last mute.", PlayerName(playerid, false), PlayerName(target, false)));			
@@ -23654,7 +23654,7 @@ Dialog:REMOVELASTRECORD_CONFIRM(playerid, response, listitem, inputtext[])
 			format(PlayerInfo[target][LastWarnReason], 127, "Removed by %s", PlayerName(playerid, true));
 			PlayerInfo[target][Warns]--;
 			mysql_format(Database, szquery, sizeof(szquery), "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Warned%%' ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
-			printf(szquery);
+			//printf(szquery);
 			mysql_tquery(Database, szquery);
 
 			SendAdminMessage(sprintf("%s has removed %s's last warn.", PlayerName(playerid, false), PlayerName(target, false)));			
@@ -23664,7 +23664,7 @@ Dialog:REMOVELASTRECORD_CONFIRM(playerid, response, listitem, inputtext[])
 		{
 			format(PlayerInfo[target][JailReason], 127, "Removed by %s", PlayerName(playerid, true));
 			mysql_format(Database, szquery, sizeof(szquery), "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Jailed%%' ORDER BY `Time` DESC LIMIT 1", PlayerInfo[target][ID]);
-			printf(szquery);
+			//printf(szquery);
 			mysql_tquery(Database, szquery);
 
 			SendAdminMessage(sprintf("%s has removed %s's last jail.", PlayerName(playerid, false), PlayerName(target, false)));			
@@ -25057,7 +25057,7 @@ PrintAdminNotes(playerid, count, type, WhoToShow=-1)
 	static noteQ[256] = "";
 	mysql_format(Database, noteQ, 256, "SELECT * FROM `Notes` WHERE `playerID` = %i AND `type` = %i ORDER BY `noteID` DESC LIMIT %i", PlayerInfo[playerid][ID], type, count);
 	new Cache:ncache = mysql_query(Database, noteQ, true);
-	printf("AdminNotes %s", noteQ);
+	//printf("AdminNotes %s", noteQ);
 
 	if(!cache_num_rows())
 	{
@@ -28379,7 +28379,7 @@ RewardBestClan()
 
 StopGame(reason)
 {
-	printf("StopGame ran: StopGame(%d)", reason);
+	//printf("StopGame ran: StopGame(%d)", reason);
 
 	SaveClans();
 	AreRoadblocksOn = admin_picked_RB;
@@ -29305,23 +29305,23 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 		}
 		if(Iter_Contains(DerbyPlayers, playerid)) 
 		{
-			printf("%s derby: opst update 1", PlayerName(playerid, true));
+			//printf("%s derby: opst update 1", PlayerName(playerid, true));
 			if(IsValidVehicle(LastVeh[playerid]))
 			{
 				if(Iter_Contains(DerbyVehicles, LastVeh[playerid]))
 				{
 					Iter_Remove(DerbyVehicles, LastVeh[playerid]);
-					printf("%s derby: opst dist veh 1", PlayerName(playerid, true));
+					//printf("%s derby: opst dist veh 1", PlayerName(playerid, true));
 					DestroyVehicle(LastVeh[playerid]);
-					printf("%s derby: opst dist veh 2", PlayerName(playerid, true));
+					//printf("%s derby: opst dist veh 2", PlayerName(playerid, true));
 				}
 			}
-			printf("%s derby: opst update 2", PlayerName(playerid, true));
+			//printf("%s derby: opst update 2", PlayerName(playerid, true));
 			foreach(new p : DerbyPlayers) SendClientMessageEx(p, COLOR_RED, "%s has been eliminated (Exiting vehicle)", PlayerName(playerid, true));
 			//Iter_Remove(DerbyPlayers, playerid);
-			printf("%s derby: opst update 3", PlayerName(playerid, true));
+			//printf("%s derby: opst update 3", PlayerName(playerid, true));
 			SetPlayerHealth(playerid, 0.0);
-			printf("%s derby: opst update 4", PlayerName(playerid, true));
+			//printf("%s derby: opst update 4", PlayerName(playerid, true));
 		}
 	}
 
@@ -37427,14 +37427,14 @@ public OnPlayerDeath(playerid, killerid, reason)
    
     if(Iter_Contains(DerbyPlayers, playerid)) 
 	{
-		printf("%s derby: opd 1", PlayerName(playerid, true));
+		//printf("%s derby: opd 1", PlayerName(playerid, true));
 		if(IsValidVehicle(LastVeh[playerid]))
 		{
 			if(Iter_Contains(DerbyVehicles, LastVeh[playerid]))
 			{
-				printf("%s derby: dist 1", PlayerName(playerid, true));
+				//printf("%s derby: dist 1", PlayerName(playerid, true));
 				Iter_Remove(DerbyVehicles, LastVeh[playerid]);
-				printf("%s derby: dist 2", PlayerName(playerid, true));
+				//printf("%s derby: dist 2", PlayerName(playerid, true));
 				DestroyVehicle(LastVeh[playerid]);
 			}
 		}
@@ -38543,7 +38543,7 @@ public TimeUpdate()
 	    {
 	        if(IsPlayerConnected(p) && IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == true && SpecPlayer[p][PutBack] == false)
 	        {
-				printf("TimeUpdate(): Running loop on Fugitives, fugitive count incremented for ID %d", p);
+				//printf("TimeUpdate(): Running loop on Fugitives, fugitive count incremented for ID %d", p);
 				fugitiveCount++;
 				if(isPlayerAFK(p, 30) && (GetTickCount() - gameStartTick) >= 30000)
 				{
@@ -38581,7 +38581,7 @@ public TimeUpdate()
 	    {
             if(IsPlayerConnected(p) && IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == true && SpecPlayer[p][PutBack] == false)
             {
-				printf("TimeUpdate(): Running loop on Cops, cop count incremented for ID %d", p);
+				//printf("TimeUpdate(): Running loop on Cops, cop count incremented for ID %d", p);
 				copCount++;
 				if(isPlayerAFK(p, 30) && (GetTickCount() - gameStartTick) >= 30000)
 				{
@@ -42526,7 +42526,7 @@ public AddSpectatorBack(playerid)
 		{
 			GivePlayerWeapon(playerid, SpecP_Weapons[playerid][c], SpecP_WeaponAmmo[playerid][c]);
 
-			printf("LOOP FOR %s AT GUN SLOT %d : GUN ID %d , AMMO %d", PlayerName(playerid), c, SpecP_Weapons[playerid][c], SpecP_WeaponAmmo[playerid][c]);
+			//printf("LOOP FOR %s AT GUN SLOT %d : GUN ID %d , AMMO %d", PlayerName(playerid), c, SpecP_Weapons[playerid][c], SpecP_WeaponAmmo[playerid][c]);
 		}
 	}	
 
@@ -46647,7 +46647,7 @@ public ClanWarHandler(init, accept, id)
 		}
 		else
 		{
-			printf("[CLAN WAR] Clan war counter stopped because members didn't spawn yet...");
+			//printf("[CLAN WAR] Clan war counter stopped because members didn't spawn yet...");
 			return 1;
 		}
 	}
@@ -46674,7 +46674,7 @@ public ClanWarHandler(init, accept, id)
 				TextdrawStatusHandler(w);				
 			}
 		}
-		printf("[CLAN WAR] All members of %s are dead! Advancing from round %d to round %d.", ClanData[GetClanBySQL(WarClan[0][id])][Name], WarRound[id]-1, WarRound[id]);
+		//printf("[CLAN WAR] All members of %s are dead! Advancing from round %d to round %d.", ClanData[GetClanBySQL(WarClan[0][id])][Name], WarRound[id]-1, WarRound[id]);
 		return 1;
 	}
 	else if(aliveMembers[1] == 0 && aliveMembers[0] > 0) // accepting clan members are dead
@@ -46699,7 +46699,7 @@ public ClanWarHandler(init, accept, id)
 				TextdrawStatusHandler(w);	
 			}
 		}
-		printf("[CLAN WAR] All members of %s are dead! Advancing from round %d to round %d.", ClanData[GetClanBySQL(WarClan[1][id])][Name], WarRound[id]-1, WarRound[id]);
+		//printf("[CLAN WAR] All members of %s are dead! Advancing from round %d to round %d.", ClanData[GetClanBySQL(WarClan[1][id])][Name], WarRound[id]-1, WarRound[id]);
 		return 1;
 	}
 	else if(aliveMembers[1] > 0 && aliveMembers[0] > 0) // both clans members are alive
@@ -46729,7 +46729,7 @@ public ClanWarHandler(init, accept, id)
 				TextdrawStatusHandler(w);
 			}			
 		}
-		printf("[CLAN WAR] Members of both teams are dead! Advancing from round %d to round %d.", WarRound[id]-1, WarRound[id]);		
+		//printf("[CLAN WAR] Members of both teams are dead! Advancing from round %d to round %d.", WarRound[id]-1, WarRound[id]);		
 	}
 	return 1;
 }
@@ -46960,7 +46960,7 @@ forward PutPlayerInWar(w, map);
 public PutPlayerInWar(w, map)
 {
 	new id = warID[w];
-	if(WarRound[id] > 8) return printf("[CLAN WAR] Attempted to put player %s (%d) in war round but failed - invalid round (possible war end)!", PlayerName(w), w);
+	if(WarRound[id] > 8) return printf("[CLAN WAR %d] Attempted to put player %s (%d) in war round but failed - invalid round (possible war end)!", id, PlayerName(w), w);
 
 	CURRENT_WAR_MAP[id] = map;
 	UpdateWarTDs(w, id);
@@ -47321,7 +47321,7 @@ public PutPlayerInWar(w, map)
 		}
 		default: 
 		{
-			printf("[CLAN WAR] Attempted to put player %s (%d) in war round but failed - invalid round (possible war end)!", PlayerName(w), w);
+			//printf("[CLAN WAR] Attempted to put player %s (%d) in war round but failed - invalid round (possible war end)!", PlayerName(w), w);
 			return 0;		
 		}
 	}		
@@ -47340,8 +47340,8 @@ AdvanceWarRound(id)
 	}
 	if(aliveNiggas[0] > 0 && aliveNiggas[1] > 0)
 	{
-		printf("[CLAN WAR - WARNING] Attempted to advance round with %d members from %s alive, and %d members from %s alive.",\
-		aliveNiggas[0], ClanData[GetClanBySQL(WarClan[0][id])][Name], aliveNiggas[1], ClanData[GetClanBySQL(WarClan[1][id])][Name]);
+		//printf("[CLAN WAR - WARNING] Attempted to advance round with %d members from %s alive, and %d members from %s alive.",
+		//aliveNiggas[0], ClanData[GetClanBySQL(WarClan[0][id])][Name], aliveNiggas[1], ClanData[GetClanBySQL(WarClan[1][id])][Name]);
 		return 0; // prevent round advance
 	}
 
@@ -47473,7 +47473,7 @@ public StartClanWar(id)
 {
 	if(ClanWarOn[id] == false) return 0;
 
-	printf("[CLAN WAR] Clan war between %s and %s starting...", ClanData[GetClanBySQL(WarClan[0][id])][Name], ClanData[GetClanBySQL(WarClan[1][id])][Name]);
+	//printf("[CLAN WAR] Clan war between %s and %s starting...", ClanData[GetClanBySQL(WarClan[0][id])][Name], ClanData[GetClanBySQL(WarClan[1][id])][Name]);
 
 	WarRound[id] = 0;
 	ClanTimer[id] = SetTimerEx("ClanWarHandler", 15000, true, "iii", WarClan[0][id], WarClan[1][id], id);
@@ -49346,11 +49346,11 @@ public OnVehicleDeath(vehicleid, killerid)
 				{
 					if(Iter_Contains(DerbyPlayers, p))
 					{
-						printf("%s derby: death by veh destroy", PlayerName(p, true));
+						//printf("%s derby: death by veh destroy", PlayerName(p, true));
 						foreach(new n : DerbyPlayers) SendClientMessageEx(n, COLOR_RED, "%s has been eliminated (Vehicle Destroyed)", PlayerName(p, true));
 						
 						DestroyVehicle(vehicleid);
-						printf("%s derby: death by veh des mid", PlayerName(p, true));
+						//printf("%s derby: death by veh des mid", PlayerName(p, true));
 						SetPlayerHealth(p, 0.0);
 						
 					
@@ -49360,7 +49360,7 @@ public OnVehicleDeath(vehicleid, killerid)
 						if(Iter_Contains(GameVehicles, vehicleid)) Iter_Remove(GameVehicles, vehicleid);
 						if(Iter_Contains(Rentals, vehicleid)) Iter_Remove(Rentals, vehicleid);
 
-						printf("%s derby: death by veh destroy end", PlayerName(p, true));
+						//printf("%s derby: death by veh destroy end", PlayerName(p, true));
 						break;
 					}
 				}
@@ -50502,7 +50502,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name(0, "MusicKit", PlayerInfo[playerid][MusicKit], 255);
 		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
 		cache_get_value_name_int(0, "tagColor", PlayerInfo[playerid][tagColor]);
-		printf("Loading %s's color (debug) -> %06x && color = %d (where -1 is NO COL)", PlayerName(playerid, false), PlayerInfo[playerid][tagColor], PlayerInfo[playerid][tagColor]);
+		//printf("Loading %s's color (debug) -> %06x && color = %d (where -1 is NO COL)", PlayerName(playerid, false), PlayerInfo[playerid][tagColor], PlayerInfo[playerid][tagColor]);
 
 		cache_get_value_name(0, "Country", PlayerInfo[playerid][Country], 64);
 
