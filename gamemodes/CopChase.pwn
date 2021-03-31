@@ -16234,9 +16234,21 @@ CMD:fpscheck(playerid,params[])
     	return 1;
 	}
 }
-CMD:ping(playerid)
+
+CMD:ping(playerid, const params[])
 {
-	SendClientMessageEx(playerid, COLOR_ACMD, "[PING] Your ping is currently {ffff00}%d", GetPlayerPing(playerid));
+	new target;
+	if(sscanf(params, "u", target))
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[PING] Your ping is currently {ffff00}%d", GetPlayerPing(playerid));
+	}
+	else
+	{
+		if(IsPlayerConnected(target))
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[PING] %s's ping is currently {ffff00}%d", PlayerName(target, true), GetPlayerPing(target));
+		}
+	}
 	return 1;
 }
 
