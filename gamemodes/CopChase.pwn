@@ -480,7 +480,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.3-R1"
+#define SCRIPT_VERSION             			"5.7.4"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -1936,6 +1936,7 @@ enum ePlayerData
 	Email[321],
 	Country[64],
 	City[64],
+	AutoLogin,
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
 	TurkWhitelist,
 	ClaimedGift,
@@ -9598,8 +9599,8 @@ SavePlayer(playerid, bool:disconnect = false)
 
 	//Quest Save
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
-	SET `TurkWhitelist` = %d, `Country` = '%e', `GPCI` = '%e', `IP` = '%e', `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
-	PlayerInfo[playerid][TurkWhitelist], PlayerInfo[playerid][Country], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
+	SET `TurkWhitelist` = %d, `AutoLogin` = %d, `Country` = '%e', `GPCI` = '%e', `IP` = '%e', `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
+	PlayerInfo[playerid][TurkWhitelist], PlayerInfo[playerid][AutoLogin], PlayerInfo[playerid][Country], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 	PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Namechanges], PlayerInfo[playerid][ToysUnlocked]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
@@ -17883,9 +17884,13 @@ public OnPlayerConnect(playerid)
 
     PlayerInfo[playerid][Name] = PlayerNameEx(playerid);
 
-	TogglePlayerSpectating(playerid, true);
+	TogglePlayerSpectating(playerid, false);
 	SetPlayerVirtualWorld(playerid, 1);
 	TogglePlayerControllable(playerid, false);
+
+	new spawnLoc = random(2);
+	SetSpawnInfo(playerid, 0, 20066, LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2]+10.0, LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+    SpawnPlayer(playerid);
 
 	new Query[256];
 	mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", PlayerName(playerid)); 
@@ -17895,7 +17900,7 @@ public OnPlayerConnect(playerid)
 
 	new CamPos = ActiveLobbyMap;
 
-	SetPlayerPos(playerid, ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]+10.0);
+	//SetPlayerPos(playerid, ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]+10.0);
 	SetPlayerCameraPos(playerid,  ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]);
 	SetPlayerCameraLookAt(playerid, ConnectCameras[CamPos][0][0], ConnectCameras[CamPos][0][1], ConnectCameras[CamPos][0][2]);
 
@@ -18037,6 +18042,7 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 		cache_get_value_name(0, "Salt", PlayerInfo[playerid][Salt], 11);
 		cache_get_value_name(0, "IP", oldIP, 17);
 		cache_get_value_name(0, "GPCI", oldGPCI, 64);
+		cache_get_value_name_int(0, "AutoLogin", PlayerInfo[playerid][AutoLogin]);
 
 		//GetPlayerIp(playerid, oldIP, 17);
 		//gpci(playerid, oldGPCI, 64);
@@ -18047,7 +18053,7 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 		PlayerInfo[playerid][Player_Cache] = cache_save();
 		cache_unset_active();
 
-		if(strcmp(oldIP, PlayerInfo[playerid][IP]) || strcmp(oldGPCI, PlayerInfo[playerid][GPCI]))
+		if(PlayerInfo[playerid][AutoLogin] == 0 || strcmp(oldIP, PlayerInfo[playerid][IP]) || strcmp(oldGPCI, PlayerInfo[playerid][GPCI]))
 		{
 			new szStrN[512];
 			format(szStrN, 512, "{FFFFFF}Welcome back %s!\n{FFFFFF}This account is {00ff33}REGISTERED {FFFFFF}and in order to play with this account, you have to login first.", PlayerName(playerid, true));
@@ -18055,8 +18061,9 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 		}
 		else
 		{
-			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} You were logged in automatically because your info matches our records, welcome back!");
-			SetTimerEx("AutoLoginDelay", 500, false, "i", playerid);
+			LoadPlayerStats(playerid);
+			OnPlayerLogin(playerid);			
+			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} You were logged in automatically because your info matches our records, welcome back! {c9c9c9}(/tog autologin to disable)");
 		}
 	} 
 	else
@@ -18065,14 +18072,6 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 	   	format(szStrN, 512, "{FFFFFF}Welcome %s!\n{FFFFFF}This account is {ff0000}NOT REGISTERED {FFFFFF}and in order to play here, you have to register an account.", PlayerName(playerid, true));
 		Dialog_Show(playerid, REGISTER, DIALOG_STYLE_PASSWORD, "Register - Copchase", szStrN, "Register", "Quit");
 	}
-	return 1;
-}
-
-forward AutoLoginDelay(pid);
-public AutoLoginDelay(pid)
-{
-	LoadPlayerStats(pid);
-	OnPlayerLogin(pid);
 	return 1;
 }
 
@@ -21147,6 +21146,8 @@ public CrashCheck(playerid)
 
 public OnPlayerSpawn(playerid)
 {
+	if(PlayerInfo[playerid][LoggedIn] == false) return 1;
+
 	Spawning[playerid] = true;
 	SetPlayerWorldBounds(playerid, 20000.0000, -20000.0000, 20000.0000, -20000.0000); // resetting to defaults
 
@@ -21208,7 +21209,7 @@ public OnPlayerSpawn(playerid)
 	tazerEquipped[playerid] = false;
 	tackleMode[playerid] = false;
 
-	if(PlayerInfo[playerid][LoggedIn] == false) return Kick(playerid);
+	//if(PlayerInfo[playerid][LoggedIn] == false) return Kick(playerid);
 
 	if(!SpecPlayer[playerid][PutBack])
 	{
@@ -23050,7 +23051,7 @@ public OnPlayerLogin(playerid)
 	new spawnLoc = random(2);
 	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
-	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
+	//SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
     
 	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM `PlayerToys` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]); 
 	mysql_tquery(Database, Query, "OnLoadToyData", "dd", playerid, Corrupt_Check[playerid]);
@@ -26238,7 +26239,18 @@ CMD:tog(playerid, params[])
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You will now see Global OOC chat.");
 		}
 	}
-	if(!strcmp(option, "dchat"))
+	else if(!strcmp(option, "autologin"))
+	{
+		if(PlayerInfo[playerid][AutoLogin] == 1){
+			PlayerInfo[playerid][AutoLogin] = 0;
+			SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You will no longer automatically be logged in upon connecting to the server.");
+		}
+		else{
+			PlayerInfo[playerid][AutoLogin] = 1;
+			SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You will now be automatically logged in when connected if your info matches our records.");
+		}
+	}
+	else if(!strcmp(option, "dchat"))
 	{
 	    if(DonatorChatOn[playerid] == true)
 		{
@@ -45260,22 +45272,29 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 //strcat(update, "{00FF00}[+]{ffffff} \n");
 //strcat(update, "{FFFF00}[~]{ffffff} \n");
 //strcat(update, "{FF0000}[-]{ffffff} \n");
+
+CMD:playsound(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new soundID;
+	if(sscanf(params, "i", soundID)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] playsound (sound ID - check wiki for sound list)");
+
+	PlayerPlaySound(playerid, soundID, 0.0, 0.0, 0.0);
+	return 1;
+}
+
 CMD:update(playerid)
 {
     new update[2500];
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}(/leavewar){ffffff} so players can now leave war but only if there is another online member to replace with.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}(/findproperty){ffffff} to show you a list of the unpurchased properties.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}(/buyparachute){ffffff} so you can buy a parachute in-game, and it is also available in /tools.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added tool kits in (/carequipment), so you can just take it from your trunk with (/cartake) when your vehicle is totalled.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Using (/dragout) without any parameters will now attempt to dragout the nearest fugitive to you.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} /requestcar can no longer be used before 20 percentage of the game progress.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Modified /createclan a bit, so it's now easier to use.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where Assault Rifles won't be equipped upon receiving your loadout.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where some players couldn't use the OOC chat.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where clan war points would be duplicated.\n");
+    strcat(update, "{00FF00}[+]{ffffff} (finally) {FFFF00}REVAMPED FUGITIVE SELECTION{ffffff} - This is a big topic so please read about it on our (/discord).\n");
+    strcat(update, "{00FF00}[+]{ffffff} {FFFF00}MULTI CLAN WAR SYSTEM{ffffff} - Multiple clan wars can now be played at the same time! The current maximum is 3 wars.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/tog autologin{ffffff} to turn off auto login because it seemed to glitch some players out.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/bountyonall{ffffff} to set a bounty for all players on the server.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed the (/leavewar) command glitching out for a specific clan war team.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} The 'Legend' and 'O.G.' tags not showing up should now be fixed.\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -45997,7 +46016,7 @@ CMD:bountyonall(playerid, const params[])
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	new amount, text[16], TotalAmount;
 	
-	if(sscanf(params, "is[16](-1)", amount, text))
+	if(sscanf(params, "iS()[16]", amount, text))
 	{
 		SendClientMessage(playerid, COLOR_GREY, "[USAGE] bountyonall (amount)");
 		SendClientMessage(playerid, COLOR_GREY, "You'll be asked to confirm after typing the amount.");
@@ -46007,9 +46026,9 @@ CMD:bountyonall(playerid, const params[])
 	new count = 0;
 	foreach(new i : Player)
 	{
-		if(!IsPlayerConnected(i))
+		if(PlayerInfo[i][LoggedIn] == true)
 		{
-			if(PlayerInfo[i][LoggedIn] == true)
+			if(PlayerInfo[i][Donator] < 4)
 			{
 				count++;
 			}
@@ -46028,13 +46047,16 @@ CMD:bountyonall(playerid, const params[])
 
 	if(!strcmp(text, "confirm"))
 	{
-		PlayerInfo[playerid][Tokens] -= amount;
+		PlayerInfo[playerid][Tokens] -= TotalAmount;
 		foreach(new i : Player)
 		{
 			if(PlayerInfo[i][LoggedIn] == true)
 			{
-				PlayerInfo[i][Bounty] += amount;
-				SendClientMessageEx(i, COLOR_GREEN, "[BOUNTY]{FFFFFF} %s has placed a %d bounty on everyone. (Total spent: %d)", PlayerName(playerid, true), amount, TotalAmount);
+				if(PlayerInfo[i][Donator] < 4)
+				{
+					PlayerInfo[i][Bounty] += amount;
+					SendClientMessageEx(i, COLOR_GREEN, "[BOUNTY]{FFFFFF} %s has placed a %d-token bounty on everyone. (Total spent: %d | /bounties)", PlayerName(playerid, true), amount, TotalAmount);
+				}
 			}
 		}
 	}
@@ -50510,6 +50532,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
 		cache_get_value_name_int(0, "ClaimedGift", PlayerInfo[playerid][ClaimedGift]);
 		cache_get_value_name_int(0, "Kills", PlayerInfo[playerid][Kills]);
+		cache_get_value_name_int(0, "AutoLogin", PlayerInfo[playerid][AutoLogin]);
 		cache_get_value_name_int(0, "Deaths", PlayerInfo[playerid][Deaths]);
 		cache_get_value_name_int(0, "MVPs", PlayerInfo[playerid][MVPs]);
 		cache_get_value_name_int(0, "Bounty", PlayerInfo[playerid][Bounty]);
