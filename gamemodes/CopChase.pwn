@@ -37424,18 +37424,20 @@ public OnPlayerDeath(playerid, killerid, reason)
 		if(playerid != killerid)
 		{
 			TogglePlayerSpectating(playerid, true);
-			new Float:pPos[3], Float:pBehPos[3], Float:kPos[3];
+			new Float:pPos[3], Float:pBehPos[3], Float:kPos[3], Float:angle[2];
 			GetPosBehindPlayer(playerid, pBehPos[0], pBehPos[1], pBehPos[2], 1.0);
 			GetPlayerPos(playerid, pPos[0], pPos[1], pPos[2]);
 			GetPlayerPos(killerid, kPos[0], kPos[1], kPos[2]);
+			GetPlayerFacingAngle(killerid, angle[0]);
+            angle[1] = angle[0] + 180;
+            SetPlayerFacingAngle(playerid, angle[1]);
 
 			new pingCheck = GetPlayerPing(playerid);
-
 			InterpolateCameraPos(playerid, pBehPos[0], pBehPos[1], pBehPos[2] + 0.75, kPos[0], kPos[1], kPos[2] + 0.75, 500, CAMERA_MOVE);
-			InterpolateCameraLookAt(playerid, pPos[0], pPos[1], pPos[2] + 0.7, kPos[0], kPos[1], kPos[2] + 0.7, 500+pingCheck, CAMERA_MOVE);
-			SetTimerEx("PlayerSpectatePlayerDelayed", 400+pingCheck, false, "dd", playerid, killerid);
+			//InterpolateCameraLookAt(playerid, pPos[0], pPos[1], pPos[2] + 0.7, kPos[0], kPos[1], kPos[2] + 0.7, 500+pingCheck, CAMERA_MOVE);
+			SetTimerEx("PlayerSpectatePlayerDelayed", 1250+pingCheck, false, "dd", playerid, killerid);
 			//PlayerSpectatePlayer(playerid, killerid);
-			SetTimerEx("DMSpecOff", 2000+pingCheck, false, "i", playerid);
+			SetTimerEx("DMSpecOff", 3000+pingCheck, false, "i", playerid);
 		}
 
 		SendClientMessageEx(killerid, COLOR_GREEN, "[KILL] You killed player %s!", PlayerName(playerid, true));
