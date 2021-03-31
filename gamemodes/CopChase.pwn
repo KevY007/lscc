@@ -43588,9 +43588,11 @@ CMD:grantfugitive(playerid, const params[])
 	PlayerInfo[targetid][GrantFugitive] = !PlayerInfo[targetid][GrantFugitive];
 
 	if(PlayerInfo[targetid][GrantFugitive])
-		SendClientMessageEx(playerid, COLOR_LIMEGREEN, "You have granted fugitive to %s, they will be fugitive if slots available.", PlayerName(targetid));
+		SendClientMessageEx(playerid, COLOR_LIMEGREEN, "You have granted fugitive to %s - they will be fugitive if slots are available.", PlayerName(targetid));
 	else
-		SendClientMessageEx(playerid, COLOR_RED, "You have removed grantfugitive from %s.", PlayerName(targetid));
+		SendClientMessageEx(playerid, COLOR_RED, "You have removed the 'grantfugitive' permission from %s.", PlayerName(targetid));
+
+	ResetFugitiveChance(targetid);
 	
 	return 1;
 }
