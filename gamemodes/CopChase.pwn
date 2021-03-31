@@ -37743,12 +37743,12 @@ public CameraSHIT(playerid, Float:x, Float:y, Float:z, killerid)
 {
 	new Float:fuckX, Float:fuckY, Float:fuckZ;
 	GetPlayerCameraPos(playerid, fuckX, fuckY, fuckZ);
-	if(!floatcmp(fuckX, x) && !floatcmp(fuckY, y) && !floatcmp(fuckZ, z))
+	if(!floatcmp(fuckX, x) || !floatcmp(fuckY, y) || !floatcmp(fuckZ, z))
 	{
 		KillTimer(CameraShit[playerid]);
 		printf("كسمك");
 		SetTimerEx("PlayerSpectatePlayerDelayed", 400, false, "dd", playerid, killerid);
-		SetTimerEx("DMSpecOff", 400 , false, "i", playerid);
+		SetTimerEx("DMSpecOff", 2000, false, "i", playerid);
 	}
 	return 1;
 }
@@ -45181,6 +45181,27 @@ CMD:cough(playerid, const params[])
 		}
 	}
 	Action(playerid, "coughs some Chinese blood on the people near him/her.");
+	return 1;
+}
+
+CMD:fart(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	new Float:meters;
+	if(sscanf(params, "f", meters)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE: {FFFFFF}/fart <meters>");
+	new Float:pos[3];
+	GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][Admin] < 6)
+		{
+			if(IsPlayerInRangeOfPoint(i, meters, pos[0], pos[1], pos[2]))
+			{
+				ApplyAnimation(i,"ped","gas_cwr",4.1,1,1,1,0,0,0);
+			}
+		}
+	}
+	Action(playerid, "farts and the fart turns out to be poisonous.");
 	return 1;
 }
 
