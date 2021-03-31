@@ -31072,7 +31072,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);					
 					ShowPlayerRewards(playerid, "+1 SCORE~n~+5 TOKENS~n~+0.4% FUG. CHANCE", 3000);
-					IncreaseFugitiveChance(KillAssist[damagedid][0], 0.4);
+					IncreaseFugitiveChance(playerid, 0.4);
 					SetWantedLevel(playerid, 6);
 				}
 				else if(PlayerInfo[playerid][currentTeam] == 1)
@@ -31110,7 +31110,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);
 					ShowPlayerRewards(playerid, "+1 SCORE~n~+5 TOKENS~n~+0.4% FUG. CHANCE", 3000);
-					IncreaseFugitiveChance(KillAssist[damagedid][0], 0.4);
+					IncreaseFugitiveChance(playerid, 0.4);
 					SetWantedLevel(damagedid, 0);
 
 					if(gameMap == GMAP_BOMBS)
@@ -32591,6 +32591,9 @@ new SpeedyCars[4] = { 541, 402, 411, 451 };
 
 IncreaseFugitiveChance(playerid, Float:amount)
 {
+	if(!IsPlayerConnected(playerid)) return 0;
+	if(amount <= 0.0) return 0;
+ 
 	if(floatcmp(floatadd(PlayerInfo[playerid][FugitiveChance], amount), 100.0) >= 0) PlayerInfo[playerid][FugitiveChance] = 100.0;
 	else PlayerInfo[playerid][FugitiveChance] = floatadd(PlayerInfo[playerid][FugitiveChance], amount);
 
