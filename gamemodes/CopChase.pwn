@@ -7765,8 +7765,9 @@ VehiclePrice(modelid)
 		case 470: price = 22500;
 		case 427: price = 13500;
 		case 421: price = 4500;
+		case 402: price = 100000;
 
-		case 402, 415, 451, 541: price = 69696969;
+		case 415, 451, 541: price = 69696969;
 
 		// Fugitive crap....
 
@@ -9166,10 +9167,13 @@ bool:HasUnlockedCar(playerid, model)
 				{
 					if(IsNumeric(sploded[n]))
 					{
-						if(model == strval(sploded[n]))
+						if(model != 402 && model != 541 && model != 451 && model != 415)
 						{
-							toret = true;
-							break;
+							if(model == strval(sploded[n]))
+							{
+								toret = true;
+								break;
+							}
 						}
 					}
 				}
@@ -14672,7 +14676,8 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 	  		if(modelid == 540 && PlayerInfo[playerid][Score] < 7000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 7000 score for Patriot");
 	  		if(modelid == 528 && PlayerInfo[playerid][Score] < 8000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 8000 score for FBI Truck");
 	  		if(modelid == 560 && PlayerInfo[playerid][Score] < 10000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 10,000 score for Sultan");
-	        SendClientMessageEx(playerid, COLOR_GREEN, "Cop vehicle changed to %s", GetVehicleNameFromModelEx(modelid, 1));
+	        if(modelid == 402 && (PlayerInfo[playerid][Donator] < 3 || PlayerInfo[playerid][Score] < 10000)) return SendClientMessageEx(playerid, COLOR_RED, "This car requires 10,000 score AND gold donator!");
+			SendClientMessageEx(playerid, COLOR_GREEN, "Cop vehicle changed to %s", GetVehicleNameFromModelEx(modelid, 1));
 	        PlayerInfo[playerid][CopCar] = modelid;
 	    }
 	    else SendClientMessage(playerid, 0xFF0000FF, "Canceled Cop Vehicle selection");
@@ -14685,12 +14690,13 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 		if(modelid == 540 && PlayerInfo[playerid][Score] < 7000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 7000 score for Patriot");
 		if(modelid == 528 && PlayerInfo[playerid][Score] < 8000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 8000 score for FBI Truck");
 		if(modelid == 560 && PlayerInfo[playerid][Score] < 10000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 10,000 score for Sultan");
+		if(modelid == 402 && (PlayerInfo[playerid][Donator] < 3 || PlayerInfo[playerid][Score] < 10000)) return SendClientMessageEx(playerid, COLOR_RED, "This car requires 10,000 score AND gold donator!");
 		if(!response) return SendClientMessageEx(playerid, 0xFF0000FF, "Canceled Car Buy menu");
 		if(HasUnlockedCarEx(playerid, modelid) == true) return SendClientMessageEx(playerid, COLOR_RED, "Already unlocked this car!");
 		selectionID[playerid] = modelid;
 		new szMsg[256];
 
-		if(modelid == 402 || modelid == 541 || modelid == 451 || modelid == 415) return SendClientMessageEx(playerid, COLOR_RED, "Sorry, you can't buy this vehicle at the moment!!");
+		if(modelid == 541 || modelid == 451 || modelid == 415) return SendClientMessageEx(playerid, COLOR_RED, "Sorry, you can't buy this vehicle at the moment!!");
 
 		if(PlayerInfo[playerid][Donator] < 5)
 		{
@@ -14732,6 +14738,7 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 		if(!response) return SendClientMessageEx(playerid, 0xFF0000FF, "Canceled clan car transfer menu.");
 
 		if(HasUnlockedCarEx(playerid, modelid) == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not unlocked this car!");
+		if(modelid == 541 || modelid == 451 || modelid == 415 || modelid == 402) return SendClientMessageEx(playerid, COLOR_RED, "Nice try, asswipe, but this car can't be transfered to a clan.");
 
 		if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any clan!");
 		if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this!");
@@ -22715,7 +22722,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	new spawnLoc = random(2);
 	SetSpawnInfo(playerid, 0, 20066, LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
-	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
+	//SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
 	SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
 
 	SendClientMessage(playerid, COLOR_ACMD, "SERVER: For security measures, please enter your e-mail using {ffff00}/email{FF413B}.");
@@ -26617,6 +26624,7 @@ ShowGoldDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Receive an M4 as president in Protect the President\n");
 	strcat(tutStr, "{FFD70F}Ability to buy nitrous as a cop in copchase.\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Rhino & Hunter in Freeroam\n");
+    strcat(tutStr, "{FFD70F}Ability to purchase & use Buffalo as a cop.\n");       
     strcat(tutStr, "{FFD70F}Ability to change vehicle's color at any time\n");
     strcat(tutStr, "{FFD70F}Ability to select specific fugitive skins as cop\n");
     strcat(tutStr, "{FFD70F}Moderately higher chance of spawning as a fugitive\n");
@@ -32609,10 +32617,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	}
 
 	new Iterator:gamePlayers<MAX_PLAYERS>;
-	new Iterator:Donators<MAX_PLAYERS>;
-	new Iterator:DonatorsProcessed<MAX_PLAYERS>;
-	Iter_Clear(Donators);
-	Iter_Clear(DonatorsProcessed);
 	Iter_Clear(Fugitives);
 	Iter_Clear(Cops);
 
@@ -32703,7 +32707,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 					SpawnPlayer(i);
 				}
 				Iter_Add(gamePlayers, i);
-				if((PlayerInfo[i][Donator] && PlayerInfo[i][DonatorSpawning]) || PlayerInfo[i][GrantFugitive]) Iter_Add(Donators, i);
+				//if((PlayerInfo[i][Donator] && PlayerInfo[i][DonatorSpawning]) || PlayerInfo[i][GrantFugitive]) Iter_Add(Donators, i);
 				PlayerInfo[i][InFreeroam] = false;
 				PlayerInfo[i][InParkour] = false;
 				inDM[i] = -1;
@@ -32982,7 +32986,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		if(model == 540 && PlayerInfo[player][Score] < 7000) model = -1;
 		if(model == 528 && PlayerInfo[player][Score] < 8000) model = -1;
 		if(model == 560 && PlayerInfo[player][Score] < 10000) model = -1;
-		
+		if(model == 402 && (PlayerInfo[player][Donator] < 3 || PlayerInfo[player][Score] < 10000)) model = -1;
+
 		if(model < 400 || model > 611) model = 596;
 
 		if(GameModifier[MONSTER_MODE]) // monster mode = all cops get monster trucks
@@ -45313,6 +45318,8 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/bountyonall{ffffff} to set a bounty for all players on the server.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed the (/leavewar) command glitching out for a specific clan war team.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} The 'Legend' and 'O.G.' tags not showing up should now be fixed.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Buffalo now requires gold donator+ and 10,000 score to be purchased at a price of 100,000 tokens.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where clan leaders could transfer 'special' sports cars (Bullet, Cheetah...) to their clan for ANYONE to use.\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
