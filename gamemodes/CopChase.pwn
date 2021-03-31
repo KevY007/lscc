@@ -2674,8 +2674,8 @@ new SongRequests[MAX_SONG_REQUESTS][EDJSongData];
 new Text:txtAnimTester;
 
 new Text:DateTimeTD[2];
-new Text:LogoText;
 new Text:LSCCGameTD[6];
+new Text:LSCC_Intro[4];
 
 new Text:blindfoldTD;
 
@@ -12003,17 +12003,47 @@ public OnGameModeInit()
 	TextDrawFont(DateTimeTD[1], 3);
 	TextDrawSetProportional(DateTimeTD[1], 1);	
 
-	LogoText = TextDrawCreate(160.799972, 0.0, "mdl-1555:logo");
-	TextDrawLetterSize(LogoText, 0.000000, 0.000000);
-	TextDrawTextSize(LogoText, 375.000000, 297.000000);
-	TextDrawAlignment(LogoText, 1);
-	TextDrawColor(LogoText, -1);
-	TextDrawSetShadow(LogoText, 0);
-	TextDrawSetOutline(LogoText, 0);
-	TextDrawBackgroundColor(LogoText, 255);
-	TextDrawFont(LogoText, 4);
-	TextDrawSetProportional(LogoText, 0);
-	TextDrawSetShadow(LogoText, 0);
+	// logo shit here
+	LSCC_Intro[0] = TextDrawCreate(-3.000018, -3.044437, "loadsc1:loadsc1");
+	TextDrawTextSize(LSCC_Intro[0], 652.000000, 453.000000);
+	TextDrawAlignment(LSCC_Intro[0], 1);
+	TextDrawColor(LSCC_Intro[0], -1);
+	TextDrawSetShadow(LSCC_Intro[0], 0);
+	TextDrawBackgroundColor(LSCC_Intro[0], 255);
+	TextDrawFont(LSCC_Intro[0], 4);
+	TextDrawSetProportional(LSCC_Intro[0], 0);
+	TextDrawSetSelectable(LSCC_Intro[0], true);
+
+	LSCC_Intro[1] = TextDrawCreate(60.500095, 58.729736, "Los");
+	TextDrawLetterSize(LSCC_Intro[1], 1.074668, 4.979189);
+	TextDrawAlignment(LSCC_Intro[1], 1);
+	TextDrawColor(LSCC_Intro[1], -1);
+	TextDrawSetShadow(LSCC_Intro[1], 0);
+	TextDrawSetOutline(LSCC_Intro[1], 2);
+	TextDrawBackgroundColor(LSCC_Intro[1], 255);
+	TextDrawFont(LSCC_Intro[1], 0);
+	TextDrawSetProportional(LSCC_Intro[1], 1);
+
+	LSCC_Intro[2] = TextDrawCreate(123.432960, 64.929656, "Santos");
+	TextDrawLetterSize(LSCC_Intro[2], 1.026666, 4.299173);
+	TextDrawAlignment(LSCC_Intro[2], 1);
+	TextDrawColor(LSCC_Intro[2], -1);
+	TextDrawSetShadow(LSCC_Intro[2], 0);
+	TextDrawSetOutline(LSCC_Intro[2], 2);
+	TextDrawBackgroundColor(LSCC_Intro[2], 255);
+	TextDrawFont(LSCC_Intro[2], 0);
+	TextDrawSetProportional(LSCC_Intro[2], 1);
+
+	LSCC_Intro[3] = TextDrawCreate(78.099571, 104.251884, "Copchase");
+	TextDrawLetterSize(LSCC_Intro[3], 1.026666, 4.299173);
+	TextDrawTextSize(LSCC_Intro[3], 1.000000, 0.000000);
+	TextDrawAlignment(LSCC_Intro[3], 1);
+	TextDrawColor(LSCC_Intro[3], 696385535);
+	TextDrawSetShadow(LSCC_Intro[3], 0);
+	TextDrawSetOutline(LSCC_Intro[3], 2);
+	TextDrawBackgroundColor(LSCC_Intro[3], 255);
+	TextDrawFont(LSCC_Intro[3], 0);
+	TextDrawSetProportional(LSCC_Intro[3], 1);	
  
 	LSCCGameTD[0] = TextDrawCreate(530.999572, 379.985168, "Los");
 	TextDrawLetterSize(LSCCGameTD[0], 0.505333, 1.998221);
@@ -14911,9 +14941,13 @@ public OnPlayerModelSelection(playerid, response, listid, modelid)
 	{
 	    if(response)
 	    {
+			PlayerInfo[playerid][AutoJoin] = true;
 			PlayerInfo[playerid][FugitiveSkin] = modelid;
 			SendClientMessageEx(playerid, -1, "Your default fugitive skin has been set to {FFFF00}%d{ffffff}.", modelid);
 			SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} You can always change this with the {ffff00}/skin{ffffff} command.");
+			SendClientMessageEx(playerid, -1, "");
+			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} Thank you very much for choosing {ffffff}Los Santos Copchase{BBBBFF}. We hope you will enjoy!");
+			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} For any questions use {ffffff}/helpme{BBBBFF}, & to report rulebreakers use {ffffff}/report.");
 	    }
 	    else 
 		{
@@ -16466,7 +16500,7 @@ public OnPlayerFinishedDownloading(playerid, virtualworld)
 {
 	if(PlayerInfo[playerid][LoggedIn] == false)
 	{
-		//TextDrawShowForPlayer(playerid, LogoText);
+		//HideIntroTextdraws(playerid);
 
      	KillTimer(PlayerInfo[playerid][LoginTimer]);
 	    TogglePlayerSpectating(playerid, true);
@@ -16805,6 +16839,7 @@ new Float:DEFAULT_FUGI_CHANCE = 10.0;
 
 public OnPlayerConnect(playerid)
 {
+	changeLSCCIntroPic();
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
 	isHitmarkerShown[playerid] = false;
@@ -16815,6 +16850,8 @@ public OnPlayerConnect(playerid)
 	LastMapShown[playerid] = 0;
 	JammerCooldown[playerid] = 0;
 	LottoCooldown[playerid] = 0;
+
+	PlayerInfo[playerid][HasReadTutorial] = false;
 
 	//WinterCap[playerid] = true;
 	KillAssist[playerid] = {-1, -1};
@@ -17209,7 +17246,7 @@ public OnPlayerConnect(playerid)
 	InitMappings(playerid);
 	pDrunkLevelLast[playerid] = 0;
 
-	//TextDrawShowForPlayer(playerid, LogoText);
+	//HideIntroTextdraws(playerid);
 
 	ResetPlayerDamages(playerid);
 	if(Iter_Contains(DerbyPlayers, playerid)) Iter_Remove(DerbyPlayers, playerid);
@@ -17912,8 +17949,6 @@ public OnPlayerConnect(playerid)
 	new Query[256];
 	mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", PlayerName(playerid)); 
 	mysql_pquery(Database, Query, "OnPlayerAccountCheck", "dd", playerid, Corrupt_Check[playerid]);
-	
-	//TextDrawShowForPlayer(playerid, LogoText);
 
 	new CamPos = ActiveLobbyMap;
 
@@ -18054,13 +18089,16 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 	if(corrupt_check != Corrupt_Check[playerid]) return Kick(playerid);
 	if (cache_num_rows())
 	{ 
-		new oldIP[17], oldGPCI[64];
+		new oldIP[17], oldGPCI[64], tempTUT = 0;
 		cache_get_value_name(0, "Password", PlayerInfo[playerid][Password], 65);
 		cache_get_value_name(0, "Salt", PlayerInfo[playerid][Salt], 11);
 		cache_get_value_name(0, "IP", oldIP, 17);
 		cache_get_value_name(0, "GPCI", oldGPCI, 64);
 		cache_get_value_name_int(0, "AutoLogin", PlayerInfo[playerid][AutoLogin]);
+		cache_get_value_name_int(0, "HasReadTutorial", tempTUT);
 
+		if(tempTUT > 0) PlayerInfo[playerid][HasReadTutorial] = true;
+		else PlayerInfo[playerid][HasReadTutorial] = false;
 		//GetPlayerIp(playerid, oldIP, 17);
 		//gpci(playerid, oldGPCI, 64);
 
@@ -18070,14 +18108,16 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 		PlayerInfo[playerid][Player_Cache] = cache_save();
 		cache_unset_active();
 
-		if(PlayerInfo[playerid][AutoLogin] == 0 || strcmp(oldIP, PlayerInfo[playerid][IP]) || strcmp(oldGPCI, PlayerInfo[playerid][GPCI]))
+		if(PlayerInfo[playerid][AutoLogin] == 0 || !PlayerInfo[playerid][HasReadTutorial] || strcmp(oldIP, PlayerInfo[playerid][IP]) || strcmp(oldGPCI, PlayerInfo[playerid][GPCI]))
 		{
 			new szStrN[512];
 			format(szStrN, 512, "{FFFFFF}Welcome back %s!\n{FFFFFF}This account is {00ff33}REGISTERED {FFFFFF}and in order to play with this account, you have to login first.", PlayerName(playerid, true));
 			Dialog_Show(playerid, LOGIN, DIALOG_STYLE_PASSWORD, "Login - Copchase", szStrN, "Login", "Quit");
+			ShowIntroTextdraws(playerid);
 		}
 		else
 		{
+			GameTextForPlayer(playerid, "~w~Welcome back to~n~~b~~h~Los~b~~h~Santos ~b~~h~Copchase!", 3000, 4);
 			LoadPlayerStats(playerid);
 			OnPlayerLogin(playerid);			
 			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} You were logged in automatically because your info matches our records, welcome back! {c9c9c9}(/tog autologin to disable)");
@@ -21524,6 +21564,13 @@ AFKCheck(playerid)
 	return 1;
 }
 
+stock changeLSCCIntroPic()
+{
+	// CHANGING THE LOADING SCREEN IMAGE ON LOGIN/REGISTER
+	new possibleScreens[8] = {1,3,5,6,8,10,11,14};
+	new randScr = possibleScreens[random(7)];
+	TextDrawSetString(LSCC_Intro[0], sprintf("loadsc%d:loadsc%d", randScr, randScr));
+}
 forward MinuteUpdateTimer();
 public MinuteUpdateTimer()
 {
@@ -22633,6 +22680,22 @@ public SendMSG()
     SendClientMessageToAllEx(COLOR_LIGHTYELLOW, RandomMSG[randMSG]);
 }
 
+HideIntroTextdraws(playerid)
+{
+	for(new i = 0 ; i < 4 ; i++)
+	{
+		TextDrawHideForPlayer(playerid, LSCC_Intro[i]);
+	}
+	return 1;
+}
+ShowIntroTextdraws(playerid)
+{
+	for(new i = 0 ; i < 4 ; i++)
+	{
+		TextDrawShowForPlayer(playerid, LSCC_Intro[i]);
+	}
+	return 1;	
+}
 
 forward public OnPlayerRegister(playerid, corrupt_check);
 public OnPlayerRegister(playerid, corrupt_check)
@@ -22643,7 +22706,8 @@ public OnPlayerRegister(playerid, corrupt_check)
 
  	PlayerInfo[playerid][ID] = cache_insert_id();
 
-	//TextDrawHideForPlayer(playerid, LogoText);
+	// maybe move this to after skin is selected
+	// HideIntroTextdraws(playerid);
 
 	gpci(playerid, PlayerInfo[playerid][GPCI], 41);
 
@@ -22651,6 +22715,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	mysql_format(Database, Query, 512, "UPDATE `Accounts` SET `IP` = '%e', `GPCI` = '%e' WHERE `ID` = %d", PlayerInfo[playerid][IP], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][ID]);
 	mysql_tquery(Database, Query);
 
+	PlayerInfo[playerid][HasReadTutorial] = false;
     PlayerInfo[playerid][LoggedIn] = true;
     PlayerInfo[playerid][_2FA_Enabled] = false;
 	PlayerInfo[playerid][LoginTick] = GetTickCount();
@@ -22720,10 +22785,10 @@ public OnPlayerRegister(playerid, corrupt_check)
 
 	//ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
 			
-	ShowPlayerTutorial(playerid, 1); // starting tutorial
+	/*ShowPlayerTutorial(playerid, 1); // starting tutorial
 	IsInTutorial[playerid] = true;
 	SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Please read this short tutorial to help you get started.");
-	SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Click NEXT once you read this panel.");
+	SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Click NEXT once you read this panel.");*/
 
 	EvadeCheck(playerid);
 
@@ -22731,22 +22796,25 @@ public OnPlayerRegister(playerid, corrupt_check)
 	format(req, sizeof(req),"www.ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
 	//printf("IPLOC REQUEST: %s", req);
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
+	GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
 
 	new spawnLoc = random(2);
 	SetSpawnInfo(playerid, 0, 20066, LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
 	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
-	SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
+	/*SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
 
 	SendClientMessage(playerid, COLOR_ACMD, "SERVER: For security measures, please enter your e-mail using {ffff00}/email{FF413B}.");
 	SendClientMessage(playerid, COLOR_ACMD, "SERVER: To secure your account even further, please consider enabling {ffff00}two-factor authentification (/2fa)!");
 
-	GameTextForPlayer(playerid, "/help + /rules to get started", 3000, 6);
+	GameTextForPlayer(playerid, "/help + /rules to get started", 3000, 6);*/
 	return 1;
 }
 
 public OnPlayerCommandPerformed(playerid,cmdtext[], success)
 {
+	if(IsInTutorial[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use commands before finishing the tutorial!");
+
 	PlayerAFK[playerid] = 0;
 	if(strcmp(cmdtext, "/changepass", true, 10) && strcmp(cmdtext, "/anany_sikerim_orospu_cocugu", true, 10) && strcmp(cmdtext, "o") && (strcmp(cmdtext, "/iamabot", true, 6) && !Iter_Contains(Bots, playerid)))
 	{
@@ -22889,7 +22957,7 @@ public OnPlayerLogin(playerid)
 
 	StopAudioStreamForPlayer(playerid); // stop the login music
 
-	//TextDrawHideForPlayer(playerid, LogoText);
+	HideIntroTextdraws(playerid);
 
 	foreach(new p : Player)
 	{
@@ -23157,10 +23225,12 @@ public OnPlayerLogin(playerid)
 
 	if(PlayerInfo[playerid][HasReadTutorial] == false)
 	{
+		ShowIntroTextdraws(playerid);
+		PlayerInfo[playerid][AutoJoin] = false;
+
 		ShowPlayerTutorial(playerid, 1); // starting tutorial
 		IsInTutorial[playerid] = true;
-		SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} You haven't read the new tutorial yet!");
-		SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Have a read through this, you might learn something new.");
+		SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Please read this short tutorial before continuing!");
 		SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Click NEXT to switch pages and close the tutorial.");
 	}
 
@@ -39038,13 +39108,18 @@ public OnPlayerClickTextDraw(playerid, Text:clickedid)
 	if(clickedid == TutorialPanel2[18])
 	{
 		CloseTutorialPanel(playerid);
-		PlayerInfo[playerid][HasReadTutorial] = true;
-		IsInTutorial[playerid] = false;
-		CancelSelectTextDraw(playerid);
+		if(PlayerInfo[playerid][HasReadTutorial] == false)
+		{
+			PlayerInfo[playerid][HasReadTutorial] = true;
+			IsInTutorial[playerid] = false;
+			CancelSelectTextDraw(playerid);
+			HideIntroTextdraws(playerid);
+
+			if(PlayerInfo[playerid][FugitiveSkin] == 264)
+				ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
+		}
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Thank you for reading the tutorial!");		
 
-		if(PlayerInfo[playerid][FugitiveSkin] == 264)
-			ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
 	}
 }
 
@@ -45355,8 +45430,10 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} {FFFF00}MULTI CLAN WAR SYSTEM{ffffff} - Multiple clan wars can now be played at the same time! The current maximum is 3 wars.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/tog autologin{ffffff} to turn off auto login because it seemed to glitch some players out.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/bountyonall{ffffff} to set a bounty for all players on the server.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added some new textdraws to the login/register screen for aesthetic purposes. :)\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed the (/leavewar) command glitching out for a specific clan war team.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} The 'Legend' and 'O.G.' tags not showing up should now be fixed.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} \"Ironed\" out the registration system a bit & fixed some bugs where newly-registered players wouldn't be shown the tutorial and skin selection.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Buffalo now requires gold donator+ and 10,000 score to be purchased at a price of 100,000 tokens.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where clan leaders could transfer 'special' sports cars (Bullet, Cheetah...) to their clan for ANYONE to use.\n");
 
