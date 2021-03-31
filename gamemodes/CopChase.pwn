@@ -269,6 +269,8 @@ new bool:WasInCopchase[MAX_PLAYERS];
 
 new bool:DMStatus = true;
 
+new CameraShit[MAX_PLAYERS];
+
 new PlayerAFK[MAX_PLAYERS],
 	Float:PlayerCurrentPos[MAX_PLAYERS][3];
 
@@ -37426,18 +37428,19 @@ public OnPlayerDeath(playerid, killerid, reason)
 			TogglePlayerSpectating(playerid, true);
 			new Float:pPos[3], Float:pBehPos[3], Float:kPos[3], Float:angle[2];
 			GetPosBehindPlayer(playerid, pBehPos[0], pBehPos[1], pBehPos[2], 1.0);
+			GetPlayerFacingAngle(killerid, angle[0]);
+			angle[1] = angle[0] + 180;
+			SetPlayerFacingAngle(playerid, angle[1]);
 			GetPlayerPos(playerid, pPos[0], pPos[1], pPos[2]);
 			GetPlayerPos(killerid, kPos[0], kPos[1], kPos[2]);
-			GetPlayerFacingAngle(killerid, angle[0]);
-            angle[1] = angle[0] + 180;
-            SetPlayerFacingAngle(playerid, angle[1]);
 
 			new pingCheck = GetPlayerPing(playerid);
+
 			InterpolateCameraPos(playerid, pBehPos[0], pBehPos[1], pBehPos[2] + 0.75, kPos[0], kPos[1], kPos[2] + 0.75, 500, CAMERA_MOVE);
-			//InterpolateCameraLookAt(playerid, pPos[0], pPos[1], pPos[2] + 0.7, kPos[0], kPos[1], kPos[2] + 0.7, 500+pingCheck, CAMERA_MOVE);
-			SetTimerEx("PlayerSpectatePlayerDelayed", 1250+pingCheck, false, "dd", playerid, killerid);
-			//PlayerSpectatePlayer(playerid, killerid);
-			SetTimerEx("DMSpecOff", 3000+pingCheck, false, "i", playerid);
+			InterpolateCameraLookAt(playerid, pPos[0], pPos[1], pPos[2] + 0.7, kPos[0], kPos[1], kPos[2] + 0.7, 500+pingCheck, CAMERA_MOVE);
+			/*SetTimerEx("PlayerSpectatePlayerDelayed", 1250+pingCheck, false, "dd", playerid, killerid);
+			SetTimerEx("DMSpecOff", 3000+pingCheck, false, "i", playerid);*/
+			CameraShit[playerid] = SetTimerEx("CameraSHIT", 250, true, "ifffi", playerid, kPos[0], kPos[1], kPos[2], killerid);
 		}
 
 		SendClientMessageEx(killerid, COLOR_GREEN, "[KILL] You killed player %s!", PlayerName(playerid, true));
@@ -37733,6 +37736,21 @@ public DMSpecOff(playerid)
     TogglePlayerSpectating(playerid, false);
 	SetCameraBehindPlayer(playerid);
     return 1;
+}
+
+forward public CameraSHIT(playerid, Float:x, Float:y, Float:z, killerid);
+public CameraSHIT(playerid, Float:x, Float:y, Float:z, killerid)
+{
+	new Float:fuckX, Float:fuckY, Float:fuckZ;
+	GetPlayerCameraPos(playerid, fuckX, fuckY, fuckZ);
+	if(!floatcmp(fuckX, x) && !floatcmp(fuckY, y) && !floatcmp(fuckZ, z))
+	{
+		KillTimer(CameraShit[playerid]);
+		printf("كسمك");
+		SetTimerEx("PlayerSpectatePlayerDelayed", 400, false, "dd", playerid, killerid);
+		SetTimerEx("DMSpecOff", 400 , false, "i", playerid);
+	}
+	return 1;
 }
 
 UnlockAchievementForPlayer(playerid, prize, msg[])
