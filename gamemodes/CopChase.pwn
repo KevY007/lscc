@@ -45560,6 +45560,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Placing down spikes will now apply an animation to the cop placing them.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed the (/leavewar) command glitching out for a specific clan war team.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} The 'Legend' and 'O.G.' tags not showing up should now be fixed.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Each clan war map will now have different skin types, to better suit the map theme.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} \"Ironed\" out the registration system a bit & fixed some bugs where newly-registered players wouldn't be shown the tutorial and skin selection.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Buffalo now requires gold donator+ and 10,000 score to be purchased at a price of 100,000 tokens.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where clan leaders could transfer 'special' sports cars (Bullet, Cheetah...) to their clan for ANYONE to use.\n");
@@ -47352,7 +47353,7 @@ public PutPlayerInWar(w, map)
 				SetPlayerFacingAngle(w, WarLocs1[0][loc][3]);
 
 				SetPlayerTeam(w, 69);
-				SetPlayerSkin(w, 106);
+				SetPlayerSkin(w, 306);
 			}
 			else if(WarTeam[w][id] == 1)
 			{
@@ -47362,7 +47363,7 @@ public PutPlayerInWar(w, map)
 				SetPlayerFacingAngle(w, WarLocs2[0][loc][3]);
 				
 				SetPlayerTeam(w, 420);
-				SetPlayerSkin(w, 102);
+				SetPlayerSkin(w, 96);
 			}
 			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}
@@ -47398,14 +47399,14 @@ public PutPlayerInWar(w, map)
 				SetPlayerColor(w, 0xFFFF0000);
 				SetPlayerPos(w, WarLocs1[1][loc][0], WarLocs1[1][loc][1], WarLocs1[1][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[1][loc][3]);
-				SetPlayerSkin(w, 106);
+				SetPlayerSkin(w, 34);
 			}
 			else if(WarTeam[w][id] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[1][loc][0], WarLocs2[1][loc][1], WarLocs2[1][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[1][loc][3]);
-				SetPlayerSkin(w, 102);
+				SetPlayerSkin(w, 33);
 			}
 			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}
@@ -47442,14 +47443,14 @@ public PutPlayerInWar(w, map)
 
 				SetPlayerPos(w, WarLocs1[2][loc][0], WarLocs1[2][loc][1], WarLocs1[2][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[2][loc][3]);
-				SetPlayerSkin(w, 106);
+				SetPlayerSkin(w, 287);
 			}
 			else if(WarTeam[w][id] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[2][loc][0], WarLocs2[2][loc][1], WarLocs2[2][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[2][loc][3]);
-				SetPlayerSkin(w, 102);
+				SetPlayerSkin(w, 285);
 			}
 			SetPlayerWorldBounds(w, 287.1210, 111.8081, 1484.3755, 1336.3002); // so they cant escape the refinery
 		}			
@@ -47485,14 +47486,17 @@ public PutPlayerInWar(w, map)
 				SetPlayerColor(w, 0xFFFF0000);
 				SetPlayerPos(w, WarLocs1[3][loc][0], WarLocs1[3][loc][1], WarLocs1[3][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[3][loc][3]);
-				SetPlayerSkin(w, 106);
+
+				new skinz[2] = {20016, 20077};
+				SetPlayerSkin(w, skinz[random(1)]);
 			}
 			else if(WarTeam[w][id] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[3][loc][0], WarLocs2[3][loc][1], WarLocs2[3][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[3][loc][3]);
-				SetPlayerSkin(w, 102);
+				new skinz[2] = {34, 20034};
+				SetPlayerSkin(w, skinz[random(1)]);
 			}
 			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}			
@@ -47528,14 +47532,14 @@ public PutPlayerInWar(w, map)
 				SetPlayerColor(w, 0xFFFF0000);
 				SetPlayerPos(w, WarLocs1[4][loc][0], WarLocs1[4][loc][1], WarLocs1[4][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[4][loc][3]);
-				SetPlayerSkin(w, 106);
+				SetPlayerSkin(w, 117);
 			}
 			else if(WarTeam[w][id] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[4][loc][0], WarLocs2[4][loc][1], WarLocs2[4][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[4][loc][3]);
-				SetPlayerSkin(w, 102);
+				SetPlayerSkin(w, 166);
 			}
 			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}				
@@ -47570,14 +47574,14 @@ public PutPlayerInWar(w, map)
 				SetPlayerColor(w, 0xFFFF0000);
 				SetPlayerPos(w, WarLocs1[5][loc][0], WarLocs1[5][loc][1], WarLocs1[5][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[5][loc][3]);
-				SetPlayerSkin(w, 106);
+				SetPlayerSkin(w, 221);
 			}
 			else if(WarTeam[w][id] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[5][loc][0], WarLocs2[5][loc][1], WarLocs2[5][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[5][loc][3]);
-				SetPlayerSkin(w, 102);
+				SetPlayerSkin(w, 220);
 			}
 			SetPlayerWorldBounds(w, 20000.0000, -20000.0000, 20000.0000, -20000.0000);
 		}	
@@ -47656,14 +47660,14 @@ public PutPlayerInWar(w, map)
 				SetPlayerColor(w, 0xFFFF0000);
 				SetPlayerPos(w, WarLocs1[7][loc][0], WarLocs1[7][loc][1], WarLocs1[7][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs1[7][loc][3]);
-				SetPlayerSkin(w, 106);
+				SetPlayerSkin(w, 27);
 			}
 			else if(WarTeam[w][id] == 1)
 			{
 				SetPlayerColor(w, 0xFF413B00);
 				SetPlayerPos(w, WarLocs2[7][loc][0], WarLocs2[7][loc][1], WarLocs2[7][loc][2]);
 				SetPlayerFacingAngle(w, WarLocs2[7][loc][3]);
-				SetPlayerSkin(w, 102);
+				SetPlayerSkin(w, 16);
 			}
 			SetPlayerWorldBounds(w, 1115.2135, 1018.2152, 1796.1735, 1725.0566);
 		}
