@@ -269,8 +269,6 @@ new bool:WasInCopchase[MAX_PLAYERS];
 
 new bool:DMStatus = true;
 
-new CameraShit[MAX_PLAYERS];
-
 new PlayerAFK[MAX_PLAYERS],
 	Float:PlayerCurrentPos[MAX_PLAYERS][3];
 
@@ -21495,9 +21493,12 @@ public OnPlayerSpawn(playerid)
     	{
     		if(gSpectateID[p] == playerid)
     		{
+
 				SetPlayerInterior(p, GetPlayerInterior(playerid));
 				SetPlayerVirtualWorld(p, GetPlayerVirtualWorld(playerid));
 
+				SetTimerEx("PlayerSpectatePlayerDelayed", 500+GetPlayerPing(p), false, "dd", p, playerid);
+				/*
 				if(GetPlayerState(p) != PLAYER_STATE_SPECTATING) TogglePlayerSpectating(p, true);
 				PlayerSpectatePlayer(p, playerid);
 
@@ -21505,8 +21506,7 @@ public OnPlayerSpawn(playerid)
 				gSpectateType[p] = SPEC_TYPE_PLAYER;
 
 				SendClientMessageEx(p, COLOR_ACMD, "[ADMIN]{FFFFFF} You are currently spectating %s (%i).", PlayerName(playerid, true), playerid);
-
-				TextdrawStatusHandler(p);
+				*/
     		}
     	}
     }
@@ -22890,9 +22890,11 @@ public PlayerSpectatePlayerDelayed(playerid, killerid)
 	if(killerid == INVALID_PLAYER_ID) return 1;
 	SetCameraBehindPlayer(playerid);
 	
+	TogglePlayerSpectating(playerid, true);
+	PlayerSpectatePlayer(playerid, killerid);
 	gSpectateID[playerid] = killerid;
 	gSpectateType[playerid] = SPEC_TYPE_PLAYER;
-	PlayerSpectatePlayer(playerid, killerid);
+	TextdrawStatusHandler(playerid);
 	return 1;
 }
 
@@ -37549,72 +37551,64 @@ public OnPlayerDeath(playerid, killerid, reason)
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You (somehow) died and have been disqualified from the race!");
 	}
 
-	if(inDM[playerid] > -1 && inDM[killerid] > -1 && killerid != INVALID_PLAYER_ID)
+	if(killerid != INVALID_PLAYER_ID && playerid != INVALID_PLAYER_ID)
 	{
-		new deathText[70];
-		format(deathText, sizeof(deathText), "~w~You have been killed by ~r~%s (%d) ~w~!", PlayerName(killerid), killerid);
-		GameTextForPlayer(playerid, deathText, 3500, 4);
-
-		new bool:hitmarkerDisplay = false, hitmarkerType = 0;
-		if(HitmarkerOn[killerid] == true && GetPlayerWeapon(killerid) != 34)
+		if(inDM[playerid] > -1 && inDM[killerid] > -1)
 		{
-			hitmarkerDisplay = true;
-			//DisplayHitmarker(playerid);
-		}	
+			new deathText[70];
+			format(deathText, sizeof(deathText), "~w~You have been killed by ~r~%s (%d) ~w~!", PlayerName(killerid), killerid);
+			GameTextForPlayer(playerid, deathText, 3500, 4);
 
-		if(hitmarkerDisplay == true)
-		{
-			hitmarkerType = 3;
-			DisplayHitmarker(killerid, hitmarkerType, 250, true);
-			hitmarkerDisplay = false;
-		}	
-
-		if(playerid != killerid)
-		{
-			TogglePlayerSpectating(playerid, true);
-			new Float:pPos[3], Float:pBehPos[3], Float:kPos[3], Float:angle[2];
-			GetPosBehindPlayer(playerid, pBehPos[0], pBehPos[1], pBehPos[2], 1.0);
-			GetPlayerFacingAngle(killerid, angle[0]);
-			angle[1] = angle[0] + 180;
-			SetPlayerFacingAngle(playerid, angle[1]);
-			GetPlayerPos(playerid, pPos[0], pPos[1], pPos[2]);
-			GetPlayerPos(killerid, kPos[0], kPos[1], kPos[2]);
-
-			new pingCheck = GetPlayerPing(playerid);
-
-			InterpolateCameraPos(playerid, pBehPos[0], pBehPos[1], pBehPos[2] + 0.75, kPos[0], kPos[1], kPos[2] + 0.75, 500, CAMERA_MOVE);
-			InterpolateCameraLookAt(playerid, pPos[0], pPos[1], pPos[2] + 0.7, kPos[0], kPos[1], kPos[2] + 0.7, 500+pingCheck, CAMERA_MOVE);
-			/*SetTimerEx("PlayerSpectatePlayerDelayed", 1250+pingCheck, false, "dd", playerid, killerid);
-			SetTimerEx("DMSpecOff", 3000+pingCheck, false, "i", playerid);*/
-			CameraShit[playerid] = SetTimerEx("CameraSHIT", 250, true, "ifffi", playerid, kPos[0], kPos[1], kPos[2], killerid);
-		}
-
-
-		ShowPlayerRewards(killerid, "+0.03% FUG. CHANCE", 1500);
-		IncreaseFugitiveChance(killerid, 0.03);
-		SendClientMessageEx(killerid, COLOR_GREEN, "[KILL] You killed player %s!", PlayerName(playerid, true));
-		if(QuestContent[2] == QUEST_DMKILLS)
-		{
-			if(QuestInfo[killerid][DMKills] < 20)
+			new bool:hitmarkerDisplay = false, hitmarkerType = 0;
+			if(HitmarkerOn[killerid] == true && GetPlayerWeapon(killerid) != 34)
 			{
-				QuestInfo[killerid][DMKills]++;
-				QuestProgress[killerid][2]++;
-				if(QuestInfo[killerid][DMKills] == 20)
+				hitmarkerDisplay = true;
+				//DisplayHitmarker(playerid);
+			}	
+
+			if(hitmarkerDisplay == true)
+			{
+				hitmarkerType = 3;
+				DisplayHitmarker(killerid, hitmarkerType, 250, true);
+				hitmarkerDisplay = false;
+			}	
+
+			if(playerid != killerid)
+			{
+				TogglePlayerSpectating(playerid, true);
+				PlayerSpectatePlayer(playerid, killerid);
+				gSpectateID[playerid] = killerid;
+				gSpectateType[playerid] = SPEC_TYPE_PLAYER;				
+				SetTimerEx("DMSpecOff", 2000+GetPlayerPing(playerid), false, "i", playerid);
+			}
+
+
+			ShowPlayerRewards(killerid, "+0.03% FUG. CHANCE", 1500);
+			IncreaseFugitiveChance(killerid, 0.03);
+			SendClientMessageEx(killerid, COLOR_GREEN, "[KILL] You killed player %s!", PlayerName(playerid, true));
+			if(QuestContent[2] == QUEST_DMKILLS)
+			{
+				if(QuestInfo[killerid][DMKills] < 20)
 				{
-					SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the deathmatch kills quest and received 250 tokens.");
-					PlayerInfo[killerid][Tokens] += 250;    
+					QuestInfo[killerid][DMKills]++;
+					QuestProgress[killerid][2]++;
+					if(QuestInfo[killerid][DMKills] == 20)
+					{
+						SendClientMessageEx(killerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the deathmatch kills quest and received 250 tokens.");
+						PlayerInfo[killerid][Tokens] += 250;    
+					}
 				}
 			}
-		}
-		foreach(new i : Player)
-		{
-			if(PlayerInfo[i][Admin] > 1 && listeningDM[i] == true)
-			{			
-				new wName[24];
-				GetWeaponName(reason, wName, 24);
-				if(strlen(wName) < 1) format(wName, sizeof wName, "Unknown/Fists");
+			foreach(new i : Player)
+			{
+				if(PlayerInfo[i][Admin] > 1 && listeningDM[i] == true)
+				{			
+					new wName[24];
+					GetWeaponName(reason, wName, 24);
+					if(strlen(wName) < 1) format(wName, sizeof wName, "Unknown/Fists");
 
-				SendClientMessageEx(i, COLOR_BROWN, "[DEATHMATCH KILL]{c9c9c9} %s has killed playerd %s with %s.", PlayerName(killerid), PlayerName(playerid), wName);
+					SendClientMessageEx(i, COLOR_BROWN, "[DEATHMATCH KILL]{c9c9c9} %s has killed playerd %s with %s.", PlayerName(killerid), PlayerName(playerid), wName);
+				}
 			}
 		}
 	}
@@ -37689,6 +37683,14 @@ public OnPlayerDeath(playerid, killerid, reason)
 				}
 
 			}
+		}
+		else
+		{
+			WarMemberInfo[playerid][Deaths]++;
+			foreach(new c : WarMembers[id])
+			{
+				SendClientMessageEx(c, COLOR_LIGHTYELLOW, "[%s] %s has died due to unknown reasons.", ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][Name], PlayerName(playerid, true));
+			}			
 		}
 	}
 
@@ -37883,23 +37885,10 @@ forward public DMSpecOff(playerid);
 public DMSpecOff(playerid)
 {
     TogglePlayerSpectating(playerid, false);
+	gSpectateID[playerid] = INVALID_PLAYER_ID;
+	gSpectateType[playerid] = SPEC_TYPE_NONE;
 	SetCameraBehindPlayer(playerid);
     return 1;
-}
-
-forward public CameraSHIT(playerid, Float:x, Float:y, Float:z, killerid);
-public CameraSHIT(playerid, Float:x, Float:y, Float:z, killerid)
-{
-	new Float:fuckX, Float:fuckY, Float:fuckZ;
-	GetPlayerCameraPos(playerid, fuckX, fuckY, fuckZ);
-	if(!floatcmp(fuckX, x) || !floatcmp(fuckY, y) || !floatcmp(fuckZ, z))
-	{
-		KillTimer(CameraShit[playerid]);
-		printf("كسمك");
-		SetTimerEx("PlayerSpectatePlayerDelayed", 400, false, "dd", playerid, killerid);
-		SetTimerEx("DMSpecOff", 2000, false, "i", playerid);
-	}
-	return 1;
 }
 
 UnlockAchievementForPlayer(playerid, prize, msg[])
@@ -45560,6 +45549,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Placing down spikes will now apply an animation to the cop placing them.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed the (/leavewar) command glitching out for a specific clan war team.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} The 'Legend' and 'O.G.' tags not showing up should now be fixed.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Bug where players would spawn in a glitched state after clan war should now be fixed.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Each clan war map will now have different skin types, to better suit the map theme.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} \"Ironed\" out the registration system a bit & fixed some bugs where newly-registered players wouldn't be shown the tutorial and skin selection.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Buffalo now requires gold donator+ and 10,000 score to be purchased at a price of 100,000 tokens.\n");
@@ -46771,6 +46761,8 @@ CMD:acceptwar(playerid, const params[])
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} All possible clan war slots (%d) are taken, you'll have to wait for one to free up to start a war.!", MAX_WARS);	
 		return 1;
 	}
+	ForceToLobby(playerid);
+	ForceToLobby(initiator);
 
 	ClanWarOn[warID[initiator]] = true;
 
@@ -46787,6 +46779,7 @@ CMD:acceptwar(playerid, const params[])
 	WarMembers[1][id] = 1;
 
 	KillTimer(ClearClanTimer[initiator]);
+
 
 	PlayerInfo[playerid][Tokens] -= 1000;
 	ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
@@ -47353,7 +47346,7 @@ public PutPlayerInWar(w, map)
 				SetPlayerFacingAngle(w, WarLocs1[0][loc][3]);
 
 				SetPlayerTeam(w, 69);
-				SetPlayerSkin(w, 306);
+				SetPlayerSkin(w, 37);
 			}
 			else if(WarTeam[w][id] == 1)
 			{
@@ -47795,6 +47788,7 @@ AdvanceWarRound(id)
 					mostDeaths = WarMemberInfo[w][Deaths];
 				}
 			}
+			new Iterator:ToSendLobby[MAX_WARS]<MAX_PLAYERS>;
 			foreach(new w : WarMembers[id])
 			{
 				if(currentKiller != -1){
@@ -47803,11 +47797,17 @@ AdvanceWarRound(id)
 				if(currentDier != -1){
 					SendClientMessageEx(w, COLOR_ACMD, "WAR MEMBER WITH MOST DEATHS: {ffff00}%s {ff0000}(%d deaths)", PlayerName(currentDier), mostDeaths);
 				}
-
+				Iter_Add(ToSendLobby[id], w);
 				ToggleWarTextdraws(w, false);
-				ForceToLobby(w);
 				ResetWarriorData(w);
+				//ForceToLobby(w);
 			}	
+			foreach(new i : Player)
+			{
+				if(Iter_Contains(WarMembers[id], i)){
+					Iter_Remove(WarMembers[id], i);
+				}
+			}
 			if(currentKiller != -1)
 			{
 				PlayerInfo[currentKiller][Tokens] += 150;		
@@ -47815,6 +47815,14 @@ AdvanceWarRound(id)
 			}
 			SaveClans();
 			ClearClanWar(id);
+
+			foreach(new send : ToSendLobby[id])
+			{
+				new spawnLoc = random(2);
+				SetSpawnInfo(send, 0, PlayerInfo[send][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+				SpawnPlayer(send);				
+			}
+			Iter_Clear(ToSendLobby[id]);
 		}
 	}
 	return 1;
