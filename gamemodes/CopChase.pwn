@@ -37993,7 +37993,7 @@ CMD:placeroadblock(playerid)
 {
 	if(PlayerInfo[playerid][PlacedBlockades] >= 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have placed %d/%d blockades!", PlayerInfo[playerid][PlacedBlockades], 3);
 
-	if(GetPVarInt(playerid, "RoadblockTime") > gettime()) return SendClientMessageEx(playerid, COLOR_RED, "You must wait atleast 3 seconds when placing another roadblock.");
+	if(GetPVarInt(playerid, "RoadblockTime") > gettime()) return SendClientMessageEx(playerid, COLOR_RED, "You must wait atleast 5 seconds when placing another roadblock.");
 	if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Nice try!");
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	//if(gameMap != GMAP_BANKROB && !PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "You can only place roadblocks in heist maps!");
@@ -38005,12 +38005,12 @@ CMD:placeroadblock(playerid)
   	GetPlayerFacingAngle(playerid, A);
   	GetXYInFrontOfPlayer(playerid, X, Y, 2.5);
 	
-	SetPVarInt(playerid, "RoadblockTime", gettime() + 3);
+	SetPVarInt(playerid, "RoadblockTime", gettime() + 5);
 
-	ApplyAnimation(playerid, "POLICE", "DOOR_KICK", 4.1, 1, 0, 0, 1, 2000, 1);
+	ApplyAnimation(playerid, "POLICE", "DOOR_KICK", 4.1, 1, 0, 0, 0, 1000, 1);
 	//SetTimerEx("PlaceRoadblockDelayed", 2000, false, "iffff", playerid, X, Y, Z, A);
 
-	Action(playerid, "starts placing down a roadblock.");
+	Action(playerid, "places down a roadblock.");
 	//SendClientMessageEx(playerid, COLOR_ACMD, "[ROADBLOCK]{ffffff} You are placing down a roadblock - this will take 2 seconds.");
 
    	new result = CreateRoadblock(X, Y, Z-0.90, A);
@@ -45530,7 +45530,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/tog autologin{ffffff} to turn off auto login because it seemed to glitch some players out.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/bountyonall{ffffff} to set a bounty for all players on the server.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added some new textdraws to the login/register screen for aesthetic purposes. :)\n");
-    strcat(update, "{00FF00}[+]{ffffff} Placing down roadblocks will now take two seconds & will apply an animation to the cop. Also there is now a 3-second delay to roadblocks.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Placing down roadblocks will now have a 5-second delay & will apply an animation to the cop placing them.\n");
     strcat(update, "{00FF00}[+]{ffffff} Placing down spikes will now apply an animation to the cop placing them.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed the (/leavewar) command glitching out for a specific clan war team.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} The 'Legend' and 'O.G.' tags not showing up should now be fixed.\n");
