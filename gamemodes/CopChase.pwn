@@ -1373,11 +1373,11 @@ new Float:WarLocs1[8][3][4] = // spawn locations for initiating team
 		{-970.0388,1052.1156,1345.0457,89.6142},
 		{-970.1218,1030.4381,1345.0663,181.6117}
 	},
-	// Madd Dogg - INT 5
+	// Abandoned Railway - INT 0
 	{
-		{1262.0929,-785.4435,1091.9063,295.7982},
-		{1266.1287,-774.7466,1091.9063,238.6535},
-		{1286.1127,-775.5671,1091.9063,145.2010}
+		{935.6373,2757.6563,18.8896,101.2537},
+		{936.4177,2761.2725,18.8688,79.7967},
+		{943.6635,2771.8347,19.3733,71.8590}
 	},
 	// Green Palms refinery - INT 0
 	{
@@ -1425,11 +1425,11 @@ new Float:WarLocs2[8][3][4] = // spawn locations for accepting team
 		{-1136.3486,1065.8411,1345.7936,180.8191},
 		{-1135.9764,1028.6328,1345.7537,1.6141}
 	},
-	// Madd Dogg
+	// Abandoned Railway - INT 0
 	{
-		{1250.3942,-769.3630,1084.0149,178.8613},
-		{1258.2434,-770.0251,1084.0078,107.3423},
-		{1255.1223,-769.6100,1084.0078,133.5059}
+		{1090.5840,2703.5293,14.0022,244.8580},
+		{1092.8524,2709.6318,13.9445,234.9823},
+		{1091.6068,2704.6963,13.9760,246.1054}
 	},
 	// Green Palms refinery
 	{
@@ -45530,6 +45530,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/tog autologin{ffffff} to turn off auto login because it seemed to glitch some players out.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/bountyonall{ffffff} to set a bounty for all players on the server.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added some new textdraws to the login/register screen for aesthetic purposes. :)\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added a new clan war map - {ffff00}ABANDONED RAILWAY{ffffff}.\n");
     strcat(update, "{00FF00}[+]{ffffff} Placing down roadblocks will now have a 5-second delay & will apply an animation to the cop placing them.\n");
     strcat(update, "{00FF00}[+]{ffffff} Placing down spikes will now apply an animation to the cop placing them.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed the (/leavewar) command glitching out for a specific clan war team.\n");
@@ -45537,6 +45538,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{ffffff} \"Ironed\" out the registration system a bit & fixed some bugs where newly-registered players wouldn't be shown the tutorial and skin selection.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Buffalo now requires gold donator+ and 10,000 score to be purchased at a price of 100,000 tokens.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where clan leaders could transfer 'special' sports cars (Bullet, Cheetah...) to their clan for ANYONE to use.\n");
+	strcat(update, "{FF0000}[-]{ffffff} Removed Madd Dogg's mansion from the clan war maps pool.\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
@@ -47348,7 +47350,7 @@ public PutPlayerInWar(w, map)
 			SendClientMessageEx(w, COLOR_YELLOW, "==============================[ SCORE ]==============================");
 			GameTextForPlayer(w, sprintf("~y~~h~ROUND %d of %d", WarRound[id]+1, WAR_ROUNDS[id]), 3000, 6);
 			ResetPlayerWeapons(w);
-			SetPlayerInterior(w, 5);
+			SetPlayerInterior(w, 0);
 			SetPlayerVirtualWorld(w, 26+id);
 			TogglePlayerControllable(w, false);
 
