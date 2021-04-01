@@ -521,7 +521,7 @@ AntiDeAMX()
 #define FREEROAM_SPAWN_A					0.2429
 
 #define COLOR_COP							0x8D8DFFFF // LSRP cops color
-#define COLOR_FUGITIVE 						0xF28D00FF			
+#define COLOR_FUGITIVE 						0xF05832FF			
 
 //#define COLOR_COP							0x4F81F7FF
 //#define COLOR_FUGITIVE					0xE64B30AA the more "vibrant" colors
@@ -38008,19 +38008,11 @@ CMD:placeroadblock(playerid)
 	SetPVarInt(playerid, "RoadblockTime", gettime() + 3);
 
 	ApplyAnimation(playerid, "POLICE", "DOOR_KICK", 4.1, 1, 0, 0, 1, 2000, 1);
-	SetTimerEx("PlaceRoadblockDelayed", 2000, false, "iffff", playerid, X, Y, Z, A);
+	//SetTimerEx("PlaceRoadblockDelayed", 2000, false, "iffff", playerid, X, Y, Z, A);
 
 	Action(playerid, "starts placing down a roadblock.");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[ROADBLOCK]{ffffff} You are placing down a roadblock - this will take 2 seconds.");
-	return 1;
-}
-forward PlaceRoadblockDelayed(playerid, X, Y, Z, A);
-public PlaceRoadblockDelayed(playerid, X, Y, Z, A)
-{
-	if(!Iter_Contains(Cops, playerid) || PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are no longer a cop!");
-	if(playerWounded[playerid] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are wounded or dead!");
+	//SendClientMessageEx(playerid, COLOR_ACMD, "[ROADBLOCK]{ffffff} You are placing down a roadblock - this will take 2 seconds.");
 
-	ClearAnimationsEx(playerid);
    	new result = CreateRoadblock(X, Y, Z-0.90, A);
 	if(result != -1)
 	{
@@ -38038,6 +38030,15 @@ public PlaceRoadblockDelayed(playerid, X, Y, Z, A)
 	SendAdminMessage(msgFrmt);
 	return 1;
 }
+/*
+forward PlaceRoadblockDelayed(playerid, X, Y, Z, A);
+public PlaceRoadblockDelayed(playerid, X, Y, Z, A)
+{
+	if(!Iter_Contains(Cops, playerid) || PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are no longer a cop!");
+	if(playerWounded[playerid] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are wounded or dead!");
+
+	return 1;
+}*/
 
 CMD:aremoveroadblock(playerid)
 {
@@ -38124,7 +38125,7 @@ CMD:placespike(playerid)
    	new result = CreateSpike(X, Y, Z-0.90, A);
 	if(result != -1)
 	{
-		ApplyAnimation(playerid, "POLICE", "DOOR_KICK", 4.1, 0, 0, 0, 1, 1500, 1);
+		ApplyAnimation(playerid, "POLICE", "DOOR_KICK", 4.1, 0, 0, 0, 0, 1500, 1);
 	    SendClientMessageEx(playerid, COLOR_GREEN, "You have placed a tire deflation device on the ground");
 	    cmd_me(playerid, "places a tire deflation device on the ground.");
 		PlayerInfo[playerid][PlacedBlockades]++;
