@@ -735,7 +735,7 @@ new NumberOfReports = 0;
 #define REPORT_DELETE_TIME 120000 // Time after which the report will be cleared (in ms).
 
 
-new bool:GameModifier[9];
+new bool:GameModifier[10];
 #define		MONSTER_MODE  0
 #define		DOUBLE_HP  1
 #define		ONE_HP  2
@@ -745,6 +745,7 @@ new bool:GameModifier[9];
 #define		FRIENDLY_FIRE  6
 #define		NEED_FOR_SPEED  7
 #define		STRANGER_DANGER 8
+#define		AMOGUS_MODE 9
 
 GetModifierName(mod)
 {
@@ -760,6 +761,7 @@ GetModifierName(mod)
 		case FRIENDLY_FIRE: format(name, 24, "Friendly Fire");
 		case NEED_FOR_SPEED: format(name, 24, "Need for Speed");
 		case STRANGER_DANGER: format(name, 24, "Stranger Danger");
+		case AMOGUS_MODE: format(name, 24, "Amogus Mode");
 	}
 	return name;
 }
@@ -882,6 +884,16 @@ ToggleGameModifier(playerid, mod)
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[STRANGER_DANGER] == true ? "{00ff00}ON" : "{ff0000}OFF");
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[STRANGER_DANGER] == true ? "ON" : "OFF");
+		#endif
+		
+		return 1;
+	}
+	else if(mod == AMOGUS_MODE)
+	{ 
+		GameModifier[AMOGUS_MODE] = !GameModifier[AMOGUS_MODE]; 
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		#if defined dcconnector_included
+		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
@@ -33088,7 +33100,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
  		new player = Iter_Random(nCops);
   		Iter_Remove(nCops, player);
 
-		SetPlayerSkin(player, PlayerInfo[player][CopSkin]);
+		if(GameModifier[AMOGUS_MODE]) // monster mode = all cops get monster trucks
+		{
+			SetPlayerSkin(player, randomEx(20116, 20124));
+		}
+		else SetPlayerSkin(player, PlayerInfo[player][CopSkin]);
 
 		new pos = rspawn(gameMap, 1);
 		if(gameMap != GMAP_HOODDEF)
@@ -33361,7 +33377,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 						
 			}
 
-			SetPlayerSkin(driver, PlayerInfo[driver][FugitiveSkin]);
+			if(GameModifier[AMOGUS_MODE]) // monster mode = all cops get monster trucks
+			{
+				SetPlayerSkin(driver, randomEx(20116, 20124));
+			}
+			else SetPlayerSkin(driver, PlayerInfo[driver][FugitiveSkin]);
 
 			new seat = 1;
 
@@ -33397,7 +33417,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 							
 				}
 
-				SetPlayerSkin(fugitive, PlayerInfo[fugitive][FugitiveSkin]);
+				if(GameModifier[AMOGUS_MODE]) // monster mode = all cops get monster trucks
+				{
+					SetPlayerSkin(fugitive, randomEx(20116, 20124));
+				}
+				else SetPlayerSkin(fugitive, PlayerInfo[fugitive][FugitiveSkin]);
 
 				seat++;
 			}
@@ -44910,7 +44934,8 @@ ShowGameModifierDialog(playerid)
 	strcat(modsDialog, sprintf("{8888ff}Happy Hours\t{ffffff}Double tokens for copchase actions.\t%s\n", GameModifier[HAPPY_HOURS] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Friendly Fire\t{ffffff}Killing teammates will auto-deduct tokens!\t%s\n", GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Need for Speed\t{ffffff}Spawns cops & fugitives with sports cars (Bullet, Infernus...)!\t%s\n", GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF"));
-	strcat(modsDialog, sprintf("{ffffff}Stranger Danger\t{ffffff}Everyone has masks which can't be taken off! Also, mask IDs are randomized.\t%s", GameModifier[STRANGER_DANGER] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{ffffff}Stranger Danger\t{ffffff}Everyone has masks which can't be taken off! Also, mask IDs are randomized.\t%s\n", GameModifier[STRANGER_DANGER] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{bfff47}Amogus Mode\t{ffffff}All players will have random Among Us skin.\t%s", GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 
 	Dialog_Show(playerid, D_GAMEMODIFIER, DIALOG_STYLE_TABLIST_HEADERS, "{9999ff}Copchase Modifiers", modsDialog, "Toggle", "Exit");
 
