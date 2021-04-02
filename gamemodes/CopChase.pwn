@@ -44430,25 +44430,16 @@ CMD:addtowar(playerid, const params[])
 	for(new i = 0 ; i < MAX_WARS ; i++){ if(ClanWarOn[i] == true) warIsOn = true; }
 	
 	if(!warIsOn) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No clan wars are currently in progress!");
-	new target, team, warid, noob;
+	new target, team, warid;
 	if(sscanf(params, "uii", target, team, warid))
 	{
 		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] addtowar (target)(team)(warid)");
-		foreach(new i : Player)
+		for(new i = 0; i < 3; i++)
 		{
-			if(warID[i] != -1)
+			if(ClanWarOn[i] == true)
 			{
-				new blyat = warID[i];
-				noob = blyat;
-				if(blyat == noob)
-				{
-					continue;
-				}
-				else
-				{
-					SendClientMessageEx(playerid, -1, "[ID: %d] TEAM 0 - {c9c9c9}%s", blyat, ClanData[GetClanBySQL(WarClan[0][blyat])][Name]);
-					SendClientMessageEx(playerid, -1, "[ID: %d] TEAM 1 - {c9c9c9}%s", blyat, ClanData[GetClanBySQL(WarClan[1][blyat])][Name]);
-				}
+				SendClientMessageEx(playerid, -1, "[ID: %d] TEAM 0 - {c9c9c9}%s", i, ClanData[GetClanBySQL(WarClan[0][i])][Name]);
+				SendClientMessageEx(playerid, -1, "[ID: %d] TEAM 1 - {c9c9c9}%s", i, ClanData[GetClanBySQL(WarClan[1][i])][Name]);
 			}
 		}
 		return 1;
@@ -44460,21 +44451,7 @@ CMD:addtowar(playerid, const params[])
 	//if(team == 1 && PlayerInfo[playerid][ClanID] != GetClanBySQL(WarClan[1])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
 	if(warID[target] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already part of clan war!"); 
 	if(PlayerInfo[target][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is in admin jail!");
-	if(noob > 2 || noob < 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid war id.");
-	new bool:avail = false;
-	for(new i = 0; i < 3; i++)
-	{
-		foreach(new p : Player)
-		{
-			if(IsPlayerConnected(p) && warID[p] == noob)
-			{
-				avail = true;
-			}
-		}
-	}
-
-	if(avail == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid war id.");
-	noob = warid;
+	if(warid > 2 || warid < 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid war id.");
 	if(team == 0 && WarMembers[0][warid] >= MINIMUM_WAR_MEMBERS[warid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 0 already has %d members in war!", MINIMUM_WAR_MEMBERS[warid]); 
 	if(team == 1 && WarMembers[1][warid] >= MINIMUM_WAR_MEMBERS[warid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 1 already has %d members in war!", MINIMUM_WAR_MEMBERS[warid]); 
 	if(GetPlayerState(target) == PLAYER_STATE_SPECTATING)
@@ -44492,6 +44469,7 @@ CMD:addtowar(playerid, const params[])
 	Iter_Add(WarMembers[warid], target);
 	WarTeam[target][warid] = team;
 	WarMembers[team][warid]++;
+	warID[target] = warid;
 	ToggleWarTextdraws(target, true, warid);
 	SetTimerEx("PutPlayerInWar", 500, false, "ii", target, CURRENT_WAR_MAP[warid]);
 
