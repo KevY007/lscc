@@ -123,10 +123,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -13523,7 +13523,8 @@ public CompletePlayerBodybag(target, playerid, iscorpse)
 					PlayerInfo[playerid][Score] += 7;
 					PlayerInfo[playerid][Arrests]++;
 					GivePlayerTokens(playerid, 40);
-					ShowPlayerRewards(playerid, "+7 SCORE~n~+40 TOKENS", 4000);
+					IncreaseFugitiveChance(playerid, 0.2);
+					ShowPlayerRewards(playerid, "+7 SCORE~n~+40 TOKENS~n~+0.2% FUG. CHANCE~n~+1 ARREST", 4000);
 					SetPlayerHealth(target, 0.0);
 
 					SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has bodybagged Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(target, true)));
@@ -13682,7 +13683,8 @@ public CompletePlayerCuff(target, playerid)
 				PlayerInfo[playerid][Score] += 10;
 				PlayerInfo[playerid][Arrests]++;
 				GivePlayerTokens(playerid, 50);
-				ShowPlayerRewards(playerid, "+10 SCORE~n~+50 TOKENS~n~+1 ARREST", 4000);
+				IncreaseFugitiveChance(playerid, 0.25);
+				ShowPlayerRewards(playerid, "+10 SCORE~n~+50 TOKENS~n~+1 ARREST~n~+0.25% FUG. CHANCE", 4000);
 
 				if(PlayerInfo[playerid][Arrests] % 15 == 0)
 				{
@@ -19017,7 +19019,8 @@ public PlayerActionTimer(playerid, action_type, target)
 								TogglePlayerControllable(target, true);
 								ClearAnimationsEx(playerid, 1);
 								GivePlayerTokens(playerid, 50);
-								ShowPlayerRewards(playerid, "+50 TOKENS");
+								IncreaseFugitiveChance(playerid, 0.1);
+								ShowPlayerRewards(playerid, "+50 TOKENS~n~+0.1% FUG. CHANCE");
 								SendClientMessageEx(playerid, COLOR_GREEN, "[REVIVE]{FFFFFF} You've received 50 tokens for reviving your teammate. (%s)", PlayerName(target));
 								SendClientMessageEx(target, COLOR_GREEN, "[REVIVE]{FFFFFF} You have received your weapon loadout back!");
 								GameTextForPlayer(target, "~b~You were revived", 3000, 4);
@@ -19140,7 +19143,8 @@ public PlayerActionTimer(playerid, action_type, target)
 					}
 					SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} Cop %s has defused a carbomb planted by %s !", PlayerName(playerid, true), PlayerName(planter, true));
 					GivePlayerTokens(planter, 50);
-					ShowPlayerRewards(playerid, "+50 TOKENS");
+					IncreaseFugitiveChance(playerid, 0.2);
+					ShowPlayerRewards(playerid, "+50 TOKENS~n~+0.2% FUG. CHANCE");
 					SendClientMessage(planter, COLOR_GREEN, "[DEFUSE] You received 50 tokens for defusing this vehicle's bomb.");
 					return 1;
 				}
@@ -19163,6 +19167,7 @@ public PlayerActionTimer(playerid, action_type, target)
 						TogglePlayerControllable(playerid, true);
 					}
 					SetPlayerShot(playerid, "Police cruiser robbery");
+					IncreaseFugitiveChance(playerid, 0.07);
 					PlayerInfo[playerid][CarsRobbed]++;		
 					if(PlayerInfo[playerid][CarsRobbed] % 15 == 0)
 					{
@@ -19189,7 +19194,7 @@ public PlayerActionTimer(playerid, action_type, target)
 						{
 							new tokens = randomEx(50, 300);
 							PlayerInfo[playerid][Tokens] += tokens;
-							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens), 3000);
+							ShowPlayerRewards(playerid, sprintf("+%d TOKENS~n~+0.07% FUG. CHANCE", tokens), 3000);
 							Action(playerid, sprintf("has found %d tokens in the %s's trunk.", tokens, GetVehicleNameFromModelEx((GetVehicleModel(target)), 1)));
 							SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You robbed %d tokens from the vehicle's trunk.", tokens);
 						}
@@ -19275,6 +19280,7 @@ public PlayerActionTimer(playerid, action_type, target)
 											{
 												wasRobbed[target] = true;
 												isRobbingPlayer[playerid] = -1;
+												IncreaseFugitiveChance(playerid, 0.05);
 												ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 												TogglePlayerControllable(playerid, true);
 
@@ -19301,7 +19307,7 @@ public PlayerActionTimer(playerid, action_type, target)
 
 															PlayerInfo[playerid][Tokens] += robbed;
 															PlayerInfo[target][Tokens] -= robbed;
-															ShowPlayerRewards(playerid, sprintf("+%d TOKENS", robbed), 3000);
+															ShowPlayerRewards(playerid, sprintf("+%d TOKENS~n~+0.05% FUG. CHANCE", robbed), 3000);
 															ShowPlayerRewards(target, sprintf("%d TOKENS", robbed), 3000, true);
 															Action(playerid, sprintf("has robbed %d tokens from %s.", robbed, PlayerName(target, true, true)));
 															SendClientMessageEx(playerid, COLOR_GREEN, "[PLAYER ROBBERY]{ffffff} You've robbed {ffff00}%d{ffffff} tokens from %s!", robbed, PlayerName(target, true, true));
@@ -19458,6 +19464,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					ClearAnimationsEx(playerid);
 					isTeleportRobbed[target] = true;
 					PlayerInfo[playerid][InteriorsRobbed]++;		
+					IncreaseFugitiveChance(playerid, 0.1);
 					if(PlayerInfo[playerid][InteriorsRobbed] % 15 == 0)
 					{
 						UnlockAchievementForPlayer(playerid, PlayerInfo[playerid][InteriorsRobbed]*10, sprintf("~y~%d interiors robbed!~n~~w~Reward: %d tokens.", PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][InteriorsRobbed]*10));
@@ -19481,7 +19488,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You robbed a medkit from the store!");
 							}
 							GivePlayerTokens(playerid, tokens);
-							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens));
+							ShowPlayerRewards(playerid, sprintf("+%d TOKENS~n~+0.1% FUG. CHANCE", tokens));
 							SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You robbed %d tokens from the store!", tokens);
 
 							foreach(new f : Fugitives)
@@ -19527,7 +19534,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								}
 							}
 							GivePlayerTokens(playerid, tokens);
-							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens));
+							ShowPlayerRewards(playerid, sprintf("+%d TOKENS~n~+0.1% FUG. CHANCE", tokens));
 							SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You found %d tokens in the house!", tokens);
 
 							foreach(new f : Fugitives)
@@ -19558,7 +19565,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You took a %s with %d bullets from the gun store!", gName, bullets);
 
 							GivePlayerTokens(playerid, tokens);
-							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens));
+							ShowPlayerRewards(playerid, sprintf("+%d TOKENS~n~+0.1% FUG. CHANCE", tokens));
 							SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You also robbed %d tokens from the gun store!", tokens);
 
 							foreach(new f : Fugitives)
@@ -19582,7 +19589,7 @@ public PlayerActionTimer(playerid, action_type, target)
 							new cut = floatround(tokens/2);
 
 							GivePlayerTokens(playerid, tokens);
-							ShowPlayerRewards(playerid, sprintf("+%d TOKENS", tokens));
+							ShowPlayerRewards(playerid, sprintf("+%d TOKENS~n~+0.1% FUG. CHANCE", tokens));
 							SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR ROBBERY]{ffffff} You robbed %d tokens worth of chips from the casino!", tokens);
 
 							foreach(new f : Fugitives)
