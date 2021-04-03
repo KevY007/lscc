@@ -10184,7 +10184,7 @@ Dialog:PROPERTYFORSALE(playerid, response, listitem, inputtext[])
 	new count;
 	foreach(new tp : Teleports)
 	{
-		if((TeleportInfo[tp][OwnerID] == -1) && (count++ == listitem))
+		if((TeleportInfo[tp][OwnerID] == -1 && TeleportInfo[tp][BuyPrice] != -1) && (count++ == listitem))
 		{
 			SetPlayerCheckpoint(playerid, TeleportInfo[tp][eX], TeleportInfo[tp][eY], TeleportInfo[tp][eZ], 2.0);
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to the direction of the property.");
@@ -15470,7 +15470,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	if(PlayerInfo[playerid][Admin] < 2 && !strcmp(inputtext, "PM")) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to see PM logs!");
 
-	if(!strcmp(inputtext, "IP") || !strcmp(inputtext, "ISP") || !strcmp(inputtext, "Commands") || !strcmp(inputtext, "PM"))
+	if(!strcmp(inputtext, "IP") || !strcmp(inputtext, "ISP") || !strcmp(inputtext, "Commands") || !strcmp(inputtext, "PM") || !strcmp(inputtext, "Chat"))
 	{
 		new sQuery[92];
 		mysql_format(Database, sQuery, sizeof sQuery, "SELECT * FROM `Accounts` WHERE `ID` = %i", targetID);
@@ -15999,6 +15999,9 @@ CMD:acceptduel(playerid, const params[])
 
 	ResetPlayerWeapons(playerid);
 	ResetPlayerWeapons(target);
+
+	PlayerInfo[playerid][AutoJoin] = false;
+	PlayerInfo[PlayerInfo[playerid][DuelInvited]][AutoJoin] = false;
 
 	PlayerInfo[PlayerInfo[playerid][DuelInvited]][DuelInvite] = -1;
 	PlayerInfo[PlayerInfo[playerid][DuelInvited]][DuelInvited] = -1;
@@ -17033,6 +17036,9 @@ public OnPlayerConnect(playerid)
 	SetPVarInt(playerid, "WeaponHackLagWarns", 0);
 	SetPVarInt(playerid, "WeaponHackWarns", 0);
 	SetPVarInt(playerid, "WeaponAmHackWarns", 0);
+
+	SetPVarInt(playerid, "bountyOnAll", 0);
+	SetPVarInt(playerid, "bTotalAmount", 0);
 
 	DonatorChatOn[playerid] = true;
 
@@ -38001,6 +38007,8 @@ public OnPlayerDeath(playerid, killerid, reason)
     		SetPVarInt(playerid, "InDuel", -1);
     		SendClientMessageEx(target, COLOR_LIGHTGREEN, "[>] {FFFFFF}You won your duel against %s.", PlayerName(playerid, true));
     		SendClientMessageEx(playerid, COLOR_TOMATO, "[>] {FFFFFF}You lost your duel against %s.", PlayerName(target, true));
+			PlayerInfo[playerid][AutoJoin] = true;
+			PlayerInfo[target][AutoJoin] = true;
 			new spawnLoc = random(2);
 			SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
     		SpawnPlayer(playerid);
@@ -44110,7 +44118,7 @@ CMD:seecmds(playerid, const params[])
 
 CMD:acbypass(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	if(acBypass[playerid] == false)
 	{
 	    acBypass[playerid] = true;
@@ -46430,20 +46438,75 @@ CMD:bountyonall(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Total amount you will spend is %d, do you confirm?", TotalAmount);
 	SendClientMessageEx(playerid, COLOR_GREY, "To confirm, use (/bountyonall [amount] [confirm]).");
 
-	if(!strcmp(text, "confirm"))
+	SetPVarInt(playerid, "bountyOnAll", amount);
+	SetPVarInt(playerid, "bTotalAmount", TotalAmount);
+
+	
+	new strDlg[256];
+	format(strDlg, 256, sprintf("{c13709}[!] {FFFFFF}Total amount you will spend is {FFBF00}(%d){FFFFFF}, do you confirm?\n\n", TotalAmount));
+	strcat(strDlg, "{ff0000}WARNING: {FFFFFF}If you confirm, you will not be refunded!");
+	Dialog_Show(playerid, BOUNTYONALL, DIALOG_STYLE_MSGBOX, "{FFFFFF}Bounty on all", strDlg, "Yes", "No");
+	return 1;
+}
+
+Dialog:BOUNTYONALL(playerid, response, listitem, inputtext[])
+{
+	new amount, TotalAmount;
+	amount = GetPVarInt(playerid, "bountyOnAll");
+	TotalAmount = GetPVarInt(playerid, "bTotalAmount");
+	if(!response)
 	{
-		PlayerInfo[playerid][Tokens] -= TotalAmount;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You canceled the bounty.");
+		SetPVarInt(playerid, "bountyOnAll", 0);
+		return 1;
+	}
+
+	new count = 0;
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][LoggedIn] == true)
+		{
+			if(playerid != i)
+			{
+				if(PlayerInfo[i][Donator] < 4)
+				{
+					count++;
+				}
+			}
+		}
+	}
+	new TotalAmount2;
+	if(count == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error happened, found no one to place a bounty on.");
+	else TotalAmount2 = count * amount;
+	if(TotalAmount2 > TotalAmount || TotalAmount2 < TotalAmount)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Total Amount was changed to (%d) due to a change in number of players online.", TotalAmount2);
+		new strDlg[256];
+		format(strDlg, 256, sprintf("{c13709}[!] {FFFFFF}Total amount you will spend is {FFBF00}(%d){FFFFFF}, do you confirm?\n\n", TotalAmount2));
+		strcat(strDlg, "{ff0000}WARNING: {FFFFFF}If you confirm, you will not be refunded!\nTotal Amount was changed so you have to re-confirm.");
+		Dialog_Show(playerid, BOUNTYONALL, DIALOG_STYLE_MSGBOX, "{FFFFFF}Bounty on all", strDlg, "Yes", "No");
+		return 1;
+	}
+	else
+	{
 		foreach(new i : Player)
 		{
 			if(PlayerInfo[i][LoggedIn] == true)
 			{
-				if(PlayerInfo[i][Donator] < 4)
+				if(playerid != i)
 				{
-					PlayerInfo[i][Bounty] += amount;
-					SendClientMessageEx(i, COLOR_GREEN, "[BOUNTY]{FFFFFF} %s has placed a %d-token bounty on everyone. (Total spent: %d | /bounties)", PlayerName(playerid, true), amount, TotalAmount);
+					if(PlayerInfo[i][Donator] < 4)
+					{
+						PlayerInfo[i][Bounty] += amount;
+						SendClientMessageEx(i, COLOR_YELLOW, "[BOUNTY]{FFFFFF} %s has placed a %d-token bounty on everyone. (Total spent: %d | /bounties)", PlayerName(playerid, true), amount, TotalAmount);
+					}
 				}
 			}
 		}
+		PlayerInfo[playerid][Tokens] -= TotalAmount2;
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[BOUNTY]{FFFFFF} You spent %d tokens by placing %d bounty on everyone online.", TotalAmount2, amount);
+		SetPVarInt(playerid, "bountyOnAll", 0);
+		SetPVarInt(playerid, "bTotalAmount", 0);
 	}
 	return 1;
 }
