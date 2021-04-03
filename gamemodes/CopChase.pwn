@@ -10308,7 +10308,7 @@ CMD:propertyinfo(playerid, const params[])
 	{
 		cmd_stime(playerid);
 		SendClientMessageEx(playerid, COLOR_GREEN, "|________________________________[%s (ID:%d)]________________________________|", TeleportInfo[tp][Name], tp);
-		SendClientMessageEx(playerid, COLOR_WHITE, "Your property's name is:{fdffde} %s", TeleportInfo[tp][Name]);
+		SendClientMessageEx(playerid, COLOR_WHITE, "Your property's name is:{fdffde} %s (%d)", TeleportInfo[tp][Name], tp);
 		SendClientMessageEx(playerid, COLOR_WHITE, "The market price right now is:{fdffde} %d tokens", TeleportInfo[tp][BuyPrice]);
 		SendClientMessageEx(playerid, COLOR_WHITE, "In the last hour, %d people entered this property.", TeleportInfo[tp][HourVisits]);
 		SendClientMessageEx(playerid, COLOR_WHITE, "Your property's safe balance currently stands at:{fdffde} %d tokens", TeleportInfo[tp][SafeTokens]);
@@ -10368,6 +10368,122 @@ CMD:manageproperty(playerid, const params[])
 	else SendClientMessageEx(playerid, COLOR_GREY, "Invalid option!");
 	UpdateTeleport(id);
 	SaveTeleports();
+	return 1;
+}
+
+CMD:sellpropertytoplayer(playerid, const params[])
+{
+	new target, price;
+	if(sscanf(params, "ui", target, price))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] sellpropertytoplayer [target] [amount]");
+	if(!IsPlayerConnected(target))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid player id.");
+	if(PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not logged in.");
+	if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot sell your own property to yourself.");
+	if(price < 1 || price > 1000000)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid price. (Limit 1 to 1000000)");
+	if(price > PlayerInfo[target][Tokens])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target doesn't have this amount of tokens.");
+	
+	new cigan;
+	cigan = GetPVarInt(playerid, "OfferedProperty");
+	if(cigan == 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already offered to sell your property. Use /cancelproperty first.");
+
+	foreach(new tpid : Teleports)
+	{
+		if(IsPlayerInRangeOfPoint(playerid, 6.5, TeleportInfo[tpid][eX], TeleportInfo[tpid][eY], TeleportInfo[tpid][eZ]) && \
+		GetPlayerVirtualWorld(playerid) == TeleportInfo[tpid][eVw] && GetPlayerInterior(playerid) == TeleportInfo[tpid][eInt])
+		{
+			if(TeleportInfo[tpid][OwnerID] != PlayerInfo[playerid][ID]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This is not your property.");
+			
+			new tpquery[128];
+			mysql_format(Database, tpquery, sizeof(tpquery), "SELECT * FROM `Teleports` WHERE `OwnerID` = %d", PlayerInfo[target][ID]);
+			new Cache:tpcache = mysql_query(Database, tpquery, true);
+
+			if(cache_num_rows())
+			{
+				cache_delete(tpcache);
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff} Target has a property already, so you cannot sell him.");
+			}
+			cache_delete(tpcache);
+
+			SetPVarInt(playerid, "PropertyOfferTo", target);
+			SetPVarInt(playerid, "PropertyPrice", price);
+			SetPVarInt(playerid, "PropertyID", tpid);
+			SetPVarInt(playerid, "OfferedProperty", 1);
+			
+			SetPVarInt(target, "PropertyOfferedBy", playerid);
+
+			SendClientMessageEx(target, COLOR_YELLOW, "[PROPERTY]{FFFFFF} %s is offering you to buy his property (%s) for %d. Use /acceptproperty if you want to buy.", PlayerName(playerid, true), TeleportInfo[tpid][Name], price);
+			return 1;
+		}
+	}
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't within 6.5m of your property.");
+	return 1;
+}
+
+CMD:acceptproperty(playerid, const params[])
+{
+	new seller;
+	seller = GetPVarInt(playerid, "PropertyOfferedBy");
+
+	if(seller == -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You haven't been offered to buy a property by anyone.");
+	if(!IsPlayerConnected(seller))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not connected.");
+	if(PlayerInfo[seller][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not logged in.");
+	
+	new price, confirm, id;
+	price = GetPVarInt(seller, "PropertyPrice");
+	confirm = GetPVarInt(seller, "PropertyOfferTo");
+	id = GetPVarInt(seller, "PropertyID");
+
+	if(confirm != playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Player offered someone else to buy the property.");
+	if(PlayerInfo[playerid][Tokens] < price)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You do not have that amount of tokens.");
+	if(TeleportInfo[id][OwnerID] != PlayerInfo[seller][ID])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error occured, contact developer. (Player is no longer the owner of this property)");
+	
+	new tpquery[128];
+	mysql_format(Database, tpquery, sizeof(tpquery), "SELECT * FROM `Teleports` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]);
+	new Cache:tpcache = mysql_query(Database, tpquery, true);
+
+	if(cache_num_rows())
+	{
+		cache_delete(tpcache);
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff} You already own a property, so you cannot buy any more properties.");
+	}
+	cache_delete(tpcache);
+
+	PlayerInfo[playerid][Tokens] -= price;
+	PlayerInfo[seller][Tokens] += price;
+	TeleportInfo[id][OwnerID] = PlayerInfo[playerid][ID];
+	SendClientMessageEx(playerid, COLOR_YELLOW, "[PROPERTY]{FFFFFF} You successfully purchased the property.");
+
+	SetPVarInt(seller, "PropertyOfferTo", -1);
+	SetPVarInt(seller, "PropertyPrice", -1);
+	SetPVarInt(seller, "PropertyID", -1);
+	SetPVarInt(seller, "OfferedProperty", 0);
+	SetPVarInt(playerid, "PropertyOfferedBy", -1);
+	
+	UpdateTeleport(id);
+	SaveTeleports();
+
+	PlayerPlaySound(playerid, 1149, 0.0, 0.0, 0.0);
+	return 1;
+}
+
+CMD:cancelproperty(playerid, const params[])
+{
+	new target;
+	target = GetPVarInt(playerid, "PropertyOfferTo");
+
+	if(target == -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You didn't offer anyone to buy your property.");
+
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You canceled your property offer.");
+	
+	SetPVarInt(playerid, "PropertyOfferTo", -1);
+	SetPVarInt(playerid, "PropertyPrice", -1);
+	SetPVarInt(playerid, "PropertyID", -1);
+	SetPVarInt(playerid, "OfferedProperty", 0);
+
+	if(IsPlayerConnected(target) && PlayerInfo[target][LoggedIn] == true)
+	{
+		SetPVarInt(target, "PropertyOfferedBy", -1);
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s canceled the property offer.", PlayerName(playerid, true));
+	}
 	return 1;
 }
 
@@ -16940,6 +17056,13 @@ public OnPlayerConnect(playerid)
 	SetPVarInt(playerid, "RequestedWarRounds", 3);
 	SetPVarInt(playerid, "RequestedWarTime", 5);
 	SetPVarInt(playerid, "warID", -1);
+
+	SetPVarInt(playerid, "PropertyOfferTo", -1);
+	SetPVarInt(playerid, "PropertyPrice", -1);
+	SetPVarInt(playerid, "PropertyID", -1);
+	SetPVarInt(playerid, "OfferedProperty", 0);
+	SetPVarInt(playerid, "PropertyOfferedBy", -1);
+
 	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 
 	beanbagProtection[playerid] = false;
@@ -44449,9 +44572,10 @@ CMD:addtowar(playerid, const params[])
 	if(PlayerInfo[target][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not even in a clan!");
 	//if(team == 0 && PlayerInfo[playerid][ClanID] != GetClanBySQL(WarClan[0])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
 	//if(team == 1 && PlayerInfo[playerid][ClanID] != GetClanBySQL(WarClan[1])) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Player is not in that clan!"); 
-	if(warID[target] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already part of clan war!"); 
+	if(warID[target] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already part of a clan war!"); 
 	if(PlayerInfo[target][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is in admin jail!");
 	if(warid > 2 || warid < 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid war id.");
+	if(warID[target] == warid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already part of this clan war!"); 
 	if(team == 0 && WarMembers[0][warid] >= MINIMUM_WAR_MEMBERS[warid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 0 already has %d members in war!", MINIMUM_WAR_MEMBERS[warid]); 
 	if(team == 1 && WarMembers[1][warid] >= MINIMUM_WAR_MEMBERS[warid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Team 1 already has %d members in war!", MINIMUM_WAR_MEMBERS[warid]); 
 	if(GetPlayerState(target) == PLAYER_STATE_SPECTATING)
@@ -49300,6 +49424,8 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n\n{00CCFF}[CLANS] /clans /clan /c (Clan Chat) /joinclan /createclan /tog pairing /war /acceptwar /clearpeacehours /warclans");
 
 	strcat(cmdStr, "\n\n{F8EAAB}[CAR] /engine /lock /siren /elm /lights /setstation /cw /swapseats (/ss) /changeseat (/cs)");
+
+	strcat(cmdStr, "\n\n{FFDC73}[PROPERTY] /buyproperty /propertyinfo /manageproperty /sellproperty /sellpropertytoplayer /acceptproperty /cancelproperty /findproperty");
 
 //	strcat(cmdStr, "\n\n{FF0000}[CHRISTMAS] /gifts /claim /gift /wintercap");
 
