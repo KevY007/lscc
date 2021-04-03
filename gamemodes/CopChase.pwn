@@ -33543,7 +33543,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				vehicleToBeIn[fugitive] = gameVehicle[driver];
 				vehicleSeat[fugitive] = seat;
 
-				if(gameMap != GMAP_HOODDEF)
+				if(gameMap != GMAP_HOODDEF && gameMap != GMAP_BANKROB && gameMap != GMAP_BOMBS && gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT)
 				{
 					SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 100), false, "dffffdd", \
 						fugitive, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 15.0, \
@@ -43572,9 +43572,16 @@ public SwapseatsCheck(playerid)
 forward public ClearSwapSeats(playerid);
 public ClearSwapSeats(playerid)
 {
-	KillTimer(ClearSwapseats[playerid]);
-	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, ">> Swapseats offer timed out.");
-	SwappingWith[playerid] = -1;
+	if(SwappingWith[playerid] != -1)
+	{
+		KillTimer(ClearSwapseats[playerid]);
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, ">> Swapseats offer timed out.");
+		SwappingWith[playerid] = -1;
+	}
+	else
+	{
+		KillTimer(ClearSwapseats[playerid]);
+	}
 	return 1;
 }
 
