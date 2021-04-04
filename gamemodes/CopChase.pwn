@@ -6616,25 +6616,14 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 							format(name, sizeof(name), "{FF0000}O.G.");
 						}	
 						new cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
-						if(cIter == -1) 
+						else if(cIter != -1)
 						{
-							if(!strcmp(name, ""))
+							if(ClanData[cIter][ShowTag] == 1)
 							{
-								format(name, sizeof(name), "Player");
+								if(!color)
+									format(name, sizeof(name), ClanData[cIter][ClanTag]);
+								else format(name, sizeof(name), "{67cf63}%s", ClanData[cIter][ClanTag]);
 							}
-						}
-						else if(ClanData[cIter][ShowTag] == 0)
-						{
-							if(!strcmp(name, ""))
-							{
-								format(name, sizeof(name), "Player");
-							}
-						}
-						else
-						{
-							if(!color)
-								format(name, sizeof(name), ClanData[cIter][ClanTag]);
-							else format(name, sizeof(name), "{67cf63}%s", ClanData[cIter][ClanTag]);
 						}									
 					}
 				}
