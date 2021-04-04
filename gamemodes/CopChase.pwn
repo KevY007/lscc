@@ -480,7 +480,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.4"
+#define SCRIPT_VERSION             			"5.7.4-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -21342,8 +21342,8 @@ public CrashCheck(playerid)
 				PlayerInfo[playerid][hasShot] = dini_Bool("CrashedPlayers.ini", sprintf("%s-HasShot", PlayerName(playerid, false)));
 
 				//ResetPlayerWeapons(playerid);
-				if(PlayerInfo[playerid][currentTeam] == 1) GiveCopWeapons(playerid);
-				else GiveFugitiveWeapons(playerid);
+				SetTimerEx("Crash_GiveLoadout", 1500, false, "ii", playerid, PlayerInfo[playerid][currentTeam]);
+
 			}
 			SetTimerEx("Unfreeze", 3000, false, "d", playerid);
 			UpdatePlayerVariable(playerid);
@@ -21354,6 +21354,31 @@ public CrashCheck(playerid)
 		KillTimer(CrashTimer[playerid]);
 	}
 	KillTimer(CrashTimer[playerid]);
+	return 1;
+}
+forward Crash_GiveLoadout(playerid, team);
+public Crash_GiveLoadout(playerid, team)
+{
+	if(team == 1)
+	{
+		GiveCopWeapons(playerid);
+		SendClientMessageEx(playerid, COLOR_LIMEGREEN, "> You were given your cop loadout after crashing.");
+	}
+	else if(team == 2)
+	{
+		GiveFugitiveWeapons(playerid);
+		SendClientMessageEx(playerid, COLOR_LIMEGREEN, "> You were given your fugitive loadout after crashing.");
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[ERROR in Crash_GiveLoadout function] Crash_GiveLoadout(%d, %d)", playerid, team);
+		SendClientMessageEx(playerid, 0xC9C9C9FF, "Due to a bug, you did not receive your loadout. Please take screenshot of this {ffffff}(F8){C9C9C9} and send it to developers.");
+	
+		GivePlayerWeapon(playerid, 24, 50);
+		GivePlayerWeapon(playerid, 25, 30);
+		GivePlayerWeapon(playerid, 30, 100);
+		SendClientMessageEx(playerid, COLOR_LIMEGREEN, "> Due to an error in the script, you were given a default loadout.");
+	}
 	return 1;
 }
 
@@ -40422,7 +40447,7 @@ CMD:teleports(playerid, const params[])
 
 	new distCol[8];
 
-    format(list, 8192, "Teleport Name\tDistance\n");
+    format(list, 8192, "Teleport Name\tDistance\tBuy Price\n");
 
 	new 
 		Float: DistToTP[MAX_TELEPORTS], 
@@ -40452,7 +40477,10 @@ CMD:teleports(playerid, const params[])
 				else if(DistToTP[b] > 250.0 && DistToTP[b] <= 500.0) distCol = "E4D477";
 				else if(DistToTP[b] > 500.0) distCol = "E46D5E";
 
-				format(addon, 512, "{FFFFFF}%s\t{%s}%0.2fm\n", TeleportInfo[b][Name], distCol, DistToTP[b]);
+				if(TeleportInfo[b][BuyPrice] > -1 && TeleportInfo[b][OwnerID] == -1)
+					format(addon, 512, "{FFFFFF}%s\t{%s}%0.2fm\t%d\n", TeleportInfo[b][Name], distCol, DistToTP[b], TeleportInfo[b][BuyPrice]);
+				else format(addon, 512, "{FFFFFF}%s\t{%s}%0.2fm\tNFS\n", TeleportInfo[b][Name], distCol, DistToTP[b]);
+
 				format(list, sizeof list, "%s%s", list, addon);
 			}
 	   	}
@@ -45672,22 +45700,12 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} (finally) {FFFF00}REVAMPED FUGITIVE SELECTION{ffffff} - This is a big topic so please read about it on our (/discord).\n");
-    strcat(update, "{00FF00}[+]{ffffff} {FFFF00}MULTI CLAN WAR SYSTEM{ffffff} - Multiple clan wars can now be played at the same time! The current maximum is 3 wars.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/tog autologin{ffffff} to turn off auto login because it seemed to glitch some players out.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/bountyonall{ffffff} to set a bounty for all players on the server.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added some new textdraws to the login/register screen for aesthetic purposes. :)\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added a new clan war map - {ffff00}ABANDONED RAILWAY{ffffff}.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Placing down roadblocks will now have a 5-second delay & will apply an animation to the cop placing them.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Placing down spikes will now apply an animation to the cop placing them.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed the (/leavewar) command glitching out for a specific clan war team.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} The 'Legend' and 'O.G.' tags not showing up should now be fixed.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Bug where players would spawn in a glitched state after clan war should now be fixed.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Each clan war map will now have different skin types, to better suit the map theme.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} \"Ironed\" out the registration system a bit & fixed some bugs where newly-registered players wouldn't be shown the tutorial and skin selection.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Buffalo now requires gold donator+ and 10,000 score to be purchased at a price of 100,000 tokens.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where clan leaders could transfer 'special' sports cars (Bullet, Cheetah...) to their clan for ANYONE to use.\n");
-	strcat(update, "{FF0000}[-]{ffffff} Removed Madd Dogg's mansion from the clan war maps pool.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/sellpropertytoplayer{ffffff} command to directly sell properties to another player.\n");
+    strcat(update, "{00FF00}[+]{ffffff} /bountyonall will now open a dialog where you have to confirm you want to pay.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Receiving weapons after crashing now has a delay - hopefully it will fix the 'where r my guns' after crashing issue.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} /teleports will now display each teleport's buy price. If it's not purchasable, it'll display 'NFS' (Not For Sale).\n");
+	strcat(update, "{FFFF00}[~]{ffffff} /findproperty will no longer display non-purchasable properties.\n");
+
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
