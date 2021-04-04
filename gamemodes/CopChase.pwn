@@ -32786,14 +32786,20 @@ IncreaseFugitiveChance(playerid, Float:amount)
 ResetFugitiveChance(playerid)
 {
 	new Float:amount = 10.0;
-	switch(PlayerInfo[playerid][Donator]){
-		case 0: amount = 10.0;
-		case 1: amount = 15.0;
-		case 2: amount = 17.5;
-		case 3: amount = 20.0;
-		case 4: amount = 23.5;
-		case 5: amount = 30.0;
-		default: amount = 10.0;
+	if(PlayerInfo[playerid][Donator] == 0 || PlayerInfo[playerid][Donator] > 5 || PlayerInfo[playerid][DonatorSpawning] == false){
+		amount = 10.0;
+	}
+	else
+	{
+		if(PlayerInfo[playerid][Donator] == 1) amount = 15.0;
+		else if(PlayerInfo[playerid][Donator] == 2) amount = 17.5;
+		else if(PlayerInfo[playerid][Donator] == 3) amount = 20.0;
+		else if(PlayerInfo[playerid][Donator] == 4) amount = 23.5;
+		else if(PlayerInfo[playerid][Donator] == 5) amount = 30.0;
+		else { 
+			amount = 10.0; 
+			SendClientMessageEx(playerid, COLOR_GREY, "> ResetFugitiveChance(%d) possible error - D: %d | Take a screenshot of this and send it to developers!", playerid, PlayerInfo[playerid][Donator]); 
+		}
 	}
 	if(PlayerInfo[playerid][GrantFugitive]) amount = 101.0; // if chances are set to 101, it'll always be above normal players so epic gamer moment
 
@@ -45702,8 +45708,9 @@ CMD:update(playerid)
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/sellpropertytoplayer{ffffff} command to directly sell properties to another player.\n");
     strcat(update, "{00FF00}[+]{ffffff} /bountyonall will now open a dialog where you have to confirm you want to pay.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Receiving weapons after crashing now has a delay - hopefully it will fix the 'where r my guns' after crashing issue.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Receiving weapons after crashing now has a delay - *hopefully* it will fix the 'where r my guns' after crashing issue.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} /teleports will now display each teleport's buy price. If it's not purchasable, it'll display 'NFS' (Not For Sale).\n");
+	strcat(update, "{FFFF00}[~]{ffffff} An issue where donators weren't getting correct fugitive chances *should* now be fixed.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} /findproperty will no longer display non-purchasable properties.\n");
 
 
