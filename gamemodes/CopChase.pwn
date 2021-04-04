@@ -23427,6 +23427,8 @@ public OnPlayerLogin(playerid)
 		CrashKidTimer = SetTimerEx("CrashKid", crashTime, false, "i", playerid);
 		//printf("[NITRO] Starting nitro timers: %d", crashTime);
 	}
+	if(PlayerInfo[playerid][FugitiveChance] == 10.0)
+		ResetFugitiveChance(playerid); // attempt for donators to set their fug chance to w/e they need
 
 	return 1;
 }
