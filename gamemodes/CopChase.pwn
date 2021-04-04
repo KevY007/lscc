@@ -123,10 +123,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -221,6 +221,8 @@ new TD_Page[MAX_PLAYERS];
 new PlayerText:RewardDisplayTD[MAX_PLAYERS];
 new RewardTD_Timer[MAX_PLAYERS];
 new bool:IsRewardShown[MAX_PLAYERS];
+
+new bool:ExperimentalDamageShit = false;
 
 
 // ANTI FAKE KILL
@@ -11592,6 +11594,7 @@ public OnGameModeInit()
 	Profiler_Start();
 	#endif
 	ServerRestart = false;
+	ExperimentalDamageShit = false;
 
 	ShotTagPercentage = 60.0;
 
@@ -31075,7 +31078,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
-		if(hp <= 30 && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && PlayerInfo[playerid][UsingSTIMBullets] == false)
+		if(hp <= (ExperimentalDamageShit == true ? damage : 30.0) && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && PlayerInfo[playerid][UsingSTIMBullets] == false)
 		{
 			if(tazerEquipped[playerid] == true)
 			{
@@ -44985,6 +44988,21 @@ CMD:fugpercent(playerid, const params[])
 	return 1;
 }
 
+CMD:experimental_damage(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+
+	ExperimentalDamageShit = !ExperimentalDamageShit;
+	SendClientMessageToAllEx(COLOR_BLUE, "[EXPERIMENTAL]{ffffff} %s has turned experimental damages system %s.", PlayerName(playerid), ExperimentalDamageShit == true ? "ON" : "OFF");
+	if(ExperimentalDamageShit)
+	{
+		SendClientMessageToAllEx(0xFFFFAAFF, "This changes the way players enter 'brutally wounded' state in copchase.");
+		SendClientMessageToAllEx(0xFFFFAAFF, "Some weapons, like the Deagle, Shotgun, Rifle, are now a lot more powerful, whilst others, like...");
+		SendClientMessageToAllEx(0xFFFFAAFF, ".. the M4, UZI, etc. are a bit weaker. This should fix the issue where players die instantly instead of entering brutally wounded mode.");
+	}
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -45708,6 +45726,7 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, "{00FF00}[+]{ffffff} [EXPERIMENTAL] Added a new way the server handles damages & how players enter the 'brutally wounded' mode.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/sellpropertytoplayer{ffffff} command to directly sell properties to another player.\n");
     strcat(update, "{00FF00}[+]{ffffff} /bountyonall will now open a dialog where you have to confirm you want to pay.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Receiving weapons after crashing now has a delay - *hopefully* it will fix the 'where r my guns' after crashing issue.\n");
