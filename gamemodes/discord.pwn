@@ -1018,7 +1018,7 @@ DISCORD:status(DCC_Channel: channel, DCC_User: author, const params[])
 }
 
 DISCORD:o(DCC_Channel: channel, DCC_User: author, const params[]) return discord_ooc(channel, author, params);
-DISCORD:admin(DCC_Channel: channel, DCC_User: author, const params[]) return discord_admin(channel, author, params);
+DISCORD:admin(DCC_Channel: channel, DCC_User: author, const params[]) return discord_a(channel, author, params);
 
 DISCORD:a(DCC_Channel: channel, DCC_User: author, const params[])
 {
