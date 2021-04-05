@@ -4405,7 +4405,14 @@ enum DMSpawnInfo
 new DMSpawns[][][DMSpawnInfo] =
 {
 	// X, Y, Z, A, INT
-	{ // LVPD
+	{ // LVPD #1
+	    {239.2567, 180.0637, 1003.0300, 270.0, 3},
+	    {239.3636, 141.9164, 1003.0234, 0.0, 3},
+	    {298.7274, 174.5429, 1007.1719, 90.0, 3},
+	    {283.3949, 191.2911, 1007.1719, 90.0, 3},
+	    {220.5131, 158.1609, 1003.0234, 270.0, 3}
+	},
+	{ // LVPD #2
 	    {239.2567, 180.0637, 1003.0300, 270.0, 3},
 	    {239.3636, 141.9164, 1003.0234, 0.0, 3},
 	    {298.7274, 174.5429, 1007.1719, 90.0, 3},
@@ -4493,7 +4500,8 @@ new DMSpawns[][][DMSpawnInfo] =
 
 new DMArenas[][] =
 {
-	"LVPD",
+	"LVPD #1",
+	"LVPD #2",
 	"RC Battle Grounds",
 	"Meat Factory",
 	"Pleasure Domes",
@@ -14437,7 +14445,7 @@ Dialog:DMARENA(playerid, response, listitem, inputtext[])
 
 	new arenaPlayers[sizeof(DMArenas)];
 	foreach(new i : Player) if(PlayerInfo[i][LoggedIn] && inDM[i] > -1) arenaPlayers[inDM[i]]++;
-	if(arenaPlayers[listitem] >= 10 && !PlayerInfo[playerid][Donator]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}That arena is full!");
+	if(arenaPlayers[listitem] >= 7 && !PlayerInfo[playerid][Donator]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}That arena is full!");
 
 	PlayerInfo[playerid][InFreeroam] = false;
 	PlayerInfo[playerid][InParkour] = false;
@@ -21531,7 +21539,7 @@ public OnPlayerSpawn(playerid)
 
             SetPlayerInterior(playerid, DMSpawns[inDM[playerid]][spawnLoc][dInt]);			
 
-			if(inDM[playerid] != 8 && inDM[playerid] != 9 && inDM[playerid] != 10 && inDM[playerid] != 11)
+			if(inDM[playerid] != 9 && inDM[playerid] != 10 && inDM[playerid] != 11 && inDM[playerid] != 12)
 			{
 				GivePlayerWeapon(playerid, 10, 1);
 				GivePlayerWeapon(playerid, 24, 25000);
@@ -21543,14 +21551,14 @@ public OnPlayerSpawn(playerid)
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 100.0);
 			}
-			else if(inDM[playerid] == 8) // deagle only
+			else if(inDM[playerid] == 9) // deagle only
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				SetPlayerVirtualWorld(playerid, 8);		
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 100.0);
 			}
-			else if(inDM[playerid] == 9) // insane damages
+			else if(inDM[playerid] == 10) // insane damages
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				GivePlayerWeapon(playerid, 31, 25000);
@@ -21561,21 +21569,26 @@ public OnPlayerSpawn(playerid)
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 100.0);	
 			}
-			else if(inDM[playerid] == 10) // one shot kill
+			else if(inDM[playerid] == 11) // one shot kill
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				SetPlayerVirtualWorld(playerid, 11);		
 				SetPlayerHealth(playerid, 5.0);
 				SetPlayerArmour(playerid, 0.0);		
 			}
-			else if(inDM[playerid] == 11) // random weapons
+			else if(inDM[playerid] == 12) // random weapons
 			{
-				new gun1 = randomEx(22, 34), gun2 = randomEx(22, 34);
-				if(gun1 == gun2)
+				new gun1 = randomEx(22, 34);
+				new gun2 = randomEx(22, 34);
+				for(new i = 0; i < 5; i++)
 				{
-					while(gun1 == gun2)
+					if(gun1 == gun2)
 					{
 						gun2 = randomEx(22, 34);
+					}
+					else
+					{
+						break;
 					}
 				}
 				GivePlayerWeapon(playerid, gun1, 25000);
@@ -30733,7 +30746,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(warID[playerid] != -1) damage = damage*1.35; // making it more fun kinda
 
-		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 9 && inDM[damagedid] == 9)) 
+		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 10 && inDM[damagedid] == 10)) 
 		{
 			if(warID[playerid] == -1 && warID[damagedid] == -1)
 				damage *= 2.75;
@@ -30857,7 +30870,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
 					SetVehicleHealth(vehicleid, (vHp - (damage * 6.0)));
-					damage = damage / 5;
+					damage = damage / 4;
 					penetration = 0.0;
 				}
 				case 469:
