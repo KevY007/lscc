@@ -27287,14 +27287,14 @@ Dialog:CREATECLAN(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
 
-	new clanName[64];
-	format(inputtext, 64, clanName);
 	if(strlen(inputtext) < 4)
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Minimum characters for clan name is 4.");
 		CreateClanDialog(playerid);
 		return 1;
 	}
+	new clanName[64];
+	format(inputtext, 64, clanName);
 	SetPVarString(playerid, "NewClanName", clanName);
 	return 1;
 }
@@ -27303,20 +27303,20 @@ Dialog:CLANTAG(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
 
-	new clanTag[8];
-	format(inputtext, 8, clanTag);
 	if(strlen(inputtext) != 3)
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Clan tag must be only 3 characters!");
 		ClanTagDialog(playerid);
 		return 1;
 	}
-	if(!isAlphanumeric(clanTag))
+	if(!isAlphanumeric(inputtext))
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use A-Z & 0-9 in your clan tag!");
 		ClanTagDialog(playerid);
 		return 1;
 	}
+	new clanTag[8];
+	format(inputtext, 8, clanTag);
 	new clanName[64];
 	GetPVarString(playerid, "NewClanName", clanName, 64);
 	StrToUpper(clanTag);
@@ -43888,16 +43888,21 @@ public TimedSetVw(playerid, worldid) {
 
 CMD:fakeleave(playerid, const params[])
 {
+	new type;
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
+	if(sscanf(params, "i", type))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakeleave [type]\n0. Leaving | 1. Timed Out | 2. Kicked");
 
-	new szDisconnectReason[2][] =
-    {
-        "Timed Out",
-        "Leaving"
-    };
-	new reason = random(sizeof(szDisconnectReason));
+	if(type < 0 || type > 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid type.");
 
-	SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
+	new reason[16];
+	switch(type)
+	{
+		case 0: reason = "Leaving";
+		case 1: reason = "Timed Out";
+		case 2: reason = "Kicked";
+	}
+
+	SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), reason));
 
 	return 1;
 }
@@ -43967,6 +43972,21 @@ CMD:fakename(playerid, const params[])
 	}
 	return 1;
 }
+
+CMD:fakedelete(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6)	return 0;
+	new target;
+	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakedelete [target]");
+	if(!IsPlayerConnected(target))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not connected.");
+	if(PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not logged in.");
+	
+	new strDlg[512];
+	format(strDlg, 512, "{ff0000}[!]{FFFFFF} Are you sure you want to delete your account?\n");
+	strcat(strDlg, "If you confirm deleting your account, you will never be REFUNDED your stuff back.\n");
+	Dialog_Show(target, FREETOUSE, DIALOG_STYLE_LIST, "Deleting Account", strDlg, "Confirm", "Cancel");
+	return 1;
+} 
 
 CMD:hidesb(playerid, const params[])
 {
