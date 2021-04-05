@@ -3255,6 +3255,7 @@ new pWeather[MAX_PLAYERS] = -1;
 
 new bool:Jammer[MAX_PLAYERS];
 new JammerTimer[MAX_PLAYERS];
+new shotTagTimer[MAX_PLAYERS];
 
 new bool:AutoBuyNOS[MAX_PLAYERS];
 new bool:AutoBuyMask[MAX_PLAYERS];
@@ -19904,6 +19905,7 @@ CMD:painkillers(playerid, const params[])
 		if(!IsPlayerInAnyVehicle(playerid)) {
 			ApplyAnimation(playerid, "BAR", "DNK_STNDM_LOOP", 4.1, 0, 0, 0, 0, 0, 1);
 		}
+		cmd_me(playerid, "opens the painkiller bottle's dot and drops a lot of pills inside their mouth.");
 		inPainkillerEffect[playerid] = true;
 		PlayerInfo[playerid][Painkillers]--;	
 		KillTimer(PKiller_Timer[playerid]); // stopping it just in case to prevent infinite timer
@@ -29292,6 +29294,7 @@ StopGame(reason)
 		PlayerInfo[i][DefuseKits] = 0;
 		Jammer[i] = false;
 		KillTimer(JammerTimer[i]);
+		KillTimer(shotTagTimer[i]);
 		TrackerBullets[i] = 0;
 		Tracker[i] = false;
 		SetWantedLevel(i, 0);
@@ -45788,7 +45791,9 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} [EXPERIMENTAL] Added a new way the server handles damages & how players enter the 'brutally wounded' mode.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/sellpropertytoplayer{ffffff} command to directly sell properties to another player.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/warprogress{ffffff} to display the clan war points for ongoing war.\n");
+	strcat(update, "{00FF00}[+]{ffffff} {ffff00}(/disguise){ffffff} - You can now hide your shot tag for 60 seconds.\n");
     strcat(update, "{00FF00}[+]{ffffff} /bountyonall will now open a dialog where you have to confirm you want to pay.\n");
+	strcat(update, "{00FF00}[+]{ffffff} You can upgrade your painkillers inventory capacity (/painkillers upgrade) and you can use them in clan war.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Receiving weapons after crashing now has a delay - *hopefully* it will fix the 'where r my guns' after crashing issue.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} /teleports will now display each teleport's buy price. If it's not purchasable, it'll display 'NFS' (Not For Sale).\n");
 	strcat(update, "{FFFF00}[~]{ffffff} An issue where donators weren't getting correct fugitive chances *should* now be fixed.\n");
@@ -46758,6 +46763,31 @@ CMD:jammer(playerid)
 	}
 	return 1;
 }
+
+CMD:disguise(playerid, const params[])
+{
+	if(PlayerInfo[playerid][inGame] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to be in-game to use this command.");
+	if(PlayerInfo[playerid][currentTeam] != 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Fugitives only can use this command.");
+	if(PlayerInfo[playerid][hasShot] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have shot tag.");
+
+	SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You paid 250 tokens and successfully hid your shot tag for 60 seconds.");
+	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
+	shotTagTimer[playerid] = SetTimerEx("ShowShotTag", 60000, false, "i", playerid);
+	PlayerInfo[playerid][Tokens] -= 250;
+	return 1;
+}
+
+forward ShowShotTag(playerid);
+public ShowShotTag(playerid)
+{
+	KillTimer(shotTagTimer[playerid]);
+	if(PlayerInfo[playerid][inGame] == false)	return 1;
+	if(PlayerInfo[playerid][currentTeam] != 2)	return 1;
+
+	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
+	return 1;
+}
+
 forward JammerOff(pid);
 public JammerOff(pid)
 {
