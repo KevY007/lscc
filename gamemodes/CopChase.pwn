@@ -13653,6 +13653,11 @@ public CompletePlayerBodybag(target, playerid, iscorpse)
 					IncreaseFugitiveChance(playerid, 0.2);
 					ShowPlayerRewards(playerid, "+7 SCORE~n~+40 TOKENS~n~+0.2% FUG. CHANCE~n~+1 ARREST", 4000);
 					SetPlayerHealth(target, 0.0);
+					if(PlayerInfo[playerid][Arrests] % 15 == 0)
+					{
+						UnlockAchievementForPlayer(playerid, PlayerInfo[playerid][Arrests]*15, sprintf("~y~%d arrests!~n~~w~Reward: %d tokens.", PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Arrests]*15));
+						SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d arrests!", PlayerName(playerid, true), PlayerInfo[playerid][Arrests]);
+					}
 
 					SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has bodybagged Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(target, true)));
 				
@@ -13691,6 +13696,11 @@ public CompletePlayerBodybag(target, playerid, iscorpse)
 					GivePlayerTokens(playerid, 40);
 					ShowPlayerRewards(playerid, "+7 SCORE~n~+40 TOKENS~n~+1 ARRESTS", 4000);
 					SendClientMessageEx(playerid, COLOR_ACMD, "[>]{ffffff} You have bodybagged a corpse and received 40 tokens & 7 score as reward.");
+					if(PlayerInfo[playerid][Arrests] % 15 == 0)
+					{
+						UnlockAchievementForPlayer(playerid, PlayerInfo[playerid][Arrests]*15, sprintf("~y~%d arrests!~n~~w~Reward: %d tokens.", PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Arrests]*15));
+						SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d arrests!", PlayerName(playerid, true), PlayerInfo[playerid][Arrests]);
+					}
 					return 1;
 				}
 				else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This corpse is already in a bodybag!");
@@ -30244,9 +30254,9 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 							SetTimerEx("resetRamWarn", 10000, false, "i", issuerid);
 						}
 
-						new Float:HP;
+						/*new Float:HP;
 						GetPlayerHealth(playerid, HP);
-						SetPlayerHealth(playerid, HP+5.0);
+						SetPlayerHealth(playerid, HP+5.0);*/
 					}
 				}
 			}
