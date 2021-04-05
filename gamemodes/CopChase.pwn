@@ -2021,6 +2021,7 @@ enum ePlayerData
 	Squad,
 	Lockpicks,
 	MaxMedkits,
+	MaxPainkillers,
 	FightStyle,
 	ClanID,
 	ClanRank[24],
@@ -9637,8 +9638,8 @@ SavePlayer(playerid, bool:disconnect = false)
 		PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
 		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = %d, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d, `Painkillers` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
-		PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][Painkillers]);
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = %d, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d, `Painkillers` = %d, `MaxPainkillers` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
+		PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][Painkillers], PlayerInfo[playerid][MaxPainkillers]);
 
 	//printf(DB_Query);
 
@@ -19788,7 +19789,7 @@ Dialog:UPGRADEMEDKITS(playerid, response, listitem, inputtext[])
 	ShowPlayerRewards(playerid, sprintf("%d TOKENS", price), 3000, true);
 	PlayerInfo[playerid][MaxMedkits]++;
 
-	SendClientMessageEx(playerid, COLOR_GREEN, "[MEDKIT] You purchased a medkit upgrade for %d and can now carry %d medkits at once!", price, PlayerInfo[playerid][MaxMedkits]);
+	SendClientMessageEx(playerid, COLOR_GREEN, "[MEDKIT]{FFFFFF} You purchased a medkit upgrade for (%d) and can now carry %d medkits at once!", price, PlayerInfo[playerid][MaxMedkits]);
 	return 1;
 }
 
@@ -19874,16 +19875,16 @@ CMD:medkit(playerid, const params[])
 CMD:painkillers(playerid, const params[])
 {
 	new option[256], target;
-	if(sscanf(params, "s[256]U(-1)", option, target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] painkillers [use/buy/pass/help]");
+	if(sscanf(params, "s[256]U(-1)", option, target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] painkillers [use/buy/pass/help/upgrade]");
 	
 	if(!strcmp(option, "buy")) {
 		if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can only buy painkillers in the lobby.");
-		//if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war.");	
-		if(PlayerInfo[playerid][Painkillers] == 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't have more than 5 painkillers on you.");
-		if(PlayerInfo[playerid][Tokens] < 50)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You do not have enough tokens.");
+		if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in clan war.");	
+		if(PlayerInfo[playerid][Painkillers] >= PlayerInfo[playerid][MaxPainkillers])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't have more than %d painkillers on you.", PlayerInfo[playerid][MaxPainkillers]);
+		if(PlayerInfo[playerid][Tokens] < (PlayerInfo[playerid][Painkillers]*10) + 75)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You do not have enough tokens.");
 		PlayerInfo[playerid][Painkillers]++;
 		PlayerInfo[playerid][Tokens] -= 50;
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've successfully bought one painkiller for 50 tokens! You now have [%d/5] painkillers!", PlayerInfo[playerid][Painkillers]);
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've successfully bought one painkiller for 50 tokens! You now have [%d/%d] painkillers!", PlayerInfo[playerid][Painkillers], PlayerInfo[playerid][MaxPainkillers]);
 	}
 	else if(!strcmp(option, "use")) {
 		if(ActionTime[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are performing another action at the moment!");
@@ -19893,7 +19894,7 @@ CMD:painkillers(playerid, const params[])
 		if(GameModifier[ONE_HP] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "fuck off");
 		if(playerWounded[playerid] > 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot do this right now.");
 		if(ActionTime[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already doing a action at the moment.");
-		if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, painkillers are unusable in clan wars at the moment!");
+		//if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, painkillers are unusable in clan wars at the moment!");
 		
 		new Float:HP, Float:MaxHP;
 		GetPlayerHealth(playerid, HP);
@@ -19913,6 +19914,7 @@ CMD:painkillers(playerid, const params[])
 		format(tutStr, 1250, "{FFD70F}Painkillers increase your HP by time.\n");
 		strcat(tutStr, "{FFD70F}You can buy Painkillers using (/painkillers buy) in the lobby.\n");
 		strcat(tutStr, "{FFD70F}You can use Painkillers (/painkillers use) while you are in a vehicle.\n");
+		strcat(tutStr, "{FFD70F}You can upgrade Painkillers capacity in your inventory. (/painkillers upgrade)\n");
 		strcat(tutStr, "{FFD70F}You can pass Painkillers to your friends. (/painkillers pass).\n");
 		strcat(tutStr, "{FFD70F}Maximum amount of Painkillers you can hold at once is (5).\n");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ffff00}Painkillers info", tutStr, "{FFFFFF}Alright", "");
@@ -19926,14 +19928,42 @@ CMD:painkillers(playerid, const params[])
 		if(!IsPlayerInRangeOfPoint(playerid, 3.0, pX, pY, pZ))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't near that player!");
 		if(!IsPlayerSpawned(playerid) || !IsPlayerSpawned(target)) return SendClientMessage(playerid, COLOR_ACMD, "lmao not anymore");
 		if(PlayerInfo[playerid][Painkillers] <= 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any painkillers.");
-		if(PlayerInfo[target][Painkillers] >= 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target has maximum amount of painkillers.");
+		if(PlayerInfo[target][Painkillers] >= PlayerInfo[target][MaxPainkillers])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target has maximum amount of painkillers.");
 
+		PlayerInfo[playerid][Painkillers]--;
+		PlayerInfo[target][Painkillers]++;
 		cmd_me(playerid, sprintf("passes a painkiller to %s.", PlayerName(target, true)));
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You passed a painkiller to %s. You have %d painkillers now.", PlayerName(target, true), PlayerInfo[playerid][Painkillers]);
 		SendClientMessageEx(target, COLOR_GREEN, ">>{FFFFFF} %s passed a painkiller to you. You have %d painkillers now.", PlayerName(playerid, true), PlayerInfo[target][Painkillers]);
-		PlayerInfo[playerid][Painkillers]--;
-		PlayerInfo[target][Painkillers]++;
 	}
+	else if(!strcmp(option, "upgrade"))
+	{
+		if(PlayerInfo[playerid][inGame] == true || warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only upgrade painkillers in the lobby!");
+		if(PlayerInfo[playerid][MaxPainkillers] >= 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sorry, 10 painkillers is the maximum you can upgrade to!");
+
+		new dialogNigga[1024];
+		strcat(dialogNigga, sprintf("{ffffff}This will upgrade the maximum amount of painkillers you can carry!\n"));
+		strcat(dialogNigga, sprintf("You can currently carry a maximum of {ffff00}%d{ffffff} painkillers!\n\n", PlayerInfo[playerid][MaxPainkillers]));
+		strcat(dialogNigga, sprintf("The upgrade to {00ff00}%d max. painkillers{ffffff} will cost you {ffff00}%d tokens{ffffff}!!\n", PlayerInfo[playerid][MaxPainkillers]+1, PlayerInfo[playerid][MaxPainkillers]*250));
+
+		Dialog_Show(playerid, UPGRADEPAINKILLERS, DIALOG_STYLE_MSGBOX, "{ffff00}Upgrade Maximum Painkillers", dialogNigga, "{00ff00}Purchase", "{FF413B}Cancel");		
+	}
+	return 1;
+}
+
+Dialog:UPGRADEPAINKILLERS(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	if(PlayerInfo[playerid][MaxPainkillers] >= 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[PAINKILLERS] {FFFFFF}Sorry, 10 painkillers is the maximum you can upgrade to!");
+
+	new price = PlayerInfo[playerid][MaxPainkillers]*250;
+	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[PAINKILLERS] {FFFFFF}You need %d tokens to purchase this upgrade!", price);
+
+	PlayerInfo[playerid][Tokens] -= price;
+	ShowPlayerRewards(playerid, sprintf("%d TOKENS", price), 3000, true);
+	PlayerInfo[playerid][MaxPainkillers]++;
+
+	SendClientMessageEx(playerid, COLOR_GREEN, "[PAINKILLERS]{FFFFFF} You purchased a painkiller upgrade for %d and can now carry %d painkillers at once!", price, PlayerInfo[playerid][MaxPainkillers]);
 	return 1;
 }
 
@@ -26681,7 +26711,7 @@ CMD:tog(playerid, params[])
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
-		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, weather, hitsound, hitmarker, pairing, dchat, mvp]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, carhud, weather, hitsound, hitmarker, pairing, dchat, mvp, autologin]");
 	}
 	return 1;
 }
@@ -51482,7 +51512,8 @@ LoadPlayerStats(playerid)
 		if(tempHitmarkers > 0) HitmarkerOn[playerid] = true;
 		if(tempNOS > 0) AutoBuyNOS[playerid] = true;
 		if(tempMASK > 0) AutoBuyMask[playerid] = true;
-		if(tempANON > 0) PlayerInfo[playerid][Anonymous] = true;
+		if(tempANON > 0 && AnonStatus == true)	PlayerInfo[playerid][Anonymous] = true;
+		else PlayerInfo[playerid][Anonymous] = false;
 		if(_2FA_temp > 0) PlayerInfo[playerid][_2FA_Enabled] = true;
 		if(tempTUT > 0) PlayerInfo[playerid][HasReadTutorial] = true;
 		else PlayerInfo[playerid][HasReadTutorial] = false;
