@@ -27251,22 +27251,22 @@ CMD:buyclan(playerid, const params[]){ return cmd_createclan(playerid, params); 
 
 CreateClanDialog(playerid)
 {
-	new strDlg[256];
-	format(strDlg, 256, "[!] {FFFFFF}It will cost 30,000 tokens to create a clan, be ware of the price.\n");
-	strcat(strDlg, "[!] {FFFFFF}This action is undo-able and not refundable! Select a name carefully.\n");
-	strcat(strDlg, "[!] {FFFFFF}Clan name's cannot be changed by you. Clan name changes cost 2$.\n\n");
-	strcat(strDlg, "Enter a clan name:");
+	new strDlg[512];
+	format(strDlg, 512, "{218766}[!] {FFFFFF}It will cost 30,000 tokens to create a clan, be ware of the price.\n");
+	strcat(strDlg, "{218766}[!] {FFFFFF}This action is undo-able and not refundable! Select a name carefully.\n");
+	strcat(strDlg, "{218766}[!] {FFFFFF}Clan name's cannot be changed by you. Clan name changes cost 2$.\n\n");
+	strcat(strDlg, "Enter a {000066}clan name{FFFFFF}:");
 	Dialog_Show(playerid, CREATECLAN, DIALOG_STYLE_INPUT, "Create Clan", strDlg, "Next", "Cancel");
 	return 1;
 }
 
 ClanTagDialog(playerid)
 {
-	new strDlg[256];
-	format(strDlg, 256, "[!] {FFFFFF}It will cost 30,000 tokens to create a clan, be ware of the price.\n");
-	strcat(strDlg, "[!] {FFFFFF}This action is undo-able and not refundable! Select a tag carefully.\n");
-	strcat(strDlg, "[!] {FFFFFF}CLAN TAG: Three-character tag which will be shown before your name, to represent your clan.\n\n");
-	strcat(strDlg, "Enter a clan tag:");
+	new strDlg[512];
+	format(strDlg, 512, "{218766}[!] {FFFFFF}It will cost 30,000 tokens to create a clan, be ware of the price.\n");
+	strcat(strDlg, "{218766}[!] {FFFFFF}This action is undo-able and not refundable! Select a tag carefully.\n");
+	strcat(strDlg, "{218766}[!] {FFFFFF}CLAN TAG: Three-character tag which will be shown before your name, to represent your clan.\n\n");
+	strcat(strDlg, "Enter a {000066}clan tag{FFFFFF}:");
 	Dialog_Show(playerid, CLANTAG, DIALOG_STYLE_INPUT, "Create Clan", strDlg, "Create", "Cancel");
 	return 1;
 }
@@ -27289,7 +27289,7 @@ Dialog:CREATECLAN(playerid, response, listitem, inputtext[])
 
 	new clanName[64];
 	format(inputtext, 64, clanName);
-	if(strlen(clanName) < 4)
+	if(strlen(inputtext) < 4)
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Minimum characters for clan name is 4.");
 		CreateClanDialog(playerid);
@@ -27305,7 +27305,7 @@ Dialog:CLANTAG(playerid, response, listitem, inputtext[])
 
 	new clanTag[8];
 	format(inputtext, 8, clanTag);
-	if(strlen(clanTag) != 3)
+	if(strlen(inputtext) != 3)
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Clan tag must be only 3 characters!");
 		ClanTagDialog(playerid);
