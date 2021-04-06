@@ -2057,6 +2057,7 @@ enum ePlayerData
 	ToolKitBuy,
 	CarBomb,
 	CarBombOn,
+	bool: Disguised,
 	TireKits,
 	TireKitsBought,
 	Namechanges,
@@ -2598,6 +2599,7 @@ new QuestProgress[MAX_PLAYERS][MAX_QUESTS];
 
 new SwappingWith[MAX_PLAYERS];
 new lastSwapTime[MAX_PLAYERS];
+new LastDisguiseTime[MAX_PLAYERS];
 
 new ToyModelSelection[MAX_PLAYERS] = 0;
 new PlayerWeather[MAX_PLAYERS];
@@ -17092,6 +17094,7 @@ public OnPlayerConnect(playerid)
 	cancelledAction[playerid] = false;
 	SwappingWith[playerid] = -1;
 	lastSwapTime[playerid] = gettime();
+	LastDisguiseTime[playerid] = gettime();
 	PlayerInfo[playerid][CorpseThisRound] = false;
 
 	DraggingPlayer[playerid] = -1;
@@ -26560,6 +26563,8 @@ CMD:donatorspawning(playerid)
 		PlayerInfo[playerid][DonatorSpawning] = true;
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have enabled Donator Spawning. Now you have more chances to spawn as fugitive.");
 	}
+	ResetDonorSpawning(playerid);
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Your current chances to be a fugitive next round are {ffffff}%.2f percent.", PlayerInfo[playerid][FugitiveChance]);
 	return 1;
 }
 
@@ -32838,6 +32843,7 @@ IncreaseFugitiveChance(playerid, Float:amount)
 
 	return 1;
 }
+
 ResetFugitiveChance(playerid)
 {
 	new Float:amount = 10.0;
@@ -32859,6 +32865,45 @@ ResetFugitiveChance(playerid)
 	if(PlayerInfo[playerid][GrantFugitive]) amount = 101.0; // if chances are set to 101, it'll always be above normal players so epic gamer moment
 
 	PlayerInfo[playerid][FugitiveChance] = amount;
+	return 1;
+}
+
+ResetDonorSpawning(playerid)
+{
+	new Float:amount = 10.0, Float:diff, Float:percentage, Float:newAmount;
+
+	switch(PlayerInfo[playerid][Donator])
+	{
+		case 0: amount = 10.0; // useless but w/e
+		case 1: amount = 15.0;
+		case 2: amount = 17.5;
+		case 3: amount = 20.0;
+		case 4: amount = 23.5;
+		case 5: amount = 30.0;
+		default: amount = 10.0;
+	}
+
+	if(!PlayerInfo[playerid][DonatorSpawning])
+	{
+		percentage = PlayerInfo[playerid][FugitiveChance];
+		diff = percentage - amount;
+		newAmount = diff + 10.0;
+	}
+	else
+	{
+		percentage = PlayerInfo[playerid][FugitiveChance];
+		if(amount > percentage)
+		{
+			diff = amount - percentage;
+			newAmount = diff + amount;
+		}
+		else
+		{
+			newAmount = percentage;
+		}
+	}
+
+	PlayerInfo[playerid][FugitiveChance] = newAmount;
 	return 1;
 }
 
@@ -46781,10 +46826,14 @@ CMD:disguise(playerid, const params[])
 	if(PlayerInfo[playerid][inGame] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to be in-game to use this command.");
 	if(PlayerInfo[playerid][currentTeam] != 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Fugitives only can use this command.");
 	if(PlayerInfo[playerid][hasShot] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have shot tag.");
+	if(PlayerInfo[playerid][Disguised] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You hid your shot tag already.");
+	if(LastDisguiseTime[playerid] > gettime())	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There is a 30-minute cooldown for this command to prevent abuse.");
 
 	SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You paid 250 tokens and successfully hid your shot tag for 60 seconds.");
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 	shotTagTimer[playerid] = SetTimerEx("ShowShotTag", 60000, false, "i", playerid);
+	PlayerInfo[playerid][Disguised] = true;
+	LastDisguiseTime[playerid] = gettime() + 1800;
 	PlayerInfo[playerid][Tokens] -= 250;
 	return 1;
 }
@@ -46793,10 +46842,12 @@ forward ShowShotTag(playerid);
 public ShowShotTag(playerid)
 {
 	KillTimer(shotTagTimer[playerid]);
+	PlayerInfo[playerid][Disguised] = false;
 	if(PlayerInfo[playerid][inGame] == false)	return 1;
 	if(PlayerInfo[playerid][currentTeam] != 2)	return 1;
 
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
+	SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Your shot tag appeared again, you cannot use this command again in the next 30 minutes.");
 	return 1;
 }
 
