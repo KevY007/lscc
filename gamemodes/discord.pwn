@@ -15,9 +15,15 @@ stock SendDCByName(const channel[], const messageText[], {Float, _}:...)
     DCC_SendChannelMessage(channelId, formattedText);
 	return 1;
 }
-/*
+
 DISCORD:ounjail(DCC_Channel: channel, DCC_User: author, const params[])
 {
+	if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
 	new namez[256], accid;
 	if(!sscanf(params, "s[256]", namez))
 	{
@@ -37,8 +43,9 @@ DISCORD:ounjail(DCC_Channel: channel, DCC_User: author, const params[])
 			0, accid);
 
 			mysql_query(Database, string);
-			//format(prntStr, 512, "AdmCmd: %s was offline-unjailed %s", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
-			//foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
+			new prntStr[128];
+			format(prntStr, 128, "AdmCmd: %s was offline-unjailed by [DC] %s", name, user);
+			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 			DCC_SendChannelMessage(channel, sprintf("%s (Account ID %d) has been unjailed.", name, accid));
 		}
 		else
@@ -48,9 +55,9 @@ DISCORD:ounjail(DCC_Channel: channel, DCC_User: author, const params[])
 		cache_delete(cache);
 		return 1;
 	}
-	DCC_SendChannelMessage(channel, sprintf("[USAGE] `/ounjail [player name]`"));
+	DCC_SendChannelMessage(channel, sprintf("[USAGE] `!ounjail [player name]`"));
 	return 1;
-}*/
+}
 
 DISCORD:shotstats(DCC_Channel: channel, DCC_User: author, const params[])
 {

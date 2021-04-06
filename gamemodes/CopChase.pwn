@@ -8401,7 +8401,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	}
 	if(PlayerVerify[playerid][LeftDiscord] == 1)
 	{
-		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Nice try, bro, but you musn't leave the Discord server while verified!");
+		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Nice try, bro, but you must not leave the Discord server while verified!");
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} This is done due to security measures. Thank you for your understanding!");
 		SendClientMessage(playerid, -1, "");
 		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST RE-JOIN THE DISCORD:");
@@ -20000,6 +20000,7 @@ public UsePainkillers(playerid, count)
 	}
 	else {
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You reached the maximum health, painkillers effect stopped.");
+		SetPlayerHealth(playerid, maxpk);
 		KillTimer(PKiller_Timer[playerid]);
 		inPainkillerEffect[playerid] = false;
 	}
@@ -21789,7 +21790,8 @@ AFKCheck(playerid)
 		{
 			if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][LoginTick]) > 2500 && PlayerInfo[playerid][LoginTick] != 0 && !Iter_Contains(Bots, playerid))
 			{
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for too long!"); 
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for too long!");
+				SendAdminMessage(sprintf("%s has been kicked for being AFK for too long.", PlayerName(playerid, true)));
 				Kick(playerid);
 			}
 		}
@@ -37221,7 +37223,7 @@ GiveFugitiveWeapons(f)
 		GivePlayerWeapon(f, 25, 50);
 		GivePlayerWeapon(f, 29, 100);
 		GivePlayerWeapon(f, 30, 200);
-		GivePlayerWeapon(f, 16, 1);	
+		//GivePlayerWeapon(f, 16, 1);	
 		if(gameDriveby)	driveGun = 30;
 	}
 	if(driveGun != 0)
@@ -37416,7 +37418,7 @@ GiveCopWeapons(c)
 		GivePlayerWeapon(c, 25, 50);
 		GivePlayerWeapon(c, 29, 100);
 		GivePlayerWeapon(c, 30, 200);
-		GivePlayerWeapon(c, 16, 1);
+		//GivePlayerWeapon(c, 16, 1);
 		if(gameDriveby)	driveGun = 30;
 	}
 	if(driveGun != 0)
