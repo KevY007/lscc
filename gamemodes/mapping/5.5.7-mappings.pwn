@@ -654,6 +654,8 @@ CreateV557Mapping(){
     // prison break fences on the roof, added to avoid cops from abusing and coming from the back through the garden inside
     CreateDynamicObject(19313, 1777.90430, -1546.01343, 25.02848,   0.00000, 0.00000, 40.44005);
     CreateDynamicObject(19313, 1782.68005, -1551.87097, 25.02848,   0.00000, 0.00000, 40.44005);
+   
+  /* 
     // Alhambra replacement einmalig 5.6
     new alhambra;
     alhambra = CreateDynamicObjectEx(19538, 1860.269531, -1682.278686, 12.529705, 0.000000, 0.000000, 270.000000, 300.00, 300.00);
@@ -1537,6 +1539,8 @@ CreateV557Mapping(){
     alhambra = CreateDynamicObjectEx(1432, 1898.244506, -1698.851074, 12.663552, 0.000000, 0.000000, 270.000000, 300.00, 300.00);
     alhambra = CreateDynamicObjectEx(1432, 1903.084838, -1704.211791, 12.663552, 0.000000, 0.000000, -90.000000, 300.00, 300.00);
     alhambra = CreateDynamicObjectEx(1432, 1893.154663, -1713.671630, 12.663552, 0.000000, 0.000000, 180.000000, 300.00, 300.00);
+
+    */
     // Market Station
     new marketstation;
     marketstation = CreateDynamicObjectEx(970, 825.809570, -1337.390380, 13.076870, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
@@ -1916,6 +1920,8 @@ InitV557Mapping(playerid){
     RemoveBuildingForPlayer(playerid, 5985, 814.687, -1364.109, 4.484, 0.250);
     RemoveBuildingForPlayer(playerid, 5773, 837.414, -1361.219, 10.031, 0.250);
     RemoveBuildingForPlayer(playerid, 5950, 837.414, -1361.219, 10.031, 0.250);
+
+    /*
     // Alhambra replacement einmalig 5.6
     RemoveBuildingForPlayer(playerid, 5544, 1873.742, -1682.476, 34.796, 0.250);
 	RemoveBuildingForPlayer(playerid, 5634, 1931.312, -1574.843, 16.460, 0.250);
@@ -1948,7 +1954,7 @@ InitV557Mapping(playerid){
     RemoveBuildingForPlayer(playerid, 1226, 1867.5547, -1748.2031, 16.3594, 0.25);
     RemoveBuildingForPlayer(playerid, 1226, 1937.5547, -1669.8906, 16.3906, 0.25);
     RemoveBuildingForPlayer(playerid, 1226, 1883.8203, -1616.4297, 16.3906, 0.25);
-    RemoveBuildingForPlayer(playerid, 1226, 1825.8516, -1667.0781, 16.3438, 0.25);
+    RemoveBuildingForPlayer(playerid, 1226, 1825.8516, -1667.0781, 16.3438, 0.25);*/
 
 	return playerid;
 }
