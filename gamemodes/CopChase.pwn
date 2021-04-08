@@ -25941,30 +25941,30 @@ CMD:checkip(playerid, const params[])
 CMD:setclanname(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new target, reason[64];
-	if(sscanf(params, "us[64]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setclanname [Clan ID] [name]");
+	new cid, name[64];
+	if(sscanf(params, "is[64]", cid, name)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setclanname [Clan ID] [name]");
    
-    new clanID = GetClanBySQL(target);
+    new clanID = GetClanBySQL(cid);
 	if(clanID == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clan not found.");
 
-	format(ClanData[target][Name], 64, reason);
+	format(ClanData[cid][Name], 64, name);
 	SaveClans();
-	SendAdminMessage(sprintf("%s has changed clan ID %d's name to %s.", PlayerName(playerid, false), target, reason));
+	SendAdminMessage(sprintf("%s has changed clan ID %d's name to %s.", PlayerName(playerid, false), cid, name));
 	return 1;
 }
 
 CMD:setclanslots(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new target, slots;
-	if(sscanf(params, "ud", target, slots)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setclanslots [Clan ID] [slots]");
+	new cid, slots;
+	if(sscanf(params, "id", cid, slots)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setclanslots [Clan ID] [slots]");
    
-    new clanID = GetClanBySQL(target);
+    new clanID = GetClanBySQL(cid);
 	if(clanID == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clan not found.");
 
-	ClanData[target][MemberSlots] = slots;
+	ClanData[cid][MemberSlots] = slots;
 	SaveClans();
-	SendAdminMessage(sprintf("%s has changed clan ID %d's slots to %d.", PlayerName(playerid, false), target, slots));
+	SendAdminMessage(sprintf("%s has changed clan ID %d's slots to %d.", PlayerName(playerid, false), cid, slots));
 	return 1;
 }
 
