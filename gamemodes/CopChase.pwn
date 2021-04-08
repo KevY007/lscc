@@ -39,9 +39,9 @@
 
 #include <crashdetect>
 
-#define STREAMER_OBJECT_SD 280.0
-#define STREAMER_OBJECT_DD 280.0
-#define STREAMER_MAP_ICON_SD 500.0
+#define STREAMER_OBJECT_SD 500.0
+#define STREAMER_OBJECT_DD 400.0
+#define STREAMER_MAP_ICON_SD 398.0
 
 #define ANTICHEAT // Disable/Commenting this will disable ALL sorts of anticheat, even allow weapon drivebying with guns not allowed etc.
 //#define TEST_ENV // Disable/Commenting this will disable discord connector & mysql to localhost.
