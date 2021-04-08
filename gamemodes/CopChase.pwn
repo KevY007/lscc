@@ -2072,6 +2072,7 @@ enum ePlayerData
 	Escapes,
 	RifleAmmoBought,
 	DeagleShotgunAmmoBought,
+	SniperAmmoBought,
 	PistolKills,
 	ShotgunKills,
 	SMGKills,
@@ -9496,6 +9497,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name_int(0, "Escapes", PlayerInfo[playerid][Escapes]);
 		cache_get_value_name_int(0, "RifleAmmo", PlayerInfo[playerid][RifleAmmoBought]);
 		cache_get_value_name_int(0, "DeagleShotgunAmmo", PlayerInfo[playerid][DeagleShotgunAmmoBought]);
+		cache_get_value_name_int(0, "SniperAmmo", PlayerInfo[playerid][SniperAmmoBought]);
 
 		cache_get_value_name_int(0, "Bounty", PlayerInfo[playerid][Bounty]);
 
@@ -9603,8 +9605,11 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 	SendClientMessageEx(toshow, COLOR_STATS, "| Account |  Skins Unlocked:[%s]", itemsStr);
 	if(len > 100) SendClientMessageEx(toshow, COLOR_STATS, "| Account |  Skins Unlocked:[..%s]", vStr);
 
-	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Bounty:[%d]  Arrests:[%d]  Escapes:[%d]  Assault Rifle Extra Ammo:[%d]  Deagle/Shotgun Extra Ammo:[%d]", PlayerInfo[playerid][Bounty], PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
-		PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought]);
+	new cName[68], cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+	if(cIter == -1)	format(cName, 68, "None");
+	else	format(cName, 68, ClanData[cIter][Name]);
+	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Bounty:[%d]  Arrests:[%d]  Escapes:[%d]  Clan:[%s]", PlayerInfo[playerid][Bounty], PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], cName);
+	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Assault Rifle Extra Ammo:[%d]  Deagle/Shotgun Extra Ammo:[%d]  Sniper Extra Ammo:[%d]", PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SniperAmmoBought]);
 	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Interiors Robbed:[%d] Cars Robbed:[%d] MVPs:[%d]", PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][MVPs]);
 
 	SendClientMessageEx(toshow, COLOR_STATS, "| Admin |  Muted:[%s]  Mute Time Left:[%d]  Last Mute Reason:[%s]", (PlayerInfo[playerid][Muted] >= 1) ? ("Yes") : ("No"), PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
@@ -9648,9 +9653,9 @@ SavePlayer(playerid, bool:disconnect = false)
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `RoundsPlayed` = %d, `PistolKills` = %d, `ShotgunKills` = %d, `SmgKills` = %d, `RifleKills` = %d, `SniperKills` = %d, `BombKills` = %d", DB_Query, PlayerInfo[playerid][RoundsPlayed], PlayerInfo[playerid][PistolKills], PlayerInfo[playerid][ShotgunKills], PlayerInfo[playerid][SMGKills], PlayerInfo[playerid][RifleKills], PlayerInfo[playerid][SniperKills], PlayerInfo[playerid][BombKills]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `FugitiveCarColor1` = %d, `FugitiveCarColor2` = %d, `MOTD` = 'N/A', \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SniperAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `FugitiveCarColor1` = %d, `FugitiveCarColor2` = %d, `MOTD` = 'N/A', \
 	`WeeklyKills` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
-	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
+	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SniperAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
 	PlayerInfo[playerid][WeeklyKills]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
@@ -11174,6 +11179,20 @@ Dialog:BUYAMMO(playerid, response, listitem, inputtext[])
 			SendClientMessageEx(playerid, COLOR_LIMEGREEN, "[#] {FFFFFF}You have successfully bought +10 Deagle & Shotgun Ammo.");
 			SavePlayer(playerid);
 		}
+		case 2:
+		{
+			if(PlayerInfo[playerid][Tokens] < 10000)
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have enough tokens.");
+
+			if(PlayerInfo[playerid][SniperAmmoBought] >= 15)
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't buy more than 15 Rifle Ammo.");
+
+			PlayerInfo[playerid][Tokens] -= 10000;
+			PlayerInfo[playerid][SniperAmmoBought] += 5;
+			ShowPlayerRewards(playerid, "-10000 TOKENS", 3000, true);
+			SendClientMessageEx(playerid, COLOR_LIMEGREEN, "[#] {FFFFFF}You have successfully bought +5 Rifle Ammo.");
+			SavePlayer(playerid);
+		}
 		default: SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Unknown Type.");
 	}
 	return 1;
@@ -11185,6 +11204,7 @@ CMD:buyammo(playerid, const params[])
 	format(dialogString, 1024, "Ammo Type\tAmount\tPrice\n");
 	strcat(dialogString, "Secondary & Assault Rifle Ammo\t20\t4000 Tokens\n");
 	strcat(dialogString, "Handgun & Shotgun Ammo\t10\t2000 Tokens\n");
+	strcat(dialogString, "Rifle Ammo\t5\t10000 Tokens\n");
 	Dialog_Show(playerid, BUYAMMO, DIALOG_STYLE_TABLIST_HEADERS, "Buy Permanent Weapon Ammo", dialogString, "Buy", "Cancel");
 	return 1;
 }
@@ -17440,6 +17460,7 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][Arrests] = 0;
 	PlayerInfo[playerid][DeagleShotgunAmmoBought] = 0;
 	PlayerInfo[playerid][RifleAmmoBought] = 0;
+	PlayerInfo[playerid][SniperAmmoBought] = 0;
 	PlayerInfo[playerid][Escapes] = 0;
 	gSpectateID[playerid] = INVALID_PLAYER_ID;
 	Pulsating[playerid] = false;
@@ -37090,7 +37111,7 @@ GiveFugitiveWeapons(f)
 	{
 		new extraDglShotAmmo = PlayerInfo[f][DeagleShotgunAmmoBought] / 2;
 		new extraRifleAmmo = PlayerInfo[f][RifleAmmoBought];
-		new extraSniperAmmo = 0;
+		new extraSniperAmmo = PlayerInfo[f][SniperAmmoBought];
 		switch(PlayerInfo[f][Donator])
 		{
 			case 1: 
@@ -37291,7 +37312,7 @@ GiveCopWeapons(c)
 		{
 			new extraDglShotAmmo = PlayerInfo[c][DeagleShotgunAmmoBought] / 2;
 			new extraRifleAmmo = PlayerInfo[c][RifleAmmoBought];
-			new extraSniperAmmo = 0;
+			new extraSniperAmmo = PlayerInfo[c][SniperAmmoBought];
 			switch(PlayerInfo[c][Donator])
 			{
 				case 1: 
@@ -42427,7 +42448,7 @@ CMD:agivetokenstoall(playerid, const params[])
 	return 1;
 }
 
-CMD:tranfernc(playerid, const params[])
+CMD:transfernc(playerid, const params[])
 {
     return cmd_transfernamechanges(playerid, params);
 }
@@ -49919,7 +49940,7 @@ CMD:cmds(playerid)
    	if(PlayerInfo[playerid][Donator] >= 1)
    	{
    		strcat(cmdStr, "\n\n{CD7F32}[Bronze Donator]{FFFFFF} /fix /flip /donorweapons /donatorspawning /donatorwheels /copcarcolor [col 1] [col 2]");
-		strcat(cmdStr, "\n{CD7F32}[Bronze Donator]{FFFFFF} /donatorstatus /donatorchat (/dc)");
+		strcat(cmdStr, "\n{CD7F32}[Bronze Donator]{FFFFFF} /donatorstatus /donatorchat (/dc) /transfernc");
    	}
    	if(PlayerInfo[playerid][Donator] >= 2)
    	{
@@ -51415,7 +51436,7 @@ Dialog:REGISTER(playerid, response, listitem, inputtext[])
 		`Muted`, `MuteTimeLeft`, `MuteReason`, `Warns`, `Language`, `DJ`, `Namechanges`, `LastWarnReason`, `SkinsUnlocked`, `CarsUnlocked`, `ToysUnlocked`, \
 		`PlayTime`, `AdminPin`, `Arrests`, `Escapes`, `DeagleShotgunAmmo`, `RifleAmmo`, `SpecialFlags`) \
 		VALUES ('%e', '%e', '%e', %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, '%e', '%e', '%e', '%e', %d, %d, '%e', %d, %d, %d, %d, '%e', %d, %d, %d, %d, '%e', '%e', '%e', '%e', \
-		%f, %d, %d, %d, %d, %d, %d)", PlayerName(playerid, false), PlayerInfo[playerid][Password], PlayerInfo[playerid][Salt], \
+		%f, %d, %d, %d, %d, %d, %d, %d)", PlayerName(playerid, false), PlayerInfo[playerid][Password], PlayerInfo[playerid][Salt], \
 		PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 		PlayerInfo[playerid][Admin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Tokens], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], \
 		PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], PlayerInfo[playerid][IP], PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], \
@@ -51423,7 +51444,7 @@ Dialog:REGISTER(playerid, response, listitem, inputtext[])
 		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][Warns], PlayerInfo[playerid][Language], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Namechanges], \
 		PlayerInfo[playerid][LastWarnReason], PlayerInfo[playerid][SkinsUnlocked], PlayerInfo[playerid][CarsUnlocked], PlayerInfo[playerid][ToysUnlocked], \
 		PlayerInfo[playerid][PlayTime], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
-		PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][SpecialFlags]);
+		PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][SniperAmmoBought], PlayerInfo[playerid][SpecialFlags]);
 
  	mysql_pquery(Database, DB_Query, "OnPlayerRegister", "dd", playerid, Corrupt_Check[playerid]);
  	return 1;
@@ -51482,6 +51503,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "Escapes", PlayerInfo[playerid][Escapes]);
 		cache_get_value_name_int(0, "RifleAmmo", PlayerInfo[playerid][RifleAmmoBought]);
 		cache_get_value_name_int(0, "DeagleShotgunAmmo", PlayerInfo[playerid][DeagleShotgunAmmoBought]);
+		cache_get_value_name_int(0, "RifleAmmo", PlayerInfo[playerid][SniperAmmoBought]);
 		cache_get_value_name_int(0, "ClanID", PlayerInfo[playerid][ClanID]);
 		cache_get_value_name_int(0, "ClanTier", PlayerInfo[playerid][ClanTier]);
 		cache_get_value_name(0, "MOTD", PlayerInfo[playerid][MOTD], 128);
