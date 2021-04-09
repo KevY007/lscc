@@ -14766,7 +14766,7 @@ CMD:dm(playerid, const params[])
 		new status[24] = "{00FF33}Joinable";
 		for(new ix = 0; ix < sizeof(DMArenas); ix++)
 		{
-			if(arenaPlayers[ix] >= 10 && !PlayerInfo[playerid][Donator]) format(status, 24, "{FF0000}Locked");
+			if(arenaPlayers[ix] >= 7 && !PlayerInfo[playerid][Donator]) format(status, 24, "{FF0000}Locked");
 			else format(status, 24, "{00FF33}Joinable");
 			format(dmArenas, 1024, "%s"COLOR_ADMINCOMMAND"%s\t{FFFFFF}%d\t%s\n", dmArenas, DMArenas[ix], arenaPlayers[ix], status);
 		}
@@ -21620,7 +21620,7 @@ public OnPlayerSpawn(playerid)
 
 			if(inDM[playerid] != 9 && inDM[playerid] != 10 && inDM[playerid] != 11 && inDM[playerid] != 12)
 			{
-				GivePlayerWeapon(playerid, 10, 1);
+				//GivePlayerWeapon(playerid, 10, 1);
 				GivePlayerWeapon(playerid, 24, 25000);
 				GivePlayerWeapon(playerid, 31, 25000);
 				GivePlayerWeapon(playerid, 33, 25000);
@@ -21629,6 +21629,10 @@ public OnPlayerSpawn(playerid)
 				SetPlayerVirtualWorld(playerid, 3);			
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 100.0);
+			}
+			if(inDM[playerid] == 2)
+			{
+				SetPlayerVirtualWorld(playerid, 39);
 			}
 			else if(inDM[playerid] == 9) // deagle only
 			{
@@ -33005,16 +33009,7 @@ ResetDonorSpawning(playerid)
 	}
 	else
 	{
-		percentage = PlayerInfo[playerid][FugitiveChance];
-		if(amount > percentage)
-		{
-			diff = amount - percentage;
-			newAmount = diff + amount;
-		}
-		else
-		{
-			newAmount = percentage;
-		}
+		newAmount = amount;
 	}
 
 	PlayerInfo[playerid][FugitiveChance] = newAmount;
