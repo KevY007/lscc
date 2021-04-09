@@ -32591,7 +32591,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	    			if(Iter_Contains(Fugitives, i) && PlayerInfo[i][inGame] && GetPlayerVehicleID(i) == hitid)
 	    			{
 	    				count++;
-	    				if(PlayerInfo[i][hasShot] == true)
+	    				if(PlayerInfo[i][hasShot] == true && playerWounded[i] == 0)
 	    				{
 	    					canShot = true;
 	    				}
@@ -45905,6 +45905,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{ffffff} Receiving weapons after crashing now has a delay - *hopefully* it will fix the 'where r my guns' after crashing issue.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} /teleports will now display each teleport's buy price. If it's not purchasable, it'll display 'NFS' (Not For Sale).\n");
 	strcat(update, "{FFFF00}[~]{ffffff} 'Brutally wounded' text label's distance has been decreased significantly.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where cops could damage a vehicle if a dead fugitive with shot tag was in it.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} An issue where donators weren't getting correct fugitive chances *should* now be fixed.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} /findproperty will no longer display non-purchasable properties.\n");
 
