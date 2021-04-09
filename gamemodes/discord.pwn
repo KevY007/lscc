@@ -34,6 +34,7 @@ DISCORD:ounjail(DCC_Channel: channel, DCC_User: author, const params[])
 		if(cache_num_rows())
 		{
 			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME];
+			cache_get_value_name_int(0, "ID", accid);
 			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
 			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
 			strreplace(name, "_", " ");
