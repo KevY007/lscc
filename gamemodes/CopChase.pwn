@@ -23012,6 +23012,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][Disabled] = 0;
 	PlayerInfo[playerid][DailyMinutes] = 0;
 	PlayerInfo[playerid][MaxMedkits] = 5;
+	PlayerInfo[playerid][MaxPainkillers] = 5;
 	PlayerInfo[playerid][DisabledTime] = 0;
 	PlayerInfo[playerid][Youtuber] = 0;
 	PlayerInfo[playerid][CarEquipment] = 0;
@@ -51552,7 +51553,7 @@ Dialog:REGISTER(playerid, response, listitem, inputtext[])
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "INSERT INTO `Accounts` (`Name`, `Password`, `Salt`, `Score`, `Kills`, `Deaths`, `SkinCop`, `SkinFugitive`, `Admin`, \
 		`Donator`, `Tokens`, `LobbySkin`, `Banned`, `BanTime`, `Banner`, `IP`, `BanDate`, `BanReason`, `Jailed`, `JailTimeLeft`, `JailReason`, `CopCar`, `FugitiveCar`, \
 		`Muted`, `MuteTimeLeft`, `MuteReason`, `Warns`, `Language`, `DJ`, `Namechanges`, `LastWarnReason`, `SkinsUnlocked`, `CarsUnlocked`, `ToysUnlocked`, \
-		`PlayTime`, `AdminPin`, `Arrests`, `Escapes`, `DeagleShotgunAmmo`, `RifleAmmo`, `SpecialFlags`) \
+		`PlayTime`, `AdminPin`, `Arrests`, `Escapes`, `DeagleShotgunAmmo`, `RifleAmmo`, `SniperAmmo`, `SpecialFlags`) \
 		VALUES ('%e', '%e', '%e', %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, '%e', '%e', '%e', '%e', %d, %d, '%e', %d, %d, %d, %d, '%e', %d, %d, %d, %d, '%e', '%e', '%e', '%e', \
 		%f, %d, %d, %d, %d, %d, %d, %d)", PlayerName(playerid, false), PlayerInfo[playerid][Password], PlayerInfo[playerid][Salt], \
 		PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
