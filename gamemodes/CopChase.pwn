@@ -33269,6 +33269,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		if(weatherActive[p] == true) SetPlayerWeatherEx(p, weather);
 		else SetPlayerWeatherEx(p, PlayerWeather[p]);
 		SetPlayerTimeEx(p, time, 1);
+
+		SetPlayerVirtualWorld(p, p+6969);
 	}
 
 	/*while(Iter_Count(gamePlayers) > sizeof(mapLocations[]))
