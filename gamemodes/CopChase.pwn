@@ -2038,6 +2038,7 @@ enum ePlayerData
 	CarEquipment,
 	bool:hasShot,
 	Text3D:hasShotTag,
+	Text3D:injuryTag,
 	Donator,
 	bool:Reconnecting,
 	ReconnectStoredIP[17],
@@ -12103,7 +12104,8 @@ public OnGameModeInit()
 
     for(new id = 0; id < MAX_PLAYERS; id++)
     {
-    	PlayerInfo[id][hasShotTag] = Create3DTextLabel(" ", COLOR_GOLD, 0.0, 0.0, 999999.0, 150.0, 0, 1);
+    	PlayerInfo[id][hasShotTag] = Create3DTextLabel(" ", COLOR_GOLD, 0.0, 0.0, 999999.0, 125.0, 0, 1);
+    	PlayerInfo[id][injuryTag] = Create3DTextLabel(" ", COLOR_GOLD, 0.0, 0.0, 999999.0, 25.0, 0, 1);
 		RevivingText[id] = Create3DTextLabel(" ", COLOR_DARKGREENLSRP, 0.0, 0.0, 999999.0, 25.0, 0, 1);
     }
 
@@ -17494,6 +17496,7 @@ public OnPlayerConnect(playerid)
 	    PlayerToyInfo[playerid][i][Team] = 0;
     }
 
+    Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, " ");
     Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 	Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, " ");
 
@@ -19203,6 +19206,9 @@ public PlayerActionTimer(playerid, action_type, target)
 								GameTextForPlayer(target, "~b~You were revived", 3000, 4);
 								BodypartHits[target][6] += 69; // to prevent them getting revived again
 								SetPlayerChatBubble(target, "(( PLAYER HAS BEEN REVIVED ))", COLOR_YELLOW, 20.0, 3000);	
+								if(PlayerInfo[target][hasShot]){ 
+									Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))"); 
+								}
 								ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 								foreach(new i : Player)
 								{
@@ -20986,6 +20992,7 @@ CMD:joincopchase(playerid)
 	WasInCopchase[playerid] = true;
 
 	playerWounded[playerid] = 0;
+	Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, " ");
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 	Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, " ");
 	PlayerInfo[playerid][inGame] = true;
@@ -21103,6 +21110,7 @@ CMD:setteam(playerid, const params[])
 	WasInCopchase[target] = true;
 
 	playerWounded[target] = 0;
+	Update3DTextLabelText(PlayerInfo[target][injuryTag], COLOR_GOLD, " ");
 	Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, " ");
 	Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, " ");
 	if(!strcmp(team, "cop"))
@@ -21491,6 +21499,9 @@ public OnPlayerSpawn(playerid)
 
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 	Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, 0.0, 0.0, 0.55);
+
+	Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, " ");
+	Attach3DTextLabelToPlayer(PlayerInfo[playerid][injuryTag], COLOR_GOLD, 0.0, 0.0, 0.35);
 
 	Update3DTextLabelText(RevivingText[playerid], COLOR_DARKGREENLSRP, " ");
 	Attach3DTextLabelToPlayer(RevivingText[playerid], COLOR_DARKGREENLSRP, 0.0, 0.0, 0.25);
@@ -22424,19 +22435,20 @@ public PlayerUpdateTimer(playerid)
 			if(DamageInfo[playerid][dmgid][dmgDamage] != 0) count++;
 		}
 
-		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+		Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
 			(( Has been hit %d times and knocked\n out, /revive %d to help , /drag %d to move them.\n or /steal %d to rob them. ))", count, playerid, playerid, playerid));
 
 		SetPlayerArmedWeapon(playerid, 0);
 	}
 	else if(playerWounded[playerid] == 2)
 	{
-		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+		Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
 			(( THIS PLAYER IS DEAD ))"));
 
 		ResetPlayerWeapons(playerid);
 	}
-	Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], playerid, 0.0, 0.0, 0.55);
+	Attach3DTextLabelToPlayer(PlayerInfo[playerid][injuryTag], playerid, 0.0, 0.0, 0.35);
+	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 
 	// UpdatePlayerToys(playerid); >> COMMENTED THIS IN AN ATTEMPT TO REDUCE THE MYSQL USAGE.
 
@@ -29347,6 +29359,7 @@ StopGame(reason)
 		selfReviving[i] = false;
 		isReviving[i] = false;
 		isHotwiring[i] = false;
+		Update3DTextLabelText(PlayerInfo[i][injuryTag], COLOR_GOLD, " ");
 		Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_GOLD, " ");
 		PlayerInfo[i][InsideTp] = -1;
 		DisablePlayerCheckpoint(i);
@@ -31135,10 +31148,11 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			TogglePlayerControllable(damagedid, false);
 
-			Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+			Update3DTextLabelText(PlayerInfo[damagedid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
 				(( THIS PLAYER IS DEAD ))\n"));
 
-			Attach3DTextLabelToPlayer(PlayerInfo[damagedid][hasShotTag], damagedid, 0.0, 0.0, 0.55);
+			Attach3DTextLabelToPlayer(PlayerInfo[damagedid][injuryTag], damagedid, 0.0, 0.0, 0.35);
+			Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, " ");
 
 			hp = 40.0;
 			playerWounded[damagedid] = 2;
@@ -31234,7 +31248,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			SendClientMessageEx(damagedid, COLOR_ACMD, "(( You were injured %d times. Do /damages %d to see your injuries. ))", count, damagedid);
 
-			Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+			Update3DTextLabelText(PlayerInfo[damagedid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
 			(( Has been hit %d times and knocked\n out, /revive %d to help , /drag %d to move them.\n or /steal %d to rob them. ))", count, damagedid, damagedid, damagedid));
 
 			SendDeathMessage(playerid, damagedid, weaponid);
@@ -31429,7 +31443,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				SetPlayerPos(damagedid, pX, pY, pZ);
 			}*/
 
-			Attach3DTextLabelToPlayer(PlayerInfo[damagedid][hasShotTag], damagedid, 0.0, 0.0, 0.55);
+			Attach3DTextLabelToPlayer(PlayerInfo[damagedid][injuryTag], damagedid, 0.0, 0.0, 0.535);
+			Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, " ");
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
 		else
@@ -32467,10 +32482,11 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 		TogglePlayerControllable(hitid, false);
 
-		Update3DTextLabelText(PlayerInfo[hitid][hasShotTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+		Update3DTextLabelText(PlayerInfo[hitid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
 			(( THIS PLAYER IS DEAD ))\n"));
 
-		Attach3DTextLabelToPlayer(PlayerInfo[hitid][hasShotTag], hitid, 0.0, 0.0, 0.55);
+		Attach3DTextLabelToPlayer(PlayerInfo[hitid][injuryTag], hitid, 0.0, 0.0, 0.35);
+		Update3DTextLabelText(PlayerInfo[hitid][hasShotTag], COLOR_GOLD, " ");
 
 		SetPlayerHealth(hitid, 10.0);
 		playerWounded[hitid] = 2;
@@ -33146,6 +33162,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			Cooldown[i] = 0;
 			NOSCooldown[i] = 0;
 			
+			Update3DTextLabelText(PlayerInfo[i][injuryTag], COLOR_GOLD, " ");
 			Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_GOLD, " ");
 
    			if(!isPlayerAFK(i, 3) && GetPlayerState(i) != PLAYER_STATE_SPECTATING && PlayerInfo[i][Jailed] == 0)
@@ -37827,6 +37844,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 	
 	PlayerInfo[playerid][CarBombOn] = -1;
 	playerWounded[playerid] = 0;
+	Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, " ");
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 
 	ResetPlayerDamages(playerid);
@@ -38836,6 +38854,7 @@ JoinDerby(playerid)
 	inRace[playerid] = -1;
 	Spawning[playerid] = false;
 
+	Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, " ");
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 							
 	Iter_Add(DerbyPlayers, playerid);
@@ -44508,6 +44527,10 @@ CMD:arevive(playerid, const params[])
 	SetPlayerChatBubble(target, "(( PLAYER REVIVED BY ADMIN ))", COLOR_YELLOW, 20.0, 3000);	
 	SendAdminMessage(sprintf("%s %s has revived %s .", AdminLevelName(playerid), PlayerName(playerid), PlayerName(target)));
 
+	if(PlayerInfo[target][hasShot]){ 
+		Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))"); 
+	}
+
 	if(PlayerInfo[target][currentTeam] == 1) GiveCopWeapons(target);
 	else GiveFugitiveWeapons(target);
 
@@ -45873,11 +45896,15 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} [EXPERIMENTAL] Added a new way the server handles damages & how players enter the 'brutally wounded' mode.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/sellpropertytoplayer{ffffff} command to directly sell properties to another player.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/warprogress{ffffff} to display the clan war points for ongoing war.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Deathmatch arenas are now limited to 7 players max. Also, there are now two lobbies for the LVPD DM arena.\n");
 	strcat(update, "{00FF00}[+]{ffffff} {ffff00}(/disguise){ffffff} - You can now hide your shot tag for 60 seconds.\n");
     strcat(update, "{00FF00}[+]{ffffff} /bountyonall will now open a dialog where you have to confirm you want to pay.\n");
+    strcat(update, "{00FF00}[+]{ffffff} You can now buy extra rifle ammo in /buyammo.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added some new mapping in Los Santos... seems kinda familiar.\n");
 	strcat(update, "{00FF00}[+]{ffffff} You can upgrade your painkillers inventory capacity (/painkillers upgrade) and you can use them in clan war.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Receiving weapons after crashing now has a delay - *hopefully* it will fix the 'where r my guns' after crashing issue.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} /teleports will now display each teleport's buy price. If it's not purchasable, it'll display 'NFS' (Not For Sale).\n");
+	strcat(update, "{FFFF00}[~]{ffffff} 'Brutally wounded' text label's distance has been decreased significantly.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} An issue where donators weren't getting correct fugitive chances *should* now be fixed.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} /findproperty will no longer display non-purchasable properties.\n");
 
