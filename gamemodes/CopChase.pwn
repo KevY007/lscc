@@ -33098,6 +33098,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 	foreach(new i : Player)
 	{
+		if(warID[i] == -1 && inDM[i] == -1 && inRace[i] == -1)
+		{
+			TogglePlayerControllable(i, true);
+		}
 		if(Iter_Count(Bots) >= 15 && botLobbyMsg)
 		{
 			new lobbyNum = floatround(floatdiv(float(Iter_Count(Bots)), 15.0));
@@ -33425,14 +33429,14 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		new pos = rspawn(gameMap, 1);
 		if(gameMap != GMAP_HOODDEF)
 		{
-				SetTimerEx("SetPlayerPosDelayed", 1 + (player * 100), false, "dffffdd", \
+				SetTimerEx("SetPlayerPosDelayed", 1 + (player * 200), false, "dffffdd", \
 				player, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 30.0, \
 				0.0, 0, 0);
 		}
 		else
 		{
 				new pos2 = random(9);
-				SetTimerEx("SetPlayerPosDelayed", 1 + (player * 100), false, "dffffdd", \
+				SetTimerEx("SetPlayerPosDelayed", 1 + (player * 200), false, "dffffdd", \
 				player, mapLocations[gameMap-28][pos2][0], mapLocations[gameMap-28][pos2][1], mapLocations[gameMap-28][pos2][2], \
 				0.0, 0, 0);			
 				
@@ -33681,13 +33685,13 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 			if(gameMap !=  GMAP_HOODDEF)
 			{
-				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 100), false, "dffffdd", \
+				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 200), false, "dffffdd", \
 					driver, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 15.0, \
 					0.0, 0, 0);
 			}
 			else
 			{
-				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 100), false, "dffffdd", \
+				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 200), false, "dffffdd", \
 					driver, mapFugitiveLocations[GMAP_HOODDEF-28][0][0], mapFugitiveLocations[GMAP_HOODDEF-28][0][1], mapFugitiveLocations[GMAP_HOODDEF-28][0][2], \
 					0.0, 0, 0);		
 						
@@ -33720,14 +33724,14 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 				if(gameMap != GMAP_HOODDEF && gameMap != GMAP_BANKROB && gameMap != GMAP_BOMBS && gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT)
 				{
-					SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 100), false, "dffffdd", \
+					SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 200), false, "dffffdd", \
 						fugitive, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 15.0, \
 						0.0, 0, 0);
 				}
 				else
 				{
 					new posh = random(1);
-					SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 100), false, "dffffdd", \
+					SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 200), false, "dffffdd", \
 						fugitive, mapFugitiveLocations[gameMap-28][posh][0] + random(5), mapFugitiveLocations[gameMap-28][posh][1], mapFugitiveLocations[gameMap-28][posh][2], \
 						0.0, 0, 0);			
 							
@@ -34257,7 +34261,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			else
 			{
 				if(IsValidVehicle(vehicleToBeIn[playa]))
-					SetTimerEx("PutPlayerInVehicleDelayed", (100*playa) + 500, false, "dddi", playa, vehicleToBeIn[playa], vehicleSeat[playa], 1);
+					SetTimerEx("PutPlayerInVehicleDelayed", (200*playa) + 500, false, "dddi", playa, vehicleToBeIn[playa], vehicleSeat[playa], 1);
 			}
 		}
 		if(PlayerInfo[playa][currentTeam] == 1)
@@ -34291,7 +34295,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 					SetPlayerCheckpoint(playa, 1462.4130, -1010.6805, 26.8438, 3.5);					
 
 				if(IsValidVehicle(vehicleToBeIn[playa]))
-					SetTimerEx("PutPlayerInVehicleDelayed", 1000 + (175 * playa), false, "dddi", playa, vehicleToBeIn[playa], vehicleSeat[playa], 1);
+					SetTimerEx("PutPlayerInVehicleDelayed", 1000 + (200 * playa), false, "dddi", playa, vehicleToBeIn[playa], vehicleSeat[playa], 1);
 			}
      	}
 
@@ -43017,6 +43021,7 @@ ClearSpectatorData(playerid)
 	SpecPlayer[playerid][Team] = 0;
 	SpecPlayer[playerid][Skin] = 0;
 	SpecPlayer[playerid][PutBack] = false;
+	SpecPlayer[playerid][ShotTag] = false;
 	SpecPlayer[playerid][InsideTp] = -1;
 	SpecPlayer[playerid][sHP] = 0.0;
 	SpecPlayer[playerid][sAR] = 0.0;
@@ -43086,7 +43091,12 @@ public AddSpectatorBack(playerid)
 	PlayerInfo[playerid][currentTeam] = SpecPlayer[playerid][Team];
 	PlayerInfo[playerid][inGame] = true;
 	
-	if(Iter_Contains(Fugitives, playerid)) SetPlayerShot(playerid, "(( SPECTATOR RETURNED TO GAME ))");
+	if(Iter_Contains(Fugitives, playerid)){
+		if(SpecPlayer[playerid][ShotTag])
+		{
+			SetPlayerShot(playerid, "(( SPECTATOR RETURNED TO GAME ))");
+		}
+	}
 
 	// Giving the weapons and health/ar back
 	SetPlayerHealth(playerid, SpecPlayer[playerid][sHP]);
