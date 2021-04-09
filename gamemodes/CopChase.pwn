@@ -51622,7 +51622,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "Escapes", PlayerInfo[playerid][Escapes]);
 		cache_get_value_name_int(0, "RifleAmmo", PlayerInfo[playerid][RifleAmmoBought]);
 		cache_get_value_name_int(0, "DeagleShotgunAmmo", PlayerInfo[playerid][DeagleShotgunAmmoBought]);
-		cache_get_value_name_int(0, "RifleAmmo", PlayerInfo[playerid][SniperAmmoBought]);
+		cache_get_value_name_int(0, "SniperAmmo", PlayerInfo[playerid][SniperAmmoBought]);
 		cache_get_value_name_int(0, "ClanID", PlayerInfo[playerid][ClanID]);
 		cache_get_value_name_int(0, "ClanTier", PlayerInfo[playerid][ClanTier]);
 		cache_get_value_name(0, "MOTD", PlayerInfo[playerid][MOTD], 128);
