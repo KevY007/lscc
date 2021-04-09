@@ -123,10 +123,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -12105,7 +12105,7 @@ public OnGameModeInit()
     for(new id = 0; id < MAX_PLAYERS; id++)
     {
     	PlayerInfo[id][hasShotTag] = Create3DTextLabel(" ", COLOR_GOLD, 0.0, 0.0, 999999.0, 125.0, 0, 1);
-    	PlayerInfo[id][injuryTag] = Create3DTextLabel(" ", COLOR_GOLD, 0.0, 0.0, 999999.0, 25.0, 0, 1);
+    	PlayerInfo[id][injuryTag] = Create3DTextLabel(" ", COLOR_GOLD, 0.0, 0.0, 999999.0, 17.5, 0, 1);
 		RevivingText[id] = Create3DTextLabel(" ", COLOR_DARKGREENLSRP, 0.0, 0.0, 999999.0, 25.0, 0, 1);
     }
 
@@ -12174,7 +12174,7 @@ public OnGameModeInit()
 	TextDrawBackgroundColor(LSCC_Intro[0], 255);
 	TextDrawFont(LSCC_Intro[0], 4);
 	TextDrawSetProportional(LSCC_Intro[0], 0);
-	TextDrawSetSelectable(LSCC_Intro[0], true);
+	TextDrawSetSelectable(LSCC_Intro[0], false);
 
 	LSCC_Intro[1] = TextDrawCreate(60.500095, 58.729736, "Los");
 	TextDrawLetterSize(LSCC_Intro[1], 1.074668, 4.979189);
@@ -19206,6 +19206,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								GameTextForPlayer(target, "~b~You were revived", 3000, 4);
 								BodypartHits[target][6] += 69; // to prevent them getting revived again
 								SetPlayerChatBubble(target, "(( PLAYER HAS BEEN REVIVED ))", COLOR_YELLOW, 20.0, 3000);	
+								Update3DTextLabelText(PlayerInfo[target][injuryTag], COLOR_GOLD, " "); 
 								if(PlayerInfo[target][hasShot]){ 
 									Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))"); 
 								}
@@ -22385,7 +22386,6 @@ public PlayerUpdateTimer(playerid)
 		UpdateSpecStatTD(playerid);
 	}
 
-	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 
 	if(inDM[playerid] == -1 && !PlayerInfo[playerid][InFreeroam] && !PlayerInfo[playerid][inGame] && GetPVarInt(playerid, "PHidden") != 1 && GetPVarInt(playerid, "PInvisible") != 1 && GetPVarInt(playerid, "PFakeName") != 1
 	&& warID[playerid] == -1)
@@ -22448,7 +22448,11 @@ public PlayerUpdateTimer(playerid)
 		ResetPlayerWeapons(playerid);
 	}
 	Attach3DTextLabelToPlayer(PlayerInfo[playerid][injuryTag], playerid, 0.0, 0.0, 0.35);
-	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
+
+	if(PlayerInfo[playerid][hasShot] == false || playerWounded[playerid] > 0)
+	{
+		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
+	}
 
 	// UpdatePlayerToys(playerid); >> COMMENTED THIS IN AN ATTEMPT TO REDUCE THE MYSQL USAGE.
 
@@ -27524,9 +27528,10 @@ CMD:gotospawn(playerid, const params[])
 	SetPlayerVirtualWorld(playerid, 0);
 	PlayerInfo[playerid][InsideTp] = -1;
 
-	SendClientMessageEx(playerid, COLOR_GREEN, "Teleported to spawn ID %d for map %s.", mapid, GameMap[MapSpawn[mapid][gmID]][Name]);
+	SendClientMessageEx(playerid, COLOR_GREEN, "Teleported to spawn ID %d", mapid);
 	return 1;
 }
+
 CMD:mapspawns(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -27535,12 +27540,64 @@ CMD:mapspawns(playerid, const params[])
 	if(sscanf(params, "d", mapid)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] mapspawns [map ID]");
 	if(!Iter_Contains(GameMaps, mapid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid map ID!");
 
+	new list[4096], addon[512], team[16], cnt = 0;	
+	format(list, 8192, "ID\tTeam\tXYZ Coordinates\n");
+	foreach(new sp : MapSpawns)
+	{
+		if(MapSpawn[sp][gmID] == GameMap[mapid][MapID]){
+
+			if(MapSpawn[sp][TeamID] == 0) format(team, 16, "{AAAAFF}HELI");
+			else if(MapSpawn[sp][TeamID] == 1) format(team, 16, "{9999FF}COPS");
+			else format(team, 16, "{FFAAAA}FUGI");
+
+			format(addon, 512, "{FFFFFF}%d:\t%s\t{ffff99}%.3f , %.3f , %.3f\n",\
+			sp, team, MapSpawn[sp][gmpX], MapSpawn[sp][gmpY], MapSpawn[sp][gmpZ]);
+
+			format(list, sizeof list, "%s%s", list, addon);			
+			cnt++;
+		}
+	}
+	if(cnt == 0) return SendClientMessageEx(playerid, COLOR_RED, "Failed to find any spawns for map %s", GameMap[mapid][Name]);
+	else Dialog_Show(playerid, MAPSPAWNS, DIALOG_STYLE_TABLIST_HEADERS, sprintf("Map Spawns -{00ff00} %s {c9c9c9}(%d spawns)", GameMap[mapid][Name], cnt), list, "Teleport", "Close");
+
+	SetPVarInt(playerid, "SelectedGameMap", mapid);
+	return 1;
+}
+Dialog:MAPSPAWNS(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	new mapid = 0;
+	new gottenID[10][10];
+	strexplode(gottenID, inputtext, ":");
+	mapid = strval(gottenID[0]);
+
+	if(!Iter_Contains(MapSpawns, mapid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Fatal error - invalid map spawn selected (%d)", mapid);
+
+	SetPlayerPos(playerid, MapSpawn[mapid][gmpX], MapSpawn[mapid][gmpY], MapSpawn[mapid][gmpZ]);
+	SetPlayerFacingAngle(playerid, MapSpawn[mapid][gmpA]);
+	SetPlayerInterior(playerid, 0);
+	SetPlayerVirtualWorld(playerid, 0);
+	PlayerInfo[playerid][InsideTp] = -1;
+
+	new gmap = GetPVarInt(playerid, "SelectedGameMap");
+	SendClientMessageEx(playerid, COLOR_GREEN, "Successfully teleported to spawn ID %d for map %s. {c9c9c9}(( you can also use /gotospawn (spawn ID) ))", mapid, GameMap[gmap][Name]);
+	return 1;
+}
+/*
+CMD:mapspawns(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+
+	new mapid;
+	if(sscanf(params, "d", mapid)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] mapspawns [map ID]");
+	if(!Iter_Contains(GameMaps, mapid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid map ID!");
+
+	SendClientMessageEx(playerid, COLOR_BLACK, "------------------------------");
 	new cnt = 0;
 	foreach(new sp : MapSpawns)
 	{
 		if(MapSpawn[sp][gmID] == GameMap[mapid][MapID])
 		{	
-			SendClientMessageEx(playerid, COLOR_BLACK, "------------------------------");
 			SendClientMessageEx(playerid, COLOR_BLACK, "{ffff00}ID:{ffffff}[%d] {00ff00}| {ffff00}Team:{ffffff}[%d]", sp, MapSpawn[sp][TeamID]);
 			SendClientMessageEx(playerid, COLOR_BLACK, "{ffff00}X:{ffffff}[%.1f] {00ff00}|{ffff00} Y:{ffffff}[%.1f] {00ff00}|{ffff00} Z:{ffffff}[%.1f]\n", MapSpawn[sp][gmpX], MapSpawn[sp][gmpY], MapSpawn[sp][gmpZ]);
 			SendClientMessageEx(playerid, COLOR_BLACK, "------------------------------");
@@ -27550,7 +27607,7 @@ CMD:mapspawns(playerid, const params[])
 	if(cnt == 0) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No spawns were found for this map! Add some first, dumb.");
 	else SendClientMessageEx(playerid, COLOR_GREEN, "Listed %d spawns for map %s.", cnt, GameMap[mapid][Name]);
 	return 1;
-}
+}*/
 CMD:maps(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -28437,8 +28494,12 @@ CMD:skin(playerid, const params[])
 			if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not an admin!");
 			if(PlayerInfo[playerid][Admin] < 4)
 			{
-				SetPlayerSkin(playerid, 20079);
-				SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Here's the admin skin you should be using!");
+				if(PlayerInfo[playerid][inGame] == false)
+				{
+					SetPlayerSkin(playerid, 20079);
+					SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Here's the admin skin you should be using!");
+				}
+				else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} nonononono");
 			}
 			else ShowModelSelectionMenu(playerid, AdminSkinList, "Admin Skins");			
 		}
@@ -31476,13 +31537,26 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		GetPlayerHealth(damagedid, hp);
 		GetPlayerArmour(damagedid, armor);
 
+
 		if(weaponid != 0)
 		{
-			Log("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(damagedid), \
-			GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
+			if(IsPlayerInAnyVehicle(damagedid)){
+				new car = GetVehicleModel(GetPlayerVehicleID(damagedid));
+				Log("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d) ; Target's vehicle: %d", PlayerName(damagedid), \
+				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor), car);
 
-			Log("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(playerid), \
-			GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
+				Log("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d) ; Vehicle: %d", PlayerName(playerid), \
+				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor), car);
+			}
+			else
+			{
+				Log("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(damagedid), \
+				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
+
+				Log("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(playerid), \
+				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));				
+			}
+
 		}
 	}
     return 1;
@@ -32902,6 +32976,8 @@ ResetFugitiveChance(playerid)
 	if(PlayerInfo[playerid][GrantFugitive]) amount = 101.0; // if chances are set to 101, it'll always be above normal players so epic gamer moment
 
 	PlayerInfo[playerid][FugitiveChance] = amount;
+
+	printf("Reset %s's fugitive chances to %.2f", PlayerName(playerid), amount);
 	return 1;
 }
 
@@ -43176,7 +43252,7 @@ CMD:spec(playerid, const params[])
 
 	if(playerid == President || HoldingBomb[playerid] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't spectate whilst being the President or bomb holder in an event!");
 	
-	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][Admin] != 0 && playerWounded[playerid] == 0) SaveSpectatorData(playerid);
+	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][Admin] != 0 && playerWounded[playerid] == 0 && gSpectateType[playerid] == SPEC_TYPE_NONE) SaveSpectatorData(playerid);
 
 	SetPlayerVirtualWorld(playerid, GetPlayerVirtualWorld(target));
 	SetPlayerInterior(playerid, GetPlayerInterior(target));
@@ -44142,7 +44218,7 @@ CMD:fakedelete(playerid, const params[])
 	Dialog_Show(target, FREETOUSE, DIALOG_STYLE_LIST, "Deleting Account", strDlg, "Confirm", "Cancel");
 
 	SendClientMessageEx(target, COLOR_ACMD, "[!]{FFFFFF} Deleting your account...");
-	SendClientMessageEx(playerid, COLOR_RED, "woah, %s received the delete account bait!", PlayerName(playerid, true));
+	SendClientMessageEx(playerid, COLOR_RED, "woah, %s received the delete account bait!", PlayerName(target, true));
 	return 1;
 } 
 
@@ -44538,6 +44614,7 @@ CMD:arevive(playerid, const params[])
 	GameTextForPlayer(target, "~b~REVIVED BY ADMIN", 3000, 4);
 	SetPlayerChatBubble(target, "(( PLAYER REVIVED BY ADMIN ))", COLOR_YELLOW, 20.0, 3000);	
 	SendAdminMessage(sprintf("%s %s has revived %s .", AdminLevelName(playerid), PlayerName(playerid), PlayerName(target)));
+	Update3DTextLabelText(PlayerInfo[target][injuryTag], COLOR_GOLD, " "); 
 
 	if(PlayerInfo[target][hasShot]){ 
 		Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))"); 
@@ -45919,6 +45996,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{ffffff} 'Brutally wounded' text label's distance has been decreased significantly.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where cops could damage a vehicle if a dead fugitive with shot tag was in it.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} An issue where donators weren't getting correct fugitive chances *should* now be fixed.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed some other minor bugs, too minor to be listed here.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} /findproperty will no longer display non-purchasable properties.\n");
 
 
@@ -51682,6 +51760,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "Medkits", PlayerInfo[playerid][MedKit]);
 		cache_get_value_name_int(0, "Painkillers", PlayerInfo[playerid][Painkillers]);
 		cache_get_value_name_int(0, "MaxMedkits", PlayerInfo[playerid][MaxMedkits]);
+		cache_get_value_name_int(0, "MaxPainkillers", PlayerInfo[playerid][MaxPainkillers]);
 		cache_get_value_name_int(0, "Lockpicks", PlayerInfo[playerid][Lockpicks]);
 
 		cache_get_value_name(0, "Banner", PlayerInfo[playerid][Banner], MAX_PLAYER_NAME);
