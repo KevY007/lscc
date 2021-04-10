@@ -12309,7 +12309,7 @@ UpdateLobbyLeaderboard()
 {
 	new LeaderName[MAX_PLAYER_NAME], LeaderStats;
 
-	new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Accounts`.`Escapes` WHERE Admin < 6 DESC LIMIT 1", true);
+	new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Escapes` WHERE Admin < 6 DESC LIMIT 1", true);
 	if(cache_num_rows() > 0)
 	{
 		cache_get_value_name(0, "Name", LeaderName);
@@ -12319,7 +12319,7 @@ UpdateLobbyLeaderboard()
 	}
 	cache_delete(lbcache);
 
-	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Accounts`.`Kills` WHERE Admin < 6 DESC LIMIT 1", true);
+	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Kills` WHERE Admin < 6 DESC LIMIT 1", true);
 	if(cache_num_rows() > 0)
 	{
 		cache_get_value_name(0, "Name", LeaderName);
@@ -12329,7 +12329,7 @@ UpdateLobbyLeaderboard()
 	}
 	cache_delete(lbcache);
 
-	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Accounts`.`Score` WHERE Admin < 6 DESC LIMIT 1", true);
+	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Score` WHERE Admin < 6 DESC LIMIT 1", true);
 	if(cache_num_rows() > 0)
 	{
 		cache_get_value_name(0, "Name", LeaderName);
@@ -12339,7 +12339,7 @@ UpdateLobbyLeaderboard()
 	}
 	cache_delete(lbcache);
 	
-	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Accounts`.`Arrests` WHERE Admin < 6 DESC LIMIT 1", true);
+	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Arrests` WHERE Admin < 6 DESC LIMIT 1", true);
 	if(cache_num_rows() > 0)
 	{
 		cache_get_value_name(0, "Name", LeaderName);
@@ -22427,7 +22427,10 @@ public PlayerUpdateTimer(playerid)
 		{
 			if(gameMap != GMAP_HOODDEF && gameMap != GMAP_MANSION)
 			{
-				Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
+				if(PlayerInfo[playerid][Disguised] == false)
+				{
+					Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
+				}
 			}
 		}
 	}
