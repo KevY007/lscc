@@ -1363,6 +1363,22 @@ new WarMembers[2][3]; // shows how many members each team has
 new bool:diedInWar[MAX_PLAYERS] = false;
 new ClanTimer[MAX_WARS]; // clan war handler
 
+// ----- EVENT STUFF -----
+new EventType = -1;
+new EventWeapon[5] = -1;
+new Float:EventSpawn[2][4];
+new Float:EventDM[5][4];
+new EventTeam[2] = 0;
+new bool:EventTeamSpawn[2] = false;
+new Iterator:EventMembers<MAX_PLAYERS>;
+new bool:EventStarted = false;
+new bool:EventAbleToStart = false;
+new bool:EventSettings[5];
+new bool:EventReady = false;
+new bool:inEvent[MAX_PLAYERS] = false;
+new Float:EventHP = 0.0;
+new Float:EventAR = 0.0;
+
 enum eClanWarriorData
 {
 	Kills,
@@ -7267,6 +7283,7 @@ GetWeaponNameFromID(id)
 	new name[24];
 	GetWeaponName(id, name, 24);
 	if(id == 0) format(name, 24, "Fist");
+	else if(id == -1)	format(name, 24, "None");
 	return name;
 }
 GetWeaponIDByModelID(modelid) // D0erfler
@@ -17434,6 +17451,7 @@ public OnPlayerConnect(playerid)
 	selfReviving[playerid] = false;
 	isReviving[playerid] = false;
 	isHotwiring[playerid] = false;
+	inEvent[playerid] = false;
 	InitMappings(playerid);
 	pDrunkLevelLast[playerid] = 0;
 
@@ -18472,6 +18490,25 @@ public OnPlayerDisconnect(playerid, reason)
 
 	FakeKillCheckOn[playerid] = false;
 	KillTimer(FakeKillCheckTimer[playerid]);
+
+	if(inEvent[playerid] == true)
+	{
+		new team;
+		team = GetPlayerTeam(playerid);
+		if(team == NO_TEAM)
+		{
+			EventTeam[0]--;
+		}
+		else if(team == 3)
+		{
+			EventTeam[0]--;
+		}
+		else if(team == 4)
+		{
+			EventTeam[1]--;
+		}
+		Iter_Remove(EventMembers, playerid);
+	}
 
 	if(warID[playerid] != -1) 
 	{
@@ -24361,7 +24398,7 @@ CMD:mute(playerid, const params[])
 	}
 
     AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Muted for %s. (%d minutes)", reason, time);
-	Log("mute", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Muted %s for %d minutes, reason: %s", TimeDate(), PlayerName(target, true), time, reason);
+	Log("mute", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "[%s] Muted %s for %d minutes, reason: %s", TimeDate(), PlayerName(target, true), time, reason);
 	return 1;
 }
 
@@ -25992,7 +26029,7 @@ CMD:setclanname(playerid, const params[])
     new clanID = GetClanBySQL(cid);
 	if(clanID == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clan not found.");
 
-	format(ClanData[cid][Name], 64, name);
+	format(ClanData[clanID][Name], 64, name);
 	SaveClans();
 	SendAdminMessage(sprintf("%s has changed clan ID %d's name to %s.", PlayerName(playerid, false), cid, name));
 	return 1;
@@ -26007,7 +26044,7 @@ CMD:setclanslots(playerid, const params[])
     new clanID = GetClanBySQL(cid);
 	if(clanID == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Clan not found.");
 
-	ClanData[cid][MemberSlots] = slots;
+	ClanData[clanID][MemberSlots] = slots;
 	SaveClans();
 	SendAdminMessage(sprintf("%s has changed clan ID %d's slots to %d.", PlayerName(playerid, false), cid, slots));
 	return 1;
@@ -27403,6 +27440,8 @@ Dialog:CREATECLAN(playerid, response, listitem, inputtext[])
 	new clanName[64];
 	format(inputtext, 64, clanName);
 	SetPVarString(playerid, "NewClanName", clanName);
+	SendClientMessageEx(playerid, COLOR_GREEN, "[CLAN]{FFFFFF} You set your clan name to %s.", clanName);
+	ClanTagDialog(playerid);
 	return 1;
 }
 
@@ -41585,6 +41624,18 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 
 		Dialog_Show(playerid, OFFSETTIER_PLAYER, DIALOG_STYLE_INPUT, "Set Tier Offline", "Type in the full name of the player whose tier you wish to set:", "Next", "Cancel");
 	}
+	// still gotta think for perks
+	/*else if(!strcmp(inputtext, "> Clan Perks"))
+	{
+		if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this.");
+
+		new clanPerks[256];
+		format(clanPerks, 256, "Perk\tStatus\n");
+		strcat(clanPerks, "");
+		strcat(clanPerks, "");
+		strcat(clanPerks, "");
+		Dialog_Show(playerid, CLANPERKS, DIALOG_STYLE_TABLIST_HEADERS, "Clan Perks", clanPerks, "Buy", "Cancel");
+	}*/
 	return 1;
 }
 Dialog:CLAN_TAGINPUT(playerid, response, listitem, inputtext[])
@@ -41801,12 +41852,12 @@ CMD:fakemakeadmin(playerid, const params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	new inStr[128];
 	format(inStr, 128, "%s has set %s's admin level to %s", PlayerName(playerid, true), PlayerName(target, true), AdminLevelNameEx(cash, true));
+	AdminMsgToAll(inStr);
 	if(PlayerInfo[target][Admin] > 0)
 	{
 		new sex = minrandom(1000, 9999);
 		SendClientMessageEx(target, COLOR_GREEN, "[>] Your admin pin is %d. You can change it with /changemypin.", sex);
 	}
-	AdminMsgToAll(inStr);
 	return 1;
 }
 
@@ -42143,6 +42194,457 @@ CMD:setevent(playerid)
 	strcat(eventsDialog, "{ff9197}Bomb Situation\n");
 	strcat(eventsDialog, "{ff85fb}Hood Defense");
 	Dialog_Show(playerid, EVENT_SELECTION, DIALOG_STYLE_LIST, "{ffffff}Events List", eventsDialog, "Select", "Cancel");
+	return 1;
+}
+
+CMD:event(playerid, const params[])
+{
+	new option[24];
+	if(PlayerInfo[playerid][Admin] < 3)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
+	if(sscanf(params, "s[24]", option))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] event (start/setup/countdown/stop)\nSet up spawns by using (/eventspawn)");
+
+	if(!strcmp(option, "setup"))
+	{
+		ShowEventDialog(playerid);
+		SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You are now setting up the custom event.");
+	}
+	else if(!strcmp(option, "start"))
+	{
+		if(!EventAbleToStart)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event is not ready to start.");
+		if(EventStarted == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event has already started.");
+		new count = 0;
+		foreach(new e : EventMembers)
+		{
+			count++;
+		}
+		if(count == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} How are you gonna start with 0 participants?");
+
+		EventAbleToStart = false;
+		EventStarted = true;
+	}
+	else if(!strcmp(option, "ready"))
+	{
+		if(!EventReady)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event settings aren't ready yet.");
+		if(EventAbleToStart)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event is ready, what are you tryna do?");
+		foreach(new i : Player)
+		{
+			SendClientMessageEx(i, 0x0099FFFF, "[EVENT] {FFFFFF}%s {FFFFFF}%s has started a %s event! Use /joinevent to join.", AdminLevelName(playerid, true), PlayerName(playerid, true), EventName(EventType));
+			inEvent[i] = false;
+		}
+		EventAbleToStart = true;
+	}
+	else if(!strcmp(option, "stop"))
+	{
+		if(!EventStarted)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You did not start an event to stop it. /shrug");
+		foreach(new i : Player)
+		{
+			SendClientMessageEx(i, 0x0099FFFF, "[EVENT] {FFFFFF}%s {FFFFFF}%s has stopped the event.", AdminLevelName(playerid, true), PlayerName(playerid, true), EventName(EventType));
+		}
+		EventStarted = false;
+		StopEvent();
+	}
+	return 1;
+}
+
+CMD:eventspawn(playerid, const params[])
+{
+	new team[24], spawnid;
+	new Float:pX, Float:pY, Float:pZ, Float:pA;
+	if(PlayerInfo[playerid][Admin] < 3)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
+	if(EventType == -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have to set event type first. (/event)");
+	if(EventType == 0)
+	{
+		if(sscanf(params, "i", spawnid))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] eventspawn (spawnid)");
+		if(spawnid < 0 || spawnid > 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Maximum spawn ID is 4 and minimum is 0.");
+
+		GetPlayerPos(playerid, pX, pY, pZ);
+		GetPlayerFacingAngle(playerid, pA);
+		EventDM[spawnid][0] = pX;
+		EventDM[spawnid][1] = pY;
+		EventDM[spawnid][2] = pZ;
+		EventDM[spawnid][3] = pA;
+		EventSettings[4] = true;
+		SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} Spawn position (%d) has been set at your location.", spawnid);
+	}
+	else if(EventType == 1)
+	{
+		if(sscanf(params, "s[24]", team))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] eventspawn (team)  ||  Teams: Red, Blue");
+		if(!strcmp(team, "red"))
+		{
+			GetPlayerPos(playerid, pX, pY, pZ);
+			GetPlayerFacingAngle(playerid, pA);
+			EventSpawn[0][0] = pX;
+			EventSpawn[0][1] = pY;
+			EventSpawn[0][2] = pZ;
+			EventSpawn[0][3] = pA;
+			EventTeamSpawn[0] = true;
+			SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} Red Team spawn position has been set at your location.");
+			if(EventTeamSpawn[0] == true && EventTeamSpawn[1] == true)	EventSettings[4] = true;
+		}
+		else if(!strcmp(team, "blue"))
+		{
+			GetPlayerPos(playerid, pX, pY, pZ);
+			GetPlayerFacingAngle(playerid, pA);
+			EventSpawn[1][0] = pX;
+			EventSpawn[1][1] = pY;
+			EventSpawn[1][2] = pZ;
+			EventSpawn[1][3] = pA;
+			EventTeamSpawn[1] = true;
+			SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} Blue Team spawn position has been set at your location.");
+			if(EventTeamSpawn[0] == true && EventTeamSpawn[1] == true)	EventSettings[4] = true;
+		}
+	}
+	return 1;
+}
+
+CMD:joinevent(playerid)
+{
+	if(!EventAbleToStart)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There is no event right now.");
+	if(EventStarted == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event has started already, so you cannot join.");
+	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use this in-game.");
+	if(warID[playerid] != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use this in clan war.");
+	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in a /race! Use /lobby to exit.");
+	if(inDM[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in deathmatch! Use /lobby to exit first.");
+	if(inEvent[playerid] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are already in the event.");
+
+	SetPlayerVirtualWorld(playerid, 569);
+	for(new i = 0; i <= 4; i++)
+	{
+		if(EventWeapon[i] == -1)
+		{
+			continue;
+		}
+		else
+		{
+			GivePlayerWeapon(playerid, EventWeapon[i], 250);
+		}
+	}
+	inEvent[playerid] = true;
+	SetPlayerHealth(playerid, EventHP);
+	SetPlayerArmour(playerid, EventAR);
+	if(EventType == 0)
+	{
+		SetPlayerPos(playerid, EventSpawn[0][0], EventSpawn[0][1], EventSpawn[0][2]);
+		SetPlayerFacingAngle(playerid, EventSpawn[0][3]);
+		SetPlayerTeam(playerid, NO_TEAM);
+		SetPlayerColor(playerid, 0xF2B727FF);
+	}
+	else if(EventType == 1)
+	{
+		if(EventTeam[0] > EventTeam[1])
+		{
+			SetPlayerTeam(playerid, 4);
+			EventTeam[1]++;
+			SetPlayerPos(playerid, EventSpawn[1][0], EventSpawn[1][1], EventSpawn[1][2]);
+			SetPlayerFacingAngle(playerid, EventSpawn[1][3]);
+			GameTextForPlayer(playerid, "~b~Blue Team", 5000, 2);
+			SetPlayerColor(playerid, 0x0e69e5FF);
+		}
+		else if(EventTeam[0] < EventTeam[1])
+		{
+			SetPlayerTeam(playerid, 3);
+			EventTeam[0]++;
+			SetPlayerPos(playerid, EventSpawn[0][0], EventSpawn[0][1], EventSpawn[0][2]);
+			SetPlayerFacingAngle(playerid, EventSpawn[0][3]);
+			GameTextForPlayer(playerid, "~r~Red Team", 5000, 2);
+			SetPlayerColor(playerid, 0xc51616FF);
+		}
+		else
+		{
+			new team = randomEx(3, 4);
+			SetPlayerTeam(playerid, team);
+			if(team == 3)
+			{
+				EventTeam[0]++;
+				SetPlayerPos(playerid, EventSpawn[0][0], EventSpawn[0][1], EventSpawn[0][2]);
+				SetPlayerFacingAngle(playerid, EventSpawn[0][3]);
+				GameTextForPlayer(playerid, "~r~Red Team", 5000, 2);
+				SetPlayerColor(playerid, 0xc51616FF);
+			}
+			else if(team == 4)
+			{
+				EventTeam[1]++;
+				SetPlayerPos(playerid, EventSpawn[1][0], EventSpawn[1][1], EventSpawn[1][2]);
+				SetPlayerFacingAngle(playerid, EventSpawn[1][3]);
+				GameTextForPlayer(playerid, "~b~Blue Team", 5000, 2);
+				SetPlayerColor(playerid, 0x0e69e5FF);
+			}
+			else
+			{
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error happened, contact developers to fix it.");
+			}
+		}
+	}
+	SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You successfully join the event.");
+	Iter_Add(EventMembers, playerid);
+	return 1;
+}
+
+StopEvent()
+{
+	new spawnLoc;
+	foreach(new e : EventMembers)
+	{
+		if(GetPlayerState(e) == PLAYER_STATE_SPECTATING)
+		{
+			TogglePlayerSpectating(e, false);
+			gSpectateID[e] = INVALID_PLAYER_ID;
+			gSpectateType[e] = SPEC_TYPE_NONE;
+		}
+		inEvent[e] = false;
+		spawnLoc = random(2);
+		SetSpawnInfo(e, 0, PlayerInfo[e][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+		SpawnPlayer(e);
+	}
+
+	foreach(new i : Player)
+	{
+		if(Iter_Contains(EventMembers, i))	Iter_Remove(EventMembers, i);
+	}
+	EventAbleToStart = false;
+	EventStarted = false;
+	EventTeam[0] = 0;
+	EventTeam[1] = 0;
+	return 1;
+}
+ShowEventDialog(playerid)
+{
+	new strDlg[512];
+	format(strDlg, 512, "Option\tDescription\n");
+	strcat(strDlg, "{0099FF}Type\t{FFFFFF}Sets the type for the event (DM/TDM).\n");
+	strcat(strDlg, "{0099FF}Health\t{FFFFFF}Sets the health for all players who join the event.\n");
+	strcat(strDlg, "{0099FF}Armour\t{FFFFFF}Sets the armour for all players who join the event.\n");
+	strcat(strDlg, "{0099FF}Weapons\t{FFFFFF}You can choose which weapons players can have. {FF0000}(IF NO WEAPONS THEN FISTS ONLY)\n");
+	strcat(strDlg, "{5A7A7C}Reset Settings\t{FFFFFF}Resets everything you've done in the event settings.\n");
+	Dialog_Show(playerid, EVENT_SETTINGS, DIALOG_STYLE_TABLIST_HEADERS, "{99ff99}Event Settings", strDlg, "Select", "Exit");
+	return 1;
+}
+
+EventName(type)
+{
+	new name[24];
+	switch(type)
+	{
+		case 0: format(name, 24, "Deathmatch");
+		case 1: format(name, 24, "Team Deathmatch");
+	}
+	return name;
+}
+
+Dialog:EVENT_SETTINGS(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+
+	new strDlg[256];
+	switch(listitem)
+	{
+		case 0: // type
+		{
+			format(strDlg, 256, "{FFFFFF}Selection\n");
+			strcat(strDlg, "{008040}Deathmatch\n");
+			strcat(strDlg, "{008040}Team Deathmatch");
+			Dialog_Show(playerid, EVENT_TYPE, DIALOG_STYLE_LIST, "{99ff99}Event Settings", strDlg, "Select", "Back");
+		}
+		case 1: // health
+		{
+			format(strDlg, 256, "{D27D7D}Health {FFFFFF}Settings\n");
+			strcat(strDlg, "{008040}>> {FFFFFF}Type in the health value you want to set for the event:\n");
+			Dialog_Show(playerid, EVENT_HEALTH, DIALOG_STYLE_INPUT, "{99ff99}Event Settings", strDlg, "Select", "Back");
+		}
+		case 2: // armour
+		{
+			format(strDlg, 256, "{857d7d}Armour {FFFFFF}Settings\n");
+			strcat(strDlg, "{008040}>> {FFFFFF}Type in the armour value you want to set for the event:\n");
+			Dialog_Show(playerid, EVENT_ARMOUR, DIALOG_STYLE_INPUT, "{99ff99}Event Settings", strDlg, "Select", "Back");
+		}
+		case 3: // weapons
+		{
+			format(strDlg, 256, "{008040}Weapon Settings\tWeapon ID\n");
+			strcat(strDlg, sprintf("{0099FF}Weapon 1\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[0])));
+			strcat(strDlg, sprintf("{0099FF}Weapon 2\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[1])));
+			strcat(strDlg, sprintf("{0099FF}Weapon 3\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[2])));
+			strcat(strDlg, sprintf("{0099FF}Weapon 4\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[3])));
+			strcat(strDlg, sprintf("{0099FF}Weapon 5\t{FFFFFF}%s", GetWeaponNameFromID(EventWeapon[4])));
+			Dialog_Show(playerid, EVENT_WEAPONS, DIALOG_STYLE_TABLIST_HEADERS, "{99ff99}Event Settings", strDlg, "Select", "Back");
+		}
+		case 4: // reset settings
+		{
+			ResetEventSettings();
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event settings have been reset.");
+		}
+	}
+	return 1;
+}
+
+Dialog:EVENT_TYPE(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+	{
+		ShowEventDialog(playerid);
+		return 1;
+	}
+
+	switch(listitem)
+	{
+		case 0:
+		{
+			EventType = 0;
+			SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You set event's type to {FFBE00}Deathmatch{FFFFFF}.");
+		}
+		case 1: 
+		{
+			EventType = 1;
+			SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You set event's type to {FFBE00}Team Deathmatch{FFFFFF}.");
+		}
+	}
+	ShowEventDialog(playerid);
+	EventSettings[0] = true;
+	CheckEvent();
+	return 1;
+}
+Dialog:EVENT_HEALTH(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+	{
+		ShowEventDialog(playerid);
+		return 1;
+	}
+	if(isnull(inputtext) || !IsNumeric(inputtext))
+	{
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The value must be numeric.");
+	}
+
+	EventHP = strval(inputtext);
+	EventSettings[1] = true;
+	SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You set event's default health to {FFBE00}%.1f{FFFFFF}.", EventHP);
+	CheckEvent();
+	return 1;
+}
+Dialog:EVENT_ARMOUR(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+	{
+		ShowEventDialog(playerid);
+		return 1;
+	}
+	if(isnull(inputtext) || !IsNumeric(inputtext))
+	{
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The value must be numeric.");
+	}
+
+	EventAR = strval(inputtext);
+	EventSettings[2] = true;
+	SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You set event's default armour to {FFBE00}%.1f{FFFFFF}.", EventAR);
+	CheckEvent();
+	return 1;
+}
+Dialog:EVENT_WEAPONS(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+	{
+		ShowEventDialog(playerid);
+		return 1;
+	}
+	new radal[128];
+	format(radal, 128, "{008040}>> {FFFFFF}You can set {0099FF}Weapon %d{FFFFFF} by typing it's id or name:\n", listitem+1);
+	Dialog_Show(playerid, EVENT_SETWEAP, DIALOG_STYLE_INPUT, "{FFFFFF}Event weapons settings", radal, "Add", "Back");
+	SetPVarInt(playerid, "EventWeaponChosen", listitem);
+	return 1;
+}
+Dialog:EVENT_SETWEAP(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+	{
+		ShowEventWeapons(playerid);
+		return 1;
+	}
+	new chosen, weaponid = -1;
+	chosen = GetPVarInt(playerid, "EventWeaponChosen");
+	if(IsNumeric(inputtext))
+	{
+		if(strval(inputtext) < -1 || strval(inputtext) > 46)
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid weapon ID!");
+			ShowEventWeapons(playerid);
+			return 1;
+		}
+		weaponid = strval(inputtext);
+	}
+	else weaponid = GetWeaponIDFromName(inputtext);
+
+	EventWeapon[chosen] = weaponid;
+	EventSettings[3] = true;
+	new count = 0;
+	for(new i = 0; i < 5; i++)
+	{
+		if(EventWeapon[i] == -1)	count++;
+	}
+	if(count == 5)
+	{
+		ShowEventWeapons(playerid);
+		EventSettings[3] = false;
+		return 1;
+	}
+	ShowEventWeapons(playerid);
+	SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} Weapon %d has been set to {FFBE00}%s{FFFFFF}.", chosen+1, GetWeaponNameFromID(weaponid));
+	CheckEvent();
+	return 1;
+}
+
+CheckEvent()
+{
+	for(new i = 0; i < 5; i++)
+	{
+		if(EventSettings[i] == false)
+		{
+			EventReady = false;
+			break;
+		}
+		else
+		{
+			EventReady = true;
+		}
+	}
+	return 1;
+}
+
+ShowEventWeapons(playerid)
+{
+	new strDlg[256];
+	format(strDlg, 256, "{008040}Weapon Settings\tWeapon ID\n");
+	strcat(strDlg, sprintf("{0099FF}Weapon 1\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[0])));
+	strcat(strDlg, sprintf("{0099FF}Weapon 2\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[1])));
+	strcat(strDlg, sprintf("{0099FF}Weapon 3\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[2])));
+	strcat(strDlg, sprintf("{0099FF}Weapon 4\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[3])));
+	strcat(strDlg, sprintf("{0099FF}Weapon 5\t{FFFFFF}%s", GetWeaponNameFromID(EventWeapon[4])));
+	Dialog_Show(playerid, EVENT_WEAPONS, DIALOG_STYLE_TABLIST_HEADERS, "{99ff99}Event Settings", strDlg, "Select", "Back");
+	return 1;
+}
+
+ResetEventSettings()
+{
+	EventType = -1;
+
+	for(new i = 0; i < 4; i++) // reseting team spawns
+	{
+		EventSpawn[0][i] = -1;
+		EventSpawn[1][i] = -1;
+		for(new d = 0; d < 5; d++)
+		{
+			EventDM[d][i] = -1;
+		}
+	}
+
+	for(new i = 0; i <= 4; i++) // reseting weapons and EventSettings boolean.
+	{
+		EventWeapon[i] = -1;
+		EventSettings[i] = false;
+	}
+	EventHP = 0.0;
+	EventAR = 0.0;
+	EventTeamSpawn[0] = false;
+	EventTeamSpawn[1] = false;
+	EventReady = false;
 	return 1;
 }
 
@@ -47657,7 +48159,7 @@ CMD:replacewar(playerid, const params[])
 {
 	new target;
 	if(PlayerInfo[playerid][Admin] < 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
-	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] replacewar [target]\n{FF0000}NOTE:{FFFFFFF} Abusing this results in instant removal from staff team.");
+	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] replacewar [target]\n{FF0000}NOTE:{FFFFFF} Abusing this results in instant removal from staff team.");
 	if(!IsPlayerConnected(target))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not connected.");
 	if(PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not logged in.");
 	if(warID[target] == -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not in a clan war.");
