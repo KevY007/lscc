@@ -1365,7 +1365,7 @@ new ClanTimer[MAX_WARS]; // clan war handler
 
 // ----- EVENT STUFF -----
 new EventType = -1;
-new EventWeapon[5] = -1;
+new EventWeapon[5] = 0;
 new Float:EventSpawn[2][5];
 new Float:EventDM[5][5];
 new bool:DMSpawnSet[5] = false;
@@ -1380,6 +1380,7 @@ new bool:EventReady = false;
 new bool:inEvent[MAX_PLAYERS] = false;
 new Float:EventHP = 0.0;
 new Float:EventAR = 0.0;
+new EventCountdown = 10;
 
 enum eClanWarriorData
 {
@@ -31196,9 +31197,15 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			hp -= penetrationDmg;
 		}
 		else{
-			hp = 30.0;
-			putInBrutallyWounded = true;
-			printf("%s had less than 30 HP and was forced into brutally wounded mode.", PlayerName(damagedid));
+			if(playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && PlayerInfo[playerid][UsingSTIMBullets] == false)
+			{
+				hp = 30.0;
+				putInBrutallyWounded = true;
+				printf("%s had less than 30 HP and was forced into brutally wounded mode.", PlayerName(damagedid));
+			}
+			else{
+				hp -= penetrationDmg;
+			}
 		}
 		if(playerWounded[damagedid] > 0){ hp = 40.0; }
 
@@ -42323,6 +42330,7 @@ CMD:event(playerid, const params[])
 	{
 		if(!EventAbleToStart)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event is not ready to start.");
 		if(EventStarted == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event has already started.");
+		if(EventCountdown != 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There is an event countdown going on right now!");
 		new count = 0;
 		foreach(new e : EventMembers)
 		{
@@ -42360,6 +42368,65 @@ CMD:event(playerid, const params[])
 		}
 		EventStarted = false;
 		StopEvent();
+	}
+	else if(!strcmp(option, "countdown"))
+	{
+		if(EventStarted == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The event already started!");
+		if(EventCountdown != 10) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event countdown has already started!");
+
+		new count = 0;
+		foreach(new e : EventMembers)
+		{
+			count++;
+		}
+		if(count == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} How are you gonna start with 0 participants?");
+
+		SendClientMessageToAll(0x0099FFFF, "[EVENT]{ffffff} The event will start in 10 seconds! This is your last chance to (/joinevent).");
+		EventCountdown = 9;
+		SetTimer("EventCountdownT", 1000, false);
+	}
+	return 1;
+}
+forward EventCountdownT();
+public EventCountdownT(){
+	if(EventCountdown <= 0){
+
+		new countevent = 0;
+		foreach(new e : EventMembers)
+		{
+			PlayerPlaySound(e, 3200, 0.0, 0.0, 0.0);
+			GameTextForPlayer(e, "~g~~h~EVENT STARTED", 1500, 4);
+			countevent++;
+		}
+		if(countevent == 0){ StopEvent(); ResetEventSettings(); return 1; }
+
+		EventCountdown = 10;
+		EventAbleToStart = false;
+		EventStarted = true;
+	}
+	else
+	{
+		foreach(new e : EventMembers)
+		{
+			if(IsPlayerConnected(e))
+			{
+				if(IsPlayerSpawned(e))
+				{
+					TogglePlayerControllable(e, true);
+					PlayerPlaySound(e, 1058, 0.0, 0.0, 0.0);
+
+					switch(EventCountdown)
+					{
+						case 0..2: GameTextForPlayer(e, sprintf("~g~%d", EventCountdown), 1000, 4); 
+						case 3..5: GameTextForPlayer(e, sprintf("~y~~h~%d", EventCountdown), 1000, 4); 
+						case 6..8: GameTextForPlayer(e, sprintf("~r~~h~%d", EventCountdown), 1000, 4); 
+						default: GameTextForPlayer(e, sprintf("~r~%d", EventCountdown), 1000, 4); 
+					}
+				}
+			}
+		}
+		EventCountdown--;
+		SetTimer("EventCountdownT", 1000, false);
 	}
 	return 1;
 }
@@ -42416,6 +42483,7 @@ CMD:eventspawn(playerid, const params[])
 			if(EventTeamSpawn[0] == true && EventTeamSpawn[1] == true)	EventSettings[4] = true;
 		}
 	}
+	CheckEvent();
 	return 1;
 }
 
@@ -42434,7 +42502,7 @@ CMD:joinevent(playerid)
 	TogglePlayerControllable(playerid, false);
 	for(new i = 0; i <= 4; i++)
 	{
-		if(EventWeapon[i] == -1)
+		if(EventWeapon[i] == 0)
 		{
 			continue;
 		}
@@ -42460,10 +42528,10 @@ CMD:joinevent(playerid)
 				count++;
 			}
 		}
-		new id = randomEx(0, 5);
+		new id = randomEx(0, 4);
 		while(DMSpawnSet[id] == false)
 		{
-			id = randomEx(0, 5);
+			id = randomEx(0, 4);
 		}
 		SetPlayerPos(playerid, EventDM[id][0], EventDM[id][1], EventDM[id][2]);
 		SetPlayerFacingAngle(playerid, EventDM[id][3]);
@@ -42727,7 +42795,7 @@ Dialog:EVENT_SETWEAP(playerid, response, listitem, inputtext[])
 	new count = 0;
 	for(new i = 0; i < 5; i++)
 	{
-		if(EventWeapon[i] == -1)	count++;
+		if(EventWeapon[i] == 0)	count++;
 	}
 	if(count == 5)
 	{
@@ -42787,7 +42855,7 @@ ResetEventSettings()
 
 	for(new i = 0; i <= 4; i++) // reseting weapons and EventSettings boolean.
 	{
-		EventWeapon[i] = -1;
+		EventWeapon[i] = 0;
 		EventSettings[i] = false;
 	}
 	EventHP = 0.0;
