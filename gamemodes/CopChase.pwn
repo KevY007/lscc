@@ -1366,8 +1366,8 @@ new ClanTimer[MAX_WARS]; // clan war handler
 // ----- EVENT STUFF -----
 new EventType = -1;
 new EventWeapon[5] = -1;
-new Float:EventSpawn[2][4];
-new Float:EventDM[5][4];
+new Float:EventSpawn[2][5];
+new Float:EventDM[5][5];
 new bool:DMSpawnSet[5] = false;
 new PlayerEventTeam[MAX_PLAYERS] = -1;
 new EventTeam[2] = 0;
@@ -31191,13 +31191,13 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			penetrationDmg += arDmg;
 		}
 
-		new bool:forceBW = false; // force brutally wounded mode to prevent instant death
+		new bool:putInBrutallyWounded = false; // force brutally wounded mode to prevent instant death
 		if((hp-penetrationDmg) >= 30.0){
 			hp -= penetrationDmg;
 		}
 		else{
 			hp = 30.0;
-			forceBW = true;
+			putInBrutallyWounded = true;
 			printf("%s had less than 30 HP and was forced into brutally wounded mode.", PlayerName(damagedid));
 		}
 		if(playerWounded[damagedid] > 0){ hp = 40.0; }
@@ -31291,7 +31291,11 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
 
-		if(forceBW == true || (hp <= (ExperimentalDamageShit == true ? damage : 30.0) && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && PlayerInfo[playerid][UsingSTIMBullets] == false))
+		if(hp <= (ExperimentalDamageShit == true ? damage : 30.0) && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && PlayerInfo[playerid][UsingSTIMBullets] == false){
+			putInBrutallyWounded = true;
+		}
+
+		if(putInBrutallyWounded == true)
 		{
 			if(tazerEquipped[playerid] == true)
 			{
@@ -42308,7 +42312,7 @@ CMD:event(playerid, const params[])
 {
 	new option[24];
 	if(PlayerInfo[playerid][Admin] < 3)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
-	if(sscanf(params, "s[24]", option))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] event (start/setup/countdown/stop)\nSet up spawns by using (/eventspawn)");
+	if(sscanf(params, "s[24]", option))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] event (ready/start/setup/countdown/stop)\nSet up spawns by using (/eventspawn)");
 
 	if(!strcmp(option, "setup"))
 	{
@@ -42377,6 +42381,7 @@ CMD:eventspawn(playerid, const params[])
 		EventDM[spawnid][1] = pY;
 		EventDM[spawnid][2] = pZ;
 		EventDM[spawnid][3] = pA;
+		EventDM[spawnid][4] = GetPlayerInterior(playerid);
 		DMSpawnSet[spawnid] = true;
 		EventSettings[4] = true;
 		SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} Spawn position (%d) has been set at your location.", spawnid);
@@ -42392,6 +42397,7 @@ CMD:eventspawn(playerid, const params[])
 			EventSpawn[0][1] = pY;
 			EventSpawn[0][2] = pZ;
 			EventSpawn[0][3] = pA;
+			EventSpawn[0][4] = GetPlayerInterior(playerid);
 			EventTeamSpawn[0] = true;
 			SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} Red Team spawn position has been set at your location.");
 			if(EventTeamSpawn[0] == true && EventTeamSpawn[1] == true)	EventSettings[4] = true;
@@ -42404,6 +42410,7 @@ CMD:eventspawn(playerid, const params[])
 			EventSpawn[1][1] = pY;
 			EventSpawn[1][2] = pZ;
 			EventSpawn[1][3] = pA;
+			EventSpawn[1][4] = GetPlayerInterior(playerid);
 			EventTeamSpawn[1] = true;
 			SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} Blue Team spawn position has been set at your location.");
 			if(EventTeamSpawn[0] == true && EventTeamSpawn[1] == true)	EventSettings[4] = true;
@@ -42416,7 +42423,8 @@ CMD:joinevent(playerid)
 {
 	if(!EventAbleToStart)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There is no event right now.");
 	if(EventStarted == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event has started already, so you cannot join.");
-	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use this in-game.");
+	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use this in-game.");
+	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are in da can, nigga!");
 	if(warID[playerid] != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use this in clan war.");
 	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in a /race! Use /lobby to exit.");
 	if(inDM[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in deathmatch! Use /lobby to exit first.");
@@ -42459,6 +42467,7 @@ CMD:joinevent(playerid)
 		}
 		SetPlayerPos(playerid, EventDM[id][0], EventDM[id][1], EventDM[id][2]);
 		SetPlayerFacingAngle(playerid, EventDM[id][3]);
+		SetPlayerFacingAngle(playerid, floatround(EventDM[id][4]));
 		SetPlayerTeam(playerid, NO_TEAM);
 		SetPlayerColor(playerid, 0xF2B727FF);
 		EventTeam[0]++;
@@ -42471,7 +42480,8 @@ CMD:joinevent(playerid)
 			EventTeam[1]++;
 			SetPlayerPos(playerid, EventSpawn[1][0], EventSpawn[1][1], EventSpawn[1][2]);
 			SetPlayerFacingAngle(playerid, EventSpawn[1][3]);
-			GameTextForPlayer(playerid, "~b~Blue Team", 5000, 2);
+			SetPlayerInterior(playerid, floatround(EventSpawn[1][4])); // sadly gotta use floatround to prevent wrong argument type
+			GameTextForPlayer(playerid, "~b~Blue Team", 5000, 6);
 			SetPlayerColor(playerid, 0x0e69e5FF);
 			PlayerEventTeam[playerid] = 1;
 		}
@@ -42481,7 +42491,8 @@ CMD:joinevent(playerid)
 			EventTeam[0]++;
 			SetPlayerPos(playerid, EventSpawn[0][0], EventSpawn[0][1], EventSpawn[0][2]);
 			SetPlayerFacingAngle(playerid, EventSpawn[0][3]);
-			GameTextForPlayer(playerid, "~r~Red Team", 5000, 2);
+			SetPlayerInterior(playerid, floatround(EventSpawn[0][4])); // sadly gotta use floatround to prevent wrong argument type
+			GameTextForPlayer(playerid, "~r~Red Team", 5000, 6);
 			SetPlayerColor(playerid, 0xc51616FF);
 			PlayerEventTeam[playerid] = 0;
 		}
@@ -42494,7 +42505,8 @@ CMD:joinevent(playerid)
 				EventTeam[0]++;
 				SetPlayerPos(playerid, EventSpawn[0][0], EventSpawn[0][1], EventSpawn[0][2]);
 				SetPlayerFacingAngle(playerid, EventSpawn[0][3]);
-				GameTextForPlayer(playerid, "~r~Red Team", 5000, 2);
+				SetPlayerInterior(playerid, floatround(EventSpawn[0][4])); // sadly gotta use floatround to prevent wrong argument type
+				GameTextForPlayer(playerid, "~r~Red Team", 5000, 6);
 				SetPlayerColor(playerid, 0xc51616FF);
 				PlayerEventTeam[playerid] = 0;
 			}
@@ -42503,7 +42515,8 @@ CMD:joinevent(playerid)
 				EventTeam[1]++;
 				SetPlayerPos(playerid, EventSpawn[1][0], EventSpawn[1][1], EventSpawn[1][2]);
 				SetPlayerFacingAngle(playerid, EventSpawn[1][3]);
-				GameTextForPlayer(playerid, "~b~Blue Team", 5000, 2);
+				SetPlayerInterior(playerid, floatround(EventSpawn[1][4])); // sadly gotta use floatround to prevent wrong argument type
+				GameTextForPlayer(playerid, "~b~Blue Team", 5000, 6);
 				SetPlayerColor(playerid, 0x0e69e5FF);
 				PlayerEventTeam[playerid] = 1;
 			}
@@ -42762,7 +42775,7 @@ ResetEventSettings()
 {
 	EventType = -1;
 
-	for(new i = 0; i < 4; i++) // reseting team spawns
+	for(new i = 0; i < 5; i++) // reseting team spawns
 	{
 		EventSpawn[0][i] = -1;
 		EventSpawn[1][i] = -1;
