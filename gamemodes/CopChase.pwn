@@ -54,7 +54,6 @@
 
 #if defined ANTICHEAT
 #include <Anti_cheat_pack>
-#include "sv-weap.inc"
 #endif
 
 #include <tick-difference>
@@ -22619,14 +22618,14 @@ public PlayerUpdateTimer(playerid)
 			}		
 		}
 	}
-/*
+
 	#if defined ANTICHEAT
 	if(WeaponAC_Enabled == true)
 	{
 		WeaponHacksCheck(playerid);
 	}
 	#endif
-*/
+
 	return 1;
 }
 
@@ -31136,6 +31135,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		GetPlayerHealth(damagedid, hp);
 		GetPlayerArmour(damagedid, armor);
 
+
 		new id = -1;
 		
 		for(new di = 0; di < MAX_DAMAGES; di++)
@@ -31187,7 +31187,16 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			penetrationDmg += arDmg;
 		}
 
-		hp -= penetrationDmg;
+		new bool:forceBW = false; // force brutally wounded mode to prevent instant death
+		if((hp-penetrationDmg) >= 30.0){
+			hp -= penetrationDmg;
+		}
+		else{
+			hp = 30.0;
+			forceBW = true;
+			printf("%s had less than 30 HP and was forced into brutally wounded mode.", PlayerName(damagedid));
+		}
+		if(playerWounded[damagedid] > 0){ hp = 40.0; }
 
 		if(PlayerInfo[damagedid][inGame] && hp > 30 && playerWounded[damagedid] == 0){
 			if(KillAssist[damagedid][1] == -1){
@@ -31277,7 +31286,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetTimerEx("ApplyWoundedAnim", 500, false, "d", damagedid);
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
-		if(hp <= (ExperimentalDamageShit == true ? damage : 30.0) && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && PlayerInfo[playerid][UsingSTIMBullets] == false)
+
+		if(forceBW == true || (hp <= (ExperimentalDamageShit == true ? damage : 30.0) && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && PlayerInfo[playerid][UsingSTIMBullets] == false))
 		{
 			if(tazerEquipped[playerid] == true)
 			{
@@ -32314,9 +32324,6 @@ public HolsterSTIMPistol(playerid){
 
 public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ)
 {
-	new weapon_ac_ret = BWH_OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ);
-	if(weapon_ac_ret == 0) return 0;
-
 	if(weaponid < 22 || weaponid > 38) return 0;
 
 	if(!PlayerHasWeapon(playerid, weaponid) && 
