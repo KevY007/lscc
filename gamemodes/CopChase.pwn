@@ -54,6 +54,7 @@
 
 #if defined ANTICHEAT
 #include <Anti_cheat_pack>
+#include "sv-weap.inc"
 #endif
 
 #include <tick-difference>
@@ -22618,14 +22619,14 @@ public PlayerUpdateTimer(playerid)
 			}		
 		}
 	}
-
+/*
 	#if defined ANTICHEAT
 	if(WeaponAC_Enabled == true)
 	{
 		WeaponHacksCheck(playerid);
 	}
 	#endif
-
+*/
 	return 1;
 }
 
