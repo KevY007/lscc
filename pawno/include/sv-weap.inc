@@ -186,7 +186,7 @@ public OnPlayerSpawn(playerid)
 }
 
 /*OnPlayerWeaponShot*/
-public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ)
+public BWH_OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ)
 {			
 	if(!B_Weapon_Data[playerid][B_Weapon][B_Weapon_Slot[weaponid]]) // Not given by the server or removed? Don't sync the bullets.
 	{
@@ -205,11 +205,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		}
 	}
 			
-	#if defined BWH_OnPlayerWeaponShot
-		return BWH_OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, fX, fY, fZ);
-	#else
-		return 1;
-	#endif
+	return 1;
 }
 
 /*OnOutcomingRPC*/
@@ -627,7 +623,7 @@ forward BWH_OnPlayerSpawn(playerid);
 #if defined BWH_OnPlayerUpdate
 forward BWH_OnPlayerUpdate(playerid);
 #endif
-
+/*
 #if defined _ALS_OnPlayerWeaponShot
 #undef OnPlayerWeaponShot
 #else
@@ -635,9 +631,9 @@ forward BWH_OnPlayerUpdate(playerid);
 #endif
 #define OnPlayerWeaponShot BWH_OnPlayerWeaponShot
 
-#if defined BWH_OnPlayerWeaponShot
+#if defined BWH_OnPlayerWeaponShot*/
 forward BWH_OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ);
-#endif
+//#endif
 
 #if defined _ALS_GetPlayerWeaponData
 #undef GetPlayerWeaponData
