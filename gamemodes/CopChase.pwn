@@ -33980,7 +33980,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 			KillTimer(allowCopsShootTimer);
 			
-			SetTimer("ReleaseFromShamal", 25000, false);
+			//SetTimer("ReleaseFromShamal", 25000, false);
 			SetTimer("StartMansionRaid", 10000, false);
 
 			foreach(new j : Fugitives)
@@ -34954,14 +34954,25 @@ public StartMansionRaid()
 		Jammer[z] = true;
 	}
 
+	new Float:mansionRaidCopSpawns[5][4] = {
+		{313.7234,983.7153,1959.2084,275.0},
+		{316.1226,983.9622,1959.1514,0.0},
+		{318.6155,983.6559,1959.2220,90.0},
+		{315.9140,986.9795,1958.4551,0.0},
+		{315.8960,993.1213,1957.0378,0.0}
+	};
+	new mrcspos = random(4);
+
 	foreach(new z : Cops)
 	{
+		mrcspos = random(4);
 		SetCameraBehindPlayer(z);
 		TogglePlayerControllable(z, false);
-		SetPlayerPos(z, 1.7170,32.5865,1199.5938);
-		SetPlayerFacingAngle(z, 180.0);
-		SetPlayerInterior(z, 1);
+		SetPlayerPos(z, mansionRaidCopSpawns[mrcspos][0], mansionRaidCopSpawns[mrcspos][1], mansionRaidCopSpawns[mrcspos][2]);
+		SetPlayerFacingAngle(z, mansionRaidCopSpawns[mrcspos][3]);
+		SetPlayerInterior(z, 9);
 		SetPlayerVirtualWorld(z, 0);
+		SetPlayerCheckpoint(z, 315.9238,1032.4637,1946.6902, 10.0);
 
 		SetPlayerHealth(z, 200.0);
 		SetPlayerArmour(z, 150.0);
@@ -34977,37 +34988,33 @@ public StartMansionRaid()
 				
 		SendClientMessageEx(z, COLOR_ACMD, " ");
 		SendClientMessageEx(z, COLOR_ACMD, " ");
-		SendClientMessageEx(z, COLOR_ACMD, "Wait inside the Shamal. You will be able to parachute out of it in approx. 30 seconds.");	
-		SendClientMessageEx(z, COLOR_GREY, "Since the Shamal interior is so small, you are in your own separate virtual world. You can use /r to communicate with teammates.");	
+		SendClientMessageEx(z, COLOR_ACMD, "Make your way to the back of the plane and jump out, now!");	
 	}
 
 
 	return 1;
 }
 
-forward public ReleaseFromShamal();
-public ReleaseFromShamal()
+forward public ReleaseFromAirplaneMansion(playerid);
+public ReleaseFromAirplaneMansion(playerid)
 {
 	if(gameMap == GMAP_MANSION) 
 	{
-		foreach(new playerid : Cops)
-		{
-			SendClientMessageEx(playerid, 0x6763D9FF, "[TAC-1] Pilot: We're above the mansion right now, head to the exit and parachute on the rooftop!");
-			SendClientMessageEx(playerid, 0x6763D9FF, "[TAC-1] Pilot: When you're there, choose an entry point and clear those fuckers out.");
-			PlayerPlaySound(playerid, 3200, 0.0, 0.0, 0.0);
+		SendClientMessageEx(playerid, 0x6763D9FF, "[TAC-1] Pilot: We're above the mansion right now, head to the exit and parachute on the rooftop!");
+		SendClientMessageEx(playerid, 0x6763D9FF, "[TAC-1] Pilot: When you're there, choose an entry point and clear those fuckers out.");
+		PlayerPlaySound(playerid, 3200, 0.0, 0.0, 0.0);
 			
-			SetPlayerInterior(playerid, 0);
-			SetPlayerVirtualWorld(playerid, 0);
-			SetPlayerPos(playerid, 1259.1974,-784.8229,906.0189);
+		SetPlayerInterior(playerid, 0);
+		SetPlayerVirtualWorld(playerid, 0);
+		SetPlayerPos(playerid, 1259.1974,-784.8229,906.0189);
 				
-			GivePlayerWeapon(playerid, 46, 1);
+		GivePlayerWeapon(playerid, 46, 1);
 
-			SetPlayerCheckpoint(playerid, 1291.3250,-788.2090,96.4609, 15.0);
-			SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} Parachute on top of the mansion (below you).");
+		SetPlayerCheckpoint(playerid, 1291.3250,-788.2090,96.4609, 15.0);
+		SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} Parachute on top of the mansion (below you).");
 
-			SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} Enter through either the back entrance or the main entrace.");
-			SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} You should wait & enter with your teammates. Going in alone could be a death sentence.");
-		}
+		SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} Enter through either the back entrance or the main entrace.");
+		SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} You should wait & enter with your teammates. Going in alone could be a death sentence.");
 	}
 	return 1;
 }
@@ -35663,6 +35670,12 @@ public FinishBombSituation()
 
 public OnPlayerEnterCheckpoint(playerid)
 {
+	if(gameMap == GMAP_MANSION)
+	{
+		if((GetPlayerInterior(playerid) == 9) && PlayerInfo[playerid][currentTeam] == 1){
+			ReleaseFromAirplaneMansion(playerid);
+		}
+	}
 	if(gameMap == GMAP_BOMBS)
 	{
 		if(HoldingBomb[playerid] == true)
@@ -42565,8 +42578,7 @@ Dialog:EVENT_SETTINGS(playerid, response, listitem, inputtext[])
 	{
 		case 0: // type
 		{
-			format(strDlg, 256, "{FFFFFF}Selection\n");
-			strcat(strDlg, "{008040}Deathmatch\n");
+			format(strDlg, 256, "{008040}Deathmatch\n");
 			strcat(strDlg, "{008040}Team Deathmatch");
 			Dialog_Show(playerid, EVENT_TYPE, DIALOG_STYLE_LIST, "{99ff99}Event Settings", strDlg, "Select", "Back");
 		}
@@ -42638,7 +42650,7 @@ Dialog:EVENT_HEALTH(playerid, response, listitem, inputtext[])
 	{
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The value must be numeric.");
 	}
-
+	ShowEventDialog(playerid);
 	EventHP = strval(inputtext);
 	EventSettings[1] = true;
 	SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You set event's default health to {FFBE00}%.1f{FFFFFF}.", EventHP);
@@ -42656,7 +42668,7 @@ Dialog:EVENT_ARMOUR(playerid, response, listitem, inputtext[])
 	{
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The value must be numeric.");
 	}
-
+	ShowEventDialog(playerid);
 	EventAR = strval(inputtext);
 	EventSettings[2] = true;
 	SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You set event's default armour to {FFBE00}%.1f{FFFFFF}.", EventAR);
