@@ -17072,6 +17072,7 @@ public OnPlayerConnect(playerid)
 	SpyType[playerid] = SPY_TYPE_NONE;
 
 	PlayerEventTeam[playerid] = -1;
+	EventUnfrozen[playerid] = false;
 
 	TagColor[playerid] = -1;
 	PlayerInfo[playerid][tagColor] = -1;
@@ -38029,10 +38030,11 @@ public OnPlayerDeath(playerid, killerid, reason)
 	{
 		new str[128];
 		inEvent[playerid] = false;
+		EventUnfrozen[playerid] = false;
+		Iter_Remove(EventMembers, playerid);
 		if(EventType == 0)
 		{
 			EventTeam[0]--;
-			Iter_Remove(EventMembers, playerid);
 			if(killerid != INVALID_PLAYER_ID)
 			{
 				foreach(new e : EventMembers)
@@ -42412,7 +42414,11 @@ public EventCountdownT(){
 			{
 				if(IsPlayerSpawned(e))
 				{
-					TogglePlayerControllable(e, true);
+					if(EventUnfrozen[playerid] == false)
+					{
+						TogglePlayerControllable(e, true);
+						EventUnfrozen[playerid] = true;
+					}
 					PlayerPlaySound(e, 1058, 0.0, 0.0, 0.0);
 
 					switch(EventCountdown)
@@ -42535,7 +42541,7 @@ CMD:joinevent(playerid)
 		}
 		SetPlayerPos(playerid, EventDM[id][0], EventDM[id][1], EventDM[id][2]);
 		SetPlayerFacingAngle(playerid, EventDM[id][3]);
-		SetPlayerFacingAngle(playerid, floatround(EventDM[id][4]));
+		SetPlayerInterior(playerid, floatround(EventDM[id][4]));
 		SetPlayerTeam(playerid, NO_TEAM);
 		SetPlayerColor(playerid, 0xF2B727FF);
 		EventTeam[0]++;
@@ -42594,7 +42600,7 @@ CMD:joinevent(playerid)
 			}
 		}
 	}
-	SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You successfully join the event.");
+	SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You successfully joined the event.");
 	Iter_Add(EventMembers, playerid);
 	return 1;
 }
