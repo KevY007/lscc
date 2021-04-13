@@ -1369,6 +1369,8 @@ new EventType = -1;
 new EventWeapon[5] = -1;
 new Float:EventSpawn[2][4];
 new Float:EventDM[5][4];
+new bool:DMSpawnSet[5] = false;
+new PlayerEventTeam[MAX_PLAYERS] = -1;
 new EventTeam[2] = 0;
 new bool:EventTeamSpawn[2] = false;
 new Iterator:EventMembers<MAX_PLAYERS>;
@@ -17068,6 +17070,8 @@ public OnPlayerConnect(playerid)
 
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
+
+	PlayerEventTeam[playerid] = -1;
 
 	TagColor[playerid] = -1;
 	PlayerInfo[playerid][tagColor] = -1;
@@ -37990,6 +37994,83 @@ public OnPlayerDeath(playerid, killerid, reason)
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You (somehow) died and have been disqualified from the race!");
 	}
 
+	if(inEvent[playerid] == true)
+	{
+		new str[128];
+		inEvent[playerid] = false;
+		if(EventType == 0)
+		{
+			EventTeam[0]--;
+			Iter_Remove(EventMembers, playerid);
+			if(killerid != INVALID_PLAYER_ID)
+			{
+				foreach(new e : EventMembers)
+				{
+					SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} %s has killed %s.", PlayerName(killerid, true), PlayerName(playerid, true));
+				}
+				if(EventTeam[0] == 1)
+				{
+					format(str, 128, "[EVENT]{FFFFFF} %s has won the event.", PlayerName(killerid, true));
+					SendClientMessageToAll(0x0099FFFF, str);
+					ForceToLobby(killerid);
+				}
+			}
+			else
+			{
+				SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You died to an unknown reason.");
+			}
+		}
+		else if(EventType == 1)
+		{
+			new team;
+			team = GetPlayerTeam(playerid);
+			if(team == 3)
+			{
+				EventTeam[0]--;
+				ForceToLobby(playerid);
+				foreach(new e : EventMembers)
+				{
+					SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} %s has died from the {c51616}Red Team{FFFFFF}.", PlayerName(playerid, true));
+				}
+				Iter_Remove(EventMembers, playerid);
+				if(EventTeam[0] == 0)
+				{
+					SendClientMessageToAll(0x0099FFFF, "[EVENT]{FFFFFF} Blue Team has won the event");
+					foreach(new e : EventMembers)
+					{
+						if(PlayerEventTeam[e] == 1)
+						{
+							SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event, congratulations!");
+							GivePlayerTokens(playerid, 500);
+						}
+					}
+				}
+			}
+			else if(team == 4)
+			{
+				EventTeam[1]--;
+				ForceToLobby(playerid);
+				foreach(new e : EventMembers)
+				{
+					SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} %s has died from the {0e69e5}Blue Team{FFFFFF}.", PlayerName(playerid, true));
+				}
+				Iter_Remove(EventMembers, playerid);
+				if(EventTeam[1] == 0)
+				{
+					SendClientMessageToAll(0x0099FFFF, "[EVENT]{FFFFFF} Blue Team has won the event");
+					foreach(new e : EventMembers)
+					{
+						if(PlayerEventTeam[e] == 0)
+						{
+							SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event, congratulations!");
+							GivePlayerTokens(playerid, 500);
+						}
+					}
+				}
+			}
+		}
+	}
+
 	if(killerid != INVALID_PLAYER_ID && playerid != INVALID_PLAYER_ID)
 	{
 		if(inDM[playerid] > -1 && inDM[killerid] > -1)
@@ -42219,6 +42300,13 @@ CMD:event(playerid, const params[])
 		new count = 0;
 		foreach(new e : EventMembers)
 		{
+			if(IsPlayerConnected(e))
+			{
+				if(IsPlayerSpawned(e))
+				{
+					TogglePlayerControllable(e, true);
+				}
+			}
 			count++;
 		}
 		if(count == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} How are you gonna start with 0 participants?");
@@ -42267,6 +42355,7 @@ CMD:eventspawn(playerid, const params[])
 		EventDM[spawnid][1] = pY;
 		EventDM[spawnid][2] = pZ;
 		EventDM[spawnid][3] = pA;
+		DMSpawnSet[spawnid] = true;
 		EventSettings[4] = true;
 		SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} Spawn position (%d) has been set at your location.", spawnid);
 	}
@@ -42312,6 +42401,7 @@ CMD:joinevent(playerid)
 	if(inEvent[playerid] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are already in the event.");
 
 	SetPlayerVirtualWorld(playerid, 569);
+	TogglePlayerControllable(playerid, false);
 	for(new i = 0; i <= 4; i++)
 	{
 		if(EventWeapon[i] == -1)
@@ -42323,15 +42413,33 @@ CMD:joinevent(playerid)
 			GivePlayerWeapon(playerid, EventWeapon[i], 250);
 		}
 	}
+	new spawnid[5];
 	inEvent[playerid] = true;
 	SetPlayerHealth(playerid, EventHP);
 	SetPlayerArmour(playerid, EventAR);
 	if(EventType == 0)
 	{
-		SetPlayerPos(playerid, EventSpawn[0][0], EventSpawn[0][1], EventSpawn[0][2]);
-		SetPlayerFacingAngle(playerid, EventSpawn[0][3]);
+		if(EventSettings[4] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Contact who hosted the event because spawns are not set!");
+
+		new count = 0;
+		for(new i = 0; i < 5; i++)
+		{
+			if(DMSpawnSet[i] == true)
+			{
+				spawnid[count] = i;
+				count++;
+			}
+		}
+		new id = randomEx(0, 5);
+		while(DMSpawnSet[id] == false)
+		{
+			id = randomEx(0, 5);
+		}
+		SetPlayerPos(playerid, EventDM[id][0], EventDM[id][1], EventDM[id][2]);
+		SetPlayerFacingAngle(playerid, EventDM[id][3]);
 		SetPlayerTeam(playerid, NO_TEAM);
 		SetPlayerColor(playerid, 0xF2B727FF);
+		EventTeam[0]++;
 	}
 	else if(EventType == 1)
 	{
@@ -42343,6 +42451,7 @@ CMD:joinevent(playerid)
 			SetPlayerFacingAngle(playerid, EventSpawn[1][3]);
 			GameTextForPlayer(playerid, "~b~Blue Team", 5000, 2);
 			SetPlayerColor(playerid, 0x0e69e5FF);
+			PlayerEventTeam[playerid] = 1;
 		}
 		else if(EventTeam[0] < EventTeam[1])
 		{
@@ -42352,6 +42461,7 @@ CMD:joinevent(playerid)
 			SetPlayerFacingAngle(playerid, EventSpawn[0][3]);
 			GameTextForPlayer(playerid, "~r~Red Team", 5000, 2);
 			SetPlayerColor(playerid, 0xc51616FF);
+			PlayerEventTeam[playerid] = 0;
 		}
 		else
 		{
@@ -42364,6 +42474,7 @@ CMD:joinevent(playerid)
 				SetPlayerFacingAngle(playerid, EventSpawn[0][3]);
 				GameTextForPlayer(playerid, "~r~Red Team", 5000, 2);
 				SetPlayerColor(playerid, 0xc51616FF);
+				PlayerEventTeam[playerid] = 0;
 			}
 			else if(team == 4)
 			{
@@ -42372,6 +42483,7 @@ CMD:joinevent(playerid)
 				SetPlayerFacingAngle(playerid, EventSpawn[1][3]);
 				GameTextForPlayer(playerid, "~b~Blue Team", 5000, 2);
 				SetPlayerColor(playerid, 0x0e69e5FF);
+				PlayerEventTeam[playerid] = 1;
 			}
 			else
 			{
