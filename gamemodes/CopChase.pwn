@@ -38042,6 +38042,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 						{
 							SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event, congratulations!");
 							GivePlayerTokens(playerid, 500);
+							PlayerEventTeam[e] = -1;
 						}
 					}
 				}
@@ -38064,6 +38065,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 						{
 							SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event, congratulations!");
 							GivePlayerTokens(playerid, 500);
+							PlayerEventTeam[e] = -1;
 						}
 					}
 				}
