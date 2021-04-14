@@ -1378,6 +1378,7 @@ new bool:EventAbleToStart = false;
 new bool:EventSettings[5];
 new bool:EventReady = false;
 new bool:inEvent[MAX_PLAYERS] = false;
+new bool:EventUnfrozen[MAX_PLAYERS] = false;
 new Float:EventHP = 0.0;
 new Float:EventAR = 0.0;
 new EventCountdown = 10;
@@ -16453,7 +16454,7 @@ CMD:fpscheck(playerid,params[])
     new target; 
     if(sscanf(params, "u", target))
 	{
-		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Your FPS: %d", PlayerInfo[target][FPS]);
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Your FPS: %d", PlayerInfo[playerid][FPS]);
 
 		if(PlayerInfo[playerid][Admin] >= 1) SendClientMessageEx(playerid, COLOR_GREY, "* You can use /fpscheck (ID) to check other players' FPS.");
 		return 1;
@@ -21274,21 +21275,28 @@ CMD:setteam(playerid, const params[])
 		
 		if(gameMap < GMAP_BANKROB || gameMap > GMAP_HOODDEF)
 		{
-			new vehicle = random(10);
 			new model = 549;
-			switch(vehicle)
+			if(PlayerInfo[target][FugitiveCar] != 0 && HasUnlockedCar(target, PlayerInfo[target][FugitiveCar]))
 			{
-				case 0: model = 549;
-				case 1: model = 507;
-				case 2: model = 566;
-				case 3: model = 579;
-				case 4: model = 580;
-				case 5: model = 585;
-				case 6: model = 445;
-				case 7: model = 492;
-				case 8: model = 550;
-				case 9: model = 507;
-				default: model = 549;
+				model = PlayerInfo[target][FugitiveCar];
+			}
+			else
+			{
+				new vehicle = random(10);
+				switch(vehicle)
+				{
+					case 0: model = 549;
+					case 1: model = 507;
+					case 2: model = 566;
+					case 3: model = 579;
+					case 4: model = 580;
+					case 5: model = 585;
+					case 6: model = 445;
+					case 7: model = 492;
+					case 8: model = 550;
+					case 9: model = 507;
+					default: model = 549;
+				}
 			}
 
 			if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
@@ -38046,6 +38054,9 @@ public OnPlayerDeath(playerid, killerid, reason)
 					format(str, 128, "[EVENT]{FFFFFF} %s has won the event.", PlayerName(killerid, true));
 					SendClientMessageToAll(0x0099FFFF, str);
 					ForceToLobby(killerid);
+					Iter_Remove(EventMembers, killerid);
+					inEvent[killerid] = false;
+					ResetEventSettings();
 				}
 			}
 			else
@@ -38066,9 +38077,11 @@ public OnPlayerDeath(playerid, killerid, reason)
 					SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} %s has died from the {c51616}Red Team{FFFFFF}.", PlayerName(playerid, true));
 				}
 				Iter_Remove(EventMembers, playerid);
+				PlayerEventTeam[playerid] = -1;
 				if(EventTeam[0] == 0)
 				{
 					SendClientMessageToAll(0x0099FFFF, "[EVENT]{FFFFFF} Blue Team has won the event");
+					ResetEventSettings();
 					foreach(new e : EventMembers)
 					{
 						if(PlayerEventTeam[e] == 1)
@@ -38089,9 +38102,11 @@ public OnPlayerDeath(playerid, killerid, reason)
 					SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} %s has died from the {0e69e5}Blue Team{FFFFFF}.", PlayerName(playerid, true));
 				}
 				Iter_Remove(EventMembers, playerid);
+				PlayerEventTeam[playerid] = -1;
 				if(EventTeam[1] == 0)
 				{
-					SendClientMessageToAll(0x0099FFFF, "[EVENT]{FFFFFF} Blue Team has won the event");
+					SendClientMessageToAll(0x0099FFFF, "[EVENT]{FFFFFF} Red Team has won the event");
+					ResetEventSettings();
 					foreach(new e : EventMembers)
 					{
 						if(PlayerEventTeam[e] == 0)
@@ -42321,7 +42336,7 @@ CMD:event(playerid, const params[])
 {
 	new option[24];
 	if(PlayerInfo[playerid][Admin] < 3)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
-	if(sscanf(params, "s[24]", option))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] event (ready/start/setup/countdown/stop)\nSet up spawns by using (/eventspawn)");
+	if(sscanf(params, "s[24]", option))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] event (ready/cancel/start/setup/countdown/stop)\nSet up spawns by using (/eventspawn)");
 
 	if(!strcmp(option, "setup"))
 	{
@@ -42360,6 +42375,7 @@ CMD:event(playerid, const params[])
 			inEvent[i] = false;
 		}
 		EventAbleToStart = true;
+		EventStarted = false;
 	}
 	else if(!strcmp(option, "stop"))
 	{
@@ -42386,6 +42402,22 @@ CMD:event(playerid, const params[])
 		SendClientMessageToAll(0x0099FFFF, "[EVENT]{ffffff} The event will start in 10 seconds! This is your last chance to (/joinevent).");
 		EventCountdown = 9;
 		SetTimer("EventCountdownT", 1000, false);
+	}
+	else if(!strcmp(option, "cancel"))
+	{
+		if(!EventAbleToStart)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You did not set event to ready status to cancel it.");
+		foreach(new i : Player)
+		{
+			SendClientMessageEx(i, 0x0099FFFF, "[EVENT]{FFFFFF} %s has cancelled the event.", PlayerName(playerid, true));
+		}
+
+		foreach(new e : EventMembers)
+		{
+			Iter_Remove(EventMembers, e);
+			ForceToLobby(e);
+			SendClientMessageEx(e, COLOR_ACMD, "[!]{FFFFFF} Event was cancelled, you are being sent to lobby.");
+		}
+		EventAbleToStart = false;
 	}
 	return 1;
 }
@@ -42414,10 +42446,10 @@ public EventCountdownT(){
 			{
 				if(IsPlayerSpawned(e))
 				{
-					if(EventUnfrozen[playerid] == false)
+					if(EventUnfrozen[e] == false)
 					{
 						TogglePlayerControllable(e, true);
-						EventUnfrozen[playerid] = true;
+						EventUnfrozen[e] = true;
 					}
 					PlayerPlaySound(e, 1058, 0.0, 0.0, 0.0);
 
