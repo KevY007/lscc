@@ -31043,12 +31043,12 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				GameTextForPlayer(playerid, "~y~WATCH YOUR FIRE ~n~~r~NO TEAMKILL", 3000, 4);	
 
-				if(hitmarkerDisplay == true)
+				/*if(hitmarkerDisplay == true)
 				{
 					hitmarkerType = 2;
 					DisplayHitmarker(playerid, hitmarkerType, 250);
 					hitmarkerDisplay = false;
-				}
+				}*/
 				return 0;
 			}		
 		}
@@ -37763,7 +37763,7 @@ public allowCopsToShoot()
 			{
 				if(IsPlayerSpawned(c))
 				{
-				    if(gameMap != GMAP_BANKROB && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Weapons have been given. (( NO SHOOTING WITHOUT VALID REASON ))");
+				    if(gameMap != GMAP_BANKROB && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Weapons have been given.");
 					if(gameMap != GMAP_BOMBS) GiveCopWeapons(c);
 				}
 			}
