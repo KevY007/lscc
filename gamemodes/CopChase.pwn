@@ -2227,7 +2227,8 @@ new bool:canBoombox[MAX_PLAYERS];
 new TempMail[MAX_PLAYERS][321];
 new PredictedTeam[MAX_PLAYERS];
 new locationTeamTP[MAX_PLAYERS];
-new bool:pairingOn[MAX_PLAYERS];
+new bool:clanPairing[MAX_PLAYERS];
+new bool:squadPairing[MAX_PLAYERS];
 new bool:isRobbingCar[MAX_PLAYERS];
 new bool:inPainkillerEffect[MAX_PLAYERS];
 new isRobbingPlayer[MAX_PLAYERS] = -1;
@@ -17162,7 +17163,8 @@ public OnPlayerConnect(playerid)
 	isRobbingCar[playerid] = false;
 	inPainkillerEffect[playerid] = false;
 	boughtPara[playerid] = false;
-	pairingOn[playerid] = true;
+	clanPairing[playerid] = true;
+	squadPairing[playerid] = false;
 	locationTeamTP[playerid] = 1;
 	PredictedTeam[playerid] = -1;
 	format(TempMail[playerid], 321, "N/A");
@@ -26177,22 +26179,27 @@ CMD:dragout(playerid, const params[])
 CMD:slap(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new target, reason[32];
-	if(sscanf(params, "uS(None)[32]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] slap [target-id][optional: reason]");
+	new target, dist;
+	if(sscanf(params, "uI(-1)", target, dist)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] slap [target-id][optional: distance]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "I won't allow you to slap big nibbers anymore!");
 	new Float:pX, Float:pY, Float:pZ;
 	GetPlayerPos(target, pX, pY, pZ);
-	pZ += PlayerInfo[target][SlapDistance];
-	SetPlayerPos(target, pX, pY, pZ);
+	/*pZ += PlayerInfo[target][SlapDistance];
+	SetPlayerPos(target, pX, pY, pZ);*/
 	new inStr[128];
-	if(!strcmp(reason, "None")){
-		format(inStr, 128, "%s has been slapped by %s.", PlayerName(target, true), PlayerName(playerid, true));
+	if(dist == -1)
+	{
+		pZ += PlayerInfo[target][SlapDistance];
+		SetPlayerPos(target, pX, pY, pZ);
 	}
-	else{
-		format(inStr, 128, "%s has been slapped by %s, reason: %s", PlayerName(target, true), PlayerName(playerid, true), reason);
+	else
+	{
+		pZ += dist;
+		SetPlayerPos(target, pX, pY, pZ);
 	}
+	format(inStr, 128, "%s has been slapped by %s.", PlayerName(target, true), PlayerName(playerid, true));
 	if(!PlayerInfo[playerid][Anonymous]) AdminMsgToAll(inStr);
 	PlayerPlaySound(target, 1190, pX, pY, pZ);
 	SendAdminMessage(sprintf("%s slapped %s.", PlayerName(playerid, true), PlayerName(target, true)));
@@ -26777,10 +26784,24 @@ CMD:tog(playerid, params[])
 	}
 	else if(!strcmp(option, "pairing"))
 	{
-		if(PlayerInfo[playerid][ClanID] == -1 && PlayerInfo[playerid][Squad] == -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't part of any clan or squad!");
-
-		pairingOn[playerid] = !pairingOn[playerid];
-		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have toggled pairing with your clan/squad members %s.", pairingOn[playerid] == true ? "ON" : "OFF");
+		if(!strcmp(par, "clan"))
+		{
+			if(PlayerInfo[playerid][ClanID] == -1)	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't part of any clan.");
+			if(squadPairing[playerid] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have squad pairing on already, you can't have both squad and clan pairing on at the same time.");
+			clanPairing[playerid] = !clanPairing[playerid];
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have toggled pairing with your clan members {ffc100}(%s){FFFFFF}.", clanPairing[playerid] == true ? "ON" : "OFF");
+		}
+		else if(!strcmp(par, "squad"))
+		{
+			if(PlayerInfo[playerid][Squad] == -1)	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't part of any squad.");
+			if(clanPairing[playerid] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have clan pairing on already, you can't have both squad and clan pairing on at the same time.");
+			squadPairing[playerid] = !squadPairing[playerid];
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have toggled pairing with your squad members {ffc100}(%s){FFFFFF}.", squadPairing[playerid] == true ? "ON" : "OFF");
+		}
+		else
+		{
+			return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] tog pairing (clan/squad)");
+		}
 	}
 	else if(!strcmp(option, "weather"))
 	{
@@ -33729,17 +33750,42 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				SetVehicleParamsEx(gameVehicle[player],false,true,alarm,true,false,boot,objective);
 
 				new vSeats = GetVehicleSeats(model);
-				if(pairingOn[player] == true)
+				if(clanPairing[player] == true)
 				{
-					if((PlayerInfo[player][Squad] != -1 || PlayerInfo[player][ClanID] != -1) && vSeats >= 2)
+					if(PlayerInfo[player][ClanID] != -1 && vSeats >= 2)
 					{
 						new Iterator: SquadMen<MAX_PLAYERS>;
 
 						foreach(new p : Cops)
 						{
-							if( 
-								((PlayerInfo[p][Squad] == PlayerInfo[player][Squad] && PlayerInfo[p][Squad] != -1) || 
-							(PlayerInfo[p][ClanID] == PlayerInfo[player][ClanID] && PlayerInfo[p][ClanID] != -1)) && PlayerInfo[p][LoggedIn] && p != player && pairingOn[p] == true)
+							if((PlayerInfo[p][ClanID] == PlayerInfo[player][ClanID] && PlayerInfo[p][ClanID] != -1) && PlayerInfo[p][LoggedIn] && p != player && clanPairing[p] == true)
+							{
+								if(vehicleToBeIn[p] == -1) Iter_Add(SquadMen, p);
+							}
+						}
+						for(new seat = 1; seat < vSeats; seat++)
+						{
+							new squadboy = Iter_Random(SquadMen);
+							Iter_Remove(SquadMen, squadboy);
+							if(IsPlayerConnected(squadboy) && Iter_Contains(Cops, squadboy))
+							{
+								vehicleSeat[squadboy] = seat;
+								vehicleToBeIn[squadboy] = gameVehicle[player];
+								gameVehicle[squadboy] = gameVehicle[player];
+								SendClientMessageEx(squadboy, COLOR_AQUA, "[TEAMING] You have been automatically paired with %s.", PlayerName(player, true));
+							}
+						}
+					}
+				}
+				else if(squadPairing[player] == true)
+				{
+					if(PlayerInfo[player][Squad] != -1 && vSeats >= 2)
+					{
+						new Iterator: SquadMen<MAX_PLAYERS>;
+
+						foreach(new p : Cops)
+						{
+							if((PlayerInfo[p][Squad] == PlayerInfo[player][Squad] && PlayerInfo[p][Squad] != -1) && PlayerInfo[p][LoggedIn] && p != player && squadPairing[p] == true)
 							{
 								if(vehicleToBeIn[p] == -1) Iter_Add(SquadMen, p);
 							}
@@ -42378,9 +42424,9 @@ CMD:event(playerid, const params[])
 				if(IsPlayerSpawned(e))
 				{
 					TogglePlayerControllable(e, true);
+					count++;
 				}
 			}
-			count++;
 		}
 		if(count == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} How are you gonna start with 0 participants?");
 
