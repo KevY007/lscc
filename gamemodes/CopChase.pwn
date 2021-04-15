@@ -1184,6 +1184,7 @@ enum eTeleportInfo
 	FreezeTime,
 	Fee,
 	MapIconID,
+	bool:requestCar,
 	TeleportType,
 	SideEntrance,
 	bool:SnakeCamInside
@@ -6889,14 +6890,17 @@ DeleteTeleport(teleportid)
 
 SaveTeleports()
 {
+	new result = 0;
 	static DB_Query[8192];
 	foreach(new i : Teleports)
 	{
 	    format(DB_Query, 8192, "");
 
-	    mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Teleports` \
-		SET `Name` = '%e', `OwnerID` = %d, `hasBarricade` = %d, `hasBoombox` = %d, `ExteriorToExterior` = %d, `HourVisits` = %d, `BuyPrice` = %d, `SafeTokens` = %d, `PickupID` = %d, `eVw` = %d, `eInt` = %d, `eX` = %f, `eY` = %f, `eZ` = %f, `eA` = %f", TeleportInfo[i][Name], \
-		TeleportInfo[i][OwnerID], TeleportInfo[i][hasBarricade], TeleportInfo[i][hasBoombox], TeleportInfo[i][ExteriorToExterior], TeleportInfo[i][HourVisits], TeleportInfo[i][BuyPrice], TeleportInfo[i][SafeTokens], TeleportInfo[i][PickupID], TeleportInfo[i][eVw], TeleportInfo[i][eInt], TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], TeleportInfo[i][eA]);
+	    if(TeleportInfo[i][requestCar] == true)	result = 1;
+
+		mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Teleports` \
+		SET `Name` = '%e', `OwnerID` = %d, `hasBarricade` = %d, `hasBoombox` = %d, `requestCar` = %d, `ExteriorToExterior` = %d, `HourVisits` = %d, `BuyPrice` = %d, `SafeTokens` = %d, `PickupID` = %d, `eVw` = %d, `eInt` = %d, `eX` = %f, `eY` = %f, `eZ` = %f, `eA` = %f", TeleportInfo[i][Name], \
+		TeleportInfo[i][OwnerID], TeleportInfo[i][hasBarricade], TeleportInfo[i][hasBoombox], result, TeleportInfo[i][ExteriorToExterior], TeleportInfo[i][HourVisits], TeleportInfo[i][BuyPrice], TeleportInfo[i][SafeTokens], TeleportInfo[i][PickupID], TeleportInfo[i][eVw], TeleportInfo[i][eInt], TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], TeleportInfo[i][eA]);
 
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `iVw` = %d, `iInt` = %d, `iX` = %f, `iY` = %f, `iZ` = %f, `iA` = %f, `Fee` = %d", DB_Query, TeleportInfo[i][iVw], \
 			TeleportInfo[i][iInt], TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], TeleportInfo[i][iA], TeleportInfo[i][Fee]);
@@ -6993,8 +6997,8 @@ CreateTeleport(Float:x, Float:y, Float:z, vw, int)
 
 	static DB_Query[1024];
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "INSERT INTO `Teleports` (`Name`, `PickupID`, `eVw`, `eInt`, `eX`, `eY`, `eZ`, `eA`, `iVw`, `iInt`, `iX`, `iY`, `iZ`, `iA`) \
-		VALUES ('%e', %d, %d, %d, %f, %f, %f, %f, %d, %d, %f, %f, %f, %f)", "New TP", 0, vw, int, x, y, z, 0.0, 0, 0, 0.0, 0.0, 0.0, 0.0);
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "INSERT INTO `Teleports` (`Name`, `PickupID`, `requestCar`, `eVw`, `eInt`, `eX`, `eY`, `eZ`, `eA`, `iVw`, `iInt`, `iX`, `iY`, `iZ`, `iA`) \
+		VALUES ('%e', %d, %d, %d, %d, %f, %f, %f, %f, %d, %d, %f, %f, %f, %f)", "New TP", 0, 0, vw, int, x, y, z, 0.0, 0, 0, 0.0, 0.0, 0.0, 0.0);
 
  	mysql_tquery(Database, DB_Query);
 
@@ -7006,7 +7010,7 @@ CreateTeleport(Float:x, Float:y, Float:z, vw, int)
 forward public OnLoadTeleports();
 public OnLoadTeleports()
 {
-	new id;
+	new id, result;
 	printf("[LS:CC] %d Teleports Found.", cache_num_rows());
 	for(new i = 0; i < cache_num_rows(); i++)
 	{ 
@@ -7021,7 +7025,11 @@ public OnLoadTeleports()
 		cache_get_value_name_int(i, "OwnerID", TeleportInfo[id][OwnerID]);		
 		cache_get_value_name_int(i, "BuyPrice", TeleportInfo[id][BuyPrice]);
 		cache_get_value_name_int(i, "SafeTokens", TeleportInfo[id][SafeTokens]);
-		cache_get_value_name_int(i, "HourVisits", TeleportInfo[id][HourVisits]);	
+		cache_get_value_name_int(i, "HourVisits", TeleportInfo[id][HourVisits]);
+
+		cache_get_value_name_int(i, "requestCar", result);	
+		if(result == 1)	TeleportInfo[id][requestCar] = true;
+		else	TeleportInfo[id][requestCar] = false;
 
 		cache_get_value_name_int(i, "eVw", TeleportInfo[id][eVw]);
 		cache_get_value_name_int(i, "eInt", TeleportInfo[id][eInt]);
@@ -10449,6 +10457,7 @@ CMD:sellpropertytoplayer(playerid, const params[])
 			SetPVarInt(target, "PropertyOfferedBy", playerid);
 
 			SendClientMessageEx(target, COLOR_YELLOW, "[PROPERTY]{FFFFFF} %s is offering you to buy his property (%s) for %d. Use /acceptproperty if you want to buy.", PlayerName(playerid, true), TeleportInfo[tpid][Name], price);
+			SendClientMessageEx(playerid, COLOR_YELLOW, "[PROPERTY]{FFFFFF} You offered %s to buy your property (%s) for %d. Use /cancelproperty to cancel your offer.", PlayerName(target, true), TeleportInfo[tpid][Name], price);
 			return 1;
 		}
 	}
@@ -18962,7 +18971,10 @@ CMD:requestcar(playerid)
 		if(PlayerInfo[playerid][Score] < 2000) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You, as a platinum+ donator, can't request a car below 2000 score!");
 	}
 	if(escapeValue < 20.0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You cannot requestcar before 20 percentage of the game progress.");
-	if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request cars inside interiors!");
+	if(PlayerInfo[playerid][InsideTp] != -1)
+	{
+		if(TeleportInfo[PlayerInfo[playerid][InsideTp]][requestCar] == false)	 return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request car in this interior!");
+	}
 	if(gameMap == GMAP_BANKROB || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command during events!");
 
 	new carToSpawn;
@@ -26784,23 +26796,21 @@ CMD:tog(playerid, params[])
 	}
 	else if(!strcmp(option, "pairing"))
 	{
-		if(!strcmp(par, "clan"))
+		new type[24];
+		if(sscanf(par, "s[24]", type))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] tog pairing (clan/squad)");
+		if(!strcmp(type, "clan"))
 		{
 			if(PlayerInfo[playerid][ClanID] == -1)	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't part of any clan.");
 			if(squadPairing[playerid] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have squad pairing on already, you can't have both squad and clan pairing on at the same time.");
 			clanPairing[playerid] = !clanPairing[playerid];
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have toggled pairing with your clan members {ffc100}(%s){FFFFFF}.", clanPairing[playerid] == true ? "ON" : "OFF");
 		}
-		else if(!strcmp(par, "squad"))
+		else if(!strcmp(type, "squad"))
 		{
 			if(PlayerInfo[playerid][Squad] == -1)	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't part of any squad.");
 			if(clanPairing[playerid] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have clan pairing on already, you can't have both squad and clan pairing on at the same time.");
 			squadPairing[playerid] = !squadPairing[playerid];
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have toggled pairing with your squad members {ffc100}(%s){FFFFFF}.", squadPairing[playerid] == true ? "ON" : "OFF");
-		}
-		else
-		{
-			return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] tog pairing (clan/squad)");
 		}
 	}
 	else if(!strcmp(option, "weather"))
@@ -27805,7 +27815,7 @@ CMD:settp(playerid, const params[])
 
 	new id, variable[128], scmd[130];
 
-	if(sscanf(params, "ds[128]S()[130]", id, variable, scmd)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [exterior/interior/name/pickupmodel/fee/mapicon/freezetime/type/sideentrance/owner/buyprice/forcesell]");
+	if(sscanf(params, "ds[128]S()[130]", id, variable, scmd)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [exterior/interior/name/pickupmodel/fee/mapicon/freezetime/type/sideentrance/owner/buyprice/forcesell/requestcar]");
 
 	if(!Iter_Contains(Teleports, id)) return SendClientMessageEx(playerid, COLOR_RED, "Invalid teleport id!");
 
@@ -27825,6 +27835,20 @@ CMD:settp(playerid, const params[])
 		
 		TeleportInfo[id][iVw] = GetPlayerVirtualWorld(playerid);
 		TeleportInfo[id][iInt] = GetPlayerInterior(playerid);
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
+	}
+	else if(!strcmp(variable, "requestcar"))
+	{
+		new option[24];
+		if(sscanf(scmd, "s[24]", option))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] settp [id] requestcar [yes/no] || Yes = can requestcar inside.");
+		if(!strcmp(scmd, "yes"))
+		{
+			TeleportInfo[id][requestCar] = true;
+		}
+		else if(!strcmp(scmd, "no"))
+		{
+			TeleportInfo[id][requestCar] = false;
+		}
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
 	}
 	else if(!strcmp(variable, "owner"))
