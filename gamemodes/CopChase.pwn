@@ -22689,9 +22689,9 @@ public OnPlayerStartSwimming(playerid)
 {
 	if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false && !swimTimerStarted[playerid])
 	{
-		SwimTimer[playerid] = SetTimerEx("shotTagForSwimming", 12000, false, "i", playerid);
+		SwimTimer[playerid] = SetTimerEx("shotTagForSwimming", 15000, false, "i", playerid);
 		swimTimerStarted[playerid] = true;
-		SendClientMessageEx(playerid, COLOR_ACMD, "[NO-OLYMPIC-SWIM]{ffffff} You have 12 seconds to get back on land or you will get the shot tag!");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[NO-OLYMPIC-SWIM]{ffffff} You have 15 seconds to get back on land or you will get the shot tag!");
 	}
 	return 1;
 }
@@ -22700,7 +22700,7 @@ public OnPlayerStopSwimming(playerid)
 	if(PlayerInfo[playerid][currentTeam] == 2)
 	{
 		//KillTimer(SwimTimer[playerid]);
-		SetTimerEx("KillSwimTimerDelayed", 1000, false, "i", playerid); // to prevent players from jumping to restart timer
+		SetTimerEx("KillSwimTimerDelayed", 2000, false, "i", playerid); // to prevent players from jumping to restart timer
 		isPlayerSwimming[playerid] = false;
 	}
 }
@@ -22709,6 +22709,7 @@ public KillSwimTimerDelayed(playerid)
 {
 	if(isPlayerSwimming[playerid]){
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Nice try - don't bug abuse & try to reset the swimming timer!");
+		SendAdminMessage(sprintf("%s might be trying to abuse the NO-OLYMPIC SWIM jumping bug.", PlayerName(playerid, true)));
 		return 1;
 	}
 	else{
