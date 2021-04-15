@@ -9949,9 +9949,9 @@ CMD:carbomb(playerid, const params[])
 					if(((PlayerInfo[pl][LoadoutCop] == -1 && PlayerInfo[pl][CustomLoadoutCop][3] == 3) || 
 					PlayerInfo[pl][LoadoutCop] == 12) && PlayerInfo[pl][currentTeam] == 1) 
 					{
-						if(IsPlayerInRangeOfPoint(pl, 4.0, vX, vY, vZ))
+						if(IsPlayerInRangeOfPoint(pl, 8.0, vX, vY, vZ))
 						{
-							damage[pl] = 12.0;
+							damage[pl] = 18.0;
 						}
 					}
 
@@ -9959,6 +9959,11 @@ CMD:carbomb(playerid, const params[])
 					{
 						SendClientMessageEx(pl, COLOR_RED, "[CAR BOMB]{ffffff} You were too near a car bomb explosion!");
 						SendClientMessageEx(pl, COLOR_GREEN, "TIP:{ffffff} To prevent dying from car bombs, buy a {ffff00}BOMB PORTENTICV VEST{ffffff} in {ffff00}/loadout.");
+					}
+					new Float:pHP;
+					GetPlayerHealth(pl, pHP);
+					if(damage[pl] >= pHP && PlayerInfo[pl][currentTeam] == 1)
+					{
 						if(QuestContent[1] == QUEST_CARBOMB)
 						{
 							if(QuestInfo[playerid][CarbombKills] < 3)
@@ -9979,7 +9984,6 @@ CMD:carbomb(playerid, const params[])
 
 						RoundKills[playerid][34]++; // i'll just count the sniper ID here idk too lazy to make new id for this shit
 						RoundKills[playerid][35]++;
-
 					}
 
 					if(PlayerInfo[pl][currentTeam] != 2) SetPlayerHealth(pl, HP - damage[pl]);
@@ -19549,7 +19553,7 @@ public PlayerActionTimer(playerid, action_type, target)
 													}
 													case 1: // tools
 													{
-														new what = random(1); // 0 - medkit | 1 - lockpick
+														new what = random(2); // 0 - medkit | 1 - lockpick | 2 - painkiller
 														switch(what)
 														{
 															case 0:
@@ -19586,6 +19590,23 @@ public PlayerActionTimer(playerid, action_type, target)
 																	SendClientMessageEx(playerid, COLOR_RED, "[PLAYER ROBBERY]{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));
 																}								
 															}
+															case 2:
+															{
+																if(PlayerInfo[target][Painkillers] > 0)
+																{
+																	PlayerInfo[target][Painkillers]--;
+																	PlayerInfo[playerid][Painkillers]++;
+
+																	Action(playerid, sprintf("has robbed a painkiller from %s.", PlayerName(target, true, true)));
+																	SendClientMessageEx(playerid, COLOR_GREEN, "[PLAYER ROBBERY]{ffffff} You've robbed a painkiller from %s! {c9c9c9}(( /pk ))", PlayerName(target, true, true));
+																	SendClientMessageEx(target, COLOR_RED, "[PLAYER ROBBERY]{ffffff} %s has robbed a painkiller from you!", PlayerName(playerid, true, true));									
+																}
+																else
+																{
+																	Action(playerid, sprintf("has robbed nothing from %s.", PlayerName(target, true, true)));
+																	SendClientMessageEx(playerid, COLOR_RED, "[PLAYER ROBBERY]{ffffff} You've robbed {ffff00}NOTHING{ffffff} from %s!", PlayerName(target, true, true));
+																}
+															}
 														}
 													}
 													case 2: // guns
@@ -19611,6 +19632,7 @@ public PlayerActionTimer(playerid, action_type, target)
 														}
 													}
 												}
+												SetPlayerShot(playerid, "Mugging");
 											}
 											else
 											{
@@ -39364,7 +39386,7 @@ public TimeUpdate()
 	        {
 				//printf("TimeUpdate(): Running loop on Fugitives, fugitive count incremented for ID %d", p);
 				fugitiveCount++;
-				if(isPlayerAFK(p, 30) && (GetTickCount() - gameStartTick) >= 30000)
+				if(isPlayerAFK(p, 30) && (GetTickCount() - gameStartTick) >= 30000 && PlayerInfo[p][Admin] < 6)
 				{
 					AFK[0] = true;
 					SetPlayerColor(p, COLOR_WHITE);
@@ -39402,7 +39424,7 @@ public TimeUpdate()
             {
 				//printf("TimeUpdate(): Running loop on Cops, cop count incremented for ID %d", p);
 				copCount++;
-				if(isPlayerAFK(p, 30) && (GetTickCount() - gameStartTick) >= 30000)
+				if(isPlayerAFK(p, 30) && (GetTickCount() - gameStartTick) >= 30000 && PlayerInfo[p][Admin] < 6)
 				{
 					AFK[1] = true;
 					SetPlayerColor(p, COLOR_WHITE);
