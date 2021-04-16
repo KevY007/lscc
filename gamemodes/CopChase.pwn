@@ -27561,7 +27561,7 @@ Dialog:CREATECLAN(playerid, response, listitem, inputtext[])
 		return 1;
 	}
 	new clanName[64];
-	format(inputtext, 64, clanName);
+	format(clanName, 64, inputtext);
 	SetPVarString(playerid, "NewClanName", clanName);
 	SendClientMessageEx(playerid, COLOR_GREEN, "[CLAN]{FFFFFF} You set your clan name to %s.", clanName);
 	ClanTagDialog(playerid);
@@ -27585,7 +27585,7 @@ Dialog:CLANTAG(playerid, response, listitem, inputtext[])
 		return 1;
 	}
 	new clanTag[8];
-	format(inputtext, 8, clanTag);
+	format(clanTag, 8, inputtext);
 	new clanName[64];
 	GetPVarString(playerid, "NewClanName", clanName, 64);
 	StrToUpper(clanTag);
