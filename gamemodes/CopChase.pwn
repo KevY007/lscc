@@ -22700,7 +22700,6 @@ public OnPlayerStopSwimming(playerid)
 	if(PlayerInfo[playerid][currentTeam] == 2)
 	{
 		//KillTimer(SwimTimer[playerid]);
-		SetTimerEx("KillSwimTimerDelayed", 2000, false, "i", playerid); // to prevent players from jumping to restart timer
 		isPlayerSwimming[playerid] = false;
 	}
 }
@@ -31945,6 +31944,9 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 {
 	if(IsPlayerSpawned(playerid))
 	{
+		if(PRESSED(KEY_JUMP) && isPlayerSwimming[playerid] && PlayerInfo[playerid][currentTeam] == 2){
+			SetTimerEx("KillSwimTimerDelayed", 2500, false, "i", playerid); // to prevent players from jumping to restart timer
+		}
 
 		if((newkeys & KEY_FIRE) && (oldkeys & KEY_CROUCH) && !((oldkeys & KEY_FIRE) || (newkeys & KEY_HANDBRAKE)) || (oldkeys & KEY_FIRE) && (newkeys & KEY_CROUCH) && !((newkeys & KEY_FIRE) || (newkeys & KEY_HANDBRAKE)) ) {
 			switch(GetPlayerWeapon(playerid)) {
