@@ -10420,6 +10420,62 @@ CMD:propertyinfo(playerid, const params[])
 	}
 }
 
+CMD:checkproperty(playerid, const params[])
+{
+	new tpid;
+	if(PlayerInfo[playerid][Admin] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not allowed to use this command.");
+	if(sscanf(params, "i", tpid))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkproperty [property ID]");
+	if(tpid < 0)	return SendClientMessageEx(playerid, COLOR_RED, "Teleport ID starts from 0.");
+	if(!Iter_Contains(Teleports, tpid)) return SendClientMessageEx(playerid, COLOR_RED, "Invalid teleport id!");
+
+	new ownerName[24];
+	if(TeleportInfo[tpid][OwnerID] == -1)
+	{
+		format(ownerName, 24, "None");
+	}
+	else
+	{
+		new tpqry[128];
+		mysql_format(Database, tpqry, sizeof(tpqry), "SELECT `Name` FROM Accounts WHERE ID = %d", TeleportInfo[tpid][OwnerID]);
+		new Cache:tpcache = mysql_query(Database, tpqry, true);
+		if(cache_num_rows())
+		{
+			cache_get_value_name(0, "Name", ownerName, 24);
+		}
+		else
+		{
+			format(ownerName, 24, "Unknown");
+		}
+		cache_delete(tpcache);
+	}
+	SendClientMessageEx(playerid, COLOR_GREEN, "|________________________________[%s (ID:%d)]________________________________|", TeleportInfo[tpid][Name], tpid);
+	SendClientMessageEx(playerid, COLOR_WHITE, "Property's owner: {00B3FF}%s", ownerName);
+	SendClientMessageEx(playerid, COLOR_WHITE, "Property's type: {00B3FF}%s", TeleportTypeName(tpid));
+	SendClientMessageEx(playerid, COLOR_WHITE, "Property's fee: {00B3FF}%d", TeleportInfo[tpid][Fee]);
+	SendClientMessageEx(playerid, COLOR_WHITE, "Property's safe balance: {00B3FF}%d", TeleportInfo[tpid][SafeTokens]);
+	new price[24];
+	if(TeleportInfo[tpid][BuyPrice] != -1)	valstr(price, TeleportInfo[tpid][BuyPrice]);
+	SendClientMessageEx(playerid, COLOR_WHITE, "Market Price: {00B3FF}%s", TeleportInfo[tpid][BuyPrice] == -1 ? "Unpurchasable" : price);
+	SendClientMessageEx(playerid, COLOR_WHITE, "Freeze time: {00B3FF}%d", TeleportInfo[tpid][FreezeTime]);
+	SendClientMessageEx(playerid, COLOR_WHITE, "Can request car inside: %s", TeleportInfo[tpid][requestCar] == true ? "{00FF00}Yes" : "{FF0000}No");
+	return 1;
+}
+
+TeleportTypeName(id)
+{
+	new type[24];
+	switch(TeleportInfo[id][TeleportType])
+	{
+		case 0: format(type, 24, "None (Not robbable)");
+		case 1: format(type, 24, "24/7");
+		case 2: format(type, 24, "House");
+		case 3: format(type, 24, "Ammunation");
+		case 4: format(type, 24, "Casino");
+		default: format(type, 24, "None (Not robbable)");
+	}
+	return type;
+}
+
 CMD:pi(playerid, const params[])	return cmd_propertyinfo(playerid, params);
 
 CMD:manageproperty(playerid, const params[])
