@@ -630,11 +630,11 @@ new
 new bool:ServerRestart;
 
 enum eW_DMG{
-	W_WeaponID, Float:W_Damage, Float:W_Penetration, Float:W_DistMultiplier
+	W_WeaponID, Float:W_Damage, Float:W_Penetration, Float:W_DistMultiplier, Float:W_HeadAddon, Float:W_LimbsAddon
 };
 new W_DMG[47][eW_DMG];
 
-stock bool:getdamage(weaponid, &Float:w_damage, &Float:w_penetration, Float:distance){
+stock bool:getdamage(weaponid, &Float:w_damage, &Float:w_penetration, Float:distance, bodypart){
 
 	new gunID = -1;
 	for(new i = 0 ; i < 46 ; i++){
@@ -644,6 +644,9 @@ stock bool:getdamage(weaponid, &Float:w_damage, &Float:w_penetration, Float:dist
 
 	w_damage = (W_DMG[gunID][W_Damage] * (distance < 17.5 ? W_DMG[gunID][W_DistMultiplier] : 1.0));
 	w_penetration = (W_DMG[gunID][W_Penetration] * (distance < 17.5 ? (W_DMG[gunID][W_DistMultiplier]) : 1.0));
+
+	if(bodypart == 9){ w_damage += W_DMG[gunID][W_HeadAddon]; w_penetration += W_DMG[gunID][W_HeadAddon]/2.0; }
+	if(bodypart >= 5 && bodypart <= 8){ w_damage += W_DMG[gunID][W_LimbsAddon]; w_penetration += W_DMG[gunID][W_LimbsAddon]/2.0; }
 	return true;
 }
 LoadWeaponDamages(){
@@ -656,14 +659,16 @@ LoadWeaponDamages(){
 			cache_get_value_name_float(i, "Damage", W_DMG[i][W_Damage]);
 			cache_get_value_name_float(i, "Penetration", W_DMG[i][W_Penetration]);
 			cache_get_value_name_float(i, "DistanceMultiplier", W_DMG[i][W_DistMultiplier]);
+			cache_get_value_name_float(i, "HeadAddon", W_DMG[i][W_HeadAddon]);
+			cache_get_value_name_float(i, "LimbsAddon", W_DMG[i][W_LimbsAddon]);
 		}
 	}
 	cache_delete(wdmgcache);
 }
 SaveWeaponDamage(weaponid){
-	static savedmgq[150] = "";
-	mysql_format(Database, savedmgq, 150, "UPDATE `Damages` SET `Damage` = %f , `Penetration` = %f , `DistanceMultiplier` = %f WHERE `WeaponID` = %d",\
-		W_DMG[weaponid][W_Damage], W_DMG[weaponid][W_Penetration], W_DMG[weaponid][W_DistMultiplier], weaponid);
+	static savedmgq[200] = "";
+	mysql_format(Database, savedmgq, 200, "UPDATE `Damages` SET `Damage` = %f , `Penetration` = %f , `DistanceMultiplier` = %f , `HeadAddon` = %f , `LimbsAddon` = %f WHERE `WeaponID` = %d",\
+		W_DMG[weaponid][W_Damage], W_DMG[weaponid][W_Penetration], W_DMG[weaponid][W_DistMultiplier], W_DMG[weaponid][W_HeadAddon], W_DMG[weaponid][W_LimbsAddon], weaponid);
 	mysql_tquery(Database, savedmgq);
 }
 
@@ -8156,7 +8161,7 @@ Float:GetWeaponDamage(weaponid)
 	return dmg;*/
 
 	new Float:dmg = 0.0, Float:pen = 0.0;
-	getdamage(weaponid, dmg, pen, 25.0);
+	getdamage(weaponid, dmg, pen, 25.0, 3);
 	return dmg;
 }
 
@@ -31119,7 +31124,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		}
 */
 		new Float:distanceplayers = GetDistanceBetweenPlayers(playerid, damagedid);
-		new damagereturn = getdamage(weaponid, damage, penetration, distanceplayers);
+		new damagereturn = getdamage(weaponid, damage, penetration, distanceplayers, bodypart);
 		if(!damagereturn){ damage = amount; penetration = 0.0; }
 
 		if(warID[playerid] != -1) damage = damage*1.35; // making it more fun kinda
@@ -42640,10 +42645,10 @@ CMD:event(playerid, const params[])
 
 		foreach(new e : EventMembers)
 		{
-			Iter_Remove(EventMembers, e);
 			ForceToLobby(e);
 			SendClientMessageEx(e, COLOR_ACMD, "[!]{FFFFFF} Event was cancelled, you are being sent to lobby.");
 		}
+		Iter_Clear(EventMembers);
 		EventAbleToStart = false;
 	}
 	return 1;
@@ -46341,6 +46346,24 @@ Dialog:DAMAGE_OPTIONS(playerid, response, listitem, inputtext[]){
 			Dialog_Show(playerid, DAMAGE_EDITDMG, DIALOG_STYLE_INPUT, "Edit Distance Multiplier", dmgdesc, "Set", "<<");
 			SetPVarInt(playerid, "Damage_EditType", 2);
 		}
+		case 3:
+		{
+			new dmgdesc[256];
+			format(dmgdesc, 256, "{ffffff}You are now editing weapon {ffff88}%s's{ffffff} head addon (how much extra damage will be added for headshots)\n\n", GetWeaponNameEx(gun));
+			strcat(dmgdesc, sprintf("{99ff99}CURRENT:{ffffff} %.2f\n", W_DMG[gun][W_HeadAddon]));
+			strcat(dmgdesc, sprintf("{ffffff}Please input a new value:\n"));
+			Dialog_Show(playerid, DAMAGE_EDITDMG, DIALOG_STYLE_INPUT, "Edit Head Addon", dmgdesc, "Set", "<<");
+			SetPVarInt(playerid, "Damage_EditType", 3);
+		}
+		case 4:
+		{
+			new dmgdesc[256];
+			format(dmgdesc, 256, "{ffffff}You are now editing weapon {ffff88}%s's{ffffff} limbs addon (how much damage will be added for limbs > NEGATIVE VALUES ALLOWED)\n\n", GetWeaponNameEx(gun));
+			strcat(dmgdesc, sprintf("{99ff99}CURRENT:{ffffff} %.2f\n", W_DMG[gun][W_LimbsAddon]));
+			strcat(dmgdesc, sprintf("{ffffff}Please input a new value:\n"));
+			Dialog_Show(playerid, DAMAGE_EDITDMG, DIALOG_STYLE_INPUT, "Edit Limbs Addon", dmgdesc, "Set", "<<");
+			SetPVarInt(playerid, "Damage_EditType", 4);
+		}
 	}
 	return 1;
 }
@@ -46356,9 +46379,16 @@ Dialog:DAMAGE_EDITDMG(playerid, response, listitem, inputtext[])
 	new edittype = GetPVarInt(playerid, "Damage_EditType");
 
 	new Float:finalValue = floatstr(inputtext);
-	if(finalValue < 0.0 || finalValue > 10000.0)
+	if(finalValue > 10000.0)
 	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Value must be between 0.0 and 10,000.0!");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Value must be less than 10,000.0!");
+		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		ShowDamageDialog(playerid, dialogtypeid);
+		return 1;			
+	}
+	if(finalValue < -100.0)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Value must be more than -100.0!");
 		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
 		ShowDamageDialog(playerid, dialogtypeid);
 		return 1;			
@@ -46380,6 +46410,16 @@ Dialog:DAMAGE_EDITDMG(playerid, response, listitem, inputtext[])
 			W_DMG[gun][W_DistMultiplier] = finalValue;
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "> You have changed %s's distance multiplier to %.2f.", GetWeaponNameEx(gun), finalValue);
 		}
+		case 3:
+		{
+			W_DMG[gun][W_HeadAddon] = finalValue;
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "> You have changed %s's head addon to %.2f.", GetWeaponNameEx(gun), finalValue);
+		}
+		case 4:
+		{
+			W_DMG[gun][W_LimbsAddon] = finalValue;
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "> You have changed %s's limbs addon to %.2f.", GetWeaponNameEx(gun), finalValue);
+		}
 	}
 	SaveWeaponDamage(gun);
 	ShowDamageDialog(playerid, 69);
@@ -46393,6 +46433,8 @@ ShowDamageEditOptions(playerid){
 	strcat(optionsdmg, "{ff968f}Damage\t{ffffff}Base weapon damage.\n");
 	strcat(optionsdmg, "{c2f6ff}Penetration\t{ffffff}How much the weapon will affect armour.\n");
 	strcat(optionsdmg, "{fffbb5}Distance multiplier\t{ffffff}Multiplies dmg and penetration if distance is less than 20m.\n");
+	strcat(optionsdmg, "{FF430C}Head Addon\t{ffffff}How much damage will be added for headshots.\n");
+	strcat(optionsdmg, "{7E0CFF}Limbs Addon\t{ffffff}How much damage will be added for hitting limbs (arms, legs).\n");
 	Dialog_Show(playerid, DAMAGE_OPTIONS, DIALOG_STYLE_TABLIST_HEADERS, sprintf("Editing %s - Select Option", GetWeaponNameEx(GetPVarInt(playerid, "Damage_EditingWeapon"))), optionsdmg, "Select", "<<");
 	return 1;
 }
