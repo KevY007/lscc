@@ -629,6 +629,44 @@ new
 
 new bool:ServerRestart;
 
+enum eW_DMG{
+	W_WeaponID, Float:W_Damage, Float:W_Penetration, Float:W_DistMultiplier
+};
+new W_DMG[46][eW_DMG];
+
+stock bool:getdamage(weaponid, &Float:w_damage, &Float:w_penetration, Float:distance){
+
+	new gunID = -1;
+	for(new i = 0 ; i < 46 ; i++){
+		if(W_DMG[i][W_WeaponID] == weaponid){ gunID = W_DMG[i][W_WeaponID]; break; }
+	}
+	if(gunID == -1) return false;
+
+	w_damage = (W_DMG[gunID][W_Damage] * (distance < 17.5 ? W_DMG[gunID][W_DistMultiplier] : 1.0));
+	w_penetration = (W_DMG[gunID][W_Penetration] * (distance < 17.5 ? (W_DMG[gunID][W_DistMultiplier]) : 1.0));
+	return true;
+}
+LoadWeaponDamages(){
+	new Cache:wdmgcache = mysql_query(Database, "SELECT * FROM `Damages` ORDER BY `WeaponID` ASC", true);
+
+	if(cache_num_rows())
+	{
+		for(new i = 0 ; i < cache_num_rows() ; i++){
+			cache_get_value_name_int(i, "WeaponID", W_DMG[i][W_WeaponID]);
+			cache_get_value_name_float(i, "Damage", W_DMG[i][W_Damage]);
+			cache_get_value_name_float(i, "Penetration", W_DMG[i][W_Penetration]);
+			cache_get_value_name_float(i, "DistanceMultiplier", W_DMG[i][W_DistMultiplier]);
+		}
+	}
+	cache_delete(wdmgcache);
+}
+SaveWeaponDamage(weaponid){
+	static savedmgq[150] = "";
+	mysql_format(Database, savedmgq, 150, "UPDATE `Damages` SET `Damage` = %f , `Penetration` = %f , `DistanceMultiplier` = %f WHERE `WeaponID` = %d",\
+		W_DMG[weaponid][W_Damage], W_DMG[weaponid][W_Penetration], W_DMG[weaponid][W_DistMultiplier], weaponid);
+	mysql_tquery(Database, savedmgq);
+}
+
 static FloorNames[6][] =
 {
 	"Ground Floor",
@@ -8097,7 +8135,7 @@ stock GetLine(file[] , line, dest[] , size = sizeof dest) // in both errors, the
 
 Float:GetWeaponDamage(weaponid)
 {
-	new Float:dmg = 0.0;
+/*	new Float:dmg = 0.0;
 	switch(weaponid)
 	{
 	    case WEAPON_COLT45: dmg = 25 * 0.33; //8.25
@@ -8115,6 +8153,10 @@ Float:GetWeaponDamage(weaponid)
 		case WEAPON_SNIPER: dmg = 125 * 0.33; //41.299987
 		case WEAPON_MINIGUN: dmg = 140 * 0.33; //46.200013
 	}
+	return dmg;*/
+
+	new Float:dmg = 0.0, Float:pen = 0.0;
+	getdamage(weaponid, dmg, pen, 25.0);
 	return dmg;
 }
 
@@ -11973,6 +12015,7 @@ public OnGameModeInit()
    	LoadTeleports();
 	LoadGameMaps();
 	LoadClans();
+	LoadWeaponDamages();
 	mysql_tquery(Database, "SELECT * FROM `QuestData`", "OnLoadQuests");
 
     ReloadServerOptions();
@@ -14862,6 +14905,8 @@ public OnGameModeExit()
 	
 	SaveTeleports();
 	SaveClans();
+
+	for(new i = 0 ; i < 46 ; i++){ SaveWeaponDamage(i); }
 
 	UnloadTeleports();
 	UnloadClans();
@@ -30766,7 +30811,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		if(weaponid == 0) Bruises[damagedid]++;
 		new Float:damage = 0.0;
 		new Float:penetration = 0.0;
-
+/*
 		switch(weaponid) // bodypart 9 = head
 		{
 			case 0:
@@ -31016,6 +31061,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			default: damage = amount;
 		}
+*/
+		new Float:distanceplayers = GetDistanceBetweenPlayers(playerid, damagedid);
+		new damagereturn = getdamage(weaponid, damage, penetration, distanceplayers);
+		if(!damagereturn){ damage = amount; penetration = 0.0; }
 
 		if(warID[playerid] != -1) damage = damage*1.35; // making it more fun kinda
 
@@ -31216,7 +31265,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		GetPlayerHealth(damagedid, hp);
 		GetPlayerArmour(damagedid, armor);
 
-
+/*
 		new id = -1;
 		
 		for(new di = 0; di < MAX_DAMAGES; di++)
@@ -31243,7 +31292,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			DamageInfo[damagedid][id][dmgSeconds] = gettime();
 		}
-
+*/
 		if(playerWounded[damagedid] == 0)
 		{
 			lastHit[damagedid] = playerid;
@@ -31266,6 +31315,33 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			arDmg -= armor;
 			SetPlayerArmour(damagedid, 0);
 			penetrationDmg += arDmg;
+		}
+
+		new id = -1;
+		
+		for(new di = 0; di < MAX_DAMAGES; di++)
+		{
+			if(!DamageInfo[damagedid][di][dmgDamage])
+			{
+				id = di;
+				break;
+			}
+		}
+
+		if(id == -1) 
+		{
+			ResetPlayerDamages(damagedid);
+		}
+		else
+		{
+			DamageInfo[damagedid][id][dmgDamage] = floatround(penetrationDmg);
+			DamageInfo[damagedid][id][dmgWeapon] = weaponid;
+			DamageInfo[damagedid][id][dmgBodypart] = bodypart;
+
+			if(armor > 0) DamageInfo[damagedid][id][dmgKevlarhit] = floatround(arDmg);
+			else if(armor < 1) DamageInfo[damagedid][id][dmgKevlarhit] = 0;
+
+			DamageInfo[damagedid][id][dmgSeconds] = gettime();
 		}
 
 		new bool:putInBrutallyWounded = false; // force brutally wounded mode to prevent instant death
@@ -46110,6 +46186,269 @@ CMD:experimental_damage(playerid)
 	return 1;
 }
 
+CMD:managedamages(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You don't have the permissions to use this command!");
+
+	ShowDamageDialog(playerid, 69);
+	return 1;
+}
+stock ShowDamageDialog(playerid, typedialog){
+
+	SetPVarInt(playerid, "Damage_LastDialogType", typedialog);
+	switch(typedialog){
+		case 69: // Categories
+		{
+			new wCatDialog[128];
+			format(wCatDialog, 128, "{9CDBFF}Pistols\n");
+			strcat(wCatDialog, "{FFCB9C}Shotguns\n");
+			strcat(wCatDialog, "{C2FF9C}Submachine Guns\n");
+			strcat(wCatDialog, "{FF9CF3}Assault Rifles\n");
+			strcat(wCatDialog, "{FF7B7B}Rifles\n");
+			strcat(wCatDialog, "{BF6B47}Melee");
+
+			Dialog_Show(playerid, DAMAGEEDIT_CATEGORIES, DIALOG_STYLE_LIST, "Manage Damages - Select Category", wCatDialog, "Select", "Close");
+		}
+		case 0:{
+			ShowWeaponsDamagesList(playerid, 22, 24, 0);
+		}
+		case 1:{
+			ShowWeaponsDamagesList(playerid, 25, 27, 1);
+		}
+		case 2:{
+			ShowWeaponsDamagesList(playerid, 28, 29, 2);
+		}
+		case 3:{
+			ShowWeaponsDamagesList(playerid, 30, 31, 3);
+		}
+		case 4:{
+			ShowWeaponsDamagesList(playerid, 33, 34, 4);
+		}
+		case 5:{
+			ShowWeaponsDamagesList(playerid, 0, 15, 5);
+		}
+	}
+	return 1;
+}
+ShowWeaponsDamagesList(playerid, mingunid, maxgunid, categoryid){
+	new wGunDialog[512];
+	format(wGunDialog, 512, "ID\tName\tDamage\tPenetration\tDist. Multiplier\n");
+	for(new i = mingunid ; i <= maxgunid ; i++){ strcat(wGunDialog, sprintf("%d\t%s\t%.2f\t%.2f\t%.2f\n", i, GetWeaponNameEx(i), W_DMG[i][W_Damage], W_DMG[i][W_Penetration], W_DMG[i][W_DistMultiplier])); }
+	if(categoryid == 2) { strcat(wGunDialog, sprintf("%d\t%s\t%.2f\t%.2f\t%.2f\n", 32, GetWeaponNameEx(32), W_DMG[32][W_Damage], W_DMG[32][W_Penetration], W_DMG[32][W_DistMultiplier])); }
+
+
+	switch(categoryid){
+		case 0: Dialog_Show(playerid, DAMAGE_PISTOLS, DIALOG_STYLE_TABLIST_HEADERS, "Manage Damage - Select a pistol", wGunDialog, "Select", "<<");
+		case 1: Dialog_Show(playerid, DAMAGE_SHOTGUNS, DIALOG_STYLE_TABLIST_HEADERS, "Manage Damage - Select a shotgun", wGunDialog, "Select", "<<");
+		case 2: Dialog_Show(playerid, DAMAGE_SMG, DIALOG_STYLE_TABLIST_HEADERS, "Manage Damage - Select an SMG", wGunDialog, "Select", "<<");
+		case 3: Dialog_Show(playerid, DAMAGE_AR, DIALOG_STYLE_TABLIST_HEADERS, "Manage Damage - Select an AR", wGunDialog, "Select", "<<");
+		case 4: Dialog_Show(playerid, DAMAGE_RIFLE, DIALOG_STYLE_TABLIST_HEADERS, "Manage Damage - Select a rifle", wGunDialog, "Select", "<<");
+		case 5: Dialog_Show(playerid, DAMAGE_MELEE, DIALOG_STYLE_TABLIST_HEADERS, "Manage Damage - Select a melee", wGunDialog, "Select", "<<");
+	}
+	return 1;
+}
+
+Dialog:DAMAGE_OPTIONS(playerid, response, listitem, inputtext[]){
+
+	if(!response)
+	{
+		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		ShowDamageDialog(playerid, dialogtypeid);
+		return 1;		
+	}
+	new gun = GetPVarInt(playerid, "Damage_EditingWeapon");
+	switch(listitem){
+		case 0:
+		{
+			new dmgdesc[256];
+			format(dmgdesc, 256, "{ffffff}You are now editing weapon {ffff88}%s's{ffffff} base damage.\n\n");
+			strcat(dmgdesc, sprintf("{99ff99}CURRENT:{ffffff} %.2f", W_DMG[gun][W_Damage]));
+			strcat(dmgdesc, sprintf("{ffffff}Please input a new value:\n"));
+			Dialog_Show(playerid, DAMAGE_EDITDMG, DIALOG_STYLE_INPUT, "Edit Base Damage", dmgdesc, "Set", "<<");
+			SetPVarInt(playerid, "Damage_EditType", 0);
+		}
+		case 1:
+		{
+			new dmgdesc[256];
+			format(dmgdesc, 256, "{ffffff}You are now editing weapon {ffff88}%s's{ffffff} penetration (how much armour will be affected by this weapon).\n\n");
+			strcat(dmgdesc, sprintf("{99ff99}CURRENT:{ffffff} %.2f", W_DMG[gun][W_Penetration]));
+			strcat(dmgdesc, sprintf("{ffffff}Please input a new value:\n"));
+			Dialog_Show(playerid, DAMAGE_EDITDMG, DIALOG_STYLE_INPUT, "Edit Penetration", dmgdesc, "Set", "<<");
+			SetPVarInt(playerid, "Damage_EditType", 1);
+		}
+		case 2:
+		{
+			new dmgdesc[256];
+			format(dmgdesc, 256, "{ffffff}You are now editing weapon {ffff88}%s's{ffffff} distance multiplier (how much the damage & penetration will multiply if distance is less than 17.5m)\n\n");
+			strcat(dmgdesc, sprintf("{99ff99}CURRENT:{ffffff} %.2f", W_DMG[gun][W_DistMultiplier]));
+			strcat(dmgdesc, sprintf("{ffffff}Please input a new value:\n"));
+			Dialog_Show(playerid, DAMAGE_EDITDMG, DIALOG_STYLE_INPUT, "Edit Distance Multiplier", dmgdesc, "Set", "<<");
+			SetPVarInt(playerid, "Damage_EditType", 2);
+		}
+	}
+	return 1;
+}
+Dialog:DAMAGE_EDITDMG(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+	{
+		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		ShowDamageDialog(playerid, dialogtypeid);
+		return 1;		
+	}
+	new gun = GetPVarInt(playerid, "Damage_EditingWeapon");
+	new edittype = GetPVarInt(playerid, "Damage_EditType");
+
+	new Float:finalValue = floatstr(inputtext);
+	if(finalValue < 0.0 || finalValue > 10000.0)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Value must be between 0.0 and 10,000.0!");
+		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		ShowDamageDialog(playerid, dialogtypeid);
+		return 1;			
+	}
+
+	switch(edittype){
+		case 0:
+		{
+			W_DMG[gun][W_Damage] = finalValue;
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "> You have changed %s's damage to %.2f.", GetWeaponNameEx(gun), finalValue);
+		}
+		case 1:
+		{
+			W_DMG[gun][W_Penetration] = finalValue;
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "> You have changed %s's penetraton to %.2f.", GetWeaponNameEx(gun), finalValue);
+		}
+		case 2:
+		{
+			W_DMG[gun][W_DistMultiplier] = finalValue;
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "> You have changed %s's distance multiplier to %.2f.", GetWeaponNameEx(gun), finalValue);
+		}
+	}
+	SaveWeaponDamage(gun);
+	ShowDamageDialog(playerid, 69);
+	return 1;
+}
+
+ShowDamageEditOptions(playerid){
+
+	new optionsdmg[512];
+	format(optionsdmg, 512, "Option\tDescription\n");
+	strcat(optionsdmg, "{ff968f}Damage\t{ffffff}Base weapon damage.\n");
+	strcat(optionsdmg, "{c2f6ff}Penetration\t{ffffff}How much the weapon will affect armour.\n");
+	strcat(optionsdmg, "{fffbb5}Distance multiplier\t{ffffff}Multiplies dmg and penetration if distance is less than 20m.\n");
+	Dialog_Show(playerid, DAMAGE_OPTIONS, DIALOG_STYLE_TABLIST_HEADERS, sprintf("Editing %s - Select Option", GetWeaponNameEx(GetPVarInt(playerid, "Damage_EditingWeapon"))), optionsdmg, "Select", "<<");
+	return 1;
+}
+
+Dialog:DAMAGE_MELEE(playerid, response, listitem, inputtext[]){
+	if(!response){
+		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		ShowDamageDialog(playerid, dialogtypeid);
+		return 1;
+	}
+	new gunToSet = listitem;
+	SetPVarInt(playerid, "Damage_EditingWeapon", gunToSet);
+
+	ShowDamageEditOptions(playerid);
+	return 1;
+}
+Dialog:DAMAGE_RIFLE(playerid, response, listitem, inputtext[]){
+	if(!response){
+		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		ShowDamageDialog(playerid, dialogtypeid);
+		return 1;
+	}
+
+	new gunToSet = 22;
+	switch(listitem){
+		case 0: gunToSet = 33;
+		case 1: gunToSet = 34;
+	}
+	SetPVarInt(playerid, "Damage_EditingWeapon", gunToSet);
+
+	ShowDamageEditOptions(playerid);
+	return 1;
+}
+Dialog:DAMAGE_AR(playerid, response, listitem, inputtext[]){
+	if(!response){
+		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		ShowDamageDialog(playerid, dialogtypeid);
+		return 1;
+	}
+
+	new gunToSet = 22;
+	switch(listitem){
+		case 0: gunToSet = 30;
+		case 1: gunToSet = 31;
+	}
+	SetPVarInt(playerid, "Damage_EditingWeapon", gunToSet);
+
+	ShowDamageEditOptions(playerid);
+	return 1;
+}
+Dialog:DAMAGE_SMG(playerid, response, listitem, inputtext[]){
+	if(!response){
+		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		ShowDamageDialog(playerid, dialogtypeid);
+		return 1;
+	}
+
+	new gunToSet = 22;
+	switch(listitem){
+		case 0: gunToSet = 28;
+		case 1: gunToSet = 29;
+		case 2: gunToSet = 32;
+	}
+	SetPVarInt(playerid, "Damage_EditingWeapon", gunToSet);
+
+	ShowDamageEditOptions(playerid);
+	return 1;
+}
+Dialog:DAMAGE_SHOTGUNS(playerid, response, listitem, inputtext[]){
+	if(!response){
+		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		ShowDamageDialog(playerid, dialogtypeid);
+		return 1;
+	}
+
+	new gunToSet = 22;
+	switch(listitem){
+		case 0: gunToSet = 25;
+		case 1: gunToSet = 26;
+		case 2: gunToSet = 27;
+	}
+	SetPVarInt(playerid, "Damage_EditingWeapon", gunToSet);
+
+	ShowDamageEditOptions(playerid);
+	return 1;
+}
+Dialog:DAMAGE_PISTOLS(playerid, response, listitem, inputtext[]){
+	if(!response){
+		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		ShowDamageDialog(playerid, dialogtypeid);
+		return 1;
+	}
+
+	new gunToSet = 22;
+	switch(listitem){
+		case 0: gunToSet = 22;
+		case 1: gunToSet = 23;
+		case 2: gunToSet = 24;
+	}
+	SetPVarInt(playerid, "Damage_EditingWeapon", gunToSet);
+
+	ShowDamageEditOptions(playerid);
+	return 1;
+}
+
+Dialog:DAMAGEEDIT_CATEGORIES(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	ShowDamageDialog(playerid, listitem);
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -46158,7 +46497,7 @@ CMD:acmds(playerid)
     }
     if(PlayerInfo[playerid][Admin] >= 5)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only)", AdminLevelNameEx(5, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only) /managedamages", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds(all) /cough /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /clearbounty /fakemakeadmin /fireworks /placefirework", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /changemapstatus (/cms)", AdminLevelNameEx(5, true)));
