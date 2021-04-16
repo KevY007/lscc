@@ -26298,7 +26298,7 @@ CMD:slap(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new target, Float:dist;
-	if(sscanf(params, "uI(-1)", target, dist)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] slap [target-id][optional: distance]");
+	if(sscanf(params, "uF(-1)", target, dist)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] slap [target-id][optional: distance]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "I won't allow you to slap big nibbers anymore!");
