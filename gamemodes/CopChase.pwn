@@ -26297,7 +26297,7 @@ CMD:dragout(playerid, const params[])
 CMD:slap(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new target, dist;
+	new target, Float:dist;
 	if(sscanf(params, "uI(-1)", target, dist)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] slap [target-id][optional: distance]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
@@ -27635,7 +27635,7 @@ Dialog:CLANTAG(playerid, response, listitem, inputtext[])
 		return 1;
 	}
 	new clanTag[8];
-	format(clanTag, 8, inputtext);
+	format(clanTag, 8, "[%s]", inputtext);
 	new clanName[64];
 	GetPVarString(playerid, "NewClanName", clanName, 64);
 	StrToUpper(clanTag);
