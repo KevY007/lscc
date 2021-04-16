@@ -632,7 +632,7 @@ new bool:ServerRestart;
 enum eW_DMG{
 	W_WeaponID, Float:W_Damage, Float:W_Penetration, Float:W_DistMultiplier
 };
-new W_DMG[46][eW_DMG];
+new W_DMG[47][eW_DMG];
 
 stock bool:getdamage(weaponid, &Float:w_damage, &Float:w_penetration, Float:distance){
 
@@ -46317,8 +46317,8 @@ Dialog:DAMAGE_OPTIONS(playerid, response, listitem, inputtext[]){
 		case 0:
 		{
 			new dmgdesc[256];
-			format(dmgdesc, 256, "{ffffff}You are now editing weapon {ffff88}%s's{ffffff} base damage.\n\n");
-			strcat(dmgdesc, sprintf("{99ff99}CURRENT:{ffffff} %.2f", W_DMG[gun][W_Damage]));
+			format(dmgdesc, 256, "{ffffff}You are now editing weapon {ffff88}%s's{ffffff} base damage.\n\n", GetWeaponNameEx(gun));
+			strcat(dmgdesc, sprintf("{99ff99}CURRENT:{ffffff} %.2f\n", W_DMG[gun][W_Damage]));
 			strcat(dmgdesc, sprintf("{ffffff}Please input a new value:\n"));
 			Dialog_Show(playerid, DAMAGE_EDITDMG, DIALOG_STYLE_INPUT, "Edit Base Damage", dmgdesc, "Set", "<<");
 			SetPVarInt(playerid, "Damage_EditType", 0);
@@ -46326,8 +46326,8 @@ Dialog:DAMAGE_OPTIONS(playerid, response, listitem, inputtext[]){
 		case 1:
 		{
 			new dmgdesc[256];
-			format(dmgdesc, 256, "{ffffff}You are now editing weapon {ffff88}%s's{ffffff} penetration (how much armour will be affected by this weapon).\n\n");
-			strcat(dmgdesc, sprintf("{99ff99}CURRENT:{ffffff} %.2f", W_DMG[gun][W_Penetration]));
+			format(dmgdesc, 256, "{ffffff}You are now editing weapon {ffff88}%s's{ffffff} penetration (how much armour will be affected by this weapon).\n\n", GetWeaponNameEx(gun));
+			strcat(dmgdesc, sprintf("{99ff99}CURRENT:{ffffff} %.2f\n", W_DMG[gun][W_Penetration]));
 			strcat(dmgdesc, sprintf("{ffffff}Please input a new value:\n"));
 			Dialog_Show(playerid, DAMAGE_EDITDMG, DIALOG_STYLE_INPUT, "Edit Penetration", dmgdesc, "Set", "<<");
 			SetPVarInt(playerid, "Damage_EditType", 1);
@@ -46335,8 +46335,8 @@ Dialog:DAMAGE_OPTIONS(playerid, response, listitem, inputtext[]){
 		case 2:
 		{
 			new dmgdesc[256];
-			format(dmgdesc, 256, "{ffffff}You are now editing weapon {ffff88}%s's{ffffff} distance multiplier (how much the damage & penetration will multiply if distance is less than 17.5m)\n\n");
-			strcat(dmgdesc, sprintf("{99ff99}CURRENT:{ffffff} %.2f", W_DMG[gun][W_DistMultiplier]));
+			format(dmgdesc, 256, "{ffffff}You are now editing weapon {ffff88}%s's{ffffff} distance multiplier (how much the damage & penetration will multiply if distance is less than 17.5m)\n\n", GetWeaponNameEx(gun));
+			strcat(dmgdesc, sprintf("{99ff99}CURRENT:{ffffff} %.2f\n", W_DMG[gun][W_DistMultiplier]));
 			strcat(dmgdesc, sprintf("{ffffff}Please input a new value:\n"));
 			Dialog_Show(playerid, DAMAGE_EDITDMG, DIALOG_STYLE_INPUT, "Edit Distance Multiplier", dmgdesc, "Set", "<<");
 			SetPVarInt(playerid, "Damage_EditType", 2);
@@ -46399,7 +46399,7 @@ ShowDamageEditOptions(playerid){
 
 Dialog:DAMAGE_MELEE(playerid, response, listitem, inputtext[]){
 	if(!response){
-		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		new dialogtypeid = 69;
 		ShowDamageDialog(playerid, dialogtypeid);
 		return 1;
 	}
@@ -46411,7 +46411,7 @@ Dialog:DAMAGE_MELEE(playerid, response, listitem, inputtext[]){
 }
 Dialog:DAMAGE_RIFLE(playerid, response, listitem, inputtext[]){
 	if(!response){
-		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		new dialogtypeid = 69;
 		ShowDamageDialog(playerid, dialogtypeid);
 		return 1;
 	}
@@ -46428,7 +46428,7 @@ Dialog:DAMAGE_RIFLE(playerid, response, listitem, inputtext[]){
 }
 Dialog:DAMAGE_AR(playerid, response, listitem, inputtext[]){
 	if(!response){
-		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		new dialogtypeid = 69;
 		ShowDamageDialog(playerid, dialogtypeid);
 		return 1;
 	}
@@ -46445,7 +46445,7 @@ Dialog:DAMAGE_AR(playerid, response, listitem, inputtext[]){
 }
 Dialog:DAMAGE_SMG(playerid, response, listitem, inputtext[]){
 	if(!response){
-		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		new dialogtypeid = 69;
 		ShowDamageDialog(playerid, dialogtypeid);
 		return 1;
 	}
@@ -46463,7 +46463,7 @@ Dialog:DAMAGE_SMG(playerid, response, listitem, inputtext[]){
 }
 Dialog:DAMAGE_SHOTGUNS(playerid, response, listitem, inputtext[]){
 	if(!response){
-		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		new dialogtypeid = 69;
 		ShowDamageDialog(playerid, dialogtypeid);
 		return 1;
 	}
@@ -46481,7 +46481,7 @@ Dialog:DAMAGE_SHOTGUNS(playerid, response, listitem, inputtext[]){
 }
 Dialog:DAMAGE_PISTOLS(playerid, response, listitem, inputtext[]){
 	if(!response){
-		new dialogtypeid = GetPVarInt(playerid, "Damage_LastDialogType");
+		new dialogtypeid = 69;
 		ShowDamageDialog(playerid, dialogtypeid);
 		return 1;
 	}
