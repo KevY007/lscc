@@ -1409,6 +1409,7 @@ new ClanTimer[MAX_WARS]; // clan war handler
 
 // ----- EVENT STUFF -----
 new EventType = -1;
+new EventTimer;
 new EventWeapon[5] = 0;
 new Float:EventSpawn[2][5];
 new Float:EventDM[5][5];
@@ -1419,12 +1420,13 @@ new bool:EventTeamSpawn[2] = false;
 new Iterator:EventMembers<MAX_PLAYERS>;
 new bool:EventStarted = false;
 new bool:EventAbleToStart = false;
-new bool:EventSettings[5];
+new bool:EventSettings[6];
 new bool:EventReady = false;
 new bool:inEvent[MAX_PLAYERS] = false;
 new bool:EventUnfrozen[MAX_PLAYERS] = false;
 new Float:EventHP = 0.0;
 new Float:EventAR = 0.0;
+new EventPrize = 0;
 new EventCountdown = 10;
 
 enum eClanWarriorData
@@ -18636,6 +18638,7 @@ public OnPlayerDisconnect(playerid, reason)
 			EventTeam[1]--;
 		}
 		Iter_Remove(EventMembers, playerid);
+		CheckEventProgress(); // because cry baby compiler doesn't detect it was used before
 	}
 
 	if(warID[playerid] != -1) 
@@ -38268,7 +38271,6 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 	if(inEvent[playerid] == true)
 	{
-		new str[128];
 		inEvent[playerid] = false;
 		EventUnfrozen[playerid] = false;
 		Iter_Remove(EventMembers, playerid);
@@ -38280,15 +38282,6 @@ public OnPlayerDeath(playerid, killerid, reason)
 				foreach(new e : EventMembers)
 				{
 					SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} %s has killed %s.", PlayerName(killerid, true), PlayerName(playerid, true));
-				}
-				if(EventTeam[0] == 1)
-				{
-					format(str, 128, "[EVENT]{FFFFFF} %s has won the event.", PlayerName(killerid, true));
-					SendClientMessageToAll(0x0099FFFF, str);
-					ForceToLobby(killerid);
-					Iter_Remove(EventMembers, killerid);
-					inEvent[killerid] = false;
-					ResetEventSettings();
 				}
 			}
 			else
@@ -38304,51 +38297,38 @@ public OnPlayerDeath(playerid, killerid, reason)
 			{
 				EventTeam[0]--;
 				ForceToLobby(playerid);
-				foreach(new e : EventMembers)
+				if(killerid != INVALID_PLAYER_ID)
 				{
-					SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} %s has died from the {c51616}Red Team{FFFFFF}.", PlayerName(playerid, true));
-				}
-				Iter_Remove(EventMembers, playerid);
-				PlayerEventTeam[playerid] = -1;
-				if(EventTeam[0] == 0)
-				{
-					SendClientMessageToAll(0x0099FFFF, "[EVENT]{FFFFFF} Blue Team has won the event");
-					ResetEventSettings();
 					foreach(new e : EventMembers)
 					{
-						if(PlayerEventTeam[e] == 1)
-						{
-							SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event, congratulations!");
-							GivePlayerTokens(playerid, 500);
-							PlayerEventTeam[e] = -1;
-						}
+						SendClientMessageEx(e, 0x0099FFFF, "[EVENT] {c51616}%s {FFFFFF}was killed by %s.", PlayerName(playerid, true), PlayerName(killerid, true));
 					}
 				}
+				PlayerEventTeam[playerid] = -1;
 			}
 			else if(team == 4)
 			{
 				EventTeam[1]--;
 				ForceToLobby(playerid);
-				foreach(new e : EventMembers)
+				if(killerid != INVALID_PLAYER_ID)
 				{
-					SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} %s has died from the {0e69e5}Blue Team{FFFFFF}.", PlayerName(playerid, true));
-				}
-				Iter_Remove(EventMembers, playerid);
-				PlayerEventTeam[playerid] = -1;
-				if(EventTeam[1] == 0)
-				{
-					SendClientMessageToAll(0x0099FFFF, "[EVENT]{FFFFFF} Red Team has won the event");
-					ResetEventSettings();
 					foreach(new e : EventMembers)
 					{
-						if(PlayerEventTeam[e] == 0)
-						{
-							SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event, congratulations!");
-							GivePlayerTokens(playerid, 500);
-							PlayerEventTeam[e] = -1;
-						}
+						SendClientMessageEx(e, 0x0099FFFF, "[EVENT] {0e69e5}%s {FFFFFF}was killed by %s.", PlayerName(playerid, true), PlayerName(killerid, true));
 					}
 				}
+				else
+				{
+					foreach(new e : EventMembers)
+					{
+						SendClientMessageEx(e, 0x0099FFFF, "[EVENT] {0e69e5}%s {FFFFFF}died due to unknown reason.", PlayerName(playerid, true), PlayerName(killerid, true));
+					}
+				}
+				PlayerEventTeam[playerid] = -1;
+			}
+			else
+			{
+				inEvent[playerid] = false;
 			}
 		}
 	}
@@ -42572,6 +42552,8 @@ CMD:event(playerid, const params[])
 
 	if(!strcmp(option, "setup"))
 	{
+		if(EventStarted == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot change event settings after starting it.");
+		if(EventAbleToStart)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event is ready to start therefore you cannot change event settings. (/event cancel)");
 		ShowEventDialog(playerid);
 		SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You are now setting up the custom event.");
 	}
@@ -42596,6 +42578,7 @@ CMD:event(playerid, const params[])
 
 		EventAbleToStart = false;
 		EventStarted = true;
+		EventTimer = SetTimer("CheckEventProgress", 5000, true);
 	}
 	else if(!strcmp(option, "ready"))
 	{
@@ -42647,6 +42630,7 @@ CMD:event(playerid, const params[])
 		{
 			ForceToLobby(e);
 			SendClientMessageEx(e, COLOR_ACMD, "[!]{FFFFFF} Event was cancelled, you are being sent to lobby.");
+			inEvent[e] = false;
 		}
 		Iter_Clear(EventMembers);
 		EventAbleToStart = false;
@@ -42904,6 +42888,7 @@ ShowEventDialog(playerid)
 	strcat(strDlg, "{0099FF}Health\t{FFFFFF}Sets the health for all players who join the event.\n");
 	strcat(strDlg, "{0099FF}Armour\t{FFFFFF}Sets the armour for all players who join the event.\n");
 	strcat(strDlg, "{0099FF}Weapons\t{FFFFFF}You can choose which weapons players can have. {FF0000}(IF NO WEAPONS THEN FISTS ONLY)\n");
+	strcat(strDlg, "{0099FF}Prize\t{FFFFFF}Sets the prize of the event.");
 	strcat(strDlg, "{5A7A7C}Reset Settings\t{FFFFFF}Resets everything you've done in the event settings.\n");
 	Dialog_Show(playerid, EVENT_SETTINGS, DIALOG_STYLE_TABLIST_HEADERS, "{99ff99}Event Settings", strDlg, "Select", "Exit");
 	return 1;
@@ -42955,7 +42940,13 @@ Dialog:EVENT_SETTINGS(playerid, response, listitem, inputtext[])
 			strcat(strDlg, sprintf("{0099FF}Weapon 5\t{FFFFFF}%s", GetWeaponNameFromID(EventWeapon[4])));
 			Dialog_Show(playerid, EVENT_WEAPONS, DIALOG_STYLE_TABLIST_HEADERS, "{99ff99}Event Settings", strDlg, "Select", "Back");
 		}
-		case 4: // reset settings
+		case 4: // prize
+		{
+			format(strDlg, 256, "{00BB00}Tokens {FFFFFF}prize amount\n");
+			strcat(strDlg, "{008040}>> {FFFFFF}Type in the prize value {00BB00}[Tokens]{FFFFFF} you want to set for the winner(s):\n");
+			Dialog_Show(playerid, EVENT_PRIZE, DIALOG_STYLE_INPUT, "{99ff99}Event Settings", strDlg, "Select", "Back");
+		}
+		case 5: // reset settings
 		{
 			ResetEventSettings();
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event settings have been reset.");
@@ -43078,10 +43069,28 @@ Dialog:EVENT_SETWEAP(playerid, response, listitem, inputtext[])
 	CheckEvent();
 	return 1;
 }
+Dialog:EVENT_PRIZE(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+	{
+		ShowEventDialog(playerid);
+		return 1;
+	}
+	if(isnull(inputtext) || !IsNumeric(inputtext))
+	{
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The value must be numeric.");
+	}
+	ShowEventDialog(playerid);
+	EventPrize = strval(inputtext);
+	EventSettings[5] = true;
+	SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You set event's prize to {FFBE00}%d{FFFFFF}.", EventPrize);
+	CheckEvent();
+	return 1;
+}
 
 CheckEvent()
 {
-	for(new i = 0; i < 5; i++)
+	for(new i = 0; i < 6; i++)
 	{
 		if(EventSettings[i] == false)
 		{
@@ -43128,11 +43137,138 @@ ResetEventSettings()
 		EventWeapon[i] = 0;
 		EventSettings[i] = false;
 	}
+	EventSettings[5] = false;
+	EventPrize = 0;
 	EventHP = 0.0;
 	EventAR = 0.0;
 	EventTeamSpawn[0] = false;
 	EventTeamSpawn[1] = false;
 	EventReady = false;
+	return 1;
+}
+
+CheckEventProgress()
+{
+	new winner, count = 0;
+	foreach(new e : EventMembers)
+	{
+		count++;
+		if(IsPlayerConnected(e) && PlayerInfo[e][LoggedIn] == true)
+		{
+			if(inEvent[e] == false)
+			{
+				Iter_Remove(EventMembers, e);
+			}
+		}
+		else
+		{
+			count--;
+		}
+	}
+	if(count == 0)	return print("An error happened to a custom event, looks like no one is alive."); // debug msg
+
+	if(EventType == 0)
+	{
+		if(EventTeam[0] == 1)
+		{
+			foreach(new e : EventMembers)
+			{
+				if(IsPlayerConnected(e) && PlayerInfo[e][LoggedIn] == true)
+				{
+					if(inEvent[e] == true)
+					{
+						winner = e;
+						inEvent[e] = false;
+						count++;
+					}
+				}
+			}
+			if(count == 1)
+			{
+				SendClientMessageToAllEx(0x0099FFFF, "[EVENT]{FFFFFF} %s has won the event.", PlayerName(winner, true));
+				SendClientMessageEx(winner, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received %d tokens.", EventPrize);
+				PlayerInfo[winner][Tokens] += EventPrize;
+			}
+		}
+		else return 0;
+	}
+	else if(EventType == 1)
+	{
+		new str[128];
+		count = 0;	
+		if(EventTeam[0] == 0)
+		{
+			foreach(new e : EventMembers)
+			{
+				if(IsPlayerConnected(e) && PlayerInfo[e][LoggedIn] == true)
+				{
+					if(inEvent[e] == true)
+					{
+						if(PlayerEventTeam[e] == 1)
+						{
+							SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received 500 tokens.");
+							GivePlayerTokens(e, 500);
+							PlayerEventTeam[e] = -1;
+							inEvent[e] = false;
+							ForceToLobby(e);
+							count++;
+						}
+						else
+						{
+							PlayerEventTeam[e] = -1;
+						}
+					}
+				}
+				if(count != 0)
+				{
+					format(str, 128, "[EVENT]{FFFFFF} Blue Team has won the event.");
+					SendClientMessageToAll(0x0099FFFF, str);
+				}
+				else
+				{
+					SendAdminMessage("An error happened with the customized events system. [CODE: 0]", 6);
+				}
+			}
+		}
+		else if(EventTeam[1] == 0)
+		{
+			foreach(new e : EventMembers)
+			{
+				if(IsPlayerConnected(e) && PlayerInfo[e][LoggedIn] == true)
+				{
+					if(inEvent[e] == true)
+					{
+						if(PlayerEventTeam[e] == 0)
+						{
+							SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received 500 tokens.");
+							GivePlayerTokens(e, 500);
+							PlayerEventTeam[e] = -1;
+							inEvent[e] = false;
+							count++;
+						}
+						else
+						{
+							PlayerEventTeam[e] = -1;
+						}
+					}
+				}
+			}
+			if(count != 0)
+			{
+				format(str, 128, "[EVENT]{FFFFFF} Red Team has won the event.");
+				SendClientMessageToAll(0x0099FFFF, str);
+			}
+			else
+			{
+				SendAdminMessage("An error happened with the customized events system. [CODE: 1]", 6);
+			}
+		}
+		else return 0;
+	}
+	ResetEventSettings();
+	Iter_Clear(EventMembers);
+	KillTimer(EventTimer);
+	EventStarted = false;
 	return 1;
 }
 
