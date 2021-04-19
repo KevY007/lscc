@@ -274,7 +274,7 @@ new bool:DMStatus = true;
 new PlayerAFK[MAX_PLAYERS],
 	Float:PlayerCurrentPos[MAX_PLAYERS][3];
 
-new bool:LagCheck;
+new bool:LagCheck = true;
 new Float:MaxPacketloss = 10.0;
 new LagWarning[MAX_PLAYERS] = 0;
 new LagCheckTimer[MAX_PLAYERS];
