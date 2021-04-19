@@ -274,6 +274,11 @@ new bool:DMStatus = true;
 new PlayerAFK[MAX_PLAYERS],
 	Float:PlayerCurrentPos[MAX_PLAYERS][3];
 
+new bool:LagCheck;
+new Float:MaxPacketloss = 10.0;
+new LagWarning[MAX_PLAYERS] = 0;
+new LagCheckTimer[MAX_PLAYERS];
+
 
 // AFK Detection
 enum pAFKPos
@@ -1253,6 +1258,9 @@ new LotteryNumber = -1;
 new LotteryTime = 1800;
 new LotteryPrize;
 new pickedNumber[MAX_PLAYERS] = -1;
+
+new Float:adminPos[3][5];
+new adminPosTimer[3];
 
 new botPmReply[][] = // PM REPLIES
 {
@@ -12266,6 +12274,11 @@ public OnGameModeInit()
 		EnabledMap[id] = true;
 	}
 
+	for(new i = 0; i < 3; i++)
+	{
+		adminPos[i][3] = -69613.0; // savep reseting
+	}
+
 	// Lobby blackboards with dynamic texts
 	LobbyAdminMSG = CreateDynamicObject(19482,1495.364,-1071.268,154.335,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterialText(LobbyAdminMSG, 0, "{ffff33}MESSAGE FROM ADMIN:{ffffff}\n\nSenior admin or higher will be\nable to enter a message to be\nwritten here. Cool!", 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
@@ -18695,6 +18708,7 @@ public OnPlayerDisconnect(playerid, reason)
 	KillTimer(killWoundedTimer[playerid]);
 
 	PlayerAFK[playerid] = 0;
+	LagWarning[playerid] = 0;
     PlayerCurrentPos[playerid][0] = 0;
 	PlayerCurrentPos[playerid][1] = 0;
 	PlayerCurrentPos[playerid][2] = 0;
@@ -22046,6 +22060,37 @@ AFKCheck(playerid)
 	return 1;
 }
 
+PacketlossCheck(playerid)
+{
+	if(LagCheck == false)	return 1;
+	new 
+		stats[401],
+		packets[80],
+		Float:PacketLoss;
+
+	GetPlayerNetworkStats(playerid, stats, sizeof(stats));
+	strmid(packets, stats, strfind(stats, "Packetloss: ") + 12, strfind(stats, "Packetloss: ") + 15);
+	PacketLoss = floatstr(packets);
+	if(LagWarning[playerid] < 3)
+	{
+		if(PacketLoss > MaxPacketloss)
+		{
+			if(gettime() - LagCheckTimer[playerid] > 30)
+			{
+				LagWarning[playerid]++;
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Fix your internet or you'll get kicked. [%d/3] (Packetloss: %.1f)", LagWarning[playerid], PacketLoss);
+				LagCheckTimer[playerid] = gettime();
+			}
+		}
+	}
+	else
+	{
+		SendAdminMessage(sprintf("%s was kicked for having a high-packetloss. (Packetloss: %.1f)", PlayerName(playerid, true), PacketLoss));
+		Kick(playerid);
+	}
+	return 1;
+}
+
 stock changeLSCCIntroPic()
 {
 	// CHANGING THE LOADING SCREEN IMAGE ON LOGIN/REGISTER
@@ -22180,31 +22225,34 @@ public WeaponHacksCheck(playerid)
 		{
 			case 1:
 			{
-				SetPVarInt(playerid, "WeaponHackWarns", GetPVarInt(playerid, "WeaponHackWarns") + 1);
-
-				SendAdminMessage(sprintf("[AC/WEAPON] %s may have spawned a %s with %d ammo. (%d/3 checks)", PlayerInfo[playerid][Name], \
-					GetWeaponNameFromID(eHackValue), eHackAmmo, GetPVarInt(playerid, "WeaponHackWarns")), 1);
-
-				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Used a weapon hack [%s/%d]", GetWeaponNameFromID(eHackValue), eHackAmmo);
-
-				if(GetPVarInt(playerid, "WeaponHackWarns") >= 2)
+				if(eHackAmmo < 24900)
 				{
-					RemovePlayerWeapon(playerid, eHackValue);
-				}
+					SetPVarInt(playerid, "WeaponHackWarns", GetPVarInt(playerid, "WeaponHackWarns") + 1);
 
-				if(GetPVarInt(playerid, "WeaponHackWarns") >= 3)
-				{
-					SetPVarInt(playerid, "WeaponHackWarns", 0);
+					SendAdminMessage(sprintf("[AC/WEAPON] %s may have spawned a %s with %d ammo. (%d/3 checks)", PlayerInfo[playerid][Name], \
+						GetWeaponNameFromID(eHackValue), eHackAmmo, GetPVarInt(playerid, "WeaponHackWarns")), 1);
 
-					RemovePlayerWeapon(playerid, eHackValue);
-					if(GetAdminCount(true, 2) == 0)
+					Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Used a weapon hack [%s/%d]", GetWeaponNameFromID(eHackValue), eHackAmmo);
+
+					if(GetPVarInt(playerid, "WeaponHackWarns") >= 2)
 					{
-						SendAdminMessage(sprintf("[AC/WEAPON] %s has been kicked for spawning weapons.", PlayerInfo[playerid][Name]), 1);
+						RemovePlayerWeapon(playerid, eHackValue);
+					}
 
-						SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been kicked by the anti-cheat, sir.");
+					if(GetPVarInt(playerid, "WeaponHackWarns") >= 3)
+					{
+						SetPVarInt(playerid, "WeaponHackWarns", 0);
 
-						Kick(playerid);
-						return 1;
+						RemovePlayerWeapon(playerid, eHackValue);
+						if(GetAdminCount(true, 2) == 0)
+						{
+							SendAdminMessage(sprintf("[AC/WEAPON] %s has been kicked for spawning weapons.", PlayerInfo[playerid][Name]), 1);
+
+							SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been kicked by the anti-cheat, sir.");
+
+							Kick(playerid);
+							return 1;
+						}
 					}
 				}
 			}
@@ -22366,6 +22414,10 @@ public PlayerUpdateTimer(playerid)
 		{
 			DeletePlayer3DTextLabel(playerid, NameTagLabel[playerid][i]);
 		}			
+	}
+	if(!isPlayerAFK(playerid) && PlayerInfo[playerid][Admin] < 6 && LagCheck == true)
+	{
+		PacketlossCheck(playerid);
 	}
 
 	if(Iter_Contains(Bots, playerid))
@@ -26638,6 +26690,43 @@ CMD:gotopos(playerid, const params[])
 	return 1;
 }
 
+CMD:savep(playerid, const params[])
+{
+	new posID;
+	if(PlayerInfo[playerid][Admin] < 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	if(sscanf(params, "d", posID))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] savep [posID (0/1/2)]");
+
+	if(posID < 0 || posID > 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid position id.");
+	new Float:pX, Float:pY, Float:pZ;
+	GetPlayerPos(playerid, pX, pY, pZ);
+	adminPos[posID][0] = pX;
+	adminPos[posID][1] = pY;
+	adminPos[posID][2] = pZ;
+	adminPos[posID][3] = GetPlayerVirtualWorld(playerid);
+	adminPos[posID][4] = GetPlayerInterior(playerid);
+
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Position ID %d was set to your position. It will reset in 15 minutes.", posID);
+	adminPosTimer[posID] = gettime();
+	return 1;
+}
+CMD:gotop(playerid, const params[])
+{
+	new posID;
+	if(PlayerInfo[playerid][Admin] < 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	if(sscanf(params, "d", posID))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] gotop [posID (0/1/2)]");
+
+	if(posID < 0 || posID > 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid position id.");
+	if(adminPos[posID][3] == -69613.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The position ID %d isn't set.", posID);
+	else
+	{
+		SetPlayerPos(playerid, adminPos[posID][0], adminPos[posID][1], adminPos[posID][2]);
+		SetPlayerVirtualWorld(playerid, floatround(adminPos[posID][3]));
+		SetPlayerInterior(playerid, floatround(adminPos[posID][4]));
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Teleported to position ID %d.", posID);
+	}
+	return 1;
+}
+
 CMD:avehcolor(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not allowed to use that command!");
@@ -29104,6 +29193,14 @@ StopGame(reason)
 		DoorBeingRammed[tpid] = false;
 		SetTimerEx("UpdatePickupModel", 2000, false, "ii",tpid, 19198);
 		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
+	}
+
+	for(new i = 0; i < 3; i++)
+	{
+		if(gettime() - adminPosTimer[i] >= 900) // resets /savep
+		{
+			adminPos[i][3] = -69613.0;
+		}
 	}
 
 	/*if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 1209600)
@@ -35633,6 +35730,7 @@ public selfRevive(id, bool:donor_heal)
 		SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} %s was revived with a STIM shot!", PlayerName(id, true));
 		SendClientMessageEx(id, COLOR_GREEN, ">>{FFFFFF} You were revived with a STIM shot! Weapon loadout returned.");
 	}
+	Update3DTextLabelText(PlayerInfo[id][injuryTag], COLOR_GOLD, " "); // sometimes it doesn't disappear
 	return 1;
 }
 
@@ -43916,11 +44014,17 @@ CMD:serveroptions(playerid, const params[])
 	    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Clan car access minimum ratio has been set to %d%% by %s %s.", floatround(KillRatioForClanCar), AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		LogInstant("Server Options", "Server", "%s Clan car access minimum ratio to %d%% by %s.", floatround(KillRatioForClanCar), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
+	else if(!strcmp(option, "lagcheck"))
+	{
+		LagCheck = !LagCheck;
+		SendAdminMessage(sprintf("%s has %s the Lag-Check system.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), LagCheck == true ? "enabled" : "disabled"));
+		LogInstant("Server Options", "Server", "%s Lag-Check system %s by %s.", LagCheck == true ? "enabled" : "disabled", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	}
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
 		SendClientMessageEx(playerid, COLOR_GREY, "[gpcibancheck, proxycheck, specialmapplayers, slowooc, experimentalfeatures, antibh, ipkey, proxykey, anticbug, anticarsurf]");
-		SendClientMessageEx(playerid, COLOR_GREY, "[antiram, clancarratio]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[antiram, clancarratio, lagcheck]");
 	}
 	return 1;
 }
@@ -46374,6 +46478,19 @@ CMD:playerupdaterate(playerid, const params[])
 	return 1;
 }
 
+CMD:maxpacketloss(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+
+	new Float:maxPL;
+	if(sscanf(params, "f", maxPL))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] maxpacketloss (packetloss ; default 10.0)");
+	if(maxPL < 4.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Max packetloss cannot be below 4.0!");
+
+	MaxPacketloss = maxPL;
+	SendAdminMessage(sprintf("%s has changed the max packetloss to %.1f", PlayerName(playerid, true), maxPL));
+	return 1;
+}
+
 CMD:fugpercent(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 6) return 0;
@@ -46733,6 +46850,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /checkplayer /giveloadout /removegunsfromall /anonymous", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ounjail /ocheckplayer /setskin /removeguns /(o)disableacc /enableacc", AdminLevelNameEx(2, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bringteam /ipban /ann /ann2 /removelastrecord /forceswapseats", AdminLevelNameEx(2, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/savep /gotop", AdminLevelNameEx(2, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 3)
     {
@@ -48304,6 +48422,7 @@ CMD:jammerall(playerid)
 	if(gameMap == GMAP_HOODDEF)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer in this event.");
 	if(Jammer[playerid] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't use this while having a jammer active!");
 	if(PlayerInfo[playerid][Tokens] < 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Jammer for all costs 250 tokens!");
+	if(escapeValue > 60.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer after 60 percentage of game progress.");
 	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in a vehicle to purchase jammer for multiple people!");
 
 	if(TrackedCar[GetPlayerVehicleID(playerid)])
@@ -48364,6 +48483,7 @@ CMD:jammer(playerid)
 	if(gameMap == GMAP_HOODDEF)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer in this event.");
 	if(Jammer[playerid] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have a jammer active!");
 	if(PlayerInfo[playerid][Tokens] < 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} A jammer costs 50 tokens!");
+	if(escapeValue > 60.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer after 60 percentage of game progress.");
 
 	PlayerInfo[playerid][Tokens] -= 50;
 	//ShowPlayerRewards(playerid, sprintf("-50 TOKENS"), 3000, true);
