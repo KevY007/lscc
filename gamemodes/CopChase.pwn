@@ -21260,6 +21260,10 @@ CMD:joincopchase(playerid)
 		AttachVehicleAttachments(gameVehicle[target], target, 1000);
 
 		SetTimerEx("PutPlayerInVehicleDelayed", 2000, false, "ddd", target, gameVehicle[target], 0);
+		if(CollisionCount < 30)
+		{
+			DisableRemoteVehicleCollisions(target, 1);
+		}
 	}
 
 	UpdatePlayerToys(target);
@@ -21382,6 +21386,10 @@ CMD:setteam(playerid, const params[])
 
 				SetTimerEx("PutPlayerInVehicleDelayed", 2000, false, "ddd", target, gameVehicle[target], 0);
 				SetPlayerPos(target, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] + 2.0);
+				if(CollisionCount < 30)
+				{
+					DisableRemoteVehicleCollisions(target, 1);
+				}
 			}
 			else
 			{
@@ -33291,7 +33299,7 @@ ResetFugitiveChance(playerid)
 
 ResetDonorSpawning(playerid)
 {
-	new Float:amount = 10.0, Float:diff, Float:percentage, Float:newAmount;
+	new Float:amount = 10.0;
 
 	switch(PlayerInfo[playerid][Donator])
 	{
@@ -33306,16 +33314,12 @@ ResetDonorSpawning(playerid)
 
 	if(!PlayerInfo[playerid][DonatorSpawning])
 	{
-		percentage = PlayerInfo[playerid][FugitiveChance];
-		diff = percentage - amount;
-		newAmount = diff + 10.0;
+		PlayerInfo[playerid][FugitiveChance] = 10.0;
 	}
 	else
 	{
-		newAmount = amount;
+		PlayerInfo[playerid][FugitiveChance] = amount;
 	}
-
-	PlayerInfo[playerid][FugitiveChance] = newAmount;
 	return 1;
 }
 
