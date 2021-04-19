@@ -4581,7 +4581,7 @@ new DMArenas[][] =
 	"Liberty City Resturant",
 	"Jefferson Motel",
 	"Caligula's Basement",
-	"Air Hangar",
+	"{FFFF00}[HEADSHOT ONLY]{ffffff} - Air Hangar",
 	"{FFFF00}[DEAGLE ONLY]{ffffff} - LVPD",
 	"{FFFF00}[3X MORE DAMAGE]{ffffff} - LVPD",
 	"{FFFF00}[ONE SHOT KILL]{ffffff} - RC Battle Grounds",
@@ -21814,7 +21814,7 @@ public OnPlayerSpawn(playerid)
 
             SetPlayerInterior(playerid, DMSpawns[inDM[playerid]][spawnLoc][dInt]);			
 
-			if(inDM[playerid] != 9 && inDM[playerid] != 10 && inDM[playerid] != 11 && inDM[playerid] != 12)
+			if(inDM[playerid] != 8 && inDM[playerid] != 9 && inDM[playerid] != 10 && inDM[playerid] != 11 && inDM[playerid] != 12)
 			{
 				//GivePlayerWeapon(playerid, 10, 1);
 				GivePlayerWeapon(playerid, 24, 25000);
@@ -21822,13 +21822,16 @@ public OnPlayerSpawn(playerid)
 				GivePlayerWeapon(playerid, 33, 25000);
 				GivePlayerWeapon(playerid, 29, 25000);
 				GivePlayerWeapon(playerid, 25, 25000);
-				SetPlayerVirtualWorld(playerid, 3);			
+				if(inDM[playerid] == 2)	SetPlayerVirtualWorld(playerid, 39); // LVPD #2
+				else SetPlayerVirtualWorld(playerid, 3);			
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 100.0);
 			}
-			if(inDM[playerid] == 2)
+			else if(inDM[playerid] == 8) // headshot only
 			{
-				SetPlayerVirtualWorld(playerid, 39);
+				SetPlayerVirtualWorld(playerid, 450);
+				SetPlayerHealth(playerid, 100.0);
+				SetPlayerArmour(playerid, 0.0);	
 			}
 			else if(inDM[playerid] == 9) // deagle only
 			{
@@ -30653,6 +30656,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 	LastShotTime[damagedid] = GetTickCount();
 
 	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return 0;
+	if(tazerEquipped[playerid] == true)	return 0;
 
 	if(tackleMode[playerid] == true && weaponid == 0 && PlayerInfo[playerid][inGame] == true && PlayerInfo[damagedid][inGame] == true)
     {
@@ -31142,6 +31146,18 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(warID[playerid] == -1 && warID[damagedid] == -1)
 				damage = 69420.0;
 		}
+		if(inDM[playerid] == 8 && inDM[damagedid] == 8)
+		{
+			if(bodypart == 9)
+			{
+				damage = 69420.0;
+			}
+			else
+			{
+				damage = 0.0;
+				penetration = 0.0;
+			}
+		}
 
 		if(GodMode[damagedid] == true)
 		{
@@ -31240,7 +31256,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
 					SetVehicleHealth(vehicleid, (vHp - (damage * 5.25)));
-					damage = damage / 3;
+					damage = damage / 2.5;
 					penetration = 80.0;
 				}
 				case 409:
@@ -31256,7 +31272,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
 					SetVehicleHealth(vehicleid, (vHp - (damage * 6.0)));
-					damage = damage / 4;
+					damage = damage / 3;
 					penetration = 0.0;
 				}
 				case 469:
@@ -31280,7 +31296,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
 					SetVehicleHealth(vehicleid, (vHp - (damage * 3.5)));
-					damage = damage / 2;
+					damage = damage / 3;
 					penetration = penetration / 2;
 				}
 				case 427:
@@ -31288,7 +31304,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
 					SetVehicleHealth(vehicleid, (vHp - (damage * 3.5)));
-					damage = damage / 2;
+					damage = damage / 4;
 					penetration = penetration / 2;
 				}   
 			}
