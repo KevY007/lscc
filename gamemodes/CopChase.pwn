@@ -45110,7 +45110,7 @@ public ClearSwapSeats(playerid)
 {
 	if(!IsPlayerConnected(playerid))	return 1;
 
-	new Float:driverX, Float:driverY, Float:driverZ, Float:currentPos[3], pSeat[2], targetid, bool:cont = true;
+	new Float:driverX, Float:driverY, Float:driverZ, pSeat[2], targetid, bool:cont = true;
 	driverX = GetPVarFloat(playerid, "DriverX");
 	driverY = GetPVarFloat(playerid, "DriverY");
 	driverZ = GetPVarFloat(playerid, "DriverZ");
@@ -45137,29 +45137,30 @@ public ClearSwapSeats(playerid)
 
 	if(SwappingWith[playerid] != -1)
 	{
-		if(CollisionCount < 30)
+		if(cont == true)
 		{
-			if(cont == false)	return 1;
-			if(vid == -1)	return 1;
-			if(!isPlayerAFK(targetid))
+			if(escapeValue < 15.0)
 			{
-				if(pSeat[0] == 0)
+				if(vid == -1)	return 1;
+				if(!isPlayerAFK(targetid))
 				{
-					GetPlayerPos(targetid, currentPos[0], currentPos[1], currentPos[2]);
-					if(!floatcmp(currentPos[0], driverX) && !floatcmp(currentPos[1], driverY) && !floatcmp(currentPos[2], driverZ))
+					if(pSeat[0] == 0)
 					{
-						SetTimerEx("SwapSeatsTimer", 150, false, "ddd", targetid, vid, pSeat[1]);
-						SetTimerEx("SwapSeatsTimer", 150, false, "ddd", playerid, vid, pSeat[0]);
-						SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Driver was detected to be AFK, so you were replaced with him.");
-						SendClientMessageEx(targetid, COLOR_ACMD, "[!]{FFFFFF} You were detected to be AFK as a driver, so you were swapped with %s.", PlayerName(playerid, true));
+						if(IsPlayerInRangeOfPoint(targetid, 3.0, driverX, driverY, driverZ))
+						{
+							SetTimerEx("SwapSeatsTimer", 150, false, "ddd", targetid, vid, pSeat[1]);
+							SetTimerEx("SwapSeatsTimer", 150, false, "ddd", playerid, vid, pSeat[0]);
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Driver was detected to be AFK, so you were replaced with him.");
+							SendClientMessageEx(targetid, COLOR_ACMD, "[!]{FFFFFF} You were detected to be AFK as a driver, so you were swapped with %s.", PlayerName(playerid, true));
+						}
 					}
 				}
-			}
-			else
-			{
-				Kick(targetid);
-				SetTimerEx("SwapSeatsTimer", 150, false, "ddd", playerid, vid, pSeat[0]);
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Driver was detected to be AFK, so you were replaced with him.");
+				else
+				{
+					Kick(targetid);
+					SetTimerEx("SwapSeatsTimer", 150, false, "ddd", playerid, vid, pSeat[0]);
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Driver was detected to be AFK, so you were replaced with him.");
+				}
 			}
 		}
 		else
