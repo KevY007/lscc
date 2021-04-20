@@ -31637,7 +31637,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SetTimerEx("UpdatePlayerVariable", 500, false, "d", damagedid);
 		}
 
-		if(hp <= (ExperimentalDamageShit == true ? damage : 30.0) && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && PlayerInfo[playerid][UsingSTIMBullets] == false){
+		if(hp <= (ExperimentalDamageShit == true ? penetrationDmg : 30.0) && playerWounded[damagedid] == 0 && PlayerInfo[damagedid][inGame] == true && PlayerInfo[playerid][UsingSTIMBullets] == false){
 			putInBrutallyWounded = true;
 		}
 
