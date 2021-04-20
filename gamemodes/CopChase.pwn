@@ -38406,7 +38406,6 @@ public OnPlayerDeath(playerid, killerid, reason)
 	{
 		inEvent[playerid] = false;
 		EventUnfrozen[playerid] = false;
-		Iter_Remove(EventMembers, playerid);
 		if(EventType == 0)
 		{
 			EventTeam[0]--;
@@ -38464,6 +38463,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 				inEvent[playerid] = false;
 			}
 		}
+		Iter_Remove(EventMembers, playerid);
 	}
 
 	if(killerid != INVALID_PLAYER_ID && playerid != INVALID_PLAYER_ID)
@@ -42690,7 +42690,7 @@ CMD:event(playerid, const params[])
 		ShowEventDialog(playerid);
 		SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You are now setting up the custom event.");
 	}
-	else if(!strcmp(option, "start"))
+	/*else if(!strcmp(option, "start"))
 	{
 		if(!EventAbleToStart)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event is not ready to start.");
 		if(EventStarted == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event has already started.");
@@ -42712,7 +42712,7 @@ CMD:event(playerid, const params[])
 		EventAbleToStart = false;
 		EventStarted = true;
 		EventTimer = SetTimer("CheckEventProgress", 5000, true);
-	}
+	}*/
 	else if(!strcmp(option, "ready"))
 	{
 		if(!EventReady)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event settings aren't ready yet.");
@@ -42750,6 +42750,7 @@ CMD:event(playerid, const params[])
 		SendClientMessageToAll(0x0099FFFF, "[EVENT]{ffffff} The event will start in 10 seconds! This is your last chance to (/joinevent).");
 		EventCountdown = 9;
 		SetTimer("EventCountdownT", 1000, false);
+		EventTimer = SetTimer("CheckEventProgress", 5000, true);
 	}
 	else if(!strcmp(option, "cancel"))
 	{
@@ -42779,6 +42780,8 @@ public EventCountdownT(){
 		{
 			PlayerPlaySound(e, 3200, 0.0, 0.0, 0.0);
 			GameTextForPlayer(e, "~g~~h~EVENT STARTED", 1500, 4);
+			TogglePlayerControllable(e, true);
+			EventUnfrozen[e] = false;
 			countevent++;
 		}
 		if(countevent == 0){ StopEvent(); ResetEventSettings(); return 1; }
@@ -42797,7 +42800,7 @@ public EventCountdownT(){
 				{
 					if(EventUnfrozen[e] == false)
 					{
-						TogglePlayerControllable(e, true);
+						TogglePlayerControllable(e, false);
 						EventUnfrozen[e] = true;
 					}
 					PlayerPlaySound(e, 1058, 0.0, 0.0, 0.0);
