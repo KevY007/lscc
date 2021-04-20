@@ -33365,6 +33365,8 @@ IncreaseFugitiveChance(playerid, Float:amount)
 	if(floatcmp(floatadd(PlayerInfo[playerid][FugitiveChance], amount), 100.0) >= 0) PlayerInfo[playerid][FugitiveChance] = 100.0;
 	else PlayerInfo[playerid][FugitiveChance] = floatadd(PlayerInfo[playerid][FugitiveChance], amount);
 
+	if(PlayerInfo[playerid][GrantFugitive] == true){ PlayerInfo[playerid][FugitiveChance] = 101.0; }
+
 	return 1;
 }
 
@@ -33829,24 +33831,35 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		highestPercentPlayer = -1; highestPercentage = 0.0;
 		foreach(new p : gamePlayers)
 		{
-			if(PlayerInfo[p][FugitiveChance] > highestPercentage)
-			{ 
-				highestPercentPlayer = p; 
-				highestPercentage = PlayerInfo[p][FugitiveChance];
+			if(!Iter_Contains(Fugitives, p))
+			{
+				if((PlayerInfo[p][FugitiveChance] > highestPercentage))
+				{ 
+					highestPercentPlayer = p; 
+					highestPercentage = PlayerInfo[p][FugitiveChance];
+				}
+				if(PlayerInfo[p][GrantFugitive] == true){
+					highestPercentPlayer = p;
+					highestPercentage = PlayerInfo[p][FugitiveChance];
+					break; // break the foreach loop so it can instantly set the player fugitive
+				}
 			}
 		}
-		passes = true;
-		if(Iter_Contains(Fugitives, highestPercentPlayer))
+		passes = (highestPercentPlayer != -1);
+		if(passes)
 		{
-			new unfuck_cnt = 0;
-			do
+			if(Iter_Contains(Fugitives, highestPercentPlayer))
 			{
-				highestPercentPlayer = Iter_Random(gamePlayers);
-				unfuck_cnt++;
+				new unfuck_cnt = 0;
+				do
+				{
+					highestPercentPlayer = Iter_Random(gamePlayers);
+					unfuck_cnt++;
 
-				if(unfuck_cnt >= fugitives){ passes = false; break; }
+					if(unfuck_cnt >= fugitives){ passes = false; break; }
+				}
+				while(Iter_Contains(Fugitives, highestPercentPlayer));
 			}
-			while(Iter_Contains(Fugitives, highestPercentPlayer));
 		}
 
 		if(passes == true)
