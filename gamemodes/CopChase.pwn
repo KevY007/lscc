@@ -21844,14 +21844,16 @@ public OnPlayerSpawn(playerid)
 				GivePlayerWeapon(playerid, 33, 25000);
 				GivePlayerWeapon(playerid, 29, 25000);
 				GivePlayerWeapon(playerid, 25, 25000);
-				if(inDM[playerid] == 2)	SetPlayerVirtualWorld(playerid, 39); // LVPD #2
+				if(inDM[playerid] == 1)	SetPlayerVirtualWorld(playerid, 38); // LVPD #2
 				else SetPlayerVirtualWorld(playerid, 3);			
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 100.0);
 			}
 			else if(inDM[playerid] == 8) // headshot only
 			{
-				SetPlayerVirtualWorld(playerid, 450);
+				GivePlayerWeapon(playerid, 24, 25000);
+				GivePlayerWeapon(playerid, 33, 25000);
+				SetPlayerVirtualWorld(playerid, 39);
 				SetPlayerHealth(playerid, 100.0);
 				SetPlayerArmour(playerid, 0.0);	
 			}
