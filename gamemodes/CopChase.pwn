@@ -30908,6 +30908,13 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(playerWounded[playerid] > 0) return 0;
 
+		new Float:damage = 0.0;
+		new Float:penetration = 0.0;
+		if(playerWounded[damagedid] == 1) // This should prevent instant death.
+		{
+			damage = 0.0;
+			penetration = 0.0;
+		}
 		if(playerWounded[damagedid] == 2) return 0;
 
 		if(GetPlayerState(playerid) == PLAYER_STATE_PASSENGER || GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
@@ -30984,8 +30991,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 		}
 		if(weaponid == 0) Bruises[damagedid]++;
-		new Float:damage = 0.0;
-		new Float:penetration = 0.0;
 /*
 		switch(weaponid) // bodypart 9 = head
 		{
@@ -31237,9 +31242,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			default: damage = amount;
 		}
 */
-		new Float:distanceplayers = GetDistanceBetweenPlayers(playerid, damagedid);
-		new damagereturn = getdamage(weaponid, damage, penetration, distanceplayers, bodypart);
-		if(!damagereturn){ damage = amount; penetration = 0.0; }
 
 		if(warID[playerid] != -1) damage = damage*1.35; // making it more fun kinda
 
@@ -42681,7 +42683,7 @@ CMD:event(playerid, const params[])
 {
 	new option[24];
 	if(PlayerInfo[playerid][Admin] < 3)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
-	if(sscanf(params, "s[24]", option))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] event (ready/cancel/start/setup/countdown/stop)\nSet up spawns by using (/eventspawn)");
+	if(sscanf(params, "s[24]", option))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] event (setup/ready/cancel/countdown/stop) - [Set up spawns by using (/eventspawn)]");
 
 	if(!strcmp(option, "setup"))
 	{
@@ -47631,22 +47633,21 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} [EXPERIMENTAL] Added a new way the server handles damages & how players enter the 'brutally wounded' mode.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/sellpropertytoplayer{ffffff} command to directly sell properties to another player.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/warprogress{ffffff} to display the clan war points for ongoing war.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Deathmatch arenas are now limited to 7 players max. Also, there are now two lobbies for the LVPD DM arena.\n");
-	strcat(update, "{00FF00}[+]{ffffff} {ffff00}(/disguise){ffffff} - You can now hide your shot tag for 60 seconds.\n");
-    strcat(update, "{00FF00}[+]{ffffff} /bountyonall will now open a dialog where you have to confirm you want to pay.\n");
-    strcat(update, "{00FF00}[+]{ffffff} You can now buy extra rifle ammo in /buyammo.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added some new mapping in Los Santos... seems kinda familiar.\n");
-	strcat(update, "{00FF00}[+]{ffffff} You can upgrade your painkillers inventory capacity (/painkillers upgrade) and you can use them in clan war.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Receiving weapons after crashing now has a delay - *hopefully* it will fix the 'where r my guns' after crashing issue.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} /teleports will now display each teleport's buy price. If it's not purchasable, it'll display 'NFS' (Not For Sale).\n");
-	strcat(update, "{FFFF00}[~]{ffffff} 'Brutally wounded' text label's distance has been decreased significantly.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where cops could damage a vehicle if a dead fugitive with shot tag was in it.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} An issue where donators weren't getting correct fugitive chances *should* now be fixed.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed some other minor bugs, too minor to be listed here.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} /findproperty will no longer display non-purchasable properties.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}NEW DAMAGES{ffffff} system that can be customized in-game when needed.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}CUSTOMIZED EVENTS{ffffff}, administrators can now set event spawns, teams, weapons, prize and much more.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}HEADSHOT ONLY ARENA{ffffff}, Air Hangar map was chosen for that type.\n");
+	strcat(update, "{00FF00}[+]{ffffff} PacketLoss check was added. If the player has a high packetloss, server will give warnings then kick him (if packetloss is higher than 10.00).\n");
+	strcat(update, "{00FF00}[+]{ffffff} {ffff00}(/savep){ffffff} and {ffff00}(/gotop){ffffff} for Trial Admins+.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Swap seats are automatically accepted if you send the driver an offer and he doesn't move nor respond. (At the beginning of round only)\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used when copchase percentage is 60 or higher.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} (/tog pairing) is optional now, you can choose whether you want to pair with clan or squad.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Modified the damage when cops are in vehicles and getting shot so now it's more realistic.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} No-Olympic Swimming has been improved and it cannot be by-passed now.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug with collisions when players are set in the game by an admin or used (/joincopchase).\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where shot tag re-appear before time in (/disguise).\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where injury tag won't disappear after getting revived by STIM bullet.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue with (/createclan) where it won't show the tag dialog.\n");
+
 
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
