@@ -45020,6 +45020,17 @@ CMD:swapseats(playerid, const params[])
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "You have sent a seat swapping request to %s (%d).", PlayerName(targetid, true), targetid);
 		ClearSwapseats[playerid] = SetTimerEx("ClearSwapSeats", 10000, false, "d", playerid);
 		ClearSwapseats[targetid] = SetTimerEx("ClearSwapSeats", 10000, false, "d", targetid);
+		
+		/*			Anti-AFK driver	by tw1tch			*/
+		new Float:driverX, Float:driverY, Float:driverZ;
+		if(GetPlayerVehicleSeat(targetid) == 0)
+		{
+			GetPlayerPos(targetid, driverX, driverY, driverZ);
+			SetPVarFloat(playerid, "DriverX", driverX);
+			SetPVarFloat(playerid, "DriverY", driverY);
+			SetPVarFloat(playerid, "DriverZ", driverZ);
+			SetPVarInt(playerid, "DriverID", targetid);
+		}
 	}
 	else {
 
@@ -45095,14 +45106,70 @@ public SwapseatsCheck(playerid)
 forward public ClearSwapSeats(playerid);
 public ClearSwapSeats(playerid)
 {
+	if(!IsPlayerConnected(playerid))	return 1;
+
+	new Float:driverX, Float:driverY, Float:driverZ, Float:currentPos[3], pSeat[2], targetid, bool:cont = true;
+	driverX = GetPVarFloat(playerid, "DriverX");
+	driverY = GetPVarFloat(playerid, "DriverY");
+	driverZ = GetPVarFloat(playerid, "DriverZ");
+	targetid = GetPVarInt(playerid, "DriverID");
+
+	if(!IsPlayerConnected(targetid) || PlayerInfo[targetid][LoggedIn] == false)	cont = false;
+	if(SwappingWith[playerid] == targetid)
+	{
+		pSeat[0] = GetPlayerVehicleSeat(targetid);
+	}
+	else if(GetPlayerVehicleSeat(SwappingWith[playerid]) == 0)
+	{
+		if(GetPlayerVehicleID(playerid) == GetPlayerVehicleID(SwappingWith[playerid]))
+		{
+			targetid = SwappingWith[playerid];
+			pSeat[0] = GetPlayerVehicleSeat(targetid);
+		}
+	}
+	pSeat[1] = GetPlayerVehicleSeat(playerid);
+
+	new vid;
+	if(GetPlayerVehicleID(playerid) == GetPlayerVehicleID(targetid))		vid = GetPlayerVehicleID(playerid);
+	else	vid = -1;
+
 	if(SwappingWith[playerid] != -1)
 	{
-		KillTimer(ClearSwapseats[playerid]);
-		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, ">> Swapseats offer timed out.");
-		SwappingWith[playerid] = -1;
+		if(CollisionCount < 30)
+		{
+			if(cont == false)	return 1;
+			if(vid == -1)	return 1;
+			if(!isPlayerAFK(targetid))
+			{
+				if(pSeat[0] == 0)
+				{
+					GetPlayerPos(targetid, currentPos[0], currentPos[1], currentPos[2]);
+					if(!floatcmp(currentPos[0], driverX) && !floatcmp(currentPos[1], driverY) && !floatcmp(currentPos[2], driverZ))
+					{
+						SetTimerEx("SwapSeatsTimer", 150, false, "ddd", targetid, vid, pSeat[1]);
+						SetTimerEx("SwapSeatsTimer", 150, false, "ddd", playerid, vid, pSeat[0]);
+						SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Driver was detected to be AFK, so you were replaced with him.");
+						SendClientMessageEx(targetid, COLOR_ACMD, "[!]{FFFFFF} You were detected to be AFK as a driver, so you were swapped with %s.", PlayerName(playerid, true));
+					}
+				}
+			}
+			else
+			{
+				Kick(targetid);
+				SetTimerEx("SwapSeatsTimer", 150, false, "ddd", playerid, vid, pSeat[0]);
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Driver was detected to be AFK, so you were replaced with him.");
+			}
+		}
+		else
+		{
+			KillTimer(ClearSwapseats[playerid]);
+			SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, ">> Swapseats offer timed out.");
+			SwappingWith[playerid] = -1;
+		}
 	}
 	else
 	{
+		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, ">> Swapseats offer timed out.");
 		KillTimer(ClearSwapseats[playerid]);
 	}
 	return 1;
