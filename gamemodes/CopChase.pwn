@@ -784,6 +784,7 @@ new NumberOfReports = 0;
 
 
 new bool:GameModifier[10];
+new GameModifierTime[10];
 #define		MONSTER_MODE  0
 #define		DOUBLE_HP  1
 #define		ONE_HP  2
@@ -840,17 +841,24 @@ ToggleGameModifier(playerid, mod)
 	{
 		GameModifier[MONSTER_MODE] = !GameModifier[MONSTER_MODE];
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[MONSTER_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF");
-		
+		if(GameModifier[MONSTER_MODE] == true)
+		{
+			GameModifierTime[MONSTER_MODE] = 3;
+		}
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[MONSTER_MODE] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
 	}
-	if(mod == NEED_FOR_SPEED)
+	else if(mod == NEED_FOR_SPEED)
 	{
 		GameModifier[NEED_FOR_SPEED] = !GameModifier[NEED_FOR_SPEED];
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		if(GameModifier[NEED_FOR_SPEED] == true)
+		{
+			GameModifierTime[NEED_FOR_SPEED] = 3;
+		}
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[NEED_FOR_SPEED] == true ? "ON" : "OFF");
 		#endif
@@ -861,6 +869,10 @@ ToggleGameModifier(playerid, mod)
 	{
 		GameModifier[DOUBLE_HP] = !GameModifier[DOUBLE_HP]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[DOUBLE_HP] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		if(GameModifier[DOUBLE_HP] == true)
+		{
+			GameModifierTime[DOUBLE_HP] = 3;
+		}
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[DOUBLE_HP] == true ? "ON" : "OFF");
 		#endif
@@ -871,6 +883,10 @@ ToggleGameModifier(playerid, mod)
 	{
 		GameModifier[ONE_HP] = !GameModifier[ONE_HP]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_HP] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		if(GameModifier[ONE_HP] == true)
+		{
+			GameModifierTime[ONE_HP] = 3;
+		}
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_HP] == true ? "ON" : "OFF");
 		#endif
@@ -881,6 +897,10 @@ ToggleGameModifier(playerid, mod)
 	{
 		GameModifier[ONE_SHOT_KILL] = !GameModifier[ONE_SHOT_KILL]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_SHOT_KILL] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		if(GameModifier[ONE_SHOT_KILL] == true)
+		{
+			GameModifierTime[ONE_SHOT_KILL] = 3;
+		}
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_SHOT_KILL] == true ? "ON" : "OFF");
 		#endif
@@ -891,6 +911,10 @@ ToggleGameModifier(playerid, mod)
 	{
 		GameModifier[INSANE_DAMAGE] = !GameModifier[INSANE_DAMAGE]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[INSANE_DAMAGE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		if(GameModifier[INSANE_DAMAGE] == true)
+		{
+			GameModifierTime[INSANE_DAMAGE] = 3;
+		}
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[INSANE_DAMAGE] == true ? "ON" : "OFF");
 		#endif
@@ -920,6 +944,10 @@ ToggleGameModifier(playerid, mod)
 	{ 
 		GameModifier[FRIENDLY_FIRE] = !GameModifier[FRIENDLY_FIRE]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		if(GameModifier[FRIENDLY_FIRE] == true)
+		{
+			GameModifierTime[FRIENDLY_FIRE] = 3;
+		}
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[FRIENDLY_FIRE] == true ? "ON" : "OFF");
 		#endif
@@ -930,6 +958,10 @@ ToggleGameModifier(playerid, mod)
 	{ 
 		GameModifier[STRANGER_DANGER] = !GameModifier[STRANGER_DANGER]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[STRANGER_DANGER] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		if(GameModifier[STRANGER_DANGER] == true)
+		{
+			GameModifierTime[STRANGER_DANGER] = 3;
+		}
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[STRANGER_DANGER] == true ? "ON" : "OFF");
 		#endif
@@ -940,6 +972,10 @@ ToggleGameModifier(playerid, mod)
 	{ 
 		GameModifier[AMOGUS_MODE] = !GameModifier[AMOGUS_MODE]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		if(GameModifier[AMOGUS_MODE] == true)
+		{
+			GameModifierTime[AMOGUS_MODE] = 3;
+		}
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "ON" : "OFF");
 		#endif
@@ -29898,6 +29934,18 @@ StopGame(reason)
 			SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d MVPs!", PlayerName(MVP_id, true), PlayerInfo[MVP_id][MVPs]);
 		}
 	}
+	for(new i = 0; i < 10; i++)
+	{
+		if(GameModifier[i] == true)
+		{
+			GameModifierTime[i]--;
+			if(GameModifierTime[i] == 0)
+			{
+				GameModifier[i] = false;
+				SendClientMessageToAll(COLOR_ACMD, sprintf("[!]{FFFFFF} Game Modifier %s was disabled by SERVER.", GetModifierName(i)));
+			}
+		}
+	}
 	//ApplySantaAnims(); // applied again to sync it with newly spawned players
 
 	#if defined dcconnector_included
@@ -40132,7 +40180,9 @@ public OnPlayerClickTextDraw(playerid, Text:clickedid)
 			if(PlayerInfo[playerid][FugitiveSkin] == 264)
 				ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
 		}
-		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Thank you for reading the tutorial!");		
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Thank you for reading the tutorial!");	
+		IsInTutorial[playerid] = false;
+		CancelSelectTextDraw(playerid);	
 
 	}
 }
