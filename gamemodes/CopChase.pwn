@@ -30786,6 +30786,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return 0;
 	if(tazerEquipped[playerid] == true)	return 0;
+	if(weaponid == 49 || weaponid == 50)	return 0;	// car ram and heliblade
 
 	if(tackleMode[playerid] == true && weaponid == 0 && PlayerInfo[playerid][inGame] == true && PlayerInfo[damagedid][inGame] == true)
     {
@@ -30930,13 +30931,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(playerWounded[playerid] > 0) return 0;
 
-		new Float:damage = 0.0;
-		new Float:penetration = 0.0;
-		if(playerWounded[damagedid] == 1) // This should prevent instant death.
-		{
-			damage = 0.0;
-			penetration = 0.0;
-		}
 		if(playerWounded[damagedid] == 2) return 0;
 
 		if(GetPlayerState(playerid) == PLAYER_STATE_PASSENGER || GetPlayerState(playerid) == PLAYER_STATE_DRIVER)
@@ -31013,6 +31007,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 		}
 		if(weaponid == 0) Bruises[damagedid]++;
+		new Float:damage = 0.0;
+		new Float:penetration = 0.0;
 /*
 		switch(weaponid) // bodypart 9 = head
 		{
@@ -31264,8 +31260,17 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			default: damage = amount;
 		}
 */
+		new Float:distanceplayers = GetDistanceBetweenPlayers(playerid, damagedid);
+		new damagereturn = getdamage(weaponid, damage, penetration, distanceplayers, bodypart);
+		if(!damagereturn){ damage = amount; penetration = 0.0; }
 
 		if(warID[playerid] != -1) damage = damage*1.35; // making it more fun kinda
+
+		if(playerWounded[damagedid] == 1) // This should prevent instant death.
+		{
+			damage = 0.0;
+			penetration = 0.0;
+		}
 
 		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 10 && inDM[damagedid] == 10)) 
 		{
