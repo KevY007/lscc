@@ -24922,50 +24922,24 @@ ChangePlayerName(playerid, newname[])
 
 	new string[2048];
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Anticheat'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Admin'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Namechange'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Misc'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'PM'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'IP'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'ISP'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Givetokens'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Session'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Commands'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Damage'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Kills'", newname, PlayerName(playerid));
-	mysql_tquery(Database, string);
-
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Deaths'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
 
 	//Log("Namechange", newname, "N/A", "Name changed from %s to %s.", PlayerInfo[playerid][NameBeforeHide], newname);
-	Log("Namechange", PlayerInfo[playerid][NameBeforeHide], newname, "Name changed to %s.", newname);
-
-	SetPlayerName(playerid, newname);
-
 	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
+	SetPlayerName(playerid, newname);
+	Log("Namechange", PlayerInfo[playerid][NameBeforeHide], newname, "Name changed to %s.", newname);
 	return 1;
 }
 
@@ -37992,7 +37966,7 @@ GiveCopWeapons(c)
 							BeanbagBullets[c] += 3;
 							ShowInfoBox(c, "Custom Loadout", "You have received +3 beanbag bullets.", 2);
 						}
-						case 4:
+						case 5:
 						{
 							PlayerInfo[c][STIMBullets]++;
 							PlayerInfo[c][UsingSTIMBullets] = false;
