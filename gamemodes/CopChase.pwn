@@ -45164,6 +45164,8 @@ public ClearSwapSeats(playerid)
 	targetid = GetPVarInt(playerid, "DriverID");
 
 	if(!IsPlayerConnected(targetid) || PlayerInfo[targetid][LoggedIn] == false)	cont = false;
+	if(escapeValue > 15.0)	cont = false;
+	
 	if(SwappingWith[playerid] == targetid)
 	{
 		pSeat[0] = GetPlayerVehicleSeat(targetid);
@@ -45186,7 +45188,7 @@ public ClearSwapSeats(playerid)
 	{
 		if(cont == true)
 		{
-			if(escapeValue < 15.0)
+			if(escapeValue <= 15.0)
 			{
 				if(vid == -1)	return 1;
 				if(!isPlayerAFK(targetid))
