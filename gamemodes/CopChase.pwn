@@ -16361,9 +16361,11 @@ CMD:dcpm(playerid, const params[])
 	}
 
    	new iText[256];
- 	if( sscanf ( params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dcpm (message)");
+ 	if( sscanf ( params, "us[256]", target, iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dcpm (playerid/name) (message)");
 	
-	SendDCByName(CHAN_STAFF, "!dcpm %s %d %s", PlayerName(playerid), playerid, iText);
+	if(!IsPlayerConnected(target))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not connected.");
+	if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Imagine reporting yourself.");
+	SendDCByName(CHAN_STAFF, "!dcpm %s %d %s %s", PlayerName(playerid), playerid, PlayerName(target), iText);
 
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have sent the message to all the staff available in discord bot.");
 
@@ -24922,17 +24924,29 @@ ChangePlayerName(playerid, newname[])
 
 	new string[2048];
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Anticheat'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Admin'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Namechange'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Misc'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'PM'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'IP'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'ISP'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Givetokens'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Session'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Commands'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Damage'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Kills'", newname, PlayerName(playerid));
+	mysql_tquery(Database, string);
 	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Deaths'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
 
@@ -30731,6 +30745,28 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 					}
 				}
 			}
+			else if(weaponid == 50 && GetPlayerVehicleID(issuerid) != INVALID_VEHICLE_ID)
+			{
+				if(GetPlayerVehicleSeat(issuerid) == 0)
+				{
+					new Float:vel[3];
+					GetVehicleVelocity(GetPlayerVehicleID(issuerid), vel[0], vel[1], vel[2]);
+					SetVehicleVelocity(GetPlayerVehicleID(issuerid), (vel[0] * -1)/2, (vel[1] * -1)/2, (vel[2] * -1)/2);
+
+					TogglePlayerControllable(issuerid, false);
+					SetTimerEx("Unfreeze", 350, false, "i", issuerid);
+
+					GameTextForPlayer(issuerid, "~r~No heliblade!", 2000, 6);
+					TogglePlayerControllable(playerid, true);
+
+					if(ramWarnSent[issuerid] == false) // to prevent spam, probably could make this in a better way but fcuk it
+					{
+						SendAdminMessage(sprintf("Player %s (%d) possibly heli-bladed player %s (%d).", PlayerName(issuerid, true), issuerid, PlayerName(playerid, true), playerid));
+						ramWarnSent[issuerid] = true;
+						SetTimerEx("resetRamWarn", 10000, false, "i", issuerid);
+					}
+				}
+			}
 		}
 
 		if(PlayerInfo[issuerid][currentTeam] == 1 && PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot]
@@ -30786,7 +30822,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return 0;
 	if(tazerEquipped[playerid] == true)	return 0;
-	if(weaponid == 49 || weaponid == 50)	return 0;	// car ram and heliblade
+	//if(weaponid == 49 || weaponid == 50)	return 0;	// car ram and heliblade
 
 	if(tackleMode[playerid] == true && weaponid == 0 && PlayerInfo[playerid][inGame] == true && PlayerInfo[damagedid][inGame] == true)
     {
@@ -43037,10 +43073,7 @@ StopEvent()
 		SpawnPlayer(e);
 	}
 
-	foreach(new i : Player)
-	{
-		if(Iter_Contains(EventMembers, i))	Iter_Remove(EventMembers, i);
-	}
+	Iter_Clear(EventMembers);
 	EventAbleToStart = false;
 	EventStarted = false;
 	EventTeam[0] = 0;
@@ -43332,7 +43365,12 @@ CheckEventProgress()
 			count--;
 		}
 	}
-	if(count == 0)	return print("An error happened to a custom event, looks like no one is alive."); // debug msg
+	if(count == 0)
+	{
+		print("An error happened to a custom event, looks like no one is alive."); // debug msg
+		StopEvent();
+		return 1;
+	}
 
 	if(EventType == 0)
 	{
@@ -46984,7 +47022,7 @@ CMD:acmds(playerid)
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /bannedgpcis /createtp /spy", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/set(kills/deaths/arrests/escapes) /settag /osetstat /settp /deletetp", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask /hidesb /fakeleave /fakename", AdminLevelNameEx(4, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakejoin /boardmsg /toggledm /vehiclegod /createmap /deletemap", AdminLevelNameEx(4, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakejoin /boardmsg /toggledm /vehiclegod /createmap /deletemap /checkproperty", AdminLevelNameEx(4, true)));
     }
     if(PlayerInfo[playerid][Admin] >= 5)
     {
