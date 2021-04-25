@@ -43096,10 +43096,12 @@ CMD:joinevent(playerid)
 	}
 	SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You successfully joined the event.");
 	Iter_Add(EventMembers, playerid);
+	TogglePlayerControllable(playerid, false);
 	return 1;
 }
 
-StopEvent()
+forward public StopEvent();
+public StopEvent()
 {
 	new spawnLoc;
 	foreach(new e : EventMembers)
@@ -43114,6 +43116,7 @@ StopEvent()
 		spawnLoc = random(2);
 		SetSpawnInfo(e, 0, PlayerInfo[e][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 		SpawnPlayer(e);
+		TogglePlayerControllable(e, true);
 	}
 
 	Iter_Clear(EventMembers);
@@ -43121,6 +43124,7 @@ StopEvent()
 	EventStarted = false;
 	EventTeam[0] = 0;
 	EventTeam[1] = 0;
+	SendClientMessageToAll(COLOR_ACMD, "[!]{FFFFFF} Event has ended.");
 	return 1;
 }
 ShowEventDialog(playerid)
@@ -43390,7 +43394,8 @@ ResetEventSettings()
 	return 1;
 }
 
-CheckEventProgress()
+forward public CheckEventProgress();
+public CheckEventProgress()
 {
 	new winner, count = 0;
 	foreach(new e : EventMembers)
@@ -43402,10 +43407,6 @@ CheckEventProgress()
 			{
 				Iter_Remove(EventMembers, e);
 			}
-		}
-		else
-		{
-			count--;
 		}
 	}
 	if(count == 0)
