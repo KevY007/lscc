@@ -32246,15 +32246,16 @@ revertDrivebyStep1(playerid, weaponid, veh, seat);
 revertDrivebyStep1(playerid, weaponid, veh, seat)
 {
 	SetPlayerArmedWeapon(playerid, 0);
-	if(seat == 0 || seat == 2)
+	ApplyAnimation(playerid, "CARRY", "crry_prtial", 5.0, 0, 1, 1, 0, 500, 1);
+	/*if(seat == 0 || seat == 2)
 	{
 		ApplyAnimation(playerid, "DRIVEBYS", "GANG_DRIVEBYTOP_LHS", 4.1, 0, 1, 1, 0, 500, 1);
 	}
 	else
 	{
 		ApplyAnimation(playerid, "DRIVEBYS", "GANG_DRIVEBYTOP_RHS", 4.1, 0, 1, 1, 0, 500, 1);
-	}
-	SetTimerEx("revertDrivebyStep2", 510, false, "iiii", playerid, weaponid, veh, seat);
+	}*/
+	SetTimerEx("revertDrivebyStep2", 600, false, "iiii", playerid, weaponid, veh, seat);
 	return 1;
 }
 forward revertDrivebyStep2(playerid, weaponid, veh, seat);
