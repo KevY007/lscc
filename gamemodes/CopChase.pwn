@@ -641,6 +641,8 @@ new W_DMG[47][eW_DMG];
 
 stock bool:getdamage(weaponid, &Float:w_damage, &Float:w_penetration, Float:distance, bodypart){
 
+	if(weaponid == 38) { w_damage = 1.0; w_penetration = 1.0; return true; }
+
 	new gunID = -1;
 	for(new i = 0 ; i < 46 ; i++){
 		if(W_DMG[i][W_WeaponID] == weaponid){ gunID = W_DMG[i][W_WeaponID]; break; }
@@ -20096,6 +20098,19 @@ CMD:medkit(playerid, const params[])
 		PlayerInfo[playerid][MedKit] += 1;
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've successfully bought one medkit for %d tokens! You now have [%d/%d] medkits!", (PlayerInfo[playerid][MedKit]*2) + 50, PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits]);
 	}
+	else if(!strcmp(option, "buymax"))
+	{
+		new price = 0;
+		price = ((PlayerInfo[playerid][MaxMedkits]-PlayerInfo[playerid][MedKit]) * 10) + 50;
+
+		if(PlayerInfo[playerid][inGame] == true || warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only buy medkits in the lobby!");
+		if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need %d tokens to buy all medkits!", price);
+		if(PlayerInfo[playerid][MedKit] == PlayerInfo[playerid][MaxMedkits]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You already have max medkits (%d)! (/medkit upgrade)", PlayerInfo[playerid][MaxMedkits]);
+		PlayerInfo[playerid][Tokens] -= price;
+		ShowPlayerRewards(playerid, sprintf("%d TOKENS", price), 3000, true);
+		PlayerInfo[playerid][MedKit] = PlayerInfo[playerid][MaxMedkits];
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've successfully bought max medkits for %d! You now have [%d/%d] medkits!", price, PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits]);		
+	}
 	else if(!strcmp(option, "upgrade"))
 	{
 		if(PlayerInfo[playerid][inGame] == true || warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only upgrade medkits in the lobby!");
@@ -20168,6 +20183,19 @@ CMD:painkillers(playerid, const params[])
 		PlayerInfo[playerid][Painkillers]++;
 		PlayerInfo[playerid][Tokens] -= 50;
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've successfully bought one painkiller for 50 tokens! You now have [%d/%d] painkillers!", PlayerInfo[playerid][Painkillers], PlayerInfo[playerid][MaxPainkillers]);
+	}
+	else if(!strcmp(option, "buymax"))
+	{
+		new price = 0;
+		price = ((PlayerInfo[playerid][MaxPainkillers]-PlayerInfo[playerid][Painkillers]) * 10) + 75;
+
+		if(PlayerInfo[playerid][inGame] == true || warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can only buy painkillers in the lobby!");
+		if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need %d tokens to buy all painkillers!", price);
+		if(PlayerInfo[playerid][Painkillers] == PlayerInfo[playerid][MaxPainkillers]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You already have max painkillers (%d)! (/pk upgrade)", PlayerInfo[playerid][MaxPainkillers]);
+		PlayerInfo[playerid][Tokens] -= price;
+		ShowPlayerRewards(playerid, sprintf("%d TOKENS", price), 3000, true);
+		PlayerInfo[playerid][Painkillers] = PlayerInfo[playerid][MaxPainkillers];
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've successfully bought max painkillers for %d! You now have [%d/%d] painkillers!", price, PlayerInfo[playerid][Painkillers], PlayerInfo[playerid][MaxPainkillers]);		
 	}
 	else if(!strcmp(option, "use")) {
 		if(ActionTime[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are performing another action at the moment!");
@@ -47705,6 +47733,7 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}NEW DAMAGES{ffffff} system that can be customized in-game when needed.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}CUSTOMIZED EVENTS{ffffff}, administrators can now set event spawns, teams, weapons, prize and much more.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}HEADSHOT ONLY ARENA{ffffff}, Air Hangar map was chosen for that type.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/medkit & /painkillers 'buymax'{ffffff} to instantly buy maximum amount of medkits/painkillers you can carry.\n");
 	strcat(update, "{00FF00}[+]{ffffff} PacketLoss check was added. If the player has a high packetloss, server will give warnings then kick him (if packetloss is higher than 10.00).\n");
 	strcat(update, "{00FF00}[+]{ffffff} {ffff00}(/savep){ffffff} and {ffff00}(/gotop){ffffff} for Trial Admins+.\n");
     strcat(update, "{00FF00}[+]{ffffff} Swap seats are automatically accepted if you send the driver an offer and he doesn't move nor respond. (At the beginning of round only)\n");
