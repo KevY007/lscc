@@ -30849,6 +30849,13 @@ DisplayHitmarker(playerid, type=0, htime=150, bool:is_priority = false) // is_pr
 
 public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 {	
+
+	if(weaponid == 0){
+		if((PlayerInfo[playerid][inGame] == false && PlayerInfo[damagedid][inGame] == false)){
+			return 0;
+		}
+	}
+
 	LastShotTime[damagedid] = GetTickCount();
 
 	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return 0;
@@ -43103,7 +43110,6 @@ CMD:joinevent(playerid)
 forward public StopEvent();
 public StopEvent()
 {
-	new spawnLoc;
 	foreach(new e : EventMembers)
 	{
 		if(GetPlayerState(e) == PLAYER_STATE_SPECTATING)
@@ -43113,17 +43119,16 @@ public StopEvent()
 			gSpectateType[e] = SPEC_TYPE_NONE;
 		}
 		inEvent[e] = false;
-		spawnLoc = random(2);
-		SetSpawnInfo(e, 0, PlayerInfo[e][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
-		SpawnPlayer(e);
-		TogglePlayerControllable(e, true);
+		ForceToLobby(e);
 	}
 
 	Iter_Clear(EventMembers);
 	EventAbleToStart = false;
 	EventStarted = false;
+	KillTimer(EventTimer);
 	EventTeam[0] = 0;
 	EventTeam[1] = 0;
+	EventCountdown = 10;
 	SendClientMessageToAll(COLOR_ACMD, "[!]{FFFFFF} Event has ended.");
 	return 1;
 }
@@ -43135,7 +43140,7 @@ ShowEventDialog(playerid)
 	strcat(strDlg, "{0099FF}Health\t{FFFFFF}Sets the health for all players who join the event.\n");
 	strcat(strDlg, "{0099FF}Armour\t{FFFFFF}Sets the armour for all players who join the event.\n");
 	strcat(strDlg, "{0099FF}Weapons\t{FFFFFF}You can choose which weapons players can have. {FF0000}(IF NO WEAPONS THEN FISTS ONLY)\n");
-	strcat(strDlg, "{0099FF}Prize\t{FFFFFF}Sets the prize of the event.");
+	strcat(strDlg, "{0099FF}Prize\t{FFFFFF}Sets the prize of the event.\n");
 	strcat(strDlg, "{5A7A7C}Reset Settings\t{FFFFFF}Resets everything you've done in the event settings.\n");
 	Dialog_Show(playerid, EVENT_SETTINGS, DIALOG_STYLE_TABLIST_HEADERS, "{99ff99}Event Settings", strDlg, "Select", "Exit");
 	return 1;
@@ -43397,19 +43402,12 @@ ResetEventSettings()
 forward public CheckEventProgress();
 public CheckEventProgress()
 {
+	printf("Count of eventmembers: %d", Iter_Count(EventMembers));
+	printf("EventTeam[0]: %d", EventTeam[0]);
+	printf("EventTeam[1]: %d", EventTeam[1]);
+
 	new winner, count = 0;
-	foreach(new e : EventMembers)
-	{
-		count++;
-		if(IsPlayerConnected(e) && PlayerInfo[e][LoggedIn] == true)
-		{
-			if(inEvent[e] == false)
-			{
-				Iter_Remove(EventMembers, e);
-			}
-		}
-	}
-	if(count == 0)
+	if(Iter_Count(EventMembers) <= 0)
 	{
 		print("An error happened to a custom event, looks like no one is alive."); // debug msg
 		StopEvent();
@@ -43429,6 +43427,7 @@ public CheckEventProgress()
 						winner = e;
 						inEvent[e] = false;
 						count++;
+						ForceToLobby(e);
 					}
 				}
 			}
@@ -43437,9 +43436,9 @@ public CheckEventProgress()
 				SendClientMessageToAllEx(0x0099FFFF, "[EVENT]{FFFFFF} %s has won the event.", PlayerName(winner, true));
 				SendClientMessageEx(winner, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received %d tokens.", EventPrize);
 				PlayerInfo[winner][Tokens] += EventPrize;
+				EventStarted = false;
 			}
 		}
-		else return 0;
 	}
 	else if(EventType == 1)
 	{
@@ -43461,6 +43460,7 @@ public CheckEventProgress()
 							inEvent[e] = false;
 							ForceToLobby(e);
 							count++;
+							ForceToLobby(e);
 						}
 						else
 						{
@@ -43472,6 +43472,7 @@ public CheckEventProgress()
 				{
 					format(str, 128, "[EVENT]{FFFFFF} Blue Team has won the event.");
 					SendClientMessageToAll(0x0099FFFF, str);
+					EventStarted = false;
 				}
 				else
 				{
@@ -43494,6 +43495,7 @@ public CheckEventProgress()
 							PlayerEventTeam[e] = -1;
 							inEvent[e] = false;
 							count++;
+							ForceToLobby(e);
 						}
 						else
 						{
@@ -43506,6 +43508,7 @@ public CheckEventProgress()
 			{
 				format(str, 128, "[EVENT]{FFFFFF} Red Team has won the event.");
 				SendClientMessageToAll(0x0099FFFF, str);
+				EventStarted = false;
 			}
 			else
 			{
@@ -43514,10 +43517,10 @@ public CheckEventProgress()
 		}
 		else return 0;
 	}
-	ResetEventSettings();
-	Iter_Clear(EventMembers);
-	KillTimer(EventTimer);
-	EventStarted = false;
+	//ResetEventSettings();
+	//Iter_Clear(EventMembers);
+	//KillTimer(EventTimer);
+	//EventStarted = false;
 	return 1;
 }
 
