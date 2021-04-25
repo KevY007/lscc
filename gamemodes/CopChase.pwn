@@ -18536,6 +18536,7 @@ public KickPlayer(playerid)
 
 
 CMD:party(playerid, const params[]) return cmd_squad(playerid, params);
+CMD:sc(playerid, const params[]) return cmd_squad(playerid, params);
 
 CMD:squad(playerid, const params[])
 {
@@ -19416,6 +19417,7 @@ public PlayerActionTimer(playerid, action_type, target)
 									SetPlayerSkillLevel(target, i, 999);
 									SetPlayerSkillLevel(target, WEAPONSKILL_MICRO_UZI, 50);
 									SetPlayerSkillLevel(target, WEAPONSKILL_PISTOL, 50);
+									SetPlayerSkillLevel(target, WEAPONSKILL_SAWNOFF_SHOTGUN, 50);
 								}
 								
 								reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
@@ -21781,6 +21783,7 @@ public OnPlayerSpawn(playerid)
 	}
 	SetPlayerSkillLevel(playerid, WEAPONSKILL_MICRO_UZI, 50);
 	SetPlayerSkillLevel(playerid, WEAPONSKILL_PISTOL, 50);
+	SetPlayerSkillLevel(playerid, WEAPONSKILL_SAWNOFF_SHOTGUN, 50);
 
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 	Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, 0.0, 0.0, 0.55);
@@ -21908,7 +21911,7 @@ public OnPlayerSpawn(playerid)
 				GivePlayerWeapon(playerid, 24, 25000);
 				GivePlayerWeapon(playerid, 31, 25000);
 				GivePlayerWeapon(playerid, 33, 25000);
-				GivePlayerWeapon(playerid, 29, 25000);
+				//GivePlayerWeapon(playerid, 29, 25000);
 				GivePlayerWeapon(playerid, 25, 25000);
 				if(inDM[playerid] == 1)	SetPlayerVirtualWorld(playerid, 38); // LVPD #2
 				else SetPlayerVirtualWorld(playerid, 3);			
@@ -32018,16 +32021,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(playerWounded[damagedid] == 0)
 			{
 				SetPlayerHealth(damagedid, hp);
-				if(PlayerInfo[damagedid][Donator] < 3)
+				if(hp <= 30.0 && PlayerInfo[damagedid][inGame])
 				{
-					if(hp <= 30.0 && PlayerInfo[damagedid][inGame])
-					{
-						for(new i = 0; i < 10; i++)
-						{
-							SetPlayerSkillLevel(damagedid, i, 1);
-						}
-						SendClientMessageEx(damagedid, COLOR_ACMD, "-> Player is heavily wounded, shooting skills low.");
-					}
+					SendClientMessageEx(damagedid, COLOR_ACMD, "-> You are heavily wounded. Use a /medkit (/mk) or /painkiller (/pk) or find cover!");
 				}
 			}
 		}
@@ -32246,10 +32242,27 @@ public ApplyDiveAnim(playerid)
 	return 1;
 }
 
-forward revertDriveby(playerid, weaponid, veh, seat);
-public revertDriveby(playerid, weaponid, veh, seat)
+revertDrivebyStep1(playerid, weaponid, veh, seat);
+revertDrivebyStep1(playerid, weaponid, veh, seat)
 {
-	PutPlayerInVehicle(playerid, veh, seat);
+	SetPlayerArmedWeapon(playerid, 0);
+	if(seat == 0 || seat == 2)
+	{
+		ApplyAnimation(playerid, "DRIVEBYS", "GANG_DRIVEBYTOP_LHS", 4.1, 0, 1, 1, 0, 500, 1);
+	}
+	else
+	{
+		ApplyAnimation(playerid, "DRIVEBYS", "GANG_DRIVEBYTOP_RHS", 4.1, 0, 1, 1, 0, 500, 1);
+	}
+	SetTimerEx("revertDrivebyStep2", 510, false, "iiii", playerid, weaponid, veh, seat);
+	return 1;
+}
+forward revertDrivebyStep2(playerid, weaponid, veh, seat);
+public revertDrivebyStep2(playerid, weaponid, veh, seat)
+{
+	if(!IsPlayerInVehicle(playerid, veh) && IsValidVehicle(veh)){
+		PutPlayerInVehicle(playerid, veh, seat);
+	}
 	SetPlayerArmedWeapon(playerid, weaponid);
 	return 1;
 }
@@ -32451,12 +32464,13 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 
 		if((IsPlayerInAnyVehicle(playerid) && GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsPlayerDrivebying(playerid)) && newkeys & KEY_CROUCH)
 		{
-			new Float:dXX, Float:dYY, Float:dZZ;
+			/*new Float:dXX, Float:dYY, Float:dZZ;
 			RemovePlayerFromVehicle(playerid);
 			GetPlayerPos(playerid, dXX, dYY, dZZ);
 			SetPlayerPos(playerid, dXX, dYY, dZZ - 10.0);
 
-			SetTimerEx("revertDriveby", GetPlayerPing(playerid) + 300, false, "dddd", playerid, GetPlayerWeapon(playerid), GetPlayerVehicleID(playerid), GetPlayerVehicleSeat(playerid));
+			SetTimerEx("revertDriveby", GetPlayerPing(playerid) + 300, false, "dddd", playerid, GetPlayerWeapon(playerid), GetPlayerVehicleID(playerid), GetPlayerVehicleSeat(playerid));*/
+			revertDrivebyStep1(playerid, GetPlayerWeapon(playerid), GetPlayerVehicleID(playerid), GetPlayerVehicleSeat(playerid));
 		}
 
 		if(GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && PRESSED(newkeys, KEY_FIRE) && PlayerInfo[playerid][inGame] &&
@@ -46040,6 +46054,7 @@ CMD:arevive(playerid, const params[])
 		SetPlayerSkillLevel(target, i, 999);
 		SetPlayerSkillLevel(target, WEAPONSKILL_MICRO_UZI, 50);
 		SetPlayerSkillLevel(target, WEAPONSKILL_PISTOL, 50);
+		SetPlayerSkillLevel(target, WEAPONSKILL_SAWNOFF_SHOTGUN, 50);
 	}
 	reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
 	SetPlayerHealth(target, 50);
@@ -47736,6 +47751,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/medkit & /painkillers 'buymax'{ffffff} to instantly buy maximum amount of medkits/painkillers you can carry.\n");
 	strcat(update, "{00FF00}[+]{ffffff} PacketLoss check was added. If the player has a high packetloss, server will give warnings then kick him (if packetloss is higher than 10.00).\n");
 	strcat(update, "{00FF00}[+]{ffffff} {ffff00}(/savep){ffffff} and {ffff00}(/gotop){ffffff} for Trial Admins+.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Alias (/sc) for (/squad).\n");
     strcat(update, "{00FF00}[+]{ffffff} Swap seats are automatically accepted if you send the driver an offer and he doesn't move nor respond. (At the beginning of round only)\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used when copchase percentage is 60 or higher.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} (/tog pairing) is optional now, you can choose whether you want to pair with clan or squad.\n");
@@ -47745,8 +47761,8 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where shot tag re-appear before time in (/disguise).\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where injury tag won't disappear after getting revived by STIM bullet.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue with (/createclan) where it won't show the tag dialog.\n");
-
-
+	strcat(update, "{FF0000}[-]{ffffff} Removed MP5 from default DM arenas..\n");
+	strcat(update, "{FF0000}[-]{ffffff} Removed the 'shooting skills low' system when heavily wounded.\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
