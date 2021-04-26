@@ -31069,6 +31069,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			return 0;
 		}
 	}
+	if(inEvent[playerid] == true && inEvent[damagedid] == true)
+	{
+		if((PlayerEventTeam[playerid] != -1) && (PlayerEventTeam[playerid] == PlayerEventTeam[damagedid]))	return 0;
+	}
 
 	LastShotTime[damagedid] = GetTickCount();
 
@@ -43516,6 +43520,7 @@ Dialog:EVENT_SETTINGS(playerid, response, listitem, inputtext[])
 			strcat(strDlg, sprintf("{0099FF}Weapon 3\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[2])));
 			strcat(strDlg, sprintf("{0099FF}Weapon 4\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[3])));
 			strcat(strDlg, sprintf("{0099FF}Weapon 5\t{FFFFFF}%s", GetWeaponNameFromID(EventWeapon[4])));
+			strcat(strDlg, sprintf("{A0BD7F}No damage.\t(ALL WEAPONS WILL BE RESET)"));
 			Dialog_Show(playerid, EVENT_WEAPONS, DIALOG_STYLE_TABLIST_HEADERS, "{99ff99}Event Settings", strDlg, "Select", "Back");
 		}
 		case 4: // prize
@@ -43601,6 +43606,14 @@ Dialog:EVENT_WEAPONS(playerid, response, listitem, inputtext[])
 	{
 		ShowEventDialog(playerid);
 		return 1;
+	}
+	if(listitem == 5)
+	{
+		for(new i = 0; i < 5; i++)
+		{
+			EventWeapon[i] = 0;
+		}
+		EventSettings[3] = true;
 	}
 	new radal[128];
 	format(radal, 128, "{008040}>> {FFFFFF}You can set {0099FF}Weapon %d{FFFFFF} by typing it's id or name:\n", listitem+1);
