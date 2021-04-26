@@ -220,6 +220,61 @@ new PilotNPCs[MAX_STANDARD_NPC_PILOTS] = {INVALID_PLAYER_ID, ...};
 new TrainDriverPlaybackCycle[MAX_STANDARD_NPC_TRAINDRIVERS] = {0, ...};
 new PilotPlaybackCycle[MAX_STANDARD_NPC_PILOTS] = {0, ...};
 
+new bool:TrainRobbed[MAX_STANDARD_NPC_TRAINDRIVERS];
+new RobbingTrain[MAX_PLAYERS];
+new TrainCPCount[MAX_PLAYERS];
+new TrainRobCount[MAX_PLAYERS];
+
+GetNearestTrain(playerid){
+
+	new Float:npcX, Float:npcY, Float:npcZ;
+	for(new i = 0 ; i < MAX_STANDARD_NPC_TRAINDRIVERS ; i++){
+		FCNPC_GetPosition(TrainDriverNPCs[i], npcX, npcY, npcZ);
+		if(IsPlayerInRangeOfPoint(playerid, 40.0, npcX, npcY, npcZ)){
+			return FCNPC_GetVehicleID(TrainDriverNPCs[i]);
+		}
+	}
+	return -1;
+}
+
+bool:IsPlayerBehindFreight(playerid, trainid){
+	new Float:frX, Float:frY, Float:frZ;
+	GetPosBehindVehicle(trainid, frX, frY, frZ, 2.0);
+	if(IsPlayerInRangeOfPoint(playerid, 10.0, frX, frY, frZ)){
+		return true;
+	}
+	else{
+		if(TrainCPCount[playerid] <= 0)
+		{
+			TrainCPCount[playerid] = 5000;
+			SetTimerEx("MarkFreightLocationForPlayer", 50, false, "iifff", playerid, TrainCPCount[playerid], frX, frY, frZ);
+		}
+		return false;
+	}
+}
+forward MarkFreightLocationForPlayer(playerid, cpid, Float:frX, Float:frY, Float:frZ);
+public MarkFreightLocationForPlayer(playerid, cpid, Float:frX, Float:frY, Float:frZ){
+
+	if(cpid <= 0){ return 1; }
+	
+	SetPlayerCheckpoint(playerid, frX, frY, frZ, 10.0);
+	TrainCPCount[playerid]--;
+	SetTimerEx("MarkFreightLocationForPlayer", 50, false, "iifff", playerid, TrainCPCount[playerid], frX, frY, frZ);
+	return 1;
+}
+ResetAllTrainRobs(){
+	for(new i = 0 ; i < MAX_STANDARD_NPC_TRAINDRIVERS ; i++){
+		TrainRobbed[i] = false;
+		SetVehicleParamsEx(TrainDriverVehicles[i], 1, 1, 0, 1, 0, 0, 0);
+	}
+	foreach(new i : Player){
+		RobbingTrain[i] = -1;
+		TrainCPCount[i] = 0;
+		TrainRobCount[i] = 0;
+	}
+	return 1;
+}
+
 
 new PKiller_Timer[MAX_PLAYERS];
 
@@ -11820,6 +11875,7 @@ new KillAssist[MAX_PLAYERS][2];
 
 public OnGameModeInit()
 {
+	ResetAllTrainRobs();
 	// FCNPC STUFF
 	TrainDriverVehicles[0] = AddStaticVehicleEx(537, 1462.0745, 2630.8787, 10.8203, 270.0, -1, -1, 0); // freight
 	TrainDriverVehicles[1] = AddStaticVehicleEx(537, -1942.7950, 168.4164, 27.0006, 270.0, -1, -1, 0); // freight
@@ -15070,6 +15126,7 @@ CMD:toggledm(playerid, const params[])
 
 public OnGameModeExit()
 {
+	ResetAllTrainRobs();
 	// FCNPC STUFF
 	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
 		FCNPC_StopPlayingPlayback(TrainDriverVehicles[traindriver]);
@@ -29918,6 +29975,7 @@ StopGame(reason)
 	new MVP_team;
 	new MVP_kills = 0;
 
+	ResetAllTrainRobs();
     foreach(new i : Player)
 	{
 		KillTimer(PKiller_Timer[i]);
@@ -33721,6 +33779,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	ResetCorpses();
 	ResetSFGates();
 	ClearAllSpectators();
+	ResetAllTrainRobs();
 
 	PTP_currentDest = -1;
 	ProtectPresidentStage = 0;
@@ -36124,6 +36183,77 @@ public updateRevivingText(playerid, target, count)
 	reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, ReviveStageCount[target]);
 	return 1;
 }
+
+CMD:robtrain(playerid){
+	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are not a fugitive!");
+	if(RobbingTrain[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already robbing a train!");
+	if(ActionTime[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You are performing another action at the moment!");
+	if(playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You are currently wounded or dead!");
+
+	new trainid = GetNearestTrain(playerid);
+	if(trainid == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There aren't any trains less than 40m from you! {c9c9c9}( Check your map to check locations )");
+	if(TrainRobbed[trainid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}This train was already robbed!");
+	if(!IsPlayerBehindFreight(playerid, trainid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are not in the correct position to rob the train - it is now marked on your map!");
+	
+	TrainCPCount[playerid] = 0;
+	RobbingTrain[playerid] = trainid;
+	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop", 4.1, 0, 1, 1, 1, 0, 1);
+	SetVehicleParamsEx(trainid, 1, 1, 0, 1, 0, 0, 1);
+
+	SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You are now robbing the train. Please stay near it or else you will fail!");
+	SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} This will take 30 seconds!");
+	TrainRobCount[playerid] = 30;
+	GameTextForPlayer(playerid, sprintf("~g~~h~Train robbery: ~w~%d seconds", TrainRobCount[playerid]), 1000, 4);
+	Action(playerid, "starts opening the cargo on the back of the train and steals the valuables.");
+	SetTimerEx("TrainRobberyTimer", 1000, false, "iii", playerid, TrainRobCount[playerid], trainid);
+
+	new zone[156];
+	new Float:fuckpos[3];
+	GetPlayerPos(playerid, fuckpos[0], fuckpos[1], fuckpos[2]);
+	GetCoord2DZone(fuckpos[0], fuckpos[1], zone, 156);
+
+	foreach(new c : Cops) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Someone is robbing a train currently located at %s.", zone);
+	return 1;
+}
+forward TrainRobberyTimer(playerid, count, train);
+public TrainRobberyTimer(playerid, count, train){
+
+	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Train robbery failed - you are no longer a fugitive!");
+	if(playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Train robbery failed - You are currently wounded or dead!");
+	if(!IsPlayerBehindFreight(playerid, train)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Train robbery failed - You left the robbery area!");
+	if(!IsPlayerConnected(playerid)) return 0;
+
+	if(count <= 0){
+		GivePlayerTokens(playerid, 1000);
+		PlayerInfo[playerid][Score] += 10;
+		ShowPlayerRewards(playerid, "+1000 TOKENS~n~+10 SCORE", 3000);
+
+		SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You robbed 1000 tokens from the train and got 10 score!");
+		new bool:chance = (random(100) > 75);
+		if(chance){
+			GivePlayerWeapon(playerid, 34, 50);
+			SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You also found a Sniper Rifle in one of the crates!");
+		}
+		new zone[156];
+		new Float:fuckpos[3];
+		GetPlayerPos(playerid, fuckpos[0], fuckpos[1], fuckpos[2]);
+		GetCoord2DZone(fuckpos[0], fuckpos[1], zone, 156);
+		SendClientMessageToAllEx(COLOR_ACMD, "[#]{ffffff} %s has successfully robbed a train currently in %s!", PlayerName(playerid), zone);
+
+		ClearAnimations(playerid);
+		TrainRobbed[train] = true;
+		return 1;
+	}
+	else
+	{
+		TrainRobCount[playerid]--;
+		GameTextForPlayer(playerid, sprintf("~g~~h~Train robbery: ~w~%d seconds", TrainRobCount[playerid]), 1000, 4);
+		SetTimerEx("TrainRobberyTimer", 1000, false, "iii", playerid, TrainRobCount[playerid], train);	
+		return 1;	
+	}
+}
+
+
 
 CMD:robbank(playerid)
 {
