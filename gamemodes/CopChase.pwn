@@ -130,7 +130,7 @@ stock GetVehicleModelSeatCount(modelid) {
 #define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -16493,7 +16493,7 @@ CMD:dcpm(playerid, const params[])
 		}
 	}
 
-   	new iText[256];
+   	new iText[256], target;
  	if( sscanf ( params, "us[256]", target, iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dcpm (playerid/name) (message)");
 	
 	if(!IsPlayerConnected(target))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not connected.");
@@ -20838,6 +20838,17 @@ CMD:fuckup(playerid, const params[])
 		SendClientMessage(id, 0xA9C4E4AA, "Server closed the connection.");
 	}
 
+	return 1;
+}
+
+CMD:doorknock(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new id;
+	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] fuckup <PlayerID> {ff0000}| {ffffff}Don't use on too many players at once, it may lag the server!");
+	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
+
+	PlayAudioStreamForPlayer(id, "http://0.0.0.0/tb/0/d4/crazy_realistic_knocking_sound_troll_twitch_streamers_mp3_84803.mp3?play");
 	return 1;
 }
 

@@ -88,6 +88,27 @@ DISCORD:shotstats(DCC_Channel: channel, DCC_User: author, const params[])
 	return 1;
 }
 
+DISCORD:giveloadout(DCC_Channel: channel, DCC_User: author, const params[])
+{
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new target;
+	if(sscanf(params, "u", target)) return DCC_SendChannelMessage(channel, "USAGE: giveloadout [playerid]");
+	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Target is not connected.");
+
+	if(PlayerInfo[target][currentTeam] == 1) GiveCopWeapons(target);
+	else if(PlayerInfo[target][currentTeam] == 2) GiveFugitiveWeapons(target);
+	else return DCC_SendChannelMessage(channel, sprintf("**[!] %s is not in copchase.**", PlayerName(target, true)));
+
+	SendAdminMessage(sprintf("[DC] %s has given player %s their loadout.", user, PlayerName(target)), 3);
+	SendClientMessageEx(target, COLOR_ACMD, "Discord Admin %s has given you your loadout.", user);
+	return 1;
+}
+
 DISCORD:resetshotstats(DCC_Channel: channel, DCC_User: author, const params[])
 {
     if(DCC_FindChannelByName(CHAN_STAFF) != channel)
