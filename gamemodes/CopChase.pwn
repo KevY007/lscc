@@ -20975,7 +20975,7 @@ CMD:hydraulics(playerid, const params[])
 	
 	//if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not in the copchase!");
 	new option[256];
-	if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] hydraulics <buy> (250 tokens cost)");
+	if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] (hyd)raulics <buy> (250 tokens cost)");
 
 	if(!strcmp(option, "buy"))
 	{
@@ -21012,6 +21012,7 @@ CMD:hydraulics(playerid, const params[])
 	}
 	return 1;
 }
+CMD:hyd(playerid, const params[])	return cmd_hydraulics(playerid, params);
 
 CMD:toolkit(playerid, const params[])
 {
@@ -31073,7 +31074,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return 0;
 	if(tazerEquipped[playerid] == true)	return 0;
-	//if(weaponid == 49 || weaponid == 50)	return 0;	// car ram and heliblade
+	if(weaponid == 50 || weaponid == 51)	return 0;	// explosion and heliblade.
 
 	if(tackleMode[playerid] == true && weaponid == 0 && PlayerInfo[playerid][inGame] == true && PlayerInfo[damagedid][inGame] == true)
     {
@@ -31558,6 +31559,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			damage = 0.0;
 			penetration = 0.0;
 		}
+		if(PlayerInfo[damagedid][currentTeam] == 2 && weaponid == 18)	return 0; // prevent molotov abuse
 
 		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 10 && inDM[damagedid] == 10)) 
 		{
@@ -53978,6 +53980,16 @@ LoadPlayerStats(playerid)
 
 		cache_unset_active();
 		cache_delete(PlayerInfo[playerid][Player_Cache]);
+
+		// some players have a bug where their painkillers/medkits are set to 0 for no reason
+		if(PlayerInfo[playerid][MaxPainkillers] <= 0)
+		{
+			PlayerInfo[playerid][MaxPainkillers] = 5;
+		}
+		if(PlayerInfo[playerid][MaxMedkits] <= 0)
+		{
+			PlayerInfo[playerid][MaxMedkits] = 5;
+		}
 
 		return 1;
 }
