@@ -11866,9 +11866,9 @@ public OnGameModeInit()
 	TrainDriverNPCs[1] = FCNPC_Create("[NPC]_tw1tch");
 	TrainDriverNPCs[2] = FCNPC_Create("[NPC]_CodeName420");
 
-
 	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
 		if(TrainDriverNPCs[traindriver] != INVALID_PLAYER_ID && TrainDriverVehicles[traindriver] != INVALID_VEHICLE_ID) {
+
 			SetVehicleVirtualWorld(TrainDriverVehicles[traindriver], 0);
 			FCNPC_SetVirtualWorld(TrainDriverNPCs[traindriver], 0);
 			SetPlayerVirtualWorld(TrainDriverNPCs[traindriver], 0);
@@ -11877,7 +11877,7 @@ public OnGameModeInit()
 			FCNPC_SetVirtualWorld(TrainDriverNPCs[traindriver], 0);
 			SetPlayerVirtualWorld(TrainDriverNPCs[traindriver], 0);
 			//SetPlayerTeam(TrainDriverNPCs[traindriver], 69);
-			FCNPC_SetInvulnerable(TrainDriverNPCs[traindriver], true);
+			FCNPC_SetInvulnerable(TrainDriverNPCs[traindriver], true); 
 			SetPlayerColor(TrainDriverNPCs[traindriver], COLOR_NPC_TRAIN);
 			FCNPC_PutInVehicle(TrainDriverNPCs[traindriver], TrainDriverVehicles[traindriver], 0);
 			TrainDriverPlaybackCycle[traindriver] = traindriver;
@@ -47355,6 +47355,7 @@ CMD:sexdick(playerid){
 	for(new i = 0 ; i < 3 ; i++){ 
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Train NPC %d VW: %d", i, FCNPC_GetVirtualWorld(TrainDriverNPCs[i]));
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Pilot NPC %d VW: %d", i, FCNPC_GetVirtualWorld(PilotNPCs[i]));
+		SendClientMessageEx(playerid, COLOR_YELLOW, "Train %d speed: %.2f", i, FCNPC_GetVehicleTrainSpeed(TrainDriverNPCs[i]));
 
 		FCNPC_SetVirtualWorld(TrainDriverNPCs[i], 0);
 		FCNPC_SetVirtualWorld(PilotNPCs[i], 0);
