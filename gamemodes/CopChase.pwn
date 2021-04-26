@@ -11883,7 +11883,6 @@ public OnGameModeInit()
 			FCNPC_PutInVehicle(TrainDriverNPCs[traindriver], TrainDriverVehicles[traindriver], 0);
 			TrainDriverPlaybackCycle[traindriver] = traindriver;
 			TrainDriverNextPlayback(traindriver);
-			FCNPC_SetVehicleTrainSpeed(TrainDriverNPCs[traindriver], 70.0);
 		}
 	}
 	PilotVehicles[0] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
@@ -16987,7 +16986,6 @@ public FCNPC_OnFinishPlayback(npcid)
 	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
 		if(npcid == TrainDriverNPCs[traindriver]) {
 			TrainDriverNextPlayback(traindriver);
-			FCNPC_SetVehicleTrainSpeed(TrainDriverNPCs[traindriver], 70.0);
 			break;
 		}
 	}
@@ -17016,21 +17014,23 @@ public FCNPC_OnVehicleTakeDamage(npcid, issuerid, vehicleid, Float:amount, weapo
 }
 
 TrainDriverNextPlayback(index) {
+
 	switch(TrainDriverPlaybackCycle[index]) {
 		case 0: {
-			FCNPC_StartPlayingPlayback(TrainDriverNPCs[index], "train_ls_to_sf");
+			FCNPC_StartPlayingPlayback(TrainDriverNPCs[index], "ls_to_sf_train");
 		}
 		case 1: {
-			FCNPC_StartPlayingPlayback(TrainDriverNPCs[index], "train_sf_to_lv");
+			FCNPC_StartPlayingPlayback(TrainDriverNPCs[index], "sf_to_lv_train");
 		}
 		case 2: {
-			FCNPC_StartPlayingPlayback(TrainDriverNPCs[index], "train_lv_to_ls");
+			FCNPC_StartPlayingPlayback(TrainDriverNPCs[index], "lv_to_sf_train");// actually lv to ls but i fucked name
 		}
 	}
 	TrainDriverPlaybackCycle[index]++;
 	if(TrainDriverPlaybackCycle[index] == 3) {
 		TrainDriverPlaybackCycle[index] = 0;
 	}
+	return 1;
 }
 
 PilotNextPlayback(index) {
@@ -47366,6 +47366,21 @@ Dialog:DAMAGEEDIT_CATEGORIES(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
 	ShowDamageDialog(playerid, listitem);
+	return 1;
+}
+CMD:recstop(playerid, const params[]){
+
+	StopRecordingPlayerData(playerid);
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Movements are NO LONGER being recorded!");
+	return 1;
+}
+CMD:recmove(playerid, const params[]){
+
+	new name[32];
+	if(sscanf(params, "s[32]", name)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] recmove (name)");
+
+	StartRecordingPlayerData(playerid, PLAYER_RECORDING_TYPE_DRIVER, name);
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Movements are being recorded!");
 	return 1;
 }
 
