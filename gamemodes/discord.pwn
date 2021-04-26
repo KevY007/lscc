@@ -598,7 +598,7 @@ DISCORD:game(DCC_Channel: channel, DCC_User: author, const params[])
     DCC_GetUserName(author, user);
 
 	new option[16];
-	if(sscanf(params, "s[16]", option)) return DCC_SendChannelMessage(channel, "USAGE: game (start/stop/autostart)");
+	if(sscanf(params, "s[16]", option)) return DCC_SendChannelMessage(channel, "USAGE: game (start/stop/autostart/ooc)");
 
 	if(!strcmp(option, "start"))
 	{

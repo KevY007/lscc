@@ -30132,6 +30132,10 @@ StopGame(reason)
 			}
 		}
 	}
+	foreach(new p : Player)
+	{
+		SendClientMessageEx(p, COLOR_GREEN, ">>{FFFFFF} You have %d medkits and %d painkillers. (/mk, /pk)", PlayerInfo[p][MedKit], PlayerInfo[p][Painkillers]);
+	}
 	//ApplySantaAnims(); // applied again to sync it with newly spawned players
 
 	#if defined dcconnector_included
@@ -43301,8 +43305,8 @@ public StopEvent()
 }
 ShowEventDialog(playerid)
 {
-	new strDlg[512];
-	format(strDlg, 512, "Option\tDescription\n");
+	new strDlg[1024];
+	format(strDlg, 1024, "Option\tDescription\n");
 	strcat(strDlg, "{0099FF}Type\t{FFFFFF}Sets the type for the event (DM/TDM).\n");
 	strcat(strDlg, "{0099FF}Health\t{FFFFFF}Sets the health for all players who join the event.\n");
 	strcat(strDlg, "{0099FF}Armour\t{FFFFFF}Sets the armour for all players who join the event.\n");
