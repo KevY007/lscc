@@ -18882,17 +18882,15 @@ public OnPlayerDisconnect(playerid, reason)
 
 	if(inEvent[playerid] == true)
 	{
-		new team;
-		team = GetPlayerTeam(playerid);
-		if(team == NO_TEAM)
+		if(PlayerEventTeam[playerid] == -1)
 		{
 			EventTeam[0]--;
 		}
-		else if(team == 3)
+		else if(PlayerEventTeam[playerid] == 0)
 		{
 			EventTeam[0]--;
 		}
-		else if(team == 4)
+		else if(PlayerEventTeam[playerid] == 1)
 		{
 			EventTeam[1]--;
 		}
@@ -38869,9 +38867,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		}
 		else if(EventType == 1)
 		{
-			new team;
-			team = GetPlayerTeam(playerid);
-			if(team == 3)
+			if(PlayerEventTeam[playerid] == 0)
 			{
 				EventTeam[0]--;
 				ForceToLobby(playerid);
@@ -38884,7 +38880,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 				}
 				PlayerEventTeam[playerid] = -1;
 			}
-			else if(team == 4)
+			else if(PlayerEventTeam[playerid] == 1)
 			{
 				EventTeam[1]--;
 				ForceToLobby(playerid);
@@ -43520,7 +43516,7 @@ Dialog:EVENT_SETTINGS(playerid, response, listitem, inputtext[])
 			strcat(strDlg, sprintf("{0099FF}Weapon 2\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[1])));
 			strcat(strDlg, sprintf("{0099FF}Weapon 3\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[2])));
 			strcat(strDlg, sprintf("{0099FF}Weapon 4\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[3])));
-			strcat(strDlg, sprintf("{0099FF}Weapon 5\t{FFFFFF}%s", GetWeaponNameFromID(EventWeapon[4])));
+			strcat(strDlg, sprintf("{0099FF}Weapon 5\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[4])));
 			strcat(strDlg, sprintf("{A0BD7F}No damage.\t(ALL WEAPONS WILL BE RESET)"));
 			Dialog_Show(playerid, EVENT_WEAPONS, DIALOG_STYLE_TABLIST_HEADERS, "{99ff99}Event Settings", strDlg, "Select", "Back");
 		}
@@ -43576,6 +43572,7 @@ Dialog:EVENT_HEALTH(playerid, response, listitem, inputtext[])
 	{
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The value must be numeric.");
 	}
+	if(strval(inputtext) <= 0.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid value.");
 	ShowEventDialog(playerid);
 	EventHP = strval(inputtext);
 	EventSettings[1] = true;
@@ -43594,6 +43591,7 @@ Dialog:EVENT_ARMOUR(playerid, response, listitem, inputtext[])
 	{
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The value must be numeric.");
 	}
+	if(strval(inputtext) <= 0.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid value.");
 	ShowEventDialog(playerid);
 	EventAR = strval(inputtext);
 	EventSettings[2] = true;
@@ -43705,7 +43703,8 @@ ShowEventWeapons(playerid)
 	strcat(strDlg, sprintf("{0099FF}Weapon 2\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[1])));
 	strcat(strDlg, sprintf("{0099FF}Weapon 3\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[2])));
 	strcat(strDlg, sprintf("{0099FF}Weapon 4\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[3])));
-	strcat(strDlg, sprintf("{0099FF}Weapon 5\t{FFFFFF}%s", GetWeaponNameFromID(EventWeapon[4])));
+	strcat(strDlg, sprintf("{0099FF}Weapon 5\t{FFFFFF}%s\n", GetWeaponNameFromID(EventWeapon[4])));
+	strcat(strDlg, sprintf("{A0BD7F}No damage.\t(ALL WEAPONS WILL BE RESET)"));
 	Dialog_Show(playerid, EVENT_WEAPONS, DIALOG_STYLE_TABLIST_HEADERS, "{99ff99}Event Settings", strDlg, "Select", "Back");
 	return 1;
 }
@@ -43776,6 +43775,8 @@ public CheckEventProgress()
 				SendClientMessageToAllEx(0x0099FFFF, "[EVENT]{FFFFFF} %s has won the event.", PlayerName(winner, true));
 				SendClientMessageEx(winner, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received %d tokens.", EventPrize);
 				PlayerInfo[winner][Tokens] += EventPrize;
+				Iter_Clear(EventMembers);
+				KillTimer(EventTimer);
 				EventStarted = false;
 			}
 		}
@@ -43812,6 +43813,8 @@ public CheckEventProgress()
 				{
 					format(str, 128, "[EVENT]{FFFFFF} Blue Team has won the event.");
 					SendClientMessageToAll(0x0099FFFF, str);
+					Iter_Clear(EventMembers);
+					KillTimer(EventTimer);
 					EventStarted = false;
 				}
 				else
@@ -43848,6 +43851,8 @@ public CheckEventProgress()
 			{
 				format(str, 128, "[EVENT]{FFFFFF} Red Team has won the event.");
 				SendClientMessageToAll(0x0099FFFF, str);
+				Iter_Clear(EventMembers);
+				KillTimer(EventTimer);
 				EventStarted = false;
 			}
 			else
@@ -43855,7 +43860,6 @@ public CheckEventProgress()
 				SendAdminMessage("An error happened with the customized events system. [CODE: 1]", 6);
 			}
 		}
-		else return 0;
 	}
 	//ResetEventSettings();
 	//Iter_Clear(EventMembers);
