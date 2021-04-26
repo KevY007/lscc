@@ -1,4 +1,4 @@
-new BorderObjects[35];
+//new BorderObjects[35];
 
 /*CreateV547Mapping()
 {
@@ -7,6 +7,7 @@ new BorderObjects[35];
 }*/
 CreateBorderObjects()
 {	
+	/*
 	BorderObjects[0] = CreateDynamicObject(4509, 1709.31116, 410.58401, 32.37605,   0.00000, 0.00000, -112.98000);
 	BorderObjects[1] = CreateDynamicObject(4509, 1694.33020, 416.76965, 32.37605,   0.00000, 0.00000, -112.98000);
 	BorderObjects[2] = CreateDynamicObject(4509, 1769.33948, 658.71637, 20.06290,   0.00000, 3.00000, -284.00000);
@@ -41,11 +42,11 @@ CreateBorderObjects()
 	BorderObjects[31] = CreateDynamicObject(4509, 58.77321, -1531.75061, 6.65213,   0.00000, 0.00000, -7.08000);
 	BorderObjects[32] = CreateDynamicObject(18981, 630.50134, -1191.91907, 17.40687,   0.00000, 0.00000, -64.97998);
 	BorderObjects[33] = CreateDynamicObject(18981, 610.25226, -1200.51733, 17.29011,   0.00000, 0.00000, -71.22002);
-	BorderObjects[34] = CreateDynamicObject(18981, 770.08655, -1328.35803, -9.13084,   0.00000, 0.00000, -42.29999);
+	BorderObjects[34] = CreateDynamicObject(18981, 770.08655, -1328.35803, -9.13084,   0.00000, 0.00000, -42.29999);*/
 	return 1;
 }
 InitV547Mapping(playerid)
-{
+{/*
 	// Removed bridges for the new border block
 	RemoveBuildingForPlayer(playerid, 1290, -1293.2851500000002, 937.1641, 49.7305, 151.69847798681405);
 	RemoveBuildingForPlayer(playerid, 3411, 2766.7578, 463.9922, -4.4922, 0.25);
@@ -59,14 +60,14 @@ InitV547Mapping(playerid)
 	RemoveBuildingForPlayer(playerid, 11381, -1349.3281, 879.4219, 43.0313, 0.25);
 	RemoveBuildingForPlayer(playerid, 11382, -1200.75, 1035.9844, 38.4141, 0.25);
 	RemoveBuildingForPlayer(playerid, 12831, 2766.8594, 468.0469, 7.3203, 0.25);
-	RemoveBuildingForPlayer(playerid, 13317, 2766.8594, 468.0469, 7.3203, 0.25);	
+	RemoveBuildingForPlayer(playerid, 13317, 2766.8594, 468.0469, 7.3203, 0.25);	*/
 	return playerid;
 }
 DisableBorderObjects()
-{
+{/*
 	for(new i = 0 ; i < sizeof(BorderObjects) ; i++)
 	{
 		DestroyDynamicObject(BorderObjects[i]);
-	}
+	}*/
 	return 1;
 }

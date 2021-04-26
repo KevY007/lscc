@@ -56,6 +56,10 @@
 #include <Anti_cheat_pack>
 #endif
 
+#include <colandreas>
+#include <mapandreas>
+#include <FCNPC>
+
 #include <tick-difference>
 #include <sscanf2>
 #include <YSI\y_iterate>
@@ -201,6 +205,21 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #define MAX_QUESTS 4
 #define QUESTS 2664
+
+/*
+	RANDOM TRAIN AND PILOTS ON THE MAP - TAKEN FROM FCNPC DEFAULT FILTERSCRIPT
+*/
+#define COLOR_NPC_TRAIN 0x4A9EFF55
+#define COLOR_NPC_PILOT 0xFFFFFF00
+#define MAX_STANDARD_NPC_TRAINDRIVERS			3
+#define MAX_STANDARD_NPC_PILOTS					3
+new TrainDriverVehicles[MAX_STANDARD_NPC_TRAINDRIVERS] = {INVALID_VEHICLE_ID, ...};
+new PilotVehicles[MAX_STANDARD_NPC_PILOTS] = {INVALID_VEHICLE_ID, ...};
+new TrainDriverNPCs[MAX_STANDARD_NPC_TRAINDRIVERS] = {INVALID_PLAYER_ID, ...};
+new PilotNPCs[MAX_STANDARD_NPC_PILOTS] = {INVALID_PLAYER_ID, ...};
+new TrainDriverPlaybackCycle[MAX_STANDARD_NPC_TRAINDRIVERS] = {0, ...};
+new PilotPlaybackCycle[MAX_STANDARD_NPC_PILOTS] = {0, ...};
+
 
 new PKiller_Timer[MAX_PLAYERS];
 
@@ -11801,6 +11820,59 @@ new KillAssist[MAX_PLAYERS][2];
 
 public OnGameModeInit()
 {
+	// FCNPC STUFF
+	TrainDriverVehicles[0] = AddStaticVehicleEx(537, 1462.0745, 2630.8787, 10.8203, 270.0, -1, -1, 0); // freight
+	TrainDriverVehicles[1] = AddStaticVehicleEx(537, -1942.7950, 168.4164, 27.0006, 270.0, -1, -1, 0); // freight
+	TrainDriverVehicles[2] = AddStaticVehicleEx(537, 1700.7551, -1953.6531, 14.8756, 270.0, -1, -1, 0); // freight
+	TrainDriverNPCs[0] = FCNPC_Create("[NPC]_RotX");
+	TrainDriverNPCs[1] = FCNPC_Create("[NPC]_tw1tch");
+	TrainDriverNPCs[2] = FCNPC_Create("[NPC]_CodeName420");
+
+
+	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
+		if(TrainDriverNPCs[traindriver] != INVALID_PLAYER_ID && TrainDriverVehicles[traindriver] != INVALID_VEHICLE_ID) {
+			SetVehicleVirtualWorld(TrainDriverVehicles[traindriver], 0);
+			FCNPC_SetVirtualWorld(TrainDriverNPCs[traindriver], 0);
+			SetPlayerVirtualWorld(TrainDriverNPCs[traindriver], 0);
+			SetVehicleParamsEx(TrainDriverVehicles[traindriver], 1, 1, 0, 1, 0, 0, 0);
+			FCNPC_Spawn(TrainDriverNPCs[traindriver], 255, 0.0, 0.0, 0.0);
+			FCNPC_SetVirtualWorld(TrainDriverNPCs[traindriver], 0);
+			SetPlayerVirtualWorld(TrainDriverNPCs[traindriver], 0);
+			//SetPlayerTeam(TrainDriverNPCs[traindriver], 69);
+			FCNPC_SetInvulnerable(TrainDriverNPCs[traindriver], true);
+			SetPlayerColor(TrainDriverNPCs[traindriver], COLOR_NPC_TRAIN);
+			FCNPC_PutInVehicle(TrainDriverNPCs[traindriver], TrainDriverVehicles[traindriver], 0);
+			TrainDriverPlaybackCycle[traindriver] = traindriver;
+			TrainDriverNextPlayback(traindriver);
+		}
+	}
+	PilotVehicles[0] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
+	PilotVehicles[1] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
+	PilotVehicles[2] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
+	PilotNPCs[0] = FCNPC_Create("[NPC]_KevY");
+	PilotNPCs[1] = FCNPC_Create("[NPC]_HB");
+	PilotNPCs[2] = FCNPC_Create("[NPC]_unbelievable_10");
+
+	for(new pilot = 0; pilot < MAX_STANDARD_NPC_PILOTS; pilot++) {
+		if(PilotNPCs[pilot] != INVALID_PLAYER_ID && PilotVehicles[pilot] != INVALID_VEHICLE_ID) {
+			SetVehicleVirtualWorld(PilotVehicles[pilot], 0);
+			FCNPC_SetVirtualWorld(PilotNPCs[pilot], 0);
+			SetPlayerVirtualWorld(PilotNPCs[pilot], 0);
+			SetVehicleParamsEx(PilotVehicles[pilot], 1, 1, 0, 1, 0, 0, 0);
+			FCNPC_Spawn(PilotNPCs[pilot], 61, 0.0, 0.0, 0.0);
+			//SetPlayerTeam(PilotNPCs[pilot], 69);
+			FCNPC_SetInvulnerable(PilotNPCs[pilot], true);
+			FCNPC_SetVirtualWorld(PilotNPCs[pilot], 0);
+			SetPlayerVirtualWorld(PilotNPCs[pilot], 0);
+			SetPlayerColor(PilotNPCs[pilot], COLOR_NPC_PILOT);
+			FCNPC_PutInVehicle(PilotNPCs[pilot], PilotVehicles[pilot], 0);
+			PilotPlaybackCycle[pilot] = pilot;
+			PilotNextPlayback(pilot);
+		}
+	}
+	// FCNPC STUFF END
+
+
 	#if defined PROFILER_PROFILER_INC
 	Profiler_Start();
 	#endif
@@ -11848,7 +11920,7 @@ public OnGameModeInit()
 	LotteryPrize = 1500;
 
 	EnableStuntBonusForAll(0);
-	AreRoadblocksOn = true; // used to enable/disable borders
+	AreRoadblocksOn = false; // used to enable/disable borders
 	CreateBorderObjects();
 
 	CreateDynamicObject(983, 382.119537, 2528.107178, 16.193573, 0.0000, 0.0000, 268.8997, -1, -1, -1, 200.0);
@@ -14998,6 +15070,25 @@ CMD:toggledm(playerid, const params[])
 
 public OnGameModeExit()
 {
+	// FCNPC STUFF
+	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
+		FCNPC_StopPlayingPlayback(TrainDriverVehicles[traindriver]);
+		DestroyVehicle(TrainDriverVehicles[traindriver]);
+		TrainDriverVehicles[traindriver] = INVALID_VEHICLE_ID;
+		FCNPC_Destroy(TrainDriverNPCs[traindriver]);
+		TrainDriverNPCs[traindriver] = INVALID_PLAYER_ID;
+		TrainDriverPlaybackCycle[traindriver] = 0;
+	}
+	for(new pilot = 0; pilot < MAX_STANDARD_NPC_PILOTS; pilot++) {
+		FCNPC_StopPlayingPlayback(PilotNPCs[pilot]);
+		DestroyVehicle(PilotVehicles[pilot]);
+		PilotVehicles[pilot] = INVALID_VEHICLE_ID;
+		FCNPC_Destroy(PilotNPCs[pilot]);
+		PilotNPCs[pilot] = INVALID_PLAYER_ID;
+		PilotPlaybackCycle[pilot] = 0;
+	}
+	// FCNPC STUFF END	
+
 	foreach(new p : Player)
 	{
 		Kick(p);
@@ -16847,6 +16938,78 @@ CMD:streamforall(playerid, const params[])
 	format(CurrentDJStream, 128, url);
 	return 1;
 }
+
+// FCNPC STUFF FUNCTIONS
+
+public FCNPC_OnFinishPlayback(npcid)
+{
+	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
+		if(npcid == TrainDriverNPCs[traindriver]) {
+			TrainDriverNextPlayback(traindriver);
+			break;
+		}
+	}
+	for(new pilot = 0; pilot < MAX_STANDARD_NPC_PILOTS; pilot++) {
+		if(npcid == PilotNPCs[pilot]) {
+			PilotNextPlayback(pilot);
+			break;
+		}
+	}
+	return 1;
+}
+
+public FCNPC_OnVehicleTakeDamage(npcid, issuerid, vehicleid, Float:amount, weaponid, Float:fX, Float:fY, Float:fZ)
+{
+	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
+		if(npcid == TrainDriverNPCs[traindriver]) {
+			return 0;
+		}
+	}
+	for(new pilot = 0; pilot < MAX_STANDARD_NPC_PILOTS; pilot++) {
+		if(npcid == PilotNPCs[pilot]) {
+			return 0;
+		}
+	}
+	return 1;
+}
+
+TrainDriverNextPlayback(index) {
+	switch(TrainDriverPlaybackCycle[index]) {
+		case 0: {
+			FCNPC_StartPlayingPlayback(TrainDriverNPCs[index], "train_ls_to_sf");
+		}
+		case 1: {
+			FCNPC_StartPlayingPlayback(TrainDriverNPCs[index], "train_sf_to_lv");
+		}
+		case 2: {
+			FCNPC_StartPlayingPlayback(TrainDriverNPCs[index], "train_lv_to_ls");
+		}
+	}
+	TrainDriverPlaybackCycle[index]++;
+	if(TrainDriverPlaybackCycle[index] == 3) {
+		TrainDriverPlaybackCycle[index] = 0;
+	}
+}
+
+PilotNextPlayback(index) {
+	switch(PilotPlaybackCycle[index]) {
+		case 0: {
+			FCNPC_StartPlayingPlayback(PilotNPCs[index], "at400_ls_to_lv");
+		}
+		case 1: {
+			FCNPC_StartPlayingPlayback(PilotNPCs[index], "at400_lv_to_sf");
+		}
+		case 2: {
+			FCNPC_StartPlayingPlayback(PilotNPCs[index], "at400_sf_to_ls");
+		}
+	}
+	PilotPlaybackCycle[index]++;
+	if(PilotPlaybackCycle[index] == 3) {
+		PilotPlaybackCycle[index] = 0;
+	}
+}
+// FCNPC END
+
 
 #if !defined TEST_ENV
 new SERVER_DOWNLOAD[] = "http://gamemodels.ls-cc.info";
@@ -22414,7 +22577,7 @@ public SessionUpdateTimerFunc(playerid)
 
 				if(surfcar != INVALID_VEHICLE_ID)
 				{
-					if(!IsVehicleBoat(surfcar))
+					if(!IsVehicleBoat(surfcar) && surfcar != 537 && surfcar != 569)
 					{
 						if(GetVehicleSpeed(surfcar) > 25.0)
 						{
@@ -22438,31 +22601,34 @@ public SessionUpdateTimerFunc(playerid)
 	{
 		#if defined ANTICHEAT
 		new vehicleid = GetPlayerVehicleID(playerid);
-		if(GetVehicleSpeed(vehicleid) > GetVehicleMaxSpeed(GetVehicleModel(vehicleid)) + 10.0)
+		if(playerid < 93) // NPC ids go 93+
 		{
-			if(AntiCheatTakeAction(playerid, false))
+			if(GetVehicleSpeed(vehicleid) > GetVehicleMaxSpeed(GetVehicleModel(vehicleid)) + 10.0)
 			{
-				new Float: X, Float: Y, Float: Z;
-				GetPlayerPos(playerid, X, Y, Z);
-
-				if((Z - LastSpeedZ[playerid] <= -0.6) == false)
+				if(AntiCheatTakeAction(playerid, false))
 				{
-					SetPVarInt(playerid, "SpeedHackWarns", GetPVarInt(playerid, "SpeedHackWarns") + 1);
+					new Float: X, Float: Y, Float: Z;
+					GetPlayerPos(playerid, X, Y, Z);
 
-					Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Possible speed hack! (%s: %d/%d km/h)", 
-						GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), 
-						GetVehicleMaxSpeed(GetVehicleModel(vehicleid)));
-
-					SendAdminMessage(sprintf("[AC] %s (%d) has possible speed hacks! (%s: %d/%d km/h)", PlayerInfo[playerid][Name], playerid, \
-					GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), GetVehicleMaxSpeed(GetVehicleModel(vehicleid))), 1);
-			
-					if(GetAdminCount(true, 2) == 0) 
+					if((Z - LastSpeedZ[playerid] <= -0.6) == false)
 					{
-						if(GetPVarInt(playerid, "SpeedHackWarns") >= 3)
+						SetPVarInt(playerid, "SpeedHackWarns", GetPVarInt(playerid, "SpeedHackWarns") + 1);
+
+						Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Possible speed hack! (%s: %d/%d km/h)", 
+							GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), 
+							GetVehicleMaxSpeed(GetVehicleModel(vehicleid)));
+
+						SendAdminMessage(sprintf("[AC] %s (%d) has possible speed hacks! (%s: %d/%d km/h)", PlayerInfo[playerid][Name], playerid, \
+						GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), GetVehicleMaxSpeed(GetVehicleModel(vehicleid))), 1);
+				
+						if(GetAdminCount(true, 2) == 0) 
 						{
-							SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for speed hacking! (0x02)");
-							Kick(playerid);
-							SetPVarInt(playerid, "SpeedHackWarns", 0);
+							if(GetPVarInt(playerid, "SpeedHackWarns") >= 3)
+							{
+								SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for speed hacking! (0x02)");
+								Kick(playerid);
+								SetPVarInt(playerid, "SpeedHackWarns", 0);
+							}
 						}
 					}
 				}
@@ -24179,6 +24345,7 @@ CMD:kick(playerid, const params[])
 	if(sscanf(params, "us[256]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] kick [target] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
+	if(target > 93) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
 	new prntStr[512];
 	format(prntStr, 512, "AdmCmd: %s was kicked%s, reason: %s", PlayerName(target, true), PlayerInfo[playerid][Anonymous] == true ? "" : sprintf(" by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])), reason);
 	foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
@@ -25113,7 +25280,7 @@ CMD:disableacc(playerid, const params[])
 	if(hours < 1 || hours > 8760) return SendClientMessageEx(playerid, COLOR_RED, "Hours must be between 1-8760 (aka 1 year)");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Hell naw nibba.");
-
+	if(target > 93) return SendClientMessageEx(playerid, -1, "you cant ban bots lil nigga");
 	new distime = (gettime() + (hours*60*60));
 
 	SendClientMessageToAllEx(COLOR_ACMD, "%s's account has been disabled for %d hours by %s, reason: %s.",\
@@ -25245,7 +25412,7 @@ CMD:ban(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	//if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
-    
+	if(target > 93) return SendClientMessageEx(playerid, -1, "you cant ban bots lil nigga");
 	Log("ban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Banned %s for %s (%d hours).", PlayerInfo[target][NameBeforeHide], reason, hours);
     Log("ban", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Banned By %s for %s (%d hours).", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 
@@ -26337,7 +26504,7 @@ CMD:ipban(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
-
+	if(target > 93) return SendClientMessageEx(playerid, -1, "you cant ban bots lil nigga");
 	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, true, 0, false, false, PlayerInfo[playerid][Anonymous]);
 	AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "IP-Banned for %s.", reason);
 
@@ -44322,6 +44489,8 @@ CMD:game(playerid, const params[])
 	}
 	else if(!strcmp(option, "roadblocks"))
 	{
+		return SendClientMessageEx(playerid, COLOR_ACMD, "Sorry, this option is temporarily disabled!"); // lazy lazy
+/*
 		if(AreRoadblocksOn)
 		{
 			admin_picked_RB = false;
@@ -44333,7 +44502,7 @@ CMD:game(playerid, const params[])
 			admin_picked_RB = true;
 			AreRoadblocksOn = true;
 			SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase roadblocks have been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
-		}
+		}*/
 	}
 	else
 	{
@@ -47025,6 +47194,17 @@ Dialog:DAMAGEEDIT_CATEGORIES(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
+CMD:sexdick(playerid){
+	for(new i = 0 ; i < 3 ; i++){ 
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Train NPC %d VW: %d", i, FCNPC_GetVirtualWorld(TrainDriverNPCs[i]));
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Pilot NPC %d VW: %d", i, FCNPC_GetVirtualWorld(PilotNPCs[i]));
+
+		FCNPC_SetVirtualWorld(TrainDriverNPCs[i], 0);
+		FCNPC_SetVirtualWorld(PilotNPCs[i], 0);
+	}
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -47750,7 +47930,8 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}NEW DAMAGES{ffffff} system that can be customized in-game when needed.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}NPC TRAINS{ffffff} that'll drive around the map - three trains right now. Players can hop on their backs too!\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}DYNAMIC DAMAGES{ffffff} system that can be customized in-game when needed.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}CUSTOMIZED EVENTS{ffffff}, administrators can now set event spawns, teams, weapons, prize and much more.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}HEADSHOT ONLY ARENA{ffffff}, Air Hangar map was chosen for that type.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/medkit & /painkillers 'buymax'{ffffff} to instantly buy maximum amount of medkits/painkillers you can carry.\n");
@@ -47764,10 +47945,12 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{ffffff} No-Olympic Swimming has been improved and it cannot be by-passed now.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug with collisions when players are set in the game by an admin or used (/joincopchase).\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where shot tag re-appear before time in (/disguise).\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Improved the 'press H to toggle driveby' system quite a bit so it now puts you in the car more realistically.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where injury tag won't disappear after getting revived by STIM bullet.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue with (/createclan) where it won't show the tag dialog.\n");
 	strcat(update, "{FF0000}[-]{ffffff} Removed MP5 from default DM arenas..\n");
 	strcat(update, "{FF0000}[-]{ffffff} Removed the 'shooting skills low' system when heavily wounded.\n");
+	strcat(update, "{FF0000}[-]{ffffff} *Temporarily* removed the roadblocks between the three cities.\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
