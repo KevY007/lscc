@@ -506,7 +506,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.4-R1"
+#define SCRIPT_VERSION             			"5.7.5"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -45321,8 +45321,8 @@ CMD:swapseats(playerid, const params[])
 			PlayerName(playerid, true), playerid, playerid);
 
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "You have sent a seat swapping request to %s (%d).", PlayerName(targetid, true), targetid);
-		ClearSwapseats[playerid] = SetTimerEx("ClearSwapSeats", 10000, false, "d", playerid);
-		ClearSwapseats[targetid] = SetTimerEx("ClearSwapSeats", 10000, false, "d", targetid);
+		ClearSwapseats[playerid] = SetTimerEx("ClearSwapSeats", 5000, false, "d", playerid);
+		ClearSwapseats[targetid] = SetTimerEx("ClearSwapSeats", 5000, false, "d", targetid);
 		
 		/*			Anti-AFK driver	by tw1tch			*/
 		new Float:driverX, Float:driverY, Float:driverZ;
