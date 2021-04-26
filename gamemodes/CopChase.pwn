@@ -2771,6 +2771,7 @@ new QuestProgress[MAX_PLAYERS][MAX_QUESTS];
 new SwappingWith[MAX_PLAYERS];
 new lastSwapTime[MAX_PLAYERS];
 new LastDisguiseTime[MAX_PLAYERS];
+new LastTokensToAll[MAX_PLAYERS];
 
 new ToyModelSelection[MAX_PLAYERS] = 0;
 new PlayerWeather[MAX_PLAYERS];
@@ -15668,14 +15669,14 @@ forward public OnPlayerViewLogs(playerid, table[], page);
 public OnPlayerViewLogs(playerid, table[], page)
 {
 	new target[64];
-	static string[1560];
+	static string[1600];
 
 	GetPVarString(playerid, "LogPlayerName", target, 64);
 
 	if(!cache_num_rows())
 		return SendClientMessageEx(playerid, COLOR_ACMD, "No logs found on '%s' for '%s'.", table, target);
 
-	format(string, 1560, "{FFFFFF}Timestamp\t{c2f8ff}Player\t{ff9999}Target\t{ffffd9}Description\n\r");
+	format(string, 1600, "{FFFFFF}Timestamp\t{c2f8ff}Player\t{ff9999}Target\t{ffffd9}Description\n\r");
 
 	new header[256], text[256], date[128], targett[64];
 	for(new i = 0; i < cache_num_rows(); i++)
@@ -44294,6 +44295,7 @@ CMD:givetokenstoall(playerid, const params[])
 	new tokensRequired = Iter_Count(Player) * cash;
 	if(cash < 1 || cash > 100000) return SendClientMessageEx(playerid, COLOR_RED, "You cannot go below 1 or 100,000.");
 	if(tokensRequired > PlayerInfo[playerid][Tokens]) return SendClientMessageEx(playerid, COLOR_RED, "You don't have %d tokens!", tokensRequired);
+	if(LastTokensToAll[playerid] > gettime())	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can use this command once every 15 seconds to prevent spam.");
 	foreach(new target : Player)
 	{
 		if(PlayerInfo[target][LoggedIn] == false) continue;
@@ -44304,6 +44306,7 @@ CMD:givetokenstoall(playerid, const params[])
 		SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s has given everyone %d tokens. You have total of %d tokens now", PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	}
 	SendClientMessageEx(playerid, COLOR_WHITE, "You have given everyone %d tokens. You now have %d left", cash, PlayerInfo[playerid][Tokens]);
+	LastTokensToAll[playerid] = gettime() + 15;
 	return 1;
 }
 
@@ -44321,13 +44324,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	GPCIBanCheck = 1;
 	    	SendAdminMessage(sprintf("GPCI Ban & Evade Checking has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s GPCI Ban & Evade Checking has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "GPCI Ban & Evade Checking has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 	    	GPCIBanCheck = 0;
 	    	SendAdminMessage(sprintf("GPCI Ban & Evade Checking has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s GPCI Ban & Evade Checking has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "GPCI Ban & Evade Checking has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -44342,13 +44345,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	ProxyCheck = 1;
 	    	SendAdminMessage(sprintf("Proxy/VPN Checking has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Proxy/VPN checking enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Proxy/VPN checking enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 	    	ProxyCheck = 0;
 	    	SendAdminMessage(sprintf("Proxy/VPN Checking has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Proxy/VPN checking disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Proxy/VPN checking disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -44358,13 +44361,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	AntiBH = 1;
 	    	SendAdminMessage(sprintf("Anti Bunny Hop has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Anti Bunny Hop enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Anti Bunny Hop enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 	    	AntiBH = 0;
 	    	SendAdminMessage(sprintf("Anti Bunny Hop has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Anti Bunny Hop disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Anti Bunny Hop disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -44374,13 +44377,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	AntiCBug = 1;
 	    	SendAdminMessage(sprintf("Anti C Bug has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Anti C Bug enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Anti C Bug enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 	    	AntiCBug = 0;
 	    	SendAdminMessage(sprintf("Anti C Bug has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Anti C Bug disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Anti C Bug disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -44390,13 +44393,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	AntiCarSurf = 1;
 	    	SendAdminMessage(sprintf("Anti Car Surf has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Anti Car Surf enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Anti Car Surf enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 	    	AntiCarSurf = 0;
 	    	SendAdminMessage(sprintf("Anti Car Surf has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Anti Car Surf disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Anti Car Surf disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -44406,13 +44409,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	AntiRam = 1;
 	    	SendAdminMessage(sprintf("Anti Car Surf has been enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Anti Car Ram enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Anti Car Ram enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 	    	AntiRam = 0;
 	    	SendAdminMessage(sprintf("Anti Car Surf has been disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Anti Car Ram disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Anti Car Ram disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -44424,7 +44427,7 @@ CMD:serveroptions(playerid, const params[])
 	    MinSpecialMapPlayers = strval(par);
 	    ReloadServerOptions();
 	    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Minimum Special Map start players has been set to %d by %s %s.", MinSpecialMapPlayers, AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-		LogInstant("Server Options", "Server", "%s Special map min players to %d by %s.", MinSpecialMapPlayers, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		LogInstant("Server Options", "Server", "Special map min players to %d by %s.", MinSpecialMapPlayers, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "ipkey"))
 	{
@@ -44434,7 +44437,7 @@ CMD:serveroptions(playerid, const params[])
 	    ReloadServerOptions();
 
 	   	SendAdminMessage(sprintf("IPStack Key has been updated by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-		LogInstant("Server Options", "Server", "%s IP Stack key updated to %s by %s.", IPSTACK_ACCESSKEY, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		LogInstant("Server Options", "Server", "IP Stack key updated to %s by %s.", IPSTACK_ACCESSKEY, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "proxykey"))
 	{
@@ -44444,7 +44447,7 @@ CMD:serveroptions(playerid, const params[])
 	    ReloadServerOptions();
 
 	   	SendAdminMessage(sprintf("Proxy Check Key has been updated by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-		LogInstant("Server Options", "Server", "%s Proxy Check key updated to %s by %s.", PROXYCHECK_ACCESSKEY, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		LogInstant("Server Options", "Server", "Proxy Check key updated to %s by %s.", PROXYCHECK_ACCESSKEY, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "slowooc"))
 	{
@@ -44452,13 +44455,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	SlowOOC = 1;
 	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("[OOC] Slow Mode has been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Slow OOC Mode enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Slow OOC Mode enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 			SlowOOC = 0;
 	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("[OOC] Slow Mode has been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-	   		LogInstant("Server Options", "Server", "%s Slow OOC Mode disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	   		LogInstant("Server Options", "Server", "Slow OOC Mode disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
 	}
@@ -44468,13 +44471,13 @@ CMD:serveroptions(playerid, const params[])
 	    {
 	    	UseExperimentalFeatures = 1;
 	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Experimental Features have been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Experimental Features enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Experimental Features enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 			UseExperimentalFeatures = 0;
 	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("Experimental Features have been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-			LogInstant("Server Options", "Server", "%s Experimental Features disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			LogInstant("Server Options", "Server", "Experimental Features disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	}
 	else if(!strcmp(option, "clancarratio"))
@@ -44485,13 +44488,13 @@ CMD:serveroptions(playerid, const params[])
 	    KillRatioForClanCar = strval(par);
 	    ReloadServerOptions();
 	    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Clan car access minimum ratio has been set to %d%% by %s %s.", floatround(KillRatioForClanCar), AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-		LogInstant("Server Options", "Server", "%s Clan car access minimum ratio to %d%% by %s.", floatround(KillRatioForClanCar), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		LogInstant("Server Options", "Server", "Clan car access minimum ratio to %d%% by %s.", floatround(KillRatioForClanCar), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "lagcheck"))
 	{
 		LagCheck = !LagCheck;
 		SendAdminMessage(sprintf("%s has %s the Lag-Check system.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), LagCheck == true ? "enabled" : "disabled"));
-		LogInstant("Server Options", "Server", "%s Lag-Check system %s by %s.", LagCheck == true ? "enabled" : "disabled", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		LogInstant("Server Options", "Server", "Lag-Check system %s by %s.", LagCheck == true ? "enabled" : "disabled", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else
 	{
@@ -45485,7 +45488,7 @@ CMD:swapseats(playerid, const params[])
 
 	SwappingWith[playerid] = targetid;
 
-	lastSwapTime[playerid] = gettime() + 10;
+	lastSwapTime[playerid] = gettime() + 5;
 
 	if(SwappingWith[targetid] != playerid) {
 
