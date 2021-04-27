@@ -34061,7 +34061,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		new pcount = 0;
 		foreach(new i : Player)
 		{
-			if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && warID[i] == -1\
+			if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(EventMembers, i) && warID[i] == -1\
 			&& !isPlayerAFK(i, 3) && GetPlayerState(i) != PLAYER_STATE_SPECTATING && PlayerInfo[i][Jailed] == 0)
 			{
 				pcount++;
@@ -34096,7 +34096,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			new AntiCrashCounter = 0;
 			foreach(new i : Player) {			
 
-				if(PlayerInfo[i][LoggedIn] == true && PlayerInfo[i][AutoJoin] == true)
+				if(PlayerInfo[i][LoggedIn] == true && !Iter_Contains(EventMembers, i) && PlayerInfo[i][AutoJoin] == true)
 				{
 					if(!isPlayerAFK(i, 3) && GetPlayerState(i) != PLAYER_STATE_SPECTATING && PlayerInfo[i][Jailed] == 0)
 					{
@@ -34165,7 +34165,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		PlayerTextDrawHide(i, StartingText[i]);
 		swimTimerStarted[i] = false;
 		gameVehicle[i] = -1;
-		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && warID[i] == -1)
+		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(EventMembers, i) && warID[i] == -1)
 		{					
 			HoldingBomb[i] = false;
 			DefusingBomb[i] = false;
