@@ -130,7 +130,7 @@ stock GetVehicleModelSeatCount(modelid) {
 #define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -222,7 +222,6 @@ new PilotPlaybackCycle[MAX_STANDARD_NPC_PILOTS] = {0, ...};
 
 new bool:TrainRobbed[MAX_VEHICLES];
 new RobbingTrain[MAX_PLAYERS];
-new TrainRobCount[MAX_PLAYERS];
 
 new TrackingTrain[MAX_PLAYERS];
 new TrackingTrainTimer[MAX_PLAYERS];
@@ -255,8 +254,6 @@ ResetAllTrainRobs(){
 	}
 	foreach(new i : Player){
 		RobbingTrain[i] = -1;
-		TrainRobCount[i] = 0;
-
 		TrackingTrain[i] = -1;
 		KillTimer(TrackingTrainTimer[i]);
 	}
@@ -11872,6 +11869,32 @@ new bool:usedGay[MAX_PLAYERS] = false;
 new FirstKiller = -1;
 new KillAssist[MAX_PLAYERS][2];
 
+// Train Robbery check
+bool:IsTrainRobGood(playerid){
+	if(PlayerInfo[playerid][currentTeam] != 2)
+	{
+		RobbingTrain[playerid] = -1;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Train robbery failed - you are no longer a fugitive!");
+		return false;
+	} 
+	if(playerWounded[playerid] > 0){
+		RobbingTrain[playerid] = -1;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Train robbery failed - You are currently wounded or dead!");
+		return false;
+	}
+	if(!IsPlayerBehindFreight(playerid))
+	{
+		RobbingTrain[playerid] = -1; 
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Train robbery failed - You are not standing on the back of a freight train!");
+		return false;
+	}
+	if(!IsPlayerConnected(playerid)){
+		RobbingTrain[playerid] = -1;
+		return false;
+	}	
+	return true;
+}
+
 public OnGameModeInit()
 {
 	ResetAllTrainRobs();
@@ -18026,19 +18049,18 @@ public OnPlayerConnect(playerid)
 	PlayerTextDrawSetProportional(playerid, visibleText[playerid], 1);
 	PlayerTextDrawSetSelectable(playerid, visibleText[playerid], 0);
 
-	ActionText[playerid] = CreatePlayerTextDraw(playerid, 350.0, 400.0, "5 seconds left to complete action.");
-	PlayerTextDrawFont(playerid, ActionText[playerid], 1);
-	PlayerTextDrawLetterSize(playerid, ActionText[playerid], 0.387500, 1.425000);
-	PlayerTextDrawTextSize(playerid, ActionText[playerid], 400.000000, 16.500000);
-	PlayerTextDrawSetOutline(playerid, ActionText[playerid], 1);
-	PlayerTextDrawSetShadow(playerid, ActionText[playerid], 0);
-	PlayerTextDrawAlignment(playerid, ActionText[playerid], 3);
+	ActionText[playerid] = CreatePlayerTextDraw(playerid, 322.333343, 370.859375, "~y~~h~Action: ~w~Using medkit...~n~~g~~h~Time left:~w~ 10 seconds");
+	PlayerTextDrawLetterSize(playerid, ActionText[playerid], 0.400000, 1.600000);
+	PlayerTextDrawTextSize(playerid, ActionText[playerid], 0.000000, 262.000000);
+	PlayerTextDrawAlignment(playerid, ActionText[playerid], 2);
 	PlayerTextDrawColor(playerid, ActionText[playerid], -1);
+	PlayerTextDrawUseBox(playerid, ActionText[playerid], 1);
+	PlayerTextDrawBoxColor(playerid, ActionText[playerid], 164);
+	PlayerTextDrawSetShadow(playerid, ActionText[playerid], 0);
+	PlayerTextDrawSetOutline(playerid, ActionText[playerid], 1);
 	PlayerTextDrawBackgroundColor(playerid, ActionText[playerid], 255);
-	PlayerTextDrawBoxColor(playerid, ActionText[playerid], 50);
-	PlayerTextDrawUseBox(playerid, ActionText[playerid], 0);
+	PlayerTextDrawFont(playerid, ActionText[playerid], 2);
 	PlayerTextDrawSetProportional(playerid, ActionText[playerid], 1);
-	PlayerTextDrawSetSelectable(playerid, ActionText[playerid], 0);
 
 	StartingText[playerid] = CreatePlayerTextDraw(playerid, 600.0, 230.0, "Starting in ~g~5.");
 	PlayerTextDrawFont(playerid, StartingText[playerid], 2);
@@ -19510,10 +19532,40 @@ public PlayerActionTimer(playerid, action_type, target)
 {
 	if(ActionTime[playerid] > 0)
 	{
+		switch(action_type){
+			case 11:
+			{
+				if(!IsTrainRobGood(playerid))
+				{
+					ActionTime[playerid] = -1;
+					KillTimer(ActionTimer[playerid]);
+					PlayerTextDrawHide(playerid, ActionText[playerid]);	
+					return 1;				
+				}
+			}
+		}
+
+		new ActionName[32];
+		switch(action_type){
+			case 0: format(ActionName, sizeof(ActionName), "Using medkit.");
+			case 1: format(ActionName, sizeof(ActionName), "Lockpicking vehicle.");
+			case 2: format(ActionName, sizeof(ActionName), "Repairing vehicle.");
+			case 3: format(ActionName, sizeof(ActionName), "Replacing tires.");
+			case 4: format(ActionName, sizeof(ActionName), "Reviving teammate.");
+			case 5: format(ActionName, sizeof(ActionName), "Hotwiring vehicle.");
+			case 6: format(ActionName, sizeof(ActionName), "Defusing carbomb.");
+			case 7: format(ActionName, sizeof(ActionName), "Robbing vehicle.");
+			case 8: format(ActionName, sizeof(ActionName), "Robbing dead cop.");
+			case 9: format(ActionName, sizeof(ActionName), "Robbing property.");
+			case 10: format(ActionName, sizeof(ActionName), "Robbing a corpse.");
+			case 11: format(ActionName, sizeof(ActionName), "Robbing the train.");
+			default: format(ActionName, sizeof(ActionName), "Unknown Action (%d).", action_type);
+		}
+
 		ActionTime[playerid]--;
 		PlayerTextDrawShow(playerid, ActionText[playerid]);
-		if(ActionTime[playerid] > 5) PlayerTextDrawSetString(playerid, ActionText[playerid], sprintf("~r~%d ~w~seconds left to complete action.~n~Use ~r~/cancel ~w~to stop action.", ActionTime[playerid]+1));
-		else PlayerTextDrawSetString(playerid, ActionText[playerid], sprintf("~g~%d ~w~seconds left to complete action.~n~Use ~r~/cancel ~w~to stop action.", ActionTime[playerid]+1));
+		if(ActionTime[playerid] > 5) PlayerTextDrawSetString(playerid, ActionText[playerid], sprintf("~y~~h~Action: ~w~%s.~n~~r~~h~Time left:~w~ %d seconds", ActionName, ActionTime[playerid]+1));
+		else PlayerTextDrawSetString(playerid, ActionText[playerid], sprintf("~y~~h~Action: ~w~%s.~n~~g~~h~Time left:~w~ %d seconds", ActionName, ActionTime[playerid]+1));
 	}
 	else if(ActionTime[playerid] == 0)
 	{
@@ -19607,6 +19659,7 @@ public PlayerActionTimer(playerid, action_type, target)
 				{
 					new vehicleid = GetPVarInt(playerid, "RepairingTires");
 					RepairVehicleTires(vehicleid);
+					SendClientMessageEx(playerid, COLOR_GREEN, "[TIREKIT] {FFFFFF}You replaced the tires on the vehicle!");
 					return 1;
 				}
 				case 4:
@@ -20276,6 +20329,44 @@ public PlayerActionTimer(playerid, action_type, target)
 					ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop", 4.1, 0, 1, 1, 1, 0, 1);
 					ShowPlayerCorpseInventory(playerid, target);
 					return 1;
+				}
+				case 11:
+				{
+					GivePlayerTokens(playerid, 1000);
+					PlayerInfo[playerid][Score] += 10;
+					ShowPlayerRewards(playerid, "+1000 TOKENS~n~+10 SCORE", 3000);
+
+					SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You robbed 1000 tokens from the train and got 10 score!");
+					new bool:chance = (random(100) > 75);
+					if(chance){
+						GivePlayerWeapon(playerid, 34, 50);
+						SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You also found a Sniper Rifle in one of the crates!");
+					}
+
+					new zone[156];
+					new Float:fuckpos[3];
+					GetPlayerPos(playerid, fuckpos[0], fuckpos[1], fuckpos[2]);
+					GetCoord2DZone(fuckpos[0], fuckpos[1], zone, 156);
+
+					foreach(new f : Fugitives){
+						if(f != playerid){
+							if(IsPlayerBehindFreight(f)){
+								if(IsPlayerInRangeOfPoint(f, 80.0, fuckpos[0], fuckpos[1], fuckpos[2])){
+									GivePlayerTokens(f, 500);
+									PlayerInfo[f][Score] += 5;
+									ShowPlayerRewards(f, "+500 TOKENS~n~+5 SCORE", 3000);
+									SendClientMessageEx(f, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You helped %s rob the train and received 500 tokens and 5 score as a cut!!", PlayerName(playerid));
+								}
+							}
+						}
+					}
+
+					SendClientMessageToAllEx(COLOR_ACMD, "[#]{ffffff} %s has successfully robbed a train currently in %s!", PlayerName(playerid), zone);
+
+					ClearAnimations(playerid);
+					TrainRobbed[target] = true;
+					RobbingTrain[playerid] = -1;
+					return 1;					
 				}
 			}
 		}
@@ -36227,10 +36318,12 @@ CMD:robtrain(playerid){
 
 	SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You are now robbing the train. Please stay near it or else you will fail!");
 	SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} This will take 30 seconds!");
-	TrainRobCount[playerid] = 30;
-	GameTextForPlayer(playerid, sprintf("~g~~h~Train robbery: ~w~%d seconds", TrainRobCount[playerid]), 1000, 4);
+
 	Action(playerid, "starts opening the cargo on the back of the train and steals the valuables.");
-	SetTimerEx("TrainRobberyTimer", 1000, false, "iii", playerid, TrainRobCount[playerid], trainid);
+
+	ActionTime[playerid] = 30;
+	cancelledAction[playerid] = false;
+	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 11, trainid);
 
 	new zone[156];
 	new Float:fuckpos[3];
@@ -36319,77 +36412,6 @@ public TrackTrainForPlayer(playerid, trainid){
 	SetPlayerRaceCheckpoint(playerid, 2, fuckpos[0], fuckpos[1], fuckpos[2], fuckpos[0], fuckpos[1], fuckpos[2], 10.0);
 	return 1;
 }
-
-forward TrainRobberyTimer(playerid, count, train);
-public TrainRobberyTimer(playerid, count, train){
-
-	if(PlayerInfo[playerid][currentTeam] != 2)
-	{
-		RobbingTrain[playerid] = -1;
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Train robbery failed - you are no longer a fugitive!");
-	} 
-	if(playerWounded[playerid] > 0){
-		RobbingTrain[playerid] = -1;
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Train robbery failed - You are currently wounded or dead!");
-	}
-	if(!IsPlayerBehindFreight(playerid))
-	{
-		RobbingTrain[playerid] = -1; 
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Train robbery failed - You are not standing on the back of a freight train!");
-	}
-	if(!IsPlayerConnected(playerid)){
-		RobbingTrain[playerid] = -1;
-		return 0;
-	}
-
-	if(count <= 0){
-		GivePlayerTokens(playerid, 1000);
-		PlayerInfo[playerid][Score] += 10;
-		ShowPlayerRewards(playerid, "+1000 TOKENS~n~+10 SCORE", 3000);
-
-		SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You robbed 1000 tokens from the train and got 10 score!");
-		new bool:chance = (random(100) > 75);
-		if(chance){
-			GivePlayerWeapon(playerid, 34, 50);
-			SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You also found a Sniper Rifle in one of the crates!");
-		}
-
-		new zone[156];
-		new Float:fuckpos[3];
-		GetPlayerPos(playerid, fuckpos[0], fuckpos[1], fuckpos[2]);
-		GetCoord2DZone(fuckpos[0], fuckpos[1], zone, 156);
-
-		foreach(new f : Fugitives){
-			if(f != playerid){
-				if(IsPlayerBehindFreight(f)){
-					if(IsPlayerInRangeOfPoint(f, 80.0, fuckpos[0], fuckpos[1], fuckpos[2])){
-						GivePlayerTokens(f, 500);
-						PlayerInfo[f][Score] += 5;
-						ShowPlayerRewards(f, "+500 TOKENS~n~+5 SCORE", 3000);
-						SendClientMessageEx(f, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You helped %s rob the train and received 500 tokens and 5 score as a cut!!", PlayerName(playerid));
-					}
-				}
-			}
-		}
-
-		SendClientMessageToAllEx(COLOR_ACMD, "[#]{ffffff} %s has successfully robbed a train currently in %s!", PlayerName(playerid), zone);
-
-		ClearAnimations(playerid);
-		TrainRobbed[train] = true;
-		RobbingTrain[playerid] = -1;
-		return 1;
-	}
-	else
-	{
-		TrainRobCount[playerid]--;
-		if(TrainRobCount[playerid] == 28) ClearAnimations(playerid); // clearing the robbing anim after 2 seconds
-		GameTextForPlayer(playerid, sprintf("~g~~h~Train robbery: ~w~%d seconds", TrainRobCount[playerid]), 1000, 4);
-		SetTimerEx("TrainRobberyTimer", 1000, false, "iii", playerid, TrainRobCount[playerid], train);	
-		return 1;	
-	}
-}
-
-
 
 CMD:robbank(playerid)
 {
@@ -48221,8 +48243,10 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}CUSTOMIZED EVENTS{ffffff}, administrators can now set event spawns, teams, weapons, prize and much more.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}HEADSHOT ONLY ARENA{ffffff}, Air Hangar map was chosen for that type.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/medkit & /painkillers 'buymax'{ffffff} to instantly buy maximum amount of medkits/painkillers you can carry.\n");
+	strcat(update, "{00FF00}[+]{ffffff} {ffff00}/rob is now universal{ffffff}, meaning you can use /rob to rob cars, players, interiors, trains, etc.\n");
 	strcat(update, "{00FF00}[+]{ffffff} PacketLoss check was added. If the player has a high packetloss, server will give warnings then kick him (if packetloss is higher than 10.00).\n");
 	strcat(update, "{00FF00}[+]{ffffff} {ffff00}(/savep){ffffff} and {ffff00}(/gotop){ffffff} for Trial Admins+.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added a new UI that will now show which action you're performing (e.g. using medkit) and how much time is left till end.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Alias (/sc) for (/squad).\n");
     strcat(update, "{00FF00}[+]{ffffff} Swap seats are automatically accepted if you send the driver an offer and he doesn't move nor respond. (At the beginning of round only)\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used when copchase percentage is 60 or higher.\n");
