@@ -1541,6 +1541,8 @@ CreateV557Mapping(){
     alhambra = CreateDynamicObjectEx(1432, 1893.154663, -1713.671630, 12.663552, 0.000000, 0.000000, 180.000000, 300.00, 300.00);
 
     */
+
+    /*
     // Market Station
     new marketstation;
     marketstation = CreateDynamicObjectEx(970, 825.809570, -1337.390380, 13.076870, 0.000000, 0.000000, 0.000000, 500.00, 500.00); 
@@ -1910,17 +1912,17 @@ CreateV557Mapping(){
     CreateDynamicObjectEx(11414, -2324.35669, 1666.72571, 4.02732,   0.00000, 0.00000, -37.86000, 1000.0, 1000.0);
     CreateDynamicObjectEx(11414, -2447.16064, 1755.44714, 4.02732,   0.00000, 0.00000, -37.86000, 1000.0, 1000.0);
     CreateDynamicObjectEx(11414, -2432.60962, 1684.95337, 4.02732,   0.00000, 0.00000, -37.86000, 1000.0, 1000.0);
-
+*/
 	return 1;
 }
 InitV557Mapping(playerid){
-
+/*
     // Market Station
     RemoveBuildingForPlayer(playerid, 5772, 814.687, -1364.109, 4.484, 0.250);
     RemoveBuildingForPlayer(playerid, 5985, 814.687, -1364.109, 4.484, 0.250);
     RemoveBuildingForPlayer(playerid, 5773, 837.414, -1361.219, 10.031, 0.250);
     RemoveBuildingForPlayer(playerid, 5950, 837.414, -1361.219, 10.031, 0.250);
-
+*/
     /*
     // Alhambra replacement einmalig 5.6
     RemoveBuildingForPlayer(playerid, 5544, 1873.742, -1682.476, 34.796, 0.250);

@@ -48264,6 +48264,7 @@ CMD:update(playerid)
 	strcat(update, "{FF0000}[-]{ffffff} Removed MP5 from default DM arenas..\n");
 	strcat(update, "{FF0000}[-]{ffffff} Removed the 'shooting skills low' system when heavily wounded.\n");
 	strcat(update, "{FF0000}[-]{ffffff} *Temporarily* removed the roadblocks between the three cities.\n");
+	strcat(update, "{FF0000}[-]{ffffff} Removed Market Station mapping temporarily (will be replaced with smth better).\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
