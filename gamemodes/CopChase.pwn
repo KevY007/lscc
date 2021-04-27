@@ -8083,9 +8083,11 @@ new CanNinjaJackWarnBeSent[MAX_PLAYERS] = true;
 
 public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 {
-	if(playerid < 93){
-		if(GetVehicleModel(vehicleid) == 537 || GetVehicleModel(vehicleid) == 569){
-			if(ispassenger == 1 || ispassenger == 0)
+	if(!IsPlayerNPC(playerid))
+	{
+		if(GetVehicleModel(vehicleid) == 537 || GetVehicleModel(vehicleid) == 569)
+		{
+			if(ispassenger == 1)
 			{
 				SendClientMessageEx(playerid, COLOR_ME2, "* The train doors are locked, you cannot enter it! *");
 
