@@ -43530,9 +43530,9 @@ CMD:joinevent(playerid)
 		}
 		else
 		{
-			new team = randomEx(3, 4);
-			SetPlayerTeam(playerid, team);
-			if(team == 3)
+			new team = randomEx(0, 1);
+			PlayerEventTeam[playerid] = team;
+			if(PlayerEventTeam[playerid] == 0)
 			{
 				EventTeam[0]++;
 				SetPlayerPos(playerid, EventSpawn[0][0], EventSpawn[0][1], EventSpawn[0][2]);
@@ -43540,9 +43540,8 @@ CMD:joinevent(playerid)
 				SetPlayerInterior(playerid, floatround(EventSpawn[0][4])); // sadly gotta use floatround to prevent wrong argument type
 				GameTextForPlayer(playerid, "~r~Red Team", 5000, 6);
 				SetPlayerColor(playerid, 0xc51616FF);
-				PlayerEventTeam[playerid] = 0;
 			}
-			else if(team == 4)
+			else if(PlayerEventTeam[playerid] == 1)
 			{
 				EventTeam[1]++;
 				SetPlayerPos(playerid, EventSpawn[1][0], EventSpawn[1][1], EventSpawn[1][2]);
@@ -43550,7 +43549,6 @@ CMD:joinevent(playerid)
 				SetPlayerInterior(playerid, floatround(EventSpawn[1][4])); // sadly gotta use floatround to prevent wrong argument type
 				GameTextForPlayer(playerid, "~b~Blue Team", 5000, 6);
 				SetPlayerColor(playerid, 0x0e69e5FF);
-				PlayerEventTeam[playerid] = 1;
 			}
 			else
 			{
