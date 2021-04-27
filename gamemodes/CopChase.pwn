@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -1513,12 +1513,15 @@ new bool:diedInWar[MAX_PLAYERS] = false;
 new ClanTimer[MAX_WARS]; // clan war handler
 
 // ----- EVENT STUFF -----
+#define MAX_EVENT_DM_SPAWNS	20
+
 new EventType = -1;
 new EventTimer;
 new EventWeapon[5] = 0;
 new Float:EventSpawn[2][5];
-new Float:EventDM[5][5];
-new bool:DMSpawnSet[5] = false;
+new Float:EventDM[MAX_EVENT_DM_SPAWNS][5];
+new LastDMSpawn = 0;
+new bool:DMSpawnSet[MAX_EVENT_DM_SPAWNS] = false;
 new PlayerEventTeam[MAX_PLAYERS] = -1;
 new EventTeam[2] = 0;
 new bool:EventTeamSpawn[2] = false;
@@ -43404,7 +43407,7 @@ CMD:eventspawn(playerid, const params[])
 	if(EventType == 0)
 	{
 		if(sscanf(params, "i", spawnid))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] eventspawn (spawnid)");
-		if(spawnid < 0 || spawnid > 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Maximum spawn ID is 4 and minimum is 0.");
+		if(spawnid < 0 || spawnid > MAX_EVENT_DM_SPAWNS-1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Maximum spawn ID is %d and minimum is 0.", MAX_EVENT_DM_SPAWNS);
 
 		GetPlayerPos(playerid, pX, pY, pZ);
 		GetPlayerFacingAngle(playerid, pA);
@@ -43475,7 +43478,6 @@ CMD:joinevent(playerid)
 			GivePlayerWeapon(playerid, EventWeapon[i], 250);
 		}
 	}
-	new spawnid[5];
 	inEvent[playerid] = true;
 	SetPlayerHealth(playerid, EventHP);
 	SetPlayerArmour(playerid, EventAR);
@@ -43483,19 +43485,19 @@ CMD:joinevent(playerid)
 	{
 		if(EventSettings[4] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Contact who hosted the event because spawns are not set!");
 
-		new count = 0;
-		for(new i = 0; i < 5; i++)
+		new id = 0;
+		if(LastDMSpawn > MAX_EVENT_DM_SPAWNS-1){ id = 0; LastDMSpawn = 0; }
+		else
 		{
-			if(DMSpawnSet[i] == true)
-			{
-				spawnid[count] = i;
-				count++;
+			if(DMSpawnSet[LastDMSpawn] == true){ 
+				id = LastDMSpawn; 
+				LastDMSpawn++; 
 			}
-		}
-		new id = randomEx(0, 4);
-		while(DMSpawnSet[id] == false)
-		{
-			id = randomEx(0, 4);
+			else
+			{
+				id = 0;
+				LastDMSpawn = 0;
+			}
 		}
 		SetPlayerPos(playerid, EventDM[id][0], EventDM[id][1], EventDM[id][2]);
 		SetPlayerFacingAngle(playerid, EventDM[id][3]);
@@ -43800,7 +43802,8 @@ Dialog:EVENT_PRIZE(playerid, response, listitem, inputtext[])
 	{
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The value must be numeric.");
 	}
-	if(EventPrize < 500 || EventPrize > 2500)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The value must be between 500 and 2500.");
+	new tempPrize = strval(inputtext);
+	if(tempPrize < 500 || tempPrize > 2500)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The value must be between 500 and 2500.");
 	ShowEventDialog(playerid);
 	EventPrize = strval(inputtext);
 	EventSettings[5] = true;
@@ -47346,7 +47349,7 @@ Dialog:DAMAGE_EDITDMG(playerid, response, listitem, inputtext[])
 		case 1:
 		{
 			W_DMG[gun][W_Penetration] = finalValue;
-			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "> You have changed %s's penetraton to %.2f.", GetWeaponNameEx(gun), finalValue);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "> You have changed %s's penetration to %.2f.", GetWeaponNameEx(gun), finalValue);
 		}
 		case 2:
 		{
