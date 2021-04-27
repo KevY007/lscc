@@ -14770,6 +14770,11 @@ CMD:lobby(playerid, const params[])
 	SetWantedLevel(playerid, 0);
 	PlayerInfo[playerid][inGame] = false;
 	PlayerInfo[playerid][currentTeam] = 0;
+	inEvent[playerid] = false;
+	Iter_Remove(EventMembers, playerid);
+	if(PlayerEventTeam[playerid] == 0)	EventTeam[0]--;
+	else if(PlayerEventTeam[playerid] == 1)	EventTeam[1]--;
+	else PlayerEventTeam[playerid] = -1;
 	Iter_Remove(Fugitives, playerid);
 
 	Iter_Remove(DerbyPlayers, playerid);
@@ -43998,6 +44003,16 @@ public CheckEventProgress()
 		print("An error happened to a custom event, looks like no one is alive."); // debug msg
 		StopEvent();
 		return 1;
+	}
+	// extra checking if player isn't in event
+	foreach(new e : EventMembers)
+	{
+		new vw = GetPlayerVirtualWorld(e);
+		if(vw != 569)
+		{
+			inEvent[e] = false;
+			Iter_Remove(EventMembers, e);
+		}
 	}
 
 	if(EventType == 0)
