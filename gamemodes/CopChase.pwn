@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -8092,9 +8092,9 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 				SendClientMessageEx(playerid, COLOR_ME2, "* The train doors are locked, you cannot enter it! *");
 
 				ClearAnimations(playerid);
-				new Float:alah[3];
-				GetPlayerPos(playerid, alah[0], alah[1], alah[2]);
-				SetPlayerPos(playerid, alah[0], alah[1], alah[2]+0.05);
+				//new Float:alah[3];
+				//GetPlayerPos(playerid, alah[0], alah[1], alah[2]);
+				//SetPlayerPos(playerid, alah[0], alah[1], alah[2]+0.05);
 				SetCameraBehindPlayer(playerid);
 
 				return 0;
