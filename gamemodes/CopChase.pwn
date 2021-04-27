@@ -224,6 +224,9 @@ new bool:TrainRobbed[MAX_VEHICLES];
 new RobbingTrain[MAX_PLAYERS];
 new TrainRobCount[MAX_PLAYERS];
 
+new TrackingTrain[MAX_PLAYERS];
+new TrackingTrainTimer[MAX_PLAYERS];
+
 GetNearestTrain(playerid){
 
 	new Float:npcX, Float:npcY, Float:npcZ;
@@ -253,6 +256,9 @@ ResetAllTrainRobs(){
 	foreach(new i : Player){
 		RobbingTrain[i] = -1;
 		TrainRobCount[i] = 0;
+
+		TrackingTrain[i] = -1;
+		KillTimer(TrackingTrainTimer[i]);
 	}
 	return 1;
 }
@@ -4040,6 +4046,16 @@ public OnPlayerExitVehicle(playerid, vehicleid)
 
 public OnPlayerEnterRaceCheckpoint(playerid)
 {
+	if(PlayerInfo[playerid][currentTeam] == 1){
+		if(TrackingTrain[playerid] != -1){
+			DisablePlayerRaceCheckpoint(playerid);
+			KillTimer(TrackingTrainTimer[playerid]);
+			TrackingTrain[playerid] = -1;
+			SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN TRACKER]{ffffff} You successfully located the train. Tracking has been stopped.");	
+			return 1;		
+		}
+	}
+
 	if(inRace[playerid] > -1)
 	{
 		new arena = inRace[playerid];
@@ -36199,6 +36215,12 @@ CMD:robtrain(playerid){
 	if(TrainRobbed[trainid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}This train was already robbed!");
 	if(!IsPlayerBehindFreight(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be standing on the back of a train!");
 	
+	foreach(new f : Fugitives){
+		if(RobbingTrain[f] == trainid){
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Your teammate, %s, is robbing this train already! Stay with them to receive some loot!", PlayerName(f));
+		}
+	}
+
 	RobbingTrain[playerid] = trainid;
 	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop", 4.1, 0, 1, 1, 1, 0, 1);
 	SetVehicleParamsEx(trainid, 1, 1, 0, 1, 0, 0, 1);
@@ -36215,7 +36237,7 @@ CMD:robtrain(playerid){
 	GetPlayerPos(playerid, fuckpos[0], fuckpos[1], fuckpos[2]);
 	GetCoord2DZone(fuckpos[0], fuckpos[1], zone, 156);
 
-	foreach(new f : Player){
+	foreach(new f : Fugitives){
 		if(f != playerid){
 			if(IsPlayerBehindFreight(f)){
 				if(IsPlayerInRangeOfPoint(f, 80.0, fuckpos[0], fuckpos[1], fuckpos[2])){
@@ -36225,9 +36247,79 @@ CMD:robtrain(playerid){
 		}
 	}
 
-	foreach(new c : Cops) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Someone is robbing a train currently located at %s.", zone);
+	foreach(new c : Cops) 
+	{
+		SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Someone is robbing a train currently located at %s.", zone);
+		SendClientMessageEx(c, COLOR_GREEN, "[TIP]{ffffff} You can use {ffff00}/tracktrain %d (/tt %d){ffffff} to track the train's position.", trainid, trainid);
+	}
 	return 1;
 }
+
+CMD:tt(playerid, const params[]) return cmd_tracktrain(playerid, params);
+CMD:tracktrain(playerid, const params[])
+{
+	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a cop to use this!");
+
+	new trainid;
+	if(sscanf(params, "i", trainid))
+	{
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] tracktrain (Train ID)");
+		new zone[156];
+		new Float:fuckpos[3];
+		for(new i = 0 ; i < MAX_STANDARD_NPC_TRAINDRIVERS ; i++){
+			GetVehiclePos(TrainDriverVehicles[i], fuckpos[0], fuckpos[1], fuckpos[2]);
+			GetCoord2DZone(fuckpos[0], fuckpos[1], zone, 156);
+			SendClientMessageEx(playerid, 0x9999FFFF, "Train ID: {ffffff}%d {FFFF00}| {9999FF}Location: {ffffff}%s", TrainDriverVehicles[i], zone);
+		}
+		return 1;
+	}
+	if(trainid == -1){
+		DisablePlayerRaceCheckpoint(playerid);
+		KillTimer(TrackingTrainTimer[playerid]);
+		TrackingTrain[playerid] = -1;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[TRAIN TRACKER]{ffffff} You stopped tracking the train.");
+		return 1;
+	}
+	if(TrackingTrain[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already tracking a train! (/tt -1 to stop)");
+
+	
+	new bool:passcmd = false;
+	for(new i = 0 ; i < MAX_STANDARD_NPC_TRAINDRIVERS ; i++){
+		if(TrainDriverVehicles[i] == trainid){ passcmd = true; break; }
+	}
+	if(!passcmd) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Train with that ID was not found! Use /tt without parameters to find out train IDs");
+	if(!IsValidVehicle(trainid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}That train does not exist (destroyed)!");
+
+	new Float:fuckpos[3];
+	GetVehiclePos(trainid, fuckpos[0], fuckpos[1], fuckpos[2]);
+	SetPlayerRaceCheckpoint(playerid, 2, fuckpos[0], fuckpos[1], fuckpos[2], fuckpos[0], fuckpos[1], fuckpos[2], 10.0);
+
+	TrackingTrain[playerid] = trainid;
+	TrackingTrainTimer[playerid] = SetTimerEx("TrackTrainForPlayer", 5000, true, "ii", playerid, trainid);
+	SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN TRACKER]{ffffff} You are now tracking train line {ffff00}SA-%d{ffffff}.", trainid);
+	return 1;
+}
+forward TrackTrainForPlayer(playerid, trainid);
+public TrackTrainForPlayer(playerid, trainid){
+	if(PlayerInfo[playerid][currentTeam] != 1)
+	{
+		KillTimer(TrackingTrainTimer[playerid]);
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Train tracking stopped - you are no longer a cop!");
+	}
+	if(TrackingTrain[playerid] == -1 || !IsValidVehicle(trainid))
+	{
+		DisablePlayerRaceCheckpoint(playerid);
+		KillTimer(TrackingTrainTimer[playerid]);
+		TrackingTrain[playerid] = -1;		
+		return 1; 
+	}
+
+	new Float:fuckpos[3];
+	GetVehiclePos(trainid, fuckpos[0], fuckpos[1], fuckpos[2]);
+	SetPlayerRaceCheckpoint(playerid, 2, fuckpos[0], fuckpos[1], fuckpos[2], fuckpos[0], fuckpos[1], fuckpos[2], 10.0);
+	return 1;
+}
+
 forward TrainRobberyTimer(playerid, count, train);
 public TrainRobberyTimer(playerid, count, train){
 
@@ -36267,7 +36359,7 @@ public TrainRobberyTimer(playerid, count, train){
 		GetPlayerPos(playerid, fuckpos[0], fuckpos[1], fuckpos[2]);
 		GetCoord2DZone(fuckpos[0], fuckpos[1], zone, 156);
 
-		foreach(new f : Player){
+		foreach(new f : Fugitives){
 			if(f != playerid){
 				if(IsPlayerBehindFreight(f)){
 					if(IsPlayerInRangeOfPoint(f, 80.0, fuckpos[0], fuckpos[1], fuckpos[2])){
@@ -36290,6 +36382,7 @@ public TrainRobberyTimer(playerid, count, train){
 	else
 	{
 		TrainRobCount[playerid]--;
+		if(TrainRobCount[playerid] == 28) ClearAnimations(playerid); // clearing the robbing anim after 2 seconds
 		GameTextForPlayer(playerid, sprintf("~g~~h~Train robbery: ~w~%d seconds", TrainRobCount[playerid]), 1000, 4);
 		SetTimerEx("TrainRobberyTimer", 1000, false, "iii", playerid, TrainRobCount[playerid], train);	
 		return 1;	
@@ -51335,6 +51428,22 @@ Dialog:TOOLSHOP(playerid, response, listitem, inputtext[])
 	}
 }
 
+bool:IsPlayerBehindAnyVehicle(playerid){
+	new car = GetClosestVehicle(playerid, 6.5);
+	if(!IsValidVehicle(playerid)) return false;
+	printf("Nearest Vehicle is %d", car);
+	//---------------
+	new Float:vPos[3];
+	GetPosBehindVehicle(car, vPos[0], vPos[1], vPos[2]);
+	if(IsPlayerInRangeOfPoint(playerid, 2.3, vPos[0], vPos[1], vPos[2])) 
+	{
+		printf("Nigga is near car, returning true");
+		return true;
+	}
+	//---------------
+	return false;
+}
+
 CMD:robcar(playerid)
 {
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be a fugitive to use this!");
@@ -51374,6 +51483,18 @@ CMD:robcar(playerid)
 	return 1;
 }
 
+bool:IsPlayerNearRobbableCorpse(playerid){
+	foreach(new c : Corpses)
+	{
+		if(IsPlayerInRangeOfPoint(playerid, 2.0, CorpseData[c][cX], CorpseData[c][cY], CorpseData[c][cZ])
+		&& GetPlayerVirtualWorld(playerid) == CorpseData[c][cVw] && !CorpseData[c][Destroyed])
+		{
+			return true;
+		}
+	}		
+	return false;
+}
+
 CMD:view(playerid)
 {
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be in copchase to use this!");
@@ -51391,14 +51512,46 @@ CMD:view(playerid)
 	return 1;
 }
 
-CMD:steal(playerid, const params[])
+bool:IsPlayerNearRobbableBody(playerid){
+	new Float:lowestDist = 20000.0, Float:dist = 0.0;
+	new lowestDistPlayer = -1;
+	new Float:pX, Float:pY, Float:pZ;
+	GetPlayerPos(playerid, pX, pY, pZ);
+	foreach(new rob : Cops)
+	{
+		if(IsPlayerInRangeOfPoint(rob, 2.0, pX, pY, pZ))
+		{
+			dist = GetDistanceBetweenPlayers(playerid, rob);
+			if(dist < lowestDist){ lowestDist = dist; lowestDistPlayer = rob; }
+		}
+	}
+	if(lowestDistPlayer == -1) return false;
+	return true;
+}
+
+CMD:steal(playerid)
 {
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You must be a fugitive to use this!");
 	if(ActionTime[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are performing another action at the moment!");
 	if(playerWounded[playerid] > 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are injured or dead!");
 	if(isRobbingPlayer[playerid] != -1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are already robbing someone!");
+
 	new target = INVALID_PLAYER_ID;
-	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] steal [PlayerID/PartOfNmae]");
+	new Float:lowestDist = 20000.0, Float:dist = 0.0;
+	new lowestDistPlayer = -1;
+	new Float:pX, Float:pY, Float:pZ;
+	GetPlayerPos(playerid, pX, pY, pZ);
+	foreach(new rob : Cops)
+	{
+		if(IsPlayerInRangeOfPoint(rob, 2.0, pX, pY, pZ))
+		{
+			dist = GetDistanceBetweenPlayers(playerid, rob);
+			if(dist < lowestDist){ lowestDist = dist; lowestDistPlayer = rob; }
+		}
+	}
+	if(lowestDistPlayer == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There are no dead cops to steal from near you!");
+	target = lowestDistPlayer;
+	
 	if(playerid == target) return SendClientMessage(playerid, COLOR_ACMD, "You're a funny one, aren'y you?");
 	if(!IsPlayerConnected(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Invalid player ID!");
 	if(PlayerInfo[target][currentTeam] != 1) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can only rob cops!");
@@ -51600,7 +51753,63 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
-CMD:rob(playerid)
+
+bool:IsPlayerInRobInterior(playerid)
+{
+	if(PlayerInfo[playerid][InsideTp] != -1){
+		new tp = PlayerInfo[playerid][InsideTp];
+		if(TeleportInfo[tp][TeleportType] > 0){
+			if(!isTeleportRobbed[tp]){
+				foreach(new i : Fugitives)
+				{
+					if(isRobbingTeleport[i] == tp)
+					{
+						return false;
+					}
+				}	
+				return true;			
+			}
+		}
+	}
+	return false;
+}
+
+CMD:rob(playerid){
+	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a fugitive to use this!");
+
+	if(IsPlayerBehindFreight(playerid)){
+		cmd_robtrain(playerid);
+	}
+	else if(IsPlayerInRobInterior(playerid)){
+		cmd_robint(playerid);
+	}
+	else if(IsPlayerBehindAnyVehicle(playerid)){
+		cmd_robcar(playerid);
+	}
+	else if(IsPlayerNearRobbableBody(playerid)){
+		cmd_steal(playerid);
+	}
+	else if(IsPlayerNearRobbableCorpse(playerid)){
+		cmd_view(playerid);
+	}
+	else if(gameMap == GMAP_BANKROB){
+		cmd_robbank(playerid);
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are not near anything that is robbable!");
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "All robbery commands: ");
+		SendClientMessageEx(playerid, -1, "/robtrain -> Rob a train if on the back of it.");
+		SendClientMessageEx(playerid, -1, "/robint -> Rob a property if inside one.");
+		SendClientMessageEx(playerid, -1, "/robcar -> Rob a police car if standing behind it.");
+		SendClientMessageEx(playerid, -1, "/steal -> Steal stuff from dead police officers.");
+		SendClientMessageEx(playerid, -1, "/view -> View the contents of a corpse to steal.");
+		SendClientMessageEx(playerid, -1, "/robbank -> Used in Bank Robbery event to rob bank, heist leader only.");
+	}
+	return 1;
+}
+
+CMD:robint(playerid)
 {
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase!");
 	if(ActionTime[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already performing an action, please wait or /cancel!");
