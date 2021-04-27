@@ -51430,14 +51430,12 @@ Dialog:TOOLSHOP(playerid, response, listitem, inputtext[])
 
 bool:IsPlayerBehindAnyVehicle(playerid){
 	new car = GetClosestVehicle(playerid, 6.5);
-	if(!IsValidVehicle(playerid)) return false;
-	printf("Nearest Vehicle is %d", car);
+	if(!IsValidVehicle(car)) return false;
 	//---------------
 	new Float:vPos[3];
 	GetPosBehindVehicle(car, vPos[0], vPos[1], vPos[2]);
 	if(IsPlayerInRangeOfPoint(playerid, 2.3, vPos[0], vPos[1], vPos[2])) 
 	{
-		printf("Nigga is near car, returning true");
 		return true;
 	}
 	//---------------
@@ -51778,34 +51776,33 @@ CMD:rob(playerid){
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a fugitive to use this!");
 
 	if(IsPlayerBehindFreight(playerid)){
-		cmd_robtrain(playerid);
+		return cmd_robtrain(playerid);
 	}
-	else if(IsPlayerInRobInterior(playerid)){
-		cmd_robint(playerid);
+	if(IsPlayerInRobInterior(playerid)){
+		return cmd_robint(playerid);
 	}
-	else if(IsPlayerBehindAnyVehicle(playerid)){
-		cmd_robcar(playerid);
+	if(IsPlayerBehindAnyVehicle(playerid)){
+		return cmd_robcar(playerid);
 	}
-	else if(IsPlayerNearRobbableBody(playerid)){
-		cmd_steal(playerid);
+	if(IsPlayerNearRobbableBody(playerid)){
+		return cmd_steal(playerid);
 	}
-	else if(IsPlayerNearRobbableCorpse(playerid)){
-		cmd_view(playerid);
+	if(IsPlayerNearRobbableCorpse(playerid)){
+		return cmd_view(playerid);
 	}
-	else if(gameMap == GMAP_BANKROB){
-		cmd_robbank(playerid);
+	if(gameMap == GMAP_BANKROB){
+		return cmd_robbank(playerid);
 	}
-	else
-	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are not near anything that is robbable!");
-		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "All robbery commands: ");
-		SendClientMessageEx(playerid, -1, "/robtrain -> Rob a train if on the back of it.");
-		SendClientMessageEx(playerid, -1, "/robint -> Rob a property if inside one.");
-		SendClientMessageEx(playerid, -1, "/robcar -> Rob a police car if standing behind it.");
-		SendClientMessageEx(playerid, -1, "/steal -> Steal stuff from dead police officers.");
-		SendClientMessageEx(playerid, -1, "/view -> View the contents of a corpse to steal.");
-		SendClientMessageEx(playerid, -1, "/robbank -> Used in Bank Robbery event to rob bank, heist leader only.");
-	}
+
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are not near anything that is robbable!");
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "All robbery commands: ");
+	SendClientMessageEx(playerid, -1, "/robtrain -> Rob a train if on the back of it.");
+	SendClientMessageEx(playerid, -1, "/robint -> Rob a property if inside one.");
+	SendClientMessageEx(playerid, -1, "/robcar -> Rob a police car if standing behind it.");
+	SendClientMessageEx(playerid, -1, "/steal -> Steal stuff from dead police officers.");
+	SendClientMessageEx(playerid, -1, "/view -> View the contents of a corpse to steal.");
+	SendClientMessageEx(playerid, -1, "/robbank -> Used in Bank Robbery event to rob bank, heist leader only.");
+
 	return 1;
 }
 
