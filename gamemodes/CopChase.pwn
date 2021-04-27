@@ -43504,6 +43504,9 @@ CMD:joinevent(playerid)
 		SetPlayerInterior(playerid, floatround(EventDM[id][4]));
 		SetPlayerTeam(playerid, NO_TEAM);
 		SetPlayerColor(playerid, 0xF2B727FF);
+		SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You successfully joined the event.");
+		TogglePlayerControllable(playerid, false);
+		Iter_Add(EventMembers, playerid);
 		EventTeam[0]++;
 	}
 	else if(EventType == 1)
