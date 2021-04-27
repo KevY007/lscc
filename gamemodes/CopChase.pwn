@@ -43887,6 +43887,8 @@ public CheckEventProgress()
 
 	if(EventType == 0)
 	{
+		if(EventTeam[0] != Iter_Count(EventMembers)){ EventTeam[0] = Iter_Count(EventMembers); printf("EventTeam[0] was higher than EventMembers, setting it.."); }
+
 		if(EventTeam[0] == 1)
 		{
 			foreach(new e : EventMembers)
@@ -43917,6 +43919,18 @@ public CheckEventProgress()
 	}
 	else if(EventType == 1)
 	{
+		if((EventTeam[0] + EventTeam[1]) != Iter_Count(EventMembers))
+		{
+			new cntt1 = 0, cntt2 = 0;
+			foreach(new e : EventMembers){
+				if(PlayerEventTeam[e] == 1){ cntt1++; }
+				else if(PlayerEventTeam[e] == 0){ cntt2++; }
+			}
+			EventTeam[0] = cntt1;
+			EventTeam[1] = cntt2;
+			printf("EventTeam[0] + [1] was higher than EventMembers iter, reset them now.");
+		}
+
 		new str[128];
 		count = 0;
 		if(EventTeam[0] == 0)
