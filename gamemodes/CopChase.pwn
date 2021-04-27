@@ -20845,8 +20845,8 @@ CMD:doorknock(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	new id;
-	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] fuckup <PlayerID> {ff0000}| {ffffff}Don't use on too many players at once, it may lag the server!");
-	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
+	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] doorknock <PlayerID> {ff0000}| {ffffff}This command plays realistic door knocking for players.");
+	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
 
 	PlayAudioStreamForPlayer(id, "http://0.0.0.0/tb/0/d4/crazy_realistic_knocking_sound_troll_twitch_streamers_mp3_84803.mp3?play");
 	return 1;
@@ -43681,6 +43681,7 @@ Dialog:EVENT_PRIZE(playerid, response, listitem, inputtext[])
 	{
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The value must be numeric.");
 	}
+	if(EventPrize < 500 || EventPrize > 2500)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The value must be between 500 and 2500.");
 	ShowEventDialog(playerid);
 	EventPrize = strval(inputtext);
 	EventSettings[5] = true;
@@ -43777,15 +43778,17 @@ public CheckEventProgress()
 						winner = e;
 						inEvent[e] = false;
 						count++;
+						if(count > 1)	winner = INVALID_PLAYER_ID;
 						ForceToLobby(e);
 					}
 				}
 			}
-			if(count == 1)
+			if(count == 1 && winner != INVALID_PLAYER_ID)
 			{
 				SendClientMessageToAllEx(0x0099FFFF, "[EVENT]{FFFFFF} %s has won the event.", PlayerName(winner, true));
 				SendClientMessageEx(winner, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received %d tokens.", EventPrize);
 				PlayerInfo[winner][Tokens] += EventPrize;
+				ResetEventSettings();
 				Iter_Clear(EventMembers);
 				KillTimer(EventTimer);
 				EventStarted = false;
@@ -43795,7 +43798,7 @@ public CheckEventProgress()
 	else if(EventType == 1)
 	{
 		new str[128];
-		count = 0;	
+		count = 0;
 		if(EventTeam[0] == 0)
 		{
 			foreach(new e : EventMembers)
@@ -43806,8 +43809,8 @@ public CheckEventProgress()
 					{
 						if(PlayerEventTeam[e] == 1)
 						{
-							SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received 500 tokens.");
-							GivePlayerTokens(e, 500);
+							SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received %d tokens.", EventPrize);
+							GivePlayerTokens(e, EventPrize);
 							PlayerEventTeam[e] = -1;
 							inEvent[e] = false;
 							ForceToLobby(e);
@@ -43820,19 +43823,13 @@ public CheckEventProgress()
 						}
 					}
 				}
-				if(count != 0)
-				{
-					format(str, 128, "[EVENT]{FFFFFF} Blue Team has won the event.");
-					SendClientMessageToAll(0x0099FFFF, str);
-					Iter_Clear(EventMembers);
-					KillTimer(EventTimer);
-					EventStarted = false;
-				}
-				else
-				{
-					SendAdminMessage("An error happened with the customized events system. [CODE: 0]", 6);
-				}
 			}
+			format(str, 128, "[EVENT]{FFFFFF} Blue Team has won the event.");
+			SendClientMessageToAll(0x0099FFFF, str);
+			ResetEventSettings();
+			Iter_Clear(EventMembers);
+			KillTimer(EventTimer);
+			EventStarted = false;
 		}
 		else if(EventTeam[1] == 0)
 		{
@@ -43844,8 +43841,8 @@ public CheckEventProgress()
 					{
 						if(PlayerEventTeam[e] == 0)
 						{
-							SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received 500 tokens.");
-							GivePlayerTokens(e, 500);
+							SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received %d tokens.", EventPrize);
+							GivePlayerTokens(e, EventPrize);
 							PlayerEventTeam[e] = -1;
 							inEvent[e] = false;
 							count++;
@@ -43858,24 +43855,14 @@ public CheckEventProgress()
 					}
 				}
 			}
-			if(count != 0)
-			{
-				format(str, 128, "[EVENT]{FFFFFF} Red Team has won the event.");
-				SendClientMessageToAll(0x0099FFFF, str);
-				Iter_Clear(EventMembers);
-				KillTimer(EventTimer);
-				EventStarted = false;
-			}
-			else
-			{
-				SendAdminMessage("An error happened with the customized events system. [CODE: 1]", 6);
-			}
+			format(str, 128, "[EVENT]{FFFFFF} Red Team has won the event.");
+			SendClientMessageToAll(0x0099FFFF, str);
+			ResetEventSettings();
+			Iter_Clear(EventMembers);
+			KillTimer(EventTimer);
+			EventStarted = false;
 		}
 	}
-	//ResetEventSettings();
-	//Iter_Clear(EventMembers);
-	//KillTimer(EventTimer);
-	//EventStarted = false;
 	return 1;
 }
 
@@ -47464,7 +47451,7 @@ CMD:acmds(playerid)
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds(all) /cough /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /clearbounty /fakemakeadmin /fireworks /placefirework", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /changemapstatus (/cms)", AdminLevelNameEx(5, true)));
-        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan", AdminLevelNameEx(5, true)));
+        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan /doorknock", AdminLevelNameEx(5, true)));
 	}
     if(PlayerInfo[playerid][Admin] >= 6)
     {
