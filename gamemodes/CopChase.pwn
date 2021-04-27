@@ -8083,6 +8083,22 @@ new CanNinjaJackWarnBeSent[MAX_PLAYERS] = true;
 
 public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 {
+	if(playerid < 93){
+		if(GetVehicleModel(vehicleid) == 537 || GetVehicleModel(vehicleid) == 569){
+			if(ispassenger == 1 || ispassenger == 0)
+			{
+				SendClientMessageEx(playerid, COLOR_ME2, "* The train doors are locked, you cannot enter it! *");
+
+				ClearAnimations(playerid);
+				new Float:alah[3];
+				GetPlayerPos(playerid, alah[0], alah[1], alah[2]);
+				SetPlayerPos(playerid, alah[0], alah[1], alah[2]+0.05);
+				SetCameraBehindPlayer(playerid);
+
+				return 0;
+			}
+		}
+	}
 
 	if(PlayerInfo[playerid][inGame] == true)
 	{
