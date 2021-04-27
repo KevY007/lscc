@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -19264,7 +19264,7 @@ public OnPlayerDisconnect(playerid, reason)
 ShowPlayerRewards(playerid, const msg[], time = 3000, bool:deduct = false)
 {
 	new realMsg[128];
-	format(realMsg, 128, "%s%s", deduct == true ? "~r~~h~" : "~b~~h~", msg);
+	format(realMsg, 128, "%s%s", deduct == true ? "~r~" : "~b~", msg);
 	PlayerTextDrawSetString(playerid, RewardDisplayTD[playerid], realMsg);
 	PlayerTextDrawShow(playerid, RewardDisplayTD[playerid]);
 	IsRewardShown[playerid] = true;
@@ -19542,6 +19542,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					PlayerTextDrawHide(playerid, ActionText[playerid]);	
 					return 1;				
 				}
+				if(ActionTime[playerid] == 26){ ClearAnimations(playerid); }
 			}
 		}
 
@@ -20332,16 +20333,19 @@ public PlayerActionTimer(playerid, action_type, target)
 				}
 				case 11:
 				{
-					GivePlayerTokens(playerid, 1000);
+					new prize = minrandom(750, 1500);
+					GivePlayerTokens(playerid, prize);
 					PlayerInfo[playerid][Score] += 10;
-					ShowPlayerRewards(playerid, "+1000 TOKENS~n~+10 SCORE", 3000);
+					ShowPlayerRewards(playerid, sprintf("+%d TOKENS~n~+10 SCORE", prize), 3000);
 
-					SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You robbed 1000 tokens from the train and got 10 score!");
-					new bool:chance = (random(100) > 75);
+					SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You robbed %d tokens from the train and got 10 score!", prize);
+					new bool:chance = (random(100) > 80);
 					if(chance){
-						GivePlayerWeapon(playerid, 34, 50);
+						GivePlayerWeapon(playerid, 34, 15);
 						SendClientMessageEx(playerid, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You also found a Sniper Rifle in one of the crates!");
 					}
+
+					SetPlayerShot(playerid, "Train Robbery");
 
 					new zone[156];
 					new Float:fuckpos[3];
@@ -20352,10 +20356,10 @@ public PlayerActionTimer(playerid, action_type, target)
 						if(f != playerid){
 							if(IsPlayerBehindFreight(f)){
 								if(IsPlayerInRangeOfPoint(f, 80.0, fuckpos[0], fuckpos[1], fuckpos[2])){
-									GivePlayerTokens(f, 500);
+									GivePlayerTokens(f, floatround(prize/2));
 									PlayerInfo[f][Score] += 5;
-									ShowPlayerRewards(f, "+500 TOKENS~n~+5 SCORE", 3000);
-									SendClientMessageEx(f, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You helped %s rob the train and received 500 tokens and 5 score as a cut!!", PlayerName(playerid));
+									ShowPlayerRewards(f, sprintf("+%d TOKENS~n~+5 SCORE", floatround(prize/2)), 3000);
+									SendClientMessageEx(f, COLOR_GREEN, "[TRAIN ROBBERY]{ffffff} You helped %s rob the train and received %d tokens and 5 score as a cut!!", PlayerName(playerid), floatround(prize/2));
 								}
 							}
 						}
@@ -48192,7 +48196,7 @@ CMD:n_word_count(playerid)
 	return 1;
 }
 
-/*
+
 Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
@@ -48201,22 +48205,20 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	format(update, 2150, "");
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{FFFF00}[~]{ffffff} Changed the way ALL animations work - they SHOULD no longer freeze the player & stay 'stuck' after the anim is finished / will loop properly.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Completely changed the anti C-bug system. The new system allows crouch shooting, however c-bugging like a cracker is still not possible.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} All players will be informed when the daily quests are reset now.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fugitives can no longer use (/lobby) while beanbagged/tazed.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Shotgun & Combat Shotgun have been buffed slightly.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Deagle has been nerfed slightly. Also, one-tap headshot with Deagle will now only be possible on close ranges to make it less OP.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where radio music would keep on playing even after you'd die in copchase.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed various bugs in some messages & dialogs. Also updated information in some dialogs, so e.g. /medkit help now displays correct info.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where clan war members would get unfrozen when the copchase starts.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where donators could use (/selfrevive) while already getting revived by another player.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where shot tag re-appear before time in (/disguise).\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Improved the 'press H to toggle driveby' system quite a bit so it now puts you in the car more realistically.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where injury tag won't disappear after getting revived by STIM bullet.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue with (/createclan) where it won't show the tag dialog.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue with (/tutorial) where it won't remove the mouse cursor from your screen.\n");
+	strcat(update, "{FF0000}[-]{ffffff} Removed MP5 from default DM arenas..\n");
+	strcat(update, "{FF0000}[-]{ffffff} Removed the 'shooting skills low' system when heavily wounded.\n");
+	strcat(update, "{FF0000}[-]{ffffff} *Temporarily* removed the roadblocks between the three cities.\n");
 	strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
 	strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
-}*/
+}
 
 //strcat(update, "{00FF00}[+]{ffffff} \n");
 //strcat(update, "{FFFF00}[~]{ffffff} \n");
@@ -48237,7 +48239,7 @@ CMD:update(playerid)
     new update[2500];
     format(update, 2500, "");
 
-    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}NPC TRAINS{ffffff} that'll drive around the map - three trains right now. Players can hop on their backs too-..\n");
 	strcat(update, "{ffffff}-.. these trains can be robbed by (/robtrain) and also cops can track them by (/traintrack).\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}DYNAMIC DAMAGES{ffffff} system that can be customized in-game when needed.\n");
@@ -48255,16 +48257,8 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{ffffff} (/tog pairing) is optional now, you can choose whether you want to pair with clan or squad.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Modified the damage when cops are in vehicles and getting shot so now it's more realistic.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} No-Olympic Swimming has been improved and it cannot be by-passed now.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Replaced the Market Station mapping with a new, fully finished Market Station!\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug with collisions when players are set in the game by an admin or used (/joincopchase).\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where shot tag re-appear before time in (/disguise).\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Improved the 'press H to toggle driveby' system quite a bit so it now puts you in the car more realistically.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where injury tag won't disappear after getting revived by STIM bullet.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue with (/createclan) where it won't show the tag dialog.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue with (/tutorial) where it won't remove the mouse cursor from your screen.\n");
-	strcat(update, "{FF0000}[-]{ffffff} Removed MP5 from default DM arenas..\n");
-	strcat(update, "{FF0000}[-]{ffffff} Removed the 'shooting skills low' system when heavily wounded.\n");
-	strcat(update, "{FF0000}[-]{ffffff} *Temporarily* removed the roadblocks between the three cities.\n");
-	strcat(update, "{FF0000}[-]{ffffff} Removed Market Station mapping temporarily (will be replaced with smth better).\n");
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
