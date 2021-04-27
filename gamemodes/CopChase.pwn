@@ -220,6 +220,10 @@ new PilotNPCs[MAX_STANDARD_NPC_PILOTS] = {INVALID_PLAYER_ID, ...};
 new TrainDriverPlaybackCycle[MAX_STANDARD_NPC_TRAINDRIVERS] = {0, ...};
 new PilotPlaybackCycle[MAX_STANDARD_NPC_PILOTS] = {0, ...};
 
+new TrainDriverTimer[MAX_PLAYERS];
+new AssignedTrain[MAX_PLAYERS];
+new bool:IsNPC[MAX_PLAYERS];
+
 new bool:TrainRobbed[MAX_VEHICLES];
 new RobbingTrain[MAX_PLAYERS];
 
@@ -4040,6 +4044,18 @@ stock CreateDakarVehicles()
 
 public OnPlayerExitVehicle(playerid, vehicleid)
 {
+	if(GetVehicleModel(vehicleid) == 402){
+		SendClientMessageEx(playerid, -1, "sorry ur stuck lol");
+		return 0;
+	}
+
+	if(IsNPC[playerid] == true){
+		FCNPC_SetVirtualWorld(playerid, 0);
+		FCNPC_PutInVehicle(playerid, vehicleid, 0);
+		printf("[BOT SHIT] %s (%d) tried to escape slavery train ID %D", PlayerName(playerid), playerid, vehicleid);
+		return 0;
+	}
+
 	if(CarRadioOn[vehicleid] == true) StopAudioStreamForPlayer(playerid);	
 	return 1;
 }
@@ -8083,7 +8099,7 @@ new CanNinjaJackWarnBeSent[MAX_PLAYERS] = true;
 
 public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 {
-	if(!IsPlayerNPC(playerid))
+	if(!IsNPC[playerid])
 	{
 		if(GetVehicleModel(vehicleid) == 537 || GetVehicleModel(vehicleid) == 569)
 		{
@@ -11930,6 +11946,7 @@ public OnGameModeInit()
 	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
 		if(TrainDriverNPCs[traindriver] != INVALID_PLAYER_ID && TrainDriverVehicles[traindriver] != INVALID_VEHICLE_ID) {
 
+			AssignedTrain[TrainDriverNPCs[traindriver]] = TrainDriverVehicles[traindriver];
 			SetVehicleVirtualWorld(TrainDriverVehicles[traindriver], 0);
 			FCNPC_SetVirtualWorld(TrainDriverNPCs[traindriver], 0);
 			SetPlayerVirtualWorld(TrainDriverNPCs[traindriver], 0);
@@ -12727,6 +12744,7 @@ CMD:bring(playerid, const params[])
     new id;
     if (sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_RED, "You must specify a user to summon.");
     if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not connected.");
+	if(IsNPC[id] == true) return SendClientMessageEx(playerid, -1, "that's a bot, you are not allowed to touch them");
     if(GetPlayerState(id) == PLAYER_STATE_SPECTATING) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is currently spectating.");
 	if(Iter_Contains(Bots, id) && PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your lobby!");
 
@@ -12883,7 +12901,7 @@ CMD:sethpall(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new hp;
     if (sscanf(params, "d", hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] sethpall [hp]");
-    foreach(new id : Player) if(IsPlayerSpawned(id) && PlayerInfo[id][LoggedIn] == true) SetPlayerHealth(id, hp);
+    foreach(new id : Player) if(IsPlayerSpawned(id) && PlayerInfo[id][LoggedIn] == true && !IsNPC[id]) SetPlayerHealth(id, hp);
     AdminMsgToAll(sprintf("%s has set everyone's health to %d.", PlayerName(playerid, true), hp));
     return 1;
 }
@@ -13338,7 +13356,8 @@ CMD:sethp(playerid, const params[])
     if (sscanf(params, "ud", target, hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] sethp [target] [hp]");
     if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
     if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
-    if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
+    if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");	
+	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "that's a bot, you are not allowed to touch them");
 	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && playerid != target) return SendClientMessageEx(playerid, COLOR_ACMD, "We can take care of ourselves, thank you.");
 	if(hp > GetPlayerMaxHealth(target) && PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] The maximum health you can set for this user is %.1f !!", GetPlayerMaxHealth(target));
 	SetPlayerHealth(target, hp);
@@ -15164,6 +15183,11 @@ CMD:toggledm(playerid, const params[])
 		}
 		DMStatus = true;
 	}
+	return 1;
+}
+
+public FCNPC_OnDestroy(npcid){
+	KillTimer(TrainDriverTimer[npcid]);
 	return 1;
 }
 
@@ -17478,11 +17502,52 @@ new CrashKidTimer;
 
 new Float:DEFAULT_FUGI_CHANCE = 10.0;
 
+public FCNPC_OnCreate(npcid)
+{
+	IsNPC[npcid] = true;
+	PlayerInfo[npcid][Admin] = 1337; // to prevent anyone fucking crashing them baning them etc
+	printf("[LS:CC] Successfully created NPC %s with ID %d.", PlayerName(npcid), npcid);
+	return 1;
+}
+public FCNPC_OnSpawn(npcid){
+	TrainDriverTimer[npcid] = SetTimerEx("CheckTrainDriver", 5000, true, "ii", npcid, AssignedTrain[npcid]);
+	return 1;
+}
+forward CheckTrainDriver(npcid, trainid);
+public CheckTrainDriver(npcid, trainid){
+
+	FCNPC_SetHealth(npcid, 65535.0);
+	FCNPC_SetArmour(npcid, 65535.0);
+
+	if(GetVehicleVirtualWorld(trainid) != 0){
+		SetVehicleVirtualWorld(trainid, 0);
+		printf("Train %d's VW was not 0 so it reset.", trainid);
+	}
+	if(FCNPC_GetVirtualWorld(npcid) != 0){
+		FCNPC_SetVirtualWorld(npcid, 0);
+		printf("NPC %d's VW was not 0 so it reset.", npcid);
+	}
+	if(!IsPlayerInAnyVehicle(npcid)){
+		FCNPC_PutInVehicle(npcid, trainid, 0);
+		printf("NPC %d was not in train %d so he was set.", npcid, trainid);
+	}
+	return 1;
+}
+
+CMD:botkotest(playerid){
+	for(new i = 0 ; i <  3 ; i++){
+		FCNPC_ExitVehicle(TrainDriverNPCs[i]);
+	}
+	SendClientMessageEx(playerid, -1, "done");
+	return 1;
+}
+
 public OnPlayerConnect(playerid)
 {
 	changeLSCCIntroPic();
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
+	IsNPC[playerid] = false;
 	isHitmarkerShown[playerid] = false;
 
 	PlayerInfo[playerid][FugitiveChance] = DEFAULT_FUGI_CHANCE; // default chance to be fugitive is 10%
@@ -18919,6 +18984,8 @@ public OnPlayerEditAttachedObject( playerid, response, index, modelid, boneid,
 
 public OnPlayerDisconnect(playerid, reason)
 {
+	KillTimer(TrainDriverTimer[playerid]);
+
 	if(Lagged[playerid] == true) KillTimer(laggyTimer[playerid]);
 	KillTimer(InteriorFreezeTimer[playerid]);
 	KillTimer(ExteriorFreezeTimer[playerid]);
@@ -20828,6 +20895,7 @@ CMD:crash(playerid, const params[])
     if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] crash <target>");
     if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_USAGE, "Player is not connected!");
     if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_USAGE, "Nah. not today..");
+	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
     new Interior = GetPlayerInterior(target);
     SetPlayerInterior(target, Interior); 
     SetPlayerInterior(target, 5);
@@ -20980,7 +21048,7 @@ CMD:doorknock(playerid, const params[])
 	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] doorknock <PlayerID> {ff0000}| {ffffff}This command plays realistic door knocking for players.");
 	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
 
-	PlayAudioStreamForPlayer(id, "http://0.0.0.0/tb/0/d4/crazy_realistic_knocking_sound_troll_twitch_streamers_mp3_84803.mp3?play");
+	PlayAudioStreamForPlayer(id, "http://0.0.0.0/tb/0/d4/crazy_realistic_knocking_sound_troll_twitch_streamers_mp3_84803.mp3");
 	return 1;
 }
 
@@ -24529,7 +24597,7 @@ CMD:kick(playerid, const params[])
 	if(sscanf(params, "us[256]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] kick [target] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
-	if(target > 93) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
+	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
 	new prntStr[512];
 	format(prntStr, 512, "AdmCmd: %s was kicked%s, reason: %s", PlayerName(target, true), PlayerInfo[playerid][Anonymous] == true ? "" : sprintf(" by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])), reason);
 	foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
@@ -25464,7 +25532,7 @@ CMD:disableacc(playerid, const params[])
 	if(hours < 1 || hours > 8760) return SendClientMessageEx(playerid, COLOR_RED, "Hours must be between 1-8760 (aka 1 year)");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Hell naw nibba.");
-	if(target > 93) return SendClientMessageEx(playerid, -1, "you cant ban bots lil nigga");
+	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
 	new distime = (gettime() + (hours*60*60));
 
 	SendClientMessageToAllEx(COLOR_ACMD, "%s's account has been disabled for %d hours by %s, reason: %s.",\
@@ -25596,7 +25664,7 @@ CMD:ban(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	//if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
-	if(target > 93) return SendClientMessageEx(playerid, -1, "you cant ban bots lil nigga");
+	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
 	Log("ban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Banned %s for %s (%d hours).", PlayerInfo[target][NameBeforeHide], reason, hours);
     Log("ban", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Banned By %s for %s (%d hours).", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 
@@ -26688,7 +26756,7 @@ CMD:ipban(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
-	if(target > 93) return SendClientMessageEx(playerid, -1, "you cant ban bots lil nigga");
+	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
 	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, true, 0, false, false, PlayerInfo[playerid][Anonymous]);
 	AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "IP-Banned for %s.", reason);
 
@@ -26775,6 +26843,7 @@ CMD:slap(playerid, const params[])
 	if(sscanf(params, "uF(-1)", target, dist)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] slap [target-id][optional: distance]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "that's a bot, you are not allowed to touch them");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "I won't allow you to slap big nibbers anymore!");
 	new Float:pX, Float:pY, Float:pZ;
 	GetPlayerPos(target, pX, pY, pZ);
@@ -27021,6 +27090,7 @@ CMD:setvw(playerid, const params[])
 	if(sscanf(params, "ud", target, vwid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setvw [playerid] [vw]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "that's a bot, you are not allowed to touch them");
 	SetPlayerVirtualWorld(target, vwid);
 	new inStr[128];
 	format(inStr, 128, "%s has set your virtual world to %d.", PlayerName(playerid, true), vwid);
@@ -27029,6 +27099,8 @@ CMD:setvw(playerid, const params[])
 	return 1;
 }
 
+CMD:setint(playerid, const params[]) return cmd_setinterior(playerid, params);
+
 CMD:setinterior(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -27036,6 +27108,7 @@ CMD:setinterior(playerid, const params[])
 	if(sscanf(params, "ud", target, vwid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setinterior [playerid] [interior]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "that's a bot, you are not allowed to touch them");
 	SetPlayerInterior(target, vwid);
 	new inStr[128];
 	format(inStr, 128, "%s has set your interior to %d.", PlayerName(playerid, true), vwid);
@@ -27078,6 +27151,7 @@ CMD:tptopos(playerid, const params[])
 		
 	new Float:x, Float:y, Float:z, interior, world, id;
 	if(sscanf(params, "ufffdd", id, x, y, z, interior, world)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] tptopos [PlayerID] [x] [y] [z] [interior] [world]");
+	if(IsNPC[id] == true) return SendClientMessageEx(playerid, -1, "that's a bot, you are not allowed to touch them");
 	SetPlayerPos(id, x, y, z);
 	SetPlayerInterior(id, interior);
 	SetPlayerVirtualWorld(id, world);
@@ -30534,6 +30608,13 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 	}
 	if(newstate == PLAYER_STATE_ONFOOT && (oldstate == PLAYER_STATE_DRIVER || oldstate == PLAYER_STATE_PASSENGER))
 	{
+		if(IsNPC[playerid] == true){
+			new train = AssignedTrain[playerid];
+			FCNPC_SetVirtualWorld(playerid, 0);
+			FCNPC_PutInVehicle(playerid, train, 0);
+			printf("%s %d tried to escape train %d", PlayerName(playerid), playerid, train);
+		}
+
 		KillTimer(HeliEjectTimer[playerid]);
 
 		if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false)
