@@ -43518,6 +43518,10 @@ CMD:joinevent(playerid)
 			GameTextForPlayer(playerid, "~b~Blue Team", 5000, 6);
 			SetPlayerColor(playerid, 0x0e69e5FF);
 			PlayerEventTeam[playerid] = 1;
+			SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You successfully joined the event.");
+			Iter_Add(EventMembers, playerid);
+			TogglePlayerControllable(playerid, false);
+			return 1;
 		}
 		else if(EventTeam[0] < EventTeam[1])
 		{
@@ -43529,6 +43533,10 @@ CMD:joinevent(playerid)
 			GameTextForPlayer(playerid, "~r~Red Team", 5000, 6);
 			SetPlayerColor(playerid, 0xc51616FF);
 			PlayerEventTeam[playerid] = 0;
+			SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You successfully joined the event.");
+			Iter_Add(EventMembers, playerid);
+			TogglePlayerControllable(playerid, false);
+			return 1;
 		}
 		else
 		{
@@ -43542,6 +43550,10 @@ CMD:joinevent(playerid)
 				SetPlayerInterior(playerid, floatround(EventSpawn[0][4])); // sadly gotta use floatround to prevent wrong argument type
 				GameTextForPlayer(playerid, "~r~Red Team", 5000, 6);
 				SetPlayerColor(playerid, 0xc51616FF);
+				SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You successfully joined the event.");
+				Iter_Add(EventMembers, playerid);
+				TogglePlayerControllable(playerid, false);
+				return 1;
 			}
 			else if(PlayerEventTeam[playerid] == 1)
 			{
@@ -43551,6 +43563,10 @@ CMD:joinevent(playerid)
 				SetPlayerInterior(playerid, floatround(EventSpawn[1][4])); // sadly gotta use floatround to prevent wrong argument type
 				GameTextForPlayer(playerid, "~b~Blue Team", 5000, 6);
 				SetPlayerColor(playerid, 0x0e69e5FF);
+				SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You successfully joined the event.");
+				Iter_Add(EventMembers, playerid);
+				TogglePlayerControllable(playerid, false);
+				return 1;
 			}
 			else
 			{
@@ -43558,9 +43574,6 @@ CMD:joinevent(playerid)
 			}
 		}
 	}
-	SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You successfully joined the event.");
-	Iter_Add(EventMembers, playerid);
-	TogglePlayerControllable(playerid, false);
 	return 1;
 }
 
