@@ -48216,7 +48216,8 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 1 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}NPC TRAINS{ffffff} that'll drive around the map - three trains right now. Players can hop on their backs too!\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}NPC TRAINS{ffffff} that'll drive around the map - three trains right now. Players can hop on their backs too-..\n");
+	strcat(update, "{ffffff}-.. these trains can be robbed by (/robtrain) and also cops can track them by (/traintrack).\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}DYNAMIC DAMAGES{ffffff} system that can be customized in-game when needed.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}CUSTOMIZED EVENTS{ffffff}, administrators can now set event spawns, teams, weapons, prize and much more.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}HEADSHOT ONLY ARENA{ffffff}, Air Hangar map was chosen for that type.\n");
@@ -48224,6 +48225,7 @@ CMD:update(playerid)
 	strcat(update, "{00FF00}[+]{ffffff} PacketLoss check was added. If the player has a high packetloss, server will give warnings then kick him (if packetloss is higher than 10.00).\n");
 	strcat(update, "{00FF00}[+]{ffffff} {ffff00}(/savep){ffffff} and {ffff00}(/gotop){ffffff} for Trial Admins+.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Alias (/sc) for (/squad).\n");
+	strcat(update, "{00FF00}[+]{ffffff} Experimental anti-heliblade, so you won't get damaged and also administrators will be alerted if someone tries to heliblade.\n");
     strcat(update, "{00FF00}[+]{ffffff} Swap seats are automatically accepted if you send the driver an offer and he doesn't move nor respond. (At the beginning of round only)\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used when copchase percentage is 60 or higher.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} (/tog pairing) is optional now, you can choose whether you want to pair with clan or squad.\n");
@@ -48234,6 +48236,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{ffffff} Improved the 'press H to toggle driveby' system quite a bit so it now puts you in the car more realistically.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where injury tag won't disappear after getting revived by STIM bullet.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue with (/createclan) where it won't show the tag dialog.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue with (/tutorial) where it won't remove the mouse cursor from your screen.\n");
 	strcat(update, "{FF0000}[-]{ffffff} Removed MP5 from default DM arenas..\n");
 	strcat(update, "{FF0000}[-]{ffffff} Removed the 'shooting skills low' system when heavily wounded.\n");
 	strcat(update, "{FF0000}[-]{ffffff} *Temporarily* removed the roadblocks between the three cities.\n");
