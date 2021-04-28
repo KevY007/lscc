@@ -341,6 +341,7 @@ new bool:LagCheck = true;
 new Float:MaxPacketloss = 10.0;
 new LagWarning[MAX_PLAYERS] = 0;
 new LagCheckTimer[MAX_PLAYERS];
+new plTime[MAX_PLAYERS];
 
 
 // AFK Detection
@@ -17578,6 +17579,8 @@ public OnPlayerConnect(playerid)
 	IsNPC[playerid] = false;
 	isHitmarkerShown[playerid] = false;
 
+	plTime[playerid] = gettime() + 240; // so it can start after 4 minutes
+
 	PlayerInfo[playerid][FugitiveChance] = DEFAULT_FUGI_CHANCE; // default chance to be fugitive is 10%
 
 	MapsDialogPage[playerid] = 1;
@@ -22583,6 +22586,7 @@ AFKCheck(playerid)
 PacketlossCheck(playerid)
 {
 	if(LagCheck == false)	return 1;
+	if(gettime() < plTime[playerid])	return 1;
 	new 
 		stats[401],
 		packets[80],
@@ -44086,11 +44090,14 @@ public CheckEventProgress()
 	}
 
 	new winner, count = 0;
-	if(Iter_Count(EventMembers) <= 0)
+	if(EventStarted == true)
 	{
-		print("An error happened to a custom event, looks like no one is alive."); // debug msg
-		StopEvent();
-		return 1;
+		if(Iter_Count(EventMembers) <= 0)
+		{
+			print("An error happened to a custom event, looks like no one is alive."); // debug msg
+			StopEvent();
+			return 1;
+		}
 	}
 	// extra checking if player isn't in event
 	foreach(new e : EventMembers)
@@ -44100,119 +44107,123 @@ public CheckEventProgress()
 		{
 			inEvent[e] = false;
 			Iter_SafeRemove(EventMembers, e, e);
+			ForceToLobby(e);
 		}
 	}
 
-	if(EventType == 0)
+	if(EventStarted == true)
 	{
-		if(EventTeam[0] != Iter_Count(EventMembers)){ EventTeam[0] = Iter_Count(EventMembers); printf("EventTeam[0] was higher than EventMembers, setting it.."); }
-
-		if(EventTeam[0] == 1)
+		if(EventType == 0)
 		{
-			foreach(new e : EventMembers)
+			if(EventTeam[0] != Iter_Count(EventMembers)){ EventTeam[0] = Iter_Count(EventMembers); printf("EventTeam[0] was higher than EventMembers, setting it.."); }
+
+			if(EventTeam[0] == 1)
 			{
-				if(IsPlayerConnected(e) && PlayerInfo[e][LoggedIn] == true)
+				foreach(new e : EventMembers)
 				{
-					if(inEvent[e] == true)
+					if(IsPlayerConnected(e) && PlayerInfo[e][LoggedIn] == true)
 					{
-						winner = e;
-						inEvent[e] = false;
-						count++;
-						if(count > 1)	winner = INVALID_PLAYER_ID;
-						ForceToLobby(e);
+						if(inEvent[e] == true)
+						{
+							winner = e;
+							inEvent[e] = false;
+							count++;
+							if(count > 1)	winner = INVALID_PLAYER_ID;
+							ForceToLobby(e);
+						}
 					}
 				}
+				if(count == 1 && winner != INVALID_PLAYER_ID)
+				{
+					SendClientMessageToAllEx(0x0099FFFF, "[EVENT]{FFFFFF} %s has won the event.", PlayerName(winner, true));
+					SendClientMessageEx(winner, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received %d tokens.", EventPrize);
+					PlayerInfo[winner][Tokens] += EventPrize;
+					ResetEventSettings();
+					Iter_Clear(EventMembers);
+					KillTimer(EventTimer);
+					EventStarted = false;
+				}
 			}
-			if(count == 1 && winner != INVALID_PLAYER_ID)
+		}
+		else if(EventType == 1)
+		{
+			if((EventTeam[0] + EventTeam[1]) != Iter_Count(EventMembers))
 			{
-				SendClientMessageToAllEx(0x0099FFFF, "[EVENT]{FFFFFF} %s has won the event.", PlayerName(winner, true));
-				SendClientMessageEx(winner, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received %d tokens.", EventPrize);
-				PlayerInfo[winner][Tokens] += EventPrize;
+				new cntt1 = 0, cntt2 = 0;
+				foreach(new e : EventMembers){
+					if(PlayerEventTeam[e] == 1){ cntt1++; }
+					else if(PlayerEventTeam[e] == 0){ cntt2++; }
+				}
+				EventTeam[0] = cntt1;
+				EventTeam[1] = cntt2;
+				printf("EventTeam[0] + [1] was higher than EventMembers iter, reset them now.");
+			}
+
+			new str[128];
+			count = 0;
+			if(EventTeam[0] == 0)
+			{
+				foreach(new e : EventMembers)
+				{
+					if(IsPlayerConnected(e) && PlayerInfo[e][LoggedIn] == true)
+					{
+						if(inEvent[e] == true)
+						{
+							if(PlayerEventTeam[e] == 1)
+							{
+								SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received %d tokens.", EventPrize);
+								GivePlayerTokens(e, EventPrize);
+								PlayerEventTeam[e] = -1;
+								inEvent[e] = false;
+								ForceToLobby(e);
+								count++;
+								ForceToLobby(e);
+							}
+							else
+							{
+								PlayerEventTeam[e] = -1;
+							}
+						}
+					}
+				}
+				format(str, 128, "[EVENT]{FFFFFF} Blue Team has won the event.");
+				SendClientMessageToAll(0x0099FFFF, str);
 				ResetEventSettings();
 				Iter_Clear(EventMembers);
 				KillTimer(EventTimer);
 				EventStarted = false;
 			}
-		}
-	}
-	else if(EventType == 1)
-	{
-		if((EventTeam[0] + EventTeam[1]) != Iter_Count(EventMembers))
-		{
-			new cntt1 = 0, cntt2 = 0;
-			foreach(new e : EventMembers){
-				if(PlayerEventTeam[e] == 1){ cntt1++; }
-				else if(PlayerEventTeam[e] == 0){ cntt2++; }
-			}
-			EventTeam[0] = cntt1;
-			EventTeam[1] = cntt2;
-			printf("EventTeam[0] + [1] was higher than EventMembers iter, reset them now.");
-		}
-
-		new str[128];
-		count = 0;
-		if(EventTeam[0] == 0)
-		{
-			foreach(new e : EventMembers)
+			else if(EventTeam[1] == 0)
 			{
-				if(IsPlayerConnected(e) && PlayerInfo[e][LoggedIn] == true)
+				foreach(new e : EventMembers)
 				{
-					if(inEvent[e] == true)
+					if(IsPlayerConnected(e) && PlayerInfo[e][LoggedIn] == true)
 					{
-						if(PlayerEventTeam[e] == 1)
+						if(inEvent[e] == true)
 						{
-							SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received %d tokens.", EventPrize);
-							GivePlayerTokens(e, EventPrize);
-							PlayerEventTeam[e] = -1;
-							inEvent[e] = false;
-							ForceToLobby(e);
-							count++;
-							ForceToLobby(e);
-						}
-						else
-						{
-							PlayerEventTeam[e] = -1;
+							if(PlayerEventTeam[e] == 0)
+							{
+								SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received %d tokens.", EventPrize);
+								GivePlayerTokens(e, EventPrize);
+								PlayerEventTeam[e] = -1;
+								inEvent[e] = false;
+								count++;
+								ForceToLobby(e);
+							}
+							else
+							{
+								PlayerEventTeam[e] = -1;
+							}
 						}
 					}
 				}
+				format(str, 128, "[EVENT]{FFFFFF} Red Team has won the event.");
+				SendClientMessageToAll(0x0099FFFF, str);
+				ResetEventSettings();
+				Iter_Clear(EventMembers);
+				KillTimer(EventTimer);
+				EventStarted = false;
 			}
-			format(str, 128, "[EVENT]{FFFFFF} Blue Team has won the event.");
-			SendClientMessageToAll(0x0099FFFF, str);
-			ResetEventSettings();
-			Iter_Clear(EventMembers);
-			KillTimer(EventTimer);
-			EventStarted = false;
-		}
-		else if(EventTeam[1] == 0)
-		{
-			foreach(new e : EventMembers)
-			{
-				if(IsPlayerConnected(e) && PlayerInfo[e][LoggedIn] == true)
-				{
-					if(inEvent[e] == true)
-					{
-						if(PlayerEventTeam[e] == 0)
-						{
-							SendClientMessageEx(e, 0x0099FFFF, "[EVENT]{FFFFFF} You won the event and received %d tokens.", EventPrize);
-							GivePlayerTokens(e, EventPrize);
-							PlayerEventTeam[e] = -1;
-							inEvent[e] = false;
-							count++;
-							ForceToLobby(e);
-						}
-						else
-						{
-							PlayerEventTeam[e] = -1;
-						}
-					}
-				}
-			}
-			format(str, 128, "[EVENT]{FFFFFF} Red Team has won the event.");
-			SendClientMessageToAll(0x0099FFFF, str);
-			ResetEventSettings();
-			Iter_Clear(EventMembers);
-			KillTimer(EventTimer);
-			EventStarted = false;
 		}
 	}
 	return 1;
