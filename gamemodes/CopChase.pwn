@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -3240,33 +3240,34 @@ realRepairVehicle(vehicleid)
 	{
 		switch(GetVehicleModel(vehicleid))
 		{
-			case 490: SetVehicleHealth(vehicleid, 2500.0);
-			case 411: SetVehicleHealth(vehicleid, 1250.0);
-			case 562: SetVehicleHealth(vehicleid, 1200.0);
-			case 528: SetVehicleHealth(vehicleid, 2500.0);
-			case 418: SetVehicleHealth(vehicleid, 2250.0);
-			case 482: SetVehicleHealth(vehicleid, 2250.0);
-			case 596: SetVehicleHealth(vehicleid, 1250.0);
-			case 469: SetVehicleHealth(vehicleid, 2000.0);
-			case 599: SetVehicleHealth(vehicleid, 1250.0);
-			case 597: SetVehicleHealth(vehicleid, 1450.0);
-			case 497: SetVehicleHealth(vehicleid, 5000.0);
-			case 560: SetVehicleHealth(vehicleid, 1650.0);
-			case 409: SetVehicleHealth(vehicleid, 5000.0);
+			case 490: SetVehicleHealth(vehicleid, 3500.0);
+			case 411: SetVehicleHealth(vehicleid, 2250.0);
+			case 562: SetVehicleHealth(vehicleid, 2200.0);
+			case 528: SetVehicleHealth(vehicleid, 3500.0);
+			case 418: SetVehicleHealth(vehicleid, 3250.0);
+			case 482: SetVehicleHealth(vehicleid, 3250.0);
+			case 596: SetVehicleHealth(vehicleid, 2250.0);
+			case 469: SetVehicleHealth(vehicleid, 3000.0);
+			case 599: SetVehicleHealth(vehicleid, 2250.0);
+			case 597: SetVehicleHealth(vehicleid, 2450.0);
+			case 497: SetVehicleHealth(vehicleid, 6000.0);
+			case 560: SetVehicleHealth(vehicleid, 2650.0);
+			case 409: SetVehicleHealth(vehicleid, 6000.0);
 			case 402:
 			{
-				SetVehicleHealth(vehicleid, 1536.0);
+				SetVehicleHealth(vehicleid, 2536.0);
 			}
-			case 426: SetVehicleHealth(vehicleid, 1500.0);
-			case 541: SetVehicleHealth(vehicleid, 1500.0);
-			case 470: SetVehicleHealth(vehicleid, 2200.0);
-			case 427: SetVehicleHealth(vehicleid, 3250.0);
+			case 426: SetVehicleHealth(vehicleid, 2500.0);
+			case 541: SetVehicleHealth(vehicleid, 2500.0);
+			case 470: SetVehicleHealth(vehicleid, 3200.0);
+			case 427: SetVehicleHealth(vehicleid, 4250.0);
+			default: SetVehicleHealth(vehicleid, 1950.0);
 		}
 		if(gameMap == GMAP_PRESIDENT)
 		{
-			if(GetVehicleModel(vehicleid) == 400 || 420 || 445 || 458 || 492 || 560 || 579)
+			if(GetVehicleModel(vehicleid) == 400 || GetVehicleModel(vehicleid) == 420 || GetVehicleModel(vehicleid) == 445 || GetVehicleModel(vehicleid) == 458 || GetVehicleModel(vehicleid) == 492 || GetVehicleModel(vehicleid) == 560 || GetVehicleModel(vehicleid) == 579)
 			{
-				SetVehicleHealth(vehicleid, 1500.0);						
+				SetVehicleHealth(vehicleid, 2500.0);						
 			}
 		}
 	}
@@ -4063,7 +4064,7 @@ public OnPlayerExitVehicle(playerid, vehicleid)
 
 public OnPlayerEnterRaceCheckpoint(playerid)
 {
-	if(PlayerInfo[playerid][currentTeam] == 1){
+	if(PlayerInfo[playerid][inGame]){
 		if(TrackingTrain[playerid] != -1){
 			DisablePlayerRaceCheckpoint(playerid);
 			KillTimer(TrackingTrainTimer[playerid]);
@@ -8060,7 +8061,13 @@ VehiclePrice(modelid)
 }
 
 IsBulletWeapon(weaponid)
-    return (22 <= weaponid <= 34);
+{
+	switch(weaponid){
+		case 22,23: return true;
+		case 25..33: return true;
+	}
+	return false;
+}
 
 forward public KickPlayerEx(banned);
 public KickPlayerEx(banned)
@@ -21677,6 +21684,7 @@ CMD:joincopchase(playerid)
 	if(WasInCopchase[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No more abuse of /joincopchase, nigga!");
 	if(escapeValue > 12.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}More than 12 percent of the game elapsed, you can't use this now!");
 	if(gameStatus != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no current ongoing game!");
+	if(inEvent[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "Nah, not gonna happen, mate.");
 
 	if(PlayerInfo[playerid][InFreeroam] == true || inDM[playerid] > -1 || inRace[playerid] > -1)
 	{
@@ -21807,6 +21815,7 @@ CMD:setteam(playerid, const params[])
 	if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_RED, "Target is not spawned!");
 	if(gameStatus != 1) return SendClientMessageEx(playerid, COLOR_RED, "There is no current ongoing game!");
 	if(inRace[target] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is in a race! Send them to the lobby fist.");
+	if(inEvent[target] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is in an event!");
 	if(Iter_Contains(Cops, target)) Iter_Remove(Cops, target);
 	if(Iter_Contains(Fugitives, target)) Iter_Remove(Fugitives, target);
 
@@ -31460,6 +31469,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 									case 23: time = 10000, cmd_me(damagedid, sprintf("gets tased by %s's taser%s", \
 										PlayerName(playerid), (wasInVeh == true) ? "." : "."));
 								}
+								if(weaponid == 23)
+									PlayerPlaySound(playerid, 6003, 0.0, 0.0, 0.0);
+									
 								tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", time, false, "i", damagedid);
 								playerTazed[damagedid] = true;
 							}
@@ -33022,7 +33034,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				for(new i = weapSlot + 1; i <= 7; i++)
 				{
 					GetPlayerWeaponData(playerid, i, weapID, weapAmmo);
-					if(IsBulletWeapon(weapID) && weapID != curWeap && weapID != 24)
+					if(IsBulletWeapon(weapID) && weapID != curWeap)
 					{
 						SetPlayerArmedWeaponEx(playerid, weapID);
 						break;
@@ -33040,7 +33052,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 				for(new i = weapSlot - 1; i >= 2; i--)
 				{
 					GetPlayerWeaponData(playerid, i, weapID, weapAmmo);
-					if(IsBulletWeapon(weapID) && weapID != curWeap && weapID != 24)
+					if(IsBulletWeapon(weapID) && weapID != curWeap)
 					{
 						SetPlayerArmedWeaponEx(playerid, weapID);
 						break;
@@ -36507,7 +36519,7 @@ CMD:robtrain(playerid){
 CMD:tt(playerid, const params[]) return cmd_tracktrain(playerid, params);
 CMD:tracktrain(playerid, const params[])
 {
-	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a cop to use this!");
+	if((PlayerInfo[playerid][currentTeam] != 1) || (PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][Donator] < 1)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a cop or fugitive w/bronze donator to use this!");
 
 	new trainid;
 	if(sscanf(params, "i", trainid))
@@ -36550,10 +36562,10 @@ CMD:tracktrain(playerid, const params[])
 }
 forward TrackTrainForPlayer(playerid, trainid);
 public TrackTrainForPlayer(playerid, trainid){
-	if(PlayerInfo[playerid][currentTeam] != 1)
+	if(!PlayerInfo[playerid][inGame])
 	{
 		KillTimer(TrackingTrainTimer[playerid]);
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Train tracking stopped - you are no longer a cop!");
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Train tracking stopped - you are no longer in copchase!");
 	}
 	if(TrackingTrain[playerid] == -1 || !IsValidVehicle(trainid))
 	{
@@ -43450,6 +43462,7 @@ CMD:event(playerid, const params[])
 		}
 		EventAbleToStart = true;
 		EventStarted = false;
+		EventTimer = SetTimer("CheckEventProgress", 5000, true);
 	}
 	else if(!strcmp(option, "stop"))
 	{
@@ -43476,7 +43489,6 @@ CMD:event(playerid, const params[])
 		SendClientMessageToAll(0x0099FFFF, "[EVENT]{ffffff} The event will start in 10 seconds! This is your last chance to (/joinevent).");
 		EventCountdown = 9;
 		SetTimer("EventCountdownT", 1000, false);
-		EventTimer = SetTimer("CheckEventProgress", 5000, true);
 	}
 	else if(!strcmp(option, "cancel"))
 	{
@@ -43492,6 +43504,7 @@ CMD:event(playerid, const params[])
 			SendClientMessageEx(e, COLOR_ACMD, "[!]{FFFFFF} Event was cancelled, you are being sent to lobby.");
 			inEvent[e] = false;
 		}
+		KillTimer(EventTimer);
 		Iter_Clear(EventMembers);
 		EventAbleToStart = false;
 	}
@@ -44042,6 +44055,32 @@ public CheckEventProgress()
 	printf("EventTeam[0]: %d", EventTeam[0]);
 	printf("EventTeam[1]: %d", EventTeam[1]);
 
+	if(EventStarted == false){
+		foreach(new e : EventMembers){
+			PlayerInfo[e][AutoJoin] = false;
+			TogglePlayerControllable(e, false); // making sure they cannot move
+
+			if(inEvent[e] == true){
+				if(GetPlayerVirtualWorld(e) != 569){
+					SetPlayerVirtualWorld(e, 569); // setting virtual world in case it's not set
+					printf("%s's virtual world was not 569 so it was reset.", PlayerName(e));
+				}
+				if(EventType == 0){
+					if(GetPlayerInterior(e) != floatround(EventDM[0][4])){
+						SetPlayerInterior(e, floatround(EventDM[0][4])); // setting interior in case it's not set
+						printf("%s's int was not %d so it was reset.", PlayerName(e), floatround(EventDM[0][4]));
+					}
+				}
+				else{
+					if(GetPlayerInterior(e) != floatround(EventSpawn[0][4])){
+						SetPlayerInterior(e, floatround(EventSpawn[0][4]));
+						printf("%s's int was not %d so it was reset.", PlayerName(e), floatround(EventSpawn[0][4]));
+					}					
+				}
+			}
+		}
+	}
+
 	new winner, count = 0;
 	if(Iter_Count(EventMembers) <= 0)
 	{
@@ -44056,7 +44095,7 @@ public CheckEventProgress()
 		if(vw != 569)
 		{
 			inEvent[e] = false;
-			Iter_Remove(EventMembers, e);
+			Iter_SafeRemove(EventMembers, e, e);
 		}
 	}
 
@@ -46461,6 +46500,7 @@ CMD:autojoin(playerid, const params[])
 {
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a clan war!!!");
 	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a race!");
+	if(inEvent[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "Nah, not gonna happen, mate.");
 
 	if(PlayerInfo[playerid][InFreeroam] == true)
 	{
