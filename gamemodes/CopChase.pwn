@@ -31469,8 +31469,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 									case 23: time = 10000, cmd_me(damagedid, sprintf("gets tased by %s's taser%s", \
 										PlayerName(playerid), (wasInVeh == true) ? "." : "."));
 								}
-								if(weaponid == 23)
-									PlayerPlaySound(playerid, 6003, 0.0, 0.0, 0.0);
 									
 								tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", time, false, "i", damagedid);
 								playerTazed[damagedid] = true;
@@ -31519,6 +31517,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 					if(weaponid == 23 && tazerEquipped[playerid] == false)
 					{
+						stopornot = true;
+					}
+					if(weaponid == 22){
 						stopornot = true;
 					}
 
@@ -32767,7 +32768,7 @@ public revertDrivebyStep2(playerid, weaponid, veh, seat)
 	if(!IsPlayerInVehicle(playerid, veh) && IsValidVehicle(veh)){
 		PutPlayerInVehicle(playerid, veh, seat);
 	}
-	SetPlayerArmedWeapon(playerid, weaponid);
+	SetPlayerArmedWeaponEx(playerid, weaponid);
 	return 1;
 }
 
@@ -33757,6 +33758,9 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 					
 			if(weaponid == 23 && tazerEquipped[playerid] == false)
 			{
+				stopornot = true;
+			}
+			if(weaponid == 22){
 				stopornot = true;
 			}
 			if(!stopornot)
@@ -38587,7 +38591,7 @@ GiveFugitiveWeapons(f)
 	{
 		if(GetPlayerState(f) == PLAYER_STATE_PASSENGER)
 		{
-			SetPlayerArmedWeapon(f, driveGun);
+			SetPlayerArmedWeaponEx(f, driveGun);
 		}
 	}
 	if(GetPlayerState(f) == PLAYER_STATE_DRIVER || GetPlayerVehicleSeat(f) == 0) SetPlayerArmedWeapon(f, 0);
@@ -38782,7 +38786,7 @@ GiveCopWeapons(c)
 	{
 		if(GetPlayerState(c) == PLAYER_STATE_PASSENGER)
 		{
-			SetPlayerArmedWeapon(c, driveGun);
+			SetPlayerArmedWeaponEx(c, driveGun);
 		}
 	}
 
@@ -41570,7 +41574,7 @@ CMD:scrollwep(playerid, const params[])
           }
     }
     if(!has) return SendClientMessageEx(playerid, COLOR_RED, "You do not have that weapon!");
-    SetPlayerArmedWeapon(playerid, weaponid);
+    SetPlayerArmedWeaponEx(playerid, weaponid);
     return 1;
 }
 
