@@ -2136,6 +2136,7 @@ enum ePlayerData
 	Kills,
 	Deaths,
 	MVPs,
+	Float:LastCheckPos[3],
 	Bounty,
 	bool:LoggedIn,
 	bool:HasReadTutorial,
@@ -11960,8 +11961,15 @@ public OnGameModeInit()
 			FCNPC_PutInVehicle(TrainDriverNPCs[traindriver], TrainDriverVehicles[traindriver], 0);
 			TrainDriverPlaybackCycle[traindriver] = traindriver;
 			TrainDriverNextPlayback(traindriver);
+
+			IsNPC[TrainDriverNPCs[traindriver]] = true;
+			PlayerInfo[TrainDriverNPCs[traindriver]][LoggedIn] = true;
+			PlayerInfo[TrainDriverNPCs[traindriver]][Admin] = 1337; // to prevent anyone fucking crashing them baning them etc
+			TrainDriverTimer[TrainDriverNPCs[traindriver]] = SetTimerEx("CheckTrainDriver", 1500, true, "ii", TrainDriverNPCs[traindriver], TrainDriverVehicles[traindriver]);
+			printf("[LS:CC] Successfully created NPC %s with ID %d.", PlayerName(TrainDriverNPCs[traindriver]), TrainDriverNPCs[traindriver]);			
 		}
 	}
+
 	PilotVehicles[0] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
 	PilotVehicles[1] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
 	PilotVehicles[2] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
@@ -12683,6 +12691,24 @@ public MoveBalloonTimer(stage){
 		SetTimerEx("MoveBalloonTimer", time, false, "i", moveTo);
 	}
 }*/
+
+SetPlayerVirtualWorldEx(playerid, vw){
+
+	new bool:Freight_Unfuck = false;
+	new Float:bPos[4];
+	if(IsPlayerBehindFreight(playerid) && vw != GetPlayerVirtualWorld(playerid)){
+		GetPlayerPos(playerid, bPos[0], bPos[1], bPos[2]);
+		GetPlayerFacingAngle(playerid, bPos[3]);
+		Freight_Unfuck = true;
+	}
+	
+	SetPlayerVirtualWorld(playerid, vw);
+	if(Freight_Unfuck){
+		SetTimerEx("SetPlayerPosDelayedEx", 1000, false, "ifff", playerid, bPos[0], bPos[1], bPos[2], bPos[3]);
+		SendClientMessageEx(playerid, COLOR_YELLOW, "-> Your position might be glitched out due to SA-MP's bad train physics. Returning you in 1 second...");
+	}
+	return 1;
+}
 
 
 UpdateLobbyLeaderboard()
@@ -17507,17 +17533,6 @@ new CrashKidTimer;
 
 new Float:DEFAULT_FUGI_CHANCE = 10.0;
 
-public FCNPC_OnCreate(npcid)
-{
-	IsNPC[npcid] = true;
-	PlayerInfo[npcid][Admin] = 1337; // to prevent anyone fucking crashing them baning them etc
-	printf("[LS:CC] Successfully created NPC %s with ID %d.", PlayerName(npcid), npcid);
-	return 1;
-}
-public FCNPC_OnSpawn(npcid){
-	TrainDriverTimer[npcid] = SetTimerEx("CheckTrainDriver", 5000, true, "ii", npcid, AssignedTrain[npcid]);
-	return 1;
-}
 forward CheckTrainDriver(npcid, trainid);
 public CheckTrainDriver(npcid, trainid){
 
@@ -17533,17 +17548,17 @@ public CheckTrainDriver(npcid, trainid){
 		printf("NPC %d's VW was not 0 so it reset.", npcid);
 	}
 	if(!IsPlayerInAnyVehicle(npcid)){
+
+		if(!IsValidVehicle(trainid)){
+			SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} %s's train has crashed and their body was never discovered again. RIP");
+			FCNPC_Destroy(npcid);
+			KillTimer(TrainDriverTimer[npcid]);
+			return 1;
+		}
+
 		FCNPC_PutInVehicle(npcid, trainid, 0);
 		printf("NPC %d was not in train %d so he was set.", npcid, trainid);
 	}
-	return 1;
-}
-
-CMD:botkotest(playerid){
-	for(new i = 0 ; i <  3 ; i++){
-		FCNPC_ExitVehicle(TrainDriverNPCs[i]);
-	}
-	SendClientMessageEx(playerid, -1, "done");
 	return 1;
 }
 
@@ -17551,6 +17566,7 @@ public OnPlayerConnect(playerid)
 {
 	changeLSCCIntroPic();
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
+
 
 	IsNPC[playerid] = false;
 	isHitmarkerShown[playerid] = false;
@@ -19385,6 +19401,7 @@ CMD:removeveh(playerid, const params[])
 	if(Iter_Contains(FreeroamVehicles, vid)) Iter_Remove(FreeroamVehicles, vid);
 	if(Iter_Contains(GameVehicles, vid)) Iter_Remove(GameVehicles, vid);
 	if(Iter_Contains(Rentals, vid)) Iter_Remove(Rentals, vid);
+	if(GetVehicleModel(vid) == 569 || GetVehicleModel(vid) == 537) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Trains cannot be removed!");
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (ID: %d) has been removed", GetVehicleNameFromModel(GetVehicleModel(vid)), vid);
 	SendAdminMessage(sprintf("%s removed a %s. (sqlid: %d)", PlayerName(playerid, true), GetVehicleNameFromModel(GetVehicleModel(vid)), vid));
 	Log("removeveh", PlayerInfo[playerid][NameBeforeHide], GetVehicleNameFromModel(GetVehicleModel(vid)), "Removed a %s. (sqlid: %d)", GetVehicleNameFromModel(GetVehicleModel(vid)), vid);
@@ -19397,15 +19414,18 @@ CMD:removeallvehs(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not allowed to use that command");
 	for(new i = 0; i < MAX_VEHICLES; i++)
 	{
-		DestroyVehicle(i);
-		if(Iter_Contains(DerbyVehicles, i)) Iter_Remove(DerbyVehicles, i);
-		if(Iter_Contains(FreeroamVehicles, i)) Iter_Remove(FreeroamVehicles, i);
-		if(Iter_Contains(GameVehicles, i)) Iter_Remove(GameVehicles, i);
-		if(Iter_Contains(Rentals, i)) Iter_Remove(Rentals, i);
+		if(GetVehicleModel(i) != 537 && GetVehicleModel(i) != 569)
+		{
+			DestroyVehicle(i);
+			if(Iter_Contains(DerbyVehicles, i)) Iter_Remove(DerbyVehicles, i);
+			if(Iter_Contains(FreeroamVehicles, i)) Iter_Remove(FreeroamVehicles, i);
+			if(Iter_Contains(GameVehicles, i)) Iter_Remove(GameVehicles, i);
+			if(Iter_Contains(Rentals, i)) Iter_Remove(Rentals, i);
 
-  		DestroySirens(i);
-  		
-		DestroyVehicleAttachments(i);
+			DestroySirens(i);
+			
+			DestroyVehicleAttachments(i);
+		}
 	}
 
 	Iter_Clear(AdminVehicles);
@@ -22898,6 +22918,23 @@ public SessionUpdateTimerFunc(playerid)
 forward public PlayerUpdateTimer(playerid);
 public PlayerUpdateTimer(playerid)
 {
+	new Float:ThisCheckPos[3];
+	GetPlayerPos(playerid, ThisCheckPos[0], ThisCheckPos[1], ThisCheckPos[2]);
+
+	if(IsPlayerInRangeOfPoint(playerid, 4.0, 0.0, 0.0, -1.5)){
+		if(PlayerInfo[playerid][ConnectionSeconds] > 60)
+		{
+			SetPlayerPos(playerid, PlayerInfo[playerid][LastCheckPos][0], PlayerInfo[playerid][LastCheckPos][1], PlayerInfo[playerid][LastCheckPos][2]);
+			SendClientMessageEx(playerid, COLOR_YELLOW, "-> Position glitch detected, returned you to last good position.");
+		}
+	}
+	else
+	{
+		PlayerInfo[playerid][LastCheckPos][0] = ThisCheckPos[0];
+		PlayerInfo[playerid][LastCheckPos][1] = ThisCheckPos[1];
+		PlayerInfo[playerid][LastCheckPos][2] = ThisCheckPos[2];
+	}
+
 	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 4) HidePlayerFromMap(playerid);
 
 	if(GetPlayerState(playerid) != PLAYER_STATE_SPECTATING && NametagStatus[playerid] == true)
@@ -27096,7 +27133,7 @@ CMD:setvw(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "that's a bot, you are not allowed to touch them");
-	SetPlayerVirtualWorld(target, vwid);
+	SetPlayerVirtualWorldEx(target, vwid);
 	new inStr[128];
 	format(inStr, 128, "%s has set your virtual world to %d.", PlayerName(playerid, true), vwid);
 	AdminMsgToPlayer(target, inStr);
@@ -36125,6 +36162,14 @@ public RobberyComplete()
 			SetVehicleParamsEx(v, true, false, false, false, false, false, false);
 		}
 	}
+	return 1;
+}
+
+forward public SetPlayerPosDelayedEx(playerid, Float:x, Float:y, Float:z, Float:a);
+public SetPlayerPosDelayedEx(playerid, Float:x, Float:y, Float:z, Float:a)
+{
+	SetPlayerPos(playerid, Float:x, Float:y, Float:z);
+	SetPlayerFacingAngle(playerid, a);
 	return 1;
 }
 
