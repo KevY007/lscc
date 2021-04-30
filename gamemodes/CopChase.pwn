@@ -26618,7 +26618,7 @@ CMD:ocheckplayer(playerid, const params[])
 				}
 
 				cache_get_value_name_int(i, "Admin", cLevel);
-				if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "A admin on that IP/GPCI is on higher level than you, you cannot go through"), cache_delete(cache);
+				if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "An admin on that IP/GPCI is on higher level than you, you cannot go through"), cache_delete(cache);
 				strreplace(name, "_", " ");
 				strreplace(banner, "_", " ");
 				if(banned == 0)
@@ -26656,6 +26656,105 @@ CMD:ocheckplayer(playerid, const params[])
 		return 1;
 	}
 	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ocheckplayer [target player name]");
+	return 1;
+}
+
+// I commented stuff that may be needed, if you want them just uncomment but I find them unnecessary for that command.
+CMD:aunban(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new targetid[129];
+	if(!sscanf(params, "s[129]", targetid))
+	{
+	    new matches = 0;
+        new string[256];
+        new
+        	Query[256], Cache: cache;
+
+	    mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", targetid);
+	    cache = mysql_query(Database, Query);
+	     
+	    if (cache_num_rows())
+	    {
+			new id = -1, lIP[64], lGPCI[64], name[MAX_PLAYER_NAME];
+			cache_get_value_name_int(0, "ID", id);
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "IP", lIP, 64);
+			cache_get_value_name(0, "GPCI", lGPCI, 64);
+			new cLevel = 0;
+			cLevel = cache_get_value_name_int(0, "Admin", cLevel);
+			
+			/*if(cLevel > PlayerInfo[playerid][Admin]) 
+			{
+				return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (%d) is higher admin than you!", name, id), cache_delete(cache);
+			}*/
+			strreplace(name, "_", " ");
+			//if(PlayerInfo[playerid][Admin] >= 3 && cLevel < PlayerInfo[playerid][Admin]) SendClientMessageEx(playerid, COLOR_WHITE, "Accounts on the IP: %s", lIP);
+			if(GPCIBanCheck == 1)
+				mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `IP` = '%e', `Banned` > 0 OR GPCI = '%e'", lIP, lGPCI);
+			else
+				mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `IP` = '%e', `Banned` > 0", lIP);
+
+			cache_unset_active();
+			cache_delete(cache);
+			cache = mysql_query(Database, string);
+			
+			cache_set_active(cache);
+			
+			for(new i = 0; i < cache_num_rows(); i++)
+			{
+				matches++;
+				new accid = 0, banned = 0, banner[MAX_PLAYER_NAME], reason[128];
+				cache_get_value_name(i, "Name", name, MAX_PLAYER_NAME);
+				cache_get_value_name(i, "Banner", banner, MAX_PLAYER_NAME);
+				cache_get_value_name(i, "BanReason", reason, 128);
+				cache_get_value_name_int(i, "Banned", banned);
+				cache_get_value_name_int(i, "ID", accid);
+
+				if(GPCIBanCheck == 1)
+				{
+					new ip[17];
+					cache_get_value_name(i, "IP", ip);
+
+					new sploded[3][4], splodedEx[3][4];
+					strexplode(sploded, ip, ".");
+					strexplode(splodedEx, lIP, ".");
+					if( ( (!strcmp(sploded[0], splodedEx[0]) && !strcmp(sploded[1], splodedEx[1])) || 
+						(strlen(sploded[0]) < 1 || 
+						strlen(splodedEx[0]) < 1) ) == false )
+					{	
+						continue;
+					}
+				}
+
+				/*cache_get_value_name_int(i, "Admin", cLevel);
+				if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "An admin on that IP/GPCI is on higher level than you, you cannot go through"), cache_delete(cache);*/
+				strreplace(name, "_", " ");
+				strreplace(banner, "_", " ");
+				new unbanQuery[256];
+				if(banned >= 1)
+				{
+	   				SendClientMessageEx(playerid, COLOR_GREY, "Unbanned %s (%d) [Ban reason: %s (%s)] ", name, accid, reason, banner);
+	   				mysql_format(Database, unbanQuery, sizeof(unbanQuery), "UPDATE `Accounts` SET \
+					`Banned` = %d, `Banner` = '%e', `BanReason` = '%e', `BanTime` = %d, `BanDate` = '%e' WHERE `ID` = %d",\
+					0, "NaN", "NaN", 0, "NaN", accid);
+				}
+			}
+
+		    if(matches == 0)
+			{
+				SendClientMessageEx(playerid, COLOR_RED, "There are no banned accounts on that target's IP.");
+			}
+			cache_delete(cache);
+		}
+		else
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] No account with that name was not found!");
+		}
+		cache_delete(cache);
+		return 1;
+	}
+	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] aunban [target player name]");
 	return 1;
 }
 
@@ -47807,7 +47906,7 @@ CMD:acmds(playerid)
     {
     	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /change(skin|vehicle) /gamemodifier (/gm) /setscore /setname /setwarns", AdminLevelNameEx(4, true)));
     	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /gototp /bannedgpcis /createtp /spy", AdminLevelNameEx(4, true)));
-		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/set(kills/deaths/arrests/escapes) /settag /osetstat /settp /deletetp", AdminLevelNameEx(4, true)));
+		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/set(kills/deaths/arrests/escapes) /settag /osetstat /settp /deletetp /aunban", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /setclanname /setclanslots /mask /hidesb /fakeleave /fakename", AdminLevelNameEx(4, true)));
 		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakejoin /boardmsg /toggledm /vehiclegod /createmap /deletemap /checkproperty", AdminLevelNameEx(4, true)));
     }
