@@ -17694,7 +17694,7 @@ public OnPlayerConnect(playerid)
 	isRobbingCar[playerid] = false;
 	inPainkillerEffect[playerid] = false;
 	boughtPara[playerid] = false;
-	clanPairing[playerid] = true;
+	clanPairing[playerid] = false;
 	squadPairing[playerid] = false;
 	locationTeamTP[playerid] = 1;
 	PredictedTeam[playerid] = -1;
@@ -34691,7 +34691,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 								vehicleSeat[squadboy] = seat;
 								vehicleToBeIn[squadboy] = gameVehicle[player];
 								gameVehicle[squadboy] = gameVehicle[player];
-								SendClientMessageEx(squadboy, COLOR_AQUA, "[TEAMING] You have been automatically paired with %s.", PlayerName(player, true));
+								SendClientMessageEx(squadboy, COLOR_AQUA, "[CLAN] You have been automatically paired with %s.", PlayerName(player, true));
 							}
 						}
 					}
@@ -34718,7 +34718,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 								vehicleSeat[squadboy] = seat;
 								vehicleToBeIn[squadboy] = gameVehicle[player];
 								gameVehicle[squadboy] = gameVehicle[player];
-								SendClientMessageEx(squadboy, COLOR_AQUA, "[TEAMING] You have been automatically paired with %s.", PlayerName(player, true));
+								SendClientMessageEx(squadboy, COLOR_AQUA, "[SQUAD] You have been automatically paired with %s.", PlayerName(player, true));
 							}
 						}
 					}
@@ -37858,7 +37858,7 @@ Dialog:CUSTOMLOADOUT_EDIT(playerid, response, listitem, inputtext[])
 					}
 					case 6: // 250 AR
 					{
-						if(PlayerInfo[playerid][Escapes] < 50) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
+						if(PlayerInfo[playerid][Escapes] < 25) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not meet the requirements for this item.");
 
 						SendClientMessageEx(playerid, COLOR_ACMD, ">> Fugitive custom loadout 2nd perk set to {FFFFFF}250 AR.");
 						PlayerInfo[playerid][CustomLoadoutFugi][ld_section] = listitem;
@@ -45549,7 +45549,7 @@ CMD:o(playerid, const params[])
 	{
 		foreach(new f : Player)
 		{
-			if(!IsPlayerTurk[f] && !IsPlayerRussian[playerid]){
+			if(!IsPlayerTurk[f] && !IsPlayerRussian[f]){
 				if(PlayerInfo[f][OOCStatus] == false) continue;
 
 				if(len > 135)
@@ -45836,6 +45836,8 @@ CMD:ss(playerid, const params[]){ return cmd_swapseats(playerid, params); }
 CMD:swapseats(playerid, const params[])
 {
 	if(lastSwapTime[playerid] > gettime()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can send swap requests once in 5 seconds!");
+
+	if(CollisionCount < 10)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Nice try, but you need to wait atleast 10 seconds before using this command.");
 
 	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any vehicle!");
 
