@@ -12723,7 +12723,7 @@ UpdateLobbyLeaderboard()
 {
 	new LeaderName[MAX_PLAYER_NAME], LeaderStats;
 
-	new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Escapes` WHERE Admin < 6 DESC LIMIT 1", true);
+	new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Escapes` DESC LIMIT 1", true);
 	if(cache_num_rows() > 0)
 	{
 		cache_get_value_name(0, "Name", LeaderName);
@@ -12733,7 +12733,7 @@ UpdateLobbyLeaderboard()
 	}
 	cache_delete(lbcache);
 
-	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Kills` WHERE Admin < 6 DESC LIMIT 1", true);
+	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Kills` DESC LIMIT 1", true);
 	if(cache_num_rows() > 0)
 	{
 		cache_get_value_name(0, "Name", LeaderName);
@@ -12743,7 +12743,7 @@ UpdateLobbyLeaderboard()
 	}
 	cache_delete(lbcache);
 
-	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Score` WHERE Admin < 6 DESC LIMIT 1", true);
+	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Score` DESC LIMIT 1", true);
 	if(cache_num_rows() > 0)
 	{
 		cache_get_value_name(0, "Name", LeaderName);
@@ -12753,7 +12753,7 @@ UpdateLobbyLeaderboard()
 	}
 	cache_delete(lbcache);
 	
-	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` ORDER BY `Arrests` WHERE Admin < 6 DESC LIMIT 1", true);
+	lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Arrests` DESC LIMIT 1", true);
 	if(cache_num_rows() > 0)
 	{
 		cache_get_value_name(0, "Name", LeaderName);
