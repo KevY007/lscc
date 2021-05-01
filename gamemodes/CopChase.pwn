@@ -26724,7 +26724,6 @@ CMD:aunban(playerid, const params[])
 			
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
-				matches++;
 				new accid = 0, banned = 0, banner[MAX_PLAYER_NAME], reason[128];
 				cache_get_value_name(i, "Name", name, MAX_PLAYER_NAME);
 				cache_get_value_name(i, "Banner", banner, MAX_PLAYER_NAME);
@@ -26752,13 +26751,15 @@ CMD:aunban(playerid, const params[])
 				if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "An admin on that IP/GPCI is on higher level than you, you cannot go through"), cache_delete(cache);*/
 				strreplace(name, "_", " ");
 				strreplace(banner, "_", " ");
-				new unbanQuery[256];
+				new unbanQuery[512];
 				if(banned >= 1)
 				{
+					matches++;
 	   				SendClientMessageEx(playerid, COLOR_GREY, "Unbanned %s (%d) [Ban reason: %s (%s)] ", name, accid, reason, banner);
 	   				mysql_format(Database, unbanQuery, sizeof(unbanQuery), "UPDATE `Accounts` SET \
 					`Banned` = %d, `Banner` = '%e', `BanReason` = '%e', `BanTime` = %d, `BanDate` = '%e' WHERE `ID` = %d",\
 					0, "NaN", "NaN", 0, "NaN", accid);
+					mysql_query(Database, unbanQuery);
 				}
 			}
 
