@@ -18919,6 +18919,9 @@ CMD:squad(playerid, const params[])
 		if(id < 1 || id > 10000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Squad ID is valid only between 1-10000");
 
 		PlayerInfo[playerid][Squad] = id;
+		clanPairing[playerid] = false;
+		squadPairing[playerid] = true;
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Squad pairing has been automatically turned on since you joined a squad.");
 		new count = 0;
 		foreach(new p : Player)
 		{
@@ -18942,6 +18945,7 @@ CMD:squad(playerid, const params[])
 			}
 		}
 		PlayerInfo[playerid][Squad] = -1;
+		squadPairing[playerid] = false;
 	}
 	else if(!strcmp(variable, "players"))
 	{
@@ -18954,7 +18958,7 @@ CMD:squad(playerid, const params[])
 			if(PlayerInfo[p][LoggedIn] && PlayerInfo[p][Squad] == PlayerInfo[playerid][Squad])
 			{
 				count++;
-				SendClientMessageEx(playerid, COLOR_LIMEGREEN, "M: %s [ID: %d]", PlayerName(p, true), p);
+				SendClientMessageEx(playerid, COLOR_LIMEGREEN, "M: %s [ID: %d] [Pairing: %s]", PlayerName(p, true), p, squadPairing[p] == true ? "ON" : "OFF");
 			}
 		}
 		SendClientMessageEx(playerid, COLOR_GREY, "Total %d members.", count);
@@ -31492,7 +31496,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 	if(playerid != INVALID_PLAYER_ID)
 	{
 
-		new tazeChance;
+		/*new tazeChance;
 		tazeChance = random(99);
 		if(IsPlayerConnected(playerid) && PlayerInfo[playerid][currentTeam] == 1 && tazerEquipped[playerid] == true)
 		{
@@ -31504,9 +31508,11 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					{
 						if(IsPlayerInAnyVehicle(damagedid) && !IsVehicleBike(GetPlayerVehicleID(damagedid)))
 						{
-							new Float: hp;
+							new Float: hp, Float:ar;
 							GetPlayerHealth(damagedid, hp);
+							GetPlayerArmour(damagedid, ar);
 							SetPlayerHealth(damagedid, hp);
+							SetPlayerArmour(damagedid, ar);
 							return 0;
 						}
 
@@ -31593,9 +31599,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			GetPlayerHealth(damagedid, hp);
 			SetPlayerHealth(damagedid, hp);
 			return 0;
-		}
-
-		if(playerWounded[playerid] > 0) return 0;
+		}*/
 
 		if(playerWounded[damagedid] == 2) return 0;
 
@@ -33403,6 +33407,116 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 	if(PlayerInfo[playerid][LoggedIn] == false || weaponid == 0) return Kick(playerid);
 
+	if(hittype == BULLET_HIT_TYPE_PLAYER)
+	{
+		if(hitid != INVALID_PLAYER_ID)
+		{
+			new tazeChance;
+			tazeChance = random(99);
+			if(IsPlayerConnected(playerid) && PlayerInfo[playerid][currentTeam] == 1 && tazerEquipped[playerid] == true)
+			{
+				if(beanbagProtection[hitid] == false)
+				{
+					if(tazeChance > 20)
+					{
+						if(PlayerInfo[hitid][inGame] == true && PlayerInfo[hitid][currentTeam] == 2 && !PlayerInfo[hitid][hasShot])
+						{
+							if(IsPlayerInAnyVehicle(hitid) && !IsVehicleBike(GetPlayerVehicleID(hitid)))
+							{
+								/*new Float: hp, Float:ar;
+								GetPlayerHealth(hitid, hp);
+								GetPlayerArmour(hitid, ar);
+								SetPlayerHealth(hitid, hp);
+								SetPlayerArmour(hitid, ar);*/
+								return 0;
+							}
+
+							new Float:dist = 10.5;
+							switch(weaponid)
+							{
+								case 23: dist = 7.5;
+								case 25: 
+								{
+									dist = 8.5;
+									if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 2.5;
+									if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 2.5;
+								}
+							}
+
+							if(PlayerInfo[playerid][Donator] > 0) dist += PlayerInfo[playerid][Donator];
+							if(IsPlayerInAnyVehicle(hitid) && weaponid == 23) dist = 0.0;
+							if(GetDistanceBetweenPlayers(playerid, hitid) <= dist && playerTazed[hitid] == false && playerWounded[hitid] <= 1)
+							{
+								new bool: wasInVeh = false;
+								if(IsPlayerInAnyVehicle(hitid))
+								{
+									wasInVeh = true;
+									new Float:X, Float:Y, Float:Z;
+									GetVehicleModelInfo(GetVehicleModel(GetPlayerVehicleID(hitid)), VEHICLE_MODEL_INFO_SIZE, X, Y, Z);
+									Z += 0.25;
+									new Float:pX, Float:pY, Float:pZ;
+									GetPlayerPos(hitid, pX, pY, pZ);
+									pZ += Z;
+									SetPlayerPos(hitid, pX, pY, pZ);
+								}
+
+								new animlib[32], animname[32];
+								GetAnimationName(GetPlayerAnimationIndex(hitid),animlib,32,animname,32);
+								if(strcmp(animname, "KO_skid_front") && strcmp(animname, "Sweet_injuredloop") || wasInVeh == true)
+								{
+									SetPlayerDrunkLevel(playerid, 1000);
+									
+									TogglePlayerControllable(hitid, false);
+
+									if(weaponid == 23)
+									{
+										ApplyAnimation(hitid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
+										ApplyAnimation(hitid, "PED", "KO_skid_front", 4.1, 0, 1, 1, 1, 0);
+									}
+									else
+									{
+										ApplyAnimation(hitid, "SWEET", "Sweet_injuredloop", 4.1, 0, 1, 1, 1, 0);
+										ApplyAnimation(hitid, "SWEET", "Sweet_injuredloop", 4.1, 0, 1, 1, 1, 0);
+									}
+
+									SetTimerEx("ApplyTzAnim", 500, false, "dd", hitid, weaponid);
+
+									new time = 15000;
+									switch(weaponid)
+									{
+										case 25: time = 13000, cmd_me(hitid, sprintf("gets hit by a beanbag round from %s's shotgun and falls down%s", \
+											PlayerName(playerid), (wasInVeh == true) ? "." : "."));
+										case 23: time = 10000, cmd_me(hitid, sprintf("gets tased by %s's taser%s", \
+											PlayerName(playerid), (wasInVeh == true) ? "." : "."));
+									}
+										
+									tazeTimer[hitid] = SetTimerEx("UnfreezeTazer", time, false, "i", hitid);
+									playerTazed[hitid] = true;
+								}
+							}
+						}
+						if(PlayerInfo[hitid][hasShot])
+						{
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The target has shot. They cannot be tased now.");
+						}
+					}
+					else
+					{
+						SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Failed to taze the player! Try again.");
+					}
+				}
+				else
+				{
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player is under two second beanbag/tazer protection!");
+				}
+				
+				/*new Float: hp;
+				GetPlayerHealth(damagedid, hp);
+				SetPlayerHealth(damagedid, hp);*/
+				return 0;
+			}
+		}
+	}
 	if(PlayerInfo[playerid][UsingExplosiveBullets] && PlayerInfo[playerid][ExplosiveBullets] > 0)
 	{
 		new Float: explosionX, Float: explosionY, Float: explosionZ;
