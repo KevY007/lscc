@@ -2129,6 +2129,7 @@ enum ePlayerData
 	Email[321],
 	Country[64],
 	City[64],
+	UsingLauncher,
 	AutoLogin,
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
 	TurkWhitelist,
@@ -9871,7 +9872,7 @@ SavePlayer(playerid, bool:disconnect = false)
 	if(PlayerInfo[playerid][LoggedIn] == false) return 0;
 	if(Iter_Contains(Bots, playerid)) return 0;
 
-    static DB_Query[10600];
+    static DB_Query[11000];
 
 	//Quest Save
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
@@ -12646,6 +12647,9 @@ public OnGameModeInit()
 
 	SetWeatherEx(4);
     SetWorldTimeEx(23);
+	
+	// making sure in case server crashed
+	mysql_query(Database, "UPDATE `Accounts` SET `UsingLauncher` = 0`", false);
 
 	for(new i = 0; i < 3; i++)
 	{
@@ -19019,6 +19023,14 @@ public OnPlayerEditAttachedObject( playerid, response, index, modelid, boneid,
 
 public OnPlayerDisconnect(playerid, reason)
 {
+	// MAKING SURE TO DISABLE 'USING LAUNCHER' WHEN THEY DISCONNECT
+	static lchQuery[64], lchQuery2[64];
+	mysql_format(Database, lchQuery, sizeof(lchQuery), "CALL `SetUsingLauncher`('%e', 0)", PlayerInfo[playerid][NameBeforeHide]);
+	mysql_tquery(Database, lchQuery);
+	mysql_format(Database, lchQuery2, sizeof(lchQuery2), "CALL `ClearFolderData`('%e')", PlayerInfo[playerid][NameBeforeHide]);
+	mysql_tquery(Database, lchQuery2);
+	// ------------------------------------------------------------
+
 	KillTimer(TrainDriverTimer[playerid]);
 
 	if(Lagged[playerid] == true) KillTimer(laggyTimer[playerid]);
@@ -24328,12 +24340,17 @@ public OnPlayerLogin(playerid)
 
 	EvadeCheck(playerid);
 
-	if(PlayerInfo[playerid][ID] == 702240)
+	printf("UsingLauncher (%d ; %s) is %d", playerid, PlayerName(playerid), PlayerInfo[playerid][UsingLauncher]);
+
+	if(PlayerInfo[playerid][UsingLauncher] == 1)
 	{
-		new crashTime = minrandom(30000, 120000);
-		CrashKidTimer = SetTimerEx("CrashKid", crashTime, false, "i", playerid);
-		//printf("[NITRO] Starting nitro timers: %d", crashTime);
+		foreach(new a : Player){
+			if(PlayerInfo[a][Admin] > 0){
+				SendClientMessageEx(a, COLOR_LIGHTGREEN, "[LAUNCHER]{ffffff} %s {00ff00}is using{ffffff} the LS-CC launcher! Special checking commands {c9c9c9}(/lcmds){ffffff} can be used on them.", PlayerName(playerid));
+			}
+		}
 	}
+
 	if(PlayerInfo[playerid][FugitiveChance] == 10.0)
 		ResetFugitiveChance(playerid); // attempt for donators to set their fug chance to w/e they need
 
@@ -52835,6 +52852,110 @@ CMD:myfugchance(playerid)
 	return 1;
 }
 
+CMD:lcmds(playerid){
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Trial Admin+ only, sorry!");
+
+	static lcmdStr[1024];
+	format(lcmdStr, 1024, "{ffff99}[>] /filecheck (ID) - {ffffff}Shows a panel where you can see the files in target's GTA folder, cleo folder, etc.");
+	strcat(lcmdStr, "{ffffff}... and more to be added. :)");
+
+	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Launcher Commands", lcmdStr, "OK", "");
+	return 1;
+}
+CMD:filecheck(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Trial Admin+ only, sorry!");
+	new target;
+	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] filecheck (ID/PartOfName)");
+	if(PlayerInfo[target][UsingLauncher] == 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target is not using the LS-CC launcher!");
+	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} nah, sorry fam");
+
+	SetPVarString(playerid, "FileCheckTarget", PlayerInfo[target][NameBeforeHide]);
+	ShowFileCheckDialog(playerid, PlayerInfo[target][NameBeforeHide]);
+	return 1;
+}
+ShowFileCheckDialog(playerid, const targetname[]){
+	static fcQuery[128] = "";
+	mysql_format(Database, fcQuery, 128, "SELECT * FROM `launcher_FolderInfo` WHERE `pName` = '%e'", targetname);
+	new Cache:fcCache = mysql_query(Database, fcQuery, true);
+
+	new bool:hasCleo = false, bool:hasModloader = false, bool:hasMoonloader = false;
+
+	new tempCheck[64];
+	for(new i = 0 ; i < cache_num_rows() ; i++){
+		cache_get_value_name(i, "folderName", tempCheck, 64);
+
+		if(!strcmp(tempCheck, "cleo")) hasCleo = true;
+		if(!strcmp(tempCheck, "modloader")) hasModloader = true;
+		if(!strcmp(tempCheck, "moonloader")) hasMoonloader = true;
+	}
+	new checkerDialog[256];
+	format(checkerDialog, sizeof(checkerDialog), "GTA:SA\\ Folder\n");
+	if(hasCleo) strcat(checkerDialog, "CLEO\\ Folder\n");
+	if(hasModloader) strcat(checkerDialog, "Modloader\\ Folder\n");
+	if(hasMoonloader) strcat(checkerDialog, "Moonloader\\ Folder\n");
+
+	cache_delete(fcCache);
+	Dialog_Show(playerid, FILECHECK_OPTIONS, DIALOG_STYLE_LIST, "Which folder to view:", checkerDialog, "Select", "Close");
+	return 1;
+}
+Dialog:FILECHECK_OPTIONS(playerid, response, listitem, inputtext[])
+{
+	new target[24];
+	GetPVarString(playerid, "FileCheckTarget", target, 24);
+
+	if(!response){
+		return 1;
+	}
+	new checkType[64];
+	new gottenID[10][10];
+	strexplode(gottenID, inputtext, "\\");
+	format(checkType, 64, gottenID[0]);
+
+	ShowPlayerFiles(playerid, target, checkType);
+	return 1;	
+}
+Dialog:FILESLIST(playerid, response, listitem, inputtext[])
+{
+	if(!response){
+		new target[24];
+		GetPVarString(playerid, "FileCheckTarget", target, 24);		
+		ShowFileCheckDialog(playerid, target);
+	}
+	return 1;
+}
+
+ShowPlayerFiles(playerid, const targetname[], const checkType[]){
+
+	SendAdminMessage(sprintf("%s has checked %s's %s folder via /filecheck.", PlayerName(playerid), targetname, checkType), PlayerInfo[playerid][Admin]);
+	Log("filecheck", PlayerInfo[playerid][NameBeforeHide], targetname, "Checked %s's %s folder.", targetname, checkType);
+
+	static filesQuery[150] = "";
+	mysql_format(Database, filesQuery, sizeof(filesQuery), "SELECT * FROM `launcher_FolderInfo` WHERE `pName` = '%e' AND `folderName` = '%e'", targetname, checkType);
+	new Cache:fileCache = mysql_query(Database, filesQuery, true);
+
+	if(!cache_num_rows()){
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Fatal error - could not find any files! Possibly player disconnected? (check type: %s)", checkType);
+	}
+	new rawFiles[1024];
+	cache_get_value_name(0, "filesList", rawFiles, 1024);
+	cache_delete(fileCache);
+
+	new fileDisplay[1500];	
+	new addon[64];
+	new filesList[64][64];
+	strexplode(filesList, rawFiles, ";");
+	format(fileDisplay, sizeof(fileDisplay), "{FFB362}FILES FOUND IN {ffffff}%s{FFB362} FOLDER:\n", checkType);
+	for(new i = 0 ; i < sizeof(filesList) ; i++){
+		if(!strcmp(filesList[i], "\0")) break;
+
+		format(addon, 64, filesList[i]);
+		format(fileDisplay, sizeof(fileDisplay), "%s%s%s\n", fileDisplay, (i % 2 == 0 ? "{DBFFF5}" : "{FFECDB}") , addon);
+	}
+	Dialog_Show(playerid, FILESLIST, DIALOG_STYLE_LIST, sprintf("%s's %s folder", targetname, checkType), fileDisplay, "OK", "<<");
+	return 1;
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8220];
@@ -54408,6 +54529,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_float(0, "FugitiveChance", PlayerInfo[playerid][FugitiveChance]);
 		cache_get_value_name_int(0, "ClaimedGift", PlayerInfo[playerid][ClaimedGift]);
 		cache_get_value_name_int(0, "Kills", PlayerInfo[playerid][Kills]);
+		cache_get_value_name_int(0, "UsingLauncher", PlayerInfo[playerid][UsingLauncher]);
 		cache_get_value_name_int(0, "AutoLogin", PlayerInfo[playerid][AutoLogin]);
 		cache_get_value_name_int(0, "Deaths", PlayerInfo[playerid][Deaths]);
 		cache_get_value_name_int(0, "MVPs", PlayerInfo[playerid][MVPs]);
