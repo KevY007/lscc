@@ -31453,10 +31453,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 	LastShotTime[damagedid] = GetTickCount();
 
-	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return 0;
-	if(tazerEquipped[playerid] == true)	return 0;
-	if(weaponid == 50 || weaponid == 51)	return 0;	// explosion and heliblade.
-
 	if(tackleMode[playerid] == true && weaponid == 0 && PlayerInfo[playerid][inGame] == true && PlayerInfo[damagedid][inGame] == true)
     {
         if(tackleMode[playerid] == true && playerWounded[damagedid] == 0 && playerTazed[damagedid] == false
