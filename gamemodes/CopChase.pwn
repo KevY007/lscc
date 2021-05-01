@@ -9933,7 +9933,7 @@ SavePlayer(playerid, bool:disconnect = false)
 
 	mysql_tquery(Database, DB_Query);
 
-	new DB_Query1[1400];
+	static DB_Query1[2048] = "";
 	mysql_format(Database, DB_Query1, sizeof(DB_Query1), "UPDATE `Accounts` SET `QuestProgress1` = %d, `QuestProgress2` = %d, `QuestProgress3` = %d, `QuestProgress4` = %d  WHERE `ID` = %d", QuestProgress[playerid][0], QuestProgress[playerid][1], QuestProgress[playerid][2], QuestProgress[playerid][3], PlayerInfo[playerid][ID]);
 	mysql_tquery(Database, DB_Query1);
 
@@ -9948,7 +9948,7 @@ SavePlayer(playerid, bool:disconnect = false)
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `RX` = %f, `RY` = %f, `RZ` = %f, `SX` = %f, `SY` = %f, `SZ` = %f", \
 		DB_Query, PlayerToyInfo[playerid][p][tRX], PlayerToyInfo[playerid][p][tRY], PlayerToyInfo[playerid][p][tRZ], PlayerToyInfo[playerid][p][tSX], PlayerToyInfo[playerid][p][tSY], PlayerToyInfo[playerid][p][tSZ]);
 
-		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Color1` = %d, `Color2` = %d WHERE `OwnerID` = %d AND `Slot` = %d", DB_Query, PlayerToyInfo[playerid][p][Color1], PlayerToyInfo[playerid][p][Color2], PlayerInfo[playerid][ID], p);
+		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Color1` = %d, `Color2` = %d WHERE `OwnerID` = %d AND `Slot` = %d AND `SQLID` > -1", DB_Query, PlayerToyInfo[playerid][p][Color1], PlayerToyInfo[playerid][p][Color2], PlayerInfo[playerid][ID], p);
 
 		mysql_tquery(Database, DB_Query);
 	}
@@ -12648,8 +12648,9 @@ public OnGameModeInit()
 	SetWeatherEx(4);
     SetWorldTimeEx(23);
 	
-	// making sure in case server crashed
-	mysql_query(Database, "UPDATE `Accounts` SET `UsingLauncher` = 0`", false);
+	// making sure in case server crashed to clear all launcher shit
+	mysql_tquery(Database, "UPDATE `Accounts` SET `UsingLauncher` = 0");
+	mysql_tquery(Database, "CALL `ClearFolderData`(':::all:::')");
 
 	for(new i = 0; i < 3; i++)
 	{
@@ -24340,13 +24341,11 @@ public OnPlayerLogin(playerid)
 
 	EvadeCheck(playerid);
 
-	printf("UsingLauncher (%d ; %s) is %d", playerid, PlayerName(playerid), PlayerInfo[playerid][UsingLauncher]);
-
-	if(PlayerInfo[playerid][UsingLauncher] == 1)
+	if(PlayerInfo[playerid][UsingLauncher] != 0)
 	{
 		foreach(new a : Player){
 			if(PlayerInfo[a][Admin] > 0){
-				SendClientMessageEx(a, COLOR_LIGHTGREEN, "[LAUNCHER]{ffffff} %s {00ff00}is using{ffffff} the LS-CC launcher! Special checking commands {c9c9c9}(/lcmds){ffffff} can be used on them.", PlayerName(playerid));
+				SendClientMessageEx(a, COLOR_LIGHTGREEN, "[LAUNCHER]{ffffff} %s {00ff00}is using{ffffff} the LS-CC launcher! Special checking commands {c9c9c9}(/lcmds){ffffff} can be used.", PlayerName(playerid));
 			}
 		}
 	}
@@ -52857,8 +52856,8 @@ CMD:lcmds(playerid){
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Trial Admin+ only, sorry!");
 
 	static lcmdStr[1024];
-	format(lcmdStr, 1024, "{ffff99}[>] /filecheck (ID) - {ffffff}Shows a panel where you can see the files in target's GTA folder, cleo folder, etc.");
-	strcat(lcmdStr, "{ffffff}... and more to be added. :)");
+	format(lcmdStr, 1024, "{ffff99}[>] /filecheck (ID) - {ffffff}Shows a panel where you can see the files in target's GTA folder, cleo folder, etc.\n\n");
+	strcat(lcmdStr, "{ffffff}... and more to be added... in the future. :)");
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Launcher Commands", lcmdStr, "OK", "");
 	return 1;
@@ -52868,6 +52867,7 @@ CMD:filecheck(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Trial Admin+ only, sorry!");
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] filecheck (ID/PartOfName)");
+	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target is not connected/logged in!");
 	if(PlayerInfo[target][UsingLauncher] == 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target is not using the LS-CC launcher!");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} nah, sorry fam");
 
@@ -52909,10 +52909,11 @@ Dialog:FILECHECK_OPTIONS(playerid, response, listitem, inputtext[])
 		return 1;
 	}
 	new checkType[64];
-	new gottenID[10][10];
+	new gottenID[16][16];
 	strexplode(gottenID, inputtext, "\\");
 	format(checkType, 64, gottenID[0]);
 
+	printf("Calling function ShowPlayerFiles(%d, %s, %s)", playerid, target, checkType);
 	ShowPlayerFiles(playerid, target, checkType);
 	return 1;	
 }
@@ -52923,6 +52924,7 @@ Dialog:FILESLIST(playerid, response, listitem, inputtext[])
 		GetPVarString(playerid, "FileCheckTarget", target, 24);		
 		ShowFileCheckDialog(playerid, target);
 	}
+
 	return 1;
 }
 
@@ -52935,25 +52937,35 @@ ShowPlayerFiles(playerid, const targetname[], const checkType[]){
 	mysql_format(Database, filesQuery, sizeof(filesQuery), "SELECT * FROM `launcher_FolderInfo` WHERE `pName` = '%e' AND `folderName` = '%e'", targetname, checkType);
 	new Cache:fileCache = mysql_query(Database, filesQuery, true);
 
+	printf("SELECT * FROM `launcher_FolderInfo` WHERE `pName` = '%e' AND `folderName` = '%s'", targetname, checkType);
+
 	if(!cache_num_rows()){
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Fatal error - could not find any files! Possibly player disconnected? (check type: %s)", checkType);
 	}
 	new rawFiles[1024];
 	cache_get_value_name(0, "filesList", rawFiles, 1024);
-	cache_delete(fileCache);
+
 
 	new fileDisplay[1500];	
 	new addon[64];
 	new filesList[64][64];
+	new cnt = 0;
 	strexplode(filesList, rawFiles, ";");
-	format(fileDisplay, sizeof(fileDisplay), "{FFB362}FILES FOUND IN {ffffff}%s{FFB362} FOLDER:\n", checkType);
-	for(new i = 0 ; i < sizeof(filesList) ; i++){
-		if(!strcmp(filesList[i], "\0")) break;
 
-		format(addon, 64, filesList[i]);
-		format(fileDisplay, sizeof(fileDisplay), "%s%s%s\n", fileDisplay, (i % 2 == 0 ? "{DBFFF5}" : "{FFECDB}") , addon);
+	if(strcmp(checkType, "modloader", true))
+		format(fileDisplay, sizeof(fileDisplay), "{FFB362}FILES FOUND IN {ffffff}%s{FFB362} FOLDER:\n", checkType);
+	else format(fileDisplay, sizeof(fileDisplay), "{FFB362}FOLDERS FOUND IN {ffffff}%s{FFB362} FOLDER:\n", checkType);
+
+	for(new i = 0 ; i < sizeof(filesList) ; i++){
+		if(strcmp(filesList[i], " "))
+		{
+			cnt++;
+			format(addon, 64, filesList[i]);
+			format(fileDisplay, sizeof(fileDisplay), "%s%s%s\n", fileDisplay, (i % 2 == 0 ? "{DBFFF5}" : "{FFECDB}") , addon);		
+		}
 	}
-	Dialog_Show(playerid, FILESLIST, DIALOG_STYLE_LIST, sprintf("%s's %s folder", targetname, checkType), fileDisplay, "OK", "<<");
+	cache_delete(fileCache);
+	Dialog_Show(playerid, FILESLIST, DIALOG_STYLE_LIST, sprintf("%s's %s folder, %d contents", targetname, checkType, cnt), fileDisplay, "OK", "<<");
 	return 1;
 }
 
