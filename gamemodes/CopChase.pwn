@@ -26712,9 +26712,9 @@ CMD:aunban(playerid, const params[])
 			strreplace(name, "_", " ");
 			//if(PlayerInfo[playerid][Admin] >= 3 && cLevel < PlayerInfo[playerid][Admin]) SendClientMessageEx(playerid, COLOR_WHITE, "Accounts on the IP: %s", lIP);
 			if(GPCIBanCheck == 1)
-				mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `IP` = '%e', `Banned` > 0 OR GPCI = '%e'", lIP, lGPCI);
+				mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `IP` = '%e' OR GPCI = '%e'", lIP, lGPCI);
 			else
-				mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `IP` = '%e', `Banned` > 0", lIP);
+				mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `IP` = '%e'", lIP);
 
 			cache_unset_active();
 			cache_delete(cache);
@@ -26748,9 +26748,9 @@ CMD:aunban(playerid, const params[])
 				}
 
 				/*cache_get_value_name_int(i, "Admin", cLevel);
-				if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "An admin on that IP/GPCI is on higher level than you, you cannot go through"), cache_delete(cache);*/
+				if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "An admin on that IP/GPCI is on higher level than you, you cannot go through"), cache_delete(cache);
 				strreplace(name, "_", " ");
-				strreplace(banner, "_", " ");
+				strreplace(banner, "_", " ");*/
 				new unbanQuery[512];
 				if(banned >= 1)
 				{
