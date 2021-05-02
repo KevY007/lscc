@@ -1644,7 +1644,7 @@ CreateV57Mapping()
     new gaycrapsyeasteregg;
     gaycrapsyeasteregg = CreateDynamicObjectEx(19380, 250.193969, 146.870544, 1004.903137, 0.000000, 0.000000, 360.000000, 300.00, 300.00); 
     SetDynamicObjectMaterialText(gaycrapsyeasteregg, 0, "{000000}Crapsy is gay", 140, "Ariel", 70, 1, 0x00000000, 0x00000000, 1);
-
+/*
     // FIREINT SIKTITIKTIRIK UPDATE
     new firent;
 
@@ -2133,6 +2133,8 @@ CreateV57Mapping()
     SetDynamicObjectMaterial(firent, 0, 17049, "cuntwf", "sw_barnwood5", 0xffffffff);
     firent = CreateDynamicObjectEx(14876, 304.829987, 307.600006, 2003.219971, 0.000000, 0.000000, 0.000000, fireintVw, fireintInt);
     firent = CreateDynamicObjectEx(14877, 306.450012, 313.700012, 2000.219971, 0.000000, 0.000000, 0.000000, fireintVw, fireintInt);   
+ */
+
     // NEW CLAN WAR MAP - ABANDONED RAILWAY - BY CODENAME420
     new CD420_cwmap_railway;
     CD420_cwmap_railway = CreateDynamicObjectEx(16115, 984.257446, 2709.335937, 15.870847, 0.000000, -4.300001, 180.000000, 569.00, 569.00, {26, 27, 28, 29, 30}); 
@@ -3207,8 +3209,10 @@ CreateV57Mapping()
     AirHangar = CreateDynamicObjectEx(3530, 1613.197631, 1181.626831, 9.872483, 0.000000, 0.000000, 0.000000, 500.00, 500.00, {39}); 
     AirHangar = CreateDynamicObjectEx(3939, 1595.029052, 1191.785766, 11.172498, 0.000000, 0.000000, 180.000000, 500.00, 500.00, {39}); 
     AirHangar = CreateDynamicObjectEx(3939, 1594.999389, 1191.807006, 11.172498, 0.000000, 0.000000, 360.000000, 500.00, 500.00, {39}); 
-    
+ 
+ /*  
     // zeznela house interior
+    
     new zeznelaHouse;
 
     new houseVW = 353, houseInt = -1;
@@ -4148,7 +4152,7 @@ CreateV57Mapping()
     zeznelaGarage = CreateDynamicObjectEx(1522, 835.101624, 6.656300, 1048.000000, 0.000000, 0.000000, 90.000000, garageVw, garageInt);
     zeznelaGarage = CreateDynamicObjectEx(18021, 377.406311, -186.179703, 1050.000000, 0.000000, 0.000000, 0.000000, garageVw, garageInt);
     zeznelaGarage = CreateDynamicObjectEx(1500, 376.343811, -193.796906, 1047.859985, 0.000000, 0.000000, 0.000000, garageVw, garageInt);
-
+*/
     // Pershing Square LS
     new lsrp_PershingSquareID;
 
