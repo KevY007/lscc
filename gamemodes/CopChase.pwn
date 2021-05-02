@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -551,7 +551,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.5"
+#define SCRIPT_VERSION             			"5.7.5-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -705,7 +705,7 @@ new W_DMG[47][eW_DMG];
 
 stock bool:getdamage(weaponid, &Float:w_damage, &Float:w_penetration, Float:distance, bodypart){
 
-	if(weaponid == 38) { w_damage = 1.0; w_penetration = 1.0; return true; }
+	if(weaponid == 38) { w_damage = 15.0; w_penetration = 15.0; return true; }
 
 	new gunID = -1;
 	for(new i = 0 ; i < 46 ; i++){
@@ -7960,17 +7960,17 @@ new copCarArray[] =
 };*/
 new buyCopCarArray[] =
 {
-	597, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421, /*unique cars*/ 541, 415, 402, 451
+	597, 579, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421, /*unique cars*/ 541, 415, 402, 451
 };
 
 new copCarArray[] =
 {
-	596, 598, 599, 597, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421, /*unique cars*/ 541, 415, 402, 451
+	596, 579, 598, 599, 597, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421, /*unique cars*/ 541, 415, 402, 451
 };
 
 new buyFugitiveCarArray[] =
 {
-	401, 404, 412, 413, 419, 421, 426, 436, 438, 439, 458, 466, 467, 
+	579, 401, 404, 412, 413, 419, 421, 426, 436, 438, 439, 458, 466, 467, 
 	474, 475, 491, 496, 500, 516, 517, 518, 526, 527, 529, 533, 534,
 	535, 536, 540, 542, 543, 545, 546, 547, 549, 551, 555, 558, 559, 560, 
 	561, 562, 575, 576, 580, 587, 589, 602, 603, 424, 445, 462, 566
@@ -7978,7 +7978,7 @@ new buyFugitiveCarArray[] =
 
 new fugitiveCarArray[] =
 {
-	18631, 401, 404, 412, 413, 419, 421, 426, 436, 438, 439, 458, 466, 467, 
+	18631, 579, 401, 404, 412, 413, 419, 421, 426, 436, 438, 439, 458, 466, 467, 
 	474, 475, 491, 496, 500, 516, 517, 518, 526, 527, 529, 533, 534,
 	535, 536, 540, 542, 543, 545, 546, 547, 549, 551, 555, 558, 559, 560, 
 	561, 562, 575, 576, 580, 587, 589, 602, 603, 424, 445, 462, 566
@@ -8007,6 +8007,7 @@ VehiclePrice(modelid)
 		// Fugitive crap....
 
 		case 462: price = 750;
+		case 579: price = 5500; // huntley is for cops too btw
 		case 445: price = 1250;
 		case 401: price = 1500;
 		case 404: price = 1000;
@@ -31953,6 +31954,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		new Float:distanceplayers = GetDistanceBetweenPlayers(playerid, damagedid);
 		new damagereturn = getdamage(weaponid, damage, penetration, distanceplayers, bodypart);
 		if(!damagereturn){ damage = amount; penetration = 0.0; }
+		if(tazerEquipped[playerid] == true){ damage = 1.0; penetration = 0.1; }
 
 		if(warID[playerid] != -1) damage = damage*1.35; // making it more fun kinda
 
@@ -33086,7 +33088,6 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			}
 		}
 */		
-
 		if((IsPlayerInAnyVehicle(playerid) && GetPlayerState(playerid) == PLAYER_STATE_PASSENGER && IsPlayerDrivebying(playerid)) && newkeys & KEY_CROUCH)
 		{
 			/*new Float:dXX, Float:dYY, Float:dZZ;
@@ -40221,13 +40222,21 @@ AttachSirens(vehicleid)
     }*/
     else if(GetVehicleModel(vehicleid) == 528)
     {
-    	VehicleSirenObject[0][vehicleid] = CreateDynamicObject(18646, 10.0, 10.0, 10.0, 0, 0, 0);
-        AttachDynamicObjectToVehicle(VehicleSirenObject[0][vehicleid], vehicleid, 0.000000, -0.989999, 0.964999, 0.000000, 0.000000, 0.000000);
+		VehicleSirenObject[0][vehicleid] = CreateDynamicObject(11701,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    	AttachDynamicObjectToVehicle(VehicleSirenObject[0][vehicleid], vehicleid, 0.000, 0.029, 1.090, 0.000, 0.000, 0.000);
+
+    	//VehicleSirenObject[0][vehicleid] = CreateDynamicObject(18646, 10.0, 10.0, 10.0, 0, 0, 0);
+        //AttachDynamicObjectToVehicle(VehicleSirenObject[0][vehicleid], vehicleid, 0.000000, -0.989999, 0.964999, 0.000000, 0.000000, 0.000000);
         /*VehicleSirenObject[1][vehicleid] = CreateObject(19419, 10.0, 10.0, 10.0, 0, 0, 0);
         AttachObjectToVehicle(VehicleSirenObject[1][vehicleid], vehicleid, 0.000000, 0.799999, 0.444999, 0.100498, -0.000000, -0.000001);
         VehicleSirenObject[2][vehicleid] = CreateObject(19419, 10.0, 10.0, 10.0, 0, 0, 0);
         AttachObjectToVehicle(VehicleSirenObject[2][vehicleid], vehicleid, 0.000000, 2.560011, -0.544999, 0.100498, -0.000000, -0.000001);*/
     }
+	else if(GetVehicleModel(vehicleid) == 579)
+	{
+		VehicleSirenObject[0][vehicleid] = CreateDynamicObject(11701,0.0,0.0,-1000.0,0.0,0.0,0.0,-1,-1,-1,300.0,300.0);
+    	AttachDynamicObjectToVehicle(VehicleSirenObject[0][vehicleid], vehicleid, 0.000, 0.650, 0.500, 0.000, 0.000, 0.000);
+	}
     else
     {
 		VehicleSirenObject[0][vehicleid] = CreateDynamicObject(18646, 10.0, 10.0, 10.0, 0, 0, 0);
@@ -48669,7 +48678,7 @@ CMD:n_word_count(playerid)
 	return 1;
 }
 
-
+/*
 Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 0;	
@@ -48691,7 +48700,7 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, SCRIPT_VERSION, update, "LS", "CC");
 	return 1;
-}
+}*/
 
 //strcat(update, "{00FF00}[+]{ffffff} \n");
 //strcat(update, "{FFFF00}[~]{ffffff} \n");
@@ -48713,25 +48722,16 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}NPC TRAINS{ffffff} that'll drive around the map - three trains right now. Players can hop on their backs too-..\n");
-	strcat(update, "{ffffff}-.. these trains can be robbed by (/robtrain) and also cops can track them by (/traintrack).\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}DYNAMIC DAMAGES{ffffff} system that can be customized in-game when needed.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}CUSTOMIZED EVENTS{ffffff}, administrators can now set event spawns, teams, weapons, prize and much more.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}HEADSHOT ONLY ARENA{ffffff}, Air Hangar map was chosen for that type.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/medkit & /painkillers 'buymax'{ffffff} to instantly buy maximum amount of medkits/painkillers you can carry.\n");
-	strcat(update, "{00FF00}[+]{ffffff} {ffff00}/rob is now universal{ffffff}, meaning you can use /rob to rob cars, players, interiors, trains, etc.\n");
-	strcat(update, "{00FF00}[+]{ffffff} PacketLoss check was added. If the player has a high packetloss, server will give warnings then kick him (if packetloss is higher than 10.00).\n");
-	strcat(update, "{00FF00}[+]{ffffff} {ffff00}(/savep){ffffff} and {ffff00}(/gotop){ffffff} for Trial Admins+.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added a new UI that will now show which action you're performing (e.g. using medkit) and how much time is left till end.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Alias (/sc) for (/squad).\n");
-	strcat(update, "{00FF00}[+]{ffffff} Experimental anti-heliblade, so you won't get damaged and also administrators will be alerted if someone tries to heliblade.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Swap seats are automatically accepted if you send the driver an offer and he doesn't move nor respond. (At the beginning of round only)\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Jammers can no longer be used when copchase percentage is 60 or higher.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} (/tog pairing) is optional now, you can choose whether you want to pair with clan or squad.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Modified the damage when cops are in vehicles and getting shot so now it's more realistic.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} No-Olympic Swimming has been improved and it cannot be by-passed now.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Replaced the Market Station mapping with a new, fully finished Market Station!\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug with collisions when players are set in the game by an admin or used (/joincopchase).\n");
+    strcat(update, "{00FF00}[+]{ffffff} Players can now drive-by with the Colt 45.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added Huntley to fugitive and cop vehicles list to be purchased.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} All vehicles' HP has been buffed by 1,000HP. Fugitive vehicles will now have 1,950 HP by default.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Changed the FBI Truck's sirens so it now has some more visible sirens on top of it.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Custom events should now be fully fixed and no longer crash the server once started.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Clan & squad pairing commands should now be fixed and work properly.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Tixed taser & beanbag not working at all, dealing the normal weapon damage.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed the leaderboard in the lobby permanently displaying 'LOADING...'\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Some other minor fixes...\n");
+ 
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
