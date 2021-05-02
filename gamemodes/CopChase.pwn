@@ -33530,6 +33530,8 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 {
 	if(weaponid < 22 || weaponid > 38) return 0;
 
+	if(weaponid == 49 || weaponid == 50)	return 0;
+
 	if(!PlayerHasWeapon(playerid, weaponid) && 
 		!(gettime() - PlayerInfo[playerid][PauseWeaponAC] < 4 && PlayerInfo[playerid][PauseWeaponAC] != 0) && 
 		AntiCheatTakeAction(playerid, false)) return 0;
