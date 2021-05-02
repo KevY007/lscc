@@ -1,5 +1,84 @@
 CreateV57Mapping()
 {
+    // Fuckboi House interio - cd420 lsrp test
+    new fuckboiHouseCD420ObjID;
+    #pragma unused fuckboiHouseCD420ObjID
+
+    new fuckboiHouseCD420ObjVw = 999, fuckboiHouseCD420ObjInt = -1;
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2561, 300.986725, 309.556702, 2002.821289, 0.000000, -91.600082, 270.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(3471, 300.495880, 310.880585, 2003.540283, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1620, 300.185181, 309.424561, 2002.290649, 0.000000, 89.200005, -1.300013, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1498, 299.423828, 308.691864, 2002.304932, 0.000000, 0.000000, 90.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2930, 301.484894, 310.292358, 2004.736206, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(3471, 300.535492, 308.000610, 2003.540283, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1620, 299.133759, 308.213440, 2002.161133, 0.000000, -89.899994, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1271, 301.593597, 308.847870, 2001.460449, 0.000000, 0.000000, 24.299999, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1271, 301.308594, 308.653259, 2000.789917, 0.000000, 0.000000, 24.299999, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1271, 301.940094, 309.004303, 2000.789917, 0.000000, 0.000000, 24.299999, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(18652, 299.712067, 312.128052, 2000.699341, 0.000000, 0.000000, 90.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2561, 300.996185, 309.656982, 2006.820313, 0.000000, 89.199974, 270.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2452, 299.814514, 306.339355, 2002.519775, 0.000000, 0.000000, 90.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2991, 300.244659, 308.588593, 1999.849121, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2561, 302.673553, 308.812622, 2000.489746, 0.000000, 0.000000, 180.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2255, 304.589783, 311.523773, 2004.022583, 0.000000, -19.499990, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2558, 300.741516, 312.463989, 1999.399902, 0.000000, 0.000000, 180.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2991, 300.244659, 308.588593, 1998.609253, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(941, 302.038544, 310.507874, 1998.654663, -86.099991, 0.000000, 76.299995, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2255, 305.263031, 309.383484, 2002.822021, -92.599983, 23.800001, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(3524, 301.655090, 312.675598, 1999.255249, 0.000000, 0.000000, 180.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2745, 302.597443, 309.133392, 1998.799316, 0.000000, 0.000000, -138.400009, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2255, 299.015472, 313.752472, 1999.853516, 0.000000, 14.199995, 90.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(964, 298.947601, 306.875397, 1999.033325, 0.000000, 0.000000, 90.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(11729, 298.566101, 310.196747, 1998.116089, 0.000000, 0.000000, 90.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1300, 299.253601, 312.906464, 1998.529297, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(19583, 302.782257, 306.713928, 1999.169312, 82.799995, 3.400000, -0.299992, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2132, 299.991730, 303.986664, 2002.559326, 0.000000, 0.000000, 90.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2204, 305.854095, 311.884308, 2002.254883, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1496, 300.342499, 312.815918, 1998.046387, 21.400015, 0.000000, -84.299988, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2839, 303.112427, 306.523499, 1998.919434, 0.000000, 0.000000, -86.799995, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(964, 298.932526, 305.547211, 1999.028931, 0.000000, 0.000000, 89.400002, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(964, 298.943390, 306.546906, 1998.098999, 0.000000, 0.000000, 89.400002, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1810, 302.851135, 304.068298, 2002.519409, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2255, 306.464142, 311.523773, 2004.421875, 0.000000, 24.800003, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(3524, 301.535248, 314.825562, 1999.275146, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(3440, 301.902405, 314.542908, 1998.862427, 89.700020, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(3440, 301.302368, 314.540955, 1998.492065, 89.700020, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(19916, 299.923889, 303.184265, 2002.519409, 0.000000, 0.000000, 90.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(11690, 302.589447, 303.489441, 2002.519409, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(11691, 303.181244, 306.371490, 1998.128662, 0.000000, 0.000000, -54.600002, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(14772, 303.865662, 305.693146, 1999.087402, 0.000000, 0.000000, 37.000004, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2838, 304.741608, 306.576294, 1998.909424, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(11691, 304.477264, 307.292480, 1998.128662, 0.000000, 0.000000, -54.600002, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2671, 302.034424, 305.161926, 1998.149048, 0.000000, 0.000000, -135.200012, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2563, 303.779938, 306.278259, 1998.127686, 0.000000, 0.000000, 270.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(964, 298.926453, 304.957123, 1998.098999, 0.000000, 0.000000, 89.400002, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2561, 307.593506, 308.822632, 2000.489746, 0.000000, 0.000000, 180.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2745, 307.718872, 313.452209, 2002.791626, 0.000000, 0.000000, 55.099995, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(14467, 306.725677, 305.957123, 2006.861572, 89.400063, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1810, 302.851135, 301.818359, 2002.519409, 0.000000, 0.000000, -138.400009, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2419, 300.012909, 301.396118, 2002.529297, 0.000000, 0.000000, 90.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1567, 308.648590, 312.045471, 2002.304932, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1815, 305.272888, 302.791321, 2002.284912, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2558, 308.890778, 311.692291, 2003.446045, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(19915, 299.833618, 300.549866, 2002.539551, 0.000000, 0.000000, 90.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1999, 301.600586, 302.017395, 1998.139038, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1710, 304.221649, 301.289398, 2002.244995, 0.000000, 0.000000, 90.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2693, 299.032593, 300.846191, 1998.839355, 0.000000, 0.000000, 128.300018, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1671, 302.557648, 301.046112, 1998.579102, 0.000000, 0.000000, 179.099991, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2255, 310.903961, 309.665588, 2004.081299, 0.000000, 24.800003, 270.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2226, 301.652069, 300.259399, 1998.979492, 0.000000, 0.000000, 175.299942, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2332, 301.638458, 300.435730, 1998.559082, 0.000000, 0.000000, 180.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(1828, 308.553497, 303.193573, 2002.285522, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2255, 310.903961, 307.247711, 2004.164185, 0.000000, -26.999989, 270.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(14455, 305.792847, 300.052368, 2003.955811, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2255, 310.903961, 305.169617, 2006.364136, 0.000000, -152.899994, 270.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2319, 310.938324, 302.850006, 2002.315063, 0.000000, 0.000000, 90.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(19786, 311.471802, 303.627197, 2004.595947, 0.000000, 0.000000, 270.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(2255, 310.903961, 301.074615, 2004.268433, 0.000000, -8.399969, 270.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(14876, 304.829987, 307.600006, 2003.219971, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+    fuckboiHouseCD420ObjID = CreateDynamicObject(14877, 306.450012, 313.700012, 2000.219971, 0.000000, 0.000000, 0.000000, fuckboiHouseCD420ObjVw, fuckboiHouseCD420ObjInt);
+
+
     // Alhambra from LSRP defo not stolen :shush: :snitchesgetstitches:
     new lsrp_AlhambraShit;
     lsrp_AlhambraShit = CreateDynamicObjectEx(1810, 1846.643798, -1579.171020, 12.582840, 0.000000, 0.000000, -26.300041, 400.00, 400.00); 

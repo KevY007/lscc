@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -8613,6 +8613,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		return 1;
 	}
 
+	#if !defined TEST_SERVER
 	if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Your must verify your account via Discord to play!");
@@ -8693,6 +8694,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Server obnaruzhil, chto vy iz Rossii.");
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Vy mozhete razgovarivat' po-russki s drugimi igrokami. {ffff00}(/o [text])");		
 	}
+	#endif
 
     return 1;
 }
