@@ -324,6 +324,80 @@ stock PlaySoundNear(soundid, Float:range, Float:soundx, Float:soundy, Float:soun
 	}
 }
 
+stock SendErrorMessage(playerid, const text[], {Float,_}:...)
+{
+	static
+  	    args,
+	    str[192];
+
+	if((args = numargs()) <= 3)
+	{
+	    SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}%s", text);
+	}
+	else
+	{
+		while(--args >= 3)
+		{
+			#emit LCTRL 	5
+			#emit LOAD.alt 	args
+			#emit SHL.C.alt 2
+			#emit ADD.C 	12
+			#emit ADD
+			#emit LOAD.I
+			#emit PUSH.pri
+		}
+		#emit PUSH.S 	text
+		#emit PUSH.C 	192
+		#emit PUSH.C 	str
+		#emit PUSH.S	8
+		#emit SYSREQ.C 	format
+		#emit LCTRL 	5
+		#emit SCTRL 	4
+
+		SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}%s", str);
+
+		#emit RETN
+	}
+	return 1;
+}
+
+stock SendUsageMessage(playerid, const text[], {Float,_}:...)
+{
+	static
+  	    args,
+	    str[192];
+
+	if((args = numargs()) <= 3)
+	{
+	    SendClientMessage(playerid, COLOR_USAGE, "[USAGE] %s", text);
+	}
+	else
+	{
+		while(--args >= 3)
+		{
+			#emit LCTRL 	5
+			#emit LOAD.alt 	args
+			#emit SHL.C.alt 2
+			#emit ADD.C 	12
+			#emit ADD
+			#emit LOAD.I
+			#emit PUSH.pri
+		}
+		#emit PUSH.S 	text
+		#emit PUSH.C 	192
+		#emit PUSH.C 	str
+		#emit PUSH.S	8
+		#emit SYSREQ.C 	format
+		#emit LCTRL 	5
+		#emit SCTRL 	4
+
+		SendClientMessage(playerid, COLOR_USAGE, "[USAGE] %s", str);
+
+		#emit RETN
+	}
+	return 1;
+}
+
 new YoutuberStartEvent = true;
 new PlayerVotedMap = 0;
 
@@ -2161,6 +2235,7 @@ enum ePlayerData
 	LobbySkin,
 	bool:inGame,
 	currentTeam,
+	LastTeam,
 	Banned,
 	DailyMinutes,
 	LastMinuteUpdate,
@@ -7733,7 +7808,7 @@ AdminLevelNameEx(levelid, bool:color = false)
 		    case 3: format(name, 32, "General Admin");
 		    case 4: format(name, 32, "Senior Admin");
 		    case 5: format(name, 32, "Lead Admin");
-		    case 6: format(name, 32, "Owner");
+		    case 6: format(name, 32, "Management");
 		    default: format(name, 32, "Player");
 		}
 	}
@@ -7747,7 +7822,7 @@ AdminLevelNameEx(levelid, bool:color = false)
 		    case 3: format(name, 32, "{00FF00}General Admin");
 		    case 4: format(name, 32, "{FF0000}Senior Admin");
 		    case 5: format(name, 32, "{990000}Lead Admin");
-		    case 6: format(name, 32, "{990000}Owner");
+		    case 6: format(name, 32, "{990000}Management");
 		    default: format(name, 32, "Player");
 		}
 	}
@@ -21741,6 +21816,7 @@ CMD:joincopchase(playerid)
 	PlayerInfo[playerid][inGame] = true;
 
 	PlayerInfo[target][currentTeam] = 1;
+	PlayerInfo[target][LastTeam] = 1;
 	if(!Iter_Contains(Cops, target)) 
 	{
 		Iter_Add(Cops, target);
@@ -21865,6 +21941,7 @@ CMD:setteam(playerid, const params[])
 	{
 	    if(PlayerInfo[target][inGame] == false) PlayerInfo[target][inGame] = true;
 	    PlayerInfo[target][currentTeam] = 1;
+		PlayerInfo[target][LastTeam] = 1;
 		if(!Iter_Contains(Cops, target)) 
 		{
 			Iter_Add(Cops, target);
@@ -21969,6 +22046,7 @@ CMD:setteam(playerid, const params[])
 	{
 	    if(PlayerInfo[target][inGame] == false) PlayerInfo[target][inGame] = true;
 	    PlayerInfo[target][currentTeam] = 2;
+		PlayerInfo[target][LastTeam] = 2;
 		if(!Iter_Contains(Fugitives, target)) Iter_Add(Fugitives, target);
 
 		SetPlayerVirtualWorld(target, 0);
@@ -22046,6 +22124,26 @@ CMD:setteam(playerid, const params[])
 		return 1;
 	}
 	else return SendClientMessageEx(playerid, COLOR_USAGE, "There is only cop or fugitive team!");
+}
+
+CMD:lastteam(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
+	
+	new target;
+	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] /lastteam [playerid/name]");
+	if(PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not logged in");
+
+	new tName[24];
+	switch(PlayerInfo[target][LastTeam])
+	{
+		case 1: format(tName, 24, "{8D8DFF}Cop");
+		case 2: format(tName, 24, "{F05832}Fugitive");
+
+		default: format(tName, 24, "Unknown");
+	}
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s's last team was %s{FFFFFF}.", PlayerName(playerid, true), tName);
+	return 1;
 }
 
 forward CrashCheck(playerid);
@@ -25354,6 +25452,20 @@ CMD:forcerules(playerid, const params[])
 	cmd_rules(target);
 	SendClientMessageEx(target, COLOR_ACMD, "[!] You have been forced to read the rules again.");
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have forced %s to see the /rules.", PlayerName(target, true));
+	return 1;
+}
+
+CMD:forcelanguages(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new target;
+	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] forcerules [target]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+    if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
+	cmd_languages(target);
+	SendClientMessageEx(target, COLOR_ACMD, "[!] You have been forced to change your language.");
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have forced %s to change their language.", PlayerName(target, true));
 	return 1;
 }
 
@@ -34717,6 +34829,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		{
 			PlayerInfo[highestPercentPlayer][inGame] = true;
 			PlayerInfo[highestPercentPlayer][currentTeam] = 2;
+			PlayerInfo[highestPercentPlayer][LastTeam] = 2;
 			Iter_Add(Fugitives, highestPercentPlayer);
 
 			ResetFugitiveChance(highestPercentPlayer);
@@ -34734,6 +34847,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		{
 		    PlayerInfo[p][inGame] = true;
 			PlayerInfo[p][currentTeam] = 1;
+			PlayerInfo[p][LastTeam] = 1;
 			Iter_Add(Cops, p);
 
 			IncreaseFugitiveChance(p, 1.0);
@@ -43984,6 +44098,7 @@ CMD:joinevent(playerid)
 			}
 		}
 	}
+	TogglePlayerControllable(playerid, false);
 	return 1;
 }
 
@@ -48022,7 +48137,7 @@ CMD:acmds(playerid)
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oaddnote /ojail /mutelist /jaillist /oviewnotes /selectnextmap /setevent /anotes", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /forcebanevaders (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
    		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr) /removecorpses /dmlisten", AdminLevelNameEx(1, true)));
-   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/masked /requestban /addtowar", AdminLevelNameEx(1, true)));
+   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/masked /requestban /addtowar /lastteam /forcelanguages", AdminLevelNameEx(1, true)));
     }
    	if(PlayerInfo[playerid][Admin] >= 2)
     {
