@@ -27054,6 +27054,42 @@ CMD:ipban(playerid, const params[])
 	return 1;
 }
 
+CMD:banas(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new target, adminName[24], reason[256];
+	if(sscanf(params, "us[24]s[256]", target, adminName, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] banas [target] [adminName] [reason]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+    if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
+	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
+	new banAs[256];
+	mysql_format(Database, banAs, sizeof banAs, "SELECT `Admin` FROM `Accounts` WHERE `Name` = '%e'", adminName);
+	new Cache:banasCache = mysql_query(Database, banAs, true);
+
+	new adminLevel;
+	if(cache_num_rows())
+	{
+		cache_get_value_name_int(0, "Admin", adminLevel);
+
+		cache_delete(banasCache);
+
+		if(adminLevel != 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s isn't a moderator.", adminName);
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Name wasn't found in our database.");
+		cache_delete(banasCache);
+		return 1;
+	}
+
+	BanPlayer(adminName, target, reason, true, 0, false, false, PlayerInfo[playerid][Anonymous]);
+	AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "IP-Banned as %s for %s.", adminName, reason);
+
+	Log("ipban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "ipbanned %s as %s for %s.", PlayerName(target, true), adminName, reason);	
+	return 1;
+}
+
 CMD:banip(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
