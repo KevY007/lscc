@@ -17615,6 +17615,8 @@ CMD:iamabot(playerid, const params[])
 }
 
 new bool:ramWarnSent[MAX_PLAYERS];
+new bool:helibladeWarnSent[MAX_PLAYERS];
+new bool:olympicSwimWarn[MAX_PLAYERS];
 new bool:beanbagProtection[MAX_PLAYERS];
 
 //#define winter_cap_object 9
@@ -17756,6 +17758,8 @@ public OnPlayerConnect(playerid)
 	beanbagProtection[playerid] = false;
 	botOOCMsg[playerid] = false;
 	ramWarnSent[playerid] = false;
+	helibladeWarnSent[playerid] = false;
+	olympicSwimWarn[playerid] = false;
 	cancelledAction[playerid] = false;
 	SwappingWith[playerid] = -1;
 	lastSwapTime[playerid] = gettime();
@@ -31503,6 +31507,22 @@ public resetRamWarn(playerid)
 	return 1;
 }
 
+forward resetHelibladeWarn(playerid);
+public resetHelibladeWarn(playerid)
+{
+	helibladeWarnSent[playerid] = false;
+	return 1;
+}
+
+forward resetOlympicSwimWarn(playerid);
+public resetOlympicSwimWarn(playerid)
+{
+	olympicSwimWarn[playerid] = false;
+	return 1;
+}
+
+
+
 public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 {
     if(issuerid != INVALID_PLAYER_ID && PlayerInfo[playerid][inGame] && PlayerInfo[issuerid][inGame])
@@ -31553,11 +31573,11 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 					GameTextForPlayer(issuerid, "~r~No heliblade!", 2000, 6);
 					TogglePlayerControllable(playerid, true);
 
-					if(ramWarnSent[issuerid] == false) // to prevent spam, probably could make this in a better way but fcuk it
+					if(helibladeWarnSent[issuerid] == false) // to prevent spam, probably could make this in a better way but fcuk it
 					{
 						SendAdminMessage(sprintf("Player %s (%d) possibly heli-bladed player %s (%d).", PlayerName(issuerid, true), issuerid, PlayerName(playerid, true), playerid));
-						ramWarnSent[issuerid] = true;
-						SetTimerEx("resetRamWarn", 10000, false, "i", issuerid);
+						helibladeWarnSent[issuerid] = true;
+						SetTimerEx("resetHelibladeWarn", 10000, false, "i", issuerid);
 					}
 				}
 			}
@@ -33091,7 +33111,12 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 	if(IsPlayerSpawned(playerid))
 	{
 		if(PRESSED(KEY_JUMP) && isPlayerSwimming[playerid] && PlayerInfo[playerid][currentTeam] == 2){
-			SetTimerEx("KillSwimTimerDelayed", 2500, false, "i", playerid); // to prevent players from jumping to restart timer
+			if(olympicSwimWarn[playerid] == false)
+			{
+				SetTimerEx("KillSwimTimerDelayed", 2500, false, "i", playerid); // to prevent players from jumping to restart timer
+				SetTimerEx("resetOlympicSwimWarn", 5000, false, "i", playerid);
+				olympicSwimWarn[playerid] = true;
+			}
 		}
 
 		if((newkeys & KEY_FIRE) && (oldkeys & KEY_CROUCH) && !((oldkeys & KEY_FIRE) || (newkeys & KEY_HANDBRAKE)) || (oldkeys & KEY_FIRE) && (newkeys & KEY_CROUCH) && !((newkeys & KEY_FIRE) || (newkeys & KEY_HANDBRAKE)) ) {
