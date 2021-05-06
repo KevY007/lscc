@@ -22677,28 +22677,31 @@ public SetVehicleHealthDelayed(vehicleid, Float:hp)
 
 AFKCheck(playerid)
 {
-	if(PlayerInfo[playerid][Admin] < 1){
-		GetPlayerPos(playerid, PlayerCurrentPos[playerid][0], PlayerCurrentPos[playerid][1], PlayerCurrentPos[playerid][2]);
+	if(playerid != INVALID_PLAYER_ID)
+	{
+		if(PlayerInfo[playerid][Admin] < 1){
+			GetPlayerPos(playerid, PlayerCurrentPos[playerid][0], PlayerCurrentPos[playerid][1], PlayerCurrentPos[playerid][2]);
 
-		if(!floatcmp(PlayerCurrentPos[playerid][0], PlayerLastPos[playerid][LastX]) && !floatcmp(PlayerCurrentPos[playerid][1], PlayerLastPos[playerid][LastY]))
-		{
-			PlayerAFK[playerid]++;
-		}
-		else
-		{
-			PlayerAFK[playerid] = 0;
-		}
-		PlayerLastPos[playerid][LastX] = PlayerCurrentPos[playerid][0];
-		PlayerLastPos[playerid][LastY] = PlayerCurrentPos[playerid][1];
-		PlayerLastPos[playerid][LastZ] = PlayerCurrentPos[playerid][2];
-
-		if(PlayerAFK[playerid] >= 10 * 60)
-		{
-			if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][LoginTick]) > 2500 && PlayerInfo[playerid][LoginTick] != 0 && !Iter_Contains(Bots, playerid))
+			if(!floatcmp(PlayerCurrentPos[playerid][0], PlayerLastPos[playerid][LastX]) && !floatcmp(PlayerCurrentPos[playerid][1], PlayerLastPos[playerid][LastY]))
 			{
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for too long!");
-				SendAdminMessage(sprintf("%s has been kicked for being AFK for too long.", PlayerName(playerid, true)));
-				Kick(playerid);
+				PlayerAFK[playerid]++;
+			}
+			else
+			{
+				PlayerAFK[playerid] = 0;
+			}
+			PlayerLastPos[playerid][LastX] = PlayerCurrentPos[playerid][0];
+			PlayerLastPos[playerid][LastY] = PlayerCurrentPos[playerid][1];
+			PlayerLastPos[playerid][LastZ] = PlayerCurrentPos[playerid][2];
+
+			if(PlayerAFK[playerid] >= 10 * 60)
+			{
+				if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][LoginTick]) > 2500 && PlayerInfo[playerid][LoginTick] != 0 && !Iter_Contains(Bots, playerid))
+				{
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for too long!");
+					SendAdminMessage(sprintf("%s has been kicked for being AFK for too long.", PlayerName(playerid, true)));
+					Kick(playerid);
+				}
 			}
 		}
 	}
