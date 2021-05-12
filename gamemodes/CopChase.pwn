@@ -22146,7 +22146,7 @@ CMD:lastteam(playerid, const params[])
 
 		default: format(tName, 24, "Unknown");
 	}
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s's last team was %s{FFFFFF}.", PlayerName(playerid, true), tName);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s's last team was %s{FFFFFF}.", PlayerName(target, true), tName);
 	return 1;
 }
 
