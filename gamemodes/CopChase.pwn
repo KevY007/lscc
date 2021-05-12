@@ -43587,13 +43587,13 @@ CMD:checkflags(playerid, const params[])
 
 	static tutStr[6144];
 	format(tutStr, 6144, "{c70c2b}%s's flags:{FFFFFF}\n\n", PlayerName(target));
-	strcat(tutStr, sprintf("{420690}Teleport Perms - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MANAGETELEPORTS) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{FD8232}Tag bypass - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{2ECC71}Mapper - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{206694}Junior Developer - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{3498DB}Game Developer - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{4FB4FF}Web Developer - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{0d7c7c}Former Staff - %s\n", HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{420690}Teleport Perms - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_MANAGETELEPORTS) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{FD8232}Tag bypass - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_TAGBYPASS) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{2ECC71}Mapper - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_MAPPER) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{206694}Junior Developer - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_JUNIORDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{3498DB}Game Developer - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_GAMEDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{4FB4FF}Web Developer - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{0d7c7c}Former Staff - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Player's flags", tutStr, "Okay", "");
 	return 1;
 }
