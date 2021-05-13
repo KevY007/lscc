@@ -32262,15 +32262,15 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			switch(GetVehicleModel(vehicleid))
 			{
-				case 528:
+				case 528: // FBI TRUCK
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
 					SetVehicleHealth(vehicleid, (vHp - (damage * 5.25)));
 					damage = damage / 2.5;
-					penetration = 80.0;
+					penetration = 50.0;
 				}
-				case 409:
+				case 409: // STRETCH 
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
@@ -32278,7 +32278,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					damage = damage / 1.5;
 					penetration = 50.0;					
 				}
-				case 490:
+				case 490: // FBI RANCHER
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
@@ -32286,7 +32286,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					damage = damage / 3;
 					penetration = 60.0;
 				}
-				case 469:
+				case 469: // SPARROW
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
@@ -32294,7 +32294,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					damage = damage / 4;
 					penetration = 0.0;			
 				}
-				case 497:
+				case 497: // POLICE MAVERICK 
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
@@ -32302,7 +32302,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					damage = damage / 5;
 					penetration = 0.0;
 				}
-				case 470:
+				case 470: // PATRIOT
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
@@ -32310,7 +32310,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					damage = damage / 3;
 					penetration = penetration / 2;
 				}
-				case 427:
+				case 427: // ENFORCER
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
