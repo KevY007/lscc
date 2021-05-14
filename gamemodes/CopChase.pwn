@@ -8198,11 +8198,14 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 				{
 					if((GetPlayerVehicleSeat(i) == 0) && (PlayerInfo[playerid][currentTeam] != PlayerInfo[i][currentTeam]))
 					{
-						new Float:anaX, Float:anaY, Float:anaZ;
-						GetPlayerPos(playerid, anaX, anaY, anaZ);
-						SetPlayerPos(playerid, anaX, anaY, anaZ + 3.0);
-						GameTextForPlayer(playerid, "~r~No teaming!", 3000, 6);
-						return 0;
+						if(playerWounded[i] == 0)
+						{
+							new Float:anaX, Float:anaY, Float:anaZ;
+							GetPlayerPos(playerid, anaX, anaY, anaZ);
+							SetPlayerPos(playerid, anaX, anaY, anaZ + 3.0);
+							GameTextForPlayer(playerid, "~r~No teaming!", 3000, 6);
+							return 0;
+						}
 					}
 				}
 			}
