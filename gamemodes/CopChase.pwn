@@ -8189,7 +8189,24 @@ public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 					}
 				}
 			}
-		} 
+		}
+		else // preventing teaming
+		{
+			foreach(new i : Player)
+			{
+				if(IsPlayerInVehicle(i, vehicleid))
+				{
+					if((GetPlayerVehicleSeat(i) == 0) && (PlayerInfo[playerid][currentTeam] != PlayerInfo[i][currentTeam]))
+					{
+						new Float:anaX, Float:anaY, Float:anaZ;
+						GetPlayerPos(playerid, anaX, anaY, anaZ);
+						SetPlayerPos(playerid, anaX, anaY, anaZ + 3.0);
+						GameTextForPlayer(playerid, "~r~No teaming!", 3000, 6);
+						return 0;
+					}
+				}
+			}
+		}
 		if(DBStatus[vehicleid] == false)
         {
             SetPlayerArmedWeapon(playerid, 0);
@@ -48416,7 +48433,7 @@ AdminCommandsDialog(playerid, id)
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)makeadmin /(o)makedonator /grantfugitive /motd /reloadclans /weaponac", AdminLevelNameEx(6, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /agivetokenstoall /setflags /setlottonumber /rewardactivity", AdminLevelNameEx(6, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /shottagpercent /ochangepass /wardebug /bombdebug /changelobbymap", AdminLevelNameEx(6, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/toggleanon /forceanonymous(all) /changelobbymap", AdminLevelNameEx(6, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/toggleanon /forceanonymous(all) /changelobbymap /serveroptions /checkflags", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[TROLL COMMANDS]=================", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakedelete /fakeagivetokenstoall /jumpallcars /turnallcars", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
