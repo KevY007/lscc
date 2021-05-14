@@ -17939,6 +17939,14 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][AFKHours] = 0;
 	PlayerInfo[playerid][AFKMinutes] = 0;
 
+	PlayerInfo[playerid][ACWarns] = 0;
+	PlayerInfo[playerid][ACTime] = 0;
+	PlayerInfo[playerid][ArmourTime] = 0;
+	PlayerInfo[playerid][HealthTime] = 0;
+	PlayerInfo[playerid][HHCheck] = false;
+	PlayerInfo[playerid][HHTime] = 0;
+	PlayerInfo[playerid][HHCount] = 0;
+
 	weatherActive[playerid] = false;
 
 	PlayerInfo[playerid][PlacedBlockades] = 0;
@@ -23016,7 +23024,7 @@ public AnticheatCheck(playerid)
 
 				if(PlayerInfo[playerid][ACWarns] < 3)
 				{
-					SendAdminMessage(sprintf("%s is possibly using armor hacks. (old: %.2f, new :%.2f)", PlayerInfo[playerid][Armour], AR));
+					SendAdminMessage(sprintf("%s is possibly using armor hacks. (old: %.2f, new :%.2f)", PlayerName(playerid), PlayerInfo[playerid][Armour], AR));
 				}
 				else
 				{
@@ -23033,7 +23041,7 @@ public AnticheatCheck(playerid)
 
 				if(PlayerInfo[playerid][ACWarns] < 3)
 				{
-					SendAdminMessage(sprintf("%s is possibly using health hacks. (old: %.2f, new :%.2f)", PlayerInfo[playerid][Health], HP));
+					SendAdminMessage(sprintf("%s is possibly using health hacks. (old: %.2f, new :%.2f)", PlayerName(playerid), PlayerInfo[playerid][Health], HP));
 				}
 				else
 				{
@@ -23186,6 +23194,12 @@ public PlayerUpdateTimer(playerid)
 	if(!isPlayerAFK(playerid) && PlayerInfo[playerid][Admin] < 6 && LagCheck == true)
 	{
 		PacketlossCheck(playerid);
+	}
+
+	if(!PlayerInfo[playerid][HHCheck])
+	{
+	    GetPlayerHealth(playerid, PlayerInfo[playerid][Health]);
+	    GetPlayerArmour(playerid, PlayerInfo[playerid][Armour]);
 	}
 
 	if(PlayerInfo[playerid][HHCheck])
@@ -27374,6 +27388,28 @@ CMD:silentslap(playerid, const params[])
 	AC_SetPlayerHealth(target, hp-10.0);
 	SendAdminMessage(sprintf("%s silent slapped %s.", PlayerName(playerid, true), PlayerName(target, true)));
 	Log("silentslap", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Silent-Slapped %s.", PlayerName(target, true));
+	return 1;
+}
+
+CMD:hhcheck(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have permissions.");
+
+	new target;
+	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] hhcheck [playerid]");
+	if(!IsPlayerConnected(target))	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} The player specified is disconnected.");
+	if(PlayerInfo[target][HHCheck])	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} That player is already being checked for health hacks.");
+	if(isPlayerAFK(target))	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't initiate this check on a tabbed player.");
+
+	GetPlayerHealth(target, PlayerInfo[target][Health]);
+	GetPlayerHealth(target, PlayerInfo[target][HHRounded]);
+
+	PlayerInfo[target][HHCheck] = true;
+	PlayerInfo[target][HHTime] = 5;
+	PlayerInfo[target][HHCount] = 0;
+
+	SetPlayerHealth(target, random(100) + 1);
+	SendAdminMessage(sprintf("AdmCmd: %s has started the health hack check on %s.", PlayerName(playerid), PlayerName(target));
 	return 1;
 }
 
