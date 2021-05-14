@@ -27409,7 +27409,7 @@ CMD:hhcheck(playerid, const params[])
 	PlayerInfo[target][HHCount] = 0;
 
 	SetPlayerHealth(target, random(100) + 1);
-	SendAdminMessage(sprintf("AdmCmd: %s has started the health hack check on %s.", PlayerName(playerid), PlayerName(target));
+	SendAdminMessage(sprintf("AdmCmd: %s has started the health hack check on %s.", PlayerName(playerid), PlayerName(target)));
 	return 1;
 }
 
