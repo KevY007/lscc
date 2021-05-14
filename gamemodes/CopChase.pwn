@@ -2521,6 +2521,7 @@ ResetSFGates()
 new FugitiveVehicles_PTP[] = {400, 426, 445, 458, 492, 560, 579}; // Random vehicles that will spawn for fugitives in PTP
 #pragma unused FugitiveVehicles_PTP // to prevent a warning (symbol is never used: "FugitiveVehicles_PTP") because the compiler is dumb
 
+new ccRoundTime = 610;
 new Float:escapeValue = 0.0;
 new PlayerBar:escapeBar[MAX_PLAYERS];
 new PlayerText:BarProgTD[MAX_PLAYERS];
@@ -6721,7 +6722,17 @@ public UpdatePlayerVariable(i)
 	        {
 	            SetPlayerProgressBarValue(i, escapeBar[i], escapeValue);
 	            new strperc[32];				
-				format(strperc, 32, "%d%%", floatround(escapeValue));
+				//format(strperc, 32, "%d%%", floatround(escapeValue));
+				new toDisp = getTimeToDisplayEx();
+				if(toDisp > 0){
+					if(toDisp == 1){
+						format(strperc, 32, "<1 MIN.");
+					}
+					else{
+						format(strperc, 32, "%d MIN.", toDisp);
+					}
+				}
+
 	            PlayerTextDrawSetString(i, BarProgTD[i], strperc);
 	        }
 
@@ -8582,7 +8593,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	if(!strcmp("Turkey", PlayerInfo[playerid][Country]))
 	{ 
 		IsPlayerTurk[playerid] = true;
-		if(PlayerInfo[playerid][TurkWhitelist] == -1)
+		/*if(PlayerInfo[playerid][TurkWhitelist] == -1)
 		{
 			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Turkey is blacklisted on Los Santos Copchase!");
 			SendClientMessage(playerid, -1, "");
@@ -8636,7 +8647,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 				return 1;
 			}
 		}
-		return 1;
+		return 1;*/
 	}
 	if(!strcmp("Russia", PlayerInfo[playerid][Country]))
 	{
@@ -12760,6 +12771,8 @@ public OnGameModeInit()
 	// making sure in case server crashed to clear all launcher shit
 	mysql_tquery(Database, "UPDATE `Accounts` SET `UsingLauncher` = 0");
 	mysql_tquery(Database, "CALL `ClearFolderData`(':::all:::')");
+
+	mysql_tquery(Database, "SET SQL_SAFE_UPDATES = 0;");
 
 	for(new i = 0; i < 3; i++)
 	{
@@ -18354,18 +18367,25 @@ public OnPlayerConnect(playerid)
 	escapeBar[playerid] = CreatePlayerProgressBar(playerid, 510.000000, 420.000000, 130.000000, 11.500000, 0x2969FFFF, 98.000000, BAR_DIRECTION_RIGHT);
 	// old bar col: 559845375 (blue)
 
+/*
 	BarProgTD[playerid] = CreatePlayerTextDraw(playerid, 560.0, 418.0, "LOADING...");
-	PlayerTextDrawFont(playerid, BarProgTD[playerid], 2);
-	PlayerTextDrawLetterSize(playerid, BarProgTD[playerid], 0.350000, 1.500000);
 	PlayerTextDrawTextSize(playerid, BarProgTD[playerid], 200.500000, 12.000000);
+	PlayerTextDrawLetterSize(playerid, BarProgTD[playerid], 0.350000, 1.500000);
+*/
+	BarProgTD[playerid] = CreatePlayerTextDraw(playerid, 557.5, 418.0, "KURAC...");
+	PlayerTextDrawTextSize(playerid, BarProgTD[playerid], 250.500000, 12.000000);
+	PlayerTextDrawLetterSize(playerid, BarProgTD[playerid], 0.330000, 1.300000);
+
+	PlayerTextDrawFont(playerid, BarProgTD[playerid], 2);
 	PlayerTextDrawSetOutline(playerid, BarProgTD[playerid], 1);
 	PlayerTextDrawSetShadow(playerid, BarProgTD[playerid], 0);
 	PlayerTextDrawAlignment(playerid, BarProgTD[playerid], 1);
-	PlayerTextDrawColor(playerid, BarProgTD[playerid], -1);
+	//PlayerTextDrawColor(playerid, BarProgTD[playerid], -1);
+	PlayerTextDrawColor(playerid, BarProgTD[playerid], 0xCCCCFFFF);
 	PlayerTextDrawBackgroundColor(playerid, BarProgTD[playerid], 255);
 	PlayerTextDrawBoxColor(playerid, BarProgTD[playerid], 50);
 	PlayerTextDrawUseBox(playerid, BarProgTD[playerid], 0);
-	PlayerTextDrawSetProportional(playerid, BarProgTD[playerid], 1);
+	PlayerTextDrawSetProportional(playerid, BarProgTD[playerid], 0);
 	PlayerTextDrawSetSelectable(playerid, BarProgTD[playerid], 0);
 
 	InfoBox[playerid] = CreatePlayerTextDraw(playerid, 20.000000,231.000000,"~n~here goes your text~n~text~n~text");
@@ -22837,8 +22857,10 @@ public MinuteUpdateTimer()
 		new hname = random(sizeof(RandomHostnames));
 		SendRconCommand(sprintf("hostname %s", RandomHostnames[hname]));
 	}
+	mysql_tquery(Database, "SET SQL_SAFE_UPDATES = 0;");
 
 	// ok
+	/*
 	foreach(new i : Player)
 	{
 		if(PlayerInfo[i][TurkWhitelist] == -1 && !strcmp(PlayerInfo[i][Country], "Turkey") && PlayerInfo[i][LoggedIn] == true)
@@ -22851,7 +22873,7 @@ public MinuteUpdateTimer()
 			SetTimerEx("KickPlayerEx", 450, false, "i", i);	
 		}
 	}
-	
+	*/
 	return 1;
 }
 
@@ -24610,6 +24632,8 @@ public OnPlayerLogin(playerid)
 	}
 
 	EvadeCheck(playerid);
+
+	SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} Copchase percentage is currently at {ffffff}%.2f percent, {BBBBFF}next round will start when it reaches 100.", escapeValue);
 
 	if(PlayerInfo[playerid][UsingLauncher] != 0)
 	{
@@ -28121,13 +28145,25 @@ CMD:streamermode(playerid)
 
 CMD:changepass(playerid, const params[])
 {
-	new cPass[256];
+	/*new cPass[256];
     if(sscanf(params, "s[256]", cPass)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] changepass [current password]");
     new Salted_Key[65];
 	SHA256_PassHash(cPass, PlayerInfo[playerid][Salt], Salted_Key, 65);
- 	if(strcmp(Salted_Key, PlayerInfo[playerid][Password])) return SendClientMessageEx(playerid, COLOR_RED, "Your current password is invalid!");
- 	Dialog_Show(playerid, CHANGEPASS, DIALOG_STYLE_PASSWORD, "Change Password", "{FFFFFF}Please input your new password to successfully change your password:", "Change", "Back");
+ 	if(strcmp(Salted_Key, PlayerInfo[playerid][Password])) return SendClientMessageEx(playerid, COLOR_RED, "Your current password is invalid!");*/
+
+	new dialogTing[256];
+	format(dialogTing, 256, "{FF0000}\\cWARNING\n\n");
+	strcat(dialogTing, "{FFFFFF}You are about to change your password.\n");
+	strcat(dialogTing, "{FFFFFF}Please do not misuse this command & remember your new password.\n");
+	strcat(dialogTing, "{FFFFFF}Click on {ffff00}Confirm{ffffff} if you want to proceed:");
+	Dialog_Show(playerid, CHANGEPASS_CONFIRM, DIALOG_STYLE_MSGBOX, "Change Password - Confirm", dialogTing, "Confirm", "Cancel");
 	return 1;
+}
+Dialog:CHANGEPASS_CONFIRM(playerid, response, listitem, inputtext[]){ 
+	if(response){
+		return Dialog_Show(playerid, CHANGEPASS, DIALOG_STYLE_PASSWORD, "Change Password", "{FFFFFF}Please input your new password to successfully change your password:", "Change", "Back");
+	}
+	else return 1;
 }
 
 Dialog:LANGUAGES(playerid, response, listitem, inputtext[]) 
@@ -35641,7 +35677,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 					RepairVehicle(v);
 					SetVehicleHealth(v, 1500.0);						
 				}
-
 				if(GetVehicleModel(v) == 490) // FBI Rancher HP set to 2500
 				{
 					SetVehicleHealth(v, 2500.0);
@@ -36238,6 +36273,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		longerCopChase = true;
 	}
 	else longerCopChase = false;
+
+	ccRoundTime = longerCopChase ? 610 : 420;
 
 	CallElevator(-1, 0);
 
@@ -40904,6 +40941,40 @@ public DerbyUpdate()
 
 	return 1;
 }
+getTimeToDisplayEx(){
+	new timeToDisp = 0;
+	switch(ccRoundTime){
+		case 0..60: timeToDisp = 1;
+		case 61..120: timeToDisp = 2;
+		case 121..180: timeToDisp = 3;
+		case 181..240: timeToDisp = 4;
+		case 241..300: timeToDisp = 5;
+		case 301..360: timeToDisp = 6;
+		case 361..420: timeToDisp = 7;
+		case 421..480: timeToDisp = 8;
+		case 481..540: timeToDisp = 9;
+		case 541..600: timeToDisp = 10;
+		default: timeToDisp = 10;
+	}
+	return timeToDisp;
+}
+getTimeToDisplay(){
+	new timeToDisp = 0;
+	switch(ccRoundTime){
+		case 60: timeToDisp = 1;
+		case 120: timeToDisp = 2;
+		case 180: timeToDisp = 3;
+		case 240: timeToDisp = 4;
+		case 300: timeToDisp = 5;
+		case 360: timeToDisp = 6;
+		case 420: timeToDisp = 7;
+		case 480: timeToDisp = 8;
+		case 540: timeToDisp = 9;
+		case 600: timeToDisp = 10;
+		default: timeToDisp = 0;
+	}
+	return timeToDisp;
+}
 
 public TimeUpdate()
 {
@@ -41260,9 +41331,20 @@ public TimeUpdate()
 	    {
 			if(timeFrozen == false) 
 			{
+				ccRoundTime -= 15;
+
+				if(getTimeToDisplay() > 0 && gameStatus == 1)
+				{
+					if(getTimeToDisplay() != 1)
+						SendClientMessageToAllEx(0x9999FFFF, "[COP CHASE]{BBBBFF} The round will end in {ffff00}%d{BBBBFF} minutes!", getTimeToDisplay());
+					else{
+						SendClientMessageToAllEx(0x9999FFFF, "[COP CHASE]{BBBBFF} The round will end in {ffff00}less than a minute{BBBBFF}!", getTimeToDisplay());
+					}
+				}
+
 				switch(gameMap)
 				{
-					case GMAP_BANKROB..GMAP_HOODDEF: escapeValue += 2.50;
+					case GMAP_BANKROB..GMAP_HOODDEF: escapeValue += 2.70;
 					default: escapeValue += (longerCopChase == true ? 2.70 : 3.5725);
 				}
 			}
@@ -46487,6 +46569,8 @@ CMD:changeseat(playerid, const params[])
 
 	if(targetid == GetPlayerVehicleSeat(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in that seat!");	
 	
+	if(escapeValue < 3.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this at the very beginning of the game!");
+
 	new carmod = GetVehicleModel(vid);
 	if(targetid < 0 || targetid > GetVehicleModelSeatCount(carmod))
 	{
@@ -54150,7 +54234,7 @@ Dialog:TOYMANAGE(playerid, response, listitem, inputtext[])
 				new DB_Query[256];
 				
 				mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `PlayerToys` \
-				SET `ModelID` = -1, `Team` = 0 WHERE `OwnerID` = %d AND `Slot` = %d", PlayerInfo[playerid][ID], selectionID[playerid]);
+				SET `ModelID` = -1, `Team` = 0 WHERE `OwnerID` = %d AND `Slot` = %d AND `SQLID` > -1", PlayerInfo[playerid][ID], selectionID[playerid]);
 
 				mysql_tquery(Database, DB_Query);
 
