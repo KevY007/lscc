@@ -2307,6 +2307,18 @@ enum ePlayerData
 	WeaponsAtDeath[13],
 	WeaponsAmmoAtDeath[13],
 
+	ACWarns,
+	ACTime,
+	Float:Armour,
+	ArmourTime,
+	Float:Health,
+	HealthTime,
+
+	bool:HHCheck,
+	HHTime,
+	Float:HHRounded,
+	HHCount,
+
 	AtCorpse,
 	TookItemsFromCorpse,
 	bool: CorpseThisRound,
@@ -2331,6 +2343,7 @@ enum ePlayerData
 };
 
 new bool:WeaponAC_Enabled;
+new bool:HealthArmourAC_Enabled;
 
 new RoundKills[MAX_PLAYERS][36]; // stores kills per round for the MVP system for each gun ; ID 35 - total kills.
 
@@ -3551,7 +3564,7 @@ NotFalling(playerid)
 	ClearAnimationsEx(playerid);
 	IsRappelling[playerid] = 0;
 	KillTimer(LandingChecker[playerid]);
-	SetPlayerHealth(playerid, PlayerHealth[playerid]);
+	AC_SetPlayerHealth(playerid, PlayerHealth[playerid]);
 	return 1;
 }
 
@@ -4282,7 +4295,7 @@ CMD:dakar(playerid, params[])
    	{
    	    DakarPlayer[playerid] = 1;
    	    DakarPlayerCP[playerid] = 1;
-   	    SetPlayerHealth(playerid, 100);
+   	    AC_SetPlayerHealth(playerid, 100);
         PlayerPlaySound(playerid, 1057, 0.0, 0.0, 0.0);
         SendClientMessage(playerid, COLOR_WHITE, "[DAKAR EVENT]: You sucessfully reported yourself for the Dakar Event, take the vehicle and wait for the event to start!");
         SetPlayerRaceCheckpoint(playerid, 2, 392.9321, 2501.3328, 16.4844, 392.9321, 2501.3328, 16.4844, 30.0);
@@ -7433,7 +7446,7 @@ public ClearClanWar(id)
 	MINIMUM_WAR_MEMBERS[id] = 3;
 	foreach(new w : WarMembers[id])
 	{
-		SetPlayerHealth(w, 0.0);
+		AC_SetPlayerHealth(w, 0.0);
 	}
 	Iter_Clear(WarMembers[id]);
 	Iter_Clear(WarMapsPlayed[id]);
@@ -10247,7 +10260,7 @@ CMD:carbomb(playerid, const params[])
 						RoundKills[playerid][35]++;
 					}
 
-					if(PlayerInfo[pl][currentTeam] != 2) SetPlayerHealth(pl, HP - damage[pl]);
+					if(PlayerInfo[pl][currentTeam] != 2) AC_SetPlayerHealth(pl, HP - damage[pl]);
 				}
 			}
 		}
@@ -12133,6 +12146,7 @@ public OnGameModeInit()
 	N_word_count = 0;
 
 	WeaponAC_Enabled = true;
+	HealthArmourAC_Enabled = true;
 	ClearVoteKick(4);
 
 	RandomHostnamesEnabled = true;
@@ -12990,7 +13004,7 @@ CMD:setarall(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new hp;
     if (sscanf(params, "d", hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setarall [armour]");
-    foreach(new id : Player) if(IsPlayerSpawned(id) && PlayerInfo[id][LoggedIn] == true) SetPlayerArmour(id, hp);
+    foreach(new id : Player) if(IsPlayerSpawned(id) && PlayerInfo[id][LoggedIn] == true) AC_SetPlayerArmour(id, hp);
     AdminMsgToAll(sprintf("%s has set everyone's armour to %d.", PlayerName(playerid, true), hp));
 	return 1;
 }
@@ -13035,7 +13049,7 @@ CMD:sethpall(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new hp;
     if (sscanf(params, "d", hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] sethpall [hp]");
-    foreach(new id : Player) if(IsPlayerSpawned(id) && PlayerInfo[id][LoggedIn] == true && !IsNPC[id]) SetPlayerHealth(id, hp);
+    foreach(new id : Player) if(IsPlayerSpawned(id) && PlayerInfo[id][LoggedIn] == true && !IsNPC[id]) AC_SetPlayerHealth(id, hp);
     AdminMsgToAll(sprintf("%s has set everyone's health to %d.", PlayerName(playerid, true), hp));
     return 1;
 }
@@ -13478,7 +13492,7 @@ CMD:setar(playerid, const params[])
     if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
     if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
     if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
-	SetPlayerArmour(target, hp);
+	AC_SetPlayerArmour(target, hp);
 	SendAdminMessage(sprintf("%s set %s's armour to %d.", PlayerName(playerid, true), PlayerName(target, true), hp), PlayerInfo[playerid][Admin]);
 	Log("setar", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's armour to %d.", PlayerName(target, true), hp);
     return 1;
@@ -13494,7 +13508,7 @@ CMD:sethp(playerid, const params[])
 	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "that's a bot, you are not allowed to touch them");
 	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && playerid != target) return SendClientMessageEx(playerid, COLOR_ACMD, "We can take care of ourselves, thank you.");
 	if(hp > GetPlayerMaxHealth(target) && PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] The maximum health you can set for this user is %.1f !!", GetPlayerMaxHealth(target));
-	SetPlayerHealth(target, hp);
+	AC_SetPlayerHealth(target, hp);
 	SendAdminMessage(sprintf("%s set %s's hp to %d.", PlayerName(playerid, true), PlayerName(target, true), hp), PlayerInfo[playerid][Admin]);
 	Log("sethp", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's hp to %d.", PlayerName(target, true), hp);
     return 1;
@@ -14192,7 +14206,7 @@ public CompletePlayerBodybag(target, playerid, iscorpse)
 					GivePlayerTokens(playerid, 40);
 					IncreaseFugitiveChance(playerid, 0.2);
 					ShowPlayerRewards(playerid, "+7 SCORE~n~+40 TOKENS~n~+0.2% FUG. CHANCE~n~+1 ARREST", 4000);
-					SetPlayerHealth(target, 0.0);
+					AC_SetPlayerHealth(target, 0.0);
 					if(PlayerInfo[playerid][Arrests] % 15 == 0)
 					{
 						UnlockAchievementForPlayer(playerid, PlayerInfo[playerid][Arrests]*15, sprintf("~y~%d arrests!~n~~w~Reward: %d tokens.", PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Arrests]*15));
@@ -14854,7 +14868,7 @@ CMD:lobby(playerid, const params[])
 			}
 			if(count > 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot go to lobby while cops are nearby.");
 		}*/
-		SetPlayerHealth(playerid, 0.0);
+		AC_SetPlayerHealth(playerid, 0.0);
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in the game right now, you are being killed to exit the game.");
 		return 1;
 	}
@@ -16676,11 +16690,11 @@ CMD:acceptduel(playerid, const params[])
 		}
 	}
 	
-	SetPlayerHealth(playerid, 100.0);
-	SetPlayerArmour(playerid, 100.0);
+	AC_SetPlayerHealth(playerid, 100.0);
+	AC_SetPlayerArmour(playerid, 100.0);
 
-	SetPlayerHealth(target, 100.0);
-	SetPlayerArmour(target, 100.0);
+	AC_SetPlayerHealth(target, 100.0);
+	AC_SetPlayerArmour(target, 100.0);
 
 	TogglePlayerControllable(target, false);
 	TogglePlayerControllable(playerid, false);
@@ -19851,11 +19865,11 @@ public PlayerActionTimer(playerid, action_type, target)
 
 					new Float:HP;
 					GetPlayerHealth(playerid, HP);
-					SetPlayerHealth(playerid, HP+40);
+					AC_SetPlayerHealth(playerid, HP+40);
 
 					if((HP+40) > GetPlayerMaxHealth(playerid))
 					{
-						SetPlayerHealth(playerid, GetPlayerMaxHealth(playerid));
+						AC_SetPlayerHealth(playerid, GetPlayerMaxHealth(playerid));
 					}
 					
 					SendClientMessageEx(playerid, COLOR_GREEN, "[MEDKIT] {FFFFFF}You have used one medkit and healed yourself to %.1f HP", ((HP+40) > GetPlayerMaxHealth(playerid)) ? GetPlayerMaxHealth(playerid) : (HP+40));
@@ -19934,7 +19948,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								
 								reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
 
-								SetPlayerHealth(target, GameModifier[ONE_HP] == true ? 1.0 : 50.0);
+								AC_SetPlayerHealth(target, GameModifier[ONE_HP] == true ? 1.0 : 50.0);
 								TogglePlayerControllable(target, true);
 								ClearAnimationsEx(playerid, 1);
 								GivePlayerTokens(playerid, 50);
@@ -20130,7 +20144,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								new Float:AR2;
 								AR2 = floatadd(AR, 50.0);
 								GetPlayerArmour(playerid, AR);
-								SetPlayerArmour(playerid, floatadd(AR, 50.0));
+								AC_SetPlayerArmour(playerid, floatadd(AR, 50.0));
 								Action(playerid, sprintf("has found a kevlar vest in the %s's trunk.", GetVehicleNameFromModelEx((GetVehicleModel(target)), 1)));
 								SendClientMessageEx(playerid, COLOR_GREEN, "[CAR ROBBERY]{ffffff} You found a kevlar vest in the vehicle. You now have %.1f armour.", AR2);
 							}
@@ -20849,13 +20863,13 @@ public UsePainkillers(playerid, count)
 
 	if(maxpk >= h + 5) {
 		h += 5;
-		SetPlayerHealth(playerid, h);
+		AC_SetPlayerHealth(playerid, h);
 		if(count == 0 && !IsPlayerInAnyVehicle(playerid)){ ClearAnimationsEx(playerid); }
 		PKiller_Timer[playerid] = SetTimerEx("UsePainkillers", 3000, false, "ii", playerid, count+1);	
 	}
 	else {
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You reached the maximum health, painkillers effect stopped.");
-		SetPlayerHealth(playerid, maxpk);
+		AC_SetPlayerHealth(playerid, maxpk);
 		KillTimer(PKiller_Timer[playerid]);
 		inPainkillerEffect[playerid] = false;
 	}
@@ -21489,7 +21503,7 @@ CMD:health(playerid, const params[])
     if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	new hp;
 	if(sscanf(params, "d", hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] health [amount]");
-	SetPlayerHealth(playerid, hp);
+	AC_SetPlayerHealth(playerid, hp);
     SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have set your health to %d.", hp);
 	return 1;
 }
@@ -21501,7 +21515,7 @@ CMD:armour(playerid, const params[])
     if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	new hp;
 	if(sscanf(params, "d", hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] armour [amount]");
-	SetPlayerArmour(playerid, hp);
+	AC_SetPlayerArmour(playerid, hp);
     SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have set your armour to %d.", hp);
 	return 1;
 }
@@ -21516,15 +21530,15 @@ CMD:god(playerid, const params[])
 	GetPlayerHealth(playerid, hp);
 	if(GodMode[playerid] == true)
 	{
-		SetPlayerHealth(playerid, 100.0);
-		SetPlayerArmour(playerid, 100.0);
+		AC_SetPlayerHealth(playerid, 100.0);
+		AC_SetPlayerArmour(playerid, 100.0);
     	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Godmode has been turned {FF0000}OFF");
 		GodMode[playerid] = false;
 	}
 	else
 	{
-		SetPlayerHealth(playerid, 65535.0);
-		SetPlayerArmour(playerid, 65535.0);
+		AC_SetPlayerHealth(playerid, 65535.0);
+		AC_SetPlayerArmour(playerid, 65535.0);
     	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Godmode has been turned {00FF33}ON");
 		GodMode[playerid] = true;
 	}
@@ -21712,7 +21726,7 @@ CMD:setteamar(playerid, const params[])
 	{
 		foreach(new p : Fugitives)
 		{
-			SetPlayerArmour(p, hp);
+			AC_SetPlayerArmour(p, hp);
 		}
 		AdminMsgToAll(sprintf("%s has set the team FUGITIVE armor to %d.", PlayerName(playerid), hp));
 	}
@@ -21720,7 +21734,7 @@ CMD:setteamar(playerid, const params[])
 	{
 		foreach(new p : Cops)
 		{
-			SetPlayerArmour(p, hp);
+			AC_SetPlayerArmour(p, hp);
 		}
 		AdminMsgToAll(sprintf("%s has set the team COP armor to %d.", PlayerName(playerid), hp));
 	}
@@ -21740,7 +21754,7 @@ CMD:setteamhp(playerid, const params[])
 	{
 		foreach(new p : Fugitives)
 		{
-			SetPlayerHealth(p, hp);
+			AC_SetPlayerHealth(p, hp);
 		}
 		AdminMsgToAll(sprintf("%s has set the team FUGITIVE health to %d.", PlayerName(playerid), hp));
 	}
@@ -21748,7 +21762,7 @@ CMD:setteamhp(playerid, const params[])
 	{
 		foreach(new p : Cops)
 		{
-			SetPlayerHealth(p, hp);
+			AC_SetPlayerHealth(p, hp);
 		}
 		AdminMsgToAll(sprintf("%s has set the team COP health to %d.", PlayerName(playerid), hp));
 	}
@@ -21847,10 +21861,10 @@ CMD:joincopchase(playerid)
 	SetPlayerVirtualWorld(target, 0);
 	SetPlayerInterior(target, 0);
 		
-	SetPlayerHealth(target, GetPlayerMaxHealth(target));
+	AC_SetPlayerHealth(target, GetPlayerMaxHealth(target));
 	
-	if(!GameModifier[ONE_HP]) SetPlayerArmour(target, 65.0);
-	else SetPlayerArmour(target, 0.0);
+	if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(target, 65.0);
+	else AC_SetPlayerArmour(target, 0.0);
 
 	TrackerBullets[target] = 1;
 		
@@ -21972,9 +21986,9 @@ CMD:setteam(playerid, const params[])
 		SetPlayerVirtualWorld(target, 0);
 		SetPlayerInterior(target, 0);
 		
-		SetPlayerHealth(target, GetPlayerMaxHealth(target));
-		if(!GameModifier[ONE_HP]) SetPlayerArmour(target, 65.0);
-		else SetPlayerArmour(target, 0.0);
+		AC_SetPlayerHealth(target, GetPlayerMaxHealth(target));
+		if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(target, 65.0);
+		else AC_SetPlayerArmour(target, 0.0);
 
 		TrackerBullets[target] = 1;
 		
@@ -22071,9 +22085,9 @@ CMD:setteam(playerid, const params[])
 		SetPlayerVirtualWorld(target, 0);
 		SetPlayerInterior(target, 0);
 
-		SetPlayerHealth(target, GetPlayerMaxHealth(target));
-		if(!GameModifier[ONE_HP]) SetPlayerArmour(target, 50.0);
-		else SetPlayerArmour(target, 0.0);
+		AC_SetPlayerHealth(target, GetPlayerMaxHealth(target));
+		if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(target, 50.0);
+		else AC_SetPlayerArmour(target, 0.0);
 
 		SetPlayerSkin(target, PlayerInfo[target][FugitiveSkin]);
 		
@@ -22243,8 +22257,8 @@ public CrashCheck(playerid)
 			UpdatePlayerToys(playerid);
 			if(PlayerInfo[playerid][inGame] == true)
 			{
-				SetPlayerHealth(playerid, dini_Float("CrashedPlayers.ini", sprintf("%s-HP", PlayerName(playerid, false))));
-				SetPlayerArmour(playerid, dini_Float("CrashedPlayers.ini", sprintf("%s-AR", PlayerName(playerid, false))));
+				AC_SetPlayerHealth(playerid, dini_Float("CrashedPlayers.ini", sprintf("%s-HP", PlayerName(playerid, false))));
+				AC_SetPlayerArmour(playerid, dini_Float("CrashedPlayers.ini", sprintf("%s-AR", PlayerName(playerid, false))));
 				
 				new vid = dini_Int("CrashedPlayers.ini", sprintf("%s-Vehicle", PlayerName(playerid, false)));
 				if(IsValidVehicle(vid) && vid != 0)
@@ -22508,23 +22522,23 @@ public OnPlayerSpawn(playerid)
 				GivePlayerWeapon(playerid, 25, 25000);
 				if(inDM[playerid] == 1)	SetPlayerVirtualWorld(playerid, 38); // LVPD #2
 				else SetPlayerVirtualWorld(playerid, 3);			
-				SetPlayerHealth(playerid, 100.0);
-				SetPlayerArmour(playerid, 100.0);
+				AC_SetPlayerHealth(playerid, 100.0);
+				AC_SetPlayerArmour(playerid, 100.0);
 			}
 			else if(inDM[playerid] == 8) // headshot only
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				GivePlayerWeapon(playerid, 33, 25000);
 				SetPlayerVirtualWorld(playerid, 39);
-				SetPlayerHealth(playerid, 100.0);
-				SetPlayerArmour(playerid, 0.0);	
+				AC_SetPlayerHealth(playerid, 100.0);
+				AC_SetPlayerArmour(playerid, 0.0);	
 			}
 			else if(inDM[playerid] == 9) // deagle only
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				SetPlayerVirtualWorld(playerid, 8);		
-				SetPlayerHealth(playerid, 100.0);
-				SetPlayerArmour(playerid, 100.0);
+				AC_SetPlayerHealth(playerid, 100.0);
+				AC_SetPlayerArmour(playerid, 100.0);
 			}
 			else if(inDM[playerid] == 10) // insane damages
 			{
@@ -22534,15 +22548,15 @@ public OnPlayerSpawn(playerid)
 				GivePlayerWeapon(playerid, 33, 25000);
 				GivePlayerWeapon(playerid, 25, 25000);
 				SetPlayerVirtualWorld(playerid, 9);			
-				SetPlayerHealth(playerid, 100.0);
-				SetPlayerArmour(playerid, 100.0);	
+				AC_SetPlayerHealth(playerid, 100.0);
+				AC_SetPlayerArmour(playerid, 100.0);	
 			}
 			else if(inDM[playerid] == 11) // one shot kill
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				SetPlayerVirtualWorld(playerid, 11);		
-				SetPlayerHealth(playerid, 5.0);
-				SetPlayerArmour(playerid, 0.0);		
+				AC_SetPlayerHealth(playerid, 5.0);
+				AC_SetPlayerArmour(playerid, 0.0);		
 			}
 			else if(inDM[playerid] == 12) // random weapons
 			{
@@ -22562,8 +22576,8 @@ public OnPlayerSpawn(playerid)
 				GivePlayerWeapon(playerid, gun1, 25000);
 				GivePlayerWeapon(playerid, gun2, 25000);
 				SetPlayerVirtualWorld(playerid, 12);		
-				SetPlayerHealth(playerid, 100.0);
-				SetPlayerArmour(playerid, 100.0);		
+				AC_SetPlayerHealth(playerid, 100.0);
+				AC_SetPlayerArmour(playerid, 100.0);		
 			}
 			SetTimerEx("Unfreeze", 250, false, "d", playerid);
 
@@ -22607,8 +22621,8 @@ public OnPlayerSpawn(playerid)
 			SetPlayerInterior(playerid, 0);
 			SetPlayerPos(playerid, FREEROAM_SPAWN_X, FREEROAM_SPAWN_Y, FREEROAM_SPAWN_Z);
 			SetPlayerFacingAngle(playerid, FREEROAM_SPAWN_A);
-			SetPlayerHealth(playerid, 65535.0);
-			SetPlayerArmour(playerid, 65535.0);
+			AC_SetPlayerHealth(playerid, 65535.0);
+			AC_SetPlayerArmour(playerid, 65535.0);
 		}
 	}
 	new bool: UnfreezeTimer = true;
@@ -22757,6 +22771,26 @@ PacketlossCheck(playerid)
 		Kick(playerid);
 	}
 	return 1;
+}
+
+AC_SetPlayerHealth(playerid, Float:health)
+{
+	if(!IsPlayerConnected(playerid))	return 1;
+	
+	PlayerInfo[playerid][ACTime] = gettime() + 5;
+	PlayerInfo[playerid][Health] = health;
+	PlayerInfo[playerid][HealthTime] = gettime() + 5;
+	return SetPlayerHealth(playerid, health);
+}
+
+AC_SetPlayerArmour(playerid, Float:armor)
+{
+	if(!IsPlayerConnected(playerid))	return 1;
+
+	PlayerInfo[playerid][ACTime] = gettime() + 5;
+	PlayerInfo[playerid][Armour] = armor;
+	PlayerInfo[playerid][ArmourTime] = gettime() + 5;
+	return SetPlayerArmour(playerid, armor);
 }
 
 stock changeLSCCIntroPic()
@@ -22965,6 +22999,52 @@ public WeaponHacksCheck(playerid)
 	return 1;
 }
 
+forward AnticheatCheck(playerid);
+public AnticheatCheck(playerid)
+{
+	if(PlayerInfo[playerid][LoggedIn] == true && acBypass[playerid] == false)
+	{
+		if(gettime() > PlayerInfo[playerid][ACTime])
+		{
+			// Armour hacks.
+			new Float:AR;
+			GetPlayerArmour(playerid, AR);
+			if(floatround(AR) > floatround(PlayerInfo[playerid][Armour]) && gettime() > PlayerInfo[playerid][ACTime] && gettime() > PlayerInfo[playerid][ArmourTime])
+			{
+				PlayerInfo[playerid][ACWarns]++;
+				PlayerInfo[playerid][ArmourTime] = gettime() + 10;
+
+				if(PlayerInfo[playerid][ACWarns] < 3)
+				{
+					SendAdminMessage(sprintf("%s is possibly using armor hacks. (old: %.2f, new :%.2f)", PlayerInfo[playerid][Armour], AR));
+				}
+				else
+				{
+					BanPlayer("SERVER", playerid, "Armour Hacks.", true, 0, false, false, false);
+				}
+			}
+			// Health hacks.
+			new Float:HP;
+			GetPlayerHealth(playerid, HP);
+			if(floatround(HP) > floatround(PlayerInfo[playerid][Health]) && gettime() > PlayerInfo[playerid][ACTime] && gettime() > PlayerInfo[playerid][HealthTime] && !PlayerInfo[playerid][HHCheck])
+			{
+				PlayerInfo[playerid][ACWarns]++;
+				PlayerInfo[playerid][HealthTime] = gettime() + 10;
+
+				if(PlayerInfo[playerid][ACWarns] < 3)
+				{
+					SendAdminMessage(sprintf("%s is possibly using health hacks. (old: %.2f, new :%.2f)", PlayerInfo[playerid][Health], HP));
+				}
+				else
+				{
+					BanPlayer("SERVER", playerid, "Health Hacks.", true, 0, false, false, false);
+				}
+			}
+		}
+	}
+	return 1;
+}
+
 forward SessionUpdateTimerFunc(playerid);
 public SessionUpdateTimerFunc(playerid)
 {
@@ -23108,6 +23188,55 @@ public PlayerUpdateTimer(playerid)
 		PacketlossCheck(playerid);
 	}
 
+	if(PlayerInfo[playerid][HHCheck])
+	{
+		if(!IsPlayerConnected(playerid))
+		{
+			PlayerInfo[playerid][HHCheck] = false;
+		}
+	    if(PlayerInfo[playerid][HHTime] > 0)
+		{
+		    new Float:health;
+			GetPlayerHealth(playerid, health);
+
+			if(floatround(health) == floatround(PlayerInfo[playerid][HHRounded]))
+			{
+			    PlayerInfo[playerid][HHCount]++;
+			}
+
+		    SetPlayerHealth(playerid, random(100) + 1);
+
+			PlayerInfo[playerid][HHTime]--;
+			PlayerInfo[playerid][HHRounded] = health;
+		}
+		else
+		{
+			if(isPlayerAFK(playerid))
+			{
+			    SendAdminMessage(sprintf("%s[%d] failed the health hack check as they tabbed.", PlayerName(playerid), playerid));
+			}
+			else if(PlayerInfo[playerid][HHCount] > 0)
+			{
+			    SendAdminMessage(sprintf("%s[%d] is possibly health hacking with a %d percent chance.", PlayerName(playerid), playerid, PlayerInfo[playerid][HHCount] * 20));
+		    }
+			else
+			{
+				SendAdminMessage(sprintf("%s[%d] does not appear to be health hacking.", PlayerName(playerid), playerid));
+			}
+
+			if(NetStats_PacketLossPercent(playerid) > 10.0)
+			{
+				SendAdminMessage(sprintf("%s[%d] is desynced and has a packet loss of %.1f percent.", PlayerName(playerid), playerid, NetStats_PacketLossPercent(playerid)));
+			}
+			SetPlayerHealth(playerid, PlayerInfo[playerid][Health]);
+			PlayerInfo[playerid][HHCheck] = false;
+		}
+	}
+
+	#if defined ANTICHEAT
+	if(HealthArmourAC_Enabled == true)	AnticheatCheck(playerid);
+	#endif
+
 	if(Iter_Contains(Bots, playerid))
 	{
 		new botid = playerid;
@@ -23154,17 +23283,17 @@ public PlayerUpdateTimer(playerid)
 	{
 		if(PlayerInfo[playerid][InFreeroam] == true)
 		{
-			SetPlayerHealth(playerid, 65535.0);
+			AC_SetPlayerHealth(playerid, 65535.0);
 		}
 		else if(PlayerInfo[playerid][InFreeroam] == false)
 		{
 			if(PlayerInfo[playerid][Admin] >= 6)
 			{
-				SetPlayerHealth(playerid, 65535.0);
+				AC_SetPlayerHealth(playerid, 65535.0);
 			}
 			else
 			{
-				SetPlayerHealth(playerid, 100.0);
+				AC_SetPlayerHealth(playerid, 100.0);
 				GodMode[playerid] = false;
 			}
 		}
@@ -23432,7 +23561,7 @@ public PlayerUpdateTimer(playerid)
 			foreach(new p : DerbyPlayers) SendClientMessageEx(p, COLOR_RED, "%s has been eliminated (Fell Off)", PlayerName(playerid, true));
 			//Iter_Remove(DerbyPlayers, playerid);
 			//printf("%s derby: oo update 3", PlayerName(playerid, true));
-			SetPlayerHealth(playerid, 0.0);
+			AC_SetPlayerHealth(playerid, 0.0);
 			//printf("%s derby: oo update 4", PlayerName(playerid, true));
 		}
 	}
@@ -23728,7 +23857,7 @@ public OnPlayerUpdate(playerid)
 	           RappelPlayer(playerid);
 	           IsRappelling[playerid] = 1;
 	           GetPlayerHealth(playerid, PlayerHealth[playerid]);
-	           SetPlayerHealth(playerid, 999999.0);
+	           AC_SetPlayerHealth(playerid, 999999.0);
 	           LandingChecker[playerid] = SetTimerEx("FallingChecker",350,1,"i",playerid);
 	        }
 	    }
@@ -23759,11 +23888,11 @@ public OnPlayerUpdate(playerid)
 			if(hp <= 4.0)
 			{
 				PulsateSide[playerid] = 1;
-				SetPlayerHealth(playerid, hp+8.0);
+				AC_SetPlayerHealth(playerid, hp+8.0);
 			}
 			else
 			{
-				SetPlayerHealth(playerid, hp-8.0);
+				AC_SetPlayerHealth(playerid, hp-8.0);
 			}
 		}
 		else
@@ -23771,11 +23900,11 @@ public OnPlayerUpdate(playerid)
 			if(hp >= 96.0)
 			{
 				PulsateSide[playerid] = 0;
-				SetPlayerHealth(playerid, hp-8.0);
+				AC_SetPlayerHealth(playerid, hp-8.0);
 			}
 			else
 			{
-				SetPlayerHealth(playerid, hp+8.0);
+				AC_SetPlayerHealth(playerid, hp+8.0);
 			}
 		}
 	}
@@ -23877,8 +24006,8 @@ public SpawnProtectionReset(playerid, Float:HP, Float:AR)
 {
 	if(playerid > -1) return 0; // disabled for now
 	SendClientMessageEx(playerid, COLOR_RED, "[INTERIOR] {ffffff}Spawn protection off! Your HP & AR returned to %.1f and %.1f", HP, AR);
-	SetPlayerHealth(playerid, HP);
-	SetPlayerHealth(playerid, AR);
+	AC_SetPlayerHealth(playerid, HP);
+	AC_SetPlayerHealth(playerid, AR);
 	return 1;
 }*/
 
@@ -24520,8 +24649,8 @@ CMD:parkour1(playerid, const params[])
 	SetPlayerColor(playerid, COLOR_GREEN);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
-	SetPlayerHealth(playerid, 9999.0);
-	SetPlayerArmour(playerid, 9999.0);
+	AC_SetPlayerHealth(playerid, 9999.0);
+	AC_SetPlayerArmour(playerid, 9999.0);
 
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
@@ -24554,8 +24683,8 @@ CMD:parkour2(playerid, const params[])
 	SetPlayerColor(playerid, COLOR_GREEN);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
-	SetPlayerHealth(playerid, 9999.0);
-	SetPlayerArmour(playerid, 9999.0);	
+	AC_SetPlayerHealth(playerid, 9999.0);
+	AC_SetPlayerArmour(playerid, 9999.0);	
 	
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
@@ -24580,8 +24709,8 @@ CMD:parkour3(playerid, const params[])
 	SetPlayerColor(playerid, COLOR_GREEN);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
-	SetPlayerHealth(playerid, 9999.0);
-	SetPlayerArmour(playerid, 9999.0);	
+	AC_SetPlayerHealth(playerid, 9999.0);
+	AC_SetPlayerArmour(playerid, 9999.0);	
 	
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
@@ -24606,8 +24735,8 @@ CMD:parkour4(playerid, const params[])
 	SetPlayerColor(playerid, COLOR_GREEN);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
-	SetPlayerHealth(playerid, 9999.0);
-	SetPlayerArmour(playerid, 9999.0);	
+	AC_SetPlayerHealth(playerid, 9999.0);
+	AC_SetPlayerArmour(playerid, 9999.0);	
 	
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
@@ -24633,8 +24762,8 @@ CMD:parkour5(playerid, const params[])
 	SetPlayerColor(playerid, COLOR_GREEN);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
-	SetPlayerHealth(playerid, 9999.0);
-	SetPlayerArmour(playerid, 9999.0);	
+	AC_SetPlayerHealth(playerid, 9999.0);
+	AC_SetPlayerArmour(playerid, 9999.0);	
 	
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
@@ -27242,7 +27371,7 @@ CMD:silentslap(playerid, const params[])
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "I won't allow you to slap big nibbers anymore!");
 	new Float:hp;
 	GetPlayerHealth(target, hp);
-	SetPlayerHealth(target, hp-10.0);
+	AC_SetPlayerHealth(target, hp-10.0);
 	SendAdminMessage(sprintf("%s silent slapped %s.", PlayerName(playerid, true), PlayerName(target, true)));
 	Log("silentslap", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Silent-Slapped %s.", PlayerName(target, true));
 	return 1;
@@ -31017,7 +31146,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 			foreach(new p : DerbyPlayers) SendClientMessageEx(p, COLOR_RED, "%s has been eliminated (Exiting vehicle)", PlayerName(playerid, true));
 			//Iter_Remove(DerbyPlayers, playerid);
 			//printf("%s derby: opst update 3", PlayerName(playerid, true));
-			SetPlayerHealth(playerid, 0.0);
+			AC_SetPlayerHealth(playerid, 0.0);
 			//printf("%s derby: opst update 4", PlayerName(playerid, true));
 		}
 	}
@@ -31117,9 +31246,9 @@ public SpawnBS()
 			SetPlayerFacingAngle(i, mapLocations[gameMap-28][rand][3]);
 			
 
-			SetPlayerHealth(i, 150);
-			if(!GameModifier[ONE_HP]) SetPlayerArmour(i, 255);
-			else SetPlayerArmour(i, 0.0);
+			AC_SetPlayerHealth(i, 150);
+			if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(i, 255);
+			else AC_SetPlayerArmour(i, 0.0);
 
 			GivePlayerWeapon(i, 24, 100);
 			GivePlayerWeapon(i, 25, 100);
@@ -31141,9 +31270,9 @@ public SpawnBS()
 			SetPlayerFacingAngle(i, mapFugitiveLocations[gameMap-28][rand][3]);	
 			
 
-			SetPlayerHealth(i, 150);
-			if(!GameModifier[ONE_HP]) SetPlayerArmour(i, 200);
-			else SetPlayerArmour(i, 0.0);
+			AC_SetPlayerHealth(i, 150);
+			if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(i, 200);
+			else AC_SetPlayerArmour(i, 0.0);
 
 			GivePlayerWeapon(i, 24, 75);
 			GivePlayerWeapon(i, 25, 50);
@@ -31296,10 +31425,10 @@ public SendTipPTP()
 	GivePlayerWeapon(President, 32, 100);
 	ShowPlayerOnMap(President);
 	SetPlayerColor(President, COLOR_PRESIDENT);
-	if(!GameModifier[ONE_HP]) SetPlayerHealth(President, 150.0);
-	else SetPlayerArmour(President, 0.0);
-	if(!GameModifier[ONE_HP]) SetPlayerArmour(President, 100.0);
-	else SetPlayerArmour(President, 0.0);
+	if(!GameModifier[ONE_HP]) AC_SetPlayerHealth(President, 150.0);
+	else AC_SetPlayerArmour(President, 0.0);
+	if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(President, 100.0);
+	else AC_SetPlayerArmour(President, 0.0);
 	if(PlayerInfo[President][Donator] > 0 && PlayerInfo[President][Donator] < 3)
 	{
 		GivePlayerWeapon(President, 29, 100); // Donator 1 and 2 will receive an MP5
@@ -31321,9 +31450,9 @@ public SendTipPTP()
 			else if(playa != President) 
 			{
 				SendClientMessage(playa, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: We received information that fugitives are nearby. Hurry, get in a car and get to the destination!");
-				SetPlayerHealth(playa, 100.0);
-				if(!GameModifier[ONE_HP]) SetPlayerArmour(playa, 100.0);
-				else SetPlayerArmour(playa, 0.0);
+				AC_SetPlayerHealth(playa, 100.0);
+				if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(playa, 100.0);
+				else AC_SetPlayerArmour(playa, 0.0);
 			}
 		}
 		if(PlayerInfo[playa][currentTeam] == 2)
@@ -31332,8 +31461,8 @@ public SendTipPTP()
 			SendClientMessage(playa, COLOR_GREEN, "TIP:{FFFFFF} You can try to cut the president convoy's way in order to stop them.");
 			HidePlayerFromMap(playa);
 			SetPlayerColor(playa, 0xAA333300); // Hide fugitives from map	
-			if(!GameModifier[ONE_HP]) SetPlayerArmour(playa, 100.0);
-			else SetPlayerArmour(playa, 0.0);		
+			if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(playa, 100.0);
+			else AC_SetPlayerArmour(playa, 0.0);		
 		}	
 	}
 	return 1;
@@ -31589,7 +31718,7 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 
 						/*new Float:HP;
 						GetPlayerHealth(playerid, HP);
-						SetPlayerHealth(playerid, HP+5.0);*/
+						AC_SetPlayerHealth(playerid, HP+5.0);*/
 					}
 				}
 			}
@@ -31624,8 +31753,8 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 			GetPlayerHealth(playerid, hp);
 			GetPlayerArmour(playerid, ar);
 
-			SetPlayerHealth(playerid, hp);
-			SetPlayerArmour(playerid, ar);
+			AC_SetPlayerHealth(playerid, hp);
+			AC_SetPlayerArmour(playerid, ar);
 
 			if(tackleMode[issuerid] != true && weaponid != 0 && PlayerInfo[issuerid][UsingSTIMBullets] == false) GameTextForPlayer(issuerid, "~r~ No deathmatching!", 1500, 6);
 			return 1;
@@ -31733,8 +31862,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 							new Float: hp, Float:ar;
 							GetPlayerHealth(damagedid, hp);
 							GetPlayerArmour(damagedid, ar);
-							SetPlayerHealth(damagedid, hp);
-							SetPlayerArmour(damagedid, ar);
+							AC_SetPlayerHealth(damagedid, hp);
+							AC_SetPlayerArmour(damagedid, ar);
 							return 0;
 						}
 
@@ -31819,7 +31948,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			
 			new Float: hp;
 			GetPlayerHealth(damagedid, hp);
-			SetPlayerHealth(damagedid, hp);
+			AC_SetPlayerHealth(damagedid, hp);
 			return 0;
 		}*/
 
@@ -32421,12 +32550,12 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		if(armor >= arDmg)
 		{
 			armor -= arDmg;
-			SetPlayerArmour(damagedid, armor);
+			AC_SetPlayerArmour(damagedid, armor);
 		}
 		else
 		{
 			arDmg -= armor;
-			SetPlayerArmour(damagedid, 0);
+			AC_SetPlayerArmour(damagedid, 0);
 			penetrationDmg += arDmg;
 		}
 
@@ -32654,11 +32783,11 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 2 && (RobberySquadLeader == damagedid && gameMap == GMAP_BANKROB))
 			{
-				SetPlayerHealth(damagedid, 0.0); // to trigger OnPlayerDeath() and the robbery leader will be swapped.
+				AC_SetPlayerHealth(damagedid, 0.0); // to trigger OnPlayerDeath() and the robbery leader will be swapped.
 			}
 			if(PlayerInfo[damagedid][inGame] == true && PlayerInfo[damagedid][currentTeam] == 1 && (President == damagedid && gameMap == GMAP_PRESIDENT))
 			{
-				SetPlayerHealth(damagedid, 0.0); // to trigger OnPlayerDeath() and the President will be considered dead.
+				AC_SetPlayerHealth(damagedid, 0.0); // to trigger OnPlayerDeath() and the President will be considered dead.
 			}		
 
 			if(DraggingPlayer[damagedid] != -1)
@@ -32677,7 +32806,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}				
 			Killstreak[damagedid] = 0;
 
-			if(gettime() > PlayerInfo[playerid][BountyLimitTime])
+			if(gettime() < PlayerInfo[playerid][BountyLimitTime])
 			{
 				if(Killstreak[playerid] >= 11)
 				{
@@ -32850,7 +32979,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		{
 			if(playerWounded[damagedid] == 0)
 			{
-				SetPlayerHealth(damagedid, hp);
+				AC_SetPlayerHealth(damagedid, hp);
 				if(hp <= 30.0 && PlayerInfo[damagedid][inGame])
 				{
 					SendClientMessageEx(damagedid, COLOR_ACMD, "-> You are heavily wounded. Use a /medkit (/mk) or /painkiller (/pk) or find cover!");
@@ -32936,7 +33065,7 @@ public KillWoundedPlayer(playerid)
 		}
 		if(GetPlayerState(playerid) != PLAYER_STATE_SPECTATING)
 		{
-			SetPlayerHealth(playerid, 0.0);
+			AC_SetPlayerHealth(playerid, 0.0);
 		}
 		playerWounded[playerid] = 0;
 	}
@@ -33657,8 +33786,8 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 								/*new Float: hp, Float:ar;
 								GetPlayerHealth(hitid, hp);
 								GetPlayerArmour(hitid, ar);
-								SetPlayerHealth(hitid, hp);
-								SetPlayerArmour(hitid, ar);*/
+								AC_SetPlayerHealth(hitid, hp);
+								AC_SetPlayerArmour(hitid, ar);*/
 								return 0;
 							}
 
@@ -33743,7 +33872,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 				
 				/*new Float: hp;
 				GetPlayerHealth(damagedid, hp);
-				SetPlayerHealth(damagedid, hp);*/
+				AC_SetPlayerHealth(damagedid, hp);*/
 				return 0;
 			}
 		}
@@ -33808,7 +33937,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 							GivePlayerTokens(playerid, 25);
 							ShowPlayerRewards(playerid, "+25 TOKENS", 3000);
 							GetPlayerHealth(hitid, HP);
-							SetPlayerHealth(hitid, HP+50.0);
+							AC_SetPlayerHealth(hitid, HP+50.0);
 							
 							PlayerInfo[playerid][STIMBullets]--;
 							if(PlayerInfo[playerid][STIMBullets] < 1){ SetTimerEx("HolsterSTIMPistol", 250, false, "i", playerid); }
@@ -33818,7 +33947,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 							SendClientMessageEx(hitid, COLOR_GREEN, ">>{ffffff} You were hit by %s's STIM shot and received 50 HP.", PlayerName(playerid, true, true));
 							SendClientMessageEx(playerid, COLOR_RED, ">>{ffffff} Good job genius! You healed your enemy, %s, with a STIM shot.", PlayerName(hitid, true, true));	
 							GetPlayerHealth(hitid, HP);
-							SetPlayerHealth(hitid, HP+65.0); // let's punish them hehehe	
+							AC_SetPlayerHealth(hitid, HP+65.0); // let's punish them hehehe	
 
 							PlayerInfo[playerid][STIMBullets]--;
 							if(PlayerInfo[playerid][STIMBullets] < 1){ SetTimerEx("HolsterSTIMPistol", 250, false, "i", playerid); }			
@@ -34033,7 +34162,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		Attach3DTextLabelToPlayer(PlayerInfo[hitid][injuryTag], hitid, 0.0, 0.0, 0.35);
 		Update3DTextLabelText(PlayerInfo[hitid][hasShotTag], COLOR_GOLD, " ");
 
-		SetPlayerHealth(hitid, 10.0);
+		AC_SetPlayerHealth(hitid, 10.0);
 		playerWounded[hitid] = 2;
 		playerTazed[hitid] = false;
 		SetPlayerTimeEx(hitid, 12);
@@ -35884,7 +36013,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
      	UpdatePlayerToys(playa);
 
 		new Float: armour = 65.0;
-		SetPlayerHealth(playa, GetPlayerMaxHealth(playa));
+		AC_SetPlayerHealth(playa, GetPlayerMaxHealth(playa));
 
 		if(PlayerInfo[playa][currentTeam] != 1)
 			armour = 25.0;
@@ -35894,7 +36023,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			armour = 100.0;
 		}
 
-		SetPlayerArmour(playa, armour);
+		AC_SetPlayerArmour(playa, armour);
 
 		if(gameMap != GMAP_BOMBS) SetTimerEx("SetPlayerHADelayed", 10000, false, "dff", playa, GetPlayerMaxHealth(playa), armour);
 	}
@@ -36047,7 +36176,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		if(PlayerInfo[i][inGame] == true)
 		{
 			WasInCopchase[i] = true;
-			if(GameModifier[ONE_HP] == true) SetPlayerArmour(i, 0.0);
+			if(GameModifier[ONE_HP] == true) AC_SetPlayerArmour(i, 0.0);
 
 			if(AutoBuyMask[i] && !Masked[i]){
 				SendClientMessageEx(i, COLOR_LIGHTYELLOW, "[AUTO-BUY MASK]{ffffff} Attempting to automatically buy a mask...");
@@ -36121,7 +36250,7 @@ public killSnitch(i)
 	{
 		if(!IsPlayerInRangeOfPoint(i, 110.0, 2490.8967,-1668.5658,13.3438))
 		{
-			SetPlayerHealth(i, 0.0);
+			AC_SetPlayerHealth(i, 0.0);
 			SendClientMessage(i, COLOR_RED, "You were killed because you left Grove Street!!!");
 			IsOutOfTerritory[i] = false;
 		}
@@ -36134,7 +36263,7 @@ public killSnitch(i)
 	{
 		if(!IsPlayerInRangeOfPoint(i, 105.0, 2490.8967,-1668.5658,13.3438))
 		{
-			SetPlayerHealth(i, 0.0);
+			AC_SetPlayerHealth(i, 0.0);
 			SendClientMessage(i, COLOR_RED, "You were killed because you left Grove Street!!!");
 			IsOutOfTerritory[i] = false;
 		}
@@ -36168,7 +36297,7 @@ public HoodTakeover()
 			{
 				if(!IsPlayerInRangeOfPoint(i, 105.0, 2490.8967,-1668.5658,13.3438) && BallasEnteredGrove[i] == false)
 				{
-					SetPlayerHealth(i, 0.0);
+					AC_SetPlayerHealth(i, 0.0);
 					SendClientMessage(i, COLOR_RED, "You didn't reach Grove Street in time and have been killed!");
 				}
 			}
@@ -36383,8 +36512,8 @@ public StartMansionRaid()
 		GivePlayerWeapon(z, 30, 300);
 		//GivePlayerWeapon(z, 33, 30);
 
-		SetPlayerHealth(z, 200.0);
-		SetPlayerArmour(z, 75.0);
+		AC_SetPlayerHealth(z, 200.0);
+		AC_SetPlayerArmour(z, 75.0);
 
 		PlayerInfo[z][InsideTp] = 42;
 		if(IntRadioOn[42] == true)
@@ -36423,8 +36552,8 @@ public StartMansionRaid()
 		SetPlayerVirtualWorld(z, 0);
 		SetPlayerCheckpoint(z, 315.9238,1032.4637,1946.6902, 10.0);
 
-		SetPlayerHealth(z, 200.0);
-		SetPlayerArmour(z, 150.0);
+		AC_SetPlayerHealth(z, 200.0);
+		AC_SetPlayerArmour(z, 150.0);
 
 		SetPlayerSkin(z, 20016);
 		GiveCopWeapons(z);
@@ -36532,7 +36661,7 @@ public reEnableCols()
 		}*/
 		if(PlayerInfo[playerid][inGame])
 		{
-			if(GameModifier[ONE_HP] == true) SetPlayerArmour(playerid, 0.0);
+			if(GameModifier[ONE_HP] == true) AC_SetPlayerArmour(playerid, 0.0);
 
 			if(CollisionCount >= 30)
 			{
@@ -36649,8 +36778,8 @@ public SetPlayerPosDelayed(playerid, Float:x, Float:y, Float:z, Float:a, vw, int
 forward public SetPlayerHADelayed(playerid, Float: x, Float: y);
 public SetPlayerHADelayed(playerid, Float: x, Float: y)
 {
-	SetPlayerHealth(playerid, x);
-	SetPlayerArmour(playerid, y);
+	AC_SetPlayerHealth(playerid, x);
+	AC_SetPlayerArmour(playerid, y);
 	return 1;
 }
 
@@ -36800,7 +36929,7 @@ public selfRevive(id, bool:donor_heal)
 	{
 		SetPlayerSkillLevel(id, i, 999);
 	}
-	SetPlayerHealth(id, 75);
+	AC_SetPlayerHealth(id, 75);
 	TogglePlayerControllable(id, true);
 	GameTextForPlayer(id, "~b~You were revived", 3000, 4);
 	if(donor_heal == true)
@@ -37082,7 +37211,7 @@ public winPTP()
 				if(PlayerInfo[playboys][currentTeam] == 1)
 				{
 					SendClientMessageEx(playboys, 0x6763D9FF, "** [SECRET SERVICE] Dispatch: Good job team, the backup has arrived and the president is now safe.");
-					SetPlayerHealth(President, 65535.0);
+					AC_SetPlayerHealth(President, 65535.0);
 				}    
 				if(PlayerInfo[playboys][currentTeam] == 2)
 				{
@@ -37269,8 +37398,8 @@ public OnPlayerEnterCheckpoint(playerid)
 			GetPlayerHealth(President, psHP);
 			GetPlayerArmour(President, psAR);
 
-			if(psHP < 100) SetPlayerHealth(President, GameModifier[ONE_HP] == true ? 1.0 : 150.0);
-			if(psAR < 50) SetPlayerArmour(President, 50.0);
+			if(psHP < 100) AC_SetPlayerHealth(President, GameModifier[ONE_HP] == true ? 1.0 : 150.0);
+			if(psAR < 50) AC_SetPlayerArmour(President, 50.0);
 
 			ProtectPresidentStage = 1;
 			ProtectPresidentTimer = SetTimer("winPTP", 1000, true);
@@ -37283,9 +37412,9 @@ public OnPlayerEnterCheckpoint(playerid)
 
 			for(new i = 0 ; i < 5 ; i++) {GangZoneShowForAll(ProtectPresidentGangZone[i], 0xFFFF00CC);}
 
-			SetPlayerHealth(President, GameModifier[ONE_HP] == true ? 1.0 : 100.0);
-			if(!GameModifier[ONE_HP]) SetPlayerArmour(President, 100.0);
-			else SetPlayerArmour(President, 0.0);
+			AC_SetPlayerHealth(President, GameModifier[ONE_HP] == true ? 1.0 : 100.0);
+			if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(President, 100.0);
+			else AC_SetPlayerArmour(President, 0.0);
 			GivePlayerWeapon(President, 29, 100);
 			SetPlayerColor(President, 0xFFF8C255);
 
@@ -38946,8 +39075,8 @@ GiveFugitiveWeapons(f)
 					}
 					case 6: 
 					{
-						if(!GameModifier[ONE_HP]) SetPlayerArmour(f, 175.0);
-						else SetPlayerArmour(f, 0.0);
+						if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(f, 175.0);
+						else AC_SetPlayerArmour(f, 0.0);
 					}
 				}
 			}
@@ -39004,8 +39133,8 @@ GiveFugitiveWeapons(f)
 			}
 			case 11:
 			{
-				if(!GameModifier[ONE_HP]) SetPlayerArmour(f, 255.0);
-				else SetPlayerArmour(f, 0.0);
+				if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(f, 255.0);
+				else AC_SetPlayerArmour(f, 0.0);
 				GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
 				GivePlayerWeapon(f, 24, 20 + (extraDglShotAmmo / 2));
 
@@ -39139,7 +39268,7 @@ GiveCopWeapons(c)
 					}
 					switch(PlayerInfo[c][CustomLoadoutCop][3])
 					{
-						case 3: SetPlayerArmour(c, GameModifier[ONE_HP] == false ? 255.0 : 0.0);
+						case 3: AC_SetPlayerArmour(c, GameModifier[ONE_HP] == false ? 255.0 : 0.0);
 						case 4: 
 						{
 							PlayerInfo[c][STIMBullets]++;
@@ -39180,8 +39309,8 @@ GiveCopWeapons(c)
 				}
 				case 10:
 				{
-					if(!GameModifier[ONE_HP]) SetPlayerArmour(c, 255.0);
-					else SetPlayerArmour(c, 0.0);
+					if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(c, 255.0);
+					else AC_SetPlayerArmour(c, 0.0);
 					GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
 					GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
 
@@ -39853,7 +39982,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 		if(inDM[killerid] > -1 && inDM[playerid] > -1)
 		{
-			if(gettime() > PlayerInfo[killerid][BountyLimitTime])
+			if(gettime() < PlayerInfo[killerid][BountyLimitTime])
 			{
 				Killstreak[killerid]++;
 
@@ -39878,8 +40007,8 @@ public OnPlayerDeath(playerid, killerid, reason)
 							}
 						}
 					}
-					SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage!", PlayerName(killerid), Killstreak[killerid], PlayerInfo[killerid][Bounty]);		
-					if(inDM[killerid] > -1 && PlayerInfo[killerid][inGame] == false && inDM[playerid] != 9) { SetPlayerHealth(killerid, 100.0); SetPlayerArmour(killerid, 100.0); }
+					SendClientMessageToAllEx(COLOR_TOMATO, "[RAMPAGE]{ffffff} %s is on a {ff0000}%d-kill{ffffff} rampage! {757575}[BOUNTY: %d]", PlayerName(killerid), Killstreak[killerid], PlayerInfo[killerid][Bounty]);		
+					if(inDM[killerid] > -1 && PlayerInfo[killerid][inGame] == false && inDM[playerid] != 11) { AC_SetPlayerHealth(killerid, 100.0); AC_SetPlayerArmour(killerid, 100.0); }
 				}
 			}
 		}
@@ -40677,8 +40806,8 @@ JoinDerby(playerid)
 	new engine, lights, alarm, doors, bonnet, boot, objective;
 	GetVehicleParamsEx(vid,engine,lights,alarm,doors,bonnet,boot,objective);
 	SetVehicleParamsEx(vid,false,true,alarm,true,bonnet,boot,objective);
-	SetPlayerHealth(playerid, 100.0);
-	SetPlayerArmour(playerid, 0.0);
+	AC_SetPlayerHealth(playerid, 100.0);
+	AC_SetPlayerArmour(playerid, 0.0);
 
 	TogglePlayerControllable(playerid, false);
 
@@ -40724,7 +40853,7 @@ public DerbyUpdate()
 				
 				SetPlayerVirtualWorld(p, 1);
 
-				SetPlayerHealth(p, 0.0);
+				AC_SetPlayerHealth(p, 0.0);
 				
 				cmd_lobby(p, "");
 				SpawnPlayer(p);
@@ -40909,7 +41038,7 @@ public TimeUpdate()
 					SetPlayerColor(p, COLOR_WHITE);
 					SetPlayerColor(p, GetPlayerColor(p) & 0xFFFFFF00);
 					PlayerInfo[p][currentTeam] = 0;
-					SetPlayerHealth(p, 0.0);
+					AC_SetPlayerHealth(p, 0.0);
 					SetPlayerVirtualWorld(p, 1);
 					SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for around 30 seconds and have been removed from the game!");
 					foreach(new n : Player) SendClientMessageEx(n, COLOR_ACMD, "%s has been eliminated from the game (AFK)", PlayerName(p, true));
@@ -40929,7 +41058,7 @@ public TimeUpdate()
 		            else if(playerWounded[p] == 2)
 		            {
 		            	fugitiveCount--;
-						//SetPlayerHealth(i, 0.0);
+						//AC_SetPlayerHealth(i, 0.0);
 		            }
 		        }
 		    }
@@ -40947,7 +41076,7 @@ public TimeUpdate()
 					SetPlayerColor(p, COLOR_WHITE);
 					SetPlayerColor(p, GetPlayerColor(p) & 0xFFFFFF00);
 					PlayerInfo[p][currentTeam] = 0;
-					SetPlayerHealth(p, 0.0);
+					AC_SetPlayerHealth(p, 0.0);
 					SetPlayerVirtualWorld(p, 1);
 					SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for around 30 seconds and have been removed from the game!");
 					foreach(new n : Player) SendClientMessageEx(n, COLOR_ACMD, "%s has been eliminated from the game (AFK)", PlayerName(p, true));
@@ -40967,7 +41096,7 @@ public TimeUpdate()
 					else if(playerWounded[p] == 2)
 					{
 						copCount--;
-						//SetPlayerHealth(i, 0.0);
+						//AC_SetPlayerHealth(i, 0.0);
 		            }
 		        }
 	        }
@@ -42298,8 +42427,8 @@ Dialog:LOCKER(playerid, response, listitem, inputtext[])
 		{
 			if(!GameModifier[ONE_HP]) 
 			{
-				SetPlayerHealth(playerid, 100.0);
-				SetPlayerArmour(playerid, 125.0);
+				AC_SetPlayerHealth(playerid, 100.0);
+				AC_SetPlayerArmour(playerid, 125.0);
 			}
 		}
 		case 1: GivePlayerWeapon(playerid, 17, 5);
@@ -44158,8 +44287,8 @@ CMD:joinevent(playerid)
 		}
 	}
 	inEvent[playerid] = true;
-	SetPlayerHealth(playerid, EventHP);
-	SetPlayerArmour(playerid, EventAR);
+	AC_SetPlayerHealth(playerid, EventHP);
+	AC_SetPlayerArmour(playerid, EventAR);
 	if(EventType == 0)
 	{
 		if(EventSettings[4] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Contact who hosted the event because spawns are not set!");
@@ -45779,8 +45908,8 @@ public AddSpectatorBack(playerid)
 	}
 
 	// Giving the weapons and health/ar back
-	SetPlayerHealth(playerid, SpecPlayer[playerid][sHP]);
-	SetPlayerArmour(playerid, SpecPlayer[playerid][sAR]);
+	AC_SetPlayerHealth(playerid, SpecPlayer[playerid][sHP]);
+	AC_SetPlayerArmour(playerid, SpecPlayer[playerid][sAR]);
 
 	for (new c = 0; c < 13; c++)
 	{
@@ -47284,8 +47413,8 @@ CMD:arevive(playerid, const params[])
 		SetPlayerSkillLevel(target, WEAPONSKILL_SAWNOFF_SHOTGUN, 50);
 	}
 	reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
-	SetPlayerHealth(target, 50);
-	SetPlayerArmour(target, 0);
+	AC_SetPlayerHealth(target, 50);
+	AC_SetPlayerArmour(target, 0);
 	TogglePlayerControllable(target, true);
 	GameTextForPlayer(target, "~b~REVIVED BY ADMIN", 3000, 4);
 	SetPlayerChatBubble(target, "(( PLAYER REVIVED BY ADMIN ))", COLOR_YELLOW, 20.0, 3000);	
@@ -48545,6 +48674,14 @@ CMD:weaponac(playerid)
 	return 1;
 }
 
+CMD:healthac(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	HealthArmourAC_Enabled = !HealthArmourAC_Enabled;
+	SendAdminMessage(sprintf("Management %s has %s health-armour hacks checker.", PlayerName(playerid), WeaponAC_Enabled == true ? "enabled" : "disabled"), 6);
+	return 1;
+}
+
 CMD:bombdebug(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
@@ -48907,7 +49044,7 @@ CMD:cough(playerid, const params[])
 			if(IsPlayerInRangeOfPoint(i, meters, pos[0], pos[1], pos[2]))
 			{
 				PlayerPlaySound(i, 1169, pos[0], pos[1], pos[2]);
-				SetPlayerHealth(i, 0.0);
+				AC_SetPlayerHealth(i, 0.0);
 				GameTextForPlayer(i, "~w~INFECTED WITH ~r~CORONA VIRUS ~w~!!", 3000, 4);
 			}
 		}
@@ -51136,8 +51273,8 @@ public AntiCWCamp(id)
 			{
 				if(diedInWar[w] == false)
 				{
-					SetPlayerHealth(w, 0.0);
-					SetPlayerArmour(w, 0.0);
+					AC_SetPlayerHealth(w, 0.0);
+					AC_SetPlayerArmour(w, 0.0);
 				}
 				SendClientMessageEx(w, COLOR_YELLOW, "[CLAN WAR]{ffffff} Round time has expired, advancing to next round soon...");
 			}
@@ -51185,8 +51322,8 @@ public PutPlayerInWar(w, map)
 			SetTimerEx("Unfreeze", 3000, false, "i", w);
 			diedInWar[w] = false;
 
-			SetPlayerHealth(w, 100.0);
-			SetPlayerArmour(w, 100.0);
+			AC_SetPlayerHealth(w, 100.0);
+			AC_SetPlayerArmour(w, 100.0);
 			
 
 			GivePlayerWeapon(w, 31, 250);
@@ -51236,8 +51373,8 @@ public PutPlayerInWar(w, map)
 			
 			diedInWar[w] = false;
 
-			SetPlayerHealth(w, 100.0);
-			SetPlayerArmour(w, 100.0);
+			AC_SetPlayerHealth(w, 100.0);
+			AC_SetPlayerArmour(w, 100.0);
 
 			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w][id]][id])][ClanSkin]);
 
@@ -51278,8 +51415,8 @@ public PutPlayerInWar(w, map)
 			SetTimerEx("Unfreeze", 3000, false, "i", w);
 			diedInWar[w] = false;
 
-			SetPlayerHealth(w, 100.0);
-			SetPlayerArmour(w, 100.0);
+			AC_SetPlayerHealth(w, 100.0);
+			AC_SetPlayerArmour(w, 100.0);
 
 			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w][id]][id])][ClanSkin]);
 
@@ -51322,8 +51459,8 @@ public PutPlayerInWar(w, map)
 			SetTimerEx("Unfreeze", 3000, false, "i", w);
 			diedInWar[w] = false;
 
-			SetPlayerHealth(w, 100.0);
-			SetPlayerArmour(w, 100.0);
+			AC_SetPlayerHealth(w, 100.0);
+			AC_SetPlayerArmour(w, 100.0);
 
 			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w][id]][id])][ClanSkin]);
 
@@ -51368,8 +51505,8 @@ public PutPlayerInWar(w, map)
 			SetTimerEx("Unfreeze", 3000, false, "i", w);
 			diedInWar[w] = false;
 
-			SetPlayerHealth(w, 100.0);
-			SetPlayerArmour(w, 100.0);
+			AC_SetPlayerHealth(w, 100.0);
+			AC_SetPlayerArmour(w, 100.0);
 
 			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w][id]][id])][ClanSkin]);
 
@@ -51411,8 +51548,8 @@ public PutPlayerInWar(w, map)
 			SetTimerEx("Unfreeze", 3000, false, "i", w);
 			diedInWar[w] = false;
 
-			SetPlayerHealth(w, 100.0);
-			SetPlayerArmour(w, 100.0);
+			AC_SetPlayerHealth(w, 100.0);
+			AC_SetPlayerArmour(w, 100.0);
 
 			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w][id]][id])][ClanSkin]);
 
@@ -51453,8 +51590,8 @@ public PutPlayerInWar(w, map)
 			SetTimerEx("Unfreeze", 3000, false, "i", w);
 			diedInWar[w] = false;
 
-			SetPlayerHealth(w, 100.0);
-			SetPlayerArmour(w, 100.0);
+			AC_SetPlayerHealth(w, 100.0);
+			AC_SetPlayerArmour(w, 100.0);
 
 			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w][id]][id])][ClanSkin]);
 
@@ -51496,8 +51633,8 @@ public PutPlayerInWar(w, map)
 			SetTimerEx("Unfreeze", 3000, false, "i", w);
 			diedInWar[w] = false;
 
-			SetPlayerHealth(w, 100.0);
-			SetPlayerArmour(w, 100.0);
+			AC_SetPlayerHealth(w, 100.0);
+			AC_SetPlayerArmour(w, 100.0);
 
 			SetPlayerSkin(w, ClanData[GetClanBySQL(WarClan[WarTeam[w][id]][id])][ClanSkin]);
 
@@ -52793,7 +52930,7 @@ CMD:cartake(playerid)
 			if(AR > 75.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have more than 75.0 armour and can't use this right now!");
 			if(GameModifier[ONE_HP] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No cheating, ONE HP modifier is on!");
 
-			SetPlayerArmour(playerid, floatadd(AR, 50.0));
+			AC_SetPlayerArmour(playerid, floatadd(AR, 50.0));
 			Action(playerid, sprintf("grabs a kevlar vest from his %s's trunk and puts it on.", GetVehicleNameFromModelEx(GetVehicleModel(car), vehicleTeam[car])));
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You equipped a kevlar vest and were given +50 armour.");
 		}
@@ -53819,7 +53956,7 @@ public OnVehicleDeath(vehicleid, killerid)
 						
 						DestroyVehicle(vehicleid);
 						//printf("%s derby: death by veh des mid", PlayerName(p, true));
-						SetPlayerHealth(p, 0.0);
+						AC_SetPlayerHealth(p, 0.0);
 						
 					
 						if(Iter_Contains(DerbyVehicles, vehicleid)) Iter_Remove(DerbyVehicles, vehicleid);
@@ -53886,7 +54023,7 @@ CMD:kill(playerid)
 	}
 	new spawnLoc = random(2);
 	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
-	SetPlayerHealth(playerid, 0.0);
+	AC_SetPlayerHealth(playerid, 0.0);
 	return 1;
 }
 
