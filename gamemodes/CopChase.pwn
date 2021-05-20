@@ -16874,6 +16874,10 @@ public BotRandomMessagePlayer(botid, playerid)
 	return 1;
 }
 
+// FF9900 -> admin color name
+// FFDC18 -> normal PM name from
+// FCF545 -> color when sending TO someone
+
 CMD:pm(playerid, const params[])
 {
     if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
@@ -16888,8 +16892,17 @@ CMD:pm(playerid, const params[])
 	if(PlayerInfo[iPlayer][TogglePM] == false && ReportHandledBy[playerid] != iPlayer) 
 		if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_RED, "Target has disabled PM's!");
 
-   	SendClientMessageEx(iPlayer, COLOR_GOLD, "(( %s(%d): %s ))", PlayerName(playerid, true), playerid, iText);
-  	SendClientMessageEx(playerid, COLOR_GOLD, "(( PM to %s(%d): %s ))", PlayerName(iPlayer, true), iPlayer, iText);
+	if(PlayerInfo[playerid][Admin] == 0 || PlayerInfo[playerid][Anonymous] == true)
+	{
+   		SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from %s(ID:%d):%s ))", PlayerName(playerid, true), playerid, iText);
+	}
+	else SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from {FF9900}%s(ID:%d){FFDC18}: %s ))", PlayerName(playerid, true), playerid, iText);
+
+	if(PlayerInfo[iPlayer][Admin] == 0 || PlayerInfo[iPlayer][Anonymous] == true)
+	{
+  		SendClientMessageEx(playerid, 0xFCF545FF, "(( PM sent to %s(ID:%d): %s ))", PlayerName(iPlayer, true), iPlayer, iText);
+	}
+	else SendClientMessageEx(playerid, 0xFCF545FF, "(( PM sent to {FF9900}%s(ID:%d){FCF545}: %s ))", PlayerName(iPlayer, true), iPlayer, iText);
 
 	PlayerInfo[iPlayer][LastPMFrom] = playerid;
 
