@@ -25043,7 +25043,7 @@ CMD:kick(playerid, const params[])
 	new target, reason[256];
 	if(sscanf(params, "us[256]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] kick [target] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
+	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]/* && target != playerid*/) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
 	new prntStr[512];
 	format(prntStr, 512, "AdmCmd: %s was kicked%s, reason: %s", PlayerName(target, true), PlayerInfo[playerid][Anonymous] == true ? "" : sprintf(" by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])), reason);
@@ -26127,7 +26127,7 @@ CMD:ban(playerid, const params[])
 	if(hours < 1 || hours > 8760) return SendClientMessageEx(playerid, COLOR_RED, "Hours must be between 1-8760 (aka 1 year)");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	//if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
-    if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
+    if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]/* && target != playerid*/) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
 	Log("ban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Banned %s for %s (%d hours).", PlayerInfo[target][NameBeforeHide], reason, hours);
     Log("ban", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Banned By %s for %s (%d hours).", PlayerInfo[playerid][NameBeforeHide], reason, hours);
@@ -27324,7 +27324,7 @@ CMD:ipban(playerid, const params[])
 	if(sscanf(params, "us[256]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ipban [target] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
-    if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
+    if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]/* && target != playerid*/) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
 	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, true, 0, false, false, PlayerInfo[playerid][Anonymous]);
 	AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "IP-Banned for %s.", reason);
@@ -27341,7 +27341,7 @@ CMD:banas(playerid, const params[])
 	if(sscanf(params, "us[24]s[256]", target, adminName, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] banas [target] [adminName] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
-    if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
+    if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]/* && target != playerid*/) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
 	new banAs[256];
 	mysql_format(Database, banAs, sizeof banAs, "SELECT `Admin` FROM `Accounts` WHERE `Name` = '%e'", adminName);
@@ -42138,6 +42138,7 @@ CMD:report(playerid, const params[])
 	if(sscanf(params, "us[128]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] report [target] [reason]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(playerid == target) return SendClientMessageEx(playerid, COLOR_ME2, "lonely, i kri everi tiem ;'( {FFFF00}Alexa play despacito!");
+	if(PlayerInfo[playerid][Admin] > 0 && !PlayerInfo[playerid][Anonymous])	return SendClientMessageEx(playerid, COLOR_ME2, "what are you tryna do, bljat?!");
 	if(NumberOfReports >= MAX_REPORTS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The report queue is full! Please wait a minute or two.");
 	new cnt = 0;
 	foreach(new i : Player)
