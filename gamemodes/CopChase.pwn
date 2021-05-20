@@ -21211,8 +21211,8 @@ CMD:turnallcars(playerid)
 CMD:turncar(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
-	new id;
-	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] turncar <PlayerID> {ff0000}| {ffffff}Make sure player is in car!");
+	new id, Float:setAng;
+	if(sscanf(params, "uF(-1)", id, setAng)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] turncar <PlayerID> <Angle [optional]> {ff0000}| {ffffff}Make sure player is in car!");
 	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");	
 
 	if(!IsPlayerInAnyVehicle(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Player isn't in a vehicle!");
@@ -21222,7 +21222,8 @@ CMD:turncar(playerid, const params[])
 	GetVehicleZAngle(GetPlayerVehicleID(id), zAng);
 	GetVehicleVelocity(GetPlayerVehicleID(id), vel[0], vel[1], vel[2]);
 
-	SetVehicleZAngle(GetPlayerVehicleID(id), (zAng + 180.0));
+	if(setAng == -1)	SetVehicleZAngle(GetPlayerVehicleID(id), (zAng + 180.0));
+	else	SetVehicleZAngle(GetPlayerVehicleID(id), (zAng + setAng));
 	SetVehicleVelocity(GetPlayerVehicleID(id), (vel[0] * -1), (vel[1] * -1), (vel[2] * -1));
 	return 1;
 }
@@ -27508,7 +27509,7 @@ CMD:hhcheck(playerid, const params[])
 	PlayerInfo[target][HHCount] = 0;
 
 	SetPlayerHealth(target, random(100) + 1);
-	SendAdminMessage(sprintf("AdmCmd: %s has started the health hack check on %s.", PlayerName(playerid), PlayerName(target)));
+	SendAdminMessage(sprintf("%s has started the health hack check on %s.", PlayerName(playerid), PlayerName(target)));
 	return 1;
 }
 
@@ -48896,7 +48897,7 @@ CMD:healthac(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 6) return 0;
 	HealthArmourAC_Enabled = !HealthArmourAC_Enabled;
-	SendAdminMessage(sprintf("Management %s has %s health-armour hacks checker.", PlayerName(playerid), WeaponAC_Enabled == true ? "enabled" : "disabled"), 6);
+	SendAdminMessage(sprintf("Management %s has %s health-armour hacks checker.", PlayerName(playerid), HealthArmourAC_Enabled == true ? "enabled" : "disabled"), 6);
 	return 1;
 }
 
