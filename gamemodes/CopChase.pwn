@@ -11126,6 +11126,8 @@ CMD:enter(playerid)
 
 			PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 
+			Streamer_Update(playerid, 0);
+
 			new time = 2500;
 			if(TeleportInfo[i][FreezeTime] > 0) time = TeleportInfo[i][FreezeTime];
 			TogglePlayerControllable(playerid, false);
@@ -12212,7 +12214,7 @@ public OnGameModeInit()
 	SetNameTagDrawDistance(30.0);
 
 	Streamer_SetMaxItems(STREAMER_TYPE_OBJECT, -1);
-	Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, 999, -1);
+	Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, 1500, -1);
 	
 	AntiDeAMX();
 	SetGameModeText("Nigga why'd you steal?");
@@ -17116,6 +17118,16 @@ CMD:ping(playerid, const params[])
 			SendClientMessageEx(playerid, COLOR_ACMD, "[PING] %s's ping is currently {ffff00}%d", PlayerName(target, true), GetPlayerPing(target));
 		}
 	}
+	return 1;
+}
+
+CMD:s_maxvisible(playerid, const params[]){
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	new maxxx = 0;
+	if(sscanf(params, "i", maxxx)) return SendClientMessageEx(playerid, -1, "you must enter max visible items, default 500");
+
+	Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, maxxx, -1);
+	SendClientMessageEx(playerid, -1, "ding ding ding ding ding done");
 	return 1;
 }
 
@@ -49452,17 +49464,6 @@ CMD:playsound(playerid, const params[])
 	if(sscanf(params, "i", soundID)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] playsound (sound ID - check wiki for sound list)");
 
 	PlayerPlaySound(playerid, soundID, 0.0, 0.0, 0.0);
-	return 1;
-}
-
-CMD:streamer_cellsize(playerid, const params[]){
-	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Debug only for management!");
-	new Float:size = 0.0;
-	if(sscanf(params, "f", size)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] streamer_cellsize (size[float])");
-
-	Streamer_SetCellDistance(size*2.0);
-	Streamer_SetCellSize(size);
-	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "CELL DISTANCE: %.2f, SIZE: %.2f", size*2.0, size);
 	return 1;
 }
 
