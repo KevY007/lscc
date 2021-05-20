@@ -53660,7 +53660,7 @@ ShowPlayerFiles(playerid, const targetname[], const checkType[]){
 }
 
 CMD:kdreset(playerid){
-	if(PlayerInfo[playerid][Score] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must have at least 1,000 score for a K/D reset.");
+	if(PlayerInfo[playerid][Score] < (PlayerInfo[playerid][KDResets]+1)*1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must have at least %d score for a K/D reset.", (PlayerInfo[playerid][KDResets]+1)*1000);
 
 	ShowKDResetDialog(playerid);
 	return 1;
