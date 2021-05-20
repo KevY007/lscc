@@ -17849,6 +17849,7 @@ public OnPlayerConnect(playerid)
 
 	PlayerInfo[playerid][PauseWeaponAC] = 0;
 	PlayerInfo[playerid][LastPMFrom] = -1;
+	PlayerInfo[playerid][LastTeam] = -1;
 
 	warID[playerid] = -1;
 	for(new i = 0 ; i < MAX_WARS ; i++)
@@ -33420,7 +33421,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 	if(IsPlayerSpawned(playerid))
 	{
 		if(PRESSED(KEY_JUMP) && isPlayerSwimming[playerid] && PlayerInfo[playerid][currentTeam] == 2){
-			if(olympicSwimWarn[playerid] == false)
+			if(olympicSwimWarn[playerid] == false) // to prevent the messages spam
 			{
 				SetTimerEx("KillSwimTimerDelayed", 2500, false, "i", playerid); // to prevent players from jumping to restart timer
 				SetTimerEx("resetOlympicSwimWarn", 5000, false, "i", playerid);
@@ -49456,8 +49457,21 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Added a {ffff00}HUGE{ffffff} new mapping - a big island named {ffff00}'Los Pablos'{ffffff}.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/kdreset {ffffff}which you can use to reset your kills & deaths at a certain price.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added two more boats to the boat spawns pool so there's more variations.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}ANTI-TEAMING{ffffff} method where cops can't enter a vehicle where fugitive is a driver and vice-versa.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Improved anti-cheat and added more features.\n");
     strcat(update, "{FFFF00}[~]{ffffff} FBI Rancher has been greatly nerfed to be less OP.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Changed the way PMs look a bit. Admin names will be different color in PMs now too to make them more noticable.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Donator wheels sometimes not appearing glitch was fixed.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Ruby Donators can now buy up to 2 properties.\n");
+	if(PlayerInfo[playerid][Admin] > 0)
+	{
+		strcat(update, "\n{AD0000}Staff related changelog{FFFFFF} \n");
+		strcat(update, "{00FF00}[+]{ffffff} Added Armour and Health refill hacks admin warnings.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added /abcs to show list of players who has aimbotchecking enabled.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added /adminstats for Lead Admins+.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Improved and optimized /acmds so it's now more organized.\n");
+		strcat(update, "{FF0000}[-]{ffffff} You'll no longer get spammed when someone is olympic swimming.\n");
+	}
  
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
