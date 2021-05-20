@@ -23105,9 +23105,10 @@ public WeaponHacksCheck(playerid)
 	return 1;
 }
 
-forward AnticheatCheck(playerid);
+forward public AnticheatCheck(playerid);
 public AnticheatCheck(playerid)
 {
+	#if defined ANTICHEAT
 	if(PlayerInfo[playerid][LoggedIn] == true && acBypass[playerid] == false)
 	{
 		if(gettime() > PlayerInfo[playerid][ACTime])
@@ -23124,16 +23125,17 @@ public AnticheatCheck(playerid)
 				{
 					SendAdminMessage(sprintf("%s is possibly using armor hacks. (old: %.2f, new :%.2f)", PlayerName(playerid), PlayerInfo[playerid][Armour], AR));
 				}
-				else
+				/*else
 				{
 					BanPlayer("SERVER", playerid, "Armour Hacks.", true, 0, false, false, false);
-				}
+				}*/
 			}
 			// Health hacks.
 			new Float:HP;
 			GetPlayerHealth(playerid, HP);
 			if(floatround(HP) > floatround(PlayerInfo[playerid][Health]) && gettime() > PlayerInfo[playerid][ACTime] && gettime() > PlayerInfo[playerid][HealthTime] && !PlayerInfo[playerid][HHCheck])
 			{
+				if(GodMode[playerid] == true)	return SendAdminMessage(sprintf("%s has failed the health-hack check since he has server-godmode on. (/god)", PlayerName(playerid)));
 				PlayerInfo[playerid][ACWarns]++;
 				PlayerInfo[playerid][HealthTime] = gettime() + 10;
 
@@ -23141,13 +23143,15 @@ public AnticheatCheck(playerid)
 				{
 					SendAdminMessage(sprintf("%s is possibly using health hacks. (old: %.2f, new :%.2f)", PlayerName(playerid), PlayerInfo[playerid][Health], HP));
 				}
-				else
+				// Disabled banning players until we fully see if this is 100 percent accurate.
+				/*else
 				{
 					BanPlayer("SERVER", playerid, "Health Hacks.", true, 0, false, false, false);
-				}
+				}*/
 			}
 		}
 	}
+	#endif
 	return 1;
 }
 
@@ -23345,9 +23349,6 @@ public PlayerUpdateTimer(playerid)
 		}
 	}
 
-	#if defined ANTICHEAT
-	if(HealthArmourAC_Enabled == true)	AnticheatCheck(playerid);
-	#endif
 
 	if(Iter_Contains(Bots, playerid))
 	{
@@ -23775,6 +23776,7 @@ public PlayerUpdateTimer(playerid)
 	{
 		WeaponHacksCheck(playerid);
 	}
+	if(HealthArmourAC_Enabled == true)	AnticheatCheck(playerid);
 	#endif
 
 	return 1;
@@ -27499,6 +27501,7 @@ CMD:hhcheck(playerid, const params[])
 	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] hhcheck [playerid]");
 	if(!IsPlayerConnected(target))	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} The player specified is disconnected.");
 	if(PlayerInfo[target][HHCheck])	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} That player is already being checked for health hacks.");
+	if(GodMode[target] == true)	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} That player has server god-mode on (/god).");
 	if(isPlayerAFK(target))	return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't initiate this check on a tabbed player.");
 
 	GetPlayerHealth(target, PlayerInfo[target][Health]);
