@@ -2143,6 +2143,7 @@ enum ePlayerData
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
 	TurkWhitelist,
 	ClaimedGift,
+	KDResets,
 	Score,
 	Kills,
 	Deaths,
@@ -6260,7 +6261,10 @@ new Float:boatLocs[][] =
 	{-2230.2937,2446.3130,-0.1635,221.6325},
 	{-2250.2761,2426.1484,-0.2396,213.8588},
 	{-2223.0369,2398.4404,-0.3225,39.0574},
-	{-2209.9810,2409.4951,-0.1749,46.2419}
+	{-2209.9810,2409.4951,-0.1749,46.2419},
+	{467.4420,-2349.1453,0.0668,181.5936},
+	{459.8772,-2402.3926,-0.2015,153.6359},
+	{468.3184,-2371.5093,0.2428,177.7872} // marquis yacht since it's housesa ifjwe9j dont change this pos
 };
 
 enum et_VehicleSpawn
@@ -9932,14 +9936,17 @@ SavePlayer(playerid, bool:disconnect = false)
 
     static DB_Query[11000];
 
+	new fugsave = 0;
+	if(PlayerInfo[playerid][GrantFugitive] == true) fugsave = 1;
+
 	//Quest Save
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
-	SET `TurkWhitelist` = %d, `AutoLogin` = %d, `Country` = '%e', `GPCI` = '%e', `IP` = '%e', `FugitiveChance` = %f, `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
-	PlayerInfo[playerid][TurkWhitelist], PlayerInfo[playerid][AutoLogin], PlayerInfo[playerid][Country], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][FugitiveChance], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
+	SET `TurkWhitelist` = %d, `GrantFugitive` = %d, `AutoLogin` = %d, `Country` = '%e', `GPCI` = '%e', `IP` = '%e', `FugitiveChance` = %f, `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
+	PlayerInfo[playerid][TurkWhitelist], fugsave, PlayerInfo[playerid][AutoLogin], PlayerInfo[playerid][Country], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][FugitiveChance], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 	PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Namechanges], PlayerInfo[playerid][ToysUnlocked]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
-	`BanDate` = '%e', `BanReason` = '%e', `Language` = %d, `MusicKit` = '%e', `Disabled` = %d, `DisabledTime` = %d, `DisabledReason` = '%e'", DB_Query, PlayerInfo[playerid][Tokens], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `KDResets` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
+	`BanDate` = '%e', `BanReason` = '%e', `Language` = %d, `MusicKit` = '%e', `Disabled` = %d, `DisabledTime` = %d, `DisabledReason` = '%e'", DB_Query, PlayerInfo[playerid][Tokens], PlayerInfo[playerid][KDResets], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], \
 	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit], PlayerInfo[playerid][Disabled], PlayerInfo[playerid][DisabledTime], PlayerInfo[playerid][DisabledReason]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Youtuber` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
@@ -16867,6 +16874,10 @@ public BotRandomMessagePlayer(botid, playerid)
 	return 1;
 }
 
+// FF9900 -> admin color name
+// FFDC18 -> normal PM name from
+// FCF545 -> color when sending TO someone
+
 CMD:pm(playerid, const params[])
 {
     if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
@@ -16881,8 +16892,17 @@ CMD:pm(playerid, const params[])
 	if(PlayerInfo[iPlayer][TogglePM] == false && ReportHandledBy[playerid] != iPlayer) 
 		if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_RED, "Target has disabled PM's!");
 
-   	SendClientMessageEx(iPlayer, COLOR_GOLD, "(( %s(%d): %s ))", PlayerName(playerid, true), playerid, iText);
-  	SendClientMessageEx(playerid, COLOR_GOLD, "(( PM to %s(%d): %s ))", PlayerName(iPlayer, true), iPlayer, iText);
+	if(PlayerInfo[playerid][Admin] == 0 || PlayerInfo[playerid][Anonymous] == true)
+	{
+   		SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from %s(ID:%d):%s ))", PlayerName(playerid, true), playerid, iText);
+	}
+	else SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from {FF9900}%s(ID:%d){FFDC18}: %s ))", PlayerName(playerid, true), playerid, iText);
+
+	if(PlayerInfo[iPlayer][Admin] == 0 || PlayerInfo[iPlayer][Anonymous] == true)
+	{
+  		SendClientMessageEx(playerid, 0xFCF545FF, "(( PM sent to %s(ID:%d): %s ))", PlayerName(iPlayer, true), iPlayer, iText);
+	}
+	else SendClientMessageEx(playerid, 0xFCF545FF, "(( PM sent to {FF9900}%s(ID:%d){FCF545}: %s ))", PlayerName(iPlayer, true), iPlayer, iText);
 
 	PlayerInfo[iPlayer][LastPMFrom] = playerid;
 
@@ -28402,7 +28422,8 @@ ShowGoldDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Ability to use /joincopchase to join in case you missed the start.\n");
 	strcat(tutStr, "{FFD70F}10x nitrous canister\n");
     strcat(tutStr, "{FFD70F}+150 ammo on AK/M4 and +80 in deagle/shotgun in Copchase\n");    
-    strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");       
+    strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");        
+    strcat(tutStr, "{FFD70F}50 percent discount on K/D resets (/kdreset).\n");       
     strcat(tutStr, "{FFD70F}20 percent chance to get Sniper Rifle from /robcar.\n");    
     strcat(tutStr, "{FFD70F}Receive an M4 as president in Protect the President\n");
 	strcat(tutStr, "{FFD70F}Ability to buy nitrous as a cop in copchase.\n");
@@ -32556,9 +32577,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
-					SetVehicleHealth(vehicleid, (vHp - (damage * 6.0)));
-					damage = damage / 3;
-					penetration = 60.0;
+					SetVehicleHealth(vehicleid, (vHp - (damage * 7.5)));
+					damage = damage / 2;
+					penetration = 75.0;
 				}
 				case 469: // SPARROW
 				{
@@ -36180,7 +36201,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	new Iterator:Boats<611>;
 
 	Iter_Add(Boats, 472);
+	Iter_Add(Boats, 473);
+	Iter_Add(Boats, 473);
 	Iter_Add(Boats, 453);
+	Iter_Add(Boats, 454);
 	Iter_Add(Boats, 430);
 	Iter_Add(Boats, 430);
 	Iter_Add(Boats, 430);
@@ -36190,7 +36214,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 	for(new idx = 0; idx < sizeof(boatLocs); idx++)
 	{
-	    mdl = Iter_Random(Boats);
+		if(idx == sizeof(boatLocs)-1){
+			mdl = 484;
+		}
+	    else mdl = Iter_Random(Boats);
 	    new tVeh = CreateVehicle(mdl, boatLocs[idx][0], boatLocs[idx][1], boatLocs[idx][2], boatLocs[idx][3], random(254), random(254), -1, 0);
 		SetVehicleVirtualWorld(tVeh, 0);
 		Iter_Add(GameVehicles, tVeh);
@@ -46250,6 +46277,22 @@ public UpdateNametags(playerid)
 	return 1;
 }
 
+CMD:oas(playerid, const params[]){ 
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new target, msg[256];
+	if(sscanf(params, "us[256]", target, msg)){
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] oas (target)(message)");
+		SendClientMessageEx(playerid, -1, "This will execute CMD:o(target, params[message])");
+		SendClientMessageEx(playerid, -1, "In other words, it will execute /o as if the target wrote it.");
+		return 1;
+	}
+	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
+
+	cmd_o(target, params);
+	Log("oas", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/oas) %d %s", target, msg);
+	return 1;
+}
+
 CMD:o(playerid, const params[])
 {
 	if(Iter_Contains(Bots, playerid) && !botOOCMsg[playerid]) return 1;
@@ -48738,7 +48781,7 @@ AdminCommandsDialog(playerid, id)
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /shottagpercent /ochangepass /wardebug /bombdebug /changelobbymap", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/toggleanon /forceanonymous(all) /changelobbymap /serveroptions /checkflags", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[TROLL COMMANDS]=================", AdminLevelNameEx(6, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakedelete /fakeagivetokenstoall /jumpallcars /turnallcars", AdminLevelNameEx(6, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakedelete /fakeagivetokenstoall /jumpallcars /turnallcars /oas", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 		}
 		Dialog_Show(playerid, DIALOG_ACMDS2, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Back", "Okay");
@@ -49410,15 +49453,11 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Players can now drive-by with the Colt 45.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added Huntley to fugitive and cop vehicles list to be purchased.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} All vehicles' HP has been buffed by 1,000HP. Fugitive vehicles will now have 1,950 HP by default.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Changed the FBI Truck's sirens so it now has some more visible sirens on top of it.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Custom events should now be fully fixed and no longer crash the server once started.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Clan & squad pairing commands should now be fixed and work properly.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Tixed taser & beanbag not working at all, dealing the normal weapon damage.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed the leaderboard in the lobby permanently displaying 'LOADING...'\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Some other minor fixes...\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added a {ffff00}HUGE{ffffff} new mapping - a big island named {ffff00}'Los Pablos'{ffffff}.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/kdreset {ffffff}which you can use to reset your kills & deaths at a certain price.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added two more boats to the boat spawns pool so there's more variations.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} FBI Rancher has been greatly nerfed to be less OP.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Changed the way PMs look a bit. Admin names will be different color in PMs now too to make them more noticable.\n");
  
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -53657,6 +53696,51 @@ ShowPlayerFiles(playerid, const targetname[], const checkType[]){
 	return 1;
 }
 
+CMD:kdreset(playerid){
+	if(PlayerInfo[playerid][Score] < (PlayerInfo[playerid][KDResets]+1)*1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must have at least %d score for a K/D reset.", (PlayerInfo[playerid][KDResets]+1)*1000);
+
+	ShowKDResetDialog(playerid);
+	return 1;
+}
+ShowKDResetDialog(playerid){
+
+	new price = 1000;
+	switch(PlayerInfo[playerid][KDResets]){
+		case 0: price = 1000;
+		case 1: price = 5000;
+		case 2: price = 10000;
+		case 3: price = 15000;
+		case 4: price = 20000;
+		case 5: price = 30000;
+		case 6: price = 45000;
+		default: price = 60000;
+	}
+	if(PlayerInfo[playerid][Donator] >= 3){ price = floatround(price/2); }
+
+	new kdDialog[350];
+	format(kdDialog, 350, "{ffffff}You are about to reset your K/D, i.e. your kills and deaths will be reset.");
+	strcat(kdDialog, sprintf("\n{ffffff}Your score & the rest of your stats will stay intact."));
+	strcat(kdDialog, sprintf("\n\n{ffffff}You've reset your K/D {ffff00}%d{ffffff} times before, so the price for this reset will be {ffff00}%d tokens{ffffff}.", PlayerInfo[playerid][KDResets], price));
+	strcat(kdDialog, sprintf("\n\n{ffffff}If you wish to proceed, press 'Yes'. {FF0000}PLEASE NOTE THAT THIS ACTION IS IRREVERSIBLE AND YOUR K/D WILL NOT BE REFUNDED."));
+
+	Dialog_Show(playerid, KDRESET, DIALOG_STYLE_MSGBOX, "{ffff99}K/D Reset", kdDialog, "Yes", "No");
+	SetPVarInt(playerid, "KDResetPrice", price);
+	return 1;
+}
+Dialog:KDRESET(playerid, response, listitem, inputtext[]){
+	new price = GetPVarInt(playerid, "KDResetPrice");
+	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You don't have enough tokens! (%d)", price);
+
+	PlayerInfo[playerid][Tokens] -= price;
+	ShowPlayerRewards(playerid, sprintf("-%d TOKENS\n-%d KILLS\n-%d DEATHS", price, PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths]), 3000, true);
+	PlayerInfo[playerid][Kills] = 0;
+	PlayerInfo[playerid][Deaths] = 0;
+
+	SendClientMessageToAllEx(COLOR_POWDERBLUE, "[K/D RESET]{aaaaff} %s has just reset their kills & deaths!", PlayerName(playerid));
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "You successfully reset your kills & deaths for %d tokens!", price);
+	return 1;
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8220];
@@ -53675,7 +53759,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{3366FF}[COP] /remove /place - These are short & easy commands to place/remove barricades or spikes.");
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
-	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit /activity");
+	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit /activity /kdreset");
 
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /blindfold /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime /cancel");
@@ -55228,6 +55312,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "ID", PlayerInfo[playerid][ID]);
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
 		cache_get_value_name_float(0, "FugitiveChance", PlayerInfo[playerid][FugitiveChance]);
+		cache_get_value_name_int(0, "KDResets", PlayerInfo[playerid][KDResets]);
 		cache_get_value_name_int(0, "ClaimedGift", PlayerInfo[playerid][ClaimedGift]);
 		cache_get_value_name_int(0, "Kills", PlayerInfo[playerid][Kills]);
 		cache_get_value_name_int(0, "UsingLauncher", PlayerInfo[playerid][UsingLauncher]);
@@ -55285,6 +55370,10 @@ LoadPlayerStats(playerid)
 		//printf("Loading %s's color (debug) -> %06x && color = %d (where -1 is NO COL)", PlayerName(playerid, false), PlayerInfo[playerid][tagColor], PlayerInfo[playerid][tagColor]);
 
 		cache_get_value_name(0, "Country", PlayerInfo[playerid][Country], 64);
+
+		new loadgrantfug = 0;
+		cache_get_value_name_int(0, "GrantFugitive", loadgrantfug);
+		PlayerInfo[playerid][GrantFugitive] = (loadgrantfug == 1);
 
 		cache_get_value_name_int(0, "QuestProgress1", QuestProgress[playerid][0]);
         cache_get_value_name_int(0, "QuestProgress2", QuestProgress[playerid][1]);
