@@ -9933,10 +9933,13 @@ SavePlayer(playerid, bool:disconnect = false)
 
     static DB_Query[11000];
 
+	new fugsave = 0;
+	if(PlayerInfo[playerid][GrantFugitive] == true) fugsave = 1;
+
 	//Quest Save
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
-	SET `TurkWhitelist` = %d, `AutoLogin` = %d, `Country` = '%e', `GPCI` = '%e', `IP` = '%e', `FugitiveChance` = %f, `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
-	PlayerInfo[playerid][TurkWhitelist], PlayerInfo[playerid][AutoLogin], PlayerInfo[playerid][Country], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][FugitiveChance], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
+	SET `TurkWhitelist` = %d, `GrantFugitive` = %d, `AutoLogin` = %d, `Country` = '%e', `GPCI` = '%e', `IP` = '%e', `FugitiveChance` = %f, `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
+	PlayerInfo[playerid][TurkWhitelist], fugsave, PlayerInfo[playerid][AutoLogin], PlayerInfo[playerid][Country], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][FugitiveChance], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 	PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Namechanges], PlayerInfo[playerid][ToysUnlocked]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `KDResets` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
@@ -55333,6 +55336,10 @@ LoadPlayerStats(playerid)
 		//printf("Loading %s's color (debug) -> %06x && color = %d (where -1 is NO COL)", PlayerName(playerid, false), PlayerInfo[playerid][tagColor], PlayerInfo[playerid][tagColor]);
 
 		cache_get_value_name(0, "Country", PlayerInfo[playerid][Country], 64);
+
+		new loadgrantfug = 0;
+		cache_get_value_name_int(0, "GrantFugitive", loadgrantfug);
+		PlayerInfo[playerid][GrantFugitive] = (loadgrantfug == 1);
 
 		cache_get_value_name_int(0, "QuestProgress1", QuestProgress[playerid][0]);
         cache_get_value_name_int(0, "QuestProgress2", QuestProgress[playerid][1]);
