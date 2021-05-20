@@ -6261,7 +6261,10 @@ new Float:boatLocs[][] =
 	{-2230.2937,2446.3130,-0.1635,221.6325},
 	{-2250.2761,2426.1484,-0.2396,213.8588},
 	{-2223.0369,2398.4404,-0.3225,39.0574},
-	{-2209.9810,2409.4951,-0.1749,46.2419}
+	{-2209.9810,2409.4951,-0.1749,46.2419},
+	{467.4420,-2349.1453,0.0668,181.5936},
+	{459.8772,-2402.3926,-0.2015,153.6359},
+	{468.3184,-2371.5093,0.2428,177.7872} // marquis yacht since it's housesa ifjwe9j dont change this pos
 };
 
 enum et_VehicleSpawn
@@ -36185,7 +36188,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	new Iterator:Boats<611>;
 
 	Iter_Add(Boats, 472);
+	Iter_Add(Boats, 473);
+	Iter_Add(Boats, 473);
 	Iter_Add(Boats, 453);
+	Iter_Add(Boats, 454);
 	Iter_Add(Boats, 430);
 	Iter_Add(Boats, 430);
 	Iter_Add(Boats, 430);
@@ -36195,7 +36201,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 	for(new idx = 0; idx < sizeof(boatLocs); idx++)
 	{
-	    mdl = Iter_Random(Boats);
+		if(idx == sizeof(boatLocs)-1){
+			mdl = 484;
+		}
+	    else mdl = Iter_Random(Boats);
 	    new tVeh = CreateVehicle(mdl, boatLocs[idx][0], boatLocs[idx][1], boatLocs[idx][2], boatLocs[idx][3], random(254), random(254), -1, 0);
 		SetVehicleVirtualWorld(tVeh, 0);
 		Iter_Add(GameVehicles, tVeh);
