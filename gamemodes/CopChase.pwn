@@ -3760,7 +3760,7 @@ public OnPlayerGiveDamageDynamicActor(playerid, actorid, Float:amount, weaponid,
 			{
 				CorpseData[eCID][BulletAmount]++;
 
-				SetActorPos(actorid, CorpseData[eCID][cX], CorpseData[eCID][cY], CorpseData[eCID][cZ]);
+				SetDynamicActorPos(actorid, CorpseData[eCID][cX], CorpseData[eCID][cY], CorpseData[eCID][cZ]);
 
 				UpdateCorpse(eCID);
 
