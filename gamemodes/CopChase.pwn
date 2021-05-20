@@ -46295,10 +46295,47 @@ CMD:oas(playerid, const params[]){
 		SendClientMessageEx(playerid, -1, "In other words, it will execute /o as if the target wrote it.");
 		return 1;
 	}
+	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "Invalid player id.");
 	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
 
 	cmd_o(target, msg);
 	Log("oas", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/oas) %d %s", target, msg);
+	return 1;
+}
+
+CMD:fakeme(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new target, msg[256];
+	if(sscanf(params, "us[256]", target, msg)){
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakeme (target)(message)");
+		SendClientMessageEx(playerid, -1, "This will execute CMD:me(target, params[message])");
+		SendClientMessageEx(playerid, -1, "In other words, it will execute /me as if the target wrote it.");
+		return 1;
+	}
+	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "Invalid player id.");
+	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
+
+	cmd_me(target, msg);
+	Log("fakeme", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/fakeme) %d %s", target, msg);
+	return 1;
+}
+
+CMD:fakedo(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new target, msg[256];
+	if(sscanf(params, "us[256]", target, msg)){
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakedo (target)(message)");
+		SendClientMessageEx(playerid, -1, "This will execute CMD:do(target, params[message])");
+		SendClientMessageEx(playerid, -1, "In other words, it will execute /do as if the target wrote it.");
+		return 1;
+	}
+	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "Invalid player id.");
+	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
+
+	cmd_do(target, msg);
+	Log("fakedo", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/fakedo) %d %s", target, msg);
 	return 1;
 }
 
@@ -48786,11 +48823,11 @@ AdminCommandsDialog(playerid, id)
 	    if(PlayerInfo[playerid][Admin] >= 6)
 	    {
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)makeadmin /(o)makedonator /grantfugitive /motd /reloadclans /weaponac", AdminLevelNameEx(6, true)));
-	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /agivetokenstoall /setflags /setlottonumber /rewardactivity", AdminLevelNameEx(6, true)));
+	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /(fake)agivetokenstoall /setflags /setlottonumber /rewardactivity", AdminLevelNameEx(6, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /shottagpercent /ochangepass /wardebug /bombdebug /changelobbymap", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/toggleanon /forceanonymous(all) /changelobbymap /serveroptions /checkflags", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[TROLL COMMANDS]=================", AdminLevelNameEx(6, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakedelete /fakeagivetokenstoall /jumpallcars /turnallcars /oas", AdminLevelNameEx(6, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakedelete /jumpallcars /turnallcars /oas /fake(me/do)", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 		}
 		Dialog_Show(playerid, DIALOG_ACMDS2, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Back", "Okay");
