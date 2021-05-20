@@ -49451,6 +49451,17 @@ CMD:playsound(playerid, const params[])
 	return 1;
 }
 
+CMD:streamer_cellsize(playerid, const params[]){
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Debug only for management!");
+	new Float:size = 0.0;
+	if(sscanf(params, "f", size)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] streamer_cellsize (size[float])");
+
+	Streamer_SetCellDistance(size*2.0);
+	Streamer_SetCellSize(size);
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "CELL DISTANCE: %.2f, SIZE: %.2f", size*2.0, size);
+	return 1;
+}
+
 CMD:update(playerid)
 {
     new update[2500];

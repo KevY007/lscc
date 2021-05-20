@@ -4,28 +4,28 @@ CreateV576Mapping()
     new LosPablosOBJID;
     LosPablosOBJID = CreateDynamicObjectEx(19529, 778.977478, -2370.641845, 10.819800, 0.000000, 0.000000, 0.000000, 800.00, 800.00); 
     SetDynamicObjectMaterial(LosPablosOBJID, 0, 12855, "cunte_cop", "sw_copgrass01", 0xFFFFFFFF);
-    Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
+    //Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
     LosPablosOBJID = CreateDynamicObjectEx(19529, 903.938415, -2370.641845, 10.819800, 0.000000, 0.000000, 0.000000, 800.00, 800.00); 
     SetDynamicObjectMaterial(LosPablosOBJID, 0, 12855, "cunte_cop", "sw_copgrass01", 0xFFFFFFFF);
-    Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
+    //Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
     LosPablosOBJID = CreateDynamicObjectEx(5509, 901.469787, -2350.412597, 10.910960, 0.000000, 0.000000, 180.000000, 800.00, 800.00); 
     SetDynamicObjectMaterial(LosPablosOBJID, 0, -1, "none", "none", 0xFFFFFFFF);
-    Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
+    //Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
     LosPablosOBJID = CreateDynamicObjectEx(5509, 687.962890, -2492.696289, 10.928997, 0.000000, 0.000000, 0.000000, 800.00, 800.00); 
     SetDynamicObjectMaterial(LosPablosOBJID, 0, -1, "none", "none", 0xFFFFFFFF);
-    Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
+    //Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
     LosPablosOBJID = CreateDynamicObjectEx(5488, 593.725830, -2488.570068, 8.659600, 0.000000, 0.000000, -90.000000, 800.00, 800.00); 
     SetDynamicObjectMaterial(LosPablosOBJID, 0, -1, "none", "none", 0xFFFFFFFF);
-    Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
+    //Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
     LosPablosOBJID = CreateDynamicObjectEx(5488, 623.534790, -2385.272705, 8.661700, 0.000000, 0.000000, -180.000000, 800.00, 800.00); 
     SetDynamicObjectMaterial(LosPablosOBJID, 0, -1, "none", "none", 0xFFFFFFFF);
-    Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
+    //Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
     LosPablosOBJID = CreateDynamicObjectEx(19529, 654.024902, -2495.431884, 10.826898, 0.000000, 0.000000, 0.000000, 800.00, 800.00); 
     SetDynamicObjectMaterial(LosPablosOBJID, 0, 12855, "cunte_cop", "sw_copgrass01", 0xFFFFFFFF);
-    Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
+    //Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
     LosPablosOBJID = CreateDynamicObjectEx(5481, 993.130004, -2322.171630, 8.221658, 0.000000, 0.000000, -149.459915, 800.00, 800.00); 
     SetDynamicObjectMaterial(LosPablosOBJID, 0, -1, "none", "none", 0xFFFFFFFF);
-    Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
+    //Streamer_ToggleItemStatic(1, LosPablosOBJID, 1);
     LosPablosOBJID = CreateDynamicObjectEx(18981, 1001.504638, -2325.549316, -9.524278, 0.000000, 0.000000, 28.799989, 800.00, 800.00); 
     SetDynamicObjectMaterial(LosPablosOBJID, 0, -1, "none", "none", 0xFFFFFFFF);
     LosPablosOBJID = CreateDynamicObjectEx(19529, 778.977478, -2495.431884, 10.819800, 0.000000, 0.000000, 0.000000, 800.00, 800.00); 
@@ -226,7 +226,7 @@ CreateV576Mapping()
     // building that is static so it appears from distance
     LosPablosOBJID = CreateDynamicObjectEx(4681, 750.334655, -2464.405761, 20.901769, 0.000000, 0.000000, 540.000000, 800.00, 800.00); 
     SetDynamicObjectMaterial(LosPablosOBJID, 0, -1, "none", "none", 0xFFFFFFFF);
-    Streamer_ToggleItemStatic(STREAMER_TYPE_OBJECT, LosPablosOBJID, 1);
+    //Streamer_ToggleItemStatic(STREAMER_TYPE_OBJECT, LosPablosOBJID, 1);
     //
 
     LosPablosOBJID = CreateDynamicObjectEx(18765, 674.826538, -2488.205810, 6.046889, 0.000000, 90.000000, 0.000000, 800.00, 800.00); 
@@ -610,8 +610,6 @@ CreateV576Mapping()
     SetDynamicObjectMaterial(LosPablosOBJID, 0, 10765, "airportgnd_sfse", "white", 0xFFFFFFFF);
     LosPablosOBJID = CreateDynamicObjectEx(19482, 944.393554, -2332.203369, 13.074838, 0.000000, 0.000000, 2.000000, 800.00, 800.00); 
     SetDynamicObjectMaterialText(LosPablosOBJID, 0, "{ffffff}LOS PABLOS", 130, "courier", 35, 1, 0x00000000, 0x00000000, 1);
-    LosPablosOBJID = CreateDynamicObjectEx(19482, 981.451232, -2374.110351, 16.235485, 0.000000, 0.000000, 45.000000, 800.00, 800.00); 
-    SetDynamicObjectMaterialText(LosPablosOBJID, 0, "{009000}K", 90, "Webdings", 199, 0, 0x00000000, 0x00000000, 1);
     LosPablosOBJID = CreateDynamicObjectEx(6965, 644.615966, -2467.278076, 14.688726, 0.000000, 0.000000, 0.000000, 800.00, 800.00); 
     SetDynamicObjectMaterial(LosPablosOBJID, 0, -1, "none", "none", 0xFFFFFFFF);
     LosPablosOBJID = CreateDynamicObjectEx(7940, 719.034423, -2379.915527, 13.693858, 0.000000, 0.000000, 0.000000, 800.00, 800.00); 
