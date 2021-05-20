@@ -49463,7 +49463,7 @@ CMD:update(playerid)
     strcat(update, "{FFFF00}[~]{ffffff} FBI Rancher has been greatly nerfed to be less OP.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Changed the way PMs look a bit. Admin names will be different color in PMs now too to make them more noticable.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Donator wheels sometimes not appearing glitch was fixed.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Ruby Donators can now buy up to 2 properties.\n");
+	//strcat(update, "{FFFF00}[~]{ffffff} Ruby Donators can now buy up to 2 properties.\n");
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "\n{AD0000}Staff related changelog{FFFFFF} \n");
