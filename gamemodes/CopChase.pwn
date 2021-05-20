@@ -2143,6 +2143,7 @@ enum ePlayerData
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
 	TurkWhitelist,
 	ClaimedGift,
+	KDResets,
 	Score,
 	Kills,
 	Deaths,
@@ -9938,8 +9939,8 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][TurkWhitelist], PlayerInfo[playerid][AutoLogin], PlayerInfo[playerid][Country], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][FugitiveChance], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 	PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Namechanges], PlayerInfo[playerid][ToysUnlocked]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
-	`BanDate` = '%e', `BanReason` = '%e', `Language` = %d, `MusicKit` = '%e', `Disabled` = %d, `DisabledTime` = %d, `DisabledReason` = '%e'", DB_Query, PlayerInfo[playerid][Tokens], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `KDResets` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
+	`BanDate` = '%e', `BanReason` = '%e', `Language` = %d, `MusicKit` = '%e', `Disabled` = %d, `DisabledTime` = %d, `DisabledReason` = '%e'", DB_Query, PlayerInfo[playerid][Tokens], PlayerInfo[playerid][KDResets], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], \
 	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit], PlayerInfo[playerid][Disabled], PlayerInfo[playerid][DisabledTime], PlayerInfo[playerid][DisabledReason]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Youtuber` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
@@ -28402,7 +28403,8 @@ ShowGoldDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Ability to use /joincopchase to join in case you missed the start.\n");
 	strcat(tutStr, "{FFD70F}10x nitrous canister\n");
     strcat(tutStr, "{FFD70F}+150 ammo on AK/M4 and +80 in deagle/shotgun in Copchase\n");    
-    strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");       
+    strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");        
+    strcat(tutStr, "{FFD70F}50 percent discount on K/D resets (/kdreset).\n");       
     strcat(tutStr, "{FFD70F}20 percent chance to get Sniper Rifle from /robcar.\n");    
     strcat(tutStr, "{FFD70F}Receive an M4 as president in Protect the President\n");
 	strcat(tutStr, "{FFD70F}Ability to buy nitrous as a cop in copchase.\n");
@@ -53657,6 +53659,51 @@ ShowPlayerFiles(playerid, const targetname[], const checkType[]){
 	return 1;
 }
 
+CMD:kdreset(playerid){
+	if(PlayerInfo[playerid][Score] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must have at least 1,000 score for a K/D reset.");
+
+	ShowKDResetDialog(playerid);
+	return 1;
+}
+ShowKDResetDialog(playerid){
+
+	new price = 1000;
+	switch(PlayerInfo[playerid][KDResets]){
+		case 0: price = 1000;
+		case 1: price = 5000;
+		case 2: price = 10000;
+		case 3: price = 15000;
+		case 4: price = 20000;
+		case 5: price = 30000;
+		case 6: price = 45000;
+		default: price = 60000;
+	}
+	if(PlayerInfo[playerid][Donator] >= 3){ price = floatround(price/2); }
+
+	new kdDialog[350];
+	format(kdDialog, 350, "{ffffff}You are about to reset your K/D, i.e. your kills and deaths will be reset.");
+	strcat(kdDialog, sprintf("\n{ffffff}Your score & the rest of your stats will stay intact."));
+	strcat(kdDialog, sprintf("\n\n{ffffff}You've reset your K/D {ffff00}%d{ffffff} times before, so the price for this reset will be {ffff00}%d tokens{ffffff}.", PlayerInfo[playerid][KDResets], price));
+	strcat(kdDialog, sprintf("\n\n{ffffff}If you wish to proceed, press 'Yes'. {FF0000}PLEASE NOTE THAT THIS ACTION IS IRREVERSIBLE AND YOUR K/D WILL NOT BE REFUNDED."));
+
+	Dialog_Show(playerid, KDRESET, DIALOG_STYLE_MSGBOX, "{ffff99}K/D Reset", kdDialog, "Yes", "No");
+	SetPVarInt(playerid, "KDResetPrice", price);
+	return 1;
+}
+Dialog:KDRESET(playerid, response, listitem, inputtext[]){
+	new price = GetPVarInt(playerid, "KDResetPrice");
+	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You don't have enough tokens! (%d)", price);
+
+	PlayerInfo[playerid][Tokens] -= price;
+	ShowPlayerRewards(playerid, sprintf("-%d TOKENS\n-%d KILLS\n-%d DEATHS", price, PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths]), 3000, true);
+	PlayerInfo[playerid][Kills] = 0;
+	PlayerInfo[playerid][Deaths] = 0;
+
+	SendClientMessageToAllEx(COLOR_POWDERBLUE, "[K/D RESET]{aaaaff} %s has just reset their kills & deaths!", PlayerName(playerid));
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "You successfully reset your kills & deaths for %d tokens!", price);
+	return 1;
+}
+
 CMD:cmds(playerid)
 {
     static cmdStr[8220];
@@ -53675,7 +53722,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{3366FF}[COP] /remove /place - These are short & easy commands to place/remove barricades or spikes.");
 
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
-	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit /activity");
+	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit /activity /kdreset");
 
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /blindfold /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime /cancel");
@@ -55228,6 +55275,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "ID", PlayerInfo[playerid][ID]);
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
 		cache_get_value_name_float(0, "FugitiveChance", PlayerInfo[playerid][FugitiveChance]);
+		cache_get_value_name_int(0, "KDResets", PlayerInfo[playerid][KDResets]);
 		cache_get_value_name_int(0, "ClaimedGift", PlayerInfo[playerid][ClaimedGift]);
 		cache_get_value_name_int(0, "Kills", PlayerInfo[playerid][Kills]);
 		cache_get_value_name_int(0, "UsingLauncher", PlayerInfo[playerid][UsingLauncher]);
