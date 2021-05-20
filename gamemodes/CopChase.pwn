@@ -166,6 +166,7 @@ stock GetVehicleModelSeatCount(modelid) {
 #include "mapping\5.5.9-mappings.pwn"
 #include "mapping\5.6-mappings.pwn"
 #include "mapping\5.7-mappings.pwn"
+#include "mapping\5.7.6-mappings.pwn"
 //#include "mapping\snow-mappings.pwn"
 #include "mapping\gnaghouse.pwn"
 #include "mapping\sapplobby.pwn"
@@ -455,6 +456,7 @@ CreateMappings()
 	CreateV559Mapping();
 	CreateV56Mapping();
 	CreateV57Mapping();
+	CreateV576Mapping();
 	CreateGNAGHouseMapping();
 	CreateSAPPLobbyMapping();
 
@@ -495,6 +497,7 @@ InitMappings(playerid)
 	InitV559Mapping(playerid);
 	InitV56Mapping(playerid);
 	InitV57Mapping(playerid);
+	InitV576Mapping(playerid);
 	InitGNAGHouseMapping(playerid);
 	InitSAPPLobbyMapping(playerid);
 
@@ -560,7 +563,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.5-R1"
+#define SCRIPT_VERSION             			"5.7.6"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -46289,7 +46292,7 @@ CMD:oas(playerid, const params[]){
 	}
 	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
 
-	cmd_o(target, params);
+	cmd_o(target, msg);
 	Log("oas", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/oas) %d %s", target, msg);
 	return 1;
 }
