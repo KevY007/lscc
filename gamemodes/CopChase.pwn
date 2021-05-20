@@ -32577,9 +32577,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
-					SetVehicleHealth(vehicleid, (vHp - (damage * 6.0)));
-					damage = damage / 3;
-					penetration = 60.0;
+					SetVehicleHealth(vehicleid, (vHp - (damage * 7.5)));
+					damage = damage / 2;
+					penetration = 75.0;
 				}
 				case 469: // SPARROW
 				{
@@ -49453,15 +49453,11 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Players can now drive-by with the Colt 45.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added Huntley to fugitive and cop vehicles list to be purchased.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} All vehicles' HP has been buffed by 1,000HP. Fugitive vehicles will now have 1,950 HP by default.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Changed the FBI Truck's sirens so it now has some more visible sirens on top of it.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Custom events should now be fully fixed and no longer crash the server once started.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Clan & squad pairing commands should now be fixed and work properly.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Tixed taser & beanbag not working at all, dealing the normal weapon damage.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed the leaderboard in the lobby permanently displaying 'LOADING...'\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Some other minor fixes...\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added a {ffff00}HUGE{ffffff} new mapping - a big island named {ffff00}'Los Pablos'{ffffff}.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/kdreset {ffffff}which you can use to reset your kills & deaths at a certain price.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added two more boats to the boat spawns pool so there's more variations.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} FBI Rancher has been greatly nerfed to be less OP.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Changed the way PMs look a bit. Admin names will be different color in PMs now too to make them more noticable.\n");
  
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
