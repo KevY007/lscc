@@ -46277,6 +46277,22 @@ public UpdateNametags(playerid)
 	return 1;
 }
 
+CMD:oas(playerid, const params[]){ 
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new target, msg[256];
+	if(sscanf(params, "us[256]", target, msg)){
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] oas (target)(message)");
+		SendClientMessageEx(playerid, -1, "This will execute CMD:o(target, params[message])");
+		SendClientMessageEx(playerid, -1, "In other words, it will execute /o as if the target wrote it.");
+		return 1;
+	}
+	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
+
+	cmd_o(target, params);
+	Log("oas", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/oas) %d %s", target, msg);
+	return 1;
+}
+
 CMD:o(playerid, const params[])
 {
 	if(Iter_Contains(Bots, playerid) && !botOOCMsg[playerid]) return 1;
@@ -48765,7 +48781,7 @@ AdminCommandsDialog(playerid, id)
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /shottagpercent /ochangepass /wardebug /bombdebug /changelobbymap", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/toggleanon /forceanonymous(all) /changelobbymap /serveroptions /checkflags", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[TROLL COMMANDS]=================", AdminLevelNameEx(6, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakedelete /fakeagivetokenstoall /jumpallcars /turnallcars", AdminLevelNameEx(6, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakedelete /fakeagivetokenstoall /jumpallcars /turnallcars /oas", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 		}
 		Dialog_Show(playerid, DIALOG_ACMDS2, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Back", "Okay");
