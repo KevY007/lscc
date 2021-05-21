@@ -10593,28 +10593,12 @@ CMD:buyproperty(playerid)
 			mysql_format(Database, tpquery, sizeof(tpquery), "SELECT * FROM `Teleports` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]);
 			new Cache:tpcache = mysql_query(Database, tpquery, true);
 
-			new count = 0;
 			if(cache_num_rows())
 			{
-				count++;
-				if(PlayerInfo[playerid][Donator] <= 0)
-				{
-					cache_delete(tpcache);
-					return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You already own a property! Please sell it first before buying another one.");
-				}
+				cache_delete(tpcache);
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You already own a property! Please sell it first before buying another one.");
 			}
 			cache_delete(tpcache);
-			switch(PlayerInfo[playerid][Donator])
-			{
-				case 5:
-				{
-					if(count >= 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can have 2 properties only as Ruby Donator.");
-				}
-				default:
-				{
-					if(count >= 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already own a property! Please sell it first before buying another one.");
-				}
-			}
 
 			
 			PlayerInfo[playerid][Tokens] -= TeleportInfo[tpid][BuyPrice];
@@ -10640,63 +10624,40 @@ CMD:buyproperty(playerid)
 
 CMD:propertyinfo(playerid, const params[])
 {
-	new tp[2] = -1, id = 0;
+	new tp = -1;
 	foreach(new tpid : Teleports)
 	{
 		if(TeleportInfo[tpid][OwnerID] == PlayerInfo[playerid][ID])
 		{
-			tp[id] = tpid;
-			if(id >= 1)	break;
-			id++;
+			tp = tpid;
+			break;
 		}
 	}
-	if(tp[0] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You don't own any properties!");
+	if(tp == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You don't own any properties!");
 
 	new opt[16];
 	if(sscanf(params, "s[16]", opt))
 	{
-		for(new i = 0; i <= id; i++)
-		{
-			cmd_stime(playerid);
-			SendClientMessageEx(playerid, COLOR_GREEN, "|________________________________[%s (ID:%d)]________________________________|", TeleportInfo[tp[id]][Name], tp[id]);
-			SendClientMessageEx(playerid, COLOR_WHITE, "Your property's name is:{fdffde} %s (%d)", TeleportInfo[tp[id]][Name], tp[id]);
-			SendClientMessageEx(playerid, COLOR_WHITE, "The market price right now is:{fdffde} %d tokens", TeleportInfo[tp[id]][BuyPrice]);
-			SendClientMessageEx(playerid, COLOR_WHITE, "In the last hour, %d people entered this property.", TeleportInfo[tp[id]][HourVisits]);
-			SendClientMessageEx(playerid, COLOR_WHITE, "Your property's safe balance currently stands at:{fdffde} %d tokens", TeleportInfo[tp[id]][SafeTokens]);
-			SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[?]{ffffff} You can use {9999ff}/propertyinfo loc{ffffff} to set a marker to your property.");
-		}
+		cmd_stime(playerid);
+		SendClientMessageEx(playerid, COLOR_GREEN, "|________________________________[%s (ID:%d)]________________________________|", TeleportInfo[tp][Name], tp);
+		SendClientMessageEx(playerid, COLOR_WHITE, "Your property's name is:{fdffde} %s (%d)", TeleportInfo[tp][Name], tp);
+		SendClientMessageEx(playerid, COLOR_WHITE, "The market price right now is:{fdffde} %d tokens", TeleportInfo[tp][BuyPrice]);
+		SendClientMessageEx(playerid, COLOR_WHITE, "In the last hour, %d people entered this property.", TeleportInfo[tp][HourVisits]);
+		SendClientMessageEx(playerid, COLOR_WHITE, "Your property's safe balance currently stands at:{fdffde} %d tokens", TeleportInfo[tp][SafeTokens]);
+		SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[?]{ffffff} You can use {9999ff}/propertyinfo loc{ffffff} to set a marker to your property.");
 		return 1;
 	}
 	else
 	{
 		if(!strcmp(opt, "loc"))
 		{
-			new zone[156];
-			if(id > 0)
-			{
-				new tmp;
-				if(sscanf(params, "i", tmp))
-				{
-					SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] propertyinfo loc [propertyID]");
-					SendClientMessageEx(playerid, COLOR_USAGE, "%s = (ID: %d) | %s (ID: %d)", TeleportInfo[tp[0]][Name], tp[0], TeleportInfo[tp[1]][Name], tp[1]);
-					return 1;
-				}
-				if(tmp == tp[0] || tmp == tp[1])
-				{
-					GetCoord2DZone(TeleportInfo[tmp][eX], TeleportInfo[tmp][eY], zone, 156);
-					SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Your property (%s) is located at %s", TeleportInfo[tmp][Name], zone);
-					SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "A marker has been set to its location.");
-					SetPlayerCheckpoint(playerid, TeleportInfo[tmp][eX], TeleportInfo[tmp][eY], TeleportInfo[tmp][eZ], 2.0);
-					return 1;
-				}
-				else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Invalid property id.");
-			}
 			if(gameMap == GMAP_BANKROB || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in events!");
 
-			GetCoord2DZone(TeleportInfo[tp[0]][eX], TeleportInfo[tp[0]][eY], zone, 156);
-			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Your property (%s) is located at %s", TeleportInfo[tp[0]][Name], zone);
+			new zone[156];
+			GetCoord2DZone(TeleportInfo[tp][eX], TeleportInfo[tp][eY], zone, 156);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Your property (%s) is located at %s", TeleportInfo[tp][Name], zone);
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "A marker has been set to its location.");
-			SetPlayerCheckpoint(playerid, TeleportInfo[tp[0]][eX], TeleportInfo[tp[0]][eY], TeleportInfo[tp[0]][eZ], 2.0);
+			SetPlayerCheckpoint(playerid, TeleportInfo[tp][eX], TeleportInfo[tp][eY], TeleportInfo[tp][eZ], 2.0);
 			return 1;
 		}
 		else return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Invalid option! Valid options are: {c9c9c9}loc");
@@ -10868,28 +10829,12 @@ CMD:acceptproperty(playerid, const params[])
 	mysql_format(Database, tpquery, sizeof(tpquery), "SELECT * FROM `Teleports` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]);
 	new Cache:tpcache = mysql_query(Database, tpquery, true);
 
-	new count = 0;
 	if(cache_num_rows())
 	{
-		count++;
-		if(PlayerInfo[playerid][Donator] <= 0)
-		{
-			cache_delete(tpcache);
-			return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You already own a property! Please sell it first before buying another one.");
-		}
+		cache_delete(tpcache);
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff} You already own a property, so you cannot buy any more properties.");
 	}
 	cache_delete(tpcache);
-	switch(PlayerInfo[playerid][Donator])
-	{
-		case 5:
-		{
-			if(count >= 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can have 2 properties only as Ruby Donator.");
-		}
-		default:
-		{
-			if(count >= 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already own a property! Please sell it first before buying another one.");
-		}
-	}
 
 	PlayerInfo[playerid][Tokens] -= price;
 	PlayerInfo[seller][Tokens] += price;
@@ -49519,7 +49464,7 @@ CMD:update(playerid)
     strcat(update, "{FFFF00}[~]{ffffff} FBI Rancher has been greatly nerfed to be less OP.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Changed the way PMs look a bit. Admin names will be different color in PMs now too to make them more noticable.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Donator wheels sometimes not appearing glitch was fixed.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Ruby Donators can now buy up to 2 properties.\n");
+	//strcat(update, "{FFFF00}[~]{ffffff} Ruby Donators can now buy up to 2 properties.\n");
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "\n{AD0000}Staff related changelog{FFFFFF} \n");
