@@ -3481,6 +3481,8 @@ new bool:antiSpamPing[MAX_PLAYERS];
 
 new bool:AutoOOC[MAX_PLAYERS];
 
+new bool:HideAllLabels;
+
 new bool:Masked[MAX_PLAYERS];
 
 new bool:Tracker[MAX_PLAYERS];
@@ -6724,8 +6726,8 @@ public UpdatePlayerVariable(i)
 	        {
 	            SetPlayerProgressBarValue(i, escapeBar[i], escapeValue);
 	            new strperc[32];				
-				//format(strperc, 32, "%d%%", floatround(escapeValue));
-				new toDisp = getTimeToDisplayEx();
+				format(strperc, 32, "%d%%", floatround(escapeValue));
+				/*new toDisp = getTimeToDisplayEx();
 				if(toDisp > 0){
 					if(toDisp == 1){
 						format(strperc, 32, "<1 MIN.");
@@ -6733,8 +6735,7 @@ public UpdatePlayerVariable(i)
 					else{
 						format(strperc, 32, "%d MIN.", toDisp);
 					}
-				}
-
+				}*/
 	            PlayerTextDrawSetString(i, BarProgTD[i], strperc);
 	        }
 
@@ -11066,6 +11067,8 @@ CMD:enter(playerid)
 
 			PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 
+			Streamer_Update(playerid, 0);
+
 			new time = 2500;
 			if(TeleportInfo[i][FreezeTime] > 0) time = TeleportInfo[i][FreezeTime];
 			TogglePlayerControllable(playerid, false);
@@ -12013,6 +12016,8 @@ bool:IsTrainRobGood(playerid){
 
 public OnGameModeInit()
 {
+	HideAllLabels = false;
+
 	ResetAllTrainRobs();
 	// FCNPC STUFF
 	TrainDriverVehicles[0] = AddStaticVehicleEx(537, 1462.0745, 2630.8787, 10.8203, 270.0, -1, -1, 0); // freight
@@ -12152,7 +12157,7 @@ public OnGameModeInit()
 	SetNameTagDrawDistance(30.0);
 
 	Streamer_SetMaxItems(STREAMER_TYPE_OBJECT, -1);
-	Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, 999, -1);
+	Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, 1500, -1);
 	
 	AntiDeAMX();
 	SetGameModeText("Nigga why'd you steal?");
@@ -16946,7 +16951,9 @@ public OnPlayerText(playerid, text[])
     else if(text[0] != '(' && AutoOOC[playerid] == false)
     {
     	text[0] = toupper(text[0]);
-		SetPlayerChatBubble(playerid, text, COLOR_WHITE, 50.0, 5000);
+		if(!HideAllLabels){
+			SetPlayerChatBubble(playerid, text, COLOR_WHITE, 50.0, 5000);
+		}
 		toupper(text[0]);
    		format(stringa,sizeof(stringa),"%s says: %s", PlayerName(playerid, true, true), text);
    	}
@@ -17056,6 +17063,16 @@ CMD:ping(playerid, const params[])
 			SendClientMessageEx(playerid, COLOR_ACMD, "[PING] %s's ping is currently {ffff00}%d", PlayerName(target, true), GetPlayerPing(target));
 		}
 	}
+	return 1;
+}
+
+CMD:s_maxvisible(playerid, const params[]){
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	new maxxx = 0;
+	if(sscanf(params, "i", maxxx)) return SendClientMessageEx(playerid, -1, "you must enter max visible items, default 500");
+
+	Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, maxxx, -1);
+	SendClientMessageEx(playerid, -1, "ding ding ding ding ding done");
 	return 1;
 }
 
@@ -18026,7 +18043,7 @@ public OnPlayerConnect(playerid)
 		PlayerInvisibleFor[playerid][p] = false;
 		PlayerHiddenFor[playerid][p] = false;
 
-		if ((PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PInvisible") == 1) || Masked[p] == true)
+		if ((PlayerInfo[p][Admin] >= 4 && GetPVarInt(p, "PInvisible") == 1) || Masked[p] == true || HideAllLabels)
 		{
 			ShowPlayerNameTagForPlayer(playerid, p, 0);
 			PlayerInvisibleFor[p][playerid] = true;
@@ -19594,6 +19611,8 @@ CMD:removeveh(playerid, const params[])
 
 CMD:removeallvehs(playerid, const params[])
 {
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This command is currently disabled. :(");
+	/*
 	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not allowed to use that command");
 	for(new i = 0; i < MAX_VEHICLES; i++)
 	{
@@ -19621,7 +19640,7 @@ CMD:removeallvehs(playerid, const params[])
 		gameVehicle[p] = -1;
 	}
 
-	AdminMsgToAll(sprintf("{FFFFFF}%s has removed all server vehicles.", PlayerName(playerid, true)));
+	AdminMsgToAll(sprintf("{FFFFFF}%s has removed all server vehicles.", PlayerName(playerid, true)));*/
 	return 1;
 }
 
@@ -22521,9 +22540,13 @@ public OnPlayerSpawn(playerid)
 				stringTag = "{FF0000}[You{ffffff}Tube{ff0000}]";
 			}
 
-			Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_WHITE, sprintf("%s\n{CC3300}Ping: %d\n%s", \
-				(isPlayerAFK(playerid, 2) ? (sprintf("AFK since %ds", gettime() - lastupdate[playerid])) : ""), \
-				GetPlayerPing(playerid), stringTag));
+			if(!HideAllLabels)
+			{
+				Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_WHITE, sprintf("%s\n{CC3300}Ping: %d\n%s", \
+					(isPlayerAFK(playerid, 2) ? (sprintf("AFK since %ds", gettime() - lastupdate[playerid])) : ""), \
+					GetPlayerPing(playerid), stringTag));
+			}
+			else Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_WHITE, sprintf(""));
 
 		}
 		else
@@ -23351,7 +23374,7 @@ public PlayerUpdateTimer(playerid)
 			}
 		}
 	}
-	if(Masked[playerid] == true)
+	if(Masked[playerid] == true || HideAllLabels)
 	{
 		if(PlayerInfo[playerid][inGame] == false && warID[playerid] == -1 && PlayerInfo[playerid][Admin] < 3 && !GameModifier[STRANGER_DANGER]) Masked[playerid] = false;
 
@@ -23540,9 +23563,14 @@ public PlayerUpdateTimer(playerid)
 		if(PlayerInfo[playerid][Donator] >= 5 && !PlayerInfo[playerid][DonatorStatus])
 				stringTag = "{E0115F}[Ruby Donator]";		
 
-		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_WHITE, sprintf("%s\n{CC3300}Ping: %d\n%s", \
-			(isPlayerAFK(playerid, 2) ? (sprintf("AFK since %ds", gettime() - lastupdate[playerid])) : ""), \
-			GetPlayerPing(playerid), stringTag));
+		if(!HideAllLabels){
+			Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_WHITE, sprintf("%s\n{CC3300}Ping: %d\n%s", \
+				(isPlayerAFK(playerid, 2) ? (sprintf("AFK since %ds", gettime() - lastupdate[playerid])) : ""), \
+				GetPlayerPing(playerid), stringTag));
+		}
+		else{
+			Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_WHITE, " ");
+		}
 	}
 
 	if(PlayerInfo[playerid][InFreeroam])
@@ -23558,7 +23586,10 @@ public PlayerUpdateTimer(playerid)
 			{
 				if(PlayerInfo[playerid][Disguised] == false)
 				{
-					Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
+					if(!HideAllLabels){
+						Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
+					}
+					else Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 				}
 			}
 		}
@@ -23571,8 +23602,14 @@ public PlayerUpdateTimer(playerid)
 			if(DamageInfo[playerid][dmgid][dmgDamage] != 0) count++;
 		}
 
-		Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-			(( Has been hit %d times and knocked\n out, /revive %d to help , /drag %d to move them.\n or /steal %d to rob them. ))", count, playerid, playerid, playerid));
+		if(!HideAllLabels)
+		{
+			Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+				(( Has been hit %d times and knocked\n out, /revive %d to help , /drag %d to move them.\n or /steal %d to rob them. ))", count, playerid, playerid, playerid));
+		}
+		else{
+			Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, sprintf(""));		
+		}
 
 		SetPlayerArmedWeapon(playerid, 0);
 	}
@@ -31204,7 +31241,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 
 		if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false)
 		{
-			SetPlayerChatBubble(playerid, "(( BEANBAG PROTECTION ))", COLOR_GROVE, 10.0, 2000);
+			if(!HideAllLabels) SetPlayerChatBubble(playerid, "(( BEANBAG PROTECTION ))", COLOR_GROVE, 10.0, 2000);
 			SetTimerEx("DisableBeanbagProtection", 3500, false, "i", playerid);		
 			beanbagProtection[playerid] = true;
 		}
@@ -32763,8 +32800,15 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			TogglePlayerControllable(damagedid, false);
 
-			Update3DTextLabelText(PlayerInfo[damagedid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-				(( THIS PLAYER IS DEAD ))\n"));
+			if(!HideAllLabels)
+			{
+				Update3DTextLabelText(PlayerInfo[damagedid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+					(( THIS PLAYER IS DEAD ))\n"));
+			}
+			else
+			{
+				Update3DTextLabelText(PlayerInfo[damagedid][injuryTag], COLOR_GOLD, sprintf(""));				
+			}
 
 			Attach3DTextLabelToPlayer(PlayerInfo[damagedid][injuryTag], damagedid, 0.0, 0.0, 0.35);
 			Update3DTextLabelText(PlayerInfo[damagedid][hasShotTag], COLOR_GOLD, " ");
@@ -32868,8 +32912,15 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 			SendClientMessageEx(damagedid, COLOR_ACMD, "(( You were injured %d times. Do /damages %d to see your injuries. ))", count, damagedid);
 
-			Update3DTextLabelText(PlayerInfo[damagedid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-			(( Has been hit %d times and knocked\n out, /revive %d to help , /drag %d to move them.\n or /steal %d to rob them. ))", count, damagedid, damagedid, damagedid));
+			if(!HideAllLabels)
+			{
+				Update3DTextLabelText(PlayerInfo[damagedid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+				(( Has been hit %d times and knocked\n out, /revive %d to help , /drag %d to move them.\n or /steal %d to rob them. ))", count, damagedid, damagedid, damagedid));
+			}
+			else
+			{
+				Update3DTextLabelText(PlayerInfo[damagedid][injuryTag], COLOR_GOLD, sprintf(""));
+			}
 
 			SendDeathMessage(playerid, damagedid, weaponid);
 
@@ -33239,7 +33290,10 @@ SetPlayerShot(playerid, typeOrWeapon[])
 	GetPlayerPos(playerid, pPX, pPY, pPZ);
 	if(gameMap != GMAP_HOODDEF && gameMap != GMAP_MANSION)
 	{
-		Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
+		if(!HideAllLabels){
+			Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
+		}
+		else Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 		Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], playerid, 0.0, 0.0, 0.55);
 	}
 	if(hasFugitivesShot == false)
@@ -34248,8 +34302,12 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 		TogglePlayerControllable(hitid, false);
 
-		Update3DTextLabelText(PlayerInfo[hitid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-			(( THIS PLAYER IS DEAD ))\n"));
+		if(!HideAllLabels)
+		{
+			Update3DTextLabelText(PlayerInfo[hitid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+				(( THIS PLAYER IS DEAD ))\n"));
+		}
+		else Update3DTextLabelText(PlayerInfo[hitid][injuryTag], COLOR_GOLD, sprintf(""));
 
 		Attach3DTextLabelToPlayer(PlayerInfo[hitid][injuryTag], hitid, 0.0, 0.0, 0.35);
 		Update3DTextLabelText(PlayerInfo[hitid][hasShotTag], COLOR_GOLD, " ");
@@ -40966,7 +41024,7 @@ public DerbyUpdate()
 	}
 
 	return 1;
-}
+}/*
 getTimeToDisplayEx(){
 	new timeToDisp = 0;
 	switch(ccRoundTime){
@@ -40983,7 +41041,7 @@ getTimeToDisplayEx(){
 		default: timeToDisp = 10;
 	}
 	return timeToDisp;
-}
+}*/
 getTimeToDisplay(){
 	new timeToDisp = 0;
 	switch(ccRoundTime){
@@ -41449,12 +41507,12 @@ public TimeUpdate()
 
 public OnPlayerStreamIn(playerid, forplayerid)
 {
-	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 3 || Masked[playerid])
+	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 3 || Masked[playerid] || HideAllLabels)
 	{
 		ShowPlayerNameTagForPlayer(forplayerid, playerid, 0);
 		for(new pos = 0; pos < 10; pos++) RemovePlayerAttachedObject(playerid, pos);
 	}
-	if(Masked[playerid] == true)
+	if(Masked[playerid] == true || HideAllLabels)
 	{
 		ShowPlayerNameTagForPlayer(forplayerid, playerid, 0);
 	}	
@@ -41908,9 +41966,14 @@ public UpdatePlayerVariables()
 					if(PlayerInfo[i][Donator] >= 5 && !PlayerInfo[i][DonatorStatus])
 						stringTag = "{E0115F}[Ruby Donator]";
 
-					Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_WHITE, sprintf("%s\n{CC3300}Ping: %d\n%s", \
-						(isPlayerAFK(i, 2) ? (sprintf("AFK since %ds", gettime() - lastupdate[i])) : ""), \
-						GetPlayerPing(i), stringTag));
+					if(!HideAllLabels){
+						Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_WHITE, sprintf("%s\n{CC3300}Ping: %d\n%s", \
+							(isPlayerAFK(i, 2) ? (sprintf("AFK since %ds", gettime() - lastupdate[i])) : ""), \
+							GetPlayerPing(i), stringTag));
+					}
+					else{
+						Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_WHITE, " ");						
+					}
 				}
 				else
 				{
@@ -47622,7 +47685,10 @@ CMD:arevive(playerid, const params[])
 	Update3DTextLabelText(PlayerInfo[target][injuryTag], COLOR_GOLD, " "); 
 
 	if(PlayerInfo[target][hasShot]){ 
-		Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))"); 
+		if(!HideAllLabels)
+		{
+			Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))"); 
+		} else Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, " "); 
 	}
 
 	if(PlayerInfo[target][currentTeam] == 1) GiveCopWeapons(target);
@@ -48755,7 +48821,7 @@ AdminCommandsDialog(playerid, id)
 	    {
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)makeadmin (Mod-General only) /managedamages /seecmds(all) /agivetokens", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearbounty /givenamechange /clearloginhistory /fireworks /placefirework", AdminLevelNameEx(5, true)));
-	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar", AdminLevelNameEx(5, true)));
+	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /hidealllabels", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan", AdminLevelNameEx(5, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[TROLL COMMANDS]=================", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fart /cough /fakeban /fakekick /fakemakeadmin", AdminLevelNameEx(5, true)));
@@ -49433,14 +49499,14 @@ CMD:playsound(playerid, const params[])
 	return 1;
 }
 
-CMD:streamer_cellsize(playerid, const params[]){
-	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Debug only for management!");
-	new Float:size = 0.0;
-	if(sscanf(params, "f", size)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] streamer_cellsize (size[float])");
+CMD:hidealllabels(playerid){
+	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are not authorized to use this!");
 
-	Streamer_SetCellDistance(size*2.0);
-	Streamer_SetCellSize(size);
-	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "CELL DISTANCE: %.2f, SIZE: %.2f", size*2.0, size);
+	HideAllLabels = !HideAllLabels;
+	if(HideAllLabels){
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You've hidden all labels - death labels, nametags, etc. will no longer appear.");
+	}
+	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} All labels will now show again.");
 	return 1;
 }
 
@@ -49465,6 +49531,7 @@ CMD:update(playerid)
 		strcat(update, "{00FF00}[+]{ffffff} Added Armour and Health refill hacks admin warnings.\n");
 		strcat(update, "{00FF00}[+]{ffffff} Added /abcs to show list of players who has aimbotchecking enabled.\n");
 		strcat(update, "{00FF00}[+]{ffffff} Added /adminstats for Lead Admins+.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added /hidealllabels for Lead Admins+ to hide all labels & nametags.\n");
 		strcat(update, "{FFFF00}[~]{ffffff} Improved and optimized /acmds so it's now more organized.\n");
 		strcat(update, "{FF0000}[-]{ffffff} You'll no longer get spammed when someone is olympic swimming.\n");
 	}
@@ -50460,6 +50527,7 @@ public ShowShotTag(playerid)
 	PlayerInfo[playerid][Disguised] = false;
 	if(PlayerInfo[playerid][inGame] == false)	return 1;
 	if(PlayerInfo[playerid][currentTeam] != 2)	return 1;
+	if(HideAllLabels == true) return 1;
 
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
 	SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Your shot tag appeared again, you cannot use this command again in the next 30 minutes.");
