@@ -23603,8 +23603,14 @@ public PlayerUpdateTimer(playerid)
 			if(DamageInfo[playerid][dmgid][dmgDamage] != 0) count++;
 		}
 
-		Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
-			(( Has been hit %d times and knocked\n out, /revive %d to help , /drag %d to move them.\n or /steal %d to rob them. ))", count, playerid, playerid, playerid));
+		if(!HideAllLabels)
+		{
+			Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, sprintf(COLOR_ADMINCOMMAND"    \
+				(( Has been hit %d times and knocked\n out, /revive %d to help , /drag %d to move them.\n or /steal %d to rob them. ))", count, playerid, playerid, playerid));
+		}
+		else{
+			Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, sprintf(""));		
+		}
 
 		SetPlayerArmedWeapon(playerid, 0);
 	}
