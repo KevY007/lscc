@@ -16956,7 +16956,9 @@ public OnPlayerText(playerid, text[])
     else if(text[0] != '(' && AutoOOC[playerid] == false)
     {
     	text[0] = toupper(text[0]);
-		SetPlayerChatBubble(playerid, text, COLOR_WHITE, 50.0, 5000);
+		if(!HideAllLabels){
+			SetPlayerChatBubble(playerid, text, COLOR_WHITE, 50.0, 5000);
+		}
 		toupper(text[0]);
    		format(stringa,sizeof(stringa),"%s says: %s", PlayerName(playerid, true, true), text);
    	}
@@ -19614,6 +19616,8 @@ CMD:removeveh(playerid, const params[])
 
 CMD:removeallvehs(playerid, const params[])
 {
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This command is currently disabled. :(");
+	/*
 	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not allowed to use that command");
 	for(new i = 0; i < MAX_VEHICLES; i++)
 	{
@@ -19641,7 +19645,7 @@ CMD:removeallvehs(playerid, const params[])
 		gameVehicle[p] = -1;
 	}
 
-	AdminMsgToAll(sprintf("{FFFFFF}%s has removed all server vehicles.", PlayerName(playerid, true)));
+	AdminMsgToAll(sprintf("{FFFFFF}%s has removed all server vehicles.", PlayerName(playerid, true)));*/
 	return 1;
 }
 
