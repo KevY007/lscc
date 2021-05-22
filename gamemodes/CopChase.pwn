@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -2396,6 +2396,7 @@ new fugitiveShownTick = 0;
 new gameStartTick = 0;
 new Cooldown[MAX_PLAYERS];
 new NOSCooldown[MAX_PLAYERS];
+new CarCmdCooldown[MAX_PLAYERS];
 
 new LottoCooldown[MAX_PLAYERS];
 new JammerCooldown[MAX_PLAYERS];
@@ -7496,6 +7497,8 @@ public ClearClanWar(id)
 
 HidePlayerFromMap(playerid)
 {
+	if(IsVehicleBoat(GetPlayerVehicleID(playerid)) && PlayerInfo[playerid][currentTeam] == 2) return 1;
+
 	foreach(new p : Player)
 	{
 	    SetPlayerMarkerForPlayer( p, playerid, ( GetPlayerColor( playerid ) & 0xFFFFFF00 ) );
@@ -11477,9 +11480,12 @@ CMD:exit(playerid)
 
 			SetPlayerInterior(playerid, TeleportInfo[i][eInt]);
 
-			if(IntRadioOn[PlayerInfo[playerid][InsideTp]] == true)
+			if(PlayerInfo[playerid][InsideTp] != -1)
 			{
-				StopAudioStreamForPlayer(playerid);
+				if(IntRadioOn[PlayerInfo[playerid][InsideTp]] == true)
+				{
+					StopAudioStreamForPlayer(playerid);
+				}
 			}
 
 			PlayerInfo[playerid][InsideTp] = -1;
@@ -13336,11 +13342,15 @@ CMD:fix(playerid, const params[])
 			new vehicleid = GetPlayerVehicleID(playerid);
 			new Float:vHp;
 			GetVehicleHealth(vehicleid, vHp);
-			if(vHp <= 260.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Wait a bit.");
+			//if(vHp <= 260.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Wait a bit.");
 
 			//if(!Iter_Contains(Cops, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Only cops can use this command!");
-			if(GetVehicleModel(vehicleid) == 409 && gameMap == GMAP_PRESIDENT) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command for this vehicle!");
-			
+			if(gameMap == GMAP_PRESIDENT)
+			{
+				if(GetVehicleModel(vehicleid) == 409) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command for this vehicle!");		
+				if(IsPlayerInVehicle(President, vehicleid)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't fix the car if the president is inside it (to balance the game out).");
+			}
+
 			realRepairVehicle(vehicleid);
 			PlayerInfo[playerid][fixesUsed]++;
 			PlayerInfo[playerid][FixFlipCooldown] = gettime() + 40;
@@ -14593,7 +14603,7 @@ CMD:tackle(playerid)
 
     if(tackleMode[playerid] == false)
     {
-        if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in a vehicle!");
+       // if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in a vehicle!");
 
         SendClientMessageEx(playerid, COLOR_ACMD, "[ ! ] {FFFFFF}Tackling mode has been enabled.");
         SendClientMessageEx(playerid, COLOR_ACMD, "If you punch someone, a tackle attempt will be registered.");
@@ -14625,6 +14635,7 @@ CMD:taser(playerid)
 	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a taser while having a STIM pistol deployed!");
 	if(tazerEquipped[playerid] == false)
 	{
+		if(PlayerInfo[playerid][InsideTp] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no need to deploy a taser in an interior!");
 		if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in a vehicle!");
 	    //if(GetPlayerWeapon(playerid) != 24) return SendClientMessageEx(playerid, COLOR_RED, "You must be holding your deagle!");
 
@@ -14656,6 +14667,7 @@ CMD:taser(playerid)
 
 CMD:beanbag(playerid)
 {
+
 	if(gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Grove Street Families don't have beanbags!");
     if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
 	if(PlayerInfo[playerid][currentTeam] != 1 || playerid == President) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
@@ -14667,6 +14679,7 @@ CMD:beanbag(playerid)
 
 	if(tazerEquipped[playerid] == false)
 	{
+		if(PlayerInfo[playerid][InsideTp] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no need to deploy a beanbag in an interior!");
 		if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this in a vehicle!");
 
 		if(BeanbagBullets[playerid] + GetPlayerMaxBeanbag(playerid) == 0) return SendClientMessageEx(playerid, COLOR_RED, "You ran out of beanbag shells!");
@@ -16481,8 +16494,8 @@ CMD:r(playerid, const params[])
 				}
 				if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame] && gameMap == GMAP_PRESIDENT)
 				{
-					if(p != President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true, true), iText);
-					else if(p == President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] President %s: %s", PlayerName(playerid, true, true), iText); 
+					if(playerid != President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] %s %s: %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true, true), iText);
+					else if(playerid == President) SendClientMessageEx(p, 0x6763D9FF, "**[SECRET SERVICE] President %s: %s", PlayerName(playerid, true, true), iText); 
 				}
 			}
 		}
@@ -18107,6 +18120,7 @@ public OnPlayerConnect(playerid)
 	LastSongRequest[playerid] = 0;
 	LastVeh[playerid] = INVALID_VEHICLE_ID;
 	NOSCooldown[playerid] = 0;
+	CarCmdCooldown[playerid] = 0;
 	Cooldown[playerid] = 0;
 
 	PlayerInfo[playerid][AimbotChecking] = 0;
@@ -19612,19 +19626,18 @@ CMD:removeveh(playerid, const params[])
 
 CMD:removeallvehs(playerid, const params[])
 {
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This command is currently disabled. :(");
-	/*
+	//SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}This command is currently disabled. :(");	
 	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not allowed to use that command");
 	for(new i = 0; i < MAX_VEHICLES; i++)
 	{
-		if(GetVehicleModel(i) != 537 && GetVehicleModel(i) != 569)
+		if(GetVehicleModel(i) != 537 && GetVehicleModel(i) != 569 && GetVehicleModel(i) != 	577)
 		{
 			DestroyVehicle(i);
-			if(Iter_Contains(DerbyVehicles, i)) Iter_Remove(DerbyVehicles, i);
+			/*if(Iter_Contains(DerbyVehicles, i)) Iter_Remove(DerbyVehicles, i);
 			if(Iter_Contains(FreeroamVehicles, i)) Iter_Remove(FreeroamVehicles, i);
 			if(Iter_Contains(GameVehicles, i)) Iter_Remove(GameVehicles, i);
 			if(Iter_Contains(Rentals, i)) Iter_Remove(Rentals, i);
-
+			*/
 			DestroySirens(i);
 			
 			DestroyVehicleAttachments(i);
@@ -19641,7 +19654,7 @@ CMD:removeallvehs(playerid, const params[])
 		gameVehicle[p] = -1;
 	}
 
-	AdminMsgToAll(sprintf("{FFFFFF}%s has removed all server vehicles.", PlayerName(playerid, true)));*/
+	AdminMsgToAll(sprintf("{FFFFFF}%s has removed all server vehicles.", PlayerName(playerid, true)));
 	return 1;
 }
 
@@ -21071,7 +21084,13 @@ CMD:hotwire(playerid)
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only fugitives can use this command!");
 	if(!IsPlayerInAnyVehicle(playerid))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in a vehicle to use this command!");
 	new vid = GetPlayerVehicleID(playerid);
-	if(vehicleTeam[vid] == 2 && !IsVehicleBoat(vid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You already have the keys for this vehicle, no need to hotwire it!");
+	if(!IsVehicleBoat(vid))
+	{
+		if(PlayerInfo[playerid][currentTeam] == 2)
+		{
+			if(vehicleTeam[vid] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You already have the keys for this vehicle, no need to hotwire it!");
+		}
+	}
 	if(isHotwiring[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already hotwiring this vehicle!");
 
 	if(PlayerInfo[playerid][Donator] < 3)
@@ -23260,15 +23279,28 @@ public PlayerUpdateTimer(playerid)
 		PlayerInfo[playerid][LastCheckPos][2] = ThisCheckPos[2];
 	}
 
-	if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false){
-		new vid = GetPlayerSurfingVehicleID(playerid);
-		if(IsVehicleBoat(vid)){
-			new engine, lights, alarm, doors, bonnet, boot, objective;
-			GetVehicleParamsEx(vid,engine,lights,alarm,doors,bonnet,boot,objective);
+	if(PlayerInfo[playerid][currentTeam] == 2){
+		if(PlayerInfo[playerid][hasShot] == false)
+		{
+			new vid = GetPlayerSurfingVehicleID(playerid);
+			if(IsVehicleBoat(vid)){
+				new engine, lights, alarm, doors, bonnet, boot, objective;
+				GetVehicleParamsEx(vid,engine,lights,alarm,doors,bonnet,boot,objective);
 
-			if(engine == 1){
-				SetPlayerShot(playerid, "Attempted boat escape");
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat too long and now have the shot tag!");	
+				if(engine == 1){
+					SetPlayerShot(playerid, "Attempted boat escape");
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat too long and now have the shot tag!");	
+				}
+			}
+		}
+		if(IsPlayerInAnyVehicle(playerid)){
+			if(IsVehicleBoat(GetPlayerVehicleID(playerid))){
+				new engine, lights, alarm, doors, bonnet, boot, objective;
+				GetVehicleParamsEx(GetPlayerVehicleID(playerid),engine,lights,alarm,doors,bonnet,boot,objective);
+
+				if(engine == 1){
+					ShowPlayerOnMap(playerid);
+				}				
 			}
 		}
 	}
@@ -24276,10 +24308,11 @@ public OnPlayerRegister(playerid, corrupt_check)
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
 	GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
 
+	TogglePlayerSpectating(playerid, false);
 	new spawnLoc = random(2);
 	SetSpawnInfo(playerid, 0, 20066, LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
-	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
+	//SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
 	/*SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
 
 	SendClientMessage(playerid, COLOR_ACMD, "SERVER: For security measures, please enter your e-mail using {ffff00}/email{FF413B}.");
@@ -24629,10 +24662,11 @@ public OnPlayerLogin(playerid)
 		SendAdminMessage(sprintf("%s has logged in with active admin notes on them.", PlayerName(playerid, true)));
 	}
 
+	TogglePlayerSpectating(playerid, false);
 	new spawnLoc = random(2);
 	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
-	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
+	//SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
     
 	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM `PlayerToys` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]); 
 	mysql_tquery(Database, Query, "OnLoadToyData", "dd", playerid, Corrupt_Check[playerid]);
@@ -31136,6 +31170,11 @@ public GiveBoatShotTag(playerid, car){
 	Jammer[playerid] = false;
 	ShowPlayerOnMap(playerid);
 
+	foreach(new c : Cops)
+	{
+		SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] Dispatch: Fugitive %s has stolen a boat, their location is now visible on your radar!", PlayerName(playerid, true, true));
+	}
+
 	foreach(new f : Fugitives){
 		if(f != playerid){
 			surfcar = GetPlayerSurfingVehicleID(f);
@@ -31368,6 +31407,11 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 		{
 			if(HUDStatus[playerid]){ ToggleRaceTextdraws(playerid, true); }
 		}
+	}
+
+	if(newstate == PLAYER_STATE_DRIVER && oldstate == PLAYER_STATE_ONFOOT){
+		new bool:tipmsg = random(100) > 50;
+		if(tipmsg) SendClientMessageEx(playerid, COLOR_GREEN, "[VEHICLE KEYBINDS] {ffff00}~k~~TOGGLE_SUBMISSIONS~{ffffff} for engine, {ffff00}~k~~CONVERSATION_NO~{ffffff} for lock.");
 	}
 
 	#if defined ANTICHEAT
@@ -33773,6 +33817,16 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 	}
     if(PlayerInfo[playerid][LoggedIn] == true)
     {
+
+		if(IsPlayerInAnyVehicle(playerid)){
+			if(GetPlayerVehicleSeat(playerid) == 0)
+			{
+				if(PRESSED(KEY_SUBMISSION)){
+					cmd_engine(playerid);
+				}
+			}
+		}
+
 		if(PlayerInfo[playerid][inGame] == true)
 		{
 		    if(PRESSED(KEY_YES) && BeanbagKey[playerid] == true)
@@ -35054,6 +35108,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			PlayerInfo[i][TireKitsBought] = 0;
 			Cooldown[i] = 0;
 			NOSCooldown[i] = 0;
+			CarCmdCooldown[i] = 0;
 			
 			Update3DTextLabelText(PlayerInfo[i][injuryTag], COLOR_GOLD, " ");
 			Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_GOLD, " ");
@@ -49591,6 +49646,8 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Added two more boats to the boat spawns pool so there's more variations.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}ANTI-TEAMING{ffffff} method where cops can't enter a vehicle where fugitive is a driver and vice-versa.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Improved anti-cheat and added more features.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added 3-second cooldown to all vehicle commands (/engine, /lock).\n");
+	strcat(update, "{00FF00}[+]{ffffff} Vehicle engines can now be turned on/off by pressing '~k~~TOGGLE_SUBMISSIONS~' .\n");
     strcat(update, "{FFFF00}[~]{ffffff} FBI Rancher has been greatly nerfed to be less OP.\n");
     strcat(update, "{FFFF00}[~]{ffffff} Changed the way PMs look a bit. Admin names will be different color in PMs now too to make them more noticable.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Donator wheels sometimes not appearing glitch was fixed.\n");
@@ -54060,6 +54117,9 @@ CMD:e(playerid) return cmd_engine(playerid);
 
 CMD:engine(playerid)
 {
+	if(gettime() < CarCmdCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before executing another car command.", (CarCmdCooldown[playerid]-gettime()));
+	CarCmdCooldown[playerid] = gettime() + 3;
+
     if(IsPlayerInAnyVehicle(playerid))
     {
         new vid = GetPlayerVehicleID(playerid);
@@ -54169,6 +54229,9 @@ CMD:colorcar(playerid, const params[])
 
 CMD:lock(playerid)
 {
+	if(gettime() < CarCmdCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before executing another car command.", (CarCmdCooldown[playerid]-gettime()));
+	CarCmdCooldown[playerid] = gettime() + 3;
+
     new vid = GetClosestVehicle(playerid, 3.0);
     new string[128];
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this right now!");
@@ -54234,6 +54297,8 @@ CMD:bonnet(playerid, const params[]) return cmd_hood(playerid, params);
 
 CMD:hood(playerid, const params[])
 {
+	if(gettime() < CarCmdCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before executing another car command.", (CarCmdCooldown[playerid]-gettime()));
+	CarCmdCooldown[playerid] = gettime() + 3;
     //if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You must be in a vehicle!");
     new vid = GetClosestVehicle(playerid, 5.0);
     if(vid == INVALID_VEHICLE_ID) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not close enough to a vehicle!");
@@ -54259,6 +54324,9 @@ CMD:trunk(playerid, const params[]) return cmd_boot(playerid, params);
 
 CMD:boot(playerid, const params[])
 {
+	if(gettime() < CarCmdCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before executing another car command.", (CarCmdCooldown[playerid]-gettime()));
+	CarCmdCooldown[playerid] = gettime() + 3;
+
     //if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You must be in a vehicle!");
     new vid = GetClosestVehicle(playerid, 5.0);
     if(vid == INVALID_VEHICLE_ID) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not close enough to a vehicle!");
@@ -55168,6 +55236,15 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			SendClientMessageToAllEx(COLOR_LIMEGREEN, "%s has bought the 200k-token Teletubby skin! :clown:", PlayerName(playerid));			
 		}
 		case 20108..20111:
+		{
+			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
+			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
+			PlayerInfo[playerid][Tokens] -= 1000;
+			ShowPlayerRewards(playerid, sprintf("-1000 TOKENS"), 3000, true);
+			UnlockSkinForPlayer(playerid, selectionID[playerid]);
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");			
+		}
+		case 20129..20130:
 		{
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
