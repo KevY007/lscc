@@ -14633,7 +14633,7 @@ CMD:taser(playerid)
 	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a taser while having a STIM pistol deployed!");
 	if(tazerEquipped[playerid] == false)
 	{
-		if(PlayerInfo[playerid][InsideTp] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no need to deploy a taser in an interior!");
+		if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no need to deploy a taser in an interior!");
 		if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in a vehicle!");
 	    //if(GetPlayerWeapon(playerid) != 24) return SendClientMessageEx(playerid, COLOR_RED, "You must be holding your deagle!");
 
@@ -14677,7 +14677,7 @@ CMD:beanbag(playerid)
 
 	if(tazerEquipped[playerid] == false)
 	{
-		if(PlayerInfo[playerid][InsideTp] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no need to deploy a beanbag in an interior!");
+		if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no need to deploy a beanbag in an interior!");
 		if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this in a vehicle!");
 
 		if(BeanbagBullets[playerid] + GetPlayerMaxBeanbag(playerid) == 0) return SendClientMessageEx(playerid, COLOR_RED, "You ran out of beanbag shells!");
