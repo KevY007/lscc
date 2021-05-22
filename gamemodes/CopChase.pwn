@@ -1305,7 +1305,8 @@ new PayNSprays[][ePNSInfo] =
 	{488.28131, -1734.69531, 12.39060, 487.4321, -1739.7842, 11.7810, false},
 	{-2425.72656, 1027.99219, 51.78130, -2425.3154, 1022.6037, 51.0478, false},
 	{2393.76563, 1483.68750, 12.21090, 2393.7390, 1489.6874, 11.4761, false},
-	{1025.01672, -1029.21533, 33.11600, 1024.9338, -1024.7075, 32.7517, false}
+	{1025.01672, -1029.21533, 33.11600, 1024.9338, -1024.7075, 32.7517, false},
+	{864.8549, -2332.8516, 12.8406, 864.6630, -2323.9695, 12.8313, false}
 };
 
 new Text3D:RevivingText[MAX_PLAYERS];
@@ -6571,7 +6572,7 @@ public TextdrawStatusHandler(playerid)
 
 			PlayerTextDrawHide(playerid, statsBar[playerid]);
 
-			if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && fugitiveShown == true && Jammer[playerid] == false) && gameMap != GMAP_PRESIDENT)
+			if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && ((fugitiveShown == true && Jammer[playerid] == false) || IsVehicleBoat(GetPlayerVehicleID(playerid)))) && gameMap != GMAP_PRESIDENT)
 			{
 				PlayerTextDrawSetString(playerid, visibleText[playerid], "~r~Visible");
 				PlayerTextDrawShow(playerid, visibleText[playerid]);
@@ -20095,6 +20096,9 @@ public PlayerActionTimer(playerid, action_type, target)
 								SetVehicleParamsEx(target, true, true, true, doors, bonnet, boot, true);
 								SendClientMessageEx(target, COLOR_GREEN, "[HOTWIRE]{ffffff} You have successfully hotwired the vehicle!");
 								PutPlayerInVehicle(playerid, target, 0);
+
+								if(IsVehicleBoat(target))
+									GiveBoatShotTag(playerid, target);
 							}
 							else
 							{
@@ -20110,6 +20114,9 @@ public PlayerActionTimer(playerid, action_type, target)
 								SetVehicleParamsEx(target, true, true, true, doors, bonnet, boot, true);
 								SendClientMessageEx(target, COLOR_GREEN, "[HOTWIRE]{ffffff} You have successfully hotwired the vehicle!");
 								PutPlayerInVehicle(playerid, target, 0);
+
+								if(IsVehicleBoat(target))
+									GiveBoatShotTag(playerid, target);
 							}
 							else
 							{
@@ -20122,7 +20129,10 @@ public PlayerActionTimer(playerid, action_type, target)
 							GetVehicleParamsEx(target,engine,lights,alarm,doors,bonnet,boot,objective);
 							SetVehicleParamsEx(target, true, true, true, doors, bonnet, boot, true);
 							SendClientMessageEx(target, COLOR_GREEN, "[HOTWIRE]{ffffff} You have successfully hotwired the vehicle!");	
-							PutPlayerInVehicle(playerid, target, 0);					
+							PutPlayerInVehicle(playerid, target, 0);	
+
+							if(IsVehicleBoat(target))
+								GiveBoatShotTag(playerid, target);				
 						}
 					}
 					return 1;
@@ -21066,7 +21076,7 @@ CMD:hotwire(playerid)
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only fugitives can use this command!");
 	if(!IsPlayerInAnyVehicle(playerid))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in a vehicle to use this command!");
 	new vid = GetPlayerVehicleID(playerid);
-	if(vehicleTeam[vid] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You already have the keys for this vehicle, no need to hotwire it!");
+	if(vehicleTeam[vid] == 2 && !IsVehicleBoat(vid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You already have the keys for this vehicle, no need to hotwire it!");
 	if(isHotwiring[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already hotwiring this vehicle!");
 
 	if(PlayerInfo[playerid][Donator] < 3)
@@ -21075,6 +21085,11 @@ CMD:hotwire(playerid)
 		else ActionTime[playerid] = 12;
 	}
 	else ActionTime[playerid] = 6;
+
+	if(IsVehicleBoat(vid)){
+		if(vehicleTeam[vid] == 1) ActionTime[playerid] = 12;
+		else ActionTime[playerid] = 4;
+	}
 
 	cancelledAction[playerid] = false;
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 5, vid);
@@ -23248,6 +23263,19 @@ public PlayerUpdateTimer(playerid)
 		PlayerInfo[playerid][LastCheckPos][0] = ThisCheckPos[0];
 		PlayerInfo[playerid][LastCheckPos][1] = ThisCheckPos[1];
 		PlayerInfo[playerid][LastCheckPos][2] = ThisCheckPos[2];
+	}
+
+	if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false){
+		new vid = GetPlayerSurfingVehicleID(playerid);
+		if(IsVehicleBoat(vid)){
+			new engine, lights, alarm, doors, bonnet, boot, objective;
+			GetVehicleParamsEx(vid,engine,lights,alarm,doors,bonnet,boot,objective);
+
+			if(engine == 1){
+				SetPlayerShot(playerid, "Attempted boat escape");
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat too long and now have the shot tag!");	
+			}
+		}
 	}
 
 	if(GetPVarInt(playerid, "PInvisible") == 1 && PlayerInfo[playerid][Admin] >= 4) HidePlayerFromMap(playerid);
@@ -28372,7 +28400,7 @@ ShowBronzeDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Sultan spawn chance in derby\n");
     strcat(tutStr, "{FFD70F}Ability to buy donator vehicles and restricted skins\n");
     strcat(tutStr, "{FFD70F}Free (1) namechange (/namechange)\n");
-    strcat(tutStr, "{FFD70F}Ability to operate boats as fugitive around the map\n");
+    //strcat(tutStr, "{FFD70F}Ability to operate boats as fugitive around the map\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Seasparrow in Freeroam\n");
 	strcat(tutStr, "{FFD70F}+5 HP in Copchase. Total: 105 HP\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{CD7F32}Bronze {FFFFFF}Donator", tutStr, "Okay", "");
@@ -31092,6 +31120,39 @@ public EjectFugiFromHeli(playerid, vid)
 	return 1;
 }
 
+forward GiveBoatShotTag(playerid, car);
+public GiveBoatShotTag(playerid, car){
+	new surfcar = -1;
+	if(PlayerInfo[playerid][currentTeam] != 2 || PlayerInfo[playerid][hasShot] == true) return 1;
+	if(!IsPlayerInAnyVehicle(playerid)) return 1;
+
+	if(GetPlayerVehicleID(playerid) == car){
+		SetPlayerShot(playerid, "Attempted boat escape");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat for 5+ seconds and now have the shot tag!");
+	}
+	else{
+		surfcar = GetPlayerSurfingVehicleID(playerid);
+		if(surfcar == car){
+			SetPlayerShot(playerid, "Attempted boat escape");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat for 5+ seconds and now have the shot tag!");			
+		}
+	}
+	SetPlayerColor(playerid, COLOR_FUGITIVE);
+	Jammer[playerid] = false;
+	ShowPlayerOnMap(playerid);
+
+	foreach(new f : Fugitives){
+		if(f != playerid){
+			surfcar = GetPlayerSurfingVehicleID(f);
+			if(surfcar == car){
+				SetPlayerShot(playerid, "Attempted boat escape");
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat for 5+ seconds and now have the shot tag!");					
+			}
+		}
+	}
+	return 1;
+}
+
 public OnPlayerStateChange(playerid, newstate, oldstate)
 {
 	UpdatePlayerVariable(playerid);
@@ -31160,7 +31221,13 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 
 		if(IsVehicleBoat(vid))
 		{
-			if((PlayerInfo[playerid][Donator] == 0 && PlayerInfo[playerid][currentTeam] == 2) || gameMap == GMAP_PRESIDENT)
+			if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false)
+			{				
+				SetTimerEx("GiveBoatShotTag", 5000, false, "ii", playerid, vid);
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You will receive shot tag unless you get off the boat in 5 seconds!");
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Note: Even standing on the boat will give you shot tag, you MUST get off.");
+			}
+			/*if((PlayerInfo[playerid][Donator] == 0 && PlayerInfo[playerid][currentTeam] == 2) || gameMap == GMAP_PRESIDENT)
 			{
 				if(gameMap != GMAP_PRESIDENT) SendClientMessageEx(playerid, COLOR_RED, "You cannot operate this vehicle! (Donators only)");
 				else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use boats in Protect the President!");
@@ -31172,7 +31239,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 			{				
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are trying to escape by boat and have the shot tag now!");
 				SetPlayerShot(playerid, "Aiding armed suspects");
-			}
+			}*/
 		}
 	}
 	if(newstate == PLAYER_STATE_PASSENGER || newstate == PLAYER_STATE_DRIVER)
@@ -33275,6 +33342,8 @@ ResetPlayerShot(playerid)
 
 SetPlayerShot(playerid, typeOrWeapon[])
 {
+	if(escapeValue < 5.0) return 1;
+
 	if(PlayerInfo[playerid][hasShot] == false)
 	{
 		if(gameMap != GMAP_BANKROB && gameMap != GMAP_PRESIDENT && gameMap != GMAP_HOODDEF)
@@ -33325,6 +33394,7 @@ SetPlayerShot(playerid, typeOrWeapon[])
 		fugitiveShown = true;
 		fugitiveShownTick = GetTickCount();
 	}
+	return 1;
 }
 
 forward public ApplyTackledAnim(tackler, hitid);
@@ -39604,7 +39674,7 @@ CMD:gps(playerid)
 	    ShowPlayerOnMap(playerid);
 	    UpdatePlayerVariable(playerid);
 	}
-	if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && fugitiveShown == true) && gameMap != GMAP_PRESIDENT)
+	if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && ((fugitiveShown == true && Jammer[playerid] == false) || IsVehicleBoat(GetPlayerVehicleID(playerid)))) && gameMap != GMAP_PRESIDENT)
 	{
 		PlayerTextDrawSetString(playerid, visibleText[playerid], "~r~Visible");
 		PlayerTextDrawShow(playerid, visibleText[playerid]);
@@ -50443,11 +50513,13 @@ CMD:jammerall(playerid)
 				}
 				JammerTimer[f] = SetTimerEx("JammerOff", jammerLevel * 60000, false, "i", f);	
 				JammerCooldown[f] = gettime() + 180 + jammerLevel*60;	
+				PlayerTextDrawHide(f, visibleText[f]);
 
 				if(f != playerid){ SendClientMessageEx(f, COLOR_ACMD, "[#]{ffffff} %s has purchased a jammer for all vehicle occupants. It will last %d minute(s) for you.", PlayerName(playerid, true, true), jammerLevel); }					
 			}
 		}
 	}
+	PlayerTextDrawHide(playerid, visibleText[playerid]);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[#]{ffffff} You've purchased a jammer for %d vehicle occupants (including you), and gained 2 score for teamwork.", cnt);
 	PlayerInfo[playerid][Score] += 2;
 	PlayerInfo[playerid][Tokens] -= 250;
@@ -50495,7 +50567,7 @@ CMD:jammer(playerid)
 			}
 		}
 	}
-
+	PlayerTextDrawHide(playerid, visibleText[playerid]);
 	if(IsPlayerInAnyVehicle(playerid))
 	{
 		if(TrackedCar[GetPlayerVehicleID(playerid)])
@@ -53780,7 +53852,8 @@ ShowPlayerFiles(playerid, const targetname[], const checkType[]){
 }
 
 CMD:kdreset(playerid){
-	if(PlayerInfo[playerid][Score] < (PlayerInfo[playerid][KDResets]+1)*1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must have at least %d score for a K/D reset.", (PlayerInfo[playerid][KDResets]+1)*1000);
+	new scoreRequirement = ((PlayerInfo[playerid][KDResets]+1)*1000);
+	if(PlayerInfo[playerid][Score] < scoreRequirement) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must have at least %d score for a K/D reset.", scoreRequirement);
 
 	ShowKDResetDialog(playerid);
 	return 1;
@@ -53800,24 +53873,28 @@ ShowKDResetDialog(playerid){
 	}
 	if(PlayerInfo[playerid][Donator] >= 3){ price = floatround(price/2); }
 
-	new kdDialog[350];
-	format(kdDialog, 350, "{ffffff}You are about to reset your K/D, i.e. your kills and deaths will be reset.");
+	new kdDialog[1250];
+	format(kdDialog, 1250, "{ffffff}You are about to reset your K/D, i.e. your kills and deaths will be reset.");
 	strcat(kdDialog, sprintf("\n{ffffff}Your score & the rest of your stats will stay intact."));
-	strcat(kdDialog, sprintf("\n\n{ffffff}You've reset your K/D {ffff00}%d{ffffff} times before, so the price for this reset will be {ffff00}%d tokens{ffffff}.", PlayerInfo[playerid][KDResets], price));
-	strcat(kdDialog, sprintf("\n\n{ffffff}If you wish to proceed, press 'Yes'. {FF0000}PLEASE NOTE THAT THIS ACTION IS IRREVERSIBLE AND YOUR K/D WILL NOT BE REFUNDED."));
+	strcat(kdDialog, sprintf("\n\n{ffffff}You've reset your K/D {ffff00}%d{ffffff} times before, so the price for this reset will be {ffff00}%d tokens.", PlayerInfo[playerid][KDResets], price));
+	strcat(kdDialog, sprintf("\n\n{ffffff}If you wish to proceed, press 'Yes'.\n{FF0000}PLEASE NOTE THAT THIS ACTION IS IRREVERSIBLE - NO REFUNDS."));
 
 	Dialog_Show(playerid, KDRESET, DIALOG_STYLE_MSGBOX, "{ffff99}K/D Reset", kdDialog, "Yes", "No");
 	SetPVarInt(playerid, "KDResetPrice", price);
 	return 1;
 }
 Dialog:KDRESET(playerid, response, listitem, inputtext[]){
+
+	if(!response) return 1;
+
 	new price = GetPVarInt(playerid, "KDResetPrice");
 	if(PlayerInfo[playerid][Tokens] < price) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You don't have enough tokens! (%d)", price);
 
 	PlayerInfo[playerid][Tokens] -= price;
-	ShowPlayerRewards(playerid, sprintf("-%d TOKENS\n-%d KILLS\n-%d DEATHS", price, PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths]), 3000, true);
+	ShowPlayerRewards(playerid, sprintf("-%d TOKENS~n~-%d KILLS~n~-%d DEATHS", price, PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths]), 3000, true);
 	PlayerInfo[playerid][Kills] = 0;
 	PlayerInfo[playerid][Deaths] = 0;
+	PlayerInfo[playerid][KDResets]++;
 
 	SendClientMessageToAllEx(COLOR_POWDERBLUE, "[K/D RESET]{aaaaff} %s has just reset their kills & deaths!", PlayerName(playerid));
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "You successfully reset your kills & deaths for %d tokens!", price);
@@ -53995,6 +54072,10 @@ CMD:engine(playerid)
     	new engine, lights, alarm, doors, bonnet, boot, objective;
    		GetVehicleParamsEx(vid,engine,lights,alarm,doors,bonnet,boot,objective);
    		if(vehicleTeam[vid] == 666) return SendClientMessageEx(playerid, COLOR_RED, "You cannot operate this vehicle!"), RemovePlayerFromVehicle(playerid);
+
+		if(PlayerInfo[playerid][currentTeam] == 2 && IsVehicleBoat(vid)){
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, you don't have the boat keys! You must hotwire it using {ffff00}/hotwire.");
+		}
 
 		if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a race!");
 
