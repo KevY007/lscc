@@ -13561,14 +13561,14 @@ aimbotCheckingName(playerid)
 		case 2: format(abcName, 24, "{00FF33}SIDEWAYS");
 		case 3: format(abcName, 24, "{00FF33}BACKWARDS");
 	}
-	return 1;
+	return abcName;
 }
 
 CMD:abcs(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-	new str[256], count = 0;
-	format(str, 256, "Name\tID\tType\n");
+	new str[512], count = 0;
+	format(str, 512, "Name\tID\tType\n");
 	foreach(new i : Player)
 	{
 		if(PlayerInfo[i][LoggedIn] && PlayerInfo[i][AimbotChecking] != 0)
@@ -13586,19 +13586,17 @@ Dialog:AIMBOTCHECKING_ALL(playerid, response, listitem, inputtext[])
 {
 	if(!response)	return 1;
 
-	new count;
+	new count, asd = 0;
 	foreach(new i : Player)
 	{
 		if(PlayerInfo[i][LoggedIn] && PlayerInfo[i][AimbotChecking] != 0 && (count++ == listitem))
 		{
 			PlayerInfo[i][AimbotChecking] = 0;
 			SendAdminMessage(sprintf("%s has toggled aimbot checking mode for %s to {FF0000}OFF.", PlayerName(playerid, true), PlayerName(i, true)));
-		}
-		else
-		{
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error, failed to toggle target's aimbot checking.");
+			asd++;
 		}
 	}
+	if(asd == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Couldn't toggle the aimbotchecking for this user.");
 	return 1;
 }
 
