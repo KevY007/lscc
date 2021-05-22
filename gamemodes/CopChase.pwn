@@ -4080,11 +4080,6 @@ stock CreateDakarVehicles()
 
 public OnPlayerExitVehicle(playerid, vehicleid)
 {
-	if(GetVehicleModel(vehicleid) == 402){
-		SendClientMessageEx(playerid, -1, "sorry ur stuck lol");
-		return 0;
-	}
-
 	if(IsNPC[playerid] == true){
 		FCNPC_SetVirtualWorld(playerid, 0);
 		FCNPC_PutInVehicle(playerid, vehicleid, 0);
