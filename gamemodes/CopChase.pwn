@@ -23585,9 +23585,12 @@ public PlayerUpdateTimer(playerid)
 					DraggedPlayer[playerid] = -1;
 				}
 
-				if(playerWounded[playerid] == 0 || playerWounded[DraggedPlayer[playerid]] > 0)
+				if(DraggedPlayer[playerid] != -1)
 				{
-					DraggedPlayer[playerid] = -1;
+					if(playerWounded[playerid] == 0 || playerWounded[DraggedPlayer[playerid]] > 0)
+					{
+						DraggedPlayer[playerid] = -1;
+					}
 				}
 
 			}
