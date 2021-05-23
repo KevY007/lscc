@@ -19931,8 +19931,11 @@ public PlayerActionTimer(playerid, action_type, target)
 		}
 		else if(!cancelledAction[playerid])
 		{
-			ClearAnimationsEx(playerid);
-			TogglePlayerControllable(playerid, true);
+			if(playerWounded[playerid] == 0)
+			{
+				ClearAnimationsEx(playerid);
+				TogglePlayerControllable(playerid, true);
+			}
 
 			switch(action_type)
 			{
@@ -21966,7 +21969,6 @@ CMD:joincopchase(playerid)
 
 	TrackerBullets[target] = 1;
 		
-	GiveCopWeapons(target);
 	new model = -1;
 
 	for(new index = 0; index < sizeof(copCarArray); index++)
@@ -22025,6 +22027,10 @@ CMD:joincopchase(playerid)
 		if(CollisionCount < 30)
 		{
 			DisableRemoteVehicleCollisions(target, 1);
+		}
+		else
+		{
+			GiveCopWeapons(target); // to prevent double ammo and shit (BIG BRAIN)
 		}
 	}
 
@@ -22090,7 +22096,6 @@ CMD:setteam(playerid, const params[])
 
 		TrackerBullets[target] = 1;
 		
-		GiveCopWeapons(target);
 		SetPlayerSkin(target, PlayerInfo[target][CopSkin]);
 
 		if(gameMap < GMAP_MANSION || gameMap > GMAP_HOODDEF)
@@ -22151,6 +22156,10 @@ CMD:setteam(playerid, const params[])
 				if(CollisionCount < 30)
 				{
 					DisableRemoteVehicleCollisions(target, 1);
+				}
+				else
+				{
+					GiveCopWeapons(target);
 				}
 			}
 			else
@@ -22249,7 +22258,7 @@ CMD:setteam(playerid, const params[])
 		UpdatePlayerVariable(target);
 		ShowPlayerOnMap(target);
 
-		GiveFugitiveWeapons(target);
+		if(CollisionCount >= 30) GiveFugitiveWeapons(target);
 
 		SetPlayerTeam(target, PlayerInfo[target][currentTeam]);
 
@@ -32266,7 +32275,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 2)
 				{
-					if(hasFugitivesShot == false)
+					if(hasFugitivesShot == false && CollisionCount > 10) // to prevent the spam punching in lobby before game starts can give weapons
 					{
 						new Float:x, Float:y, Float:z;
 						GetPlayerPos(playerid, Float:x, Float:y, Float:z);
@@ -41338,6 +41347,7 @@ public TimeUpdate()
 					{
 						DMSpecOff(i);
 					}
+					if(GetPlayerState(i) == PLAYER_STATE_SPECTATING && PlayerInfo[i][Admin] < 1)	TogglePlayerSpectating(i, false);
 					if(PlayerInfo[i][LoggedIn] && GetPlayerState(i) != PLAYER_STATE_SPECTATING \
 						&& PlayerInfo[i][Jailed] == 0 && PlayerInfo[i][AutoJoin] == true)
 					{
