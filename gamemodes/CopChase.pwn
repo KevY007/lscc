@@ -2346,6 +2346,8 @@ enum ePlayerData
 	SnakeInterior,
 	tagColor
 };
+new RoundCount;
+new Float:TempFugChance[MAX_PLAYERS];
 
 new bool:WeaponAC_Enabled;
 new bool:HealthArmourAC_Enabled;
@@ -12024,6 +12026,7 @@ bool:IsTrainRobGood(playerid){
 public OnGameModeInit()
 {
 	HideAllLabels = false;
+	RoundCount = 0;
 
 	ResetAllTrainRobs();
 	// FCNPC STUFF
@@ -17747,12 +17750,12 @@ public OnPlayerConnect(playerid)
 	changeLSCCIntroPic();
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
-
 	IsNPC[playerid] = false;
 	isHitmarkerShown[playerid] = false;
 
 	plTime[playerid] = gettime() + 240; // so it can start after 4 minutes
 
+	TempFugChance[playerid] = 0.0;
 	PlayerInfo[playerid][FugitiveChance] = DEFAULT_FUGI_CHANCE; // default chance to be fugitive is 10%
 
 	MapsDialogPage[playerid] = 1;
@@ -30344,6 +30347,17 @@ StopGame(reason)
 {
 	//printf("StopGame ran: StopGame(%d)", reason);
 
+	if(RoundCount == 3){
+		foreach(new p : Player){
+			if(PlayerInfo[p][Donator] > 0 && TempFugChance[p] != 0.0)
+			{
+				PlayerInfo[p][FugitiveChance] = TempFugChance[p];
+				SendClientMessageEx(p, COLOR_GOLD, "[DONATOR FUG. CHANCE]{ffffff} Your donator fugitive chances (%.2f) have been returned.", TempFugChance[p]);
+				TempFugChance[p] = 0.0;
+			}
+		}
+	}
+
 	SaveClans();
 	AreRoadblocksOn = admin_picked_RB;
 	ClearAllSpectators();
@@ -34904,6 +34918,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	ClearAllSpectators();
 	ResetAllTrainRobs();
 
+	if(RoundCount == 3)
+		RoundCount = 0;
+	else RoundCount++;
+
 	PTP_currentDest = -1;
 	ProtectPresidentStage = 0;
 	preventCopsEnterSpam = false;
@@ -35292,6 +35310,21 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			SendClientMessageEx(guy, COLOR_GREEN, "You have GrantFugitive flag, you have been guaranteed fugitive!");
 	}*/
 
+	if(RoundCount == 3){
+		foreach(new p : gamePlayers){
+			if(PlayerInfo[p][Donator] > 0)
+			{
+				TempFugChance[p] = PlayerInfo[p][FugitiveChance];
+				PlayerInfo[p][FugitiveChance] = DEFAULT_FUGI_CHANCE;
+				SendClientMessageEx(p, COLOR_GOLD, "[DONATOR FUG. CHANCE]{ffffff} This is 4th round in a row and your fugitive chances are 10 percent.");
+				SendClientMessageEx(p, -1, "The reason for that is to give non-donators a chance to play as fugitives.");
+				SendClientMessageEx(p, -1, "Please note that {ffff00}actual fugitive chance is saved (%.2f) and will be returned when the round ends.", TempFugChance[p]);
+			}
+			else{
+				SendClientMessageEx(p, -1, "This is the 4th round in a row & donators aren't a priority - you now have higher odds of being a fugitive.");
+			}
+		}
+	}
 	new Float:highestPercentage = 0.0, highestPercentPlayer = -1, bool:passes = true;
 	for(new a = 0 ; a < fugitives ; a++)
 	{
