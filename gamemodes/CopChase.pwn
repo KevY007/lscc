@@ -15412,10 +15412,11 @@ public FCNPC_OnReachDestination(npcid)
 		}
 	}
 	if(npc == -1)	return 1;
-	
+
 	new vid = FCNPC_GetVehicleID(npc);
 	FCNPC_RemoveFromVehicle(carDriverNPC[npc]);
-	FCNPC_SetVirtualWorld(carDriverNPC[npc], 69);
+	FCNPC_SetVirtualWorld(carDriverNPC[npc], 50);
+	SetPlayerVirtualWorld(carDriverNPC[npc], 50);
 	FCNPC_SetPosition(carDriverNPC[npc], 923.9569, -1018.0994, 107.5781);
 	new playerid = carOwnerNPC[npc];
 	if(IsPlayerConnected(playerid) && gameVehicle[playerid] == vid)
