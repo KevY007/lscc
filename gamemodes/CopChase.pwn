@@ -221,8 +221,10 @@ stock GetVehicleModelSeatCount(modelid) {
 */
 #define COLOR_NPC_TRAIN 0x4A9EFF55
 #define COLOR_NPC_PILOT 0xFFFFFF00
+#define COLOR_NPC_DRIVER 0x02BB0055
 #define MAX_STANDARD_NPC_TRAINDRIVERS			3
 #define MAX_STANDARD_NPC_PILOTS					3
+#define MAX_DRIVER_NPC							3
 new TrainDriverVehicles[MAX_STANDARD_NPC_TRAINDRIVERS] = {INVALID_VEHICLE_ID, ...};
 new PilotVehicles[MAX_STANDARD_NPC_PILOTS] = {INVALID_VEHICLE_ID, ...};
 new TrainDriverNPCs[MAX_STANDARD_NPC_TRAINDRIVERS] = {INVALID_PLAYER_ID, ...};
@@ -239,6 +241,9 @@ new RobbingTrain[MAX_PLAYERS];
 
 new TrackingTrain[MAX_PLAYERS];
 new TrackingTrainTimer[MAX_PLAYERS];
+
+new carDriverNPC[MAX_DRIVER_NPC] = {INVALID_VEHICLE_ID, ...};
+new carOwnerNPC[MAX_DRIVER_NPC];
 
 GetNearestTrain(playerid){
 
@@ -12037,6 +12042,10 @@ public OnGameModeInit()
 	TrainDriverNPCs[1] = FCNPC_Create("[NPC]_tw1tch");
 	TrainDriverNPCs[2] = FCNPC_Create("[NPC]_CodeName420");
 
+	carDriverNPC[0] = FCNPC_Create("[NPC]_Driver_1");
+	carDriverNPC[1] = FCNPC_Create("[NPC]_Driver_2");
+	carDriverNPC[2] = FCNPC_Create("[NPC]_Driver_3");
+
 	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
 		if(TrainDriverNPCs[traindriver] != INVALID_PLAYER_ID && TrainDriverVehicles[traindriver] != INVALID_VEHICLE_ID) {
 
@@ -12061,6 +12070,19 @@ public OnGameModeInit()
 			TrainDriverTimer[TrainDriverNPCs[traindriver]] = SetTimerEx("CheckTrainDriver", 1500, true, "ii", TrainDriverNPCs[traindriver], TrainDriverVehicles[traindriver]);
 			printf("[LS:CC] Successfully created NPC %s with ID %d.", PlayerName(TrainDriverNPCs[traindriver]), TrainDriverNPCs[traindriver]);			
 		}
+	}
+	for(new n = 0; n < MAX_DRIVER_NPC; n++)
+	{
+		FCNPC_SetVirtualWorld(carDriverNPC[n], 50);
+		SetPlayerVirtualWorld(carDriverNPC[n], 50);
+		FCNPC_Spawn(carDriverNPC[n], 50, 0.0, 0.0, 0.0);
+		FCNPC_SetVirtualWorld(carDriverNPC[n], 50);
+		SetPlayerVirtualWorld(carDriverNPC[n], 50);
+
+		IsNPC[carDriverNPC[n]] = true;
+		PlayerInfo[carDriverNPC[n]][LoggedIn] = true;
+		PlayerInfo[carDriverNPC[n]][Admin] = 1337;
+		printf("[LS:CC] Successfully created NPC %s with ID %d.", PlayerName(carDriverNPC[n]), carDriverNPC[n]);
 	}
 
 	PilotVehicles[0] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
@@ -15375,6 +15397,32 @@ CMD:toggledm(playerid, const params[])
 
 public FCNPC_OnDestroy(npcid){
 	KillTimer(TrainDriverTimer[npcid]);
+	return 1;
+}
+
+public FCNPC_OnReachDestination(npcid)
+{
+	new npc = -1;
+	for(new n = 0; n < MAX_DRIVER_NPC; n++)
+	{
+		if(carDriverNPC[n] == npcid)
+		{
+			npc = n;
+			break;
+		}
+	}
+	if(npc == -1)	return 1;
+	
+	new vid = FCNPC_GetVehicleID(npc);
+	FCNPC_RemoveFromVehicle(carDriverNPC[npc]);
+	FCNPC_SetVirtualWorld(carDriverNPC[npc], 69);
+	FCNPC_SetPosition(carDriverNPC[npc], 923.9569, -1018.0994, 107.5781);
+	new playerid = carOwnerNPC[npc];
+	if(IsPlayerConnected(playerid) && gameVehicle[playerid] == vid)
+	{
+		new modelid = GetVehicleModel(vid);
+		SendClientMessageEx(playerid, COLOR_GREEN, "[DRIVER]{FFFFFF} Your %s has been delivered to your position.", GetVehicleNameFromModel(modelid));
+	}
 	return 1;
 }
 
@@ -37482,6 +37530,101 @@ public TrackTrainForPlayer(playerid, trainid){
 	new Float:fuckpos[3];
 	GetVehiclePos(trainid, fuckpos[0], fuckpos[1], fuckpos[2]);
 	SetPlayerRaceCheckpoint(playerid, 2, fuckpos[0], fuckpos[1], fuckpos[2], fuckpos[0], fuckpos[1], fuckpos[2], 10.0);
+	return 1;
+}
+
+CMD:vfind(playerid, const params[])
+{
+	// needa check gamevehicle for squad members
+	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
+	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS)
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have a vehicle in this event.");
+	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
+	if(!IsValidVehicle(gameVehicle[playerid]))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Your vehicle is destroyed.");
+
+	new Float:vHP;
+	GetVehicleHealth(gameVehicle[playerid], vHP);
+
+	new Float:vPos[3], distCol[12], modelid;
+	GetVehiclePos(gameVehicle[playerid], vPos[0], vPos[1], vPos[2]);
+	modelid = GetVehicleModel(gameVehicle[playerid]);
+
+	new Float:dist = GetPlayerDistanceFromPoint(playerid, vPos[0], vPos[1], vPos[2]);
+
+	if(dist <= 250.0) distCol = "{90E477}";
+	else if(dist > 250.0 && dist <= 500.0) distCol = "{E4D477}";
+	else if(dist > 500.0) distCol = "{E46D5E}";
+
+	if(vHP < 300.0)
+	{
+		SetPlayerCheckpoint(playerid, vPos[0], vPos[1], vPos[2], 5.0);
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Dispatch informed that your vehicle is totalled.");
+		return 1;
+	}
+	if(dist < 500.0)
+	{
+		SetPlayerCheckpoint(playerid, vPos[0], vPos[1], vPos[2], 5.0);
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
+	}
+	else if(dist >= 500.0 && PlayerInfo[playerid][InsideTp] == -1)
+	{
+		/*
+			here, I thought of these two ways but no idea which one is better, so I gave you the option to choose between them.
+			someoneDriving = only if someone is driving the vehicle then NPC cannot deliver the vehicle.
+			someoneInCar = if anyone is in the vehicle, then NPC won't be spawned inside the vehicle and then cannot deliver (because it will be odd if ).
+		*/
+		new bool:someoneDriving = false/*, bool:someoneInCar = false*/;
+		foreach(new i : Player)
+		{
+			if(GetPlayerVehicleID(i) == gameVehicle[playerid])
+			{
+				if(GetPlayerVehicleSeat(i) == 0)
+				{
+					someoneDriving = true;
+					break;
+				}
+			}
+			/*if(GetPlayerVehicleID(i) == gameVehicle[playerid])
+			{
+				someoneInCar = true;
+				break;
+			}*/
+		}
+		if(someoneDriving)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is driving your vehicle and he is far away, cannot deliver it.");
+		//if(someoneInCar)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is in your vehicle, therefore it cannot be delivered to you.");
+
+		if(IsPlayerInAnyVehicle(playerid))
+		{
+			new id = -1;
+			for(new n = 0; n < MAX_DRIVER_NPC; n++)
+			{
+				if(carDriverNPC[n] == INVALID_VEHICLE_ID)
+				{
+					id = n;
+					break;
+				}
+			}
+			if(id == -1)
+			{
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed to deliver vehicle to your location.");
+				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
+				return 1;
+			}
+			FCNPC_SetVirtualWorld(carDriverNPC[id], 0);
+			SetPlayerVirtualWorld(carDriverNPC[id], 0);
+			FCNPC_PutInVehicle(carDriverNPC[id], gameVehicle[playerid], 0);
+			SetVehicleParamsEx(gameVehicle[playerid], 1, 1, 0, 1, 0, 0, 0);
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Your %s is far away, it will be delivered to your location soon. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
+			FCNPC_GoToPlayer(carDriverNPC[id], playerid, FCNPC_MOVE_TYPE_AUTO, FCNPC_MOVE_SPEED_AUTO, FCNPC_MOVE_MODE_AUTO, FCNPC_MOVE_PATHFINDING_AUTO, 10.0, true, 0.0, 1.5, 250);
+		}
+		else
+		{
+			SetPlayerCheckpoint(playerid, vPos[0], vPos[1], vPos[2], 5.0);
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
+		}
+	}
+	else	return SendClientMessageEx(playerid, COLOR_ACMD, "[BAD SIGNAL]{FFFFFF} You are in an interior, get outside first so you can find your vehicle location.");
 	return 1;
 }
 
