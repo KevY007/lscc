@@ -35710,7 +35710,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 					{
 						minseats = GetVehicleSeats(PlayerInfo[driver][FugitiveCar]);
 						model = PlayerInfo[driver][FugitiveCar];	
-						SendClientMessageEx(driver, COLOR_GREEN, ">>{FFFFFF} You can disable drive-by by using (/driveby or /db).");			
+						SendClientMessageEx(driver, COLOR_GREEN, ">>{FFFFFF} You can disable drive-by by using (/driveby or /db).");
+						SetTimerEx("IsDriverAFK", 2500, false, "i", driver);		
 					}
 				}
 
@@ -35732,6 +35733,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 						model = PlayerInfo[driver][FugitiveCar];
 						SendClientMessageEx(driver, COLOR_GREEN, ">>{FFFFFF} You can disable drive-by by using (/driveby or /db).");
+						SetTimerEx("IsDriverAFK", 2500, false, "i", driver);	
 					}
 				}
 
@@ -36582,6 +36584,26 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "> Copchase has started in %s. %d Fugitives & %d Cops.", GameMap[gameMap][Name], Iter_Count(Fugitives), Iter_Count(Cops));
 	#endif
+	return 1;
+}
+
+forward public IsDriverAFK(playerid);
+public IsDriverAFK(playerid)
+{
+	if(!IsPlayerConnected(playerid))	return 1;
+	if(!IsPlayerInAnyVehicle(playerid))	return 1;
+	new vid = GetPlayerVehicleID(playerid);
+	foreach(new i : Player)
+	{
+		if(IsPlayerInAnyVehicle(i))
+		{
+			if(GetPlayerVehicleID(i) == vid && playerid != i)
+			{
+				if(IsPlayerTurk[i])	SendClientMessageEx(i, COLOR_GREEN, "Eğer sürücü AFK ise (/swapseats %d) komudunu kullanabilirsin, AFK olduğu tespit edilirse otomatik olarak kabul ediliyor.", playerid);
+				else SendClientMessageEx(i, COLOR_GREEN, ">>{FFFFFF} You can use (/swapseats %d) if your driver is AFK and doesn't move, it will be automatically accept.", playerid);
+			}
+		}
+	}
 	return 1;
 }
 
@@ -41639,6 +41661,16 @@ public TimeUpdate()
 					}
 					if(WantedLevel[p] < 5) SetWantedLevel(p, 5);
 				}
+			}
+			if(escapeValue >= 25.0 && escapeValue < 30.0 && gameMap == GMAP_PRESIDENT)
+			{
+				foreach(new p : Fugitives)
+				{
+					if(PlayerInfo[p][hasShot] == false)
+					{
+						SendClientMessageEx(p, COLOR_GREEN, "TIP:{ffffff} At 35 percent of the game you will get shot tag!");
+					}
+				}	
 			}
 			if(escapeValue >= 35.0 && gameMap == GMAP_PRESIDENT)
 			{
@@ -47021,7 +47053,7 @@ CMD:changeseat(playerid, const params[])
 
 	new targetid, vid = GetPlayerVehicleID(playerid);
 
-	if(sscanf(params, "u", targetid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] changeseats (seat | 0 > Driver | 1 > Front passenger | 2 > Back left | 3 > Back right)");
+	if(sscanf(params, "i", targetid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] changeseats (seat | 0 > Driver | 1 > Front passenger | 2 > Back left | 3 > Back right)");
 
 	if(targetid == GetPlayerVehicleSeat(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in that seat!");	
 	
@@ -47032,6 +47064,24 @@ CMD:changeseat(playerid, const params[])
 	{
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Seat ID must be between 0 and %d!", GetVehicleModelSeatCount(carmod));
 	}
+
+	new bool:noCS = false, pSeat;
+	foreach(new i : Player)
+	{
+		if(IsPlayerInAnyVehicle(i))
+		{
+			if(GetPlayerVehicleID(i) == vid)
+			{
+				pSeat = GetPlayerVehicleSeat(i);
+				if(pSeat == targetid)
+				{
+					noCS = true;
+					break;
+				}
+			}
+		}
+	}
+	if(noCS)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is already in that seat.");
 
 	RemovePlayerFromVehicle(playerid);
 /*
@@ -47100,21 +47150,21 @@ CMD:swapseats(playerid, const params[])
 		SetPlayerChatBubble(playerid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
 		SetPlayerChatBubble(targetid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
 
-		//RemovePlayerFromVehicle(playerid);
-		//RemovePlayerFromVehicle(targetid);
-
-		new Float: pX, Float: pY, Float: pZ;
-		GetPlayerPos(playerid, pX, pY, pZ);
+		RemovePlayerFromVehicle(playerid);
+		RemovePlayerFromVehicle(targetid);
 
 		SetPVarInt(playerid, "vehicleID", vid);
 		SetPVarInt(playerid, "seat", targetSeat);
 		SetPVarInt(targetid, "vehicleID", vid);
 		SetPVarInt(targetid, "seat", playerSeat);
 
+		/*
+		new Float: pX, Float: pY, Float: pZ;
+		GetPlayerPos(playerid, pX, pY, pZ);
 		pZ += 5.0;
 
 		SetPlayerPos(playerid, pX, pY, pZ);
-		SetPlayerPos(targetid, pX, pY, pZ + 2.0);
+		SetPlayerPos(targetid, pX, pY, pZ + 2.0);*/
 
 		TogglePlayerControllable(playerid, false);
 		TogglePlayerControllable(targetid, false);
@@ -47135,6 +47185,7 @@ CMD:swapseats(playerid, const params[])
 	}
 	return 1;
 }
+
 forward public SwapSeatsTimer(playerid, vehicleid, seat);
 public SwapSeatsTimer(playerid, vehicleid, seat)
 {
