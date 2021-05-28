@@ -243,7 +243,7 @@ new TrackingTrain[MAX_PLAYERS];
 new TrackingTrainTimer[MAX_PLAYERS];
 
 new carDriverNPC[MAX_DRIVER_NPC] = {INVALID_VEHICLE_ID, ...};
-new carOwnerNPC[MAX_DRIVER_NPC];
+new carOwnerNPC[MAX_DRIVER_NPC] = {INVALID_VEHICLE_ID, ...};
 
 GetNearestTrain(playerid){
 
@@ -12090,7 +12090,7 @@ public OnGameModeInit()
 		FCNPC_SetVirtualWorld(carDriverNPC[n], 50);
 		SetPlayerVirtualWorld(carDriverNPC[n], 50);
 
-		carDriverNPC[n] = INVALID_VEHICLE_ID;
+		carOwnerNPC[n] = INVALID_VEHICLE_ID;
 		IsNPC[carDriverNPC[n]] = true;
 		PlayerInfo[carDriverNPC[n]][LoggedIn] = true;
 		PlayerInfo[carDriverNPC[n]][Admin] = 1337;
@@ -15428,6 +15428,16 @@ public FCNPC_OnDestroy(npcid){
 	return 1;
 }
 
+resetDriverNPCs(){
+	for(new npc = 0 ; npc < MAX_DRIVER_NPC ; npc++){
+		FCNPC_RemoveFromVehicle(carDriverNPC[npc]);
+		FCNPC_SetVirtualWorld(carDriverNPC[npc], 50);
+		SetPlayerVirtualWorld(carDriverNPC[npc], 50);
+		FCNPC_SetPosition(carDriverNPC[npc], 923.9569, -1018.0994, 107.5781);
+		carOwnerNPC[npc] = INVALID_VEHICLE_ID;		
+	}
+}
+
 public FCNPC_OnReachDestination(npcid)
 {
 	new npc = -1;
@@ -15452,7 +15462,7 @@ public FCNPC_OnReachDestination(npcid)
 		new modelid = GetVehicleModel(vid);
 		SendClientMessageEx(playerid, COLOR_GREEN, "[DRIVER]{FFFFFF} Your %s has been delivered to your position.", GetVehicleNameFromModel(modelid));
 	}
-	carDriverNPC[npc] = INVALID_VEHICLE_ID;
+	carOwnerNPC[npc] = INVALID_VEHICLE_ID;
 	return 1;
 }
 
@@ -30433,7 +30443,7 @@ RewardBestClan()
 StopGame(reason)
 {
 	//printf("StopGame ran: StopGame(%d)", reason);
-
+	resetDriverNPCs();
 	if(RoundCount == 3){
 		foreach(new p : Player){
 			if(PlayerInfo[p][Donator] > 0 && TempFugChance[p] != 0.0)
@@ -37693,7 +37703,7 @@ CMD:vfind(playerid, const params[])
 				new id = -1;
 				for(new n = 0; n < MAX_DRIVER_NPC; n++)
 				{
-					if(carDriverNPC[n] == INVALID_VEHICLE_ID)
+					if(carOwnerNPC[n] == INVALID_VEHICLE_ID)
 					{
 						id = n;
 						break;
@@ -37705,6 +37715,7 @@ CMD:vfind(playerid, const params[])
 					SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
 					return 1;
 				}
+				carOwnerNPC[id] = playerid;
 				FCNPC_SetVirtualWorld(carDriverNPC[id], 0);
 				SetPlayerVirtualWorld(carDriverNPC[id], 0);
 				FCNPC_PutInVehicle(carDriverNPC[id], gameVehicle[playerid], 0);
