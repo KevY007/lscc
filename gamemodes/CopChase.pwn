@@ -12090,6 +12090,7 @@ public OnGameModeInit()
 		FCNPC_SetVirtualWorld(carDriverNPC[n], 50);
 		SetPlayerVirtualWorld(carDriverNPC[n], 50);
 
+		carDriverNPC[n] = INVALID_VEHICLE_ID;
 		IsNPC[carDriverNPC[n]] = true;
 		PlayerInfo[carDriverNPC[n]][LoggedIn] = true;
 		PlayerInfo[carDriverNPC[n]][Admin] = 1337;
@@ -15451,6 +15452,7 @@ public FCNPC_OnReachDestination(npcid)
 		new modelid = GetVehicleModel(vid);
 		SendClientMessageEx(playerid, COLOR_GREEN, "[DRIVER]{FFFFFF} Your %s has been delivered to your position.", GetVehicleNameFromModel(modelid));
 	}
+	carDriverNPC[npc] = INVALID_VEHICLE_ID;
 	return 1;
 }
 
@@ -37651,69 +37653,73 @@ CMD:vfind(playerid, const params[])
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Dispatch informed that your vehicle is totalled.");
 		return 1;
 	}
+
 	if(dist < 500.0)
 	{
 		SetPlayerCheckpoint(playerid, vPos[0], vPos[1], vPos[2], 5.0);
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
 	}
-	else if(dist >= 500.0 && PlayerInfo[playerid][InsideTp] == -1)
+	else
 	{
-		/*
-			here, I thought of these two ways but no idea which one is better, so I gave you the option to choose between them.
-			someoneDriving = only if someone is driving the vehicle then NPC cannot deliver the vehicle.
-			someoneInCar = if anyone is in the vehicle, then NPC won't be spawned inside the vehicle and then cannot deliver (because it will be odd if ).
-		*/
-		new bool:someoneDriving = false/*, bool:someoneInCar = false*/;
-		foreach(new i : Player)
+		if(PlayerInfo[playerid][InsideTp] == -1)
 		{
-			if(GetPlayerVehicleID(i) == gameVehicle[playerid])
+			/*
+				here, I thought of these two ways but no idea which one is better, so I gave you the option to choose between them.
+				someoneDriving = only if someone is driving the vehicle then NPC cannot deliver the vehicle.
+				someoneInCar = if anyone is in the vehicle, then NPC won't be spawned inside the vehicle and then cannot deliver (because it will be odd if ).
+			*/
+			new bool:someoneDriving = false/*, bool:someoneInCar = false*/;
+			foreach(new i : Player)
 			{
-				if(GetPlayerVehicleSeat(i) == 0)
+				if(GetPlayerVehicleID(i) == gameVehicle[playerid])
 				{
-					someoneDriving = true;
-					break;
+					if(GetPlayerVehicleSeat(i) == 0)
+					{
+						someoneDriving = true;
+						break;
+					}
 				}
+				/*if(GetPlayerVehicleID(i) == gameVehicle[playerid])
+				{
+					someoneInCar = true;
+					break;
+				}*/
 			}
-			/*if(GetPlayerVehicleID(i) == gameVehicle[playerid])
-			{
-				someoneInCar = true;
-				break;
-			}*/
-		}
-		if(someoneDriving)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is driving your vehicle and he is far away, cannot deliver it.");
-		//if(someoneInCar)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is in your vehicle, therefore it cannot be delivered to you.");
+			if(someoneDriving)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is driving your vehicle and he is far away, cannot deliver it.");
+			//if(someoneInCar)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is in your vehicle, therefore it cannot be delivered to you.");
 
-		if(IsPlayerInAnyVehicle(playerid))
-		{
-			new id = -1;
-			for(new n = 0; n < MAX_DRIVER_NPC; n++)
+			if(IsPlayerInAnyVehicle(playerid))
 			{
-				if(carDriverNPC[n] == INVALID_VEHICLE_ID)
+				new id = -1;
+				for(new n = 0; n < MAX_DRIVER_NPC; n++)
 				{
-					id = n;
-					break;
+					if(carDriverNPC[n] == INVALID_VEHICLE_ID)
+					{
+						id = n;
+						break;
+					}
 				}
+				if(id == -1)
+				{
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed to deliver vehicle to your location.");
+					SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
+					return 1;
+				}
+				FCNPC_SetVirtualWorld(carDriverNPC[id], 0);
+				SetPlayerVirtualWorld(carDriverNPC[id], 0);
+				FCNPC_PutInVehicle(carDriverNPC[id], gameVehicle[playerid], 0);
+				SetVehicleParamsEx(gameVehicle[playerid], 1, 1, 0, 1, 0, 0, 0);
+				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Your %s is far away, it will be delivered to your location soon. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
+				FCNPC_GoToPlayer(carDriverNPC[id], playerid, FCNPC_MOVE_TYPE_DRIVE, FCNPC_MOVE_SPEED_AUTO, FCNPC_MOVE_MODE_MAPANDREAS, FCNPC_MOVE_PATHFINDING_AUTO, 10.0, true, 0.0, 1.5, 250);
 			}
-			if(id == -1)
+			else
 			{
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed to deliver vehicle to your location.");
+				SetPlayerCheckpoint(playerid, vPos[0], vPos[1], vPos[2], 5.0);
 				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
-				return 1;
-			}
-			FCNPC_SetVirtualWorld(carDriverNPC[id], 0);
-			SetPlayerVirtualWorld(carDriverNPC[id], 0);
-			FCNPC_PutInVehicle(carDriverNPC[id], gameVehicle[playerid], 0);
-			SetVehicleParamsEx(gameVehicle[playerid], 1, 1, 0, 1, 0, 0, 0);
-			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Your %s is far away, it will be delivered to your location soon. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
-			FCNPC_GoToPlayer(carDriverNPC[id], playerid, FCNPC_MOVE_TYPE_DRIVE, FCNPC_MOVE_SPEED_AUTO, FCNPC_MOVE_MODE_MAPANDREAS, FCNPC_MOVE_PATHFINDING_AUTO, 10.0, true, 0.0, 1.5, 250);
+			}	
 		}
-		else
-		{
-			SetPlayerCheckpoint(playerid, vPos[0], vPos[1], vPos[2], 5.0);
-			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
-		}
+		else return SendClientMessageEx(playerid, COLOR_ACMD, "[BAD SIGNAL]{FFFFFF} You are in an interior, get outside first so you can find your vehicle location.");
 	}
-	else	return SendClientMessageEx(playerid, COLOR_ACMD, "[BAD SIGNAL]{FFFFFF} You are in an interior, get outside first so you can find your vehicle location.");
 	return 1;
 }
 
