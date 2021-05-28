@@ -10020,9 +10020,11 @@ SavePlayer(playerid, bool:disconnect = false)
 
 	mysql_tquery(Database, DB_Query);
 
-	static DB_Query1[2048] = "";
-	mysql_format(Database, DB_Query1, sizeof(DB_Query1), "UPDATE `Accounts` SET `QuestProgress1` = %d, `QuestProgress2` = %d, `QuestProgress3` = %d, `QuestProgress4` = %d  WHERE `ID` = %d", QuestProgress[playerid][0], QuestProgress[playerid][1], QuestProgress[playerid][2], QuestProgress[playerid][3], PlayerInfo[playerid][ID]);
-	mysql_tquery(Database, DB_Query1);
+	new questSaveQuery[256], questStr[128];
+	format(questStr, sizeof(questStr), "%d|%d|%d|%d", QuestProgress[playerid][0], QuestProgress[playerid][1], QuestProgress[playerid][2], QuestProgress[playerid][3]);
+
+	mysql_format(Database, questSaveQuery, sizeof(questSaveQuery), "UPDATE `Accounts` SET `QuestProgress` = '%e' WHERE `ID` = %d", questStr, PlayerInfo[playerid][ID]);
+	mysql_tquery(Database, questSaveQuery);
 
 	for(new p = 0; p < MAX_PLAYER_TOY_SLOTS; p++)
 	{
@@ -12412,6 +12414,22 @@ public OnGameModeInit()
 				`CarsUnlocked` varchar(1024) NOT NULL DEFAULT '0|', \
 				`WarWins` int(11) NOT NULL DEFAULT '0', \
 				PRIMARY KEY (`ID`))", false);
+
+		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `codes` ( \
+				`ID` int(11) AUTO_INCREMENT, \
+				`Code` char(19) NOT NULL, \
+				`RewardType` int(10) NOT NULL, \
+				`RewardValue` int(10) NOT NULL, \
+				`Uses` int(10) NOT NULL", false);
+
+		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Damages` ( \
+				`WeaponID` int(11) NOT NULL DEFAULT '0', \
+				`Damage` FLOAT NOT NULL DEFAULT '0', \
+				`Penetration` FLOAT NOT NULL DEFAULT '0', \
+				`DistanceMultiplier` FLOAT NOT NULL DEFAULT '1', \
+				`HeadAddon` FLOAT NOT NULL DEFAULT '10', \
+				`LimbsAddon` FLOAT NOT NULL DEFAULT '-5', \
+				`beanbagDist` FLOAT NOT NULL DEFAULT '0'", false);
 
         mysql_query(Database, "CREATE TABLE IF NOT EXISTS `IPWhitelist` ( \
         		`Note` char(127) NOT NULL, \
@@ -33209,6 +33227,26 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					}
 					RoundKills[playerid][weaponid]++;
 					RoundKills[playerid][35]++;
+
+					new bool:incQuest[5] = false;
+					switch(weaponid)
+					{
+						case 22..24: PlayerInfo[playerid][PistolKills]++, incQuest[0] = true;	
+						case 25..27: PlayerInfo[playerid][ShotgunKills]++, incQuest[1] = true;
+						case 28, 29, 32: PlayerInfo[playerid][SMGKills]++, incQuest[2] = true;
+						case 30, 31: PlayerInfo[playerid][RifleKills]++, incQuest[3] = true;
+						case 33, 34: PlayerInfo[playerid][SniperKills]++, incQuest[4] = true;
+					}
+					
+					switch(QuestContent[0])
+					{
+						case QUEST_PISTOL:	if(incQuest[0]) QuestInfo[playerid][PistolKills]++, QuestProgress[playerid][0]++;
+						case QUEST_SHOTGUN: if(incQuest[1])	QuestInfo[playerid][ShotgunKills]++, QuestProgress[playerid][0]++;
+						case QUEST_SMG: if(incQuest[2])	QuestInfo[playerid][SMGKills]++, QuestProgress[playerid][0]++;
+						case QUEST_ASSAULT: if(incQuest[3])	QuestInfo[playerid][AssaultKills]++, QuestProgress[playerid][0]++;
+						case QUEST_RIFLE: if(incQuest[4])	QuestInfo[playerid][RifleKills]++, QuestProgress[playerid][0]++;
+						case QUEST_ANYWEAP: QuestInfo[playerid][AnyWeapons]++, QuestProgress[playerid][0]++;
+					}
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);					
 					ShowPlayerRewards(playerid, "+1 SCORE~n~+5 TOKENS~n~+0.4% FUG. CHANCE", 3000);
@@ -33247,6 +33285,25 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					}
 					RoundKills[playerid][weaponid]++;
 					RoundKills[playerid][35]++;
+					new bool:incQuest[5] = false;
+					switch(weaponid)
+					{
+						case 22..24: PlayerInfo[playerid][PistolKills]++, incQuest[0] = true;	
+						case 25..27: PlayerInfo[playerid][ShotgunKills]++, incQuest[1] = true;
+						case 28, 29, 32: PlayerInfo[playerid][SMGKills]++, incQuest[2] = true;
+						case 30, 31: PlayerInfo[playerid][RifleKills]++, incQuest[3] = true;
+						case 33, 34: PlayerInfo[playerid][SniperKills]++, incQuest[4] = true;
+					}
+					
+					switch(QuestContent[0])
+					{
+						case QUEST_PISTOL: if(incQuest[0])	QuestInfo[playerid][PistolKills]++, QuestProgress[playerid][0]++;
+						case QUEST_SHOTGUN: if(incQuest[1])	QuestInfo[playerid][ShotgunKills]++, QuestProgress[playerid][0]++;
+						case QUEST_SMG: if(incQuest[2])	QuestInfo[playerid][SMGKills]++, QuestProgress[playerid][0]++;
+						case QUEST_ASSAULT: if(incQuest[3])	QuestInfo[playerid][AssaultKills]++, QuestProgress[playerid][0]++;
+						case QUEST_RIFLE: if(incQuest[4])	QuestInfo[playerid][RifleKills]++, QuestProgress[playerid][0]++;
+						case QUEST_ANYWEAP: QuestInfo[playerid][AnyWeapons]++, QuestProgress[playerid][0]++;
+					}
 					PlayerInfo[playerid][Score]++;
 					GivePlayerTokens(playerid, 5);
 					ShowPlayerRewards(playerid, "+1 SCORE~n~+5 TOKENS~n~+0.4% FUG. CHANCE", 3000);
@@ -52837,7 +52894,9 @@ stock RestartQuests()
 	mysql_format(Database, DB_Query4, sizeof(DB_Query4), "UPDATE `QuestData` SET `QuestName` = '%e', `QuestGoal` = %d, `QuestID` = %d WHERE `ID` = 4", string3, goal3, qid3);
 	mysql_tquery(Database, DB_Query4);
 
- 	mysql_format(Database, DB_Query5, sizeof(DB_Query5), "UPDATE `Accounts` SET `QuestProgress1` = 0, `QuestProgress2` = 0, `QuestProgress3` = 0, `QuestProgress4` = 0");
+ 	new questStr[32];
+	format(questStr, sizeof(questStr), "0|0|0|0");
+	mysql_format(Database, DB_Query5, sizeof(DB_Query5), "UPDATE `Accounts` SET `QuestProgress` = '%e'", questStr);
 	mysql_tquery(Database, DB_Query5);
 	foreach(new i : Player)
 	{
@@ -55871,99 +55930,47 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "GrantFugitive", loadgrantfug);
 		PlayerInfo[playerid][GrantFugitive] = (loadgrantfug == 1);
 
-		cache_get_value_name_int(0, "QuestProgress1", QuestProgress[playerid][0]);
-        cache_get_value_name_int(0, "QuestProgress2", QuestProgress[playerid][1]);
-        cache_get_value_name_int(0, "QuestProgress3", QuestProgress[playerid][2]);
-        cache_get_value_name_int(0, "QuestProgress4", QuestProgress[playerid][3]);
+		new QuestProgressStr[128], QuestVal[4][4];
+		cache_get_value_name(0, "QuestProgress", QuestProgressStr, 128);
+		strexplode(QuestVal, QuestProgressStr, "|");
+		for(new i = 0; i < 4; i++)
+		{
+			QuestProgress[playerid][i] = strval(QuestVal[i]);
+		}
 		
-		if(QuestContent[0] == QUEST_PISTOL)
+		switch(QuestContent[0])
 		{
-			QuestInfo[playerid][PistolKills] = QuestProgress[playerid][0];
+			case QUEST_PISTOL: QuestInfo[playerid][PistolKills] = QuestProgress[playerid][0];
+			case QUEST_SHOTGUN: QuestInfo[playerid][ShotgunKills] = QuestProgress[playerid][0];
+			case QUEST_SMG: QuestInfo[playerid][SMGKills] = QuestProgress[playerid][0];
+			case QUEST_ASSAULT: QuestInfo[playerid][AssaultKills] = QuestProgress[playerid][0];
+			case QUEST_RIFLE: QuestInfo[playerid][RifleKills] = QuestProgress[playerid][0];
+			case QUEST_ANYWEAP: QuestInfo[playerid][AnyWeapons] = QuestProgress[playerid][0];
 		}
-		else if(QuestContent[0] == QUEST_SHOTGUN)
+		switch(QuestContent[1])
 		{
-			QuestInfo[playerid][ShotgunKills] = QuestProgress[playerid][0] ;
+			case QUEST_ESCAPES: QuestInfo[playerid][Escapes] = QuestProgress[playerid][1];
+			case QUEST_ARRESTS: QuestInfo[playerid][Arrests] = QuestProgress[playerid][1];
+			case QUEST_JAMMERS: QuestInfo[playerid][Jammers] = QuestProgress[playerid][1];
+			case QUEST_MVPS: QuestInfo[playerid][MVPs] = QuestProgress[playerid][1];
+			case QUEST_TACKLES: QuestInfo[playerid][Tackles] = QuestProgress[playerid][1];
+			case QUEST_CARBOMB: QuestInfo[playerid][CarbombKills] = QuestProgress[playerid][1];
 		}
-		else if(QuestContent[0] == QUEST_SMG)
+		switch(QuestContent[2])
 		{
-			QuestInfo[playerid][SMGKills] = QuestProgress[playerid][0];
+			case QUEST_GAMEWINS: QuestInfo[playerid][GameWins] = QuestProgress[playerid][2];
+			case QUEST_DMKILLS: QuestInfo[playerid][DMKills] = QuestProgress[playerid][2];
+			case QUEST_KILLSTREAK: QuestInfo[playerid][QKillstreak] = QuestProgress[playerid][2];
+			case QUEST_ROBCAR: QuestInfo[playerid][CarsRobbed] = QuestProgress[playerid][2];
+			case QUEST_ROBINT: QuestInfo[playerid][InteriorsRobbed] = QuestProgress[playerid][2];
+			case QUEST_MVPINROW: QuestInfo[playerid][MVPInRow] = 0, QuestProgress[playerid][2] = 0;
 		}
-		else if(QuestContent[0] == QUEST_ASSAULT)
+		switch(QuestContent[3])
 		{
-			QuestInfo[playerid][AssaultKills] = QuestProgress[playerid][0];
-		}
-		else if(QuestContent[0] == QUEST_RIFLE)
-		{
-			QuestInfo[playerid][RifleKills] = QuestProgress[playerid][0];
-		}
-		else if(QuestContent[0] == QUEST_ANYWEAP)
-		{
-			QuestInfo[playerid][AnyWeapons] = QuestProgress[playerid][0];
-		}
-		if(QuestContent[1] == QUEST_ESCAPES)
-		{
-			QuestInfo[playerid][Escapes] = QuestProgress[playerid][1];
-		}
-		else if(QuestContent[1] == QUEST_ARRESTS)
-		{
-			QuestInfo[playerid][Arrests] = QuestProgress[playerid][1];
-		}
-		else if(QuestContent[1] == QUEST_JAMMERS)
-		{
-			QuestInfo[playerid][Jammers] = QuestProgress[playerid][1];
-		}
-		else if(QuestContent[1] == QUEST_MVPS)
-		{
-			QuestInfo[playerid][MVPs] = QuestProgress[playerid][1];
-		}
-		else if(QuestContent[1] == QUEST_TACKLES)
-		{
-			QuestInfo[playerid][Tackles] = QuestProgress[playerid][1];
-		}
-		else if(QuestContent[1] == QUEST_CARBOMB)
-		{
-			QuestInfo[playerid][CarbombKills] = QuestProgress[playerid][1];
-		}
-		if(QuestContent[2] == QUEST_GAMEWINS)
-		{
-			QuestInfo[playerid][GameWins] = QuestProgress[playerid][2];
-		}
-		else if(QuestContent[2] == QUEST_DMKILLS)
-		{
-			QuestInfo[playerid][DMKills] = QuestProgress[playerid][2];
-		}
-		else if(QuestContent[2] == QUEST_KILLSTREAK)
-		{
-			QuestInfo[playerid][QKillstreak] = QuestProgress[playerid][2];
-		}
-		else if(QuestContent[2] == QUEST_ROBCAR)
-		{
-			QuestInfo[playerid][CarsRobbed] = QuestProgress[playerid][2];
-		}
-		else if(QuestContent[2] == QUEST_ROBINT)
-		{
-			QuestInfo[playerid][InteriorsRobbed] = QuestProgress[playerid][2];
-		}
-		else if(QuestContent[2] == QUEST_MVPINROW)
-		{
-			QuestProgress[playerid][2] = 0;
-			QuestInfo[playerid][MVPInRow] = 0;
-		}
-		if(QuestContent[3] == QUEST_RACE)
-		{
-			QuestInfo[playerid][WinRace] = QuestProgress[playerid][3];
-		}
-		else if(QuestContent[3] == QUEST_BOUNTY)
-		{
-			QuestInfo[playerid][CompleteBounty] = QuestProgress[playerid][3];
-		}
-		else if(QuestContent[3] == QUEST_REVIVE)
-		{
-			QuestInfo[playerid][Revive] = QuestProgress[playerid][3];
-		}
-		else if(QuestContent[3] == QUEST_COPSKILLED)
-		{
-			QuestInfo[playerid][CopsKilled] = QuestProgress[playerid][3];
+			case QUEST_RACE: QuestInfo[playerid][WinRace] = QuestProgress[playerid][3];
+			case QUEST_BOUNTY: QuestInfo[playerid][CompleteBounty] = QuestProgress[playerid][3];
+			case QUEST_REVIVE: QuestInfo[playerid][Revive] = QuestProgress[playerid][3];
+			case QUEST_COPSKILLED: QuestInfo[playerid][CopsKilled] = QuestProgress[playerid][3];
 		}
 
 
