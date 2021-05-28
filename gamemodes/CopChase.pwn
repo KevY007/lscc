@@ -242,7 +242,7 @@ new RobbingTrain[MAX_PLAYERS];
 new TrackingTrain[MAX_PLAYERS];
 new TrackingTrainTimer[MAX_PLAYERS];
 
-new carDriverNPC[MAX_DRIVER_NPC] = {INVALID_VEHICLE_ID, ...};
+new carDriverNPC[MAX_DRIVER_NPC] = {INVALID_PLAYER_ID, ...};
 new carOwnerNPC[MAX_DRIVER_NPC] = {INVALID_VEHICLE_ID, ...};
 
 GetNearestTrain(playerid){
@@ -15456,7 +15456,23 @@ public FCNPC_OnReachDestination(npcid)
 	FCNPC_SetVirtualWorld(carDriverNPC[npc], 50);
 	SetPlayerVirtualWorld(carDriverNPC[npc], 50);
 	FCNPC_SetPosition(carDriverNPC[npc], 923.9569, -1018.0994, 107.5781);
-	new playerid = carOwnerNPC[npc];
+	new playerid = -1;
+	foreach(new i : Player)
+	{
+		if(gameVehicle[i] == carOwnerNPC[npc])
+		{
+			playerid = carOwnerNPC[npc];
+			break;
+		}
+	}
+	if(playerid == -1)
+	{
+		FCNPC_RemoveFromVehicle(carDriverNPC[npc]);
+		FCNPC_SetVirtualWorld(carDriverNPC[npc], 50);
+		SetPlayerVirtualWorld(carDriverNPC[npc], 50);
+		FCNPC_SetPosition(carDriverNPC[npc], 923.9569, -1018.0994, 107.5781);
+		carOwnerNPC[npc] = INVALID_VEHICLE_ID;
+	}
 	if(IsPlayerConnected(playerid) && gameVehicle[playerid] == vid)
 	{
 		new modelid = GetVehicleModel(vid);
@@ -37703,7 +37719,7 @@ CMD:vfind(playerid, const params[])
 				new id = -1;
 				for(new n = 0; n < MAX_DRIVER_NPC; n++)
 				{
-					if(carOwnerNPC[n] == INVALID_VEHICLE_ID)
+					if(carOwnerNPC[n] != INVALID_VEHICLE_ID)
 					{
 						id = n;
 						break;
@@ -37715,7 +37731,7 @@ CMD:vfind(playerid, const params[])
 					SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
 					return 1;
 				}
-				carOwnerNPC[id] = playerid;
+				carOwnerNPC[id] = gameVehicle[playerid];
 				FCNPC_SetVirtualWorld(carDriverNPC[id], 0);
 				SetPlayerVirtualWorld(carDriverNPC[id], 0);
 				FCNPC_PutInVehicle(carDriverNPC[id], gameVehicle[playerid], 0);
@@ -49415,7 +49431,7 @@ CMD:beanbagdist(playerid, const params[])
 	if(sscanf(params, "f", dist))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] beanbagdist [distance (default 10.0)]");
 	if(dist < 2.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Distance cannot be lower than 2.0");
 	beanbagDistance = dist;
-	SendAdminMessage(sprintf("Management %s has changed beanbag distance to %0.1f", dist));
+	SendAdminMessage(sprintf("Management %s has changed beanbag distance to %0.1f", PlayerName(playerid), dist));
 
 	new beanbagQuery[128];
 	mysql_format(Database, beanbagQuery, sizeof(beanbagQuery), "UPDATE `Damages` SET `beanbagDist` = %f WHERE `WeaponID` = 25", dist);
