@@ -12038,6 +12038,9 @@ bool:IsTrainRobGood(playerid){
 
 public OnGameModeInit()
 {
+	MapAndreas_Init(MAP_ANDREAS_MODE_FULL);
+	CA_Init();
+
 	HideAllLabels = false;
 	RoundCount = 0;
 
@@ -37653,7 +37656,7 @@ CMD:vfind(playerid, const params[])
 		SetPlayerCheckpoint(playerid, vPos[0], vPos[1], vPos[2], 5.0);
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
 	}
-	else if(dist >= 500.0 && PlayerInfo[playerid][InsideTp] != -1)
+	else if(dist >= 500.0 && PlayerInfo[playerid][InsideTp] == -1)
 	{
 		/*
 			here, I thought of these two ways but no idea which one is better, so I gave you the option to choose between them.
@@ -37702,7 +37705,7 @@ CMD:vfind(playerid, const params[])
 			FCNPC_PutInVehicle(carDriverNPC[id], gameVehicle[playerid], 0);
 			SetVehicleParamsEx(gameVehicle[playerid], 1, 1, 0, 1, 0, 0, 0);
 			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Your %s is far away, it will be delivered to your location soon. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
-			FCNPC_GoToPlayer(carDriverNPC[id], playerid, FCNPC_MOVE_TYPE_AUTO, FCNPC_MOVE_SPEED_AUTO, FCNPC_MOVE_MODE_AUTO, FCNPC_MOVE_PATHFINDING_AUTO, 10.0, true, 0.0, 1.5, 250);
+			FCNPC_GoToPlayer(carDriverNPC[id], playerid, FCNPC_MOVE_TYPE_DRIVE, FCNPC_MOVE_SPEED_AUTO, FCNPC_MOVE_MODE_MAPANDREAS, FCNPC_MOVE_PATHFINDING_AUTO, 10.0, true, 0.0, 1.5, 250);
 		}
 		else
 		{
