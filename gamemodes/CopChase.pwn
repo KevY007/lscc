@@ -15502,6 +15502,11 @@ public OnGameModeExit()
 		PilotNPCs[pilot] = INVALID_PLAYER_ID;
 		PilotPlaybackCycle[pilot] = 0;
 	}
+	for(new n = 0; n < MAX_DRIVER_NPC; n++)
+	{
+		FCNPC_Destroy(carDriverNPC[n]);
+		carOwnerNPC[n] = INVALID_VEHICLE_ID;
+	}
 	// FCNPC STUFF END	
 
 	foreach(new p : Player)
