@@ -49397,7 +49397,7 @@ CMD:beanbagdist(playerid, const params[])
 	beanbagDistance = dist;
 	SendAdminMessage(sprintf("Management %s has changed beanbag distance to %0.1f", dist));
 
-	new beanbagQuery[64];
+	new beanbagQuery[128];
 	mysql_format(Database, beanbagQuery, sizeof(beanbagQuery), "UPDATE `Damages` SET `beanbagDist` = %f WHERE `WeaponID` = 25", dist);
 	mysql_tquery(Database, beanbagQuery);
 	return 1;
