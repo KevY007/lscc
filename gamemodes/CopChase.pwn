@@ -316,6 +316,7 @@ new bool:LockUnlockKey[MAX_PLAYERS];
 new bool:MegaphoneKey[MAX_PLAYERS];
 
 
+new Float:beanbagDistance;
 new bool:h_drivebying[MAX_PLAYERS];
 new bool:Spawning[MAX_PLAYERS];
 new bool:NametagStatus[MAX_PLAYERS];
@@ -749,6 +750,11 @@ LoadWeaponDamages(){
 			cache_get_value_name_float(i, "DistanceMultiplier", W_DMG[i][W_DistMultiplier]);
 			cache_get_value_name_float(i, "HeadAddon", W_DMG[i][W_HeadAddon]);
 			cache_get_value_name_float(i, "LimbsAddon", W_DMG[i][W_LimbsAddon]);
+
+			if(W_DMG[i][W_WeaponID] == 25)
+			{
+				cache_get_value_name_float(i, "beanbagDist", beanbagDistance);
+			}
 		}
 	}
 	cache_delete(wdmgcache);
@@ -34134,13 +34140,13 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 								return 0;
 							}
 
-							new Float:dist = 10.5;
+							new Float:dist = beanbagDistance;
 							switch(weaponid)
 							{
-								case 23: dist = 7.5;
+								case 23: dist = beanbagDistance - 3.0;
 								case 25: 
 								{
-									dist = 8.5;
+									dist = beanbagDistance - 2.0;
 									if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 2.5;
 									if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 2.5;
 								}
@@ -37590,7 +37596,7 @@ CMD:vfind(playerid, const params[])
 		SetPlayerCheckpoint(playerid, vPos[0], vPos[1], vPos[2], 5.0);
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
 	}
-	else if(dist >= 500.0 && PlayerInfo[playerid][InsideTp] == -1)
+	else if(dist >= 500.0 && PlayerInfo[playerid][InsideTp] != -1)
 	{
 		/*
 			here, I thought of these two ways but no idea which one is better, so I gave you the option to choose between them.
@@ -49322,6 +49328,21 @@ CMD:bombdebug(playerid, const params[])
 
 	BOMB_TIME = minmembers;
 	SendAdminMessage(sprintf("Management %s has changed bomb time to %d.", PlayerName(playerid, true), minmembers), 5);
+	return 1;
+}
+
+CMD:beanbagdist(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
+	new Float:dist;
+	if(sscanf(params, "f", dist))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] beanbagdist [distance (default 10.0)]");
+	if(dist < 2.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Distance cannot be lower than 2.0");
+	beanbagDistance = dist;
+	SendAdminMessage(sprintf("Management %s has changed beanbag distance to %0.1f", dist));
+
+	new beanbagQuery[64];
+	mysql_format(Database, beanbagQuery, sizeof(beanbagQuery), "UPDATE `Damages` SET `beanbagDist` = %f WHERE `WeaponID` = 25", dist);
+	mysql_tquery(Database, beanbagQuery);
 	return 1;
 }
 
