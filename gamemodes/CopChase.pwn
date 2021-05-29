@@ -2355,7 +2355,8 @@ enum ePlayerData
 	SnakeCam,
 	pSnakeCam,
 	SnakeInterior,
-	tagColor
+	tagColor, 
+	CreatedAt
 };
 new RoundCount;
 new Float:TempFugChance[MAX_PLAYERS];
@@ -9835,6 +9836,8 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name(0, "LoadoutsUnlocked", PlayerInfo[playerid][LoadoutsUnlocked], 1024);
 		cache_get_value_name(0, "ToysUnlocked", PlayerInfo[playerid][ToysUnlocked], 1024);
 
+		cache_get_value_name(0, "Created_At", PlayerInfo[playerid][CreatedAt], 64);
+
 		cache_unset_active();
 		cache_delete(cache);
 	}
@@ -9932,6 +9935,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Bounty:[%d]  Arrests:[%d]  Escapes:[%d]  Clan:[%s]", PlayerInfo[playerid][Bounty], PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], cName);
 	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Assault Rifle Extra Ammo:[%d]  Deagle/Shotgun Extra Ammo:[%d]  Sniper Extra Ammo:[%d]", PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SniperAmmoBought]);
 	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Interiors Robbed:[%d] Cars Robbed:[%d] MVPs:[%d]", PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][MVPs]);
+	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Create At [%s]", PlayerInfo[playerid][CreatedAt]);
 
 	SendClientMessageEx(toshow, COLOR_STATS, "| Admin |  Muted:[%s]  Mute Time Left:[%d]  Last Mute Reason:[%s]", (PlayerInfo[playerid][Muted] >= 1) ? ("Yes") : ("No"), PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	SendClientMessageEx(toshow, COLOR_STATS, "| Admin |  Jailed:[%s]  Jail Time Left:[%d]  Last Jail Reason:[%s]", (PlayerInfo[playerid][Jailed] >= 1) ? ("Yes") : ("No"), PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason]);
@@ -55885,9 +55889,9 @@ Dialog:REGISTER(playerid, response, listitem, inputtext[])
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "INSERT INTO `Accounts` (`Name`, `Password`, `Salt`, `Score`, `Kills`, `Deaths`, `SkinCop`, `SkinFugitive`, `Admin`, \
 		`Donator`, `Tokens`, `LobbySkin`, `Banned`, `BanTime`, `Banner`, `IP`, `BanDate`, `BanReason`, `Jailed`, `JailTimeLeft`, `JailReason`, `CopCar`, `FugitiveCar`, \
 		`Muted`, `MuteTimeLeft`, `MuteReason`, `Warns`, `Language`, `DJ`, `Namechanges`, `LastWarnReason`, `SkinsUnlocked`, `CarsUnlocked`, `ToysUnlocked`, \
-		`PlayTime`, `AdminPin`, `Arrests`, `Escapes`, `DeagleShotgunAmmo`, `RifleAmmo`, `SniperAmmo`, `SpecialFlags`) \
+		`PlayTime`, `AdminPin`, `Arrests`, `Escapes`, `DeagleShotgunAmmo`, `RifleAmmo`, `SniperAmmo`, `SpecialFlags`, `Created_At`) \
 		VALUES ('%e', '%e', '%e', %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, '%e', '%e', '%e', '%e', %d, %d, '%e', %d, %d, %d, %d, '%e', %d, %d, %d, %d, '%e', '%e', '%e', '%e', \
-		%f, %d, %d, %d, %d, %d, %d, %d)", PlayerName(playerid, false), PlayerInfo[playerid][Password], PlayerInfo[playerid][Salt], \
+		%f, %d, %d, %d, %d, %d, %d, %d, NOW())", PlayerName(playerid, false), PlayerInfo[playerid][Password], PlayerInfo[playerid][Salt], \
 		PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 		PlayerInfo[playerid][Admin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Tokens], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], \
 		PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], PlayerInfo[playerid][IP], PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], \
