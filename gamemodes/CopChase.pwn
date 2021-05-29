@@ -872,8 +872,8 @@ new NumberOfReports = 0;
 #define REPORT_DELETE_TIME 120000 // Time after which the report will be cleared (in ms).
 
 
-new bool:GameModifier[10];
-new GameModifierTime[10];
+new bool:GameModifier[11];
+new GameModifierTime[11];
 #define		MONSTER_MODE  0
 #define		DOUBLE_HP  1
 #define		ONE_HP  2
@@ -884,6 +884,7 @@ new GameModifierTime[10];
 #define		NEED_FOR_SPEED  7
 #define		STRANGER_DANGER 8
 #define		AMOGUS_MODE 9
+#define		CHAOS_MODE 10
 
 GetModifierName(mod)
 {
@@ -900,6 +901,7 @@ GetModifierName(mod)
 		case NEED_FOR_SPEED: format(name, 24, "Need for Speed");
 		case STRANGER_DANGER: format(name, 24, "Stranger Danger");
 		case AMOGUS_MODE: format(name, 24, "Amogus Mode");
+		case CHAOS_MODE: format(name, 24, "Chaos Mode");
 	}
 	return name;
 }
@@ -1059,6 +1061,20 @@ ToggleGameModifier(playerid, mod)
 	}
 	else if(mod == AMOGUS_MODE)
 	{ 
+		GameModifier[AMOGUS_MODE] = !GameModifier[AMOGUS_MODE]; 
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		if(GameModifier[AMOGUS_MODE] == true)
+		{
+			GameModifierTime[AMOGUS_MODE] = 3;
+		}
+		#if defined dcconnector_included
+		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "ON" : "OFF");
+		#endif
+		
+		return 1;
+	}
+	else if(mod == CHAOS_MODE)
+	{
 		GameModifier[AMOGUS_MODE] = !GameModifier[AMOGUS_MODE]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF");
 		if(GameModifier[AMOGUS_MODE] == true)
@@ -2409,6 +2425,7 @@ new fugitiveShownCount = 0;
 new fugitiveShownTick = 0;
 new gameStartTick = 0;
 new Cooldown[MAX_PLAYERS];
+new lastSeenCooldown[MAX_PLAYERS];
 new NOSCooldown[MAX_PLAYERS];
 new CarCmdCooldown[MAX_PLAYERS];
 
@@ -16046,6 +16063,34 @@ CMD:loginhistory(playerid, const params[])
   	return 1;
 }
 
+CMD:lastseen(playerid, const params[])
+{
+	if(gettime() < lastSeenCooldown[playerid])  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait before using this command again!");
+	new name[128];
+	if(sscanf(params, "s[128]", name))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] lastseen [playerName]");
+
+	new Query[128];
+	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", name);
+	new Cache:lastSeen = mysql_query(Database, Query);
+
+	if(cache_num_rows())
+	{
+		new namez[24], lastLogin[48];
+		cache_get_value_name(0, "Name", namez, 24);
+		cache_get_value_name(0, "Last_Login", lastLogin, 48);
+		cache_delete(lastSeen);
+
+		SendClientMessageEx(playerid, COLOR_GREEN, "[SERVER]{FFFFFF} %s last seen was at %s.", namez, lastLogin);
+	}
+	else
+	{
+		cache_delete(lastSeen);
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} No account with that name was found.");
+	}
+	lastSeenCooldown[playerid] = gettime() + 5;
+	return 1;
+}
+
 new WatchingAllAdminLogs[MAX_PLAYERS];
 
 forward public OnPlayerViewLogs(playerid, table[], page);
@@ -24625,7 +24670,7 @@ public OnPlayerLogin(playerid)
 	gpci(playerid, PlayerInfo[playerid][GPCI], 41);
 	
 	new Query[256];
-	mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `IP` = '%e', `GPCI` = '%e' WHERE `ID` = %d", PlayerInfo[playerid][IP], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][ID]);
+	mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `IP` = '%e', `GPCI` = '%e', `Last_Login` = NOW() WHERE `ID` = %d", PlayerInfo[playerid][IP], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][ID]);
 	mysql_tquery(Database, Query);
 
 	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM `Accounts` WHERE `ID` = %d", PlayerInfo[playerid][ID]);
@@ -39774,186 +39819,198 @@ GiveFugitiveWeapons(f)
 
 GiveCopWeapons(c)
 {
+	new extraDglShotAmmo = PlayerInfo[c][DeagleShotgunAmmoBought] / 2;
+	new extraRifleAmmo = PlayerInfo[c][RifleAmmoBought];
+	new extraSniperAmmo = PlayerInfo[c][SniperAmmoBought];
 	new driveGun = 0;
 	if(gameMap != GMAP_HOODDEF)
 	{
-		if(c != President)
+		if(GameModifier[CHAOS_MODE])
 		{
-			new extraDglShotAmmo = PlayerInfo[c][DeagleShotgunAmmoBought] / 2;
-			new extraRifleAmmo = PlayerInfo[c][RifleAmmoBought];
-			new extraSniperAmmo = PlayerInfo[c][SniperAmmoBought];
-			switch(PlayerInfo[c][Donator])
+			new heavy = randomEx(0, 2);
+			switch(heavy)
 			{
-				case 1: 
-				{
-					extraDglShotAmmo += 30;
-					extraRifleAmmo += 60;
-					extraSniperAmmo += 1;
-				}
-				case 2: 
-				{
-					extraDglShotAmmo += 60;
-					extraRifleAmmo += 120;
-					extraSniperAmmo += 4;
-				}
-				case 3: 
-				{
-					extraDglShotAmmo += 80;
-					extraRifleAmmo += 150;
-					extraSniperAmmo += 7;
-				}
-				case 4:
-				{
-					extraDglShotAmmo += 150;
-					extraRifleAmmo += 500;
-					extraSniperAmmo += 10;
-				}
-				case 5:
-				{
-					extraDglShotAmmo += 175;
-					extraRifleAmmo += 550;
-					extraSniperAmmo += 13;				
-				}
+				case 0: GivePlayerWeapon(c, 38, 5000); // Minigun
+				case 1: GivePlayerWeapon(c, 35, 100); // Rocket Launcher
+				case 2: GivePlayerWeapon(c, 36, 100); // Heat Seeker Rocket Launcher
 			}
-
-			if(!HasUnlockedLoadout(c, PlayerInfo[c][LoadoutCop])) PlayerInfo[c][LoadoutCop] = 0;
-
-			//GivePlayerWeapon(c, 3, 1);
-			//GivePlayerWeapon(c, 42, 500);
-			switch(PlayerInfo[c][LoadoutCop])
+		}
+		else
+		{
+			if(c != President)
 			{
-				case -1:
+				switch(PlayerInfo[c][Donator])
 				{
-					switch(PlayerInfo[c][CustomLoadoutCop][0])
+					case 1: 
 					{
-						case 1: GivePlayerWeapon(c, 24, 25 + extraDglShotAmmo);
-						case 2: GivePlayerWeapon(c, 23, 99 + extraDglShotAmmo);
-						case 3: GivePlayerWeapon(c, 32, 99 + extraDglShotAmmo);
-						case 4: GivePlayerWeapon(c, 28, 99 + extraDglShotAmmo);
-						case 5: GivePlayerWeapon(c, 22, 99 + extraDglShotAmmo);
+						extraDglShotAmmo += 30;
+						extraRifleAmmo += 60;
+						extraSniperAmmo += 1;
 					}
-					switch(PlayerInfo[c][CustomLoadoutCop][1])
+					case 2: 
 					{
-						case 1: GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
-						case 2: 
+						extraDglShotAmmo += 60;
+						extraRifleAmmo += 120;
+						extraSniperAmmo += 4;
+					}
+					case 3: 
+					{
+						extraDglShotAmmo += 80;
+						extraRifleAmmo += 150;
+						extraSniperAmmo += 7;
+					}
+					case 4:
+					{
+						extraDglShotAmmo += 150;
+						extraRifleAmmo += 500;
+						extraSniperAmmo += 10;
+					}
+					case 5:
+					{
+						extraDglShotAmmo += 175;
+						extraRifleAmmo += 550;
+						extraSniperAmmo += 13;				
+					}
+				}
+
+				if(!HasUnlockedLoadout(c, PlayerInfo[c][LoadoutCop])) PlayerInfo[c][LoadoutCop] = 0;
+
+				//GivePlayerWeapon(c, 3, 1);
+				//GivePlayerWeapon(c, 42, 500);
+				switch(PlayerInfo[c][LoadoutCop])
+				{
+					case -1:
+					{
+						switch(PlayerInfo[c][CustomLoadoutCop][0])
+						{
+							case 1: GivePlayerWeapon(c, 24, 25 + extraDglShotAmmo);
+							case 2: GivePlayerWeapon(c, 23, 99 + extraDglShotAmmo);
+							case 3: GivePlayerWeapon(c, 32, 99 + extraDglShotAmmo);
+							case 4: GivePlayerWeapon(c, 28, 99 + extraDglShotAmmo);
+							case 5: GivePlayerWeapon(c, 22, 99 + extraDglShotAmmo);
+						}
+						switch(PlayerInfo[c][CustomLoadoutCop][1])
+						{
+							case 1: GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+							case 2: 
+							{
+								GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
+								if(gameDriveby)	driveGun = 31;
+							}
+							case 3:
+							{
+								GivePlayerWeapon(c, 30, 60 + extraRifleAmmo);
+								if(gameDriveby)	driveGun = 30;
+							}
+							case 4: GivePlayerWeapon(c, 29, 60 + extraRifleAmmo);
+							case 5: GivePlayerWeapon(c, 27, 80 + (extraDglShotAmmo / 2));
+							case 6: GivePlayerWeapon(c, 26, 35 + (extraDglShotAmmo / 2));
+						}
+						switch(PlayerInfo[c][CustomLoadoutCop][2])
+						{
+							case 1: GivePlayerWeapon(c, 33, 10 + extraSniperAmmo);
+							case 2: GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+							case 3: 
+							{
+								BeanbagBullets[c] += 3;
+								ShowInfoBox(c, "Custom Loadout", "You have received +3 beanbag bullets.", 2);
+							}
+							case 5:
+							{
+								PlayerInfo[c][STIMBullets]++;
+								PlayerInfo[c][UsingSTIMBullets] = false;
+								ShowInfoBox(c, "Stim Pistol", "You have a stim pistol, /reload to use it.", 3);
+							}
+						}
+						switch(PlayerInfo[c][CustomLoadoutCop][3])
+						{
+							case 3: AC_SetPlayerArmour(c, GameModifier[ONE_HP] == false ? 255.0 : 0.0);
+							case 4: 
+							{
+								PlayerInfo[c][STIMBullets]++;
+								PlayerInfo[c][UsingSTIMBullets] = false;
+								ShowInfoBox(c, "Stim Pistol", "You have a stim pistol, /reload to use it.", 3);
+							}
+						}
+					}
+					case 4:
+					{
+						GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+						GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
+						GivePlayerWeapon(c, 33, 10 + extraSniperAmmo);
+
+						if(gameDriveby) driveGun = 33;
+					}
+					case 5:
+					{
+						GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
+						GivePlayerWeapon(c, 27, 100 + (extraDglShotAmmo / 2));
+
+						if(gameDriveby) driveGun = 27;
+					}
+					case 6:
+					{
+						GivePlayerWeapon(c, 25, 30 + extraDglShotAmmo);
+						GivePlayerWeapon(c, 23, 99 + extraDglShotAmmo);
+
+						if(gameDriveby) driveGun = 25;
+					}
+					case 7:
+					{
+						GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
+						GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
+						GivePlayerWeapon(c, 29, 120 + extraRifleAmmo);
+
+						if(gameDriveby) driveGun = 29;
+					}
+					case 10:
+					{
+						if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(c, 255.0);
+						else AC_SetPlayerArmour(c, 0.0);
+						GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
+						GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
+
+						if(gameDriveby) driveGun = 25;
+					}
+					case 12:
+					{
+						GivePlayerWeapon(c, 24, 20 + extraDglShotAmmo);
+						GivePlayerWeapon(c, 29, 150);
+						PlayerInfo[c][DefuseKits] = 1;
+						SendClientMessage(c, COLOR_POWDERBLUE, ">>{ffffff} You have a bomb vest and will take significantly less damage from carbombs!");
+						if(gameDriveby) driveGun = 29;
+					}
+					default:
+					{
+						GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
+						GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+						
+						if(useDonorM4[c] == true && PlayerInfo[c][Donator] >= 1)
 						{
 							GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
-							if(gameDriveby)	driveGun = 31;
+							if(gameDriveby == true) driveGun = 31;
 						}
-						case 3:
+						else if(useDonorM4[c] == false && PlayerInfo[c][Donator] >= 1)
 						{
-							GivePlayerWeapon(c, 30, 60 + extraRifleAmmo);
-							if(gameDriveby)	driveGun = 30;
-						}
-						case 4: GivePlayerWeapon(c, 29, 60 + extraRifleAmmo);
-						case 5: GivePlayerWeapon(c, 27, 80 + (extraDglShotAmmo / 2));
-						case 6: GivePlayerWeapon(c, 26, 35 + (extraDglShotAmmo / 2));
-					}
-					switch(PlayerInfo[c][CustomLoadoutCop][2])
-					{
-						case 1: GivePlayerWeapon(c, 33, 10 + extraSniperAmmo);
-						case 2: GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
-						case 3: 
+							GivePlayerWeapon(c, 30, 80 + extraRifleAmmo);
+							if(gameDriveby == true) driveGun = 30;				
+						}	
+						else
 						{
-							BeanbagBullets[c] += 3;
-							ShowInfoBox(c, "Custom Loadout", "You have received +3 beanbag bullets.", 2);
-						}
-						case 5:
-						{
-							PlayerInfo[c][STIMBullets]++;
-							PlayerInfo[c][UsingSTIMBullets] = false;
-							ShowInfoBox(c, "Stim Pistol", "You have a stim pistol, /reload to use it.", 3);
-						}
+							GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
+							if(gameDriveby == true) driveGun = 31;				
+						}			
 					}
-					switch(PlayerInfo[c][CustomLoadoutCop][3])
-					{
-						case 3: AC_SetPlayerArmour(c, GameModifier[ONE_HP] == false ? 255.0 : 0.0);
-						case 4: 
-						{
-							PlayerInfo[c][STIMBullets]++;
-							PlayerInfo[c][UsingSTIMBullets] = false;
-							ShowInfoBox(c, "Stim Pistol", "You have a stim pistol, /reload to use it.", 3);
-						}
-					}
-				}
-				case 4:
-				{
-					GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
-					GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
-					GivePlayerWeapon(c, 33, 10 + extraSniperAmmo);
-
-					if(gameDriveby) driveGun = 33;
-				}
-				case 5:
-				{
-					GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
-					GivePlayerWeapon(c, 27, 100 + (extraDglShotAmmo / 2));
-
-					if(gameDriveby) driveGun = 27;
-				}
-				case 6:
-				{
-					GivePlayerWeapon(c, 25, 30 + extraDglShotAmmo);
-					GivePlayerWeapon(c, 23, 99 + extraDglShotAmmo);
-
-					if(gameDriveby) driveGun = 25;
-				}
-				case 7:
-				{
-					GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
-					GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
-					GivePlayerWeapon(c, 29, 120 + extraRifleAmmo);
-
-					if(gameDriveby) driveGun = 29;
-				}
-				case 10:
-				{
-					if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(c, 255.0);
-					else AC_SetPlayerArmour(c, 0.0);
-					GivePlayerWeapon(c, 25, 30 + (extraDglShotAmmo / 2));
-					GivePlayerWeapon(c, 24, 20 + (extraDglShotAmmo / 2));
-
-					if(gameDriveby) driveGun = 25;
-				}
-				case 12:
-				{
-					GivePlayerWeapon(c, 24, 20 + extraDglShotAmmo);
-					GivePlayerWeapon(c, 29, 150);
-					PlayerInfo[c][DefuseKits] = 1;
-					SendClientMessage(c, COLOR_POWDERBLUE, ">>{ffffff} You have a bomb vest and will take significantly less damage from carbombs!");
-					if(gameDriveby) driveGun = 29;
-				}
-				default:
-				{
-					GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
-					GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
-					
-					if(useDonorM4[c] == true && PlayerInfo[c][Donator] >= 1)
-					{
-						GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
-						if(gameDriveby == true) driveGun = 31;
-					}
-					else if(useDonorM4[c] == false && PlayerInfo[c][Donator] >= 1)
-					{
-						GivePlayerWeapon(c, 30, 80 + extraRifleAmmo);
-						if(gameDriveby == true) driveGun = 30;				
-					}	
-					else
-					{
-						GivePlayerWeapon(c, 31, 80 + extraRifleAmmo);
-						if(gameDriveby == true) driveGun = 31;				
-					}			
 				}
 			}
 		}
 	}
 	else
 	{
-		GivePlayerWeapon(c, 24, 50);
-		GivePlayerWeapon(c, 25, 50);
-		GivePlayerWeapon(c, 29, 100);
-		GivePlayerWeapon(c, 30, 200);
-		//GivePlayerWeapon(c, 16, 1);
+		GivePlayerWeapon(c, 24, 50 + extraDglShotAmmo);
+		GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+		GivePlayerWeapon(c, 29, 100 + extraRifleAmmo);
+		GivePlayerWeapon(c, 30, 200 + extraRifleAmmo);
 		if(gameDriveby)	driveGun = 30;
 	}
 	if(driveGun != 0)
@@ -49356,7 +49413,8 @@ ShowGameModifierDialog(playerid)
 	strcat(modsDialog, sprintf("{ffffff}Friendly Fire\t{ffffff}Killing teammates will auto-deduct tokens!\t%s\n", GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Need for Speed\t{ffffff}Spawns cops & fugitives with sports cars (Bullet, Infernus...)!\t%s\n", GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Stranger Danger\t{ffffff}Everyone has masks which can't be taken off! Also, mask IDs are randomized.\t%s\n", GameModifier[STRANGER_DANGER] == true ? "{00ff00}ON" : "{ff0000}OFF"));
-	strcat(modsDialog, sprintf("{bfff47}Amogus Mode\t{ffffff}All players will have random Among Us skin.\t%s", GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{bfff47}Amogus Mode\t{ffffff}All players will have random Among Us skin.\t%s\n", GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{ffffff}Chaos Mode\t{ffffff}Minigun, RPG, Heat Seeker for everyone!\t%s", GameModifier[CHAOS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 
 	Dialog_Show(playerid, D_GAMEMODIFIER, DIALOG_STYLE_TABLIST_HEADERS, "{9999ff}Copchase Modifiers", modsDialog, "Toggle", "Exit");
 
