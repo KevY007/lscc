@@ -2356,7 +2356,7 @@ enum ePlayerData
 	pSnakeCam,
 	SnakeInterior,
 	tagColor, 
-	CreatedAt
+	CreatedAt[64]
 };
 new RoundCount;
 new Float:TempFugChance[MAX_PLAYERS];
