@@ -37806,6 +37806,7 @@ CMD:vfind(playerid, const params[])
 	}
 	else
 	{
+		SendClientMessageToAllEx(-1, "%s is over 500m away from his car", PlayerName(playerid));
 		if(PlayerInfo[playerid][InsideTp] == -1)
 		{
 			/*
@@ -37833,13 +37834,16 @@ CMD:vfind(playerid, const params[])
 			if(someoneDriving)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is driving your vehicle and he is far away, cannot deliver it.");
 			//if(someoneInCar)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is in your vehicle, therefore it cannot be delivered to you.");
 
-			if(IsPlayerInAnyVehicle(playerid))
+			if(!IsPlayerInAnyVehicle(playerid))
 			{
 				new id = -1;
+				SendClientMessageToAllEx(-1, "%s vfind ID is -1 about to start loop", PlayerName(playerid));
 				for(new n = 0; n < MAX_DRIVER_NPC; n++)
-				{
-					if(carOwnerNPC[n] != INVALID_VEHICLE_ID)
+				{					
+					SendClientMessageToAllEx(-1, "CarNPCOwner[%d] is equal to %d", n, carOwnerNPC[n]);
+					if(carOwnerNPC[n] == INVALID_VEHICLE_ID)
 					{
+						SendClientMessageToAllEx(-1, "SENPAI MOMENT");
 						id = n;
 						break;
 					}
