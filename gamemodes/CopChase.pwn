@@ -2809,7 +2809,6 @@ new VehicleSirenObject[3][MAX_VEHICLES];
 new selectionID[MAX_PLAYERS] = 0;
 
 new bool:WheelsMenuOpen[MAX_PLAYERS] = false;
-new bool:IsInTutorial[MAX_PLAYERS] = false;
 
 // LS:CC Daily Quests
 enum questsData
@@ -17955,7 +17954,7 @@ public OnPlayerConnect(playerid)
 	RaceTime[playerid] = 0;
 
 	WheelsMenuOpen[playerid] = false;
-	IsInTutorial[playerid] = false;
+	IsInTutorial[playerid] = -1;
 	watchingAllCmds[playerid] = false;
 	WasInCopchase[playerid] = false;
 	FakeKillCheckOn[playerid] = false;
@@ -24495,7 +24494,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 
 public OnPlayerCommandPerformed(playerid,cmdtext[], success)
 {
-	if(IsInTutorial[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use commands before finishing the tutorial!");
+	if(IsInTutorial[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use commands before finishing the tutorial!");
 
 	PlayerAFK[playerid] = 0;
 	if(strcmp(cmdtext, "/changepass", true, 10) && strcmp(cmdtext, "/anany_sikerim_orospu_cocugu", true, 10) && strcmp(cmdtext, "o") && (strcmp(cmdtext, "/iamabot", true, 6) && !Iter_Contains(Bots, playerid)))
@@ -24914,7 +24913,6 @@ public OnPlayerLogin(playerid)
 		PlayerInfo[playerid][AutoJoin] = false;
 
 		ShowPlayerTutorial(playerid, 1); // starting tutorial
-		IsInTutorial[playerid] = true;
 		SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Please read this short tutorial before continuing!");
 		SendClientMessage(playerid, COLOR_YELLOW, "[TUTORIAL]{ffff88} Click NEXT to switch pages and close the tutorial.");
 	}
@@ -28771,7 +28769,6 @@ CMD:donorperks(playerid)
 
 CMD:tutorial(playerid)
 {
-	IsInTutorial[playerid] = true;
 	ShowPlayerTutorial(playerid, 1);
 	SendClientMessage(playerid, COLOR_ACMD, "[#]{ffffff} Click NEXT to switch pages and close the tutorial.");
 	return 1;
@@ -42228,33 +42225,30 @@ public OnPlayerClickTextDraw(playerid, Text:clickedid)
 		{
 			HideWheels(playerid);
 		}
-		if(IsInTutorial[playerid])
+		if(IsInTutorial[playerid] != -1)
 		{
-			ShowPlayerTutorial(playerid, 1);
+			ShowPlayerTutorial(playerid, 0);
 			SendClientMessage(playerid, COLOR_RED, "YOU MUST READ THE TUTORIAL!");
 		}
 	}
-	if(clickedid == TutorialPanel1[18])
-	{
-		ShowPlayerTutorial(playerid, 2);
-	}
-	if(clickedid == TutorialPanel2[18])
-	{
-		CloseTutorialPanel(playerid);
-		if(PlayerInfo[playerid][HasReadTutorial] == false)
-		{
-			PlayerInfo[playerid][HasReadTutorial] = true;
-			IsInTutorial[playerid] = false;
-			CancelSelectTextDraw(playerid);
-			HideIntroTextdraws(playerid);
-
-			if(PlayerInfo[playerid][FugitiveSkin] == 264)
-				ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
+	if(IsInTutorial[playerid] != -1){
+		if(IsInTutorial[playerid] != 5){
+			ShowPlayerTutorial(playerid, IsInTutorial[playerid]+1);
 		}
-		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Thank you for reading the tutorial!");	
-		IsInTutorial[playerid] = false;
-		CancelSelectTextDraw(playerid);	
+		else{
+			CloseTutorialPanel(playerid);
+			if(PlayerInfo[playerid][HasReadTutorial] == false)
+			{
+				PlayerInfo[playerid][HasReadTutorial] = true;
+				CancelSelectTextDraw(playerid);
+				HideIntroTextdraws(playerid);
 
+				if(PlayerInfo[playerid][FugitiveSkin] == 264)
+					ShowModelSelectionMenu(playerid, DefaultFugiSkins, "Default Fugitive Skin");
+			}
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Thank you for reading the tutorial!");	
+			CancelSelectTextDraw(playerid);				
+		}
 	}
 }
 
