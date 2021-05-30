@@ -17081,6 +17081,12 @@ CMD:rpm(playerid, const params[])
 
 public OnPlayerText(playerid, text[])
 {
+	if(IsInTutorial[playerid] != -1)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot talk before finishing the tutorial!");
+		return 0;
+	}
+
 	PlayerAFK[playerid] = 0;
 	if(playerWounded[playerid] >= 2)
 	{
@@ -24494,7 +24500,11 @@ public OnPlayerRegister(playerid, corrupt_check)
 
 public OnPlayerCommandPerformed(playerid,cmdtext[], success)
 {
-	if(IsInTutorial[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use commands before finishing the tutorial!");
+	if(IsInTutorial[playerid] != -1)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use commands before finishing the tutorial!");
+		return 0;
+	}
 
 	PlayerAFK[playerid] = 0;
 	if(strcmp(cmdtext, "/changepass", true, 10) && strcmp(cmdtext, "/anany_sikerim_orospu_cocugu", true, 10) && strcmp(cmdtext, "o") && (strcmp(cmdtext, "/iamabot", true, 6) && !Iter_Contains(Bots, playerid)))
@@ -24521,6 +24531,12 @@ public OnPlayerCommandPerformed(playerid,cmdtext[], success)
 
 public OnPlayerCommandReceived(playerid,cmdtext[])
 {
+	if(IsInTutorial[playerid] != -1)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use commands before finishing the tutorial!");
+		return 0;
+	}
+
 	if(GetTickCount() - PlayerInfo[playerid][lastCmdTick] < 500 && PlayerInfo[playerid][lastCmdTick] != 0)
 	{
 	    if(PlayerInfo[playerid][Admin] < 1 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
