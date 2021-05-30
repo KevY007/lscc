@@ -1076,7 +1076,7 @@ ToggleGameModifier(playerid, mod)
 	else if(mod == CHAOS_MODE)
 	{
 		GameModifier[CHAOS_MODE] = !GameModifier[CHAOS_MODE]; 
-		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF");
+		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[CHAOS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF");
 		if(GameModifier[CHAOS_MODE] == true)
 		{
 			GameModifierTime[CHAOS_MODE] = 3;
@@ -27285,8 +27285,8 @@ CMD:ocheckplayer(playerid, const params[])
 CMD:aunban(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new targetid[129];
-	if(!sscanf(params, "s[129]", targetid))
+	new targetid[128];
+	if(!sscanf(params, "s[128]", targetid))
 	{
 	    new matches = 0;
         new string[256];
@@ -27296,7 +27296,7 @@ CMD:aunban(playerid, const params[])
 	    mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", targetid);
 	    cache = mysql_query(Database, Query);
 	     
-	    if (cache_num_rows())
+	    if(cache_num_rows())
 	    {
 			new id = -1, lIP[64], lGPCI[64], name[MAX_PLAYER_NAME];
 			cache_get_value_name_int(0, "ID", id);
@@ -27310,7 +27310,7 @@ CMD:aunban(playerid, const params[])
 			{
 				return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (%d) is higher admin than you!", name, id), cache_delete(cache);
 			}*/
-			strreplace(name, "_", " ");
+			//strreplace(name, "_", " ");
 			//if(PlayerInfo[playerid][Admin] >= 3 && cLevel < PlayerInfo[playerid][Admin]) SendClientMessageEx(playerid, COLOR_WHITE, "Accounts on the IP: %s", lIP);
 			if(GPCIBanCheck == 1)
 				mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `IP` = '%e' OR GPCI = '%e'", lIP, lGPCI);
@@ -27325,28 +27325,13 @@ CMD:aunban(playerid, const params[])
 			
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
-				new accid = 0, banned = 0, banner[MAX_PLAYER_NAME], reason[128];
+				new accid = 0, banned = 0, banner[MAX_PLAYER_NAME], reason[128], ip[17];
+				cache_get_value_name(i, "IP", ip);
 				cache_get_value_name(i, "Name", name, MAX_PLAYER_NAME);
 				cache_get_value_name(i, "Banner", banner, MAX_PLAYER_NAME);
 				cache_get_value_name(i, "BanReason", reason, 128);
 				cache_get_value_name_int(i, "Banned", banned);
 				cache_get_value_name_int(i, "ID", accid);
-
-				if(GPCIBanCheck == 1)
-				{
-					new ip[17];
-					cache_get_value_name(i, "IP", ip);
-
-					new sploded[3][4], splodedEx[3][4];
-					strexplode(sploded, ip, ".");
-					strexplode(splodedEx, lIP, ".");
-					if( ( (!strcmp(sploded[0], splodedEx[0]) && !strcmp(sploded[1], splodedEx[1])) || 
-						(strlen(sploded[0]) < 1 || 
-						strlen(splodedEx[0]) < 1) ) == false )
-					{	
-						continue;
-					}
-				}
 
 				/*cache_get_value_name_int(i, "Admin", cLevel);
 				if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "An admin on that IP/GPCI is on higher level than you, you cannot go through"), cache_delete(cache);
@@ -27547,7 +27532,7 @@ CMD:obanas(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new target[128], adminName[128], reason[256];
 	if(sscanf(params, "s[128]s[128]s[256]", target, adminName, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] obanas [playerName] [adminName] [reason]");
-	if(GetPlayerIDFromName(target))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Player is online, use /banas instead.");
+	if(GetPlayerIDFromName(target) != INVALID_PLAYER_ID)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Player is online, use /banas instead.");
 	new banAs[128];
 	mysql_format(Database, banAs, sizeof banAs, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", target);
 	new Cache:playerCac = mysql_query(Database, banAs, true);
@@ -39698,7 +39683,7 @@ GiveFugitiveWeapons(f)
 			{
 				case 0: GivePlayerWeapon(f, 38, 5000); // Minigun
 				case 1: GivePlayerWeapon(f, 35, 100); // Rocket Launcher
-				case 2: GivePlayerWeapon(f, 36, 100); // Heat Seeker Rocket Launcher
+				case 2: GivePlayerWeapon(f, 37, 100); // Flamethrower
 			}
 		}
 		else
@@ -39915,8 +39900,9 @@ GiveCopWeapons(c)
 			{
 				case 0: GivePlayerWeapon(c, 38, 5000); // Minigun
 				case 1: GivePlayerWeapon(c, 35, 100); // Rocket Launcher
-				case 2: GivePlayerWeapon(c, 36, 100); // Heat Seeker Rocket Launcher
+				case 2: GivePlayerWeapon(c, 37, 100); // Flamethrower
 			}
+			GivePlayerWeapon(c, 16, 25);
 		}
 		else
 		{
