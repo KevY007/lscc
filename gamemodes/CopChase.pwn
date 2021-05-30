@@ -16079,7 +16079,7 @@ CMD:lastseen(playerid, const params[])
 		cache_get_value_name(0, "Last_Login", lastLogin, 48);
 		cache_delete(lastSeen);
 
-		SendClientMessageEx(playerid, COLOR_GREEN, "[SERVER]{FFFFFF} %s last seen was at %s.", namez, lastLogin);
+		SendClientMessageEx(playerid, COLOR_GREEN, "[SERVER]{FFFFFF} %s was last seen at %s.", namez, lastLogin);
 	}
 	else
 	{
@@ -17014,7 +17014,7 @@ CMD:pm(playerid, const params[])
 
 	if(PlayerInfo[playerid][Admin] == 0 || PlayerInfo[playerid][Anonymous] == true)
 	{
-   		SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from %s(ID:%d):%s ))", PlayerName(playerid, true), playerid, iText);
+   		SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from %s(ID:%d): %s ))", PlayerName(playerid, true), playerid, iText);
 	}
 	else SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from {FF9900}%s(ID:%d){FFDC18}: %s ))", PlayerName(playerid, true), playerid, iText);
 
@@ -27542,6 +27542,73 @@ CMD:ipban(playerid, const params[])
 	return 1;
 }
 
+CMD:obanas(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new target[128], adminName[128], reason[256];
+	if(sscanf(params, "s[128]s[128]s[256]", target, adminName, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] obanas [playerName] [adminName] [reason]");
+	if(GetPlayerIDFromName(target))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Player is online, use /banas instead.");
+	new banAs[128];
+	mysql_format(Database, banAs, sizeof banAs, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", target);
+	new Cache:playerCac = mysql_query(Database, banAs, true);
+
+	new accid, name[24], aLevel, banned, eIP[17];
+	if(cache_num_rows())
+	{
+		cache_get_value_name_int(0, "ID", accid);
+		cache_get_value_name(0, "Name", name, 24);
+		cache_get_value_name(0, "IP", eIP, 17);
+		cache_get_value_name_int(0, "Admin", aLevel);
+		cache_get_value_name_int(0, "Banned", banned);
+
+		cache_delete(playerCac);
+		if(aLevel >= PlayerInfo[playerid][Admin])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot ban this player, he has higher admin level than yours.");
+		if(banned == 1 || banned == 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is already banned.");
+	}
+	else
+	{
+		cache_delete(playerCac);
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} No account with that name was found.");
+	}
+	new banAs2[128];
+	mysql_format(Database, banAs2, sizeof banAs2, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", adminName);
+	new Cache:playerCac2 = mysql_query(Database, banAs2, true);
+
+	new aName[24], aLevel2;
+	if(cache_num_rows())
+	{
+		cache_get_value_name(0, "Name", aName, 24);
+		cache_get_value_name_int(0, "Admin", aLevel2);
+
+		cache_delete(playerCac2);
+		if(aLevel2 != 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s isn't a moderator.", aName);
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Admin name wasn't found in our database.");
+		cache_delete(playerCac2);
+		return 1;
+	}
+	AddToAdminRecordEx(accid, PlayerInfo[playerid][NameBeforeHide], "Offline-IP banned for %s", reason);
+		        
+	new string[512];
+	mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
+	`Banned` = %d, `Banner` = '%e', `BanReason` = '%e', `BanDate` = '%e' WHERE `ID` = %d",\
+	2, aName, reason, TimeDate(), accid);
+
+	mysql_query(Database, string);
+	new prntStr[512];
+	format(prntStr, 512, "AdmCmd: %s was offline-permanently banned by %s, reason: %s", name, ReplaceUnderscores(aName), reason);
+	foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
+	new cmd[128];
+	format(cmd, 128, "banip %s", eIP);
+	SendRconCommand(cmd);
+	Log("oipban", PlayerInfo[playerid][NameBeforeHide], name, "o-ipbanned %s as %s for %s.", name, aName, reason);
+	Log("oipban", name, PlayerInfo[playerid][NameBeforeHide], "O-IPBanned By %s as %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], aName, reason);
+	PlayerInfo[playerid][AdminStats][ADM_BANS]++;
+	return 1;
+}
+
 CMD:banas(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -27551,18 +27618,19 @@ CMD:banas(playerid, const params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]/* && target != playerid*/) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
-	new banAs[256];
+	new banAs[128];
 	mysql_format(Database, banAs, sizeof banAs, "SELECT `Admin` FROM `Accounts` WHERE `Name` = '%e'", adminName);
 	new Cache:banasCache = mysql_query(Database, banAs, true);
 
-	new adminLevel;
+	new aName[24], adminLevel;
 	if(cache_num_rows())
 	{
+		cache_get_value_name(0, "Name", aName, 24);
 		cache_get_value_name_int(0, "Admin", adminLevel);
 
 		cache_delete(banasCache);
 
-		if(adminLevel != 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s isn't a moderator.", adminName);
+		if(adminLevel != 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s isn't a moderator.", aName);
 	}
 	else
 	{
@@ -27571,12 +27639,12 @@ CMD:banas(playerid, const params[])
 		return 1;
 	}
 
-	BanPlayer(adminName, target, reason, true, 0, false, false, PlayerInfo[playerid][Anonymous]);
-	AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "IP-Banned as %s for %s.", adminName, reason);
+	BanPlayer(aName, target, reason, true, 0, false, false, PlayerInfo[playerid][Anonymous]);
+	AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "IP-Banned as %s for %s.", aName, reason);
 	// wanna count the ban for the one who used the command instead of the moderator - tw1tch
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++;
 
-	Log("ipban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "ipbanned %s as %s for %s.", PlayerName(target, true), adminName, reason);	
+	Log("ipban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "ipbanned %s as %s for %s.", PlayerName(target, true), aName, reason);	
 	return 1;
 }
 
@@ -39617,194 +39685,212 @@ CMD:loadout(playerid, const params[])
 
 GiveFugitiveWeapons(f)
 {
+	new extraDglShotAmmo = PlayerInfo[f][DeagleShotgunAmmoBought] / 2;
+	new extraRifleAmmo = PlayerInfo[f][RifleAmmoBought];
+	new extraSniperAmmo = PlayerInfo[f][SniperAmmoBought];
 	new driveGun = 0;
 	if(gameMap != GMAP_HOODDEF)
 	{
-		new extraDglShotAmmo = PlayerInfo[f][DeagleShotgunAmmoBought] / 2;
-		new extraRifleAmmo = PlayerInfo[f][RifleAmmoBought];
-		new extraSniperAmmo = PlayerInfo[f][SniperAmmoBought];
-		switch(PlayerInfo[f][Donator])
+		if(GameModifier[CHAOS_MODE])
 		{
-			case 1: 
+			new heavy = randomEx(0, 2);
+			switch(heavy)
 			{
-				extraDglShotAmmo += 30;
-				extraRifleAmmo += 60;
-				extraSniperAmmo += 1;
-			}
-			case 2: 
-			{
-				extraDglShotAmmo += 60;
-				extraRifleAmmo += 120;
-				extraSniperAmmo += 4;
-			}
-			case 3: 
-			{
-				extraDglShotAmmo += 80;
-				extraRifleAmmo += 150;
-				extraSniperAmmo += 7;
-			}
-			case 4:
-			{
-				extraDglShotAmmo += 150;
-				extraRifleAmmo += 500;
-				extraSniperAmmo += 10;
-			}
-			case 5:
-			{
-				extraDglShotAmmo += 175;
-				extraRifleAmmo += 550;
-				extraSniperAmmo += 13;				
+				case 0: GivePlayerWeapon(f, 38, 5000); // Minigun
+				case 1: GivePlayerWeapon(f, 35, 100); // Rocket Launcher
+				case 2: GivePlayerWeapon(f, 36, 100); // Heat Seeker Rocket Launcher
 			}
 		}
-
-		if(!HasUnlockedLoadout(f, PlayerInfo[f][LoadoutFugitive])) PlayerInfo[f][LoadoutFugitive] = 0;
-		switch(PlayerInfo[f][LoadoutFugitive])
+		else
 		{
-			case -1:
+			switch(PlayerInfo[f][Donator])
 			{
-				switch(PlayerInfo[f][CustomLoadoutFugi][0])
+				case 1: 
 				{
-					case 1: GivePlayerWeapon(f, 24, 25 + extraDglShotAmmo);
-					case 2: GivePlayerWeapon(f, 22, 60 + extraDglShotAmmo);
-					case 3: GivePlayerWeapon(f, 23, 40 + extraDglShotAmmo);
-					case 4: GivePlayerWeapon(f, 32, 60 + extraDglShotAmmo);
-					case 5: GivePlayerWeapon(f, 28, 70 + extraDglShotAmmo);
+					extraDglShotAmmo += 30;
+					extraRifleAmmo += 60;
+					extraSniperAmmo += 1;
 				}
-				switch(PlayerInfo[f][CustomLoadoutFugi][1])
+				case 2: 
 				{
-					case 1: GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
-					case 2: 
-					{
-						GivePlayerWeapon(f, 30, 70 + extraRifleAmmo);
-						if(gameDriveby) driveGun = 30;
-					}
-					case 3: 
-					{
-						GivePlayerWeapon(f, 31, 70 + extraRifleAmmo);
-						if(gameDriveby) driveGun = 31;
-					}
-					case 4: GivePlayerWeapon(f, 29, 60 + extraRifleAmmo);
-					case 5: GivePlayerWeapon(f, 27, 80 + (extraDglShotAmmo / 2));
-					case 6: GivePlayerWeapon(f, 26, 35 + (extraDglShotAmmo / 2));
+					extraDglShotAmmo += 60;
+					extraRifleAmmo += 120;
+					extraSniperAmmo += 4;
 				}
-				switch(PlayerInfo[f][CustomLoadoutFugi][2])
+				case 3: 
 				{
-					case 1: GivePlayerWeapon(f, 33, 10 + extraSniperAmmo);
-					case 2: GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
-					case 3: GivePlayerWeapon(f, 16, 1);
-					case 4: GivePlayerWeapon(f, 18, 1);
-					case 5: 
-					{
-						PlayerInfo[f][CarBomb]++;
-						PlayerInfo[f][CarBombOn] = -1;
-					}
+					extraDglShotAmmo += 80;
+					extraRifleAmmo += 150;
+					extraSniperAmmo += 7;
 				}
-				switch(PlayerInfo[f][CustomLoadoutFugi][3])
+				case 4:
 				{
-					case 1: GivePlayerWeapon(f, 16, 1);
-					case 2: GivePlayerWeapon(f, 18, 1);
-					case 3: 
-					{
-						PlayerInfo[f][CarBomb]++;
-						PlayerInfo[f][CarBombOn] = -1;
-					}
-					case 5: 
-					{
-						PlayerInfo[f][ExplosiveBullets]++;
-						PlayerInfo[f][UsingExplosiveBullets] = false;
-						ShowInfoBox(f, "Explosive Bullet", "You have a special bullet, /reload to use it.", 3);
-					}
-					case 6: 
-					{
-						if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(f, 175.0);
-						else AC_SetPlayerArmour(f, 0.0);
-					}
+					extraDglShotAmmo += 150;
+					extraRifleAmmo += 500;
+					extraSniperAmmo += 10;
+				}
+				case 5:
+				{
+					extraDglShotAmmo += 175;
+					extraRifleAmmo += 550;
+					extraSniperAmmo += 13;				
 				}
 			}
-			case 1:
+
+			if(!HasUnlockedLoadout(f, PlayerInfo[f][LoadoutFugitive])) PlayerInfo[f][LoadoutFugitive] = 0;
+			switch(PlayerInfo[f][LoadoutFugitive])
 			{
-				GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
-				GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
-				GivePlayerWeapon(f, 5, 1);
-				GivePlayerWeapon(f, 18, 1);
+				case -1:
+				{
+					switch(PlayerInfo[f][CustomLoadoutFugi][0])
+					{
+						case 1: GivePlayerWeapon(f, 24, 25 + extraDglShotAmmo);
+						case 2: GivePlayerWeapon(f, 22, 60 + extraDglShotAmmo);
+						case 3: GivePlayerWeapon(f, 23, 40 + extraDglShotAmmo);
+						case 4: GivePlayerWeapon(f, 32, 60 + extraDglShotAmmo);
+						case 5: GivePlayerWeapon(f, 28, 70 + extraDglShotAmmo);
+					}
+					switch(PlayerInfo[f][CustomLoadoutFugi][1])
+					{
+						case 1: GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
+						case 2: 
+						{
+							GivePlayerWeapon(f, 30, 70 + extraRifleAmmo);
+							if(gameDriveby) driveGun = 30;
+						}
+						case 3: 
+						{
+							GivePlayerWeapon(f, 31, 70 + extraRifleAmmo);
+							if(gameDriveby) driveGun = 31;
+						}
+						case 4: GivePlayerWeapon(f, 29, 60 + extraRifleAmmo);
+						case 5: GivePlayerWeapon(f, 27, 80 + (extraDglShotAmmo / 2));
+						case 6: GivePlayerWeapon(f, 26, 35 + (extraDglShotAmmo / 2));
+					}
+					switch(PlayerInfo[f][CustomLoadoutFugi][2])
+					{
+						case 1: GivePlayerWeapon(f, 33, 10 + extraSniperAmmo);
+						case 2: GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
+						case 3: GivePlayerWeapon(f, 16, 1);
+						case 4: GivePlayerWeapon(f, 18, 1);
+						case 5: 
+						{
+							PlayerInfo[f][CarBomb]++;
+							PlayerInfo[f][CarBombOn] = -1;
+						}
+					}
+					switch(PlayerInfo[f][CustomLoadoutFugi][3])
+					{
+						case 1: GivePlayerWeapon(f, 16, 1);
+						case 2: GivePlayerWeapon(f, 18, 1);
+						case 3: 
+						{
+							PlayerInfo[f][CarBomb]++;
+							PlayerInfo[f][CarBombOn] = -1;
+						}
+						case 5: 
+						{
+							PlayerInfo[f][ExplosiveBullets]++;
+							PlayerInfo[f][UsingExplosiveBullets] = false;
+							ShowInfoBox(f, "Explosive Bullet", "You have a special bullet, /reload to use it.", 3);
+						}
+						case 6: 
+						{
+							if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(f, 175.0);
+							else AC_SetPlayerArmour(f, 0.0);
+						}
+					}
+				}
+				case 1:
+				{
+					GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
+					GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
+					GivePlayerWeapon(f, 5, 1);
+					GivePlayerWeapon(f, 18, 1);
 
-				if(gameDriveby) driveGun = 25;
-			}
-			case 2:
-			{
-				if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
-				else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
-				GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
-				GivePlayerWeapon(f, 33, 5 + extraSniperAmmo);
-				GivePlayerWeapon(f, 5, 1);
-				GivePlayerWeapon(f, 18, 1);
+					if(gameDriveby) driveGun = 25;
+				}
+				case 2:
+				{
+					if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
+					else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
+					GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
+					GivePlayerWeapon(f, 33, 5 + extraSniperAmmo);
+					GivePlayerWeapon(f, 5, 1);
+					GivePlayerWeapon(f, 18, 1);
 
-				//if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
-				if(gameDriveby) driveGun = PlayerInfo[f][Donator] && useDonorM4[f] ? 31 : 30;
-			}
-			case 3:
-			{
-				GivePlayerWeapon(f, 32, 130 + (PlayerInfo[f][Donator] >= 2 ? 50 : 0));
-				GivePlayerWeapon(f, 23, 99 + extraDglShotAmmo);
-				GivePlayerWeapon(f, 16, 1);
-				GivePlayerWeapon(f, 5, 1);
+					//if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
+					if(gameDriveby) driveGun = PlayerInfo[f][Donator] && useDonorM4[f] ? 31 : 30;
+				}
+				case 3:
+				{
+					GivePlayerWeapon(f, 32, 130 + (PlayerInfo[f][Donator] >= 2 ? 50 : 0));
+					GivePlayerWeapon(f, 23, 99 + extraDglShotAmmo);
+					GivePlayerWeapon(f, 16, 1);
+					GivePlayerWeapon(f, 5, 1);
 
-				if(gameDriveby) driveGun = 32;
-			}
-			case 8:
-			{
-				if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
-				else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
-				GivePlayerWeapon(f, 23, 99 + extraDglShotAmmo);
-				GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
-				PlayerInfo[f][CarBomb] = 1;
-				PlayerInfo[f][CarBombOn] = -1;
+					if(gameDriveby) driveGun = 32;
+				}
+				case 8:
+				{
+					if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
+					else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
+					GivePlayerWeapon(f, 23, 99 + extraDglShotAmmo);
+					GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
+					PlayerInfo[f][CarBomb] = 1;
+					PlayerInfo[f][CarBombOn] = -1;
 
-				if(gameDriveby) driveGun = 30;
-			}
-			case 9:
-			{
-				GivePlayerWeapon(f, 31, 90 + extraRifleAmmo);
-				GivePlayerWeapon(f, 28, 100 + (PlayerInfo[f][Donator] >= 2 ? 50 : 0));
-				GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
-				PlayerInfo[f][CarBomb] = 1;
-				PlayerInfo[f][CarBombOn] = -1;
+					if(gameDriveby) driveGun = 30;
+				}
+				case 9:
+				{
+					GivePlayerWeapon(f, 31, 90 + extraRifleAmmo);
+					GivePlayerWeapon(f, 28, 100 + (PlayerInfo[f][Donator] >= 2 ? 50 : 0));
+					GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
+					PlayerInfo[f][CarBomb] = 1;
+					PlayerInfo[f][CarBombOn] = -1;
 
-				if(gameDriveby) driveGun = 31;
-			}
-			case 11:
-			{
-				if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(f, 255.0);
-				else AC_SetPlayerArmour(f, 0.0);
-				GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
-				GivePlayerWeapon(f, 24, 20 + (extraDglShotAmmo / 2));
+					if(gameDriveby) driveGun = 31;
+				}
+				case 11:
+				{
+					if(!GameModifier[ONE_HP]) AC_SetPlayerArmour(f, 255.0);
+					else AC_SetPlayerArmour(f, 0.0);
+					GivePlayerWeapon(f, 25, 30 + (extraDglShotAmmo / 2));
+					GivePlayerWeapon(f, 24, 20 + (extraDglShotAmmo / 2));
 
-				if(gameDriveby) SetPlayerArmedWeapon(f, 25);
-			}
-			default:
-			{
-				GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
-				GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
+					if(gameDriveby) SetPlayerArmedWeapon(f, 25);
+				}
+				default:
+				{
+					GivePlayerWeapon(f, 24, 99 + extraDglShotAmmo);
+					GivePlayerWeapon(f, 25, 25 + extraDglShotAmmo);
 
-				if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
-				else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
+					if(PlayerInfo[f][Donator] && useDonorM4[f] == true) { GivePlayerWeapon(f, 31, 90 + extraRifleAmmo); }
+					else { GivePlayerWeapon(f, 30, 90 + extraRifleAmmo); }
 
-				//if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
-				if(gameDriveby) driveGun = PlayerInfo[f][Donator] && useDonorM4[f] ? 31 : 30;
+					//if(gameDriveby) SetPlayerArmedWeapon(f, (PlayerInfo[f][Donator] && useDonorM4[f]) ? 31 : 30);
+					if(gameDriveby) driveGun = PlayerInfo[f][Donator] && useDonorM4[f] ? 31 : 30;
+				}
 			}
 		}
 	}
 	else
 	{
-		GivePlayerWeapon(f, 24, 50);
-		GivePlayerWeapon(f, 25, 50);
-		GivePlayerWeapon(f, 29, 100);
-		GivePlayerWeapon(f, 30, 200);
+		GivePlayerWeapon(f, 24, 50 + extraDglShotAmmo);
+		GivePlayerWeapon(f, 25, 50 + extraDglShotAmmo);
+		GivePlayerWeapon(f, 29, 100 + extraRifleAmmo);
+		GivePlayerWeapon(f, 30, 200 + extraRifleAmmo);
 		//GivePlayerWeapon(f, 16, 1);	
 		if(gameDriveby)	driveGun = 30;
 	}
-	if(driveGun != 0)
+	if(driveGun != 0 && gameDriveby)
 	{
+		if(IsPlayerInAnyVehicle(f))
+		{
+			new vid = GetPlayerVehicleID(f);
+			if(GetPlayerVehicleSeat(f) != 0 && DBStatus[vid] == false)	SetPlayerArmedWeapon(f, 0);
+		}
 		if(GetPlayerState(f) == PLAYER_STATE_PASSENGER)
 		{
 			SetPlayerArmedWeaponEx(f, driveGun);
@@ -40005,7 +40091,7 @@ GiveCopWeapons(c)
 	else
 	{
 		GivePlayerWeapon(c, 24, 50 + extraDglShotAmmo);
-		GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+		GivePlayerWeapon(c, 25, 50 + extraDglShotAmmo);
 		GivePlayerWeapon(c, 29, 100 + extraRifleAmmo);
 		GivePlayerWeapon(c, 30, 200 + extraRifleAmmo);
 		if(gameDriveby)	driveGun = 30;
