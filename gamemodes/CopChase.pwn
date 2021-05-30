@@ -1075,11 +1075,11 @@ ToggleGameModifier(playerid, mod)
 	}
 	else if(mod == CHAOS_MODE)
 	{
-		GameModifier[AMOGUS_MODE] = !GameModifier[AMOGUS_MODE]; 
+		GameModifier[CHAOS_MODE] = !GameModifier[CHAOS_MODE]; 
 		SendClientMessageToAllEx(COLOR_POWDERBLUE, "[GAME MODIFIER]{ffffff} %s %s has turned game modifier {ffff00}\"%s\" %s{ffffff}!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF");
-		if(GameModifier[AMOGUS_MODE] == true)
+		if(GameModifier[CHAOS_MODE] == true)
 		{
-			GameModifierTime[AMOGUS_MODE] = 3;
+			GameModifierTime[CHAOS_MODE] = 3;
 		}
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "ON" : "OFF");
