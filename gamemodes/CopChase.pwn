@@ -23005,6 +23005,9 @@ AFKCheck(playerid)
 			{
 				if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][LoginTick]) > 2500 && PlayerInfo[playerid][LoginTick] != 0 && !Iter_Contains(Bots, playerid))
 				{
+					// fuck the spamming no sense
+					if(!IsPlayerConnected(playerid))	return 1;
+					if(!strcmp(PlayerName(playerid), "Unknown Player"))	return 1;
 					SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for too long!");
 					SendAdminMessage(sprintf("%s has been kicked for being AFK for too long.", PlayerName(playerid, true)));
 					Kick(playerid);
