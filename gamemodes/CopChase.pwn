@@ -21479,7 +21479,7 @@ CMD:doorknock(playerid, const params[])
 	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] doorknock <PlayerID> {ff0000}| {ffffff}This command plays realistic door knocking for players.");
 	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
 
-	PlayAudioStreamForPlayer(id, "http://0.0.0.0/tb/0/d4/crazy_realistic_knocking_sound_troll_twitch_streamers_mp3_84803.mp3");
+	PlayAudioStreamForPlayer(id, "https://iradeo.com/stream/165150.pls");
 	return 1;
 }
 
