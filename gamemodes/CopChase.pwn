@@ -21477,6 +21477,7 @@ CMD:doorknock(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	new id;
 	if(sscanf(params, "u", id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[USAGE] doorknock <PlayerID> {ff0000}| {ffffff}This command plays realistic door knocking for players.");
+	if(!IsPlayerConnected(id) || PlayerInfo[id][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "Invalid player id.");
 	if(PlayerInfo[id][Admin] >= PlayerInfo[playerid][Admin] && playerid != id) return SendClientMessageEx(playerid, COLOR_ACMD, "Soon, my nigga, soon...");
 
 	PlayAudioStreamForPlayer(id, "https://iradeo.com/stream/165150.pls");
@@ -54582,7 +54583,7 @@ CMD:cmds(playerid)
    	}
    	if(PlayerInfo[playerid][Donator] >= 4)
    	{
-   		strcat(cmdStr, "\n\n{9DB7C9}[Platinum Donator]{FFFFFF} /selfrevive");
+   		strcat(cmdStr, "\n\n{9DB7C9}[Platinum Donator]{FFFFFF} /selfrevive /ctc");
    	}
 
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MANAGETELEPORTS))
