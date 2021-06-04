@@ -2255,6 +2255,7 @@ enum ePlayerData
 	bool:InParkour,
 	bool:StreamerMode,
 	bool:TogglePM,
+	bool:DMSpec,
 	CarsUnlocked[1024],
 	SkinsUnlocked[1024],
 	ToysUnlocked[1024],
@@ -10004,9 +10005,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SniperAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
 	PlayerInfo[playerid][WeeklyKills]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `DMSpectate` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
-	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, AutoBuyMask[playerid] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][_2FA_Enabled] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0);
+	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, AutoBuyMask[playerid] == true ? 1 : 0, PlayerInfo[playerid][DMSpec] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][_2FA_Enabled] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0);
 
 	new eCustomLoadoutStr[128];
 	format(eCustomLoadoutStr, sizeof eCustomLoadoutStr, 
@@ -17988,6 +17989,7 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][PauseWeaponAC] = 0;
 	PlayerInfo[playerid][LastPMFrom] = -1;
 	PlayerInfo[playerid][LastTeam] = -1;
+	PlayerInfo[playerid][DMSpec] = false;
 
 	warID[playerid] = -1;
 	for(new i = 0 ; i < MAX_WARS ; i++)
@@ -24438,6 +24440,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][RifleKills] = 0;
 	PlayerInfo[playerid][SniperKills] = 0;
 	PlayerInfo[playerid][BombKills] = 0;
+	PlayerInfo[playerid][DMSpec] = false; // disabled by default
 	BeanbagKey[playerid] = true;
 	EnterExitKey[playerid] = true;
 	LockUnlockKey[playerid] = true;
@@ -28479,10 +28482,15 @@ CMD:tog(playerid, params[])
 			TextdrawStatusHandler(playerid);
 		}
 	}
+	else if(!strcmp(option, "dmspec"))
+	{
+		PlayerInfo[playerid][DMSpec] = !PlayerInfo[playerid][DMSpec];
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Deathmatch spectating is now %s.", PlayerInfo[playerid][DMSpec] == true ? "enabled, when someone kills you in (/dm), you will spectate them for 2 seconds." : "disabled");
+	}
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
-		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, carhud, weather, hitsound, hitmarker, pairing, dchat, mvp, autologin]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, carhud, weather, hitsound, hitmarker, pairing, dchat, mvp, dmspec, autologin]");
 	}
 	return 1;
 }
@@ -31271,7 +31279,8 @@ StopGame(reason)
 		PlayerInfo[MVP_id][MVPs]++;
 		PlayerInfo[MVP_id][Score] += 5;
 		GivePlayerTokens(MVP_id, 75);
-		SendClientMessageEx(MVP_id, COLOR_YELLOW, ">>{ffffff} You were MVP this round and received 75 tokens as reward!");
+		SendClientMessageEx(MVP_id, COLOR_YELLOW, ">>{ffffff} You were MVP this round and received 75 tokens as reward! Your fugitive chance increased by {FFD100}(0.5)");
+		IncreaseFugitiveChance(MVP_id, 0.5);
 		if(QuestContent[2] == QUEST_MVPINROW)
 		{
 			if(QuestInfo[MVP_id][MVPInRow] < 3)
@@ -31286,7 +31295,7 @@ StopGame(reason)
 						QuestProgress[i][2] = 0;
 					}
 				}
-				if(QuestInfo[MVP_id][MVPInRow] == 3)
+				if(QuestInfo[MVP_id][MVPInRow] >= 3)
 				{
 					SendClientMessageEx(MVP_id, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the MVP streak quest and received 250 tokens.");
 					PlayerInfo[MVP_id][Tokens] += 250;    
@@ -33368,6 +33377,26 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 							KillAssist[damagedid] = {-1, -1};
 						}
+						if(IsPlayerInAnyVehicle(playerid))
+						{
+							new vid = GetPlayerVehicleID(playerid);
+							foreach(new i : Player)
+							{
+								if(vid == GetPlayerVehicleID(i))
+								{
+									if(i != INVALID_PLAYER_ID)
+									{
+										if(GetPlayerVehicleSeat(i) == 0)
+										{
+											PlayerInfo[i][Tokens] += 3;
+											PlayerInfo[i][Score] += 1;
+											ShowPlayerRewards(i, "+3 TOKENS~n~+1 SCORE~n~+0.1% FUG. CHANCE");
+											IncreaseFugitiveChance(i, 0.1);
+										}
+									}
+								}
+							}
+						}
 					}
 					if(QuestContent[3] == QUEST_COPSKILLED)
 					{
@@ -33435,6 +33464,26 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 							IncreaseFugitiveChance(KillAssist[damagedid][0], 0.1);
 
 							KillAssist[damagedid] = {-1, -1};
+						}
+						if(IsPlayerInAnyVehicle(playerid))
+						{
+							new vid = GetPlayerVehicleID(playerid);
+							foreach(new i : Player)
+							{
+								if(vid == GetPlayerVehicleID(i))
+								{
+									if(i != INVALID_PLAYER_ID)
+									{
+										if(GetPlayerVehicleSeat(i) == 0)
+										{
+											PlayerInfo[i][Tokens] += 3;
+											PlayerInfo[i][Score] += 1;
+											ShowPlayerRewards(i, "+3 TOKENS~n~+1 SCORE~n~+0.1% FUG. CHANCE");
+											IncreaseFugitiveChance(i, 0.1);
+										}
+									}
+								}
+							}
 						}
 					}
 					RoundKills[playerid][weaponid]++;
@@ -40553,11 +40602,14 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 			if(playerid != killerid)
 			{
-				TogglePlayerSpectating(playerid, true);
-				PlayerSpectatePlayer(playerid, killerid);
-				gSpectateID[playerid] = killerid;
-				gSpectateType[playerid] = SPEC_TYPE_PLAYER;				
-				SetTimerEx("DMSpecOff", 2000, false, "i", playerid);
+				if(PlayerInfo[playerid][DMSpec] == true)
+				{
+					TogglePlayerSpectating(playerid, true);
+					PlayerSpectatePlayer(playerid, killerid);
+					gSpectateID[playerid] = killerid;
+					gSpectateType[playerid] = SPEC_TYPE_PLAYER;				
+					SetTimerEx("DMSpecOff", 2000, false, "i", playerid);
+				}
 			}
 
 
@@ -56171,13 +56223,14 @@ LoadPlayerStats(playerid)
 
 		SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
 
-		new tempDonorStatus, tempHitsounds, tempHitmarkers, tempDonorWeapons, tempNOS, tempMASK, tempANON, tempTUT, _2FA_temp;
+		new tempDonorStatus, tempHitsounds, tempHitmarkers, tempDonorWeapons, tempNOS, tempMASK, tempANON, tempTUT, _2FA_temp, tempDMSpec;
 		cache_get_value_name_int(0, "Hitsounds", tempHitsounds);
 		cache_get_value_name_int(0, "DonorStatus", tempDonorStatus);
 		cache_get_value_name_int(0, "Hitmarker", tempHitmarkers);
 		cache_get_value_name_int(0, "DonorWeapons", tempDonorWeapons);
 		cache_get_value_name_int(0, "AutoBuyNOS", tempNOS);
 		cache_get_value_name_int(0, "AutoBuyMask", tempMASK);
+		cache_get_value_name_int(0, "DMSpectate", tempDMSpec);
 		cache_get_value_name_int(0, "Anonymous", tempANON);
 		cache_get_value_name_int(0, "2FA_Enabled", _2FA_temp);
 		cache_get_value_name_int(0, "HasReadTutorial", tempTUT);
@@ -56187,6 +56240,7 @@ LoadPlayerStats(playerid)
 		if(tempHitmarkers > 0) HitmarkerOn[playerid] = true;
 		if(tempNOS > 0) AutoBuyNOS[playerid] = true;
 		if(tempMASK > 0) AutoBuyMask[playerid] = true;
+		if(tempDMSpec > 0)	PlayerInfo[playerid][DMSpec] = true;
 		if(tempANON > 0 && AnonStatus == true)	PlayerInfo[playerid][Anonymous] = true;
 		else PlayerInfo[playerid][Anonymous] = false;
 		if(_2FA_temp > 0) PlayerInfo[playerid][_2FA_Enabled] = true;
@@ -56308,6 +56362,11 @@ LoadPlayerStats(playerid)
 				PlayerInfo[playerid][WeeklyKills] = 0;
 				PlayerInfo[playerid][ClanTier] = 0;
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Your last clan was not found or disbanded, your clan has been reset.");
+			}
+			else
+			{
+				clanPairing[playerid] = true;
+				squadPairing[playerid] = false;
 			}
 		}
 
