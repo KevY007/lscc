@@ -242,8 +242,6 @@ new RobbingTrain[MAX_PLAYERS];
 new TrackingTrain[MAX_PLAYERS];
 new TrackingTrainTimer[MAX_PLAYERS];
 
-new carDriverNPC[MAX_DRIVER_NPC] = {INVALID_PLAYER_ID, ...};
-new carOwnerNPC[MAX_DRIVER_NPC] = {INVALID_VEHICLE_ID, ...};
 
 GetNearestTrain(playerid){
 
@@ -7121,6 +7119,22 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 	return name;
 }
 
+DonatorLevelNameEx(level)
+{
+	new name[64];
+	format(name, 64, "");
+	switch(level)
+	{
+		case 0: format(name, 64, "No");
+		case 1: format(name, sizeof(name), "Bronze Donator");
+		case 2: format(name, sizeof(name), "Silver Donator");
+		case 3: format(name, sizeof(name), "Gold Donator");
+		case 4: format(name, sizeof(name), "Platinum Donator");
+		case 5: format(name, sizeof(name), "Ruby Donator");
+	}
+	return name;
+}
+
 AdminLevelName(playerid, bool:color = false)
 {
 	new name[35];
@@ -8818,7 +8832,9 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST VERIFY YOURSELF WITH YOUR DISCORD ACCOUNT:");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.info");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}!verify{ffffff} command.");
+		//SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}!verify{ffffff} command.");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}!v{ffffff} or {ffff00}!verify{ffffff} command to complete the verification process.");
+		GameTextForPlayer(playerid,"~r~~h~!verify in discord!", 120000, 4);
 
 		if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
 		{
@@ -8835,8 +8851,10 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 			}
 			format(PlayerVerify[playerid][VerifyCode], 6, "%s", FinalCode);
 		}
-		SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+		//SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+		SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify{ffffff} in bot-commands channel.", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy!");
+		GameTextForPlayer(playerid,"~r~~h~!verify in discord!", 120000, 4);
 
 		static verQuery[128];
 		mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
@@ -8871,9 +8889,10 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 				mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
 				mysql_tquery(Database, verQuery);
 			}
-			SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+			//SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 		}
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Connect to the server & enjoy! And don't be naughty again.");
+		GameTextForPlayer(playerid,"~r~~h~Join the discord server", 120000, 4);
 		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
 	}
 
@@ -10063,7 +10082,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 	SendClientMessageEx(toshow, COLOR_STATS, "| Admin |  Warns:[%d]  Last Warn Reason:[%s]", PlayerInfo[playerid][Warns], PlayerInfo[playerid][LastWarnReason]);
 	
 
-	SendClientMessageEx(toshow, COLOR_STATS, "| Donator |  Namechanges:[%d]  Donator:[%s]", PlayerInfo[playerid][Namechanges], (PlayerInfo[playerid][Donator] >= 1) ? (DonatorLevelName(playerid, false, true)) : ("No"));
+	SendClientMessageEx(toshow, COLOR_STATS, "| Donator |  Namechanges:[%d]  Donator:[%s]", PlayerInfo[playerid][Namechanges], (PlayerInfo[playerid][Donator] >= 1) ? (DonatorLevelNameEx(PlayerInfo[playerid][Donator])) : ("No"));
 
 	SendClientMessageEx(toshow, COLOR_GREEN, "|________________________%s [%d %s %d, %d:%d:%d]________________________|", pName, Date[2],GetMonthName(Date[1]),Date[0],Timee[0],Timee[1],Timee[2]);
 	return 1;
@@ -12178,9 +12197,6 @@ public OnGameModeInit()
 	TrainDriverNPCs[1] = FCNPC_Create("[NPC]_tw1tch");
 	TrainDriverNPCs[2] = FCNPC_Create("[NPC]_CodeName420");
 
-	carDriverNPC[0] = FCNPC_Create("[NPC]_Driver_1");
-	carDriverNPC[1] = FCNPC_Create("[NPC]_Driver_2");
-	carDriverNPC[2] = FCNPC_Create("[NPC]_Driver_3");
 
 	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
 		if(TrainDriverNPCs[traindriver] != INVALID_PLAYER_ID && TrainDriverVehicles[traindriver] != INVALID_VEHICLE_ID) {
@@ -12206,20 +12222,6 @@ public OnGameModeInit()
 			TrainDriverTimer[TrainDriverNPCs[traindriver]] = SetTimerEx("CheckTrainDriver", 1500, true, "ii", TrainDriverNPCs[traindriver], TrainDriverVehicles[traindriver]);
 			printf("[LS:CC] Successfully created NPC %s with ID %d.", PlayerName(TrainDriverNPCs[traindriver]), TrainDriverNPCs[traindriver]);			
 		}
-	}
-	for(new n = 0; n < MAX_DRIVER_NPC; n++)
-	{
-		FCNPC_SetVirtualWorld(carDriverNPC[n], 50);
-		SetPlayerVirtualWorld(carDriverNPC[n], 50);
-		FCNPC_Spawn(carDriverNPC[n], 50, 0.0, 0.0, 0.0);
-		FCNPC_SetVirtualWorld(carDriverNPC[n], 50);
-		SetPlayerVirtualWorld(carDriverNPC[n], 50);
-
-		carOwnerNPC[n] = INVALID_VEHICLE_ID;
-		IsNPC[carDriverNPC[n]] = true;
-		PlayerInfo[carDriverNPC[n]][LoggedIn] = true;
-		PlayerInfo[carDriverNPC[n]][Admin] = 1337;
-		printf("[LS:CC] Successfully created NPC %s with ID %d.", PlayerName(carDriverNPC[n]), carDriverNPC[n]);
 	}
 
 	PilotVehicles[0] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
@@ -15569,59 +15571,7 @@ public FCNPC_OnDestroy(npcid){
 	return 1;
 }
 
-resetDriverNPCs(){
-	for(new npc = 0 ; npc < MAX_DRIVER_NPC ; npc++){
-		FCNPC_RemoveFromVehicle(carDriverNPC[npc]);
-		FCNPC_SetVirtualWorld(carDriverNPC[npc], 50);
-		SetPlayerVirtualWorld(carDriverNPC[npc], 50);
-		FCNPC_SetPosition(carDriverNPC[npc], 923.9569, -1018.0994, 107.5781);
-		carOwnerNPC[npc] = INVALID_VEHICLE_ID;		
-	}
-}
 
-public FCNPC_OnReachDestination(npcid)
-{
-	new npc = -1;
-	for(new n = 0; n < MAX_DRIVER_NPC; n++)
-	{
-		if(carDriverNPC[n] == npcid)
-		{
-			npc = n;
-			break;
-		}
-	}
-	if(npc == -1)	return 1;
-
-	new vid = FCNPC_GetVehicleID(npc);
-	FCNPC_RemoveFromVehicle(carDriverNPC[npc]);
-	FCNPC_SetVirtualWorld(carDriverNPC[npc], 50);
-	SetPlayerVirtualWorld(carDriverNPC[npc], 50);
-	FCNPC_SetPosition(carDriverNPC[npc], 923.9569, -1018.0994, 107.5781);
-	new playerid = -1;
-	foreach(new i : Player)
-	{
-		if(gameVehicle[i] == carOwnerNPC[npc])
-		{
-			playerid = carOwnerNPC[npc];
-			break;
-		}
-	}
-	if(playerid == -1)
-	{
-		FCNPC_RemoveFromVehicle(carDriverNPC[npc]);
-		FCNPC_SetVirtualWorld(carDriverNPC[npc], 50);
-		SetPlayerVirtualWorld(carDriverNPC[npc], 50);
-		FCNPC_SetPosition(carDriverNPC[npc], 923.9569, -1018.0994, 107.5781);
-		carOwnerNPC[npc] = INVALID_VEHICLE_ID;
-	}
-	if(IsPlayerConnected(playerid) && gameVehicle[playerid] == vid)
-	{
-		new modelid = GetVehicleModel(vid);
-		SendClientMessageEx(playerid, COLOR_GREEN, "[DRIVER]{FFFFFF} Your %s has been delivered to your position.", GetVehicleNameFromModel(modelid));
-	}
-	carOwnerNPC[npc] = INVALID_VEHICLE_ID;
-	return 1;
-}
 
 public OnGameModeExit()
 {
@@ -15642,11 +15592,6 @@ public OnGameModeExit()
 		FCNPC_Destroy(PilotNPCs[pilot]);
 		PilotNPCs[pilot] = INVALID_PLAYER_ID;
 		PilotPlaybackCycle[pilot] = 0;
-	}
-	for(new n = 0; n < MAX_DRIVER_NPC; n++)
-	{
-		FCNPC_Destroy(carDriverNPC[n]);
-		carOwnerNPC[n] = INVALID_VEHICLE_ID;
 	}
 	// FCNPC STUFF END	
 
@@ -30720,7 +30665,6 @@ RewardBestClan()
 StopGame(reason)
 {
 	//printf("StopGame ran: StopGame(%d)", reason);
-	resetDriverNPCs();
 	if(RoundCount == 3){
 		foreach(new p : Player){
 			if(PlayerInfo[p][Donator] > 0 && TempFugChance[p] != 0.0)
@@ -37994,7 +37938,6 @@ CMD:vfind(playerid, const params[])
 	}
 	else
 	{
-		SendClientMessageToAllEx(-1, "%s is over 500m away from his car", PlayerName(playerid));
 		if(PlayerInfo[playerid][InsideTp] == -1)
 		{
 			/*
@@ -38019,42 +37962,11 @@ CMD:vfind(playerid, const params[])
 					break;
 				}*/
 			}
-			if(someoneDriving)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is driving your vehicle and he is far away, cannot deliver it.");
+			if(someoneDriving)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is driving your vehicle.");
 			//if(someoneInCar)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is in your vehicle, therefore it cannot be delivered to you.");
 
-			if(!IsPlayerInAnyVehicle(playerid))
-			{
-				new id = -1;
-				SendClientMessageToAllEx(-1, "%s vfind ID is -1 about to start loop", PlayerName(playerid));
-				for(new n = 0; n < MAX_DRIVER_NPC; n++)
-				{					
-					SendClientMessageToAllEx(-1, "CarNPCOwner[%d] is equal to %d", n, carOwnerNPC[n]);
-					if(carOwnerNPC[n] == INVALID_VEHICLE_ID)
-					{
-						SendClientMessageToAllEx(-1, "SENPAI MOMENT");
-						id = n;
-						break;
-					}
-				}
-				if(id == -1)
-				{
-					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed to deliver vehicle to your location.");
-					SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
-					return 1;
-				}
-				carOwnerNPC[id] = gameVehicle[playerid];
-				FCNPC_SetVirtualWorld(carDriverNPC[id], 0);
-				SetPlayerVirtualWorld(carDriverNPC[id], 0);
-				FCNPC_PutInVehicle(carDriverNPC[id], gameVehicle[playerid], 0);
-				SetVehicleParamsEx(gameVehicle[playerid], 1, 1, 0, 1, 0, 0, 0);
-				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Your %s is far away, it will be delivered to your location soon. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
-				FCNPC_GoToPlayer(carDriverNPC[id], playerid, FCNPC_MOVE_TYPE_DRIVE, FCNPC_MOVE_SPEED_AUTO, FCNPC_MOVE_MODE_MAPANDREAS, FCNPC_MOVE_PATHFINDING_AUTO, 10.0, true, 0.0, 1.5, 250);
-			}
-			else
-			{
-				SetPlayerCheckpoint(playerid, vPos[0], vPos[1], vPos[2], 5.0);
-				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);
-			}	
+			SetPlayerCheckpoint(playerid, vPos[0], vPos[1], vPos[2], 5.0);
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} A checkpoint has been set to your %s position. (Distance: %s %0.1f)", GetVehicleNameFromModel(modelid), distCol, dist);	
 		}
 		else return SendClientMessageEx(playerid, COLOR_ACMD, "[BAD SIGNAL]{FFFFFF} You are in an interior, get outside first so you can find your vehicle location.");
 	}
@@ -49772,7 +49684,12 @@ CMD:beanbagdist(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
 	new Float:dist;
-	if(sscanf(params, "f", dist))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] beanbagdist [distance (default 10.0)]");
+	if(sscanf(params, "f", dist))
+	{
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] beanbagdist [distance (default 10.0)]");
+		SendClientMessageEx(playerid, COLOR_USAGE, ">> Current distance value: %0.1f", beanbagDistance);
+		return 1;
+	}
 	if(dist < 2.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Distance cannot be lower than 2.0");
 	beanbagDistance = dist;
 	SendAdminMessage(sprintf("Management %s has changed beanbag distance to %0.1f", PlayerName(playerid), dist));
@@ -50307,9 +50224,6 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	return 1;
 }*/
 
-//strcat(update, "{00FF00}[+]{ffffff} \n");
-//strcat(update, "{FFFF00}[~]{ffffff} \n");
-//strcat(update, "{FF0000}[-]{ffffff} \n");
 
 CMD:playsound(playerid, const params[])
 {
@@ -50332,33 +50246,32 @@ CMD:hidealllabels(playerid){
 	return 1;
 }
 
+//strcat(update, "{00FF00}[+]{ffffff} \n");
+//strcat(update, "{FFFF00}[~]{ffffff} \n");
+//strcat(update, "{FF0000}[-]{ffffff} \n");
 CMD:update(playerid)
 {
     new update[2500];
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Added a {ffff00}HUGE{ffffff} new mapping - a big island named {ffff00}'Los Pablos'{ffffff}.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/kdreset {ffffff}which you can use to reset your kills & deaths at a certain price.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added two more boats to the boat spawns pool so there's more variations.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}ANTI-TEAMING{ffffff} method where cops can't enter a vehicle where fugitive is a driver and vice-versa.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Improved anti-cheat and added more features.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added 3-second cooldown to all vehicle commands (/engine, /lock).\n");
-	strcat(update, "{00FF00}[+]{ffffff} Vehicle engines can now be turned on/off by pressing '~k~~TOGGLE_SUBMISSIONS~' .\n");
-    strcat(update, "{FFFF00}[~]{ffffff} FBI Rancher has been greatly nerfed to be less OP.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Changed the way PMs look a bit. Admin names will be different color in PMs now too to make them more noticable.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Donator wheels sometimes not appearing glitch was fixed.\n");
-	//strcat(update, "{FFFF00}[~]{ffffff} Ruby Donators can now buy up to 2 properties.\n");
-	if(PlayerInfo[playerid][Admin] > 0)
-	{
-		strcat(update, "\n{AD0000}Staff related changelog{FFFFFF} \n");
-		strcat(update, "{00FF00}[+]{ffffff} Added Armour and Health refill hacks admin warnings.\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added /abcs to show list of players who has aimbotchecking enabled.\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added /adminstats for Lead Admins+.\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added /hidealllabels for Lead Admins+ to hide all labels & nametags.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Improved and optimized /acmds so it's now more organized.\n");
-		strcat(update, "{FF0000}[-]{ffffff} You'll no longer get spammed when someone is olympic swimming.\n");
-	}
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/vfind{ffffff} - You can use it as a cop to find your vehicle.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}Created At{ffffff} date to your stats - Basically, it tells when did you create your account.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/lastseen{FFFFFF} to check when was the last login of a specific player.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}Chaos Mode{ffffff} game modifier, everyone will spawn with miniguns.\n");
+	strcat(update, "{00FF00}[+]{ffffff} New tutorial UI, it now looks better and more advanced.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} You can now toggle the deathmatch arena spectate on death mode by using (/tog dmspec).\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Round's MVP now gets extra {ffff00}(0.5){ffffff} fugitive chance.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Server Logs are now more efficient and faster to fetch.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} It is easier to verify in the discord now, you don't need to type any code. Just the !verify command.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Drivers now get a reward if the passenger of their vehicle killed an enemy.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Passengers now receive a message on the beginning of a round to use (/swapseats) if their driver is AFK.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fugitives are now informed before they get the shot tag in the Protect the President event.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed minor bug with /changeseat and /putinveh.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where player's animation would clear when they are dead while doing an action.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed duplicated ammo when player uses /joincopchase or set into the game by an admin.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed punching in lobby will give guns to all the players before the unfreeze.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed other minor bugs.\n");
  
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
