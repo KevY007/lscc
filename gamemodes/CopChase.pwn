@@ -6361,11 +6361,11 @@ enum eLogQueue
 new LogQueue[30][eLogQueue];
 */
 
-Log(const logType[], const logHead[], const logTarget[], const logBody[], {Float, _}:...)
+/*Log(const logType[], const logHead[], const logTarget[], const logBody[], {Float, _}:...)
 {
 	if(Database == MYSQL_INVALID_HANDLE) return 0;
 
-	/*new free = -1;
+	new free = -1;
 	for(new q = 0; q < sizeof LogQueue; q++)
 	{
 		if(strlen(LogQueue[q][eType]) <= 1)
@@ -6373,7 +6373,7 @@ Log(const logType[], const logHead[], const logTarget[], const logBody[], {Float
 			free = q;
 			break;
 		}
-	}*/
+	}
 	new logBodyFormatted[384];
 	va_format(logBodyFormatted, 384, logBody, va_start<4>);
 
@@ -6393,11 +6393,11 @@ Log(const logType[], const logHead[], const logTarget[], const logBody[], {Float
 	if(AdminLVL >= 6) return 0;
 
 	format(logQ, 1024, "");
-	mysql_format(Database, logQ, 1024, "INSERT INTO `Logs` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
-				logType, AccID, logHead, logTarget, logBodyFormatted);
+	mysql_format(Database, logQ, 1024, "INSERT INTO `logs_%e` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, logType, AccID, logHead, logTarget, logBodyFormatted);
 	mysql_tquery(Database, logQ);
 
-/*
+
 	if(free == -1) // simple/basic attempt by kevy at this queue system, if it's making performance badder (it shouldnt) then just make it same as LogInstant()
 	{
 		printf("LOG(): Free is -1, advancing to LogQueue");
@@ -6429,8 +6429,112 @@ Log(const logType[], const logHead[], const logTarget[], const logBody[], {Float
 
 		//printf("[LOG] Enqueued %d - Type: [%s] - Head: [%s] - Body: [%s]", free, LogQueue[free][eType], LogQueue[free][eHead], LogQueue[free][eBody]);
 	}
-	*/
 	
+	
+	return 1;
+}*/
+
+NewLog(const logType[], const logHead[], const logTarget[], const logBody[], {Float, _}:...)
+{
+	if(Database == MYSQL_INVALID_HANDLE) return 0;
+
+	new logBodyFormatted[384];
+	va_format(logBodyFormatted, 384, logBody, va_start<4>);
+
+	static logQ[1024];
+	format(logQ, 1024, "");
+
+	new AccID = -1, AdminLVL = 0;
+	mysql_format(Database, logQ, sizeof(logQ), "SELECT `ID` FROM `Accounts` WHERE `Name` = '%e'", logHead);
+	new Cache:lcache = mysql_query(Database, logQ, true);
+	if(cache_num_rows())
+	{
+		cache_get_value_name_int(0, "ID", AccID);
+		cache_get_value_name_int(0, "Admin", AdminLVL);
+	}
+	cache_delete(lcache);
+
+	if(AdminLVL >= 6) return 0;
+
+	format(logQ, 1024, "");
+	if(!strcmp(logType, "Kills") || !strcmp(logType, "Deaths"))
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_Kills` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
+	else if(!strcmp(logType, "Commands"))
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_Commands` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
+	else if(!strcmp(logType, "Misc"))
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_Misc` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
+	else if(!strcmp(logType, "Anticheat"))
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_Anticheat` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
+	else if(!strcmp(logType, "Chat"))
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_Chat` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
+	else if(!strcmp(logType, "Damage"))
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_Damage` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
+	else if(!strcmp(logType, "PM"))
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_PM` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
+	else if(!strcmp(logType, "IP"))
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_IP` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
+	else if(!strcmp(logType, "ISP"))
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_ISP` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
+	else if(!strcmp(logType, "Session"))
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_Session` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
+	else if(!strcmp(logType, "Givetokens"))
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_Givetokens` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
+	else if(!strcmp(logType, "Namechange"))
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_Namechange` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
+	else
+	{
+		mysql_format(Database, logQ, 1024, "INSERT INTO `logs_Admin` (`LogType`, `Timestamp`, `AccountID`, `Header`, `Target`, `Text`) VALUES ('%e', NOW(), %i, '%e', '%e', '%e')", 
+				logType, AccID, logHead, logTarget, logBodyFormatted);
+		mysql_tquery(Database, logQ);
+	}
 	return 1;
 }
 
@@ -6457,7 +6561,7 @@ LogInstant(const logType[], const logHead[], const logBody[], {Float, _}:...)
 	
 	va_format(formattedText, sizeof formattedText, logBody, va_start<3>);
 
-	mysql_format(Database, szQuery, sizeof szQuery, "INSERT INTO `Logs` (`LogType`, `Header`, `Text`) VALUES ('%e', '%e', '%e')", logType, logHead, formattedText);
+	mysql_format(Database, szQuery, sizeof szQuery, "INSERT INTO `logs_%e` (`LogType`, `Header`, `Text`) VALUES ('%e', '%e', '%e')", logType, logType, logHead, formattedText);
 	mysql_pquery(Database, szQuery);
 	return 1;
 }
@@ -6523,14 +6627,14 @@ IsCopVehicle(vehicleid)
 	return false;
 }
 
-Float:GetDistanceBetweenPlayers(playerid,targetplayerid)
+Float:GetDistanceBetweenPlayers(playerid, targetplayerid)
 {
-    new Float:x1,Float:y1,Float:z1,Float:x2,Float:y2,Float:z2;
+    new Float:x1, Float:y1, Float:z1, Float:x2, Float:y2, Float:z2;
     if(!IsPlayerConnected(playerid) || !IsPlayerConnected(targetplayerid)) {
         return -1.00;
     }
-    GetPlayerPos(playerid,x1,y1,z1);
-    GetPlayerPos(targetplayerid,x2,y2,z2);
+    GetPlayerPos(playerid, x1, y1, z1);
+    GetPlayerPos(targetplayerid, x2, y2, z2);
     return floatsqroot(floatpower(floatabs(floatsub(x2,x1)),2)+floatpower(floatabs(floatsub(y2,y1)),2)+floatpower(floatabs(floatsub(z2,z1)),2));
 }
 
@@ -8569,7 +8673,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 			//printf("IS HOSTING: %s", (isHosting == false ? "yes" : "no"));
 
 			format(PlayerInfo[playerid][ISP], 64, theISP);
-			Log("ISP", PlayerName(playerid), PlayerInfo[playerid][ISP], "Connected from ISP: %s", PlayerInfo[playerid][ISP]);
+			NewLog("ISP", PlayerName(playerid), PlayerInfo[playerid][ISP], "Connected from ISP: %s", PlayerInfo[playerid][ISP]);
 
 			if(strlen(countryName) > 2 && strlen(cityName) > 2)
 			{
@@ -13254,6 +13358,14 @@ CMD:putinveh(playerid, const params[])
 		if(!IsPlayerSpawned(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is currently spectating.");
 		if(!IsValidVehicle(veh)) return SendClientMessageEx(playerid, COLOR_RED, "That isn't a valid vehicle ID.");
 
+		foreach(new i : Player)
+		{
+			if(GetPlayerVehicleID(i) == veh)
+			{
+				if(GetPlayerVehicleSeat(i) == seat)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is already in that seat.");
+			}
+		}
+
 		PutPlayerInVehicle(id, veh, seat);
 		SendAdminMessage(sprintf("%s put player %s in a vehicle.", PlayerName(playerid, true), PlayerName(id, true)));
 	}
@@ -13262,6 +13374,14 @@ CMD:putinveh(playerid, const params[])
 		if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not connected.");
 		if(!IsPlayerSpawned(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is currently spectating.");
 		if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any vehicle!");
+
+		foreach(new i : Player)
+		{
+			if(GetPlayerVehicleID(i) == GetPlayerVehicleID(playerid))
+			{
+				if(GetPlayerVehicleSeat(i) == seat)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone is already in that seat.");
+			}
+		}
 
 		PutPlayerInVehicle(id, GetPlayerVehicleID(playerid), seat);
 		SendAdminMessage(sprintf("%s put player %s in a vehicle.", PlayerName(playerid, true), PlayerName(id, true)));
@@ -13452,7 +13572,7 @@ CMD:fix(playerid, const params[])
 			new vehicleid = GetPlayerVehicleID(id);
 			realRepairVehicle(vehicleid);
 			SendAdminMessage(sprintf("%s fixed %s's vehicle.", PlayerName(playerid, true), PlayerName(id, true)));
-			Log("fix", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "Fixed %s's vehicle.", PlayerName(id, true));
+			NewLog("fix", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "Fixed %s's vehicle.", PlayerName(id, true));
 			//if(!PlayerInfo[playerid][Anonymous]) AdminMsgToAll(sprintf("%s "COLOR_ADMINCOMMAND"%s has fixed %s's vehicle.", AdminLevelName(playerid, true), PlayerName(playerid, true), PlayerName(id, true)));
 		}
 		else cmd_fix(playerid, "");
@@ -13529,7 +13649,7 @@ CMD:flip(playerid, const params[])
 			GetVehicleZAngle(GetPlayerVehicleID(id), zAng);
 			SetVehicleZAngle(GetPlayerVehicleID(id), zAng);
 			SendAdminMessage(sprintf("%s flipped %s's vehicle.", PlayerName(playerid, true), PlayerName(id, true)));
-			Log("flip", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "Flipped %s's vehicle.", PlayerName(id, true));
+			NewLog("flip", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "Flipped %s's vehicle.", PlayerName(id, true));
 			//if(!PlayerInfo[playerid][Anonymous]) AdminMsgToAll(sprintf("%s "COLOR_ADMINCOMMAND"%s has fixed %s's vehicle.", AdminLevelName(playerid, true), PlayerName(playerid, true), PlayerName(id, true)));
 		}
 		else cmd_flip(playerid, "");
@@ -13547,7 +13667,7 @@ CMD:setar(playerid, const params[])
     if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
 	AC_SetPlayerArmour(target, hp);
 	SendAdminMessage(sprintf("%s set %s's armour to %d.", PlayerName(playerid, true), PlayerName(target, true), hp), PlayerInfo[playerid][Admin]);
-	Log("setar", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's armour to %d.", PlayerName(target, true), hp);
+	NewLog("setar", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's armour to %d.", PlayerName(target, true), hp);
     return 1;
 }
 CMD:sethp(playerid, const params[])
@@ -13563,7 +13683,7 @@ CMD:sethp(playerid, const params[])
 	if(hp > GetPlayerMaxHealth(target) && PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] The maximum health you can set for this user is %.1f !!", GetPlayerMaxHealth(target));
 	AC_SetPlayerHealth(target, hp);
 	SendAdminMessage(sprintf("%s set %s's hp to %d.", PlayerName(playerid, true), PlayerName(target, true), hp), PlayerInfo[playerid][Admin]);
-	Log("sethp", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's hp to %d.", PlayerName(target, true), hp);
+	NewLog("sethp", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's hp to %d.", PlayerName(target, true), hp);
     return 1;
 }
 
@@ -14083,7 +14203,7 @@ CMD:checkstats(playerid, const params[])
             if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
             ShowStats(playerid, id);
 			SendAdminMessage(sprintf("%s checked %s's stats.", PlayerName(playerid, true), PlayerName(id, true)), PlayerInfo[playerid][Admin]);
-			Log("checkstats", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "checked %s's stats.", PlayerName(id, true));
+			NewLog("checkstats", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "checked %s's stats.", PlayerName(id, true));
 		}
         else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkstats [ID]");
 	}
@@ -16142,7 +16262,7 @@ Dialog:LOGS_INPUTACMD(playerid, response, listitem, inputtext[])
 	if(strcmp((inputtext), "all"))
 	{
 		static logsQ[256] = "";
-		mysql_format(Database, logsQ, 256, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, inputtext);
+		mysql_format(Database, logsQ, 256, "SELECT * FROM `logs_Admin` WHERE `AccountID` = %i AND `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, inputtext);
 
 		new Cache:lcache = mysql_query(Database, logsQ, true);
 		if(!cache_num_rows())
@@ -16190,12 +16310,12 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 	{
 		SetPVarString(playerid, "LogCommandFilter", inputtext);
 		static logsQ[256] = "";
-		mysql_format(Database, logsQ, 256, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = 'Commands' AND `Text` LIKE '%%%e%%' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, inputtext);
+		mysql_format(Database, logsQ, 256, "SELECT * FROM `logs_Commands` WHERE `AccountID` = %i AND `LogType` = 'Commands' AND `Text` LIKE '%%%e%%' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, inputtext);
 
 		new Cache:lcache = mysql_query(Database, logsQ, true);
 		if(!cache_num_rows())
 		{
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}/%s{ffffff} logs for %s. Is that the correct command?", inputtext, target);
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Can't find any {ffff00}%s{ffffff} logs for %s. Is that the correct command?", inputtext, target);
 			cache_delete(lcache);
 			return 0;
 		}
@@ -16205,7 +16325,7 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 	else
 	{		
 		static logsQ[256] = "";
-		mysql_format(Database, logsQ, 256, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = 'Commands' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID);
+		mysql_format(Database, logsQ, 256, "SELECT * FROM `logs_Commands` WHERE `AccountID` = %i AND `LogType` = 'Commands' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID);
 
 		new Cache:lcache = mysql_query(Database, logsQ, true);
 		if(!cache_num_rows())
@@ -16230,10 +16350,11 @@ Logs_SearchAdminAll(accid, offset)
 		OR `LogType` = 'odisableacc' OR `LogType` = 'ban' OR `LogType` = 'oban' OR `LogType` = 'ojail' OR `LogType` = 'oipban' OR `LogType` = 'ochangepin' OR `LogType` = 'omakeadmin' OR `LogType` = 'ipban' \
 		OR `LogType` = 'banip' OR `LogType` = 'unbanip' OR `LogType` = 'slap' OR `LogType` = 'silentslap' OR `LogType` = 'requestban' OR `LogType` = 'giveloadout' OR `LogType` = 'osetstat' OR `LogType` = 'addturk') \
 		ORDER BY `ID` DESC LIMIT 12 OFFSET %i", accid, offset);*/
-	mysql_format(Database, ret, 2014, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND (`LogType` != 'Anticheat' AND `LogType` != 'Namechange' AND `LogType` != 'Damage'\
+	/*mysql_format(Database, ret, 2014, "SELECT * FROM `logs_admin` WHERE `AccountID` = %i AND (`LogType` != 'Anticheat' AND `LogType` != 'Namechange' AND `LogType` != 'Damage'\
 	AND `LogType` != 'Kills' AND `LogType` != 'Deaths' AND `LogType` != 'Misc' AND `LogType` != 'Commands' AND `LogType` != 'PM' AND `LogType` != 'ISP'\
 	AND `LogType` != 'IP' AND `LogType` != 'Givetokens' AND `LogType` != 'Session' AND `LogType` != 'Server Options' AND `LogType` != 'Chat' AND `LogType` != 'Game' AND `LogType` != 'Map Change') \
-	ORDER BY `ID` DESC LIMIT 12 OFFSET %i", accid, offset);	
+	ORDER BY `ID` DESC LIMIT 12 OFFSET %i", accid, offset);	*/
+	mysql_format(Database, ret, 2014, "SELECT * FROM `logs_Admin` WHERE `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET %i", accid, offset);	
 
 	return ret;
 }
@@ -16257,7 +16378,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	if(PlayerInfo[playerid][Admin] < 6) SendAdminMessage(sprintf("%s performed a log check on %s for %s.", PlayerName(playerid, true), inputtext, target), PlayerInfo[playerid][Admin]);
 	
-	Log("checklogs", PlayerInfo[playerid][NameBeforeHide], target, "Attempted to check logs on %s for %s.", inputtext, target);
+	NewLog("checklogs", PlayerInfo[playerid][NameBeforeHide], target, "Attempted to check logs on %s for %s.", inputtext, target);
 
 	if(PlayerInfo[playerid][Admin] < 3 && (!strcmp(inputtext, "IP") || !strcmp(inputtext, "ISP"))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to see IP/ISP logs!");
 
@@ -16309,7 +16430,8 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 	}
 
 	static string[2048];
-	mysql_format(Database, string, sizeof(string), "SELECT * FROM `Logs` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, targetID);
+	if(!strcmp(inputtext, "Kills") || !strcmp(inputtext, "Deaths")) mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_Kills` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, targetID);
+	else mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_%e` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, inputtext, targetID);
 	//printf(string);
 
 	//format(string, sizeof(string), "SELECT * FROM `%e` WHERE `Header` LIKE '%%%e%%' OR `Text` LIKE '%%%e%%' LIMIT 10 OFFSET 0", inputtext, target, target);
@@ -16343,17 +16465,21 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 
 		if(strcmp(cmdLogFilter, "/all"))
 		{
-			mysql_format(Database, string, 2048, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = 'Commands' AND `Text` LIKE '%%%e%%' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, cmdLogFilter);
+			mysql_format(Database, string, 2048, "SELECT * FROM `logs_Commands` WHERE `AccountID` = %i AND `LogType` = 'Commands' AND `Text` LIKE '%%%e%%' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, cmdLogFilter);
 		}
 		else
 		{
-			mysql_format(Database, string, 2048, "SELECT * FROM `Logs` WHERE `AccountID` = %i AND `LogType` = 'Commands' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID);
+			mysql_format(Database, string, 2048, "SELECT * FROM `logs_Commands` WHERE `AccountID` = %i AND `LogType` = 'Commands' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID);
 		}
+	}
+	else
+	{
+		mysql_format(Database, string, 2048, "SELECT * FROM `logs_%e` WHERE `AccountID` = %i AND `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", !strcmp(table, "Deaths") ? "kills" : table, targetID, table);
 	}
 	
 	if(!WatchingAllAdminLogs[playerid])
 	{
-		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Logs` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET %d", table, targetID, page * 9);
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_Admin` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET %d", table, targetID, page * 9);
 	}
 	else
 	{
@@ -16455,7 +16581,7 @@ CMD:viewloginhistory(playerid, const params[])
 
 	ShowLoginHistory(playerid, sqlID);
 
-	Log("logslogin", PlayerInfo[playerid][NameBeforeHide], target, "Checking loginhistory of %s.", target);
+	NewLog("logslogin", PlayerInfo[playerid][NameBeforeHide], target, "Checking loginhistory of %s.", target);
   	return 1;
 }
 
@@ -17035,8 +17161,8 @@ CMD:pm(playerid, const params[])
 
 	if(!Iter_Contains(Bots, iPlayer))
 	{
-		Log("PM", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[iPlayer][NameBeforeHide], "PM to %s: %s", PlayerName(iPlayer), iText);
-		Log("PM", PlayerInfo[iPlayer][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "PM from %s: %s", PlayerName(playerid), iText);
+		NewLog("PM", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[iPlayer][NameBeforeHide], "PM to %s: %s", PlayerName(iPlayer), iText);
+		NewLog("PM", PlayerInfo[iPlayer][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "PM from %s: %s", PlayerName(playerid), iText);
 
 		foreach(new z : Player)
 		{
@@ -17139,7 +17265,7 @@ public OnPlayerText(playerid, text[])
 
 	if(strfind(text, "nigga", true) != -1) N_word_count++;
 
-	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","%s", text);
+	NewLog("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","%s", text);
 
   	new
 	string2[128],
@@ -17620,7 +17746,7 @@ public PROXYCHECK_HTTPREQUEST(playerid, response_code, data[])
 		{
 			strdel(tempString, find, strlen(tempString));
 			//format(PlayerInfo[playerid][ISP], 64, tempString);
-			//Log("ISP", PlayerName(playerid), PlayerInfo[playerid][ISP], "Connected from ISP: %s", PlayerInfo[playerid][ISP]);
+			//NewLog("ISP", PlayerName(playerid), PlayerInfo[playerid][ISP], "Connected from ISP: %s", PlayerInfo[playerid][ISP]);
 		}
 	}
 
@@ -19075,7 +19201,7 @@ public OnPlayerConnect(playerid)
 	InterpolateCameraLookAt(playerid, ConnectCameras[CamPos][2][0], ConnectCameras[CamPos][2][1], ConnectCameras[CamPos][2][2], \
 		ConnectCameras[CamPos][3][0], ConnectCameras[CamPos][3][1], ConnectCameras[CamPos][3][2], 20000);
 
-	Log("IP", PlayerName(playerid), PlayerInfo[playerid][IP], "Connection => IP: %s, GPCI: %s", PlayerInfo[playerid][IP], PlayerInfo[playerid][GPCI]);
+	NewLog("IP", PlayerName(playerid), PlayerInfo[playerid][IP], "Connection => IP: %s, GPCI: %s", PlayerInfo[playerid][IP], PlayerInfo[playerid][GPCI]);
 	return 1;
 }
 
@@ -19735,7 +19861,7 @@ public OnPlayerDisconnect(playerid, reason)
 
 	if(PlayerInfo[playerid][LoggedIn])
 	{
-		Log("Session", PlayerInfo[playerid][NameBeforeHide], "N/A", "Session Disconnect (%d hours, %d minutes, %d seconds | AFK: %dh, %dm, %ds)", 
+		NewLog("Session", PlayerInfo[playerid][NameBeforeHide], "N/A", "Session Disconnect (%d hours, %d minutes, %d seconds | AFK: %dh, %dm, %ds)", 
 		PlayerInfo[playerid][ConnectionHours], PlayerInfo[playerid][ConnectionMinutes], PlayerInfo[playerid][ConnectionSeconds],\
 		PlayerInfo[playerid][AFKHours], PlayerInfo[playerid][AFKMinutes], PlayerInfo[playerid][AFKSeconds]);
 
@@ -19785,7 +19911,7 @@ CMD:removeveh(playerid, const params[])
 	if(GetVehicleModel(vid) == 569 || GetVehicleModel(vid) == 537) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Trains cannot be removed!");
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (ID: %d) has been removed", GetVehicleNameFromModel(GetVehicleModel(vid)), vid);
 	SendAdminMessage(sprintf("%s removed a %s. (sqlid: %d)", PlayerName(playerid, true), GetVehicleNameFromModel(GetVehicleModel(vid)), vid));
-	Log("removeveh", PlayerInfo[playerid][NameBeforeHide], GetVehicleNameFromModel(GetVehicleModel(vid)), "Removed a %s. (sqlid: %d)", GetVehicleNameFromModel(GetVehicleModel(vid)), vid);
+	NewLog("removeveh", PlayerInfo[playerid][NameBeforeHide], GetVehicleNameFromModel(GetVehicleModel(vid)), "Removed a %s. (sqlid: %d)", GetVehicleNameFromModel(GetVehicleModel(vid)), vid);
 	DestroyVehicle(vid);
 	return 1;
 }
@@ -19987,7 +20113,7 @@ CMD:aveh(playerid, const params[])
 		Iter_Add(AdminVehicles, vVar);
 		AttachVehicleAttachments(vVar, playerid, 1000);
 		SendAdminMessage(sprintf("%s spawned a %s. (modelid: %d) (sqlid: %d)", PlayerName(playerid, true), GetVehicleNameFromModel(model), model, vVar), PlayerInfo[playerid][Admin]);
-		Log("aveh", PlayerInfo[playerid][NameBeforeHide], GetVehicleNameFromModel(model), "Spawned a %s. (modelid: %d) (sqlid: %d)", TimeDate(), GetVehicleNameFromModel(model), model, vVar);
+		NewLog("aveh", PlayerInfo[playerid][NameBeforeHide], GetVehicleNameFromModel(model), "Spawned a %s. (modelid: %d) (sqlid: %d)", TimeDate(), GetVehicleNameFromModel(model), model, vVar);
 	}
 	return 1;
 }
@@ -20116,7 +20242,7 @@ public PlayerActionTimer(playerid, action_type, target)
 					{
 						AC_SetPlayerHealth(playerid, GetPlayerMaxHealth(playerid));
 					}
-					
+					PlayerInfo[playerid][MedKit]--;
 					SendClientMessageEx(playerid, COLOR_GREEN, "[MEDKIT] {FFFFFF}You have used one medkit and healed yourself to %.1f HP", ((HP+40) > GetPlayerMaxHealth(playerid)) ? GetPlayerMaxHealth(playerid) : (HP+40));
 
 					if(BodypartHits[playerid][4] >= 1 || BodypartHits[playerid][5] >= 1)
@@ -20226,6 +20352,10 @@ public PlayerActionTimer(playerid, action_type, target)
 										}
 									}
 								}
+							}
+							else if(PlayerInfo[target][inGame] == false)
+							{
+								SendClientMessageEx(playerid, COLOR_ACMD, "[REVIVE]{FFFFFF} %s is no longer in the round.", PlayerName(target));
 							}
 							else
 							{						
@@ -20958,7 +21088,6 @@ CMD:medkit(playerid, const params[])
 		if(PlayerInfo[playerid][MedKit] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have no medkits!");
 		if(ActionTime[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already doing an action at the moment.");
 		
-		PlayerInfo[playerid][MedKit]--;
 
 		TogglePlayerControllable(playerid, false);
 		ApplyAnimation(playerid,"MEDIC","CPR",4.1, 1, 1, 1, 1, 12000, 1);
@@ -22189,7 +22318,7 @@ CMD:joincopchase(playerid)
 		DestroyVehicleAttachments(gameVehicle[target]);
 		AttachVehicleAttachments(gameVehicle[target], target, 1000);
 
-		SetTimerEx("PutPlayerInVehicleDelayed", 2000, false, "ddd", target, gameVehicle[target], 0);
+		//SetTimerEx("PutPlayerInVehicleDelayed", 2000, false, "ddd", target, gameVehicle[target], 0);
 		if(CollisionCount < 30)
 		{
 			DisableRemoteVehicleCollisions(target, 1);
@@ -22345,7 +22474,7 @@ CMD:setteam(playerid, const params[])
 
 		SendAdminMessage(sprintf("%s set %s's team to %s.", PlayerName(playerid, true), PlayerName(target, true), 
 		(PlayerInfo[target][currentTeam] == 1 ? "Cop" : "Fugitive")));
-		Log("setteam", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's team to %s.", PlayerName(target, true), team);
+		NewLog("setteam", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's team to %s.", PlayerName(target, true), team);
 		return 1;
 	}
 	else if(!strcmp(team, "fugitive"))
@@ -22430,7 +22559,7 @@ CMD:setteam(playerid, const params[])
 
 		SendAdminMessage(sprintf("%s set %s's team to %s.", PlayerName(playerid, true), PlayerName(target, true), 
 		(PlayerInfo[target][currentTeam] == 1 ? "Cop" : "Fugitive")));
-		Log("setteam", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's team to %s.", PlayerName(target, true), team);
+		NewLog("setteam", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Set %s's team to %s.", PlayerName(target, true), team);
 		return 1;
 	}
 	else return SendClientMessageEx(playerid, COLOR_USAGE, "There is only cop or fugitive team!");
@@ -23216,7 +23345,7 @@ public WeaponHacksCheck(playerid)
 					SendAdminMessage(sprintf("[AC/WEAPON] %s may have spawned a %s with %d ammo. (%d/3 checks)", PlayerInfo[playerid][Name], \
 						GetWeaponNameFromID(eHackValue), eHackAmmo, GetPVarInt(playerid, "WeaponHackWarns")), 1);
 
-					Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Used a weapon hack [%s/%d]", GetWeaponNameFromID(eHackValue), eHackAmmo);
+					NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Used a weapon hack [%s/%d]", GetWeaponNameFromID(eHackValue), eHackAmmo);
 
 					if(GetPVarInt(playerid, "WeaponHackWarns") >= 2)
 					{
@@ -23249,7 +23378,7 @@ public WeaponHacksCheck(playerid)
 					SendAdminMessage(sprintf("[AC/AMMO] %s may have spawned AMMUNATION on %s. (%d/%d ammo) (%d/5 checks)", PlayerInfo[playerid][Name], \
 						GetWeaponNameFromID(eHackValue), eHackAmmo, PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)], GetPVarInt(playerid, "WeaponAmHackWarns")), 1);
 
-					Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "May be using ammo hack [%s/%d/%d]", GetWeaponNameFromID(eHackValue), eHackAmmo, \
+					NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "May be using ammo hack [%s/%d/%d]", GetWeaponNameFromID(eHackValue), eHackAmmo, \
 						PlayerInfo[playerid][WeaponAmmo][GetWeaponSlot(eHackValue)]);
 
 					if(GetPVarInt(playerid, "WeaponAmHackWarns") >= 2)
@@ -23414,7 +23543,7 @@ public SessionUpdateTimerFunc(playerid)
 					{
 						SetPVarInt(playerid, "SpeedHackWarns", GetPVarInt(playerid, "SpeedHackWarns") + 1);
 
-						Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Possible speed hack! (%s: %d/%d km/h)", 
+						NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Possible speed hack! (%s: %d/%d km/h)", 
 							GetVehicleNameFromModel(GetVehicleModel(vehicleid)), GetVehicleSpeed(vehicleid), 
 							GetVehicleMaxSpeed(GetVehicleModel(vehicleid)));
 
@@ -24516,7 +24645,7 @@ public OnPlayerCommandPerformed(playerid,cmdtext[], success)
 	PlayerAFK[playerid] = 0;
 	if(strcmp(cmdtext, "/changepass", true, 10) && strcmp(cmdtext, "/anany_sikerim_orospu_cocugu", true, 10) && strcmp(cmdtext, "o") && (strcmp(cmdtext, "/iamabot", true, 6) && !Iter_Contains(Bots, playerid)))
 	{
-		Log("Commands", PlayerInfo[playerid][NameBeforeHide], "N/A","%s", cmdtext);
+		NewLog("Commands", PlayerInfo[playerid][NameBeforeHide], "N/A","%s", cmdtext);
 		foreach(new z : Player)
 		{
 		    if(PlayerInfo[z][LoggedIn] == true)
@@ -25287,7 +25416,7 @@ CMD:kick(playerid, const params[])
 	}
 
 	SetTimerEx("KickPlayerEx", 1000, false, "i", target);
-	Log("kick", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Kicked %s for %s.", PlayerName(target), reason);
+	NewLog("kick", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Kicked %s for %s.", PlayerName(target), reason);
 	PlayerInfo[playerid][AdminStats][ADM_KICKS]++;
 	return 1;
 }
@@ -25537,7 +25666,7 @@ CMD:unban(playerid, const params[])
 				SendRconCommand(cmd);
 				format(cmd, 128, "%s has unbanned %s", PlayerInfo[playerid][NameBeforeHide], name);
 				AdminMsgToAll(cmd);
-				Log("unban", nStore, PlayerInfo[playerid][NameBeforeHide], "unbanned by %s.", PlayerInfo[playerid][NameBeforeHide]);
+				NewLog("unban", nStore, PlayerInfo[playerid][NameBeforeHide], "unbanned by %s.", PlayerInfo[playerid][NameBeforeHide]);
 				AddToAdminRecordEx(accid, PlayerInfo[playerid][NameBeforeHide], "Unbanned from the server.");
 		    }
 			if(banned == 0) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is not banned!", name, accid);
@@ -25789,7 +25918,7 @@ CMD:mute(playerid, const params[])
 	}
 
     AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Muted for %s. (%d minutes)", reason, time);
-	Log("mute", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "[%s] Muted %s for %d minutes, reason: %s", TimeDate(), PlayerName(target, true), time, reason);
+	NewLog("mute", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "[%s] Muted %s for %d minutes, reason: %s", TimeDate(), PlayerName(target, true), time, reason);
 	return 1;
 }
 
@@ -25806,7 +25935,7 @@ CMD:unmute(playerid, const params[])
 	format(PlayerInfo[target][MuteReason], 127, sprintf("Unmuted by %s", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 
 	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by %s {FF413B}%s", PlayerName(target, true), AdminLevelName(playerid, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-	Log("unmute", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Unmuted %s.", PlayerName(target, true));
+	NewLog("unmute", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Unmuted %s.", PlayerName(target, true));
 
 	return 1;
 }
@@ -25853,7 +25982,7 @@ CMD:jail(playerid, const params[])
 
     AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Jailed for %s for %d minutes.", reason, time);
 
-   	Log("jail", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Jailed %s for %s (%d min).", PlayerName(target), reason, time);
+   	NewLog("jail", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Jailed %s for %s (%d min).", PlayerName(target), reason, time);
 	PlayerInfo[playerid][AdminStats][ADM_JAILS]++;
     inDM[target] = -1;
 	inRace[target] = -1;
@@ -25908,7 +26037,7 @@ CMD:warn(playerid, const params[])
     AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Warned for %s. (Total: %d)", reason, PlayerInfo[target][Warns]);
     SavePlayer(target);
 	CheckWarns(target);
-	Log("warn", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Warned %s for %s.", PlayerName(target, true), reason);
+	NewLog("warn", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Warned %s for %s.", PlayerName(target, true), reason);
 	PlayerInfo[playerid][AdminStats][ADM_WARNS]++;
 	return 1;
 }
@@ -25927,7 +26056,7 @@ CMD:unjail(playerid, const params[])
 	new spawnLoc = random(2);
 	SetSpawnInfo(target, 0, PlayerInfo[target][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(target);
-	Log("unjail", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Unjailed %s.", PlayerName(target, true));
+	NewLog("unjail", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Unjailed %s.", PlayerName(target, true));
 	if(PlayerInfo[playerid][Anonymous] == false) AdminMsgToAll(sprintf("{FF413B}%s was unjailed by %s %s", PlayerName(target, true), AdminLevelName(playerid, true), PlayerName(playerid, true)));
 	return 1;
 }
@@ -26068,37 +26197,37 @@ ChangePlayerName(playerid, newname[])
 	if(!PlayerInfo[playerid][LoggedIn]) return 0;
 
 	new string[2048];
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Anticheat'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_Anticheat` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Anticheat'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Admin'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_Admin` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Admin'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Namechange'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_Namechange` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Namechange'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Misc'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_Misc` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Misc'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'PM'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_PM` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'PM'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'IP'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_IP` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'IP'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'ISP'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_ISP` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'ISP'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Givetokens'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_Givetokens` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Givetokens'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Session'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_Session` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Session'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Commands'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_Commands` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Commands'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Damage'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_Damage` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Damage'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Kills'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_Kills` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Kills'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
-	mysql_format(Database, string, sizeof(string), "UPDATE `Logs` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Deaths'", newname, PlayerName(playerid));
+	mysql_format(Database, string, sizeof(string), "UPDATE `logs_Kills` SET `Header` = '%e' WHERE `Header` = '%e' AND `LogType` = 'Deaths'", newname, PlayerName(playerid));
 	mysql_tquery(Database, string);
 
-	//Log("Namechange", newname, "N/A", "Name changed from %s to %s.", PlayerInfo[playerid][NameBeforeHide], newname);
+	//NewLog("Namechange", newname, "N/A", "Name changed from %s to %s.", PlayerInfo[playerid][NameBeforeHide], newname);
+	NewLog("Namechange", newname, PlayerInfo[playerid][NameBeforeHide], "Name changed from %s to %s.", PlayerInfo[playerid][NameBeforeHide], newname);
 	GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 	SetPlayerName(playerid, newname);
-	Log("Namechange", PlayerInfo[playerid][NameBeforeHide], newname, "Name changed to %s.", newname);
 	return 1;
 }
 
@@ -26148,7 +26277,7 @@ CMD:namechange(playerid, const params[])
 			SavePlayer(playerid);
 
 			SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD70F}NAMECHANGE{FFFFFF}] Your name has been changed to %s", newname);
-			//Log("Namechange", PlayerInfo[playerid][NameBeforeHide], newname, "Name changed to %s.", newname);
+			//NewLog("Namechange", PlayerInfo[playerid][NameBeforeHide], newname, "Name changed to %s.", newname);
 
 		}
 		else SendClientMessageEx(playerid, COLOR_RED, "Failed to change name.");
@@ -26235,8 +26364,8 @@ CMD:disableacc(playerid, const params[])
 
 	strcat(reason, sprintf(" - by %s.", PlayerName(playerid))); // im too lazy to make add separate variable for the admin who disabled acc
 
-	Log("disableacc", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Disabled %s's account for %s (%d hours).", PlayerInfo[target][NameBeforeHide], reason, hours);
-    Log("disableacc", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Account disabled by %s for %s (%d hours).", PlayerInfo[playerid][NameBeforeHide], reason, hours);
+	NewLog("disableacc", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Disabled %s's account for %s (%d hours).", PlayerInfo[target][NameBeforeHide], reason, hours);
+    NewLog("disableacc", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Account disabled by %s for %s (%d hours).", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 
 	DisableAccount(target, playerid, reason, distime, PlayerInfo[playerid][Anonymous]);
 	return 1;
@@ -26274,7 +26403,7 @@ CMD:enableacc(playerid, const params[])
 				new cmd[128];
 				format(cmd, 128, "%s has enabled %s's account.", PlayerInfo[playerid][NameBeforeHide], name);
 				AdminMsgToAll(cmd);
-				Log("enableacc", nStore, PlayerInfo[playerid][NameBeforeHide], "Account enabled by %s.", PlayerInfo[playerid][NameBeforeHide]);
+				NewLog("enableacc", nStore, PlayerInfo[playerid][NameBeforeHide], "Account enabled by %s.", PlayerInfo[playerid][NameBeforeHide]);
 		    }
 			if(banned == 0) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is not disabled!", name, accid);
 		}
@@ -26335,8 +26464,8 @@ CMD:odisableacc(playerid, const params[])
 				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been disabled for %s.", name, accid, reason);
-				Log("odisableacc", PlayerInfo[playerid][NameBeforeHide], name, "o-disabled %s for %s. (%d hours)", name, reason, hours);
-				Log("odisableacc", nStore, PlayerInfo[playerid][NameBeforeHide], "Off-disabled by %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason, hours);
+				NewLog("odisableacc", PlayerInfo[playerid][NameBeforeHide], name, "o-disabled %s for %s. (%d hours)", name, reason, hours);
+				NewLog("odisableacc", nStore, PlayerInfo[playerid][NameBeforeHide], "Off-disabled by %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 		    }
 		}
 		else
@@ -26360,8 +26489,8 @@ CMD:ban(playerid, const params[])
 	//if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]/* && target != playerid*/) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
-	Log("ban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Banned %s for %s (%d hours).", PlayerInfo[target][NameBeforeHide], reason, hours);
-    Log("ban", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Banned By %s for %s (%d hours).", PlayerInfo[playerid][NameBeforeHide], reason, hours);
+	NewLog("ban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Banned %s for %s (%d hours).", PlayerInfo[target][NameBeforeHide], reason, hours);
+    NewLog("ban", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Banned By %s for %s (%d hours).", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 
 	if(PlayerInfo[target][LoggedIn] == true) 
 	{
@@ -26416,8 +26545,8 @@ CMD:oban(playerid, const params[])
 				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been banned for %s.", name, accid, reason);
-				Log("oban", PlayerInfo[playerid][NameBeforeHide], name, "o-banned %s for %s. (%d hours)", name, reason, hours);
-				Log("oban", nStore, PlayerInfo[playerid][NameBeforeHide], "O-Banned By %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason, hours);
+				NewLog("oban", PlayerInfo[playerid][NameBeforeHide], name, "o-banned %s for %s. (%d hours)", name, reason, hours);
+				NewLog("oban", nStore, PlayerInfo[playerid][NameBeforeHide], "O-Banned By %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 				PlayerInfo[playerid][AdminStats][ADM_BANS]++;
 		    }
 		}
@@ -26508,7 +26637,7 @@ CMD:ojail(playerid, const params[])
 			name, reason, minutes);
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been jailed for %d minutes: %s.", name, accid, minutes, reason);
-			Log("ojail", PlayerInfo[playerid][NameBeforeHide], name, "o-jailed %s for %s. (%d mins)", TimeDate(), name, reason, minutes);
+			NewLog("ojail", PlayerInfo[playerid][NameBeforeHide], name, "o-jailed %s for %s. (%d mins)", TimeDate(), name, reason, minutes);
 			PlayerInfo[playerid][AdminStats][ADM_JAILS]++;
 		}
 		else
@@ -26560,7 +26689,7 @@ CMD:omute(playerid, const params[])
 			name, reason, minutes);
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been muted for %d minutes: %s.", name, accid, minutes, reason);
-			Log("omute", PlayerInfo[playerid][NameBeforeHide], name, "o-muted %s for %s. (%d mins)", TimeDate(), name, reason, minutes);
+			NewLog("omute", PlayerInfo[playerid][NameBeforeHide], name, "o-muted %s for %s. (%d mins)", TimeDate(), name, reason, minutes);
 		}
 		else
 		{
@@ -26613,7 +26742,7 @@ CMD:owarn(playerid, const params[])
 			name, reason);
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been warned for %s.", name, accid, reason);
-			Log("owarn", PlayerInfo[playerid][NameBeforeHide], name, "o-warned %s for %s.", TimeDate(), name, reason);
+			NewLog("owarn", PlayerInfo[playerid][NameBeforeHide], name, "o-warned %s for %s.", TimeDate(), name, reason);
 			PlayerInfo[playerid][AdminStats][ADM_WARNS]++;
 		}
 		else
@@ -26667,8 +26796,8 @@ CMD:oipban(playerid, const params[])
 				new cmd[128];
 				format(cmd, 128, "banip %s", lIP);
 				SendRconCommand(cmd);
-				Log("oipban", PlayerInfo[playerid][NameBeforeHide], name, "o-ipbanned %s for %s.", name, reason);
-				Log("oipban", nStore, PlayerInfo[playerid][NameBeforeHide], "O-IPBanned By %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason);
+				NewLog("oipban", PlayerInfo[playerid][NameBeforeHide], name, "o-ipbanned %s for %s.", name, reason);
+				NewLog("oipban", nStore, PlayerInfo[playerid][NameBeforeHide], "O-IPBanned By %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason);
 				PlayerInfo[playerid][AdminStats][ADM_BANS]++;
 		    }
 		}
@@ -26711,7 +26840,7 @@ CMD:ochangepin(playerid, const params[])
 				mysql_query(Database, string);
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) new pin is %d.", name, accid, level);
 
-				Log("ochangepin", PlayerInfo[playerid][NameBeforeHide], name, "changed %s's pin code.", name);
+				NewLog("ochangepin", PlayerInfo[playerid][NameBeforeHide], name, "changed %s's pin code.", name);
 		    }
 		}
 		else
@@ -26754,7 +26883,7 @@ CMD:omakeadmin(playerid, const params[])
 
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been made a %s.", name, accid, AdminLevelNameEx(level, true));
 
-				Log("omakeadmin", PlayerInfo[playerid][NameBeforeHide], name, "o-makeadmin %s to %s.", name, AdminLevelNameEx(level, false));
+				NewLog("omakeadmin", PlayerInfo[playerid][NameBeforeHide], name, "o-makeadmin %s to %s.", name, AdminLevelNameEx(level, false));
 		    }
 		}
 		else
@@ -27545,7 +27674,7 @@ CMD:ipban(playerid, const params[])
 	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, true, 0, false, false, PlayerInfo[playerid][Anonymous]);
 	AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "IP-Banned for %s.", reason);
 
-	Log("ipban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "ipbanned %s for %s.", PlayerName(target, true), reason);
+	NewLog("ipban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "ipbanned %s for %s.", PlayerName(target, true), reason);
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++;
 	return 1;
 }
@@ -27611,8 +27740,8 @@ CMD:obanas(playerid, const params[])
 	new cmd[128];
 	format(cmd, 128, "banip %s", eIP);
 	SendRconCommand(cmd);
-	Log("oipban", PlayerInfo[playerid][NameBeforeHide], name, "o-ipbanned %s as %s for %s.", name, aName, reason);
-	Log("oipban", name, PlayerInfo[playerid][NameBeforeHide], "O-IPBanned By %s as %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], aName, reason);
+	NewLog("oipban", PlayerInfo[playerid][NameBeforeHide], name, "o-ipbanned %s as %s for %s.", name, aName, reason);
+	NewLog("oipban", name, PlayerInfo[playerid][NameBeforeHide], "O-IPBanned By %s as %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], aName, reason);
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++;
 	return 1;
 }
@@ -27652,7 +27781,7 @@ CMD:banas(playerid, const params[])
 	// wanna count the ban for the one who used the command instead of the moderator - tw1tch
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++;
 
-	Log("ipban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "ipbanned %s as %s for %s.", PlayerName(target, true), aName, reason);	
+	NewLog("ipban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "ipbanned %s as %s for %s.", PlayerName(target, true), aName, reason);	
 	return 1;
 }
 
@@ -27663,7 +27792,7 @@ CMD:banip(playerid, const params[])
 	if(sscanf(params, "s[256]", reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] banip [ip]");
 	SendRconCommand(sprintf("banip %s", reason));
 	SendClientMessageEx(playerid, COLOR_GREEN, "Banned IP %s", reason);
-	Log("banip", PlayerInfo[playerid][NameBeforeHide], reason, "banned ip %s.", reason);
+	NewLog("banip", PlayerInfo[playerid][NameBeforeHide], reason, "banned ip %s.", reason);
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++; // banning IPs should be counted as bans ¯\_(ツ)_/¯
 	return 1;
 }
@@ -27675,7 +27804,7 @@ CMD:unbanip(playerid, const params[])
 	if(sscanf(params, "s[256]", reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] unbanip [ip]");
 	SendRconCommand(sprintf("unbanip %s", reason));
 	SendClientMessageEx(playerid, COLOR_GREEN, "Unbanned IP %s", reason);
-	Log("unbanip", PlayerInfo[playerid][NameBeforeHide], reason, "unbanned ip %s.", reason);
+	NewLog("unbanip", PlayerInfo[playerid][NameBeforeHide], reason, "unbanned ip %s.", reason);
 	return 1;
 }
 
@@ -27757,7 +27886,7 @@ CMD:slap(playerid, const params[])
 	if(!PlayerInfo[playerid][Anonymous]) AdminMsgToAll(inStr);
 	PlayerPlaySound(target, 1190, pX, pY, pZ);
 	SendAdminMessage(sprintf("%s slapped %s.", PlayerName(playerid, true), PlayerName(target, true)));
-	Log("slap", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Slapped %s.", PlayerName(target, true));
+	NewLog("slap", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Slapped %s.", PlayerName(target, true));
 	return 1;
 }
 
@@ -27773,7 +27902,7 @@ CMD:silentslap(playerid, const params[])
 	GetPlayerHealth(target, hp);
 	AC_SetPlayerHealth(target, hp-10.0);
 	SendAdminMessage(sprintf("%s silent slapped %s.", PlayerName(playerid, true), PlayerName(target, true)));
-	Log("silentslap", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Silent-Slapped %s.", PlayerName(target, true));
+	NewLog("silentslap", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Silent-Slapped %s.", PlayerName(target, true));
 	return 1;
 }
 
@@ -29886,7 +30015,7 @@ public FinishTurkAdd(playerid)
 	if(!cache_affected_rows()) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Fatal error - failed to add turk to database. (#1)");
 
 	SendClientMessageEx(playerid, COLOR_LIMEGREEN, "You have whitelisted Turkish player '%s'.", name);
-	Log("addturk", PlayerInfo[playerid][NameBeforeHide], name, "Added Turk %s to whitelist", name);
+	NewLog("addturk", PlayerInfo[playerid][NameBeforeHide], name, "Added Turk %s to whitelist", name);
 	cache_delete(cache);
 
 	#if defined dcconnector_included
@@ -30398,9 +30527,9 @@ CMD:buyvehicle(playerid, const params[])
 	SendClientMessageEx(target, COLOR_GREEN, "%s has purchased your %s for %d tokens.", PlayerName(playerid, true), 
 	GetVehicleNameFromModelEx(PlayerInfo[target][VehicleOfferedModel], 0), PlayerInfo[target][VehicleOfferedPrice]);
 
-	Log("Givetokens", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Bought a %s for %d tokens from %s.", GetVehicleNameFromModelEx(PlayerInfo[target][VehicleOfferedModel], 0), 
+	NewLog("Givetokens", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Bought a %s for %d tokens from %s.", GetVehicleNameFromModelEx(PlayerInfo[target][VehicleOfferedModel], 0), 
 	PlayerInfo[target][VehicleOfferedPrice], PlayerName(target));
-	Log("Givetokens", PlayerName(target), PlayerInfo[playerid][NameBeforeHide], "Sold a %s for %d tokens to %s.", GetVehicleNameFromModelEx(PlayerInfo[target][VehicleOfferedModel], 0), 
+	NewLog("Givetokens", PlayerName(target), PlayerInfo[playerid][NameBeforeHide], "Sold a %s for %d tokens to %s.", GetVehicleNameFromModelEx(PlayerInfo[target][VehicleOfferedModel], 0), 
 	PlayerInfo[target][VehicleOfferedPrice], PlayerInfo[playerid][NameBeforeHide]);	
 
 	PlayerInfo[target][VehicleOfferedPrice] = -1;
@@ -31324,7 +31453,7 @@ StopGame(reason)
 			SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d MVPs!", PlayerName(MVP_id, true), PlayerInfo[MVP_id][MVPs]);
 		}
 	}
-	for(new i = 0; i < 10; i++)
+	for(new i = 0; i < 11; i++)
 	{
 		if(GameModifier[i] == true)
 		{
@@ -31685,7 +31814,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 			if(AntiCheatTakeAction(playerid, false))
 			{
 				SendAdminMessage(sprintf("[AC] %s is using a possible vehicle hack! %d vehicles/2sec", PlayerName(playerid), vehicleEnters[playerid]), 1);
-				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using vehicle hack. Entered %d vehs in 2 sec.", vehicleEnters[playerid]);
+				NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using vehicle hack. Entered %d vehs in 2 sec.", vehicleEnters[playerid]);
 				if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for spamming vehicles/enter cheat!");
 			}
         }
@@ -32005,7 +32134,7 @@ public OnPlayerJetpackCheat(playerid)
 	if(AntiCheatTakeAction(playerid, false))
 	{
 		SendAdminMessage(sprintf("[AC] %s (%d) is using jetpack cheat.", PlayerName(playerid), playerid), 1);
-		Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using jetpack cheat.", TimeDate());
+		NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using jetpack cheat.", TimeDate());
 		if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for jetpack cheats!");
 		return 1;
 	}
@@ -32019,7 +32148,7 @@ public OnPlayerSpeedCheat(playerid, speedtype)
 		SetPVarInt(playerid, "SpeedCheatWarns", GetPVarInt(playerid, "SpeedCheatWarns") + 1);
 
 		SendAdminMessage(sprintf("[AC] %s (%d) is using speed cheats.", PlayerName(playerid), playerid), 1);
-		Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using speed cheats type %d.", speedtype);
+		NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using speed cheats type %d.", speedtype);
 		if(GetAdminCount(true, 2) == 0) 
 		{
 			if(GetPVarInt(playerid, "SpeedCheatWarns") >= 3)
@@ -32047,7 +32176,7 @@ public OnPlayerBreakAir(playerid, breaktype)
 			SetPlayerPos(playerid, pX, pY, pZ);
 
 			SendAdminMessage(sprintf("[AC] %s is using airbreak/tp cheat.", PlayerName(playerid)), 1);
-			Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using airbreak/tp cheat.");
+			NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using airbreak/tp cheat.");
 
 			if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for air break!");
 				
@@ -32065,7 +32194,7 @@ public OnPlayerSpamCars(playerid, number)
 		if(AntiCheatTakeAction(playerid, false))
 		{
 			SendAdminMessage(sprintf("[AC] %s used spammed vehicle cheat. (Spammed: %d)", PlayerName(playerid), number), 1);
-			Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Spamming vehicles. %d spammed.", number);
+			NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Spamming vehicles. %d spammed.", number);
 			if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for spamming vehicle cheat!");
 			return 1;
 		}
@@ -32116,7 +32245,7 @@ public OnPlayerCarTroll(playerid, vehicleid, trolledid, trolltype)
 			if(AntiCheatTakeAction(playerid, true))
 			{
 				SendAdminMessage(sprintf("[AC] %s is using car troll hack.", PlayerName(playerid)), 1);
-				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using car troll type %d.", trolltype);
+				NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using car troll type %d.", trolltype);
 				if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for car troll!");
 				return 1;
 			}
@@ -32126,7 +32255,7 @@ public OnPlayerCarTroll(playerid, vehicleid, trolledid, trolltype)
 			if(AntiCheatTakeAction(playerid, true))
 			{
 				SendAdminMessage(sprintf("[AC] %s is using car troll hack on %s.", PlayerName(playerid), PlayerName(trolledid)), 1);
-				Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], PlayerName(trolledid), "Using car troll hack on %s.", PlayerName(trolledid));
+				NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], PlayerName(trolledid), "Using car troll hack on %s.", PlayerName(trolledid));
 				if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for car troll!");
 				return 1;
 			}
@@ -32140,7 +32269,7 @@ public OnPlayerCarSwing(playerid, vehicleid)
 	if(AntiCheatTakeAction(playerid, true))
 	{
 		SendAdminMessage(sprintf("[AC] %s is using car swing cheat.", PlayerName(playerid)), 1);
-		Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using car swing cheat.", TimeDate());
+		NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using car swing cheat.", TimeDate());
 		if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for car swing cheat!");
 		return 1;
 	}
@@ -32154,7 +32283,7 @@ public OnVehicleModEx(playerid, vehicleid, componentid, illegal)
 		if(AntiCheatTakeAction(playerid, false))
 		{
 			SendAdminMessage(sprintf("[AC] %s is using vehicle modding cheats.", PlayerName(playerid)), 1);
-			Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using vehicle modding cheats.", TimeDate());
+			NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Using vehicle modding cheats.", TimeDate());
 			if(GetAdminCount(true, 2) == 0) Kick(playerid), SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"[AC] You have been kicked for vehicle modding hacks!");
 			return 1;
 		}
@@ -32347,8 +32476,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
     }
 	if(playerid != INVALID_PLAYER_ID)
 	{
-
-		/*new tazeChance;
+		new tazeChance;
 		tazeChance = random(99);
 		if(IsPlayerConnected(playerid) && PlayerInfo[playerid][currentTeam] == 1 && tazerEquipped[playerid] == true)
 		{
@@ -32368,13 +32496,13 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 							return 0;
 						}
 
-						new Float:dist = 10.5;
+						new Float:dist = beanbagDistance;
 						switch(weaponid)
 						{
-							case 23: dist = 7.5;
+							case 23: dist = beanbagDistance - 3.0;
 							case 25: 
 							{
-								dist = 8.5;
+								dist = beanbagDistance - 2.0;
 								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 2.5;
 								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 2.5;
 							}
@@ -32382,7 +32510,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 						if(PlayerInfo[playerid][Donator] > 0) dist += PlayerInfo[playerid][Donator];
 						if(IsPlayerInAnyVehicle(damagedid) && weaponid == 23) dist = 0.0;
-						if(GetDistanceBetweenPlayers(playerid, damagedid) <= dist && playerTazed[damagedid] == false && playerWounded[damagedid] <= 1)
+
+						new Float:dist2 = GetDistanceBetweenPlayers(playerid, damagedid);
+						if(dist2 <= dist && playerTazed[damagedid] == false && playerWounded[damagedid] == 0)
 						{
 							new bool: wasInVeh = false;
 							if(IsPlayerInAnyVehicle(damagedid))
@@ -32431,6 +32561,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 								playerTazed[damagedid] = true;
 							}
 						}
+						else
+						{
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed to taze the player, he is far away.");
+						}
 					}
 					if(PlayerInfo[damagedid][hasShot])
 					{
@@ -32451,7 +32585,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			GetPlayerHealth(damagedid, hp);
 			AC_SetPlayerHealth(damagedid, hp);
 			return 0;
-		}*/
+		}
 
 		if(playerWounded[damagedid] == 2) return 0;
 
@@ -33596,18 +33730,18 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		{
 			if(IsPlayerInAnyVehicle(damagedid)){
 				new car = GetVehicleModel(GetPlayerVehicleID(damagedid));
-				Log("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d) ; Target's vehicle: %d", PlayerName(damagedid), \
+				NewLog("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d) ; Target's vehicle: %d", PlayerName(damagedid), \
 				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor), car);
 
-				Log("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d) ; Vehicle: %d", PlayerName(playerid), \
+				NewLog("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d) ; Vehicle: %d", PlayerName(playerid), \
 				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor), car);
 			}
 			else
 			{
-				Log("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(damagedid), \
+				NewLog("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(damagedid), \
 				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
 
-				Log("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(playerid), \
+				NewLog("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(playerid), \
 				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));				
 			}
 
@@ -34381,7 +34515,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	{
 		if(hitid != INVALID_PLAYER_ID)
 		{
-			new tazeChance;
+			/*new tazeChance;
 			tazeChance = random(99);
 			if(IsPlayerConnected(playerid) && PlayerInfo[playerid][currentTeam] == 1 && tazerEquipped[playerid] == true)
 			{
@@ -34393,11 +34527,11 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 						{
 							if(IsPlayerInAnyVehicle(hitid) && !IsVehicleBike(GetPlayerVehicleID(hitid)))
 							{
-								/*new Float: hp, Float:ar;
+								new Float: hp, Float:ar;
 								GetPlayerHealth(hitid, hp);
 								GetPlayerArmour(hitid, ar);
 								AC_SetPlayerHealth(hitid, hp);
-								AC_SetPlayerArmour(hitid, ar);*/
+								AC_SetPlayerArmour(hitid, ar);
 								return 0;
 							}
 
@@ -34480,11 +34614,11 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Player is under two second beanbag/tazer protection!");
 				}
 				
-				/*new Float: hp;
+				new Float: hp;
 				GetPlayerHealth(damagedid, hp);
-				AC_SetPlayerHealth(damagedid, hp);*/
+				AC_SetPlayerHealth(damagedid, hp);
 				return 0;
-			}
+			}*/
 		}
 	}
 	if(PlayerInfo[playerid][UsingExplosiveBullets] && PlayerInfo[playerid][ExplosiveBullets] > 0)
@@ -39751,13 +39885,14 @@ GiveFugitiveWeapons(f)
 	{
 		if(GameModifier[CHAOS_MODE])
 		{
-			new heavy = randomEx(0, 2);
+			GivePlayerWeapon(f, 38, 5000);
+			/*new heavy = randomEx(0, 2);
 			switch(heavy)
 			{
 				case 0: GivePlayerWeapon(f, 38, 5000); // Minigun
 				case 1: GivePlayerWeapon(f, 35, 100); // Rocket Launcher
 				case 2: GivePlayerWeapon(f, 37, 100); // Flamethrower
-			}
+			}*/
 		}
 		else
 		{
@@ -39968,14 +40103,14 @@ GiveCopWeapons(c)
 	{
 		if(GameModifier[CHAOS_MODE])
 		{
-			new heavy = randomEx(0, 2);
+			GivePlayerWeapon(c, 38, 5000);
+			/*new heavy = randomEx(0, 2);
 			switch(heavy)
 			{
 				case 0: GivePlayerWeapon(c, 38, 5000); // Minigun
 				case 1: GivePlayerWeapon(c, 35, 100); // Rocket Launcher
 				case 2: GivePlayerWeapon(c, 37, 100); // Flamethrower
-			}
-			GivePlayerWeapon(c, 16, 25);
+			}*/
 		}
 		else
 		{
@@ -40260,7 +40395,7 @@ CMD:shout(playerid, const params[])
 	new iStr[288];
   	format(iStr, sizeof(iStr), "%s shouts: %s", PlayerName(playerid, true, true), iText);
 
-  	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(SHOUT) %s", iText);
+  	NewLog("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(SHOUT) %s", iText);
     NearMessage(playerid,iStr,COLOR_WHITE,100.0,COLOR_WHITE,COLOR_PLAYER_GREY);
   	SetPlayerChatBubble(playerid, iText, 0xFFFFFFFF, 100.0, 4000);
   	return 1;
@@ -40273,7 +40408,7 @@ CMD:low(playerid, const params[])
  	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] low (text)");
 	new iStr[288];
   	format(iStr, sizeof(iStr), "%s [low]: %s", PlayerName(playerid, true, true), iText);
-	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(LOW) %s", iText);
+	NewLog("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(LOW) %s", iText);
     NearMessage(playerid,iStr,COLOR_PLAYER_GREY,5.0,COLOR_PLAYER_DARKGREY,COLOR_PLAYER_DARKGREY);
   	return 1;
 }
@@ -40317,7 +40452,7 @@ CMD:m(playerid, const params[])
 	if(!near) return SendClientMessageEx(playerid, COLOR_RED, "You must be near a Police Vehicle to use this command!");
 	new iStr[288];
   	format(iStr, sizeof(iStr), "[MEGAPHONE] %s: %s", PlayerName(playerid), iText);
-	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/m) %s", iText);
+	NewLog("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/m) %s", iText);
   	
     NearMessage(playerid,iStr,COLOR_YELLOW,200.0,COLOR_YELLOW,COLOR_YELLOW);
   	SetPlayerChatBubble(playerid, iText, 0xFFFF00FF, 200.0, 4000);
@@ -40488,8 +40623,8 @@ public OnPlayerDeath(playerid, killerid, reason)
 				}
 			}
 
-			Log("Kills", PlayerName(killerid), PlayerName(playerid), "%s killed player %s with %s.", PlayerName(killerid), PlayerName(playerid), wName);	
-			Log("Deaths", PlayerName(playerid), PlayerName(killerid), "%s was killed by %s with %s.", PlayerName(playerid), PlayerName(killerid), wName);
+			NewLog("Kills", PlayerName(killerid), PlayerName(playerid), "%s killed player %s with %s.", PlayerName(killerid), PlayerName(playerid), wName);	
+			NewLog("Deaths", PlayerName(playerid), PlayerName(killerid), "%s was killed by %s with %s.", PlayerName(playerid), PlayerName(killerid), wName);
 		}
 	}
 	
@@ -46049,8 +46184,8 @@ CMD:givetokens(playerid, const params[])
 	ShowPlayerRewards(target, sprintf("+%d TOKENS", cash), 3000, false);
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s has given you %d tokens. You have total of %d tokens now", PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] You have given %s %d tokens. You have %d tokens left now", PlayerName(target, true), cash, PlayerInfo[playerid][Tokens]);
-	Log("Givetokens", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Gave %d tokens to %s. Sender has total of %d tokens now.", cash, PlayerName(target), PlayerInfo[playerid][Tokens]);
-	Log("Givetokens", PlayerName(target),PlayerInfo[playerid][NameBeforeHide], "Received %d tokens from %s. Receiver has total of %d tokens now.", cash, PlayerName(playerid), PlayerInfo[target][Tokens]);	
+	NewLog("Givetokens", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Gave %d tokens to %s. Sender has total of %d tokens now.", cash, PlayerName(target), PlayerInfo[playerid][Tokens]);
+	NewLog("Givetokens", PlayerName(target),PlayerInfo[playerid][NameBeforeHide], "Received %d tokens from %s. Receiver has total of %d tokens now.", cash, PlayerName(playerid), PlayerInfo[target][Tokens]);	
 	SavePlayer(target);
 	SavePlayer(playerid);
 	return 1;
@@ -46074,8 +46209,8 @@ CMD:agivetokens(playerid, const params[])
 	}
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] %s {FFFFFF}%s has given you %d tokens. You have total of %d tokens now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Tokens]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}TOKENS{FFFFFF}] You have given %s %d tokens.", PlayerName(target, true), cash, PlayerInfo[playerid][Tokens]);
-	Log("Givetokens", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Admin Gave %d tokens to %s. Sender has total of %d tokens now.", cash, PlayerName(target), PlayerInfo[playerid][Tokens]);
-	Log("Givetokens", PlayerName(target), PlayerInfo[playerid][NameBeforeHide], "Admin Received %d tokens from %s. Receiver has total of %d tokens now.", cash, PlayerName(playerid), PlayerInfo[target][Tokens]);	
+	NewLog("Givetokens", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Admin Gave %d tokens to %s. Sender has total of %d tokens now.", cash, PlayerName(target), PlayerInfo[playerid][Tokens]);
+	NewLog("Givetokens", PlayerName(target), PlayerInfo[playerid][NameBeforeHide], "Admin Received %d tokens from %s. Receiver has total of %d tokens now.", cash, PlayerName(playerid), PlayerInfo[target][Tokens]);	
 	SavePlayer(target);
 	return 1;
 }
@@ -46558,7 +46693,7 @@ CMD:cw(playerid, const params[])
 	new option[256];
 	if(sscanf(params, "s[256]", option)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] cw [text]");
 
-	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/cw) %s", option);
+	NewLog("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/cw) %s", option);
 	foreach(new p : Player)
 	{
 	    if(IsPlayerSpawned(p) && IsPlayerInAnyVehicle(p))
@@ -46805,7 +46940,7 @@ CMD:spec(playerid, const params[])
 
 		if(NametagStatus[playerid] == true)
 		{
-			Log("nametags", PlayerInfo[playerid][NameBeforeHide], "N/A", "Nametags auto toggled off after /spec off.");
+			NewLog("nametags", PlayerInfo[playerid][NameBeforeHide], "N/A", "Nametags auto toggled off after /spec off.");
 			NametagStatus[playerid] = false;
 			foreach(new i : Player)
 			{
@@ -46867,7 +47002,7 @@ CMD:nametags(playerid, const params[])
 	if(GetPlayerState(playerid) != PLAYER_STATE_SPECTATING)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to be spectating to use this command.");
 	if(NametagStatus[playerid] == true)
 	{
-		Log("nametags", PlayerInfo[playerid][NameBeforeHide], "N/A", "Toggled nametags OFF.");
+		NewLog("nametags", PlayerInfo[playerid][NameBeforeHide], "N/A", "Toggled nametags OFF.");
 		SendAdminMessage(sprintf("%s has turned spectate nametags OFF. (/nametags)", PlayerName(playerid, true)));
 		NametagStatus[playerid] = false;
 		KillTimer(NameTags[playerid]);
@@ -46885,7 +47020,7 @@ CMD:nametags(playerid, const params[])
 		new target = gSpectateID[playerid];
 		new Float:pX, Float:pY, Float: pZ;
 		GetPlayerPos(target, pX, pY, pZ);
-		Log("nametags", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), "Toggled nametags ON while spectating %s.", PlayerName(target));
+		NewLog("nametags", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), "Toggled nametags ON while spectating %s.", PlayerName(target));
 		
 		foreach(new i : Player)
 		{
@@ -46954,7 +47089,7 @@ CMD:oas(playerid, const params[]){
 	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
 
 	cmd_o(target, msg);
-	Log("oas", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/oas) %d %s", target, msg);
+	NewLog("oas", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/oas) %d %s", target, msg);
 	return 1;
 }
 
@@ -46972,7 +47107,7 @@ CMD:fakeme(playerid, const params[])
 	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
 
 	cmd_me(target, msg);
-	Log("fakeme", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/fakeme) %d %s", target, msg);
+	NewLog("fakeme", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/fakeme) %d %s", target, msg);
 	return 1;
 }
 
@@ -46990,7 +47125,7 @@ CMD:fakedo(playerid, const params[])
 	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
 
 	cmd_do(target, msg);
-	Log("fakedo", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/fakedo) %d %s", target, msg);
+	NewLog("fakedo", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/fakedo) %d %s", target, msg);
 	return 1;
 }
 
@@ -47019,7 +47154,7 @@ CMD:o(playerid, const params[])
 
   	new iText[ 256 ];
   	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] o(oc) (text)");
-	Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s", iText);
+	NewLog("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s", iText);
 
 	if(strfind(iText, "nigger", true) != -1) strreplace(iText, "nigger", "cool guy");
 	if(strfind(iText, "nigga", true) != -1){ N_word_count++; }
@@ -48172,7 +48307,7 @@ CMD:b(playerid,params[])
     else
     {
       	format(string,sizeof(string),"%s: (( %s ))", PlayerName(playerid, true), params);
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s", params);
+		NewLog("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/o) %s", params);
     }
     new stringac[288];
     format(stringac, 288, "(( %s ))", params);
@@ -48204,8 +48339,8 @@ CMD:b(playerid,params[])
 	    }
 		strcat(string2, string[splitpos]);
 
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/b).. %s", string[splitpos]);
-		Log("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/b) %s ..", string);
+		NewLog("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/b).. %s", string[splitpos]);
+		NewLog("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/b) %s ..", string);
 
 		string[splitpos] = EOS;
 	}
@@ -48667,7 +48802,7 @@ CMD:requestban(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only moderators can use this! Please use /ipban or /ban.");
 
 	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: Attempting to request ban through Discord...");
-	Log("requestban", PlayerInfo[playerid][NameBeforeHide], target, "Requested ban for %s , reason: %s", target, reason);
+	NewLog("requestban", PlayerInfo[playerid][NameBeforeHide], target, "Requested ban for %s , reason: %s", target, reason);
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "!requestban %s %s %s", PlayerName(playerid), target, reason);
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "You have requested to ban player %s for reason: %s !", target, reason);
@@ -48696,7 +48831,7 @@ CMD:giveloadout(playerid, const params[])
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've given player %s their loadout.", PlayerName(target));
 	}
-	Log("giveloadout", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Given player %s their loadout.", PlayerName(target));
+	NewLog("giveloadout", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Given player %s their loadout.", PlayerName(target));
 	return 1;
 }
 
@@ -48950,7 +49085,7 @@ CMD:getloc(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "City:{ffffff} %s", PlayerInfo[target][City]);
 	SendClientMessageEx(playerid, COLOR_ACMD, "Country:{ffffff} %s", PlayerInfo[target][Country]);
 
-	Log("getloc", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), "Checked %s's real life location.", PlayerName(target));
+	NewLog("getloc", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), "Checked %s's real life location.", PlayerName(target));
 	return 1;
 }
 
@@ -49556,7 +49691,7 @@ ShowGameModifierDialog(playerid)
 	strcat(modsDialog, sprintf("{ffffff}Need for Speed\t{ffffff}Spawns cops & fugitives with sports cars (Bullet, Infernus...)!\t%s\n", GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Stranger Danger\t{ffffff}Everyone has masks which can't be taken off! Also, mask IDs are randomized.\t%s\n", GameModifier[STRANGER_DANGER] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{bfff47}Amogus Mode\t{ffffff}All players will have random Among Us skin.\t%s\n", GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
-	strcat(modsDialog, sprintf("{ffffff}Chaos Mode\t{ffffff}Minigun, RPG, Heat Seeker for everyone!\t%s", GameModifier[CHAOS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{AD0000}Chaos Mode\t{ffffff}Minigun for everyone!\t%s", GameModifier[CHAOS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 
 	Dialog_Show(playerid, D_GAMEMODIFIER, DIALOG_STYLE_TABLIST_HEADERS, "{9999ff}Copchase Modifiers", modsDialog, "Toggle", "Exit");
 
@@ -49832,7 +49967,7 @@ CMD:setshot(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	new target, crime[32];
-	if(sscanf(params, "uS(Aiding armed suspects)[32]", target, crime)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setshot (target)(optional:crime)");
+	if(sscanf(params, "uS(Aiding armed suspects)[32]", target, crime)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setshot (target)(optional:crime [\"clear\" to remove the shot status])");
 	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target not connected or logged in!");
 	if(PlayerInfo[target][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is not a fugitive!");
 
@@ -50392,7 +50527,7 @@ CMD:osetstat(playerid, const params[])
 			mysql_format(Database, setstatquery, 150, "UPDATE `Accounts` SET `%e` = %i WHERE `Name` = '%e'", option, value, dbname);
 			new Cache:statcache = mysql_query(Database, setstatquery);
 
-			Log("osetstat", PlayerInfo[playerid][NameBeforeHide], dbname, "Attempted to set %s's %s value to %d .", dbname, option, value);
+			NewLog("osetstat", PlayerInfo[playerid][NameBeforeHide], dbname, "Attempted to set %s's %s value to %d .", dbname, option, value);
 
 			if(cache_affected_rows() == 0) SendClientMessageEx(playerid, COLOR_USAGE, "[!] Unable to run query - possibly wrong name or value entered!");
 			else SendClientMessageEx(playerid, COLOR_LIMEGREEN, "Successfully set %s's %s value to %d %s !", dbname, option, value, option);
@@ -54429,7 +54564,7 @@ Dialog:FILESLIST(playerid, response, listitem, inputtext[])
 ShowPlayerFiles(playerid, const targetname[], const checkType[]){
 
 	SendAdminMessage(sprintf("%s has checked %s's %s folder via /filecheck.", PlayerName(playerid), targetname, checkType), PlayerInfo[playerid][Admin]);
-	Log("filecheck", PlayerInfo[playerid][NameBeforeHide], targetname, "Checked %s's %s folder.", targetname, checkType);
+	NewLog("filecheck", PlayerInfo[playerid][NameBeforeHide], targetname, "Checked %s's %s folder.", targetname, checkType);
 
 	static filesQuery[150] = "";
 	mysql_format(Database, filesQuery, sizeof(filesQuery), "SELECT * FROM `launcher_FolderInfo` WHERE `pName` = '%e' AND `folderName` = '%e'", targetname, checkType);
@@ -56340,7 +56475,7 @@ LoadPlayerStats(playerid)
 
 		if(strcmp(oldGPCI, PlayerInfo[playerid][GPCI], false) && strcmp("alfreedoojavler", PlayerNameEx(playerid, false)) && !Iter_Contains(Bots, playerid))
 		{
-			Log("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Last GPCI does not match the current gpci. GPCI changer suspicion?");
+			NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Last GPCI does not match the current gpci. GPCI changer suspicion?");
 			SendAdminMessage(sprintf("[AC] %s has GPCI changer suspicion, last GPCI does not match current one.", PlayerName(playerid)), 1);
 		}
 
