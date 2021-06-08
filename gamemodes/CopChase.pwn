@@ -567,10 +567,11 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.6"
+#define SCRIPT_VERSION             			"5.7.7"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
+#define SCRIPT_FORUMS						"forum.ls-cc.info"
 
 #if defined TEST_ENV
 
@@ -8856,9 +8857,9 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy!");
 		GameTextForPlayer(playerid,"~r~~h~!verify in discord!", 120000, 4);
 
-		static verQuery[128];
+		/*static verQuery[128];
 		mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
-		mysql_tquery(Database, verQuery);
+		mysql_tquery(Database, verQuery);*/
 		
 		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
 	}
@@ -8885,9 +8886,9 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 					strcat(FinalCode, charGen);
 				}
 				format(PlayerVerify[playerid][VerifyCode], 6, "%s", FinalCode);
-				static verQuery[128];
+				/*static verQuery[128];
 				mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
-				mysql_tquery(Database, verQuery);
+				mysql_tquery(Database, verQuery);*/
 			}
 			//SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 		}
@@ -9976,7 +9977,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 		cache_get_value_name(0, "LoadoutsUnlocked", PlayerInfo[playerid][LoadoutsUnlocked], 1024);
 		cache_get_value_name(0, "ToysUnlocked", PlayerInfo[playerid][ToysUnlocked], 1024);
 
-		cache_get_value_name(0, "Created_At", PlayerInfo[playerid][CreatedAt], 64);
+		//cache_get_value_name(0, "Created_At", PlayerInfo[playerid][CreatedAt], 64);
 
 		cache_unset_active();
 		cache_delete(cache);
@@ -10075,7 +10076,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Bounty:[%d]  Arrests:[%d]  Escapes:[%d]  Clan:[%s]", PlayerInfo[playerid][Bounty], PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], cName);
 	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Assault Rifle Extra Ammo:[%d]  Deagle/Shotgun Extra Ammo:[%d]  Sniper Extra Ammo:[%d]", PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SniperAmmoBought]);
 	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Interiors Robbed:[%d] Cars Robbed:[%d] MVPs:[%d]", PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][MVPs]);
-	SendClientMessageEx(toshow, COLOR_STATS, "| Account | Create At [%s]", PlayerInfo[playerid][CreatedAt]);
+	//SendClientMessageEx(toshow, COLOR_STATS, "| Account | Created At [%s]", PlayerInfo[playerid][CreatedAt]);
 
 	SendClientMessageEx(toshow, COLOR_STATS, "| Admin |  Muted:[%s]  Mute Time Left:[%d]  Last Mute Reason:[%s]", (PlayerInfo[playerid][Muted] >= 1) ? ("Yes") : ("No"), PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	SendClientMessageEx(toshow, COLOR_STATS, "| Admin |  Jailed:[%s]  Jail Time Left:[%d]  Last Jail Reason:[%s]", (PlayerInfo[playerid][Jailed] >= 1) ? ("Yes") : ("No"), PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason]);
@@ -48278,9 +48279,22 @@ CMD:discord(playerid, params)
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You can join our discord using this link: {FFFF00}"SCRIPT_DISCORD);
 	return 1;
 }
+
 CMD:website(playerid, params)
 {
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You can join our website using this link: {FFFF00}"SCRIPT_WEBSITE);
+	return 1;
+}
+
+CMD:support(playerid, params[])
+{
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can post a support ticket through:{FFFF00} %s {FFFFFF}and then Support Tickets.", SCRIPT_FORUMS);
+	return 1;
+}
+
+CMD:forums(playerid, params[])
+{
+	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You can visit our forums using this link: {FFFF00}"SCRIPT_FORUMS);
 	return 1;
 }
 
@@ -50254,12 +50268,11 @@ CMD:update(playerid)
     new update[2500];
     format(update, 2500, "");
 
-    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 1 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/vfind{ffffff} - You can use it as a cop to find your vehicle.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}Created At{ffffff} date to your stats - Basically, it tells when did you create your account.\n");
     strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/lastseen{FFFFFF} to check when was the last login of a specific player.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}Chaos Mode{ffffff} game modifier, everyone will spawn with miniguns.\n");
-	strcat(update, "{00FF00}[+]{ffffff} New tutorial UI, it now looks better and more advanced.\n");
+	strcat(update, "{00FF00}[+]{ffffff} A new tutorial GUI, it now looks better and more advanced.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} You can now toggle the deathmatch arena spectate on death mode by using (/tog dmspec).\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Round's MVP now gets extra {ffff00}(0.5){ffffff} fugitive chance.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Server Logs are now more efficient and faster to fetch.\n");
@@ -50270,14 +50283,14 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed minor bug with /changeseat and /putinveh.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where player's animation would clear when they are dead while doing an action.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed duplicated ammo when player uses /joincopchase or set into the game by an admin.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed punching in lobby will give guns to all the players before the unfreeze.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug when punching in lobby will give guns to all the players before the unfreeze.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed other minor bugs.\n");
  
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
-    Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Next", "Close");
+    Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Close", "");
     return 1;
 }
 
@@ -54585,7 +54598,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit /activity /kdreset");
 
-	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /id /pay /help /donorperks /languages /l");
+	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /support /forums /id /pay /help /donorperks /languages /l");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /blindfold /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime /cancel");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam /rpm");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /tog hitsound /clearmychat /credits /update /autoooc /bounty /myweather /requestcar /lobby /derby /isafk");
