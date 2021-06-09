@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -567,7 +567,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.7"
+#define SCRIPT_VERSION             			"5.7.7-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -7187,9 +7187,18 @@ AdminLevelName(playerid, bool:color = false)
 			else if(PlayerInfo[playerid][Score] >= 20000) { format(name, 35, "{ff0000}O.G.{ffffff}"); }
 
 			new cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
-			if(cIter == -1) format(name, sizeof(name), "Player");
+			if(cIter == -1)
+			{
+				if(PlayerInfo[playerid][Score] < 10000){ format(name, 35, "Player"); }
+				else if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000) { format(name, 35, "{ff0000}Legend{ffffff}"); }
+				else if(PlayerInfo[playerid][Score] >= 20000) { format(name, 35, "{ff0000}O.G.{ffffff}"); }
+			}
 			else if(ClanData[cIter][ShowTag] == 0)
-				format(name, sizeof(name), "Player");
+			{
+				if(PlayerInfo[playerid][Score] < 10000){ format(name, 35, "Player"); }
+				else if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000) { format(name, 35, "{ff0000}Legend{ffffff}"); }
+				else if(PlayerInfo[playerid][Score] >= 20000) { format(name, 35, "{ff0000}O.G.{ffffff}"); }
+			}
 			else
 			{
 				if(!color)
@@ -7203,7 +7212,7 @@ AdminLevelName(playerid, bool:color = false)
 			else if(PlayerInfo[playerid][Donator] == 2) format(name, 35, "{C0C0C0}Silver Donator{ffffff}");
 			else if(PlayerInfo[playerid][Donator] == 3) format(name, 35, "{FFD700}Gold Donator{ffffff}");	
 			else if(PlayerInfo[playerid][Donator] == 4) format(name, 35, "{9DB7C9}Platinum Donator{ffffff}");	
-			else if(PlayerInfo[playerid][Donator] == 5) format(name, 35, "{e0115f}Ruby Donator{ffffff}");		
+			else if(PlayerInfo[playerid][Donator] == 5) format(name, 35, "{e0115f}Ruby Donator{ffffff}");	
 		}
 	}
 
@@ -29692,6 +29701,123 @@ CMD:settp(playerid, const params[])
 	return 1;
 }
 
+CMD:managewords(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+
+	new Cache: cache = mysql_query(Database, "SELECT * FROM `bannedWords`");
+
+	static bstr[4096];
+	format(bstr, 4096, "Word\tReplace With\n");
+	strcat(bstr, "{00CCFF}Add a new word\n");
+	if(cache_num_rows())
+	{
+		for(new i = 0; i < cache_num_rows(); i++)
+		{
+			new word[64], replaceWith[64];
+			cache_get_value_name(i, "Word", word, 64);
+			cache_get_value_name(i, "replaceWith", replaceWith, 64);
+			strcat(bstr, sprintf("{FF7700}%s\t{33AA33}%s\n", word, replaceWith));
+		}
+	}
+	cache_delete(cache);
+	Dialog_Show(playerid, BANNED_WORDS, DIALOG_STYLE_TABLIST_HEADERS, "{FFD707}Banned words", bstr, "Remove", "Exit");
+	return 1;
+}
+
+Dialog:BANNED_WORDS(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(listitem == 0)
+    {
+    	Dialog_Show(playerid, ADD_BANNED_WORD, DIALOG_STYLE_INPUT, "{FFD707}Ban a word - Add a word", "{FFFFFF}Type in the {00FF33}word {FFFFFF}you want to replace when someone types it in (/o):", "Add", "Exit");
+    }
+	else
+	{
+		new Cache: cache = mysql_query(Database, "SELECT * FROM `bannedWords`");
+		new word[64];
+		new bool: FoundWord = false;
+		if(cache_num_rows())
+		{
+			for(new i = 0; i < cache_num_rows(); i++)
+			{
+				cache_get_value_name(i, "Word", word, 64);
+				if(!strcmp(word, inputtext))
+				{
+					FoundWord = true;
+					break;
+				}
+			}
+			
+			if(FoundWord == true)
+			{
+				new queryIns[256];
+				mysql_format(Database, queryIns, 256, "SELECT * FROM `bannedWords` WHERE `Word` = '%e'", inputtext);
+				new Cache: cachetwo = mysql_query(Database, queryIns);
+
+				if(cache_num_rows())
+				{
+					new removeQuery[128];
+					mysql_format(Database, removeQuery, sizeof(removeQuery), "DELETE FROM `bannedWords` WHERE `Word` = '%e'", inputtext);
+					mysql_tquery(Database, removeQuery);
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s word was removed.", inputtext);
+				}
+				else
+				{
+					SendClientMessageEx(playerid, COLOR_RED, "Failed to find the word, '%s'", inputtext);
+				}
+				cache_delete(cachetwo);
+			}
+			else SendClientMessageEx(playerid, COLOR_RED, "Couldn't find the selection!");
+		}
+		else
+		{
+			SendClientMessageEx(playerid, COLOR_RED, "Couldn't fetch the selection!");
+		}
+		cache_delete(cache);
+	}
+	return 1;
+}
+
+Dialog:ADD_BANNED_WORD(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+
+	if(isnull(inputtext))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed, you need to enter a word.");
+	if(strlen(inputtext) > 32)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The word cannot be more than 32 characters.");
+		Dialog_Show(playerid, ADD_BANNED_WORD, DIALOG_STYLE_INPUT, "{FFD707}Ban a word - Add a word", "{FFFFFF}Type in the {00FF33}word {FFFFFF}you want to replace when someone types it in (/o):", "Add", "Exit");
+		return 1;
+	}
+
+	SetPVarString(playerid, "banTheWord", inputtext);
+	Dialog_Show(playerid, ADD_REPLACEWORD, DIALOG_STYLE_INPUT, "{FFD707}Ban a word - Add a replace with", "{FFFFFF}Type in the {00FF33}replace with {FFFFFF}you want to replace with when someone types it in (/o):", "Add", "Exit");
+	return 1;
+}
+
+Dialog:ADD_REPLACEWORD(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+
+	if(isnull(inputtext))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed, you need to enter a word.");
+	if(strlen(inputtext) > 32)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} The word cannot be more than 32 characters.");
+		Dialog_Show(playerid, ADD_REPLACEWORD, DIALOG_STYLE_INPUT, "{FFD707}Ban a word - Add a word", "{FFFFFF}Type in the {00FF33}replace with {FFFFFF}you want to replace with when someone types it in (/o):", "Add", "Exit");
+		return 1;
+	}
+	new word[32];
+	GetPVarString(playerid, "banTheWord", word, 32);
+
+	new querybWord[256];
+	mysql_format(Database, querybWord, sizeof(querybWord), "INSERT INTO `bannedWords` (`Word`, `replaceWith`, `byAdmin`) VALUES ('%e', '%e', '%e')", word, inputtext, PlayerName(playerid));
+	mysql_tquery(Database, querybWord);
+
+	SendAdminMessage(sprintf("%s has added a word in the banned words. (%s, %s)", PlayerName(playerid), word, inputtext));
+	return 1;
+}
 
 CMD:managelanguages(playerid)
 {
@@ -31682,7 +31808,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 
 		if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false)
 		{
-			if(!HideAllLabels) SetPlayerChatBubble(playerid, "(( BEANBAG PROTECTION ))", COLOR_GROVE, 10.0, 2000);
+			if(!HideAllLabels) SetPlayerChatBubble(playerid, "(( TACKLE AND BEANBAG PROTECTION ))", COLOR_GROVE, 10.0, 2000);
 			SetTimerEx("DisableBeanbagProtection", 3500, false, "i", playerid);		
 			beanbagProtection[playerid] = true;
 		}
@@ -32392,6 +32518,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
                 if(PlayerInfo[damagedid][currentTeam] == 2)
                 {
+					if(beanbagProtection[damagedid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is under protection.");
                     TogglePlayerControllable(damagedid, false);
 
                     SetTimerEx("ApplyTackledAnim", 500, false, "dd", playerid, damagedid);
@@ -32961,13 +33088,19 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				case 6: BodypartHits[damagedid][3]++;
 				case 7: 
 				{
-					BodypartHits[damagedid][4]++;
-					if(BodypartHits[damagedid][4] == 2) leg = true;
+					if(!IsPlayerInAnyVehicle(damagedid))
+					{
+						BodypartHits[damagedid][4]++;
+						if(BodypartHits[damagedid][4] >= 3) leg = true;
+					}
 				}
 				case 8: 
 				{
-					BodypartHits[damagedid][5]++;
-					if(BodypartHits[damagedid][5] == 2) leg = true;
+					if(!IsPlayerInAnyVehicle(damagedid))
+					{
+						BodypartHits[damagedid][5]++;
+						if(BodypartHits[damagedid][5] >= 3) leg = true;
+					}
 				}
 				case 9:
 				{
@@ -32975,7 +33108,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					else if(IsPlayerInAnyVehicle(damagedid)) BodypartHits[damagedid][3]++;
 				}
 			}
-			if(leg){ if(PlayerInfo[playerid][Donator] < 3){ SendClientMessage(damagedid, COLOR_ACMD, "-> You've been hit in the leg, you're gonna struggle with running and jumping."); }}
+			if(leg){ if(PlayerInfo[damagedid][Donator] < 3){ SendClientMessage(damagedid, COLOR_ACMD, "-> You've been hit in the leg, you're gonna struggle with running and jumping."); }}
 		}
 
 		if(IsPlayerInAnyVehicle(damagedid))
@@ -32998,8 +33131,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					new Float: vHp;
 					GetVehicleHealth(vehicleid, vHp);
 					SetVehicleHealth(vehicleid, (vHp - (damage * 5.25)));
-					damage = damage / 2.5;
-					penetration = 50.0;
+					damage = damage / 3.5;
+					penetration = 40.0;
 				}
 				case 409: // STRETCH 
 				{
@@ -37539,23 +37672,15 @@ public SendStrangerMessage()
 
 CMD:shotstats(playerid, const params[])
 {
-	if(!PlayerInfo[playerid][Admin])
+	new target;
+	if(sscanf(params, "u", target))
 	{
 		ShowShotStats(playerid, playerid);
 	}
 	else
 	{
-		new targetid;
-		if(sscanf(params, "u", targetid))
-		{
-			ShowShotStats(playerid, playerid);
-			SendClientMessageEx(playerid, COLOR_USAGE, "As a admin, you can also use /shotstats (playerid/partofname)");
-		}
-		else
-		{
-			if(!IsPlayerConnected(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-			ShowShotStats(playerid, targetid);
-		}
+		if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+		ShowShotStats(playerid, target);
 	}
 	return 1;
 }
@@ -47073,6 +47198,8 @@ CMD:o(playerid, const params[])
 	if(strfind(iText, "nigga", true) != -1){ N_word_count++; }
 	if(strfind(iText, "`", true) != -1){ strreplace(iText, "`", "'"); }
 
+	checkBannedWord(iText);
+
 	new text[256];
 	new name[64] = "Player";
 
@@ -47172,6 +47299,26 @@ CMD:o(playerid, const params[])
 	return 1;
 }
 
+checkBannedWord(wtfSTEPBRO[256])
+{
+	new query[256];
+	mysql_format(Database, query, sizeof(query), "SELECT * FROM `bannedWords`");
+	new Cache: cache = mysql_query(Database, query);
+
+	for(new i = 0; i < cache_num_rows(); i++)
+	{
+		new word[32], replaceWith[32];
+		cache_get_value_name(i, "Word", word, 32);
+		cache_get_value_name(i, "replaceWith", replaceWith, 32);
+
+		if(strfind(wtfSTEPBRO, word, true) != -1)
+		{
+			strreplace(wtfSTEPBRO, word, replaceWith);
+		}
+	}
+	cache_delete(cache);
+	return 1;
+}
 
 CMD:ann2(playerid, const params[])
 {
@@ -48376,6 +48523,15 @@ CMD:vote(playerid, const params[])
 	return 1;
 }
 
+CMD:checkvotes(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5)	return 0;
+
+	if(VoteInProgress == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No votes are currently in progress!");
+	SendClientMessageEx(playerid, COLOR_GREEN, "[VOTE PROGRESS]{FFFFFF} Yes: %d | No: %d", YesVotes, NoVotes);
+	return 1;
+}
+
 CMD:cancelvote(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -49373,7 +49529,8 @@ Dialog:DAMAGEEDIT_CATEGORIES(playerid, response, listitem, inputtext[])
 	ShowDamageDialog(playerid, listitem);
 	return 1;
 }
-CMD:recstop(playerid, const params[]){
+
+/*CMD:recstop(playerid, const params[]){
 
 	StopRecordingPlayerData(playerid);
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Movements are NO LONGER being recorded!");
@@ -49387,9 +49544,11 @@ CMD:recmove(playerid, const params[]){
 	StartRecordingPlayerData(playerid, PLAYER_RECORDING_TYPE_DRIVER, name);
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Movements are being recorded!");
 	return 1;
-}
+}*/
 
 CMD:sexdick(playerid){
+	if(PlayerInfo[playerid][Admin] < 6)	return SendClientMessageEx(playerid, COLOR_ACMD, "dick sex");
+
 	for(new i = 0 ; i < 3 ; i++){ 
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Train NPC %d VW: %d", i, FCNPC_GetVirtualWorld(TrainDriverNPCs[i]));
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Pilot NPC %d VW: %d", i, FCNPC_GetVirtualWorld(PilotNPCs[i]));
@@ -49554,7 +49713,7 @@ AdminCommandsDialog(playerid, id)
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)makeadmin (Mod-General only) /managedamages /seecmds(all) /agivetokens", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearbounty /givenamechange /clearloginhistory /fireworks /placefirework", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /hidealllabels", AdminLevelNameEx(5, true)));
-	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan", AdminLevelNameEx(5, true)));
+	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan /checkvotes", AdminLevelNameEx(5, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[TROLL COMMANDS]=================", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fart /cough /fakeban /fakekick /fakemakeadmin", AdminLevelNameEx(5, true)));
 		}
@@ -49650,6 +49809,7 @@ CMD:changelobbymap(playerid, const params[])
 	else SendClientMessageToAllEx(COLOR_ACMD, "[SERVER] Management %s has changed the active lobby map to ID %d!", PlayerName(playerid), minmembers);
 	return 1;
 }
+
 CMD:rewardclans(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Play, niBBa, don't cheat!");
@@ -49657,6 +49817,7 @@ CMD:rewardclans(playerid)
 	RewardBestClan();
 	return 1;
 }
+
 CMD:rewardactivity(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Play, niBBa, don't cheat!");
@@ -54743,7 +54904,7 @@ CMD:e(playerid) return cmd_engine(playerid);
 CMD:engine(playerid)
 {
 	if(gettime() < CarCmdCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before executing another car command.", (CarCmdCooldown[playerid]-gettime()));
-	CarCmdCooldown[playerid] = gettime() + 3;
+	CarCmdCooldown[playerid] = gettime() + 2;
 
     if(IsPlayerInAnyVehicle(playerid))
     {
@@ -54855,7 +55016,7 @@ CMD:colorcar(playerid, const params[])
 CMD:lock(playerid)
 {
 	if(gettime() < CarCmdCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before executing another car command.", (CarCmdCooldown[playerid]-gettime()));
-	CarCmdCooldown[playerid] = gettime() + 3;
+	CarCmdCooldown[playerid] = gettime() + 2;
 
     new vid = GetClosestVehicle(playerid, 3.0);
     new string[128];
@@ -54923,7 +55084,7 @@ CMD:bonnet(playerid, const params[]) return cmd_hood(playerid, params);
 CMD:hood(playerid, const params[])
 {
 	if(gettime() < CarCmdCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before executing another car command.", (CarCmdCooldown[playerid]-gettime()));
-	CarCmdCooldown[playerid] = gettime() + 3;
+	CarCmdCooldown[playerid] = gettime() + 2;
     //if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You must be in a vehicle!");
     new vid = GetClosestVehicle(playerid, 5.0);
     if(vid == INVALID_VEHICLE_ID) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not close enough to a vehicle!");
@@ -54950,7 +55111,7 @@ CMD:trunk(playerid, const params[]) return cmd_boot(playerid, params);
 CMD:boot(playerid, const params[])
 {
 	if(gettime() < CarCmdCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before executing another car command.", (CarCmdCooldown[playerid]-gettime()));
-	CarCmdCooldown[playerid] = gettime() + 3;
+	CarCmdCooldown[playerid] = gettime() + 2;
 
     //if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You must be in a vehicle!");
     new vid = GetClosestVehicle(playerid, 5.0);

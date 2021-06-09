@@ -389,7 +389,7 @@ DISCORD:ban(DCC_Channel: channel, DCC_User: author, const params[])
 	if(!IsPlayerConnected(target)) return DCC_SendChannelMessage(channel, "ERROR: Target is not connected");
     if(PlayerInfo[target][Admin] >= 3) return DCC_SendChannelMessage(channel, "ERROR: Really nigga?");
 
-    Log("Admin", PlayerName(target), "%s Banned By DC: %s for %s (%d hours).", TimeDate(), user, reason, hours);
+    NewLog("Admin", PlayerName(target), "%s Banned By DC: %s for %s (%d hours).", TimeDate(), user, reason, hours);
 
 	if(PlayerInfo[target][LoggedIn] == true) 
 	{
@@ -693,7 +693,7 @@ DISCORD:ipban(DCC_Channel: channel, DCC_User: author, const params[])
 	BanPlayer(sprintf("DC: %s", user), target, reason, true);
 	AddToAdminRecord(target, sprintf("DC: %s", user), "IP-Banned for %s.", reason);
 	
-	Log("Admin", PlayerName(target), "%s ipbanned by DC: %s for %s.", TimeDate(), user, reason);
+	NewLog("Admin", PlayerName(target), "%s ipbanned by DC: %s for %s.", TimeDate(), user, reason);
 
     DCC_SendChannelMessage(channel, "**Target permanently banned!**");
 	return 1;
@@ -801,7 +801,7 @@ DISCORD:oipban(DCC_Channel: channel, DCC_User: author, const params[])
 				new cmd[128];
 				format(cmd, 128, "banip %s", lIP);
 				SendRconCommand(cmd);
-				Log("Admin", nStore, "%s O-IPBanned By [DC] %s for %s. (%d hours)", TimeDate(), user, reason);
+				NewLog("Admin", nStore, "%s O-IPBanned By [DC] %s for %s. (%d hours)", TimeDate(), user, reason);
 		    }
 		}
 		else
