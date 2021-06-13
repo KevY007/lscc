@@ -2434,6 +2434,9 @@ new JammerCooldown[MAX_PLAYERS];
 
 new HeliEjectTimer[MAX_PLAYERS];
 
+new rageAdminWarns[MAX_PLAYERS] = 0;
+new rageAdminCooldown[MAX_PLAYERS];
+
 #define SPY_TYPE_NONE 0
 #define SPY_TYPE_CLAN 1
 #define SPY_TYPE_PM 2
@@ -6560,7 +6563,7 @@ LogInstant(const logType[], const logHead[], const logBody[], {Float, _}:...)
 	
 	va_format(formattedText, sizeof formattedText, logBody, va_start<3>);
 
-	mysql_format(Database, szQuery, sizeof szQuery, "INSERT INTO `logs_%e` (`LogType`, `Header`, `Text`) VALUES ('%e', '%e', '%e')", logType, logType, logHead, formattedText);
+	mysql_format(Database, szQuery, sizeof szQuery, "INSERT INTO `logs_Misc` (`LogType`, `Header`, `Text`) VALUES ('%e', '%e', '%e')", logType, logType, logHead, formattedText);
 	mysql_pquery(Database, szQuery);
 	return 1;
 }
@@ -16386,6 +16389,10 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	static string[2048];
 	if(!strcmp(inputtext, "Kills") || !strcmp(inputtext, "Deaths")) mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_Kills` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, targetID);
+	else if(!strcmp(inputtext, "Game") || !strcmp(inputtext, "Map Change") || !strcmp(inputtext, "Server Options") || !strcmp(inputtext, "Misc"))
+	{
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_Misc` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, inputtext, targetID);
+	}
 	else mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_%e` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, inputtext, targetID);
 	//printf(string);
 
@@ -18007,6 +18014,9 @@ public OnPlayerConnect(playerid)
 	LastMapShown[playerid] = 0;
 	JammerCooldown[playerid] = 0;
 	LottoCooldown[playerid] = 0;
+
+	rageAdminCooldown[playerid] = 0;
+	rageAdminWarns[playerid] = 0;
 
 	PlayerInfo[playerid][HasReadTutorial] = false;
 
@@ -25373,6 +25383,16 @@ CMD:kick(playerid, const params[])
 	SetTimerEx("KickPlayerEx", 1000, false, "i", target);
 	NewLog("kick", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Kicked %s for %s.", PlayerName(target), reason);
 	PlayerInfo[playerid][AdminStats][ADM_KICKS]++;
+	if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
+	else
+	{
+		rageAdminWarns[playerid] = 1;
+		rageAdminCooldown[playerid] = gettime() + 30;
+	}
+	if(rageAdminWarns[playerid] >= 5)
+	{
+		BanPlayer("SERVER", playerid, "Admin Abuse", true, 8760);
+	}
 	return 1;
 }
 
@@ -26454,6 +26474,16 @@ CMD:ban(playerid, const params[])
 
 	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, false, hours, false, false, PlayerInfo[playerid][Anonymous]);
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++;
+	if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
+	else
+	{
+		rageAdminWarns[playerid] = 1;
+		rageAdminCooldown[playerid] = gettime() + 30;
+	}
+	if(rageAdminWarns[playerid] >= 5)
+	{
+		BanPlayer("SERVER", playerid, "Admin Abuse", true, 8760);
+	}
 	return 1;
 }
 
@@ -26503,6 +26533,16 @@ CMD:oban(playerid, const params[])
 				NewLog("oban", PlayerInfo[playerid][NameBeforeHide], name, "o-banned %s for %s. (%d hours)", name, reason, hours);
 				NewLog("oban", nStore, PlayerInfo[playerid][NameBeforeHide], "O-Banned By %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 				PlayerInfo[playerid][AdminStats][ADM_BANS]++;
+				if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
+				else
+				{
+					rageAdminWarns[playerid] = 1;
+					rageAdminCooldown[playerid] = gettime() + 30;
+				}
+				if(rageAdminWarns[playerid] >= 5)
+				{
+					BanPlayer("SERVER", playerid, "Admin Abuse", true, 8760);
+				}
 		    }
 		}
 		else
@@ -26754,6 +26794,16 @@ CMD:oipban(playerid, const params[])
 				NewLog("oipban", PlayerInfo[playerid][NameBeforeHide], name, "o-ipbanned %s for %s.", name, reason);
 				NewLog("oipban", nStore, PlayerInfo[playerid][NameBeforeHide], "O-IPBanned By %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason);
 				PlayerInfo[playerid][AdminStats][ADM_BANS]++;
+				if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
+				else
+				{
+					rageAdminWarns[playerid] = 1;
+					rageAdminCooldown[playerid] = gettime() + 30;
+				}
+				if(rageAdminWarns[playerid] >= 5)
+				{
+					BanPlayer("SERVER", playerid, "Admin Abuse", true, 8760);
+				}
 		    }
 		}
 		else
@@ -27631,6 +27681,16 @@ CMD:ipban(playerid, const params[])
 
 	NewLog("ipban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "ipbanned %s for %s.", PlayerName(target, true), reason);
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++;
+	if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
+	else
+	{
+		rageAdminWarns[playerid] = 1;
+		rageAdminCooldown[playerid] = gettime() + 30;
+	}
+	if(rageAdminWarns[playerid] >= 5)
+	{
+		BanPlayer("SERVER", playerid, "Admin Abuse", true, 8760);
+	}
 	return 1;
 }
 
@@ -27698,6 +27758,16 @@ CMD:obanas(playerid, const params[])
 	NewLog("oipban", PlayerInfo[playerid][NameBeforeHide], name, "o-ipbanned %s as %s for %s.", name, aName, reason);
 	NewLog("oipban", name, PlayerInfo[playerid][NameBeforeHide], "O-IPBanned By %s as %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], aName, reason);
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++;
+	if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
+	else
+	{
+		rageAdminWarns[playerid] = 1;
+		rageAdminCooldown[playerid] = gettime() + 30;
+	}
+	if(rageAdminWarns[playerid] >= 5)
+	{
+		BanPlayer("SERVER", playerid, "Admin Abuse", true, 8760);
+	}
 	return 1;
 }
 
@@ -27735,6 +27805,16 @@ CMD:banas(playerid, const params[])
 	AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "IP-Banned as %s for %s.", aName, reason);
 	// wanna count the ban for the one who used the command instead of the moderator - tw1tch
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++;
+	if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
+	else
+	{
+		rageAdminWarns[playerid] = 1;
+		rageAdminCooldown[playerid] = gettime() + 30;
+	}
+	if(rageAdminWarns[playerid] >= 5)
+	{
+		BanPlayer("SERVER", playerid, "Admin Abuse", true, 8760);
+	}
 
 	NewLog("ipban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "ipbanned %s as %s for %s.", PlayerName(target, true), aName, reason);	
 	return 1;
@@ -27749,6 +27829,16 @@ CMD:banip(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_GREEN, "Banned IP %s", reason);
 	NewLog("banip", PlayerInfo[playerid][NameBeforeHide], reason, "banned ip %s.", reason);
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++; // banning IPs should be counted as bans ¯\_(ツ)_/¯
+	if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
+	else
+	{
+		rageAdminWarns[playerid] = 1;
+		rageAdminCooldown[playerid] = gettime() + 30;
+	}
+	if(rageAdminWarns[playerid] >= 5)
+	{
+		BanPlayer("SERVER", playerid, "Admin Abuse", true, 8760);
+	}
 	return 1;
 }
 
