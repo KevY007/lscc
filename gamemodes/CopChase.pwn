@@ -16207,7 +16207,8 @@ Dialog:LOGS_INPUTACMD(playerid, response, listitem, inputtext[])
 
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 
-	SetPVarString(playerid, "LogTable", inputtext);
+	SetPVarString(playerid, "LogTable", "logs_Admin");
+	SetPVarString(playerid, "LogTable2", "Admin");
 	SetPVarInt(playerid, "LogPage", 0);
 	WatchingAllAdminLogs[playerid] = true;
 
@@ -16229,7 +16230,9 @@ Dialog:LOGS_INPUTACMD(playerid, response, listitem, inputtext[])
 			cache_delete(lcache);
 			return 0;
 		}
-		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);
+		new tabStr[64];
+		format(tabStr, 64, "logs_%s", inputtext);
+		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, tabStr, 0);
 		cache_delete(lcache);
 	}
 	else
@@ -16241,7 +16244,9 @@ Dialog:LOGS_INPUTACMD(playerid, response, listitem, inputtext[])
 			cache_delete(lcache);
 			return 0;
 		}
-		mysql_tquery(Database, Logs_SearchAdminAll(targetID, 0), "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);	
+		new tabStr[64];
+		format(tabStr, 64, "logs_%s", inputtext);
+		mysql_tquery(Database, Logs_SearchAdminAll(targetID, 0), "OnPlayerViewLogs", "dsd", playerid, tabStr, 0);	
 		cache_delete(lcache);	
 	}
 	return 1;
@@ -16253,7 +16258,8 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	if(inputtext[0] != '/') return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid input - you must enter a command (e.g. '/o').");
 
-	SetPVarString(playerid, "LogTable", "Commands");
+	SetPVarString(playerid, "LogTable", "logs_Commands");
+	SetPVarString(playerid, "LogTable2", "Commands");
 	SetPVarInt(playerid, "LogPage", 0);
 	SetPVarString(playerid, "LogCommandFilter", inputtext);
 	WatchingAllAdminLogs[playerid] = false;
@@ -16277,7 +16283,7 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 			cache_delete(lcache);
 			return 0;
 		}
-		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Commands", 0);
+		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "logs_Commands", 0);
 		cache_delete(lcache);
 	}
 	else
@@ -16292,7 +16298,7 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 			cache_delete(lcache);
 			return 0;
 		}
-		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Commands", 0);		
+		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "logs_Commands", 0);		
 		cache_delete(lcache);
 	}
 	return 1;
@@ -16323,7 +16329,10 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 
-	SetPVarString(playerid, "LogTable", inputtext);
+	new tab[64];
+	format(tab, 64, "logs_%s", inputtext);
+	SetPVarString(playerid, "LogTable", tab);
+	SetPVarString(playerid, "LogTable2", inputtext);
 	SetPVarInt(playerid, "LogPage", 0);
 	SetPVarString(playerid, "LogCommandFilter", "/all");
 	WatchingAllAdminLogs[playerid] = false;
@@ -16393,12 +16402,18 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 	{
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_Misc` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, inputtext, targetID);
 	}
-	else mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_%e` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, inputtext, targetID);
+	else if(!strcmp(inputtext, "Commands") || !strcmp(inputtext, "Admin")) 
+	{
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_%e` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, inputtext, targetID);
+	}
+	else mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_%e` WHERE `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, targetID);
 	//printf(string);
 
 	//format(string, sizeof(string), "SELECT * FROM `%e` WHERE `Header` LIKE '%%%e%%' OR `Text` LIKE '%%%e%%' LIMIT 10 OFFSET 0", inputtext, target, target);
 
-	mysql_pquery(Database, string, "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);
+	new tabStr[64];
+	format(tabStr, 64, "logs_%s", inputtext);
+	mysql_pquery(Database, string, "OnPlayerViewLogs", "dsd", playerid, tabStr, 0);
 	
 	return 1;
 }
@@ -16409,12 +16424,13 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 
-	new table[32], page;
+	new table[32]/*, table2[64]*/, page;
 
 	new targetID;
 	targetID = GetPVarInt(playerid, "LogPlayer");
 
-	GetPVarString(playerid, "LogTable", table, 32);
+	//GetPVarString(playerid, "LogTable", table2, 64);
+	GetPVarString(playerid, "LogTable2", table, 32);
 	page = GetPVarInt(playerid, "LogPage");
 	page++;
 
@@ -16434,9 +16450,13 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 			mysql_format(Database, string, 2048, "SELECT * FROM `logs_Commands` WHERE `AccountID` = %i AND `LogType` = 'Commands' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID);
 		}
 	}
+	else if(strcmp(table, "Admin") && strcmp(table, "Misc") && strcmp(table, "Commands"))
+	{
+		mysql_format(Database, string, 2048, "SELECT * FROM `logs_%e` WHERE `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", !strcmp(table, "Deaths") ? "Kills" : table, targetID);
+	}
 	else
 	{
-		mysql_format(Database, string, 2048, "SELECT * FROM `logs_%e` WHERE `AccountID` = %i AND `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", !strcmp(table, "Deaths") ? "kills" : table, targetID, table);
+		mysql_format(Database, string, 2048, "SELECT * FROM `logs_%e` WHERE `AccountID` = %i AND `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", table, targetID, table);
 	}
 	
 	if(!WatchingAllAdminLogs[playerid])
