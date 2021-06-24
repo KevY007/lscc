@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -2310,6 +2310,7 @@ enum ePlayerData
 	FugitiveCarCol[2],
 	MOTD[128],
 	bool: ListeningShots,
+	bool: ListeningDMG,
 	WeaponShots[46],
 	WeaponShotTick[46],
 	WeaponAtLastTick,
@@ -13865,6 +13866,28 @@ CMD:shotlisten(playerid, const params[])
     return 1;
 }
 
+CMD:dmglisten(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+  
+	/*new target;
+	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dmglisten [target]");
+	if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "suck a dick, use it on someone else so you can spectate them.");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
+    if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");*/
+
+   	PlayerInfo[playerid][ListeningDMG] = !PlayerInfo[playerid][ListeningDMG];
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are %s listening to the damage logs.", 
+		PlayerInfo[playerid][ListeningDMG] == true ? "now" : "no longer");
+	
+	if(PlayerInfo[playerid][ListeningDMG] == true)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "NOTE:{FFFFFF} You need to be spectating that player to listen to their damage.");
+	}
+
+    return 1;
+}
+
 CMD:rforceautojoin(playerid, const params[])
 {
     return cmd_rangeforceautojoin(playerid, params);
@@ -18032,6 +18055,7 @@ public OnPlayerConnect(playerid)
 
 	MapsDialogPage[playerid] = 1;
 	LastMapShown[playerid] = 0;
+	LastDisguiseTime[playerid] = 0;
 	JammerCooldown[playerid] = 0;
 	LottoCooldown[playerid] = 0;
 
@@ -18078,6 +18102,7 @@ public OnPlayerConnect(playerid)
 	FakeKillCheckOn[playerid] = false;
 	FakeKillDeaths[playerid] = 0;
 	PlayerInfo[playerid][BountyLimitTime] = gettime();
+	PlayerInfo[playerid][Disguised] = false;
 
 	VoteKickVoted[playerid] = false;
 	listeningDM[playerid] = false;
@@ -18309,6 +18334,7 @@ public OnPlayerConnect(playerid)
 	}
 	PlayerInfo[playerid][WeaponAtLastTick] = 0;
 	PlayerInfo[playerid][ListeningShots] = false;
+	PlayerInfo[playerid][ListeningDMG] = false;
 	PlayerInfo[playerid][OOCStatus] = true;
 
 	PlayerInfo[playerid][CarBombOn] = -1;
@@ -25009,7 +25035,7 @@ public OnPlayerLogin(playerid)
 
 	if(strcmp(PlayerInfo[playerid][MOTD], "N/A"))
 	{
-		if(!strcmp(PlayerInfo[playerid][MOTD], "69420_WARN_DETECT_MOTD"))
+		/*if(!strcmp(PlayerInfo[playerid][MOTD], "69420_WARN_DETECT_MOTD"))
 		{
 			SendClientMessageEx(playerid, COLOR_ACMD, "AdmCmd: You were offline warned. %s", PlayerInfo[playerid][LastWarnReason]);
 			PlayerInfo[playerid][Warns]++;
@@ -25021,7 +25047,7 @@ public OnPlayerLogin(playerid)
 			format(PlayerInfo[playerid][MOTD], 128, "N/A");
 		}
 		else
-		{
+		{*/
 			new MOTD_Dialog[256];
 			strcat(MOTD_Dialog, "{ffff00}You have an unread message of the day:\n");
 			strcat(MOTD_Dialog, PlayerInfo[playerid][MOTD]);
@@ -25031,7 +25057,7 @@ public OnPlayerLogin(playerid)
 			mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'N/A' WHERE `Name` = '%e'", PlayerName(playerid));
 			mysql_query(Database, Query2, false);
 			format(PlayerInfo[playerid][MOTD], 128, "N/A");
-		}
+		//}
 	}
 
 	if(PlayerInfo[playerid][ClanID] != -1)
@@ -26747,7 +26773,7 @@ CMD:owarn(playerid, const params[])
 			new reasonwadmin[128];
 			format(reasonwadmin, 128, "(%s) %s", PlayerInfo[playerid][NameBeforeHide], reason);
 			mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
-			`MOTD` = '69420_WARN_DETECT_MOTD', `LastWarnReason` = '%e' WHERE `ID` = %d",\
+			`adminWarn` = '69420_WARN_DETECT_MOTD', `LastWarnReason` = '%e' WHERE `ID` = %d",\
 			reasonwadmin, accid);
 
 			mysql_query(Database, string);
@@ -32678,20 +32704,20 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 							return 0;
 						}
 
-						new Float:dist = beanbagDistance;
+						new Float:dist = 12.0;
 						switch(weaponid)
 						{
-							case 23: dist = beanbagDistance - 3.0;
+							case 23: dist -= 3.0;
 							case 25: 
 							{
-								dist = beanbagDistance - 2.0;
+								dist -= 2.0;
 								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][2] == 4) dist += 2.5;
 								if(PlayerInfo[playerid][LoadoutCop] == -1 && PlayerInfo[playerid][CustomLoadoutCop][3] == 2) dist += 2.5;
 							}
 						}
 
-						if(PlayerInfo[playerid][Donator] > 0) dist += PlayerInfo[playerid][Donator];
-						if(IsPlayerInAnyVehicle(damagedid) && weaponid == 23) dist = 0.0;
+						if(PlayerInfo[playerid][Donator] > 0) dist += float(PlayerInfo[playerid][Donator]);
+						if(IsPlayerInAnyVehicle(damagedid) && (weaponid == 23 || weaponid == 25)) dist = 0.0;
 
 						new Float:dist2 = GetDistanceBetweenPlayers(playerid, damagedid);
 						if(dist2 <= dist && playerTazed[damagedid] == false && playerWounded[damagedid] == 0)
@@ -32738,6 +32764,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 									case 23: time = 10000, cmd_me(damagedid, sprintf("gets tased by %s's taser%s", \
 										PlayerName(playerid), (wasInVeh == true) ? "." : "."));
 								}
+								printf("dist: %0.1f, dist2: %0.1f || dist2 <= dist", dist, dist2);
 									
 								tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", time, false, "i", damagedid);
 								playerTazed[damagedid] = true;
@@ -32814,7 +32841,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				return 0;
 			}
 
-			if((gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION) && PlayerInfo[damagedid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[damagedid][hasShot] && !tazerEquipped[playerid])
+			if((gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF) && PlayerInfo[damagedid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[damagedid][hasShot] && !tazerEquipped[playerid])
 			{
 				if(tackleMode[playerid] != true && weaponid != 0 && PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No deathmatching! [2]", 1500, 6);
 				return 0;
@@ -33932,7 +33959,11 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				NewLog("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(playerid), \
 				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));				
 			}
-
+			if(damagedid != -1 && playerid != -1)
+			{
+				damageListening(0, playerid, damagedid, weaponid, damage, bodypart, hp, armor);
+				damageListening(1, playerid, damagedid, weaponid, damage, bodypart, hp, armor);
+			}
 		}
 	}
     return 1;
@@ -35021,8 +35052,23 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 						{
 							if(PlayerInfo[p][Admin] && PlayerInfo[p][ListeningShots])
 							{
-								SendClientMessageEx(p, COLOR_ACMD, "[SHOT LISTEN] {FFFFFF}%s has fired 10 consecutive shots from AK and not missed any.",
-									PlayerName(playerid, true));
+								SendClientMessageEx(p, COLOR_ACMD, "[SHOT LISTEN] {FFFFFF}%s has fired 10 consecutive shots from AK-47 and not missed any. (Distance: %0.1f)",
+									PlayerName(playerid, true), GetDistanceBetweenPlayers(playerid, hitid));
+							}
+						}
+						PlayerInfo[playerid][WeaponShots][weaponid] = 0;
+					}
+				}
+				case 31:
+				{
+					if(PlayerInfo[playerid][WeaponShots][weaponid] >= 15)
+					{
+						foreach(new p : Player)
+						{
+							if(PlayerInfo[p][Admin] && PlayerInfo[p][ListeningShots])
+							{
+								SendClientMessageEx(p, COLOR_ACMD, "[SHOT LISTEN] {FFFFFF}%s has fired 15 consecutive shots from M4 and not missed any. (Distance: %0.1f)",
+									PlayerName(playerid, true), GetDistanceBetweenPlayers(playerid, hitid));
 							}
 						}
 						PlayerInfo[playerid][WeaponShots][weaponid] = 0;
@@ -35622,6 +35668,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
     hasFugitivesShot = false;
     gameStatus = 1;
 
+	#if !defined TEST_SERVER
 	if(nextGameMap >= GMAP_BANKROB && nextGameMap <= GMAP_HOODDEF)
 	{
 		new pcount = 0;
@@ -35638,6 +35685,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			nextGameMap = -1; // setting next map to none so it chooses a random one
 		}
 	}
+	#endif
 
 	if(normalRounds < 7)
 	{
@@ -45132,7 +45180,9 @@ Dialog:EVENT_SELECTION(playerid, response, listitem, inputtext[])
 	{
 		if(PlayerInfo[i][LoggedIn] == true && PlayerInfo[i][AutoJoin] == true){ pCount++; }
 	}
+	#if !defined TEST_SERVER
 	if(pCount < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Events can't be set if there's less than 3 players online!");
+	#endif
 
 	switch(listitem)
 	{
@@ -47142,6 +47192,43 @@ CMD:spec(playerid, const params[])
 	return 1;
 }
 
+damageListening(type, playerid, dmgid, weaponid, Float:dmg, bodypart, Float:hp, Float:armor)
+{
+	if(playerid == -1 || dmgid == -1)	return 1;
+	foreach(new i : Player)
+	{
+		if((gSpectateID[i] == playerid || gSpectateID[i] == dmgid) && i != playerid)
+		{
+			if(PlayerInfo[i][Admin] > 0)
+			{
+				if(PlayerInfo[i][ListeningDMG])
+				{
+					switch(type)
+					{
+						case 0:
+						{
+							if(gSpectateID[i] == playerid)
+							{
+								SendClientMessageEx(i, COLOR_ACMD, "[DMGLISTEN]{FFFFFF} %s has hit %s with a %s (dmg: %d, in %s, HP: %d | AR: %d)", PlayerName(playerid), PlayerName(dmgid), \
+								GetWeaponNameFromID(weaponid), floatround(dmg), GetBodypartName(bodypart), floatround(hp), floatround(armor));
+							}
+						}
+						case 1:
+						{
+							if(gSpectateID[i] == dmgid)
+							{
+								SendClientMessageEx(i, COLOR_ACMD, "[DMGLISTEN]{FFFFFF} %s was hit by %s with a %s (dmg: %d, in %s, HP: %d | AR: %d)", PlayerName(dmgid), PlayerName(playerid), \
+								GetWeaponNameFromID(weaponid), floatround(dmg), GetBodypartName(bodypart), floatround(hp), floatround(armor));
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return 1;
+}
+
 CMD:nt(playerid, const params[]) return cmd_nametags(playerid, params);
 
 CMD:nametags(playerid, const params[])
@@ -47762,21 +47849,21 @@ CMD:swapseats(playerid, const params[])
 		SetPlayerChatBubble(playerid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
 		SetPlayerChatBubble(targetid, sprintf("* SWAPPED SEATS *"), COLOR_ME2, 30.0, GetPlayerPing(playerid) + GetPlayerPing(targetid) + 1000);
 
-		RemovePlayerFromVehicle(playerid);
-		RemovePlayerFromVehicle(targetid);
+		/*RemovePlayerFromVehicle(playerid);
+		RemovePlayerFromVehicle(targetid);*/
 
 		SetPVarInt(playerid, "vehicleID", vid);
 		SetPVarInt(playerid, "seat", targetSeat);
 		SetPVarInt(targetid, "vehicleID", vid);
 		SetPVarInt(targetid, "seat", playerSeat);
 
-		/*
+		
 		new Float: pX, Float: pY, Float: pZ;
 		GetPlayerPos(playerid, pX, pY, pZ);
 		pZ += 5.0;
 
 		SetPlayerPos(playerid, pX, pY, pZ);
-		SetPlayerPos(targetid, pX, pY, pZ + 2.0);*/
+		SetPlayerPos(targetid, pX, pY, pZ + 2.0);
 
 		TogglePlayerControllable(playerid, false);
 		TogglePlayerControllable(targetid, false);
@@ -47896,6 +47983,7 @@ public ClearSwapSeats(playerid)
 	else
 	{
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, ">> Swapseats offer timed out.");
+		SwappingWith[playerid] = -1;
 		KillTimer(ClearSwapseats[playerid]);
 	}
 	return 1;
@@ -51538,7 +51626,7 @@ CMD:disguise(playerid, const params[])
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 	shotTagTimer[playerid] = SetTimerEx("ShowShotTag", 60000, false, "i", playerid);
 	PlayerInfo[playerid][Disguised] = true;
-	LastDisguiseTime[playerid] = gettime() + 1800;
+	LastDisguiseTime[playerid] = gettime() + 600;
 	PlayerInfo[playerid][Tokens] -= 250;
 	return 1;
 }
@@ -56595,6 +56683,8 @@ LoadPlayerStats(playerid)
 		cache_get_value_name(0, "JailReason", PlayerInfo[playerid][JailReason], 128);
 		cache_get_value_name(0, "MuteReason", PlayerInfo[playerid][MuteReason], 128);
 		cache_get_value_name(0, "LastWarnReason", PlayerInfo[playerid][LastWarnReason], 128);
+		new offlineWarn[64];
+		cache_get_value_name(0, "adminWarn", offlineWarn, 64);
 		cache_get_value_name(0, "SkinsUnlocked", PlayerInfo[playerid][SkinsUnlocked], 1024);
 		cache_get_value_name(0, "CarsUnlocked", PlayerInfo[playerid][CarsUnlocked], 1024);
 		cache_get_value_name(0, "ToysUnlocked", PlayerInfo[playerid][ToysUnlocked], 1024);
@@ -56650,6 +56740,19 @@ LoadPlayerStats(playerid)
 		for(new i = 0; i < 5; i++)
 		{
 			PlayerInfo[playerid][AdminStats][i] = strval(admStats[i]);
+		}
+
+		if(PlayerInfo[playerid][Admin] > 0)	PlayerInfo[playerid][ListeningShots] = true;
+
+		if(strcmp(offlineWarn, "N/A"))
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "AdmCmd: You were offline warned. %s", PlayerInfo[playerid][LastWarnReason]);
+			PlayerInfo[playerid][Warns]++;
+			CheckWarns(playerid);
+			
+			new Query2[128];
+			mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `adminWarn` = 'N/A' WHERE `Name` = '%e'", PlayerName(playerid));
+			mysql_query(Database, Query2, false);
 		}
 		
 		PlayerInfo[playerid][TurkWhitelist] = -1;
