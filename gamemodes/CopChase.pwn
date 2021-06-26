@@ -12051,6 +12051,16 @@ ClearVotes(reason)
 	return 1;
 }
 
+/*
+	QUIZ SYSTEM STUFF
+*/
+new bool:QuizInProgress;
+new quizQuestion[256];
+new quizAnswer[256];
+new quizHostName[24];
+new quizHostID;
+new quizTimer;
+
 
 forward HourUpdateTimer();
 public HourUpdateTimer()
@@ -16253,9 +16263,7 @@ Dialog:LOGS_INPUTACMD(playerid, response, listitem, inputtext[])
 			cache_delete(lcache);
 			return 0;
 		}
-		new tabStr[64];
-		format(tabStr, 64, "logs_%s", inputtext);
-		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, tabStr, 0);
+		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Admin", 0);
 		cache_delete(lcache);
 	}
 	else
@@ -16267,9 +16275,7 @@ Dialog:LOGS_INPUTACMD(playerid, response, listitem, inputtext[])
 			cache_delete(lcache);
 			return 0;
 		}
-		new tabStr[64];
-		format(tabStr, 64, "logs_%s", inputtext);
-		mysql_tquery(Database, Logs_SearchAdminAll(targetID, 0), "OnPlayerViewLogs", "dsd", playerid, tabStr, 0);	
+		mysql_tquery(Database, Logs_SearchAdminAll(targetID, 0), "OnPlayerViewLogs", "dsd", playerid, "Admin", 0);	
 		cache_delete(lcache);	
 	}
 	return 1;
@@ -16306,7 +16312,7 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 			cache_delete(lcache);
 			return 0;
 		}
-		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "logs_Commands", 0);
+		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Commands", 0);
 		cache_delete(lcache);
 	}
 	else
@@ -16321,7 +16327,7 @@ Dialog:LOGS_INPUTCMD(playerid, response, listitem, inputtext[])
 			cache_delete(lcache);
 			return 0;
 		}
-		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "logs_Commands", 0);		
+		mysql_tquery(Database, logsQ, "OnPlayerViewLogs", "dsd", playerid, "Commands", 0);		
 		cache_delete(lcache);
 	}
 	return 1;
@@ -16423,7 +16429,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 	if(!strcmp(inputtext, "Kills") || !strcmp(inputtext, "Deaths")) mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_Kills` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, targetID);
 	else if(!strcmp(inputtext, "Game") || !strcmp(inputtext, "Map Change") || !strcmp(inputtext, "Server Options") || !strcmp(inputtext, "Misc"))
 	{
-		mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_Misc` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext, inputtext, targetID);
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_Misc` WHERE `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", inputtext);
 	}
 	else if(!strcmp(inputtext, "Commands") || !strcmp(inputtext, "Admin")) 
 	{
@@ -16434,9 +16440,7 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 	//format(string, sizeof(string), "SELECT * FROM `%e` WHERE `Header` LIKE '%%%e%%' OR `Text` LIKE '%%%e%%' LIMIT 10 OFFSET 0", inputtext, target, target);
 
-	new tabStr[64];
-	format(tabStr, 64, "logs_%s", inputtext);
-	mysql_pquery(Database, string, "OnPlayerViewLogs", "dsd", playerid, tabStr, 0);
+	mysql_tquery(Database, string, "OnPlayerViewLogs", "dsd", playerid, inputtext, 0);
 	
 	return 1;
 }
@@ -16447,13 +16451,16 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 
-	new table[32]/*, table2[64]*/, page;
+	new table[32], table2[64], page;
 
 	new targetID;
 	targetID = GetPVarInt(playerid, "LogPlayer");
 
-	//GetPVarString(playerid, "LogTable", table2, 64);
+	GetPVarString(playerid, "LogTable", table2, 64);
 	GetPVarString(playerid, "LogTable2", table, 32);
+
+	#pragma unused table2
+
 	page = GetPVarInt(playerid, "LogPage");
 	page++;
 
@@ -16477,6 +16484,10 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 	{
 		mysql_format(Database, string, 2048, "SELECT * FROM `logs_%e` WHERE `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", !strcmp(table, "Deaths") ? "Kills" : table, targetID);
 	}
+	else if(!strcmp(table, "Server Options") || !strcmp(table, "Game") || !strcmp(table, "Map Change") || !strcmp(table, "Misc"))
+	{
+		mysql_format(Database, string, 2048, "SELECT * FROM `logs_Misc` WHERE `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", table);
+	}
 	else
 	{
 		mysql_format(Database, string, 2048, "SELECT * FROM `logs_%e` WHERE `AccountID` = %i AND `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", table, targetID, table);
@@ -16484,7 +16495,31 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 	
 	if(!WatchingAllAdminLogs[playerid])
 	{
-		mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_Admin` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET %d", table, targetID, page * 9);
+		if(strcmp(table, "Admin") && strcmp(table, "Misc") && strcmp(table, "Commands") && strcmp(table, "Misc") && strcmp(table, "Server Options") && strcmp(table, "Game") && strcmp(table, "Map Change"))
+		{
+			mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_%e` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET %d", table, table, targetID, page * 9);
+		}
+		else if(!strcmp(table, "Server Options") || !strcmp(table, "Game") || !strcmp(table, "Map Change") || !strcmp(table, "Misc"))
+		{
+			mysql_format(Database, string, 2048, "SELECT * FROM `logs_Misc` WHERE `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET %d", table, page * 9);
+		}
+		else if(!strcmp(table, "Commands"))
+		{
+			new cmdLogFilter[64];
+			GetPVarString(playerid, "LogCommandFilter", cmdLogFilter, 64);
+			if(strcmp(cmdLogFilter, "/all"))
+			{
+				mysql_format(Database, string, 2048, "SELECT * FROM `logs_Commands` WHERE `AccountID` = %i AND `LogType` = 'Commands' AND `Text` LIKE '%%%e%%' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, cmdLogFilter);
+			}
+			else
+			{
+				mysql_format(Database, string, 2048, "SELECT * FROM `logs_Commands` WHERE `AccountID` = %i AND `LogType` = 'Commands' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID);
+			}
+		}
+		else
+		{
+			mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_Admin` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET %d", table, targetID, page * 9);
+		}
 	}
 	else
 	{
@@ -16494,7 +16529,7 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 
 	//format(string, sizeof(string), "SELECT * FROM `%e` WHERE `Header` LIKE '%%%e%%' OR `Text` LIKE '%%%e%%' ORDER BY ROWID DESC LIMIT 10 OFFSET %d", table, target, target, page * 9);
 	
-	mysql_pquery(Database, string, "OnPlayerViewLogs", "dsd", playerid, table, page);
+	mysql_tquery(Database, string, "OnPlayerViewLogs", "dsd", playerid, table, page);
 	return 1;
 }
 
@@ -17327,6 +17362,7 @@ public OnPlayerRequestClass(playerid, classid)
 	}
 	else if(PlayerInfo[playerid][LoggedIn] == true)
 	{
+		if(gSpectateID[playerid] == INVALID_PLAYER_ID)	TogglePlayerSpectating(playerid, true);
 		new spawnLoc = random(2);
 
 		SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
@@ -23588,6 +23624,14 @@ public PlayerUpdateTimer(playerid)
 		if(PlayerInfo[playerid][ConnectionSeconds] > 60)
 		{
 			SetPlayerPos(playerid, PlayerInfo[playerid][LastCheckPos][0], PlayerInfo[playerid][LastCheckPos][1], PlayerInfo[playerid][LastCheckPos][2]);
+			SendClientMessageEx(playerid, COLOR_YELLOW, "-> Position glitch detected, returned you to last good position.");
+		}
+	}
+	if(IsPlayerInRangeOfPoint(playerid, 5.0, 1208.0001, 1348.6558, 3011.0005) && GetPlayerVirtualWorld(playerid) == 1)
+	{
+		if(PlayerInfo[playerid][ConnectionSeconds] > 60)
+		{
+			TogglePlayerSpectating(playerid, false);
 			SendClientMessageEx(playerid, COLOR_YELLOW, "-> Position glitch detected, returned you to last good position.");
 		}
 	}
@@ -32584,7 +32628,7 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 		}
 
 		if(PlayerInfo[issuerid][currentTeam] == 1 && PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot]
-		&& gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && tazerEquipped[issuerid] == false)
+		&& gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && tazerEquipped[issuerid] == false)
 		{
 			new Float: hp, Float: ar;
 			GetPlayerHealth(playerid, hp);
@@ -35283,7 +35327,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		            if(PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No teamkilling! [2]", 1500, 6);
 		            return 0;
 				}
-				if((gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION) && PlayerInfo[hitid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[hitid][hasShot] && !tazerEquipped[playerid])
+				if((gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF) && PlayerInfo[hitid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[hitid][hasShot] && !tazerEquipped[playerid])
 				{
 					if(tackleMode[playerid] != true && weaponid != 0 && PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No deathmatching! [1]", 1500, 6);
 					return 0;
@@ -47192,6 +47236,39 @@ CMD:spec(playerid, const params[])
 	return 1;
 }
 
+CMD:spectating(playerid)
+{
+	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+
+	SendClientMessageEx(playerid, COLOR_GREY, "______________SPECTATORS______________");
+	new count = 0;
+	foreach(new i : Player)
+	{
+		if(gSpectateID[i] != INVALID_PLAYER_ID && i != INVALID_PLAYER_ID)
+		{
+			if(PlayerInfo[playerid][Admin] < 5)
+			{
+				if(gSpectateID[i] != playerid)
+				{
+					if(PlayerInfo[i][Admin] < PlayerInfo[playerid][Admin])
+					{
+						count++;
+						SendClientMessageEx("{FFFFFF}%s (ID: %d) is spectating %s (ID: %d)", PlayerName(i), i, PlayerName(playerid), playerid);
+					}
+				}
+			}
+			else
+			{
+				count++;
+				SendClientMessageEx("{FFFFFF}%s (ID: %d) is spectating %s (ID: %d)", PlayerName(i), i, PlayerName(playerid), playerid);
+			}
+		}
+	}
+	if(count == 0)	format(specStr, 512, "No one is spectating at the moment.");
+	SendClientMessageEx(playerid, COLOR_GREY, "______________SPECTATORS______________");
+	return 1;
+}
+
 damageListening(type, playerid, dmgid, weaponid, Float:dmg, bodypart, Float:hp, Float:armor)
 {
 	if(playerid == -1 || dmgid == -1)	return 1;
@@ -48740,6 +48817,181 @@ CMD:cancelvote(playerid)
 	return 1;
 }
 
+CMD:quiz(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command.");
+
+	new strDlg[512];
+	format(strDlg, 512, "{FF7700}QUIZ SYSTEM\n\n{FFFFFF}- This is a basic question system, here you have to enter the question and then you will be asked to input the answer.\n");
+	strcat(strDlg, "Enter your question below and do not {FF0000}TROLL{FFFFFF} by offending anyone or it will result in instant staff removal.\n\n");
+	strcat(strDlg, "{00C8FF}Question Ex:{FFFFFF} Who is the main actor of John Wick?\n");
+	strcat(strDlg, "{00C8FF}Answer:{FFFFFF} Keanu Reeves");
+	Dialog_Show(playerid, QUIZ_QUESTION, DIALOG_STYLE_INPUT, "Enter the question", strDlg, "Next", "Cancel");
+	return 1;
+}
+
+Dialog:QUIZ_QUESTION(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+
+	if(strlen(inputtext) > 150)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Question cannot be more than 150 characters");
+
+		new strDlg[512];
+		format(strDlg, 512, "{FF7700}QUIZ SYSTEM\n\n{FFFFFF}- This is a basic question system, here you have to enter the question and then you will be asked to input the answer.\n");
+		strcat(strDlg, "Enter your question below and do not {FF0000}TROLL{FFFFFF} by offending anyone or it will result in instant staff removal.\n\n");
+		strcat(strDlg, "{00C8FF}Question Ex:{FFFFFF} Who is the main actor of John Wick?\n");
+		strcat(strDlg, "{00C8FF}Answer:{FFFFFF} Keanu Reeves");
+		Dialog_Show(playerid, QUIZ_QUESTION, DIALOG_STYLE_INPUT, "Enter the question", strDlg, "Next", "Cancel");
+		return 1;
+	}
+
+	format(quizQuestion, 256, "%s", inputtext);
+
+	new strDlg[512];
+	format(strDlg, 512, "{FF7700}QUIZ SYSTEM\n\n{FFFFFF}");
+	strcat(strDlg, "Enter your answer below and do not {FF0000}TROLL{FFFFFF} by offending anyone or it will result in instant staff removal.\n");
+	strcat(strDlg, "{00C100}TIPS:{FFFFFF} Do not put weird symbols in the answers such as (\".\", \"!\", \"..etc\")\n\n");
+	strcat(strDlg, sprintf("{00C8FF}Your Question:{FFFFFF} %s\n", quizQuestion));
+	Dialog_Show(playerid, QUIZ_ANSWER, DIALOG_STYLE_INPUT, "Enter the answer", strDlg, "Confirm", "Cancel");
+	return 1;
+}
+
+Dialog:QUIZ_ANSWER(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+
+	if(strlen(inputtext) > 150)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Answer cannot be more than 150 characters");
+		
+		new strDlg[512];
+		format(strDlg, 512, "{FF7700}QUIZ SYSTEM\n\n{FFFFFF}");
+		strcat(strDlg, "Enter your answer below and do not {FF0000}TROLL{FFFFFF} by offending anyone or it will result in instant staff removal.\n");
+		strcat(strDlg, "{00C100}TIPS:{FFFFFF} Do not put weird symbols in the answers such as (\".\", \"!\", \"..etc\"), it is not case-sensitive aswell.\n\n");
+		strcat(strDlg, sprintf("{00C8FF}Your Question:{FFFFFF} %s\n", quizQuestion));
+		Dialog_Show(playerid, QUIZ_ANSWER, DIALOG_STYLE_INPUT, "Enter the answer", strDlg, "Confirm", "Cancel");
+		return 1;
+	}
+
+	format(quizAnswer, 256, "%s", inputtext);
+	format(quizHostName, 24, PlayerName(playerid));
+
+	SendClientMessageToAll(-1, "");
+	SendClientMessageToAllEx(0xB3FF00FF, "QUESTION IS HOSTED BY %s.", quizHostName);
+	SendClientMessageToAllEx(0x00A2FFFF, "QUESTION:{ffffff} %s", quizQuestion);
+	SendClientMessageToAllEx(0xB3FF00FF, "[!]{FFFFFF} You can answer by using {00C100}(/answer){FFFFFF}.", quizHostName);
+	SendClientMessageToAll(-1, "");
+
+	QuizInProgress = true;
+	quizHostID = playerid;
+	quizTimer = SetTimer("cancelQuiz", 60000, false);
+	return 1;
+}
+
+forward cancelQuiz();
+public cancelQuiz()
+{
+	ClearQuiz(0);
+	return 1;
+}
+
+CMD:answer(playerid, const params[])
+{
+	if(QuizInProgress == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There is no quiz event on progress at the moment.");
+
+	new answer[256];
+	if(sscanf(params, "s[256]", answer))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] answer [ANSWER]");
+
+	if(!strcmp(PlayerName(playerid), quizHostName) || (quizHostID == playerid && PlayerInfo[playerid][Admin] > 2))	return SendClientMessageEx(playerid, COLOR_ACMD, "fuck off nigga, you hosted it");
+	if(!strcmp(answer, quizAnswer))
+	{
+		SendClientMessageToAll(-1, "");
+		SendClientMessageToAllEx(0xB3FF00FF, "%s has won the quiz event hosted by %s.", PlayerName(playerid), quizHostName);
+		SendClientMessageToAllEx(0x00A2FFFF, "QUESTION:{ffffff} %s", quizQuestion);
+		SendClientMessageToAllEx(0x00A2FFFF, "ANSWER:{ffffff} %s", quizAnswer);
+		SendClientMessageToAllEx(0x00C100FF, "WINNER:{ffffff} %s", PlayerName(playerid));
+		SendClientMessageToAll(-1, "");
+
+		QuizInProgress = false;
+		quizHostID = INVALID_PLAYER_ID;
+		format(quizQuestion, 256, "");
+		format(quizAnswer, 256, "");
+		KillTimer(quizTimer);
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[QUIZ]{FFFFFF} Incorrect answer.");
+	}
+	return 1;
+}
+
+CMD:showanswer(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	if(QuizInProgress == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No quiz is currently in progress!");
+
+	SendClientMessageEx(playerid, COLOR_GREEN, "[QUIZ ANSWER]{FFFFFF} %s", quizAnswer);
+	SendAdminMessage(sprintf("%s has cheated and seen the quiz answer through an admin command. (busted)", PlayerName(playerid)));
+	return 1;
+}
+
+CMD:cancelquiz(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	if(QuizInProgress == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No quiz is currently in progress!");
+
+	new show;
+	if(sscanf(params, "d", show))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] cancelquiz [show question and answer? (Yes = 1/No = 0)]");
+
+	if(show != 1 && show != 0)	return SendClientMessageEx(playerid, COLOR_USAGE, "[!]{FFFFFF} It's either 1 to show question/answer or 0 so you don't. What's so complex?!");
+
+	switch(show)
+	{
+		case 0: ClearQuiz(2);
+		case 1: ClearQuiz(1);
+	}
+	SendAdminMessage(sprintf("Quiz in progress has been cancelled by %s", PlayerName(playerid)));
+	return 1;
+}
+
+ClearQuiz(reason)
+{
+	switch(reason)
+	{
+		case 0: // Quiz time expired
+		{
+			SendClientMessageToAll(-1, "");
+			SendClientMessageToAllEx(0xB3FF00FF, "Unfortunately, no one could find the answer before the required time.");
+			SendClientMessageToAllEx(0x00A2FFFF, "QUESTION:{ffffff} %s", quizQuestion);
+			SendClientMessageToAllEx(0x00A2FFFF, "ANSWER:{ffffff} %s", quizAnswer);
+			SendClientMessageToAllEx(0x00A2FFFF, "HOSTED BY:{ffffff} %s", quizHostName);
+			SendClientMessageToAll(-1, "");
+		}
+		case 1: // Cancelled by an admin, question and answer appears.
+		{
+			SendClientMessageToAll(-1, "");
+			SendClientMessageToAllEx(0xB3FF00FF, "Quiz was canceled by an administrator.");
+			SendClientMessageToAllEx(0x00A2FFFF, "QUESTION:{ffffff} %s", quizQuestion);
+			SendClientMessageToAllEx(0x00A2FFFF, "ANSWER:{ffffff} %s", quizAnswer);
+			SendClientMessageToAll(-1, "");
+		}
+		case 2: // Cancelled by an admin, question and answer doesn't appear (for security purposes).
+		{
+			SendClientMessageToAll(-1, "");
+			SendClientMessageToAllEx(0xB3FF00FF, "Quiz was canceled by an administrator, question and answer won't be shown.");
+			SendClientMessageToAll(-1, "");
+		}
+	}
+	QuizInProgress = false;
+	quizHostID = INVALID_PLAYER_ID;
+	format(quizQuestion, 256, "");
+	format(quizAnswer, 256, "");
+	KillTimer(quizTimer);	
+	return 1;
+}
+
 CMD:arevive(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -49878,7 +50130,7 @@ AdminCommandsDialog(playerid, id)
 			strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/savep /gotop /r(ange)freeze /p2c /gotoloc /game /checkstats /resetshotstats", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /removelastrecord /forceswapseats /ann /ann2", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /giveloadout /removegunsfromall /anonymous /setskin", AdminLevelNameEx(2, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)checkplayer /removeguns /bringteam", AdminLevelNameEx(2, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)checkplayer /removeguns /bringteam /quiz /showanswer", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /oban /ipban /unban /banas /omute /owarn /(o)disableacc /enableacc", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(un)banip /ounjail", AdminLevelNameEx(2, true)));
