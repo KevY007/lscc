@@ -2794,6 +2794,8 @@ new bool:playerBodybagged[MAX_PLAYERS];
 new bool:playerTazed[MAX_PLAYERS];
 new playerWounded[MAX_PLAYERS];
 
+new lastGameStop;
+
 new beingCuffed[MAX_PLAYERS];
 new beingDragged[MAX_PLAYERS];
 new beingRevived[MAX_PLAYERS];
@@ -10128,8 +10130,9 @@ SavePlayer(playerid, bool:disconnect = false)
 		PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
 		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = %d, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d, `Painkillers` = %d, `MaxPainkillers` = %d", DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks],\
-		PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][Painkillers], PlayerInfo[playerid][MaxPainkillers]);
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = %d, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d, `Painkillers` = %d, `MaxPainkillers` = %d, `DonatorWheels` = %d", \
+	DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks], PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], \
+	PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][Painkillers], PlayerInfo[playerid][MaxPainkillers], PlayerInfo[playerid][DonatorWheels]);
 
 	//printf(DB_Query);
 
@@ -16579,6 +16582,8 @@ CMD:serverlogs(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	
+	SendClientMessageEx(playerid, COLOR_ACMD, "Unfortunately, this command is currently under maintenance.");
+	/* needs fixing
 	new dlgInfo[256];
 	format(dlgInfo, 256, "\
 		Misc\n\
@@ -16589,7 +16594,7 @@ CMD:serverlogs(playerid, const params[])
 	SetPVarString(playerid, "LogPlayer", "SERVER");
 
 
-	Dialog_Show(playerid, LOGSMAIN, DIALOG_STYLE_LIST, "Server Logs", dlgInfo, "Select", "Exit");
+	Dialog_Show(playerid, LOGSMAIN, DIALOG_STYLE_LIST, "Server Logs", dlgInfo, "Select", "Exit");*/
 	return 1;
 }
 
@@ -17362,7 +17367,7 @@ public OnPlayerRequestClass(playerid, classid)
 	}
 	else if(PlayerInfo[playerid][LoggedIn] == true)
 	{
-		if(gSpectateID[playerid] == INVALID_PLAYER_ID)	TogglePlayerSpectating(playerid, true);
+		//if(gSpectateID[playerid] == INVALID_PLAYER_ID)	TogglePlayerSpectating(playerid, false);
 		new spawnLoc = random(2);
 
 		SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
@@ -19762,6 +19767,11 @@ public OnPlayerDisconnect(playerid, reason)
 				PlayerInfo[playerid][VehicleOfferedModel] = -1;
 				PlayerInfo[playerid][VehicleOfferedTo] = INVALID_PLAYER_ID;
 			}
+		}
+		if(gSpectateID[p] == playerid)
+		{
+			gSpectateID[p] = INVALID_PLAYER_ID;
+			gSpectateType[playerid] = SPEC_TYPE_NONE;
 		}
 
 		if(PlayerInfo[p][Admin] >= 3){
@@ -23627,14 +23637,14 @@ public PlayerUpdateTimer(playerid)
 			SendClientMessageEx(playerid, COLOR_YELLOW, "-> Position glitch detected, returned you to last good position.");
 		}
 	}
-	if(IsPlayerInRangeOfPoint(playerid, 5.0, 1208.0001, 1348.6558, 3011.0005) && GetPlayerVirtualWorld(playerid) == 1)
+	/*if(IsPlayerInRangeOfPoint(playerid, 5.0, 1208.0001, 1348.6558, 3011.0005) && GetPlayerVirtualWorld(playerid) == 1)
 	{
 		if(PlayerInfo[playerid][ConnectionSeconds] > 60)
 		{
 			TogglePlayerSpectating(playerid, false);
 			SendClientMessageEx(playerid, COLOR_YELLOW, "-> Position glitch detected, returned you to last good position.");
 		}
-	}
+	}*/
 	else
 	{
 		PlayerInfo[playerid][LastCheckPos][0] = ThisCheckPos[0];
@@ -31114,6 +31124,18 @@ StopGame(reason)
 			}
 			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. All cops are dead.");
 
+			if(gettime() < (lastGameStop + 30))
+			{
+				SendAdminMessage(sprintf("Game stopped (1) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
+				#if defined dcconnector_included
+				SendDCByName(CHAN_STAFF, sprintf("<@407502707696336897> Game stopped (1) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
+				#endif
+			}
+			else
+			{
+				lastGameStop = gettime();
+			}
+
 			foreach(new i : Fugitives)
 			{
 				PlayerInfo[i][Escapes]++;
@@ -31268,6 +31290,17 @@ StopGame(reason)
 					ShowPlayerRewards(i, "+100 TOKENS~n~+5 SCORE~n~+1 ESCAPE~n~+2.0% FUG. CHANCE", 4500);
 			    }
 			}
+			if(gettime() < (lastGameStop + 30))
+			{
+				SendAdminMessage(sprintf("Game stopped (2) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
+				#if defined dcconnector_included
+				SendDCByName(CHAN_STAFF, sprintf("<@407502707696336897> Game stopped (2) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
+				#endif
+			}
+			else
+			{
+				lastGameStop = gettime();
+			}
 		}
 		case 3:
 		{
@@ -31303,6 +31336,17 @@ StopGame(reason)
 					PlayerInfo[i][Score] += 5, PlayerInfo[i][Tokens] += 235; 
 					ShowPlayerRewards(i, "+235 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500); 
 				}
+			}
+			if(gettime() < (lastGameStop + 30))
+			{
+				SendAdminMessage(sprintf("Game stopped (6) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
+				#if defined dcconnector_included
+				SendDCByName(CHAN_STAFF, sprintf("<@407502707696336897> Game stopped (6) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
+				#endif
+			}
+			else
+			{
+				lastGameStop = gettime();
 			}
 		}
 		case 7:
@@ -31351,6 +31395,17 @@ StopGame(reason)
 					ShowPlayerRewards(i, "+350 TOKENS~n~+10 SCORE~n~+1.5% FUG. CHANCE", 4500);
 				}				
 			}
+			if(gettime() < (lastGameStop + 30))
+			{
+				SendAdminMessage(sprintf("Game stopped (7) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
+				#if defined dcconnector_included
+				SendDCByName(CHAN_STAFF, sprintf("<@407502707696336897> Game stopped (7) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
+				#endif
+			}
+			else
+			{
+				lastGameStop = gettime();
+			}
 		}
 		case 8: // some event shit
 		{
@@ -31368,6 +31423,17 @@ StopGame(reason)
 				    GivePlayerTokens(i, 500);	
 					ShowPlayerRewards(i, "+500 TOKENS~n~+5 SCORE~n~+2.0% FUG. CHANCE", 4500);			
 				}
+			}
+			if(gettime() < (lastGameStop + 30))
+			{
+				SendAdminMessage(sprintf("Game stopped (8) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
+				#if defined dcconnector_included
+				SendDCByName(CHAN_STAFF, sprintf("<@407502707696336897> Game stopped (8) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
+				#endif
+			}
+			else
+			{
+				lastGameStop = gettime();
 			}
 		}
 		default:
@@ -31468,6 +31534,17 @@ StopGame(reason)
 					GivePlayerTokens(i, 350);
 					ShowPlayerRewards(i, "+350 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
 				}
+			}
+			if(gettime() < (lastGameStop + 30))
+			{
+				SendAdminMessage(sprintf("Game stopped (def) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
+				#if defined dcconnector_included
+				SendDCByName(CHAN_STAFF, sprintf("<@407502707696336897> Game stopped (def) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
+				#endif
+			}
+			else
+			{
+				lastGameStop = gettime();
 			}
 		}
 	}
@@ -35317,6 +35394,8 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	        	new Float: hp;
 	        	GetPlayerHealth(playerid, hp);
 	        	if(hp <= 0.0) return 0;
+
+				if(playerWounded[playerid] > 0)	return 0;
 	        	
 	        	if(playerWounded[hitid] == 2) return 0;
 
@@ -47250,22 +47329,57 @@ CMD:spectating(playerid)
 			{
 				if(gSpectateID[i] != playerid)
 				{
-					if(PlayerInfo[i][Admin] < PlayerInfo[playerid][Admin])
+					if(!PlayerInfo[i][Admin])
 					{
 						count++;
-						SendClientMessageEx("{FFFFFF}%s (ID: %d) is spectating %s (ID: %d)", PlayerName(i), i, PlayerName(playerid), playerid);
+						SendClientMessageEx(playerid, COLOR_WHITE, "{FFFFFF}%s (ID: %d) is spectating %s (ID: %d)", PlayerName(i), i, PlayerName(gSpectateID[i]), gSpectateID[i]);
 					}
 				}
 			}
 			else
 			{
 				count++;
-				SendClientMessageEx("{FFFFFF}%s (ID: %d) is spectating %s (ID: %d)", PlayerName(i), i, PlayerName(playerid), playerid);
+				SendClientMessageEx(playerid, COLOR_WHITE, "{FFFFFF}%s (ID: %d) is spectating %s (ID: %d)", PlayerName(i), i, PlayerName(gSpectateID[i]), gSpectateID[i]);
 			}
 		}
 	}
-	if(count == 0)	format(specStr, 512, "No one is spectating at the moment.");
-	SendClientMessageEx(playerid, COLOR_GREY, "______________SPECTATORS______________");
+	if(count == 0)	SendClientMessageEx(playerid, COLOR_WHITE, "No one is spectating at the moment.");
+	return 1;
+}
+
+CMD:forcespecoff(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+
+	new target;
+	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] forcespecoff [playerid]");
+	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not connected.");
+	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin])	return SendClientMessageEx(playerid, COLOR_ACMD, "yeahhh nice try");
+
+	if(GetPlayerState(target) != PLAYER_STATE_SPECTATING) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spectating someone!");
+	TogglePlayerSpectating(target, false);
+	gSpectateID[target] = INVALID_PLAYER_ID;
+	gSpectateType[target] = SPEC_TYPE_NONE;
+
+	SendAdminMessage(sprintf("%s has forced %s to spectate off.", PlayerName(playerid), PlayerName(target)));
+
+	PlayerInfo[target][inGame] = false;
+	new spawnLoc = random(2);
+	SetSpawnInfo(target, 0, PlayerInfo[target][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+	SpawnPlayer(target);
+	TextdrawStatusHandler(target);
+
+	if(NametagStatus[target] == true)
+	{
+		NewLog("nametags", PlayerInfo[target][NameBeforeHide], "N/A", "Nametags auto toggled off after /spec off.");
+		NametagStatus[target] = false;
+		foreach(new i : Player)
+		{
+			DeletePlayer3DTextLabel(target, NameTagLabel[target][i]);
+		}
+	}
+
+	if(SpecPlayer[target][PutBack]) SendClientMessageEx(playerid, COLOR_ACMD, "[>]{c9c9c9} You are being put back into the cop chase, please wait...");
 	return 1;
 }
 
@@ -47336,7 +47450,7 @@ CMD:nametags(playerid, const params[])
 		
 		foreach(new i : Player)
 		{
-			if(IsPlayerInRangeOfPoint(i, 69.0, pX, pY, pZ) && i != target)
+			if(IsPlayerInRangeOfPoint(i, 120.0, pX, pY, pZ) && i != target)
 			{
 				new Float:HP, Float:AR;
 				GetPlayerHealth(i, HP);
@@ -48834,6 +48948,19 @@ Dialog:QUIZ_QUESTION(playerid, response, listitem, inputtext[])
 {
 	if(!response)	return 1;
 
+	if(isnull(inputtext))
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to input a question.");
+
+		new strDlg[512];
+		format(strDlg, 512, "{FF7700}QUIZ SYSTEM\n\n{FFFFFF}- This is a basic question system, here you have to enter the question and then you will be asked to input the answer.\n");
+		strcat(strDlg, "Enter your question below and do not {FF0000}TROLL{FFFFFF} by offending anyone or it will result in instant staff removal.\n\n");
+		strcat(strDlg, "{00C8FF}Question Ex:{FFFFFF} Who is the main actor of John Wick?\n");
+		strcat(strDlg, "{00C8FF}Answer:{FFFFFF} Keanu Reeves");
+		Dialog_Show(playerid, QUIZ_QUESTION, DIALOG_STYLE_INPUT, "Enter the question", strDlg, "Next", "Cancel");
+		return 1;
+	}
+
 	if(strlen(inputtext) > 150)
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Question cannot be more than 150 characters");
@@ -48861,6 +48988,19 @@ Dialog:QUIZ_QUESTION(playerid, response, listitem, inputtext[])
 Dialog:QUIZ_ANSWER(playerid, response, listitem, inputtext[])
 {
 	if(!response)	return 1;
+
+	if(isnull(inputtext))
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to input an answer.");
+		
+		new strDlg[512];
+		format(strDlg, 512, "{FF7700}QUIZ SYSTEM\n\n{FFFFFF}");
+		strcat(strDlg, "Enter your answer below and do not {FF0000}TROLL{FFFFFF} by offending anyone or it will result in instant staff removal.\n");
+		strcat(strDlg, "{00C100}TIPS:{FFFFFF} Do not put weird symbols in the answers such as (\".\", \"!\", \"..etc\"), it is not case-sensitive aswell.\n\n");
+		strcat(strDlg, sprintf("{00C8FF}Your Question:{FFFFFF} %s\n", quizQuestion));
+		Dialog_Show(playerid, QUIZ_ANSWER, DIALOG_STYLE_INPUT, "Enter the answer", strDlg, "Confirm", "Cancel");
+		return 1;
+	}
 
 	if(strlen(inputtext) > 150)
 	{
@@ -48905,7 +49045,7 @@ CMD:answer(playerid, const params[])
 	if(sscanf(params, "s[256]", answer))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] answer [ANSWER]");
 
 	if(!strcmp(PlayerName(playerid), quizHostName) || (quizHostID == playerid && PlayerInfo[playerid][Admin] > 2))	return SendClientMessageEx(playerid, COLOR_ACMD, "fuck off nigga, you hosted it");
-	if(!strcmp(answer, quizAnswer))
+	if(!strcmp(answer, quizAnswer, true))
 	{
 		SendClientMessageToAll(-1, "");
 		SendClientMessageToAllEx(0xB3FF00FF, "%s has won the quiz event hosted by %s.", PlayerName(playerid), quizHostName);
@@ -50122,6 +50262,7 @@ AdminCommandsDialog(playerid, id)
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/anotes /oaddnote /oviewnotes /mutelist /jaillist /bringveh /setevent", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /fbe (ban evaders as \"SERVER\") /fixallveh", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr) /removecorpses", AdminLevelNameEx(1, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/dmlisten /spectating", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/kick /requestban /slap /mute(l) /unmute /(o)jail /unjail /warn", AdminLevelNameEx(1, true)));
 	    }
@@ -50140,7 +50281,7 @@ AdminCommandsDialog(playerid, id)
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)getip /(o)getgpci /ocheckstats /oipban /viewloginhistory /checkip /mask", AdminLevelNameEx(3, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /giveguntolobby /givegun /serverlogs /playerstatus", AdminLevelNameEx(3, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /setskinlobby /removeallvehs /arevive", AdminLevelNameEx(3, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /setteamhp /setteamar /gamemodifiers", AdminLevelNameEx(3, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /setteamhp /setteamar /gamemodifiers /forcespecoff", AdminLevelNameEx(3, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(3, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oipban /nametags", AdminLevelNameEx(3, true)));
 		}
