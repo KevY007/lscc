@@ -38665,7 +38665,8 @@ public OnPlayerEnterCheckpoint(playerid)
     }
 	if(gameMap == GMAP_BANKROB)
 	{
-		if(IsPlayerInRangeOfPoint(playerid, 20.0, 266.4846,2884.6399,11.7182))
+		// old checkpoint coords 266.4846,2884.6399,11.7182
+		if(IsPlayerInRangeOfPoint(playerid, 20.0, -687.7537, 952.5756, 12.1465))
 		{
 			if(PlayerInfo[playerid][currentTeam] == 2)
 			{
@@ -38722,7 +38723,7 @@ public OnPlayerEnterCheckpoint(playerid)
 						foreach(new f : Fugitives)
 						{
 							SendClientMessageEx(f, COLOR_GREEN, "NEW OBJECTIVE: {FFFFFF}Help %s take the Burrito to the hideout North of Verdant Meadows and stash it there.", PlayerName(RobberySquadLeader, true));
-							SetPlayerCheckpoint(f, 266.4846,2884.6399,11.7182, 15.0);
+							SetPlayerCheckpoint(f, -687.7537, 952.5756, 12.1465, 15.0);
 						}
 					}
 				}
