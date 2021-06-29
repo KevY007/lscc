@@ -567,7 +567,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.7-R1"
+#define SCRIPT_VERSION             			"5.7.8"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -714,6 +714,44 @@ new
     MySQL: Database;
 
 new bool:ServerRestart;
+
+enum eV_DMG 
+{
+	vehicleID,
+	Float:vDamage,
+	Float:vPenetration	
+};
+
+new V_DMG[612][eV_DMG];
+
+stock bool:getVehicleInfo(vehicleid, &Float:v_damage, &Float:v_penetration)
+{
+	new vID = -1, bool:otherVeh = false;
+	for(new i = 400; i < 612; i++)
+	{
+		if(V_DMG[i][vehicleID] == vehicleid)
+		{
+			vID = V_DMG[i][vehicleID];
+			otherVeh = true;
+			break;
+		}
+	}
+	if(!otherVeh)
+	{
+		new usualCopCars[13] = {596, 597, 598, 599, 579, 560, 426, 523, 421, 541, 415, 402, 451};
+		for(new i = 0; i < 13; i++)
+		{
+			if(usualCopCars[i] == vehicleid)	return true;
+		}
+	}
+	if(vID == -1)	return false;
+
+	v_damage = floatdiv(v_damage, V_DMG[vID][vDamage]);
+	v_penetration = floatdiv(v_penetration, V_DMG[vID][vPenetration]);
+
+	printf("v_damage = %0.1f, v_penetration = %0.1f", v_damage, v_penetration);
+	return true;
+}
 
 enum eW_DMG{
 	W_WeaponID, Float:W_Damage, Float:W_Penetration, Float:W_DistMultiplier, Float:W_HeadAddon, Float:W_LimbsAddon
@@ -11775,7 +11813,7 @@ CMD:buyparachute(playerid, const params[])
 	if(warID[playerid] != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "nice try, pal");
 	if(boughtPara[playerid] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can use it once per copchase.");
 	if(sscanf(params, "s[24]", text))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] buyparachute [confirm]");
-	if(!strcmp(text, "confirm", false))
+	if(!strcmp(text, "confirm", true))
 	{
 		GivePlayerWeapon(playerid, 46, 1);
 		PlayerInfo[playerid][Tokens] -= 250;
@@ -12619,6 +12657,7 @@ public OnGameModeInit()
 	LoadGameMaps();
 	LoadClans();
 	LoadWeaponDamages();
+	LoadVehiclesInfo();
 	mysql_tquery(Database, "SELECT * FROM `QuestData`", "OnLoadQuests");
 
     ReloadServerOptions();
@@ -33382,7 +33421,13 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					damage = damage * 0.6;
 				}				
 			}
-			switch(GetVehicleModel(vehicleid))
+			new vehInfo = getVehicleInfo(vehicleid, damage, penetration);
+			printf("damage: %0.1f, penetration: %0.1f", damage, penetration);
+			if(!vehInfo)	penetration = 0.0;
+			new Float: vHP;
+			GetVehicleHealth(vehicleid, vHP);
+			SetVehicleHealth(vehicleid, (vHP - (randomEx(1, 3))));
+			/*switch(GetVehicleModel(vehicleid))
 			{
 				case 528: // FBI TRUCK
 				{
@@ -33440,7 +33485,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					damage = damage / 4;
 					penetration = penetration / 2;
 				}   
-			}
+			}*/
 		}
 
 		switch(PlayerInfo[playerid][AimbotChecking])
@@ -48935,6 +48980,7 @@ CMD:cancelvote(playerid)
 CMD:quiz(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command.");
+	if(QuizInProgress == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There is a quiz already.");
 
 	new strDlg[512];
 	format(strDlg, 512, "{FF7700}QUIZ SYSTEM\n\n{FFFFFF}- This is a basic question system, here you have to enter the question and then you will be asked to input the answer.\n");
@@ -49083,16 +49129,13 @@ CMD:cancelquiz(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 	if(QuizInProgress == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No quiz is currently in progress!");
 
-	new show;
-	if(sscanf(params, "d", show))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] cancelquiz [show question and answer? (Yes = 1/No = 0)]");
+	new show[24];
+	if(sscanf(params, "s[24]", show))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] cancelquiz [show question and answer? (Yes/No)]");
 
-	if(show != 1 && show != 0)	return SendClientMessageEx(playerid, COLOR_USAGE, "[!]{FFFFFF} It's either 1 to show question/answer or 0 so you don't. What's so complex?!");
+	if(!strcmp(show, "yes", true)) ClearQuiz(1);
+	else if(!strcmp(show, "no", true)) ClearQuiz(2);
+	else	return SendClientMessageEx(playerid, COLOR_USAGE, "[!]{FFFFFF} It's either yes to show question/answer or no so you don't. What's so complex?!");
 
-	switch(show)
-	{
-		case 0: ClearQuiz(2);
-		case 1: ClearQuiz(1);
-	}
 	SendAdminMessage(sprintf("Quiz in progress has been cancelled by %s", PlayerName(playerid)));
 	return 1;
 }
@@ -49821,17 +49864,235 @@ CMD:experimental_damage(playerid)
 	return 1;
 }
 
-CMD:managedamages(playerid)
+CMD:managedamages(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You don't have the permissions to use this command!");
 
-	ShowDamageDialog(playerid, 69);
+	new option[24];
+	if(sscanf(params, "s[24]", option))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] managedamages [weapon/vehicle]");
+	
+	if(!strcmp(option, "weapon", true))
+	{
+		ShowDamageDialog(playerid, 69);
+	}
+	else if(!strcmp(option, "vehicle", true))
+	{
+		ShowVehicleDialog(playerid, 0);
+	}
+	else return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] managedamages [weapon/vehicle] (WEAPON AND VEHICLE ARE THE ONLY CURRENT OPTIONS)");
 	return 1;
 }
-stock ShowDamageDialog(playerid, typedialog){
+
+stock ShowVehicleDialog(playerid, dialogType)
+{
+	new vid = -1;
+	switch(dialogType)
+	{
+		case 0: // Vehicle Names
+		{
+			new wCatDialog[512];
+			format(wCatDialog, 512, "ID\tVehicle\tDamage\tPenetration\n");
+			strcat(wCatDialog, sprintf("{FFFFFF}528\t{006CFF}FBI Truck\t{FFFFFF}%0.1f\t%0.1f\n", V_DMG[528][vDamage], V_DMG[528][vPenetration]));
+			strcat(wCatDialog, sprintf("{FFFFFF}409\t{006CFF}FBI Rancher\t{FFFFFF}%0.1f\t%0.1f\n", V_DMG[409][vDamage], V_DMG[409][vPenetration]));
+			strcat(wCatDialog, sprintf("{FFFFFF}490\t{006CFF}Stretch\t{FFFFFF}%0.1f\t%0.1f\n", V_DMG[490][vDamage], V_DMG[490][vPenetration]));
+			strcat(wCatDialog, sprintf("{FFFFFF}469\t{006CFF}Sparrow\t{FFFFFF}%0.1f\t%0.1f\n", V_DMG[469][vDamage], V_DMG[469][vPenetration]));
+			strcat(wCatDialog, sprintf("{FFFFFF}497\t{006CFF}Police Maverick\t{FFFFFF}%0.1f\t%0.1f\n", V_DMG[497][vDamage], V_DMG[497][vPenetration]));
+			strcat(wCatDialog, sprintf("{FFFFFF}470\t{006CFF}Patriot\t{FFFFFF}%0.1f\t%0.1f\n", V_DMG[470][vDamage], V_DMG[470][vPenetration]));
+			strcat(wCatDialog, sprintf("{FFFFFF}427\t{006CFF}Enforcer\t{FFFFFF}%0.1f\t%0.1f\n", V_DMG[427][vDamage], V_DMG[427][vPenetration]));
+
+			Dialog_Show(playerid, VEHICLE_CATEGORIES, DIALOG_STYLE_TABLIST_HEADERS, "Manage Damages - Select Vehicle", wCatDialog, "Select", "Close");
+		}
+		case 1: // FBI TRUCK
+		{
+			SetPVarInt(playerid, "editVehicleID", 528);
+			vid = 528;
+		}
+		case 2: // STRETCH
+		{
+			SetPVarInt(playerid, "editVehicleID", 409);
+			vid = 409;
+		}
+		case 3: // FBI RANCHER
+		{
+			SetPVarInt(playerid, "editVehicleID", 490);
+			vid = 490;
+		}
+		case 4: // SPARROW
+		{
+			SetPVarInt(playerid, "editVehicleID", 469);
+			vid = 469;
+		}
+		case 5: // POLICE MAVERICK
+		{
+			SetPVarInt(playerid, "editVehicleID", 497);
+			vid = 497;
+		}
+		case 6: // PATRIOT
+		{
+			SetPVarInt(playerid, "editVehicleID", 470);
+			vid = 470;
+		}
+		case 7: // ENFORCER
+		{
+			SetPVarInt(playerid, "editVehicleID", 427);
+			vid = 427;
+		}
+	}
+	if(dialogType != 0)	EditVehicleConfig(playerid, vid);
+	return 1;
+}
+
+Dialog:VEHICLE_CATEGORIES(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+
+	ShowVehicleDialog(playerid, listitem + 1);
+	return 1;
+}
+
+EditVehicleConfig(playerid, vID)
+{
+	new strDlg[128];
+	format(strDlg, 128, "Type\tInfo\n");
+	strcat(strDlg, "{ff968f}Damage\t{ffffff}Base weapon damage.\n");
+	strcat(strDlg, "{c2f6ff}Penetration\t{ffffff}How much the weapon will affect armour.\n");
+	Dialog_Show(playerid, EDIT_VEHICLE_INFO, DIALOG_STYLE_TABLIST_HEADERS, sprintf("%s - Edit Value", GetVehicleNameFromModel(vID)), strDlg, "Select", "Back");
+	return 1;
+}
+
+LoadVehiclesInfo()
+{
+	new DB_Query[256];
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "SELECT * FROM `Vehicles`");
+	new Cache:cache = mysql_query(Database, DB_Query);
+	if(!cache_num_rows())
+	{
+		printf("Error occured, couldn't load vehicles info from the table `Vehicles`.");
+		return 1;
+	}
+	else
+	{
+		for(new i = 400; i < 612; i++) // No damage reduce for normal vehicles like fugitives.
+		{
+			V_DMG[i][vDamage] = 2.0;
+			V_DMG[i][vPenetration] = 100.0;
+		}
+		for(new i = 0; i < cache_num_rows(); i++)
+		{
+			new vid, Float:dmg, Float:penetration;
+			cache_get_value_name_int(i, "vehicleID", vid);
+			cache_get_value_name_float(i, "dmgDiv", dmg);
+			cache_get_value_name_float(i, "penetrationDiv", penetration);
+
+			V_DMG[vid][vDamage] = dmg;
+			V_DMG[vid][vPenetration] = penetration;
+		}
+		printf("[LS:CC] Successfully loaded vehicle info.");
+	}
+	cache_delete(cache);
+	return 1;
+}
+
+Dialog:EDIT_VEHICLE_INFO(playerid, response, listitem, inputtext[])
+{
+	new vid = GetPVarInt(playerid, "editVehicleID");
+	if(!response)	return ShowVehicleDialog(playerid, 0);
+
+	switch(listitem)
+	{
+		case 0: // DAMAGE
+		{
+			new vehDMG[256];
+			format(vehDMG, 256, "{ffffff}You are now editing vehicle {ffff88}%s's{ffffff} base damage.\n\n", GetVehicleNameFromModel(vid));
+			strcat(vehDMG, sprintf("{99ff99}CURRENT:{ffffff} %.2f\n", V_DMG[vid][vDamage]));
+			strcat(vehDMG, sprintf("{ffffff}Please input a new value:\n"));
+			Dialog_Show(playerid, VEHICLE_SET_VALUE, DIALOG_STYLE_INPUT, "Edit Base Damage", vehDMG, "Set", "Back");
+			SetPVarInt(playerid, "vehicleSetValue", 0);
+		}
+		case 1: // PENETRATION
+		{
+			new vehPENETRATION[256];
+			format(vehPENETRATION, 256, "{ffffff}You are now editing vehicle {ffff88}%s's{ffffff} penetration (how much armour will be affected).\n\n", GetVehicleNameFromModel(vid));
+			strcat(vehPENETRATION, sprintf("{99ff99}CURRENT:{ffffff} %.2f\n", V_DMG[vid][vPenetration]));
+			strcat(vehPENETRATION, sprintf("{ffffff}Please input a new value:\n"));
+			Dialog_Show(playerid, VEHICLE_SET_VALUE, DIALOG_STYLE_INPUT, "Edit Penetration", vehPENETRATION, "Set", "Back");
+			SetPVarInt(playerid, "vehicleSetValue", 1);
+		}
+	}
+	return 1;
+}
+
+Dialog:VEHICLE_SET_VALUE(playerid, response, listitem, inputtext[])
+{
+	new set = GetPVarInt(playerid, "vehicleSetValue");
+	new vid = GetPVarInt(playerid, "editVehicleID");
+
+	if(!response)	return EditVehicleConfig(playerid, vid);
+
+	if(isnull(inputtext))
+	{
+		switch(set)
+		{
+			case 0: // DAMAGE
+			{
+				new vehDMG[256];
+				format(vehDMG, 256, "{ffffff}You are now editing vehicle {ffff88}%s's{ffffff} base damage.\n\n", GetVehicleNameFromModel(vid));
+				strcat(vehDMG, sprintf("{99ff99}CURRENT:{ffffff} %.2f\n", V_DMG[vid][vDamage]));
+				strcat(vehDMG, sprintf("{ffffff}Please input a new value:\n"));
+				Dialog_Show(playerid, VEHICLE_SET_VALUE, DIALOG_STYLE_INPUT, "Edit Base Damage", vehDMG, "Set", "Back");
+				SetPVarInt(playerid, "vehicleSetValue", 0);
+			}
+			case 1: // PENETRATION
+			{
+				new vehPENETRATION[256];
+				format(vehPENETRATION, 256, "{ffffff}You are now editing vehicle {ffff88}%s's{ffffff} penetration (how much armour will be affected).\n\n", GetVehicleNameFromModel(vid));
+				strcat(vehPENETRATION, sprintf("{99ff99}CURRENT:{ffffff} %.2f\n", V_DMG[vid][vPenetration]));
+				strcat(vehPENETRATION, sprintf("{ffffff}Please input a new value:\n"));
+				Dialog_Show(playerid, VEHICLE_SET_VALUE, DIALOG_STYLE_INPUT, "Edit Penetration", vehPENETRATION, "Set", "Back");
+				SetPVarInt(playerid, "vehicleSetValue", 1);
+			}
+		}
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have to input a numeric value.");
+	}
+	new Float:finalValue = floatstr(inputtext);
+	if(finalValue < 0.0 || finalValue > 1000.0)
+	{
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Value must be between (0-1000).");
+	}
+
+	new Query[256];
+	switch(set)
+	{
+		case 0:
+		{
+			mysql_format(Database, Query, sizeof(Query), "UPDATE `Vehicles` SET `dmgDiv` = %f WHERE `vehicleID` = %d", finalValue, vid);
+			mysql_tquery(Database, Query);
+
+			V_DMG[vid][vDamage] = finalValue;
+
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "> You have changed %s's damage to %.2f.", GetVehicleNameFromModel(vid), finalValue);
+			return 1;
+		}
+		case 1:
+		{
+			mysql_format(Database, Query, sizeof(Query), "UPDATE `Vehicles` SET `penetrationDiv` = %f WHERE `vehicleID` = %d", finalValue, vid);
+			mysql_tquery(Database, Query);
+
+			V_DMG[vid][vPenetration] = finalValue;
+
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "> You have changed %s's penetration to %.2f.", GetVehicleNameFromModel(vid), finalValue);
+			return 1;
+		}
+	}
+	return 1;
+}
+
+stock ShowDamageDialog(playerid, typedialog)
+{
 
 	SetPVarInt(playerid, "Damage_LastDialogType", typedialog);
-	switch(typedialog){
+	switch(typedialog)
+	{
 		case 69: // Categories
 		{
 			new wCatDialog[128];
@@ -49844,28 +50105,35 @@ stock ShowDamageDialog(playerid, typedialog){
 
 			Dialog_Show(playerid, DAMAGEEDIT_CATEGORIES, DIALOG_STYLE_LIST, "Manage Damages - Select Category", wCatDialog, "Select", "Close");
 		}
-		case 0:{
+		case 0: // Pistols
+		{
 			ShowWeaponsDamagesList(playerid, 22, 24, 0);
 		}
-		case 1:{
+		case 1: // Shotguns
+		{
 			ShowWeaponsDamagesList(playerid, 25, 27, 1);
 		}
-		case 2:{
+		case 2: // Submachine Guns (SMG)
+		{
 			ShowWeaponsDamagesList(playerid, 28, 29, 2);
 		}
-		case 3:{
+		case 3: // Assault Rifles
+		{
 			ShowWeaponsDamagesList(playerid, 30, 31, 3);
 		}
-		case 4:{
+		case 4: // Rifles
+		{
 			ShowWeaponsDamagesList(playerid, 33, 34, 4);
 		}
-		case 5:{
+		case 5: // Melee (including dildo :o)
+		{
 			ShowWeaponsDamagesList(playerid, 0, 15, 5);
 		}
 	}
 	return 1;
 }
-ShowWeaponsDamagesList(playerid, mingunid, maxgunid, categoryid){
+ShowWeaponsDamagesList(playerid, mingunid, maxgunid, categoryid)
+{
 	new wGunDialog[512];
 	format(wGunDialog, 512, "ID\tName\tDamage\tPenetration\tDist. Multiplier\n");
 	for(new i = mingunid ; i <= maxgunid ; i++){ strcat(wGunDialog, sprintf("%d\t%s\t%.2f\t%.2f\t%.2f\n", i, GetWeaponNameEx(i), W_DMG[i][W_Damage], W_DMG[i][W_Penetration], W_DMG[i][W_DistMultiplier])); }
@@ -49883,7 +50151,8 @@ ShowWeaponsDamagesList(playerid, mingunid, maxgunid, categoryid){
 	return 1;
 }
 
-Dialog:DAMAGE_OPTIONS(playerid, response, listitem, inputtext[]){
+Dialog:DAMAGE_OPTIONS(playerid, response, listitem, inputtext[])
+{
 
 	if(!response)
 	{
@@ -49968,7 +50237,8 @@ Dialog:DAMAGE_EDITDMG(playerid, response, listitem, inputtext[])
 		return 1;			
 	}
 
-	switch(edittype){
+	switch(edittype)
+	{
 		case 0:
 		{
 			W_DMG[gun][W_Damage] = finalValue;
@@ -50000,7 +50270,8 @@ Dialog:DAMAGE_EDITDMG(playerid, response, listitem, inputtext[])
 	return 1;
 }
 
-ShowDamageEditOptions(playerid){
+ShowDamageEditOptions(playerid)
+{
 
 	new optionsdmg[512];
 	format(optionsdmg, 512, "Option\tDescription\n");
