@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -726,30 +726,38 @@ new V_DMG[612][eV_DMG];
 
 stock bool:getVehicleInfo(vehicleid, &Float:v_damage, &Float:v_penetration)
 {
-	new vID = -1, bool:otherVeh = false;
-	for(new i = 400; i < 612; i++)
+	printf("called getvehicleinfo");
+	new vID = GetVehicleModel(vehicleid);
+	/*for(new i = 400; i < 612; i++)
 	{
-		if(V_DMG[i][vehicleID] == vehicleid)
+		if(vehicleid == i)
 		{
 			vID = V_DMG[i][vehicleID];
 			otherVeh = true;
+			printf("found vehicle, %d. damage: %0.1f, penetration: %0.1f", vID, V_DMG[i][vDamage], V_DMG[i][vPenetration]);
 			break;
 		}
 	}
 	if(!otherVeh)
 	{
+		printf("didnt find vehicle");
 		new usualCopCars[13] = {596, 597, 598, 599, 579, 560, 426, 523, 421, 541, 415, 402, 451};
 		for(new i = 0; i < 13; i++)
 		{
 			if(usualCopCars[i] == vehicleid)	return true;
 		}
 	}
-	if(vID == -1)	return false;
+	if(vID == -1)
+	{
+		v_damage = floatdiv(v_damage, 2);
+		v_penetration = 35.0;
+	}*/
 
 	v_damage = floatdiv(v_damage, V_DMG[vID][vDamage]);
-	v_penetration = floatdiv(v_penetration, V_DMG[vID][vPenetration]);
+	v_penetration = V_DMG[vID][vPenetration];
 
 	printf("v_damage = %0.1f, v_penetration = %0.1f", v_damage, v_penetration);
+	printf("vehid = %d, veh_dmg = %0.1f, veh_penetration = %0.1f", V_DMG[vID][vDamage], V_DMG[vID][vPenetration]);
 	return true;
 }
 
@@ -26707,10 +26715,13 @@ CMD:ounjail(playerid, const params[])
 		cache_set_active(cache);
 		if(cache_num_rows())
 		{
-			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME];
+			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME], isJailed;
 			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
 			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
 			cache_get_value_name_int(0, "ID", accid);
+			cache_get_value_name_int(0, "Jailed", isJailed);
+
+			if(isJailed == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not jailed.");
 
 			strreplace(name, "_", " ");
 	       
@@ -32864,7 +32875,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 							return 0;
 						}
 
-						new Float:dist = 12.0;
+						new Float:dist = beanbagDistance;
 						switch(weaponid)
 						{
 							case 23: dist -= 3.0;
@@ -32880,6 +32891,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 						if(IsPlayerInAnyVehicle(damagedid) && (weaponid == 23 || weaponid == 25)) dist = 0.0;
 
 						new Float:dist2 = GetDistanceBetweenPlayers(playerid, damagedid);
+						printf("dist: %0.1f, dist2: %0.1f", dist, dist2);
 						if(dist2 <= dist && playerTazed[damagedid] == false && playerWounded[damagedid] == 0)
 						{
 							new bool: wasInVeh = false;
@@ -33557,6 +33569,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			lastHitTick[damagedid] = GetTickCount();
 			lastHitWeapon[damagedid] = weaponid;
 		}
+		// secret damage decrease for noobs if they are getting drive-by'd
+		if(PlayerInfo[damagedid][Score] < 200)	damage = damage * 0.6;
 
 		new Float: penetrationDmg = penetration / 100.0 * damage;
 		// penetration damage = the damage to health;
@@ -36086,8 +36100,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	}
 	nextGameMap = -1;
 
-	weather = random(19);
-	time = random(23);
+	weather = randomEx(0, 20);
+	time = randomEx(0, 23);
 
 	foreach(new p : gamePlayers)
 	{
@@ -49974,8 +49988,8 @@ LoadVehiclesInfo()
 	{
 		for(new i = 400; i < 612; i++) // No damage reduce for normal vehicles like fugitives.
 		{
-			V_DMG[i][vDamage] = 2.0;
-			V_DMG[i][vPenetration] = 100.0;
+			V_DMG[i][vDamage] = 1.5;
+			V_DMG[i][vPenetration] = 25.0;
 		}
 		for(new i = 0; i < cache_num_rows(); i++)
 		{
@@ -49984,6 +49998,7 @@ LoadVehiclesInfo()
 			cache_get_value_name_float(i, "dmgDiv", dmg);
 			cache_get_value_name_float(i, "penetrationDiv", penetration);
 
+			V_DMG[vid][vehicleID] = vid;
 			V_DMG[vid][vDamage] = dmg;
 			V_DMG[vid][vPenetration] = penetration;
 		}
@@ -50725,7 +50740,7 @@ CMD:beanbagdist(playerid, const params[])
 	if(sscanf(params, "f", dist))
 	{
 		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] beanbagdist [distance (default 10.0)]");
-		SendClientMessageEx(playerid, COLOR_USAGE, ">> Current distance value: %0.1f", beanbagDistance);
+		SendClientMessageEx(playerid, COLOR_USAGE, ">> Current distance value: %0.1f >> Best distance value: 12.0", beanbagDistance);
 		return 1;
 	}
 	if(dist < 2.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Distance cannot be lower than 2.0");
@@ -51293,22 +51308,30 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/vfind{ffffff} - You can use it as a cop to find your vehicle.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/lastseen{FFFFFF} to check when was the last login of a specific player.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}Chaos Mode{ffffff} game modifier, everyone will spawn with miniguns.\n");
-	strcat(update, "{00FF00}[+]{ffffff} A new tutorial GUI, it now looks better and more advanced.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} You can now toggle the deathmatch arena spectate on death mode by using (/tog dmspec).\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Round's MVP now gets extra {ffff00}(0.5){ffffff} fugitive chance.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Server Logs are now more efficient and faster to fetch.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} It is easier to verify in the discord now, you don't need to type any code. Just the !verify command.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Drivers now get a reward if the passenger of their vehicle killed an enemy.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Passengers now receive a message on the beginning of a round to use (/swapseats) if their driver is AFK.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fugitives are now informed before they get the shot tag in the Protect the President event.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed minor bug with /changeseat and /putinveh.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where player's animation would clear when they are dead while doing an action.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed duplicated ammo when player uses /joincopchase or set into the game by an admin.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug when punching in lobby will give guns to all the players before the unfreeze.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}DYNAMIC VEHICLE DAMAGE{ffffff} system that can be customized in-game when needed.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}QUIZ SYSTEM{FFFFFF} - Administrators can now host quiz events.\n");
+	strcat(update, "{00FF00}[+]{ffffff} A brand new cop skin by stojakovic.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} New bank robbery checkpoint, it is now less distance than before.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug with disguise and reduced the cooldown to 15 minutes instead of 30.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug in the hood defense event where you couldn't damage the ballas for \"No deathmatching\".\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug with swapseats, it wasn't resetting after the timeout.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where cops could beanbag from huge distances.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed other minor bugs.\n");
+	strcat(update, "{FF0000}[-]{ffffff} Removed the Caesar skin from fugitives skin.\n\n");
+	if(PlayerInfo[playerid][Admin] > 0)
+	{
+		strcat(update, "{FF7F00}Staff changelog\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/spectating{ffffff} for Moderators+.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/forcespecoff{ffffff} for General Admins+.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/dmglisten{ffffff} to more accurately detect aimbotters.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} The shotlisten system is modified a bit and auto-enabled now.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Increased the distance range of /nametags.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Few improvements to the offline-warn system.\n");
+
+		strcat(update, "{FFFF00}[~]{ffffff} Fixed the \"No logs found\" after clicking on the next page in any logs.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Disabled /serverlogs temporarily since it needs to be revamped.\n");
+
+	}
  
 
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
@@ -56893,7 +56916,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");			
 		}
-		case 20129..20130:
+		case 20129..20131:
 		{
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");

@@ -33,11 +33,15 @@ DISCORD:ounjail(DCC_Channel: channel, DCC_User: author, const params[])
 		cache_set_active(cache);
 		if(cache_num_rows())
 		{
-			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME];
+			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME], isJailed;
 			cache_get_value_name_int(0, "ID", accid);
 			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
 			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
+			cache_get_value_name_int(0, "Jailed", isJailed);
+
 			strreplace(name, "_", " ");
+
+			if(isJailed == 0) return DCC_SendChannelMessage(channel, sprintf("%s isn't jailed.", name));
 	       
 	        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
 			`Jailed` = %d WHERE `ID` = %d",\
@@ -57,6 +61,56 @@ DISCORD:ounjail(DCC_Channel: channel, DCC_User: author, const params[])
 		return 1;
 	}
 	DCC_SendChannelMessage(channel, sprintf("[USAGE] `!ounjail [player name]`"));
+	return 1;
+}
+
+DISCORD:oban(DCC_Channel: channel, DCC_User: author, const params[])
+{
+	if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new namez[256], accid, hours, reason[256];
+	if(!sscanf(params, "s[256]ds[256]", namez, hours, reason))
+	{
+        new string[512];
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+		new Cache: cache = mysql_query(Database, string);
+		cache_set_active(cache);
+		if(cache_num_rows())
+		{
+			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME], isBanned;
+			cache_get_value_name_int(0, "ID", accid);
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
+			cache_get_value_name_int(0, "Banned", isBanned);
+
+			strreplace(name, "_", " ");
+
+			if(isBanned >= 1) return DCC_SendChannelMessage(channel, sprintf("%s is already banned.", name));
+
+			new bantime = (gettime() + (hours*60*60));
+	       
+	        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
+			`Banned` = %d, `BanTime` = %d, `Banner` = '[DC] %e', `BanReason` = '%e', `BanDate` = '%e' WHERE `ID` = %d",\
+			1, bantime, user, reason, TimeDate(), accid);
+
+			mysql_query(Database, string);
+			new prntStr[128];
+			format(prntStr, 128, "AdmCmd: %s was offline-banned for %d hours by [DC] %s", name, hours, user);
+			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
+			DCC_SendChannelMessage(channel, sprintf("%s (Account ID %d) has been offline-temp banned for %d hours.", name, hours, accid));
+		}
+		else
+		{
+			DCC_SendChannelMessage(channel, sprintf("**[!] An account with that name was not found**"));
+		}
+		cache_delete(cache);
+		return 1;
+	}
+	DCC_SendChannelMessage(channel, sprintf("[USAGE] `!oban [player name] [hours] [reason]`"));
 	return 1;
 }
 
