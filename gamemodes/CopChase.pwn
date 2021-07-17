@@ -352,10 +352,15 @@ new PlayerAFK[MAX_PLAYERS],
 	Float:PlayerCurrentPos[MAX_PLAYERS][3];
 
 new bool:LagCheck = true;
-new Float:MaxPacketloss = 10.0;
+new Float:MaxPacketloss = 15.0;
 new LagWarning[MAX_PLAYERS] = 0;
 new LagCheckTimer[MAX_PLAYERS];
 new plTime[MAX_PLAYERS];
+
+new MAX_ALLOWED_PING = 350;
+new pingWarning[MAX_PLAYERS] = 0;
+new pingCheckTimer[MAX_PLAYERS];
+new lagTime[MAX_PLAYERS];
 
 
 // AFK Detection
@@ -18137,6 +18142,7 @@ public OnPlayerConnect(playerid)
 	isHitmarkerShown[playerid] = false;
 
 	plTime[playerid] = gettime() + 240; // so it can start after 4 minutes
+	lagTime[playerid] = gettime() + 240;
 
 	TempFugChance[playerid] = 0.0;
 	PlayerInfo[playerid][FugitiveChance] = DEFAULT_FUGI_CHANCE; // default chance to be fugitive is 10%
@@ -19706,6 +19712,7 @@ public OnPlayerDisconnect(playerid, reason)
 
 	PlayerAFK[playerid] = 0;
 	LagWarning[playerid] = 0;
+	pingWarning[playerid] = 0;
     PlayerCurrentPos[playerid][0] = 0;
 	PlayerCurrentPos[playerid][1] = 0;
 	PlayerCurrentPos[playerid][2] = 0;
@@ -23286,6 +23293,31 @@ PacketlossCheck(playerid)
 	return 1;
 }
 
+PingCheck(playerid)
+{
+	if(LagCheck == false)	return 1;
+	if(gettime() < lagTime[playerid])	return 1;
+
+	if(pingWarning[playerid] < 3)
+	{
+		if(GetPlayerPing(playerid) > MAX_ALLOWED_PING)
+		{
+			if(gettime() - pingCheckTimer[playerid] > 30)
+			{
+				pingWarning[playerid]++;
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Fix your internet or you'll get kicked. [%d/3] (Ping: %d)", pingWarning[playerid], GetPlayerPing(playerid));
+				pingCheckTimer[playerid] = gettime();
+			}
+		}
+	}
+	else
+	{
+		SendAdminMessage(sprintf("%s was kicked for having a high-ping. (Ping: %d)", PlayerName(playerid, true), GetPlayerPing(playerid)));
+		Kick(playerid);
+	}
+	return 1;
+}
+
 AC_SetPlayerHealth(playerid, Float:health)
 {
 	if(!IsPlayerConnected(playerid))	return 1;
@@ -23739,6 +23771,7 @@ public PlayerUpdateTimer(playerid)
 	if(!isPlayerAFK(playerid) && PlayerInfo[playerid][Admin] < 6 && LagCheck == true)
 	{
 		PacketlossCheck(playerid);
+		PingCheck(playerid);
 	}
 
 	if(!PlayerInfo[playerid][HHCheck])
@@ -49846,6 +49879,19 @@ CMD:maxpacketloss(playerid, const params[])
 
 	MaxPacketloss = maxPL;
 	SendAdminMessage(sprintf("%s has changed the max packetloss to %.1f", PlayerName(playerid, true), maxPL));
+	return 1;
+}
+
+CMD:maxping(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+
+	new maxPL;
+	if(sscanf(params, "d", maxPL))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] maxping (ping ; default 350)");
+	if(maxPL < 250)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Max ping cannot be below 250!");
+
+	MAX_ALLOWED_PING = maxPL;
+	SendAdminMessage(sprintf("%s has changed the max ping to %d", PlayerName(playerid, true), maxPL));
 	return 1;
 }
 

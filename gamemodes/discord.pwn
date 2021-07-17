@@ -81,11 +81,14 @@ DISCORD:oban(DCC_Channel: channel, DCC_User: author, const params[])
 		cache_set_active(cache);
 		if(cache_num_rows())
 		{
-			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME], isBanned;
+			new name[MAX_PLAYER_NAME], nStore[MAX_PLAYER_NAME], isBanned, adminLevel;
 			cache_get_value_name_int(0, "ID", accid);
 			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
 			cache_get_value_name(0, "Name", nStore, MAX_PLAYER_NAME);
 			cache_get_value_name_int(0, "Banned", isBanned);
+			cache_get_value_name_int(0, "Admin", adminLevel);
+
+			if(adminLevel > 0)	return DCC_SendChannelMessage(channel, "`[!]` You can't ban this account, it's an admin!");
 
 			strreplace(name, "_", " ");
 
@@ -110,7 +113,10 @@ DISCORD:oban(DCC_Channel: channel, DCC_User: author, const params[])
 		cache_delete(cache);
 		return 1;
 	}
-	DCC_SendChannelMessage(channel, sprintf("[USAGE] `!oban [player name] [hours] [reason]`"));
+	else
+	{
+		DCC_SendChannelMessage(channel, sprintf("[USAGE] `!oban [player name] [hours] [reason]`"));
+	}
 	return 1;
 }
 
