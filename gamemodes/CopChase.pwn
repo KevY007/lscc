@@ -572,7 +572,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.8"
+#define SCRIPT_VERSION             			"5.7.8-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -731,38 +731,30 @@ new V_DMG[612][eV_DMG];
 
 stock bool:getVehicleInfo(vehicleid, &Float:v_damage, &Float:v_penetration)
 {
-	printf("called getvehicleinfo");
 	new vID = GetVehicleModel(vehicleid);
-	/*for(new i = 400; i < 612; i++)
+
+	/*new usualCopCars[13] = {596, 597, 598, 599, 579, 560, 426, 523, 421, 541, 415, 402, 451}, bool:isNormal = false;
+	for(new i = 0; i < 13; i++)
 	{
-		if(vehicleid == i)
+		if(usualCopCars[i] == vehicleid)
 		{
-			vID = V_DMG[i][vehicleID];
-			otherVeh = true;
-			printf("found vehicle, %d. damage: %0.1f, penetration: %0.1f", vID, V_DMG[i][vDamage], V_DMG[i][vPenetration]);
+			isNormal = true;
 			break;
 		}
-	}
-	if(!otherVeh)
-	{
-		printf("didnt find vehicle");
-		new usualCopCars[13] = {596, 597, 598, 599, 579, 560, 426, 523, 421, 541, 415, 402, 451};
-		for(new i = 0; i < 13; i++)
-		{
-			if(usualCopCars[i] == vehicleid)	return true;
-		}
-	}
-	if(vID == -1)
-	{
-		v_damage = floatdiv(v_damage, 2);
-		v_penetration = 35.0;
 	}*/
 
 	v_damage = floatdiv(v_damage, V_DMG[vID][vDamage]);
-	v_penetration = V_DMG[vID][vPenetration];
+	if(V_DMG[vID][vPenetration] < 0)
+	{
+		v_penetration = 40.0;
+	}
+	else
+	{
+		v_penetration = floatdiv(v_penetration, V_DMG[vID][vDamage]);
+	}
 
 	printf("v_damage = %0.1f, v_penetration = %0.1f", v_damage, v_penetration);
-	printf("vehid = %d, veh_dmg = %0.1f, veh_penetration = %0.1f", V_DMG[vID][vDamage], V_DMG[vID][vPenetration]);
+	printf("vehid = %d, veh_dmg = %0.1f, veh_penetration = %0.1f", vID, V_DMG[vID][vDamage], V_DMG[vID][vPenetration]);
 	return true;
 }
 
@@ -4809,6 +4801,13 @@ new DMSpawns[][][DMSpawnInfo] =
 	    {283.3949, 191.2911, 1007.1719, 90.0, 3},
 	    {220.5131, 158.1609, 1003.0234, 270.0, 3}
 	},
+	{ // INSANE DMGS - Pleasure Domes
+		{-2636.6741, 1404.6080, 906.4609, 90.0, 3}, 
+		{-2667.4780, 1407.2781, 906.2734, 315.0, 3}, 
+		{-2685.4468, 1424.5768, 906.4609, 280.0, 3}, 
+		{-2673.4480, 1429.8461, 912.4063, 180.0, 3}, 
+		{-2655.0212, 1399.5219, 912.4063, 0.0, 3}
+	},
 	{ // RC Battle Grounds - ONE SHOT DM ONLY
 		{-975.3876, 1078.2764, 1344.9803, 90.0, 10},
 		{-996.0621, 1034.1926, 1341.9211, 360.0, 10},
@@ -4838,6 +4837,7 @@ new DMArenas[][] =
 	"{FFFF00}[HEADSHOT ONLY]{ffffff} - Air Hangar",
 	"{FFFF00}[DEAGLE ONLY]{ffffff} - LVPD",
 	"{FFFF00}[3X MORE DAMAGE]{ffffff} - LVPD",
+	"{FFFF00}[3X MORE DAMAGE]{ffffff} - Pleasure Domes",
 	"{FFFF00}[ONE SHOT KILL]{ffffff} - RC Battle Grounds",
 	"{FFFF00}[RANDOM WEAPONS]{ffffff} - LVPD"
 };
@@ -7026,9 +7026,13 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 						{
 							format(name, sizeof(name), "Legend");
 						}
-						else if(PlayerInfo[playerid][Score] >= 20000)
+						else if(PlayerInfo[playerid][Score] >= 20000 && PlayerInfo[playerid][Score] < 40000)
 						{
 							format(name, sizeof(name), "O.G.");
+						}
+						else if(PlayerInfo[playerid][Score] >= 40000)
+						{
+							format(name, sizeof(name), "No-Lifer");
 						}
 					}
 				}
@@ -7062,10 +7066,14 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 						{
 							format(name, sizeof(name), "{FF0000}Legend");
 						}
-						else if(PlayerInfo[playerid][Score] >= 20000)
+						else if(PlayerInfo[playerid][Score] >= 20000 && PlayerInfo[playerid][Score] < 40000)
 						{
 							format(name, sizeof(name), "{FF0000}O.G.");
-						}	
+						}
+						else if(PlayerInfo[playerid][Score] >= 40000)
+						{
+							format(name, sizeof(name), "{FF0000}No-Lifer");
+						}
 						else
 						{
 							new cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
@@ -7241,20 +7249,32 @@ AdminLevelName(playerid, bool:color = false)
 		{
 			if(PlayerInfo[playerid][Score] < 10000){ format(name, 35, "Player"); }
 			else if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000) { format(name, 35, "{ff0000}Legend{ffffff}"); }
-			else if(PlayerInfo[playerid][Score] >= 20000) { format(name, 35, "{ff0000}O.G.{ffffff}"); }
+			else if(PlayerInfo[playerid][Score] >= 20000 && PlayerInfo[playerid][Score] < 40000) { format(name, 35, "{ff0000}O.G.{ffffff}"); }
+			else if(PlayerInfo[playerid][Score] >= 40000)
+			{
+				format(name, sizeof(name), "{ff0000}No-Lifer");
+			}
 
 			new cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
 			if(cIter == -1)
 			{
 				if(PlayerInfo[playerid][Score] < 10000){ format(name, 35, "Player"); }
 				else if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000) { format(name, 35, "{ff0000}Legend{ffffff}"); }
-				else if(PlayerInfo[playerid][Score] >= 20000) { format(name, 35, "{ff0000}O.G.{ffffff}"); }
+				else if(PlayerInfo[playerid][Score] >= 20000 && PlayerInfo[playerid][Score] < 40000) { format(name, 35, "{ff0000}O.G.{ffffff}"); }
+				else if(PlayerInfo[playerid][Score] >= 40000)
+				{
+					format(name, sizeof(name), "{ff0000}No-Lifer");
+				}
 			}
 			else if(ClanData[cIter][ShowTag] == 0)
 			{
 				if(PlayerInfo[playerid][Score] < 10000){ format(name, 35, "Player"); }
 				else if(PlayerInfo[playerid][Score] >= 10000 && PlayerInfo[playerid][Score] < 20000) { format(name, 35, "{ff0000}Legend{ffffff}"); }
-				else if(PlayerInfo[playerid][Score] >= 20000) { format(name, 35, "{ff0000}O.G.{ffffff}"); }
+				else if(PlayerInfo[playerid][Score] >= 20000 && PlayerInfo[playerid][Score] < 40000) { format(name, 35, "{ff0000}O.G.{ffffff}"); }
+				else if(PlayerInfo[playerid][Score] >= 40000)
+				{
+					format(name, sizeof(name), "{ff0000}No-Lifer");
+				}
 			}
 			else
 			{
@@ -16263,14 +16283,14 @@ forward public OnPlayerViewLogs(playerid, table[], page);
 public OnPlayerViewLogs(playerid, table[], page)
 {
 	new target[64];
-	static string[1600];
+	static string[1660];
 
 	GetPVarString(playerid, "LogPlayerName", target, 64);
 
 	if(!cache_num_rows())
 		return SendClientMessageEx(playerid, COLOR_ACMD, "No logs found on '%s' for '%s'.", table, target);
 
-	format(string, 1600, "{FFFFFF}Timestamp\t{c2f8ff}Player\t{ff9999}Target\t{ffffd9}Description\n\r");
+	format(string, 1660, "{FFFFFF}Timestamp\t{c2f8ff}Player\t{ff9999}Target\t{ffffd9}Description\n\r");
 
 	new header[256], text[256], date[128], targett[64];
 	for(new i = 0; i < cache_num_rows(); i++)
@@ -16535,9 +16555,13 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 			mysql_format(Database, string, 2048, "SELECT * FROM `logs_Commands` WHERE `AccountID` = %i AND `LogType` = 'Commands' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID);
 		}
 	}
+	if(!strcmp(table, "Deaths") || !strcmp(table, "Kills"))
+	{
+		mysql_format(Database, string, 2048, "SELECT * FROM `logs_Kills` WHERE `AccountID` = %i AND `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, table);
+	}
 	else if(strcmp(table, "Admin") && strcmp(table, "Misc") && strcmp(table, "Commands"))
 	{
-		mysql_format(Database, string, 2048, "SELECT * FROM `logs_%e` WHERE `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", !strcmp(table, "Deaths") ? "Kills" : table, targetID);
+		mysql_format(Database, string, 2048, "SELECT * FROM `logs_%e` WHERE `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET 0", table, targetID);
 	}
 	else if(!strcmp(table, "Server Options") || !strcmp(table, "Game") || !strcmp(table, "Map Change") || !strcmp(table, "Misc"))
 	{
@@ -16550,7 +16574,11 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 	
 	if(!WatchingAllAdminLogs[playerid])
 	{
-		if(strcmp(table, "Admin") && strcmp(table, "Misc") && strcmp(table, "Commands") && strcmp(table, "Misc") && strcmp(table, "Server Options") && strcmp(table, "Game") && strcmp(table, "Map Change"))
+		if(!strcmp(table, "Deaths") || !strcmp(table, "Kills"))
+		{
+			mysql_format(Database, string, 2048, "SELECT * FROM `logs_Kills` WHERE `AccountID` = %i AND `LogType` = '%e' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, table);
+		}
+		else if(strcmp(table, "Admin") && strcmp(table, "Misc") && strcmp(table, "Commands") && strcmp(table, "Misc") && strcmp(table, "Server Options") && strcmp(table, "Game") && strcmp(table, "Map Change"))
 		{
 			mysql_format(Database, string, sizeof(string), "SELECT * FROM `logs_%e` WHERE `LogType` = '%e' AND `AccountID` = %i ORDER BY `ID` DESC LIMIT 12 OFFSET %d", table, table, targetID, page * 9);
 		}
@@ -16564,11 +16592,11 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 			GetPVarString(playerid, "LogCommandFilter", cmdLogFilter, 64);
 			if(strcmp(cmdLogFilter, "/all"))
 			{
-				mysql_format(Database, string, 2048, "SELECT * FROM `logs_Commands` WHERE `AccountID` = %i AND `LogType` = 'Commands' AND `Text` LIKE '%%%e%%' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID, cmdLogFilter);
+				mysql_format(Database, string, 2048, "SELECT * FROM `logs_Commands` WHERE `AccountID` = %i AND `LogType` = 'Commands' AND `Text` LIKE '%%%e%%' ORDER BY `ID` DESC LIMIT 12 OFFSET %d", targetID, cmdLogFilter, page * 9);
 			}
 			else
 			{
-				mysql_format(Database, string, 2048, "SELECT * FROM `logs_Commands` WHERE `AccountID` = %i AND `LogType` = 'Commands' ORDER BY `ID` DESC LIMIT 12 OFFSET 0", targetID);
+				mysql_format(Database, string, 2048, "SELECT * FROM `logs_Commands` WHERE `AccountID` = %i AND `LogType` = 'Commands' ORDER BY `ID` DESC LIMIT 12 OFFSET %d", targetID, page * 9);
 			}
 		}
 		else
@@ -16580,7 +16608,7 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 	{
 		mysql_format(Database, string, sizeof(string), Logs_SearchAdminAll(targetID, page));
 	}
-	//printf(string);
+	printf(string);
 
 	//format(string, sizeof(string), "SELECT * FROM `%e` WHERE `Header` LIKE '%%%e%%' OR `Text` LIKE '%%%e%%' ORDER BY ROWID DESC LIMIT 10 OFFSET %d", table, target, target, page * 9);
 	
@@ -18251,6 +18279,8 @@ public OnPlayerConnect(playerid)
 	lastSwapTime[playerid] = gettime();
 	LastDisguiseTime[playerid] = gettime();
 	PlayerInfo[playerid][CorpseThisRound] = false;
+	PlayerInfo[playerid][MedKit] = 0;
+	PlayerInfo[playerid][Painkillers] = 0;
 
 	DraggingPlayer[playerid] = -1;
 	DraggedPlayer[playerid] = -1;
@@ -20326,7 +20356,7 @@ public PlayerActionTimer(playerid, action_type, target)
 			{
 				isHotwiring[playerid] = false;	
 				isRobbingCar[playerid] = false;			
-				inPainkillerEffect[playerid] = false;	
+				//inPainkillerEffect[playerid] = false;	
 				isRobbingPlayer[playerid] = -1;
 				isRobbingTeleport[playerid] = -1;
 			}
@@ -21629,6 +21659,7 @@ CMD:turncar(playerid, const params[])
 	SetVehicleVelocity(GetPlayerVehicleID(id), (vel[0] * -1), (vel[1] * -1), (vel[2] * -1));
 	return 1;
 }
+
 CMD:jumpallcars(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 6) return 0;
@@ -23029,7 +23060,7 @@ public OnPlayerSpawn(playerid)
 
             SetPlayerInterior(playerid, DMSpawns[inDM[playerid]][spawnLoc][dInt]);			
 
-			if(inDM[playerid] != 8 && inDM[playerid] != 9 && inDM[playerid] != 10 && inDM[playerid] != 11 && inDM[playerid] != 12)
+			if(inDM[playerid] != 8 && inDM[playerid] != 9 && inDM[playerid] != 10 && inDM[playerid] != 11 && inDM[playerid] != 12 && inDM[playerid] != 13)
 			{
 				//GivePlayerWeapon(playerid, 10, 1);
 				GivePlayerWeapon(playerid, 24, 25000);
@@ -23057,7 +23088,7 @@ public OnPlayerSpawn(playerid)
 				AC_SetPlayerHealth(playerid, 100.0);
 				AC_SetPlayerArmour(playerid, 100.0);
 			}
-			else if(inDM[playerid] == 10) // insane damages
+			else if(inDM[playerid] == 10) // insane damages - LVPD
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				GivePlayerWeapon(playerid, 31, 25000);
@@ -23068,14 +23099,25 @@ public OnPlayerSpawn(playerid)
 				AC_SetPlayerHealth(playerid, 100.0);
 				AC_SetPlayerArmour(playerid, 100.0);	
 			}
-			else if(inDM[playerid] == 11) // one shot kill
+			else if(inDM[playerid] == 11)
+			{
+				GivePlayerWeapon(playerid, 24, 25000);
+				GivePlayerWeapon(playerid, 31, 25000);
+				GivePlayerWeapon(playerid, 29, 25000);
+				GivePlayerWeapon(playerid, 33, 25000);
+				GivePlayerWeapon(playerid, 25, 25000);
+				SetPlayerVirtualWorld(playerid, 13);			
+				AC_SetPlayerHealth(playerid, 100.0);
+				AC_SetPlayerArmour(playerid, 100.0);
+			}
+			else if(inDM[playerid] == 12) // one shot kill
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				SetPlayerVirtualWorld(playerid, 11);		
 				AC_SetPlayerHealth(playerid, 5.0);
 				AC_SetPlayerArmour(playerid, 0.0);		
 			}
-			else if(inDM[playerid] == 12) // random weapons
+			else if(inDM[playerid] == 13) // random weapons
 			{
 				new gun1 = randomEx(22, 34);
 				new gun2 = randomEx(22, 34);
@@ -24715,6 +24757,8 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][RifleKills] = 0;
 	PlayerInfo[playerid][SniperKills] = 0;
 	PlayerInfo[playerid][BombKills] = 0;
+	PlayerInfo[playerid][MedKit] = 5;
+	PlayerInfo[playerid][Painkillers] = 5;
 	PlayerInfo[playerid][DMSpec] = false; // disabled by default
 	BeanbagKey[playerid] = true;
 	EnterExitKey[playerid] = true;
@@ -27621,7 +27665,6 @@ CMD:ocheckplayer(playerid, const params[])
 	return 1;
 }
 
-// I commented stuff that may be needed, if you want them just uncomment but I find them unnecessary for that command.
 CMD:aunban(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -27646,12 +27689,6 @@ CMD:aunban(playerid, const params[])
 			new cLevel = 0;
 			cLevel = cache_get_value_name_int(0, "Admin", cLevel);
 			
-			/*if(cLevel > PlayerInfo[playerid][Admin]) 
-			{
-				return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (%d) is higher admin than you!", name, id), cache_delete(cache);
-			}*/
-			//strreplace(name, "_", " ");
-			//if(PlayerInfo[playerid][Admin] >= 3 && cLevel < PlayerInfo[playerid][Admin]) SendClientMessageEx(playerid, COLOR_WHITE, "Accounts on the IP: %s", lIP);
 			if(GPCIBanCheck == 1)
 				mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `IP` = '%e' OR GPCI = '%e'", lIP, lGPCI);
 			else
@@ -27673,10 +27710,6 @@ CMD:aunban(playerid, const params[])
 				cache_get_value_name_int(i, "Banned", banned);
 				cache_get_value_name_int(i, "ID", accid);
 
-				/*cache_get_value_name_int(i, "Admin", cLevel);
-				if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "An admin on that IP/GPCI is on higher level than you, you cannot go through"), cache_delete(cache);
-				strreplace(name, "_", " ");
-				strreplace(banner, "_", " ");*/
 				new unbanQuery[512];
 				if(banned >= 1)
 				{
@@ -28538,6 +28571,7 @@ CMD:tracker(playerid)
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
 	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a tracker while having a STIM pistol deployed!");
 	if(tazerEquipped[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must holster your taser/beanbag first!");
+	if(gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF || gameMap == GMAP_MANSION)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use this in the current event.");
 
 	if(Tracker[playerid] == false)
 	{
@@ -30767,7 +30801,7 @@ CMD:skin(playerid, const params[])
 		    if(hp < 0) match = false;
 		    if(hp > 311 && hp < 20001) match = false;
 		    if(hp > 20010) match = false;
-		    if(match == false) return SendClientMessageEx(playerid, COLOR_RED, "Invalid skin id! (0-311 | 20001-20010)");
+		    if(match == false) return SendClientMessageEx(playerid, COLOR_RED, "Invalid skin id! (0-311 | 20001-20135)");
 			SetPlayerSkin(playerid, hp);
 			for(new pos = 0; pos < 10; pos++) RemovePlayerAttachedObject(playerid, pos);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have set your skin to ID %d", hp);
@@ -32788,7 +32822,7 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 		}
 
 		if(PlayerInfo[issuerid][currentTeam] == 1 && PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot]
-		&& gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && tazerEquipped[issuerid] == false)
+		&& gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS && tazerEquipped[issuerid] == false)
 		{
 			new Float: hp, Float: ar;
 			GetPlayerHealth(playerid, hp);
@@ -33046,7 +33080,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				return 0;
 			}
 
-			if((gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF) && PlayerInfo[damagedid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[damagedid][hasShot] && !tazerEquipped[playerid])
+			if((gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS) && PlayerInfo[damagedid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[damagedid][hasShot] && !tazerEquipped[playerid])
 			{
 				if(tackleMode[playerid] != true && weaponid != 0 && PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No deathmatching! [2]", 1500, 6);
 				return 0;
@@ -33347,7 +33381,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		}
 		if(PlayerInfo[damagedid][currentTeam] == 2 && weaponid == 18)	return 0; // prevent molotov abuse
 
-		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 10 && inDM[damagedid] == 10)) 
+		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 10 && inDM[damagedid] == 10) || (inDM[playerid] == 11 && inDM[damagedid] == 11)) 
 		{
 			if(warID[playerid] == -1 && warID[damagedid] == -1)
 				damage *= 2.75;
@@ -33467,8 +33501,8 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				}				
 			}
 			new vehInfo = getVehicleInfo(vehicleid, damage, penetration);
-			printf("damage: %0.1f, penetration: %0.1f", damage, penetration);
 			if(!vehInfo)	penetration = 0.0;
+			printf("vid: %d, penetration: %0.1f, dmg: %0.1f", vehicleid, penetration, damage);
 			new Float: vHP;
 			GetVehicleHealth(vehicleid, vHP);
 			SetVehicleHealth(vehicleid, (vHP - (randomEx(1, 3))));
@@ -34291,7 +34325,7 @@ SetPlayerShot(playerid, typeOrWeapon[])
 
 	if(PlayerInfo[playerid][hasShot] == false)
 	{
-		if(gameMap != GMAP_BANKROB && gameMap != GMAP_PRESIDENT && gameMap != GMAP_HOODDEF)
+		if(gameMap != GMAP_BANKROB && gameMap != GMAP_PRESIDENT && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS && gameMap != GMAP_MANSION)
 		{
 			new Float:x, Float:y, Float:z;
 			GetPlayerPos(playerid, Float:x, Float:y, Float:z);
@@ -34307,7 +34341,7 @@ SetPlayerShot(playerid, typeOrWeapon[])
 	PlayerInfo[playerid][hasShot] = true;
 	new Float:pPX, Float:pPY, Float:pPZ;
 	GetPlayerPos(playerid, pPX, pPY, pPZ);
-	if(gameMap != GMAP_HOODDEF && gameMap != GMAP_MANSION)
+	if(gameMap != GMAP_HOODDEF && gameMap != GMAP_MANSION && gameMap != GMAP_BOMBS)
 	{
 		if(!HideAllLabels){
 			Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
@@ -35473,7 +35507,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	    		canShot = true;
 	    	}
     		
-    		if(!canShot && count > 0 && (gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION) && Tracker[playerid] == false)
+    		if(!canShot && count > 0 && (gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS) && Tracker[playerid] == false)
     		{
     			GameTextForPlayer(playerid, "~r~The enemy has not shot first!", 1500, 6);
     			return 0;
@@ -35498,7 +35532,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		            if(PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No teamkilling! [2]", 1500, 6);
 		            return 0;
 				}
-				if((gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF) && PlayerInfo[hitid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[hitid][hasShot] && !tazerEquipped[playerid])
+				if((gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS) && PlayerInfo[hitid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[hitid][hasShot] && !tazerEquipped[playerid])
 				{
 					if(tackleMode[playerid] != true && weaponid != 0 && PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No deathmatching! [1]", 1500, 6);
 					return 0;
@@ -38188,7 +38222,8 @@ public selfRevive(id, bool:donor_heal)
 	return 1;
 }
 
-CMD:revive(playerid, params[])
+CMD:rev(playerid, params[])	return cmd_revive(playerid, params);
+CMD:revive(playerid, const params[])
 {
 	if(!IsPlayerConnected(playerid))return true;
 
@@ -38282,7 +38317,8 @@ public updateRevivingText(playerid, target, count)
 	return 1;
 }
 
-CMD:robtrain(playerid){
+CMD:robtrain(playerid)
+{
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are not a fugitive!");
 	if(RobbingTrain[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already robbing a train!");
 	if(ActionTime[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You are performing another action at the moment!");
@@ -38338,7 +38374,7 @@ CMD:robtrain(playerid){
 CMD:tt(playerid, const params[]) return cmd_tracktrain(playerid, params);
 CMD:tracktrain(playerid, const params[])
 {
-	if((PlayerInfo[playerid][currentTeam] != 1) || (PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][Donator] < 1)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a cop or fugitive w/bronze donator to use this!");
+	if(PlayerInfo[playerid][currentTeam] != 1 || (PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][Donator] < 1)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a cop or fugitive w/bronze donator to use this!");
 
 	new trainid;
 	if(sscanf(params, "i", trainid))
@@ -47605,10 +47641,27 @@ CMD:oas(playerid, const params[]){
 		return 1;
 	}
 	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "Invalid player id.");
-	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
+	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
 
 	cmd_o(target, msg);
 	NewLog("oas", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/oas) %d %s", target, msg);
+	return 1;
+}
+
+CMD:aas(playerid, const params[]){ 
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new target, msg[256];
+	if(sscanf(params, "us[256]", target, msg)){
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] oas (target)(message)");
+		SendClientMessageEx(playerid, -1, "This will execute CMD:o(target, params[message])");
+		SendClientMessageEx(playerid, -1, "In other words, it will execute /o as if the target wrote it.");
+		return 1;
+	}
+	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "Invalid player id.");
+	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
+
+	cmd_a(target, msg);
+	NewLog("oas", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/aas) %d %s", target, msg);
 	return 1;
 }
 
@@ -48201,6 +48254,7 @@ forward public ClearSwapSeats(playerid);
 public ClearSwapSeats(playerid)
 {
 	if(!IsPlayerConnected(playerid))	return 1;
+	if(SwappingWith[playerid] == -1)	return 1;
 
 	new Float:driverX, Float:driverY, Float:driverZ, pSeat[2], targetid, bool:cont = true;
 	driverX = GetPVarFloat(playerid, "DriverX");
@@ -49887,7 +49941,7 @@ CMD:maxping(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 6) return 0;
 
 	new maxPL;
-	if(sscanf(params, "d", maxPL))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] maxping (ping ; default 350)");
+	if(sscanf(params, "d", maxPL))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] maxping (ping ; default 350; current %d)", maxPL);
 	if(maxPL < 250)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Max ping cannot be below 250!");
 
 	MAX_ALLOWED_PING = maxPL;
@@ -49967,12 +50021,12 @@ stock ShowVehicleDialog(playerid, dialogType)
 			SetPVarInt(playerid, "editVehicleID", 528);
 			vid = 528;
 		}
-		case 2: // STRETCH
+		case 2: // FBI RANCHER
 		{
 			SetPVarInt(playerid, "editVehicleID", 409);
 			vid = 409;
 		}
-		case 3: // FBI RANCHER
+		case 3: // STRETCH
 		{
 			SetPVarInt(playerid, "editVehicleID", 490);
 			vid = 490;
@@ -50035,7 +50089,7 @@ LoadVehiclesInfo()
 		for(new i = 400; i < 612; i++) // No damage reduce for normal vehicles like fugitives.
 		{
 			V_DMG[i][vDamage] = 1.5;
-			V_DMG[i][vPenetration] = 25.0;
+			V_DMG[i][vPenetration] = -1.0;
 		}
 		for(new i = 0; i < cache_num_rows(); i++)
 		{
@@ -51354,29 +51408,18 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}DYNAMIC VEHICLE DAMAGE{ffffff} system that can be customized in-game when needed.\n");
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}QUIZ SYSTEM{FFFFFF} - Administrators can now host quiz events.\n");
-	strcat(update, "{00FF00}[+]{ffffff} A brand new cop skin by stojakovic.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} New bank robbery checkpoint, it is now less distance than before.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug with disguise and reduced the cooldown to 15 minutes instead of 30.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug in the hood defense event where you couldn't damage the ballas for \"No deathmatching\".\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug with swapseats, it wasn't resetting after the timeout.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where cops could beanbag from huge distances.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed other minor bugs.\n");
-	strcat(update, "{FF0000}[-]{ffffff} Removed the Caesar skin from fugitives skin.\n\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PING LIMITER{ffffff}, players who have ping higher than 350 will get kicked after 3 warnings.\n");
+    strcat(update, "{00FF00}[+]{ffffff} A new DM arena - {ffff00}Pleasure Domes [INSANE DAMAGE]{FFFFFF}.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Four new skins by stojakovic.\n");
+	strcat(update, "{00FF00}[+]{ffffff} An alias (/rev) for command (/revive).\n");
+	strcat(update, "{00FF00}[+]{ffffff} A new tag \"No-lifer\" for 40000 score.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug in some events where it would say \"No deathmatching\" or \"Enemy has to shoot first\".\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where you couldn't cancel any action while using a painkiller.\n");
+
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "{FF7F00}Staff changelog\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/spectating{ffffff} for Moderators+.\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/forcespecoff{ffffff} for General Admins+.\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}/dmglisten{ffffff} to more accurately detect aimbotters.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} The shotlisten system is modified a bit and auto-enabled now.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Increased the distance range of /nametags.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Few improvements to the offline-warn system.\n");
-
-		strcat(update, "{FFFF00}[~]{ffffff} Fixed the \"No logs found\" after clicking on the next page in any logs.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Disabled /serverlogs temporarily since it needs to be revamped.\n");
-
+		strcat(update, "{FFFF00}[~]{ffffff} Fixed commands and deaths logs (next page issue).\n");
 	}
  
 
@@ -54705,7 +54748,7 @@ CMD:steal(playerid)
 
 CMD:cancel(playerid)
 {
-	if(inPainkillerEffect[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't just magically stop a painkiller effect!");
+	//if(inPainkillerEffect[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't just magically stop a painkiller effect!");
 	if(isRobbingTeleport[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't cancel an interior robbery!");
 	if(PlayerInfo[playerid][inGame] == false && warID[playerid] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase/clan war!");
 	if(ActionTime[playerid] <= 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't performing any action at the moment!");
@@ -56962,7 +57005,7 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");			
 		}
-		case 20129..20131:
+		case 20129..20135:
 		{
 			if(PlayerInfo[playerid][Tokens] < 1000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 1000 tokens!");
 			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
