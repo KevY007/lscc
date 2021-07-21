@@ -19912,30 +19912,33 @@ public OnPlayerDisconnect(playerid, reason)
 
 	if(PlayerInfo[playerid][LoggedIn] == true)
 	{
-	    if(PlayerInfo[playerid][Score] != 0 || PlayerInfo[playerid][Kills] != 0)
-	    {
-			if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2 && playerTazed[playerid] == true && playerWounded[playerid] == 0)
+		if(reason == 1)
+		{
+			if(PlayerInfo[playerid][Score] != 0 || PlayerInfo[playerid][Kills] != 0)
 			{
-				PlayerInfo[playerid][Jailed] = 1;
-				PlayerInfo[playerid][JailTimeLeft] = 120;
-				format(PlayerInfo[playerid][JailReason], 127, "/Q'ing during tase/beanbag anim.");
-				SendClientMessageToAllEx(COLOR_ACMD, "%s quit the server while being tased/beanbag and has been jailed for 2 minutes.", PlayerName(playerid, false));
-			}
-			if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 1 && playerWounded[playerid] > 0)
-			{
-				foreach(new i : Player)
+				if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2 && playerTazed[playerid] == true && playerWounded[playerid] == 0)
 				{
-					if(isRobbingPlayer[i] == playerid)
+					PlayerInfo[playerid][Jailed] = 1;
+					PlayerInfo[playerid][JailTimeLeft] = 120;
+					format(PlayerInfo[playerid][JailReason], 127, "/Q'ing during tase/beanbag anim.");
+					SendClientMessageToAllEx(COLOR_ACMD, "%s quit the server while being tased/beanbag and has been jailed for 2 minutes.", PlayerName(playerid, false));
+				}
+				if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 1 && playerWounded[playerid] > 0)
+				{
+					foreach(new i : Player)
 					{
-						PlayerInfo[playerid][Jailed] = 1;
-						PlayerInfo[playerid][JailTimeLeft] = 120;
-						format(PlayerInfo[playerid][JailReason], 127, "/Q'ing while being robbed.");
-						SendClientMessageToAllEx(COLOR_ACMD, "%s quit the server while being robbed and has been jailed for 2 minutes.", PlayerName(playerid, false));		
-						break;				
+						if(isRobbingPlayer[i] == playerid)
+						{
+							PlayerInfo[playerid][Jailed] = 1;
+							PlayerInfo[playerid][JailTimeLeft] = 120;
+							format(PlayerInfo[playerid][JailReason], 127, "/Q'ing while being robbed.");
+							SendClientMessageToAllEx(COLOR_ACMD, "%s quit the server while being robbed and has been jailed for 2 minutes.", PlayerName(playerid, false));		
+							break;				
+						}
 					}
 				}
+				if(PlayerInfo[playerid][Banned] == 0) SavePlayer(playerid, true);
 			}
-			if(PlayerInfo[playerid][Banned] == 0) SavePlayer(playerid, true);
 		}
 	}
 
