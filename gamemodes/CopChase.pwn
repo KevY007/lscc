@@ -753,8 +753,8 @@ stock bool:getVehicleInfo(vehicleid, &Float:v_damage, &Float:v_penetration)
 		v_penetration = floatdiv(v_penetration, V_DMG[vID][vDamage]);
 	}
 
-	printf("v_damage = %0.1f, v_penetration = %0.1f", v_damage, v_penetration);
-	printf("vehid = %d, veh_dmg = %0.1f, veh_penetration = %0.1f", vID, V_DMG[vID][vDamage], V_DMG[vID][vPenetration]);
+	//printf("v_damage = %0.1f, v_penetration = %0.1f", v_damage, v_penetration);
+	//printf("vehid = %d, veh_dmg = %0.1f, veh_penetration = %0.1f", vID, V_DMG[vID][vDamage], V_DMG[vID][vPenetration]);
 	return true;
 }
 
@@ -33505,10 +33505,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 			new vehInfo = getVehicleInfo(vehicleid, damage, penetration);
 			if(!vehInfo)	penetration = 0.0;
-			printf("vid: %d, penetration: %0.1f, dmg: %0.1f", vehicleid, penetration, damage);
+			//printf("vid: %d, penetration: %0.1f, dmg: %0.1f", vehicleid, penetration, damage);
 			new Float: vHP;
 			GetVehicleHealth(vehicleid, vHP);
-			SetVehicleHealth(vehicleid, (vHP - (randomEx(1, 3))));
+			SetVehicleHealth(vehicleid, (vHP - (damage * random(3)+1)));
 			/*switch(GetVehicleModel(vehicleid))
 			{
 				case 528: // FBI TRUCK
