@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -620,6 +620,9 @@ AntiDeAMX()
 #define COLOR_GROVE							0x13BF00FF
 #define COLOR_BALLAS						0xDB40DEFF
 
+#define COLOR_CARTEL						0xFAF74BFF
+#define COLOR_MAFIA							0x54CCFFFF
+
 #define COLOR_PRESIDENT						0xFFF8C2FF
 
 #define MAX_SPIKES                 			75
@@ -750,7 +753,7 @@ stock bool:getVehicleInfo(vehicleid, &Float:v_damage, &Float:v_penetration)
 	}
 	else
 	{
-		v_penetration = floatdiv(v_penetration, V_DMG[vID][vDamage]);
+		v_penetration = V_DMG[vID][vPenetration];
 	}
 
 	//printf("v_damage = %0.1f, v_penetration = %0.1f", v_damage, v_penetration);
@@ -1799,6 +1802,7 @@ new LastMapShown[MAX_PLAYERS];
 #define GMAP_PRESIDENT 35
 #define GMAP_BOMBS 36
 #define GMAP_HOODDEF 37
+#define GMAP_PABLOSATTAK 38
 
 enum MapSpawnData{
 	Float:gmpX, Float:gmpY, Float:gmpZ, Float:gmpA,
@@ -1924,7 +1928,7 @@ ToggleMapActive(mapid, toggle)
 
 rspawn(mCheck, teamidf=0)
 {
-	if(mCheck >= GMAP_BANKROB && mCheck <= GMAP_HOODDEF) return 0;
+	if(mCheck >= GMAP_BANKROB && mCheck <= GMAP_PABLOSATTAK) return 0;
 
 	//printf("[RSPAWN CALL] %s (%d) requested spawn ; MAP: %s (%d) ; TeamID: %d", PlayerName(playerid), playerid, GameMap[mCheck][Name], teamidf);
 
@@ -5404,6 +5408,56 @@ new Float:mapLocations[][][4] =
 		{2508.8477,-1658.0510,13.5938,121.9134}, 
 		{2504.7395,-1654.1798,13.5938,142.1236}
 	},
+	{	// Los Pablos Attack
+		{1565.6228,-2289.4861,-2.9922,90.4796 }, // PABLOSATTAK_LSMAF 1
+		{1565.3940,-2286.7026,-2.9922,90.4796 }, // PABLOSATTAK_LSMAF 2
+		{1565.4758,-2283.7351,-2.9922,90.4796 }, // PABLOSATTAK_LSMAF 3
+		{1570.3844,-2283.4114,-2.9922,90.8556 }, // PABLOSATTAK_LSMAF 4
+		{1569.9528,-2286.3787,-2.9922,90.8556 }, // PABLOSATTAK_LSMAF 5
+		{1569.8698,-2289.4771,-2.9922,90.8556 }, // PABLOSATTAK_LSMAF 6
+		{1574.7756,-2289.6558,-2.9858,90.8556 }, // PABLOSATTAK_LSMAF 7
+		{1574.2963,-2286.7236,-2.9863,90.8556 }, // PABLOSATTAK_LSMAF 8
+		{1573.9270,-2284.1753,-2.9863,90.8556 }, // PABLOSATTAK_LSMAF 9
+		{1577.2534,-2286.7788,-2.9837,91.2316 }, // PABLOSATTAK_LSMAF 10
+		{1565.6228,-2289.4861,-2.9922,90.4796 }, // PABLOSATTAK_LSMAF 1
+		{1565.3940,-2286.7026,-2.9922,90.4796 }, // PABLOSATTAK_LSMAF 2
+		{1565.4758,-2283.7351,-2.9922,90.4796 }, // PABLOSATTAK_LSMAF 3
+		{1570.3844,-2283.4114,-2.9922,90.8556 }, // PABLOSATTAK_LSMAF 4
+		{1569.9528,-2286.3787,-2.9922,90.8556 }, // PABLOSATTAK_LSMAF 5
+		{1569.8698,-2289.4771,-2.9922,90.8556 }, // PABLOSATTAK_LSMAF 6
+		{1574.7756,-2289.6558,-2.9858,90.8556 }, // PABLOSATTAK_LSMAF 7
+		{1574.2963,-2286.7236,-2.9863,90.8556 }, // PABLOSATTAK_LSMAF 8
+		{1573.9270,-2284.1753,-2.9863,90.8556 }, // PABLOSATTAK_LSMAF 9
+		{1577.2534,-2286.7788,-2.9837,91.2316 }, // PABLOSATTAK_LSMAF 10		
+		{-330.4160,-2049.1697,26.6613,188.3441 }, // PABLOSATTAK_CUNTMAF 1
+		{-333.1611,-2049.5933,26.6610,188.3441 }, // PABLOSATTAK_CUNTMAF 2
+		{-336.4450,-2050.2124,26.6635,188.3441 }, // PABLOSATTAK_CUNTMAF 3
+		{-336.1776,-2047.8290,26.6178,191.3521 }, // PABLOSATTAK_CUNTMAF 4
+		{-333.6560,-2047.2026,26.6147,192.4802 }, // PABLOSATTAK_CUNTMAF 5
+		{-330.6685,-2046.6417,26.6105,188.5321 }, // PABLOSATTAK_CUNTMAF 6
+		{-331.4962,-2042.3082,26.5222,189.0961 }, // PABLOSATTAK_CUNTMAF 7
+		{-334.3763,-2042.3800,26.5175,191.3522 }, // PABLOSATTAK_CUNTMAF 8
+		{-337.1906,-2043.4293,26.5314,191.3522 }, // PABLOSATTAK_CUNTMAF 9
+		{-335.0261,-2040.4445,26.4777,190.2242 }, // PABLOSATTAK_CUNTMAF 10		
+		{-330.4160,-2049.1697,26.6613,188.3441 }, // PABLOSATTAK_CUNTMAF 1
+		{-333.1611,-2049.5933,26.6610,188.3441 }, // PABLOSATTAK_CUNTMAF 2
+		{-336.4450,-2050.2124,26.6635,188.3441 }, // PABLOSATTAK_CUNTMAF 3
+		{-336.1776,-2047.8290,26.6178,191.3521 }, // PABLOSATTAK_CUNTMAF 4
+		{-333.6560,-2047.2026,26.6147,192.4802 }, // PABLOSATTAK_CUNTMAF 5
+		{-330.6685,-2046.6417,26.6105,188.5321 }, // PABLOSATTAK_CUNTMAF 6
+		{-331.4962,-2042.3082,26.5222,189.0961 }, // PABLOSATTAK_CUNTMAF 7
+		{-334.3763,-2042.3800,26.5175,191.3522 }, // PABLOSATTAK_CUNTMAF 8
+		{-337.1906,-2043.4293,26.5314,191.3522 }, // PABLOSATTAK_CUNTMAF 9
+		{-335.0261,-2040.4445,26.4777,190.2242 }, // PABLOSATTAK_CUNTMAF 10	
+		{-333.6560,-2047.2026,26.6147,192.4802 }, // PABLOSATTAK_CUNTMAF 5
+		{-330.6685,-2046.6417,26.6105,188.5321 }, // PABLOSATTAK_CUNTMAF 6
+		{-331.4962,-2042.3082,26.5222,189.0961 }, // PABLOSATTAK_CUNTMAF 7
+		{-334.3763,-2042.3800,26.5175,191.3522 }, // PABLOSATTAK_CUNTMAF 8
+		{-337.1906,-2043.4293,26.5314,191.3522 }, // PABLOSATTAK_CUNTMAF 9
+		{-335.0261,-2040.4445,26.4777,190.2242 }, // PABLOSATTAK_CUNTMAF 10	
+		{-337.1906,-2043.4293,26.5314,191.3522 }, // PABLOSATTAK_CUNTMAF 9
+		{-335.0261,-2040.4445,26.4777,190.2242 } // PABLOSATTAK_CUNTMAF 10					
+	},
     { // Palomino Creek
 		{2279.7639,23.4915,26.4844,271.3850},
 		{2280.0393,28.5014,26.4843,270.4450}, 
@@ -5948,6 +6002,10 @@ new Float:mapFugitiveLocations[][2][4] =
 		{2195.1274,-1001.9414,62.5427,163.0024},
 		{2191.5950,-1000.7875,62.7022,162.9966}
 	},
+	{ // Los Pablos Attack
+		{537.0587,-2372.9424,12.0811,248.8236},
+		{536.1340,-2376.5864,12.0811,248.8236}
+	},	
 	{ // Palomino Creek
 		{2279.6523,63.8112,26.4844,270.5466},
 		{2298.8665,63.4765,26.3359,1.5707}
@@ -6604,6 +6662,24 @@ new BallasInGrove = 0;
 new HoodDefenseTimeLeft = 110;
 
 new SpawnHD_Timer;
+
+new SpawnPABLOS_Timer;
+new PABLOS_Zone;
+new bool:PablosEventStarted = false;
+
+bool:IsCartelPlayerInZone(playerid){
+	if(!PablosEventStarted){
+		return true;
+	}
+
+	new Float:Xz, Float:Yz, Float:Zz;
+	GetPlayerPos(playerid, Xz, Yz, Zz);
+
+	if(Xz <= 997.4041 && Xz >= 364.1100 && Yz <= -2264.1599 && Yz >= -2693.3704){
+		return true;
+	}
+	return false;
+}
 
 new IsOutOfTerritory[MAX_PLAYERS] = false;
 
@@ -8923,6 +8999,9 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}!v{ffffff} or {ffff00}!verify{ffffff} command to complete the verification process.");
 		GameTextForPlayer(playerid,"~r~~h~!verify in discord!", 120000, 4);
 
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}YOU MUST VERIFY", "{ffff00}READ THE CHAT FOR INFO{ffffff}\n\
+		You must enter {ffff00}discord.ls-cc.info{ffffff} and use the {ffff00}!verify{ffffff} command!!!", "YES SIR", "");
+
 		if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
 		{
 			new PossibleChars[35];
@@ -10898,7 +10977,7 @@ CMD:propertyinfo(playerid, const params[])
 	{
 		if(!strcmp(opt, "loc"))
 		{
-			if(gameMap == GMAP_BANKROB || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in events!");
+			if(gameMap == GMAP_BANKROB || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in events!");
 
 			new zone[156];
 			GetCoord2DZone(TeleportInfo[tp][eX], TeleportInfo[tp][eY], zone, 156);
@@ -11132,6 +11211,7 @@ CMD:enter(playerid)
 		return SendClientMessageEx(playerid, COLOR_RED, "Please wait, you cannot spam this command!");
 	}
 
+	if(gameMap == GMAP_PABLOSATTAK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Los Pablos Attack{ffffff}!");
 	if(gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Hood Defense{ffffff}!");
 	if(gameMap == GMAP_PRESIDENT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");
 
@@ -12283,6 +12363,7 @@ public OnGameModeInit()
 	MapAndreas_Init(MAP_ANDREAS_MODE_FULL);
 	CA_Init();
 
+	PablosEventStarted = false;
 	HideAllLabels = false;
 	RoundCount = 0;
 
@@ -12854,6 +12935,8 @@ public OnGameModeInit()
 	ProtectPresidentGangZone[2] = GangZoneCreate(-201, 1083.5, -146, 1136.5); // FC
 	ProtectPresidentGangZone[3] = GangZoneCreate(932, 1700.5, 991, 1767.5);
 	ProtectPresidentGangZone[4] = GangZoneCreate(-713, 928.5, -662, 976.5);
+
+	PABLOS_Zone = GangZoneCreate(364.1100, -2693.3704, 997.4041,-2264.1599);
 
     for(new id = 0; id < MAX_PLAYERS; id++)
     {
@@ -14442,7 +14525,7 @@ CMD:bodybag(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
-	if(gameMap == GMAP_HOODDEF)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot bodybag in this event.");
+	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot bodybag in this event.");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 
 	if(!isnull(params) && !strcmp(params, "corpse", true, 6))
@@ -14614,7 +14697,7 @@ public CompletePlayerBodybag(target, playerid, iscorpse)
 CMD:cuff(playerid, const params[])
 {
     if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
-	if(gameMap == GMAP_HOODDEF)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot cuff in this event.");
+	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot cuff in this event.");
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	new target;
@@ -14940,7 +15023,7 @@ CMD:tackle(playerid)
 CMD:tazer(playerid) return cmd_taser(playerid);
 CMD:taser(playerid)
 {
-	if(gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Grove Street Families don't have beanbags!");
+	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Grove Street Families don't have beanbags!");
     if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
 	if(PlayerInfo[playerid][currentTeam] != 1 || playerid == President) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
@@ -14983,7 +15066,7 @@ CMD:taser(playerid)
 CMD:beanbag(playerid)
 {
 
-	if(gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Grove Street Families don't have beanbags!");
+	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Grove Street Families don't have beanbags!");
     if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
 	if(PlayerInfo[playerid][currentTeam] != 1 || playerid == President) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
@@ -16894,7 +16977,7 @@ CMD:r(playerid, const params[])
 
 	if(PlayerInfo[playerid][currentTeam] == 1)
 	{
-		if(gameMap != GMAP_HOODDEF)
+		if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 		{
 			foreach(new p : Player)
 			{
@@ -16911,13 +16994,24 @@ CMD:r(playerid, const params[])
 		}
 		else
 		{
-			foreach(new p : Player)
-			{
-				if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame]) 
+			if(gameMap == GMAP_HOODDEF){
+				foreach(new p : Player)
 				{
-					SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:1337, S:1] Homie %s: %s", PlayerName(playerid, true, true), iText);
-				}
-			}			
+					if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame]) 
+					{
+						SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:1337, S:1] Homie %s: %s", PlayerName(playerid, true, true), iText);
+					}
+				}	
+			}	
+			else{
+				foreach(new p : Player)
+				{
+					if(PlayerInfo[p][currentTeam] == 1 && PlayerInfo[p][inGame]) 
+					{
+						SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:1337, S:1] Cartel %s: %s", PlayerName(playerid, true, true), iText);
+					}
+				}					
+			}	
 		}
 	}
 	else if(PlayerInfo[playerid][currentTeam] == 2)
@@ -16926,7 +17020,7 @@ CMD:r(playerid, const params[])
 		{
 			if(PlayerInfo[p][currentTeam] == 2 && PlayerInfo[p][inGame]) 
 			{
-				SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:69420, S:1] %s: %s", PlayerName(playerid, true, true), iText);
+				SendClientMessageEx(p, COLOR_YELLOW, "{FFEC8B}**[CH:69420, S:1] Mobster %s: %s", PlayerName(playerid, true, true), iText);
 			}
 		}
 	}
@@ -20145,7 +20239,7 @@ CMD:requestcar(playerid)
 	{
 		if(TeleportInfo[PlayerInfo[playerid][InsideTp]][requestCar] == false)	 return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't request car in this interior!");
 	}
-	if(gameMap == GMAP_BANKROB || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command during events!");
+	if(gameMap == GMAP_BANKROB || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command during events!");
 
 	new carToSpawn;
 	new Float:playX, Float:playY, Float:playZ;
@@ -22438,7 +22532,7 @@ CMD:joincopchase(playerid)
 	}
 
 	new setspawn = rspawn(gameMap, 1);
-	if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
+	if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 	{
 		SetPlayerPos(target, MapSpawn[setspawn][gmpX], MapSpawn[setspawn][gmpY], MapSpawn[setspawn][gmpZ] + 2.0);
 	}
@@ -22448,7 +22542,7 @@ CMD:joincopchase(playerid)
 		SetPlayerPos(target, mapLocations[gameMap-28][0][0], mapLocations[gameMap-28][0][1], mapLocations[gameMap-28][0][2] + 2.0);
 	}
 
-	if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
+	if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 	{		
 		gameVehicle[target] = CreateVehicle(model, MapSpawn[setspawn][gmpX], MapSpawn[setspawn][gmpY], MapSpawn[setspawn][gmpZ], \
 		MapSpawn[setspawn][gmpA], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
@@ -22538,7 +22632,7 @@ CMD:setteam(playerid, const params[])
 		
 		SetPlayerSkin(target, PlayerInfo[target][CopSkin]);
 
-		if(gameMap < GMAP_MANSION || gameMap > GMAP_HOODDEF)
+		if(gameMap < GMAP_MANSION || gameMap > GMAP_PABLOSATTAK)
 		{
 			new model = -1;
 
@@ -22562,7 +22656,7 @@ CMD:setteam(playerid, const params[])
 
 			new pos = rspawn(gameMap, 1);
 			
-			if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
+			if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 			{
 				gameVehicle[target] = CreateVehicle(model, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ], \
 					MapSpawn[pos][gmpA], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);					
@@ -22578,7 +22672,7 @@ CMD:setteam(playerid, const params[])
 				AddVehicleComponent(gameVehicle[target], PlayerInfo[target][DonatorWheels]);
 			}
 
-			if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
+			if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 			{
 				Iter_Add(GameVehicles, gameVehicle[target]);
 				Iter_Add(VehicleKeys[target], gameVehicle[target]);
@@ -22638,7 +22732,7 @@ CMD:setteam(playerid, const params[])
 
 		SetPlayerSkin(target, PlayerInfo[target][FugitiveSkin]);
 		
-		if(gameMap < GMAP_BANKROB || gameMap > GMAP_HOODDEF)
+		if(gameMap < GMAP_BANKROB || gameMap > GMAP_PABLOSATTAK)
 		{
 			new model = 549;
 			if(PlayerInfo[target][FugitiveCar] != 0 && HasUnlockedCar(target, PlayerInfo[target][FugitiveCar]))
@@ -22664,7 +22758,7 @@ CMD:setteam(playerid, const params[])
 				}
 			}
 
-			if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
+			if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 			{
 				new pos = rspawn(gameMap, 2);
 
@@ -23776,7 +23870,24 @@ public PlayerUpdateTimer(playerid)
 		PlayerInfo[playerid][LastCheckPos][2] = ThisCheckPos[2];
 	}
 
+	if(PlayerInfo[playerid][currentTeam] == 1){
+		if(gameMap == GMAP_PABLOSATTAK){
+			if(!IsCartelPlayerInZone(playerid)){
+				new Float:HP;
+				GetPlayerHealth(playerid, HP);
+				SetPlayerHealth(playerid, HP-10.0);
+				PlayerPlaySound(playerid, random(1) == 0 ? 1130 : 1190, 0.0, 0.0, 0.0); // plays a slap or punch sound randomly
+
+				GameTextForPlayer(playerid, "~r~~h~!!!GO BACK INTO THE ZONE!!!", 250, 4);				
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Go back into the zone! Your health decreases by 10 for every second outside.");
+			}
+		}
+	}
+
 	if(PlayerInfo[playerid][currentTeam] == 2){
+
+
+
 		if(PlayerInfo[playerid][hasShot] == false)
 		{
 			new vid = GetPlayerSurfingVehicleID(playerid);
@@ -23947,7 +24058,7 @@ public PlayerUpdateTimer(playerid)
 			Masked[playerid] = true;
 		}
 	}
-	if(WantedLevel[playerid] >= 5 && gameMap != GMAP_HOODDEF)
+	if(WantedLevel[playerid] >= 5 && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 	{
 		ShowPlayerOnMap(playerid);
 	}
@@ -24143,7 +24254,7 @@ public PlayerUpdateTimer(playerid)
 	{
 		if(PlayerInfo[playerid][hasShot] == true && PlayerInfo[playerid][currentTeam] == 2)
 		{
-			if(gameMap != GMAP_HOODDEF && gameMap != GMAP_MANSION)
+			if(gameMap != GMAP_HOODDEF && gameMap != GMAP_MANSION && gameMap != GMAP_PABLOSATTAK)
 			{
 				if(PlayerInfo[playerid][Disguised] == false)
 				{
@@ -28574,7 +28685,7 @@ CMD:tracker(playerid)
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
 	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a tracker while having a STIM pistol deployed!");
 	if(tazerEquipped[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must holster your taser/beanbag first!");
-	if(gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF || gameMap == GMAP_MANSION)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use this in the current event.");
+	if(gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF || gameMap == GMAP_MANSION || gameMap == GMAP_PABLOSATTAK)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use this in the current event.");
 
 	if(Tracker[playerid] == false)
 	{
@@ -31101,6 +31212,11 @@ RewardBestClan()
 
 StopGame(reason)
 {
+	PablosEventStarted = false;
+	GangZoneHideForAll(PABLOS_Zone);
+	KillTimer(SpawnPABLOS_Timer);
+
+	KillTimer(SpawnHD_Timer);
 	//printf("StopGame ran: StopGame(%d)", reason);
 	if(RoundCount == 3){
 		foreach(new p : Player){
@@ -31242,6 +31358,9 @@ StopGame(reason)
 			{
 				SendClientMessageToAllEx(COLOR_GOLD, "All GSF members were killed, Ballas win.");
 			}
+			else if(gameMap == GMAP_PABLOSATTAK){
+				SendClientMessageToAllEx(COLOR_GOLD, "The mafia wiped out the cartel and successfully took over Los Pablos island.");
+			}
 			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. All cops are dead.");
 
 			if(gettime() < (lastGameStop + 30))
@@ -31292,7 +31411,7 @@ StopGame(reason)
 					UnlockAchievementForPlayer(i, PlayerInfo[i][Escapes]*10, sprintf("~y~%d escapes!~n~~w~Reward: %d tokens.", PlayerInfo[i][Escapes], PlayerInfo[i][Escapes]*10));
 					SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d escapes!", PlayerName(i, true), PlayerInfo[i][Escapes]);
 				}
-				if(gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF) 
+				if(gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK) 
 				{
 					GivePlayerTokens(i, 100);
 					PlayerInfo[i][Score] += 5;
@@ -31313,7 +31432,7 @@ StopGame(reason)
 					PlayerInfo[i][Score] += 7, GivePlayerTokens(i, 300);					
 					ShowPlayerRewards(i, "+300 TOKENS~n~+7 SCORE~n~+1.5% FUG. CHANCE", 4500);
 				}
-				if(gameMap == GMAP_HOODDEF)
+				if(gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK)
 				{
 					PlayerInfo[i][Score] += 9, GivePlayerTokens(i, 300);					
 					ShowPlayerRewards(i, "+300 TOKENS~n~+9 SCORE~n~+1.5% FUG. CHANCE", 4500);
@@ -31390,6 +31509,17 @@ StopGame(reason)
 			else if(gameMap == GMAP_HOODDEF)
 			{
 				SendClientMessageToAllEx(COLOR_GOLD, "Ballas didn't take over Grove Street in time. GSF wins.");
+				foreach(new i : Cops)
+				{
+					IncreaseFugitiveChance(i, 2.0);
+					PlayerInfo[i][Score] += 10;
+					GivePlayerTokens(i, 300);
+					ShowPlayerRewards(i, "+300 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
+				}				
+			}
+			else if(gameMap == GMAP_PABLOSATTAK)
+			{
+				SendClientMessageToAllEx(COLOR_GOLD, "The cartel's backup arrived & wiped out the mobsters - Los Pablos cartel wins.");
 				foreach(new i : Cops)
 				{
 					IncreaseFugitiveChance(i, 2.0);
@@ -31591,7 +31721,7 @@ StopGame(reason)
 					ShowPlayerRewards(i, "+450 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
 				}				
 			}
-			if(gameMap != GMAP_BANKROB && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
+			if(gameMap != GMAP_BANKROB && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 			{
 				SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. All fugitives are dead.");
 				foreach(new i : Cops)
@@ -31647,6 +31777,17 @@ StopGame(reason)
 			else if(gameMap == GMAP_HOODDEF)
 			{
 				SendClientMessageToAllEx(COLOR_GOLD, "GSF has killed all the Ballas and has successfully defended their block.");
+				foreach(new i : Cops)
+				{
+					IncreaseFugitiveChance(i, 2.0);
+					PlayerInfo[i][Score] += 10;
+					GivePlayerTokens(i, 350);
+					ShowPlayerRewards(i, "+350 TOKENS~n~+10 SCORE~n~+2.0% FUG. CHANCE", 4500);
+				}
+			}			
+			else if(gameMap == GMAP_PABLOSATTAK)
+			{
+				SendClientMessageToAllEx(COLOR_GOLD, "All mobsters were killed - Los Pablos island was successfully defended.");
 				foreach(new i : Cops)
 				{
 					IncreaseFugitiveChance(i, 2.0);
@@ -32825,7 +32966,7 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 		}
 
 		if(PlayerInfo[issuerid][currentTeam] == 1 && PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot]
-		&& gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS && tazerEquipped[issuerid] == false)
+		&& gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK && gameMap != GMAP_BOMBS && tazerEquipped[issuerid] == false)
 		{
 			new Float: hp, Float: ar;
 			GetPlayerHealth(playerid, hp);
@@ -33083,7 +33224,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				return 0;
 			}
 
-			if((gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS) && PlayerInfo[damagedid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[damagedid][hasShot] && !tazerEquipped[playerid])
+			if((gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_PABLOSATTAK && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS) && PlayerInfo[damagedid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[damagedid][hasShot] && !tazerEquipped[playerid])
 			{
 				if(tackleMode[playerid] != true && weaponid != 0 && PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No deathmatching! [2]", 1500, 6);
 				return 0;
@@ -33103,7 +33244,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 						GetPlayerPos(playerid, Float:x, Float:y, Float:z);
 						new zone[32];
 						GetCoord2DZone(x, y, zone, 32);
-						if(gameMap != GMAP_HOODDEF)
+						if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 						{
 							foreach(new c : Cops)
 							{
@@ -33962,7 +34103,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 2)
 				{
-					if(gameMap != GMAP_HOODDEF) 
+					if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK) 
 					{
 						if(KillAssist[damagedid][0] == -1 || KillAssist[damagedid][0] == playerid)
 							SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed %s %s", PlayerName(playerid, true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true)));
@@ -34050,7 +34191,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 1)
 				{
-					if(gameMap != GMAP_HOODDEF) 
+					if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK) 
 					{
 						if(KillAssist[damagedid][0] == -1 || KillAssist[damagedid][0] == playerid)
 							SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has killed Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(damagedid, true)));
@@ -34328,7 +34469,7 @@ SetPlayerShot(playerid, typeOrWeapon[])
 
 	if(PlayerInfo[playerid][hasShot] == false)
 	{
-		if(gameMap != GMAP_BANKROB && gameMap != GMAP_PRESIDENT && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS && gameMap != GMAP_MANSION)
+		if(gameMap != GMAP_BANKROB && gameMap != GMAP_PRESIDENT && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS && gameMap != GMAP_MANSION && gameMap != GMAP_PABLOSATTAK)
 		{
 			new Float:x, Float:y, Float:z;
 			GetPlayerPos(playerid, Float:x, Float:y, Float:z);
@@ -34344,7 +34485,7 @@ SetPlayerShot(playerid, typeOrWeapon[])
 	PlayerInfo[playerid][hasShot] = true;
 	new Float:pPX, Float:pPY, Float:pPZ;
 	GetPlayerPos(playerid, pPX, pPY, pPZ);
-	if(gameMap != GMAP_HOODDEF && gameMap != GMAP_MANSION && gameMap != GMAP_BOMBS)
+	if(gameMap != GMAP_HOODDEF && gameMap != GMAP_MANSION && gameMap != GMAP_BOMBS && gameMap != GMAP_PABLOSATTAK)
 	{
 		if(!HideAllLabels){
 			Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
@@ -34358,7 +34499,7 @@ SetPlayerShot(playerid, typeOrWeapon[])
 		GetPlayerPos(playerid, Float:x, Float:y, Float:z);
 		new zone[32];
 		GetCoord2DZone(x, y, zone, 32);
-		if(gameMap != GMAP_HOODDEF)
+		if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 		{
 			foreach(new c : Cops)
 			{
@@ -35510,7 +35651,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	    		canShot = true;
 	    	}
     		
-    		if(!canShot && count > 0 && (gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS) && Tracker[playerid] == false)
+    		if(!canShot && count > 0 && (gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS && gameMap != GMAP_PABLOSATTAK) && Tracker[playerid] == false)
     		{
     			GameTextForPlayer(playerid, "~r~The enemy has not shot first!", 1500, 6);
     			return 0;
@@ -35535,7 +35676,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		            if(PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No teamkilling! [2]", 1500, 6);
 		            return 0;
 				}
-				if((gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS) && PlayerInfo[hitid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[hitid][hasShot] && !tazerEquipped[playerid])
+				if((gameMap != GMAP_PABLOSATTAK && gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_HOODDEF && gameMap != GMAP_BOMBS) && PlayerInfo[hitid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[hitid][hasShot] && !tazerEquipped[playerid])
 				{
 					if(tackleMode[playerid] != true && weaponid != 0 && PlayerInfo[playerid][UsingSTIMBullets] == false) GameTextForPlayer(playerid, "~r~No deathmatching! [1]", 1500, 6);
 					return 0;
@@ -35850,6 +35991,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 {
     if(gameStatus != 0 && gameStatus != 2) return 0;
 	FirstKiller = -1;
+	PablosEventStarted = false;
     format(FirstShooter, MAX_PLAYER_NAME, "NaN");
     FirstShooterTime = 0.0;
     FirstShooterTeam = 0;
@@ -35921,7 +36063,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
     gameStatus = 1;
 
 	#if !defined TEST_SERVER
-	if(nextGameMap >= GMAP_BANKROB && nextGameMap <= GMAP_HOODDEF)
+	if(nextGameMap >= GMAP_BANKROB && nextGameMap <= GMAP_PABLOSATTAK)
 	{
 		new pcount = 0;
 		foreach(new i : Player)
@@ -35974,7 +36116,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			else if(counter >= 3) {
 				do
 				{
-					gameMap = randomEx(GMAP_BANKROB, GMAP_HOODDEF);
+					gameMap = randomEx(GMAP_BANKROB, GMAP_PABLOSATTAK);
 					AntiCrashCounter++;
 					if(AntiCrashCounter >= 10) // to prevent infinite loop in case all events are disabled
 					{
@@ -36162,6 +36304,17 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				gameMap = random(sizeof(mapLocations));
 			}
 		}
+	}	
+	if(gameMap == GMAP_PABLOSATTAK)
+	{
+		AreRoadblocksOn = false;
+		if(nextGameMap != GMAP_PABLOSATTAK && Iter_Count(gamePlayers) < MinSpecialMapPlayers)
+		{
+			while(gameMap == GMAP_PABLOSATTAK)
+			{
+				gameMap = random(sizeof(mapLocations));
+			}
+		}
 	}
 	if(Iter_Count(gamePlayers) < 2)
 	{
@@ -36190,7 +36343,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 	new Float:percentPeopleTTL = FugitivePercentage;
 
-	if(gameMap == GMAP_BANKROB || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF) percentPeopleTTL = EventFugitivePercentage;
+	if(gameMap == GMAP_BANKROB || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK) percentPeopleTTL = EventFugitivePercentage;
 
 	new fugitives = floatround(Iter_Count(gamePlayers) * (percentPeopleTTL / 100), floatround_round);
 
@@ -36367,7 +36520,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		else SetPlayerSkin(player, PlayerInfo[player][CopSkin]);
 
 		new pos = rspawn(gameMap, 1);
-		if(gameMap != GMAP_HOODDEF)
+		if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 		{
 				SetTimerEx("SetPlayerPosDelayed", 1 + (player * 200), false, "dffffdd", \
 				player, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 30.0, \
@@ -36418,7 +36571,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 		if(model == 560) hsiuVehs++;
 
-		if(gameMap < GMAP_BANKROB || gameMap > GMAP_HOODDEF)
+		if(gameMap < GMAP_BANKROB || gameMap > GMAP_PABLOSATTAK)
 		{
 			vehicleX = MapSpawn[pos][gmpX];
 			vehicleY = MapSpawn[pos][gmpY];
@@ -36437,7 +36590,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 		if(model == 497 || model == 469)
 		{
-			if(gameMap < GMAP_BANKROB || gameMap > GMAP_HOODDEF)
+			if(gameMap < GMAP_BANKROB || gameMap > GMAP_PABLOSATTAK)
 			{
 				heliloc = rspawn(gameMap, 0);
 
@@ -36455,7 +36608,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			}
 		}
 
-		if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_HOODDEF)
+		if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 		{
 			if(vehicleToBeIn[player] == -1)
 			{
@@ -36556,7 +36709,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		}
 	}
 
-	if(gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
+	if(gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 	{
 		new takenF[MAX_PLAYERS];
 		new FugitivesCount = Iter_Count(Fugitives);
@@ -36650,7 +36803,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			vehicleToBeIn[driver] = gameVehicle[driver];
 		   	vehicleSeat[driver] = 0;
 
-			if(gameMap !=  GMAP_HOODDEF)
+			if(gameMap !=  GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 			{
 				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 200), false, "dffffdd", \
 					driver, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 15.0, \
@@ -36658,10 +36811,17 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			}
 			else
 			{
-				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 200), false, "dffffdd", \
-					driver, mapFugitiveLocations[GMAP_HOODDEF-28][0][0], mapFugitiveLocations[GMAP_HOODDEF-28][0][1], mapFugitiveLocations[GMAP_HOODDEF-28][0][2], \
-					0.0, 0, 0);		
-						
+				if(gameMap == GMAP_HOODDEF)
+				{
+					SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 200), false, "dffffdd", \
+						driver, mapFugitiveLocations[GMAP_HOODDEF-28][0][0], mapFugitiveLocations[GMAP_HOODDEF-28][0][1], mapFugitiveLocations[GMAP_HOODDEF-28][0][2], \
+						0.0, 0, 0);		
+				}	
+				else if(gameMap == GMAP_PABLOSATTAK){
+					SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 200), false, "dffffdd", \
+						driver, 693.7504,-2440.9924,12.1498, \
+						0.0, 0, 0);						
+				}
 			}
 
 			if(GameModifier[AMOGUS_MODE]) // monster mode = all cops get monster trucks
@@ -36689,7 +36849,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				vehicleToBeIn[fugitive] = gameVehicle[driver];
 				vehicleSeat[fugitive] = seat;
 
-				if(gameMap != GMAP_HOODDEF && gameMap != GMAP_BANKROB && gameMap != GMAP_BOMBS && gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT)
+				if(gameMap != GMAP_HOODDEF && gameMap != GMAP_BANKROB && gameMap != GMAP_BOMBS && gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_PABLOSATTAK)
 				{
 					SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 200), false, "dffffdd", \
 						fugitive, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 15.0, \
@@ -36697,11 +36857,17 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				}
 				else
 				{
-					new posh = random(1);
-					SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 200), false, "dffffdd", \
-						fugitive, mapFugitiveLocations[gameMap-28][posh][0] + random(5), mapFugitiveLocations[gameMap-28][posh][1], mapFugitiveLocations[gameMap-28][posh][2], \
-						0.0, 0, 0);			
-							
+					if(gameMap != GMAP_PABLOSATTAK){
+						new posh = random(1);
+						SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 200), false, "dffffdd", \
+							fugitive, mapFugitiveLocations[gameMap-28][posh][0] + random(5), mapFugitiveLocations[gameMap-28][posh][1], mapFugitiveLocations[gameMap-28][posh][2], \
+							0.0, 0, 0);			
+					}
+					else{
+						SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 200), false, "dffffdd", \
+							fugitive, 693.7504,-2440.9924,12.1498, \
+							0.0, 0, 0);							
+					}
 				}
 
 				if(GameModifier[AMOGUS_MODE]) // monster mode = all cops get monster trucks
@@ -36791,7 +36957,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				if(z != playerGiveGun) 
 				{
 					SetTimerEx("SetPlayerPosDelayed", minrandom(2000, 8500), false, "dffffdd", z, mapFugitiveLocations[gameMap-28][0][0] + random(3), mapFugitiveLocations[gameMap-28][0][1] + random(3), mapFugitiveLocations[gameMap-28][0][2], mapFugitiveLocations[gameMap-28][0][3] + 3.5, 0, 0);
-					
 				}
 				SetPlayerSkin(z, randomEx(20083, 20088)); // will set a heist skin
 				new ammo = 0;
@@ -37008,6 +37173,81 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				}
 			}			
 		}
+		if(gameMap == GMAP_PABLOSATTAK)
+		{
+			copsCanEnter = true;
+			copsEnterTimer = true;
+
+			hasFugitivesShot = true;
+
+			KillTimer(allowCopsShootTimer);	
+
+			Iter_Add(GameVehicles, CreateVehicle(445,1544.8564, -2289.0581, -3.1172, 90.1703,0, 0, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,1536.3341, -2289.0791, -3.1172, 90.1699,0, 0, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,1529.0927, -2289.1013, -3.1172, 90.1696,0, 0, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,1545.3945, -2283.7866, -3.1172, 90.3757,53, 53, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,1537.7914, -2283.6772, -3.1172, 89.0955,53, 53, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,1529.9705, -2283.5552, -3.1172, 89.1059,53, 53, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,1514.9437, -2301.0767, -2.8681, 180.4082,53, 53, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,1515.1742, -2288.9761, -3.0361, 181.2480,53, 53, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(560,1514.8719, -2273.1143, -3.0366, 185.0944,0, 0, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(560,1509.8887, -2260.3020, -3.0346, 208.9879,0, 0, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,-332.0126, -2072.4993, 27.0040, 191.5061,0, 0, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,-328.0983, -2089.3267, 27.3481, 194.5047,0, 0, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,-322.1189, -2110.5081, 27.7261, 196.6470,0, 0, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,-326.6470, -2068.5127, 26.9440, 192.5703,0, 0, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,-324.2863, -2080.2581, 27.1979, 191.9507,53, 53, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,-320.9989, -2091.6248, 27.4151, 194.4034,53, 53, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,-318.2237, -2102.3259, 27.6063, 194.6099,53, 53, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(445,-325.7270, -2101.7571, 27.5561, 195.1223,53, 53, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(560,-324.3277, -2053.6245, 26.8918, 132.5679,0,0, 300)); 
+			Iter_Add(GameVehicles, CreateVehicle(560,-324.9524, -2044.0991, 26.7393, 140.7076,0,0, 300)); 		
+			foreach(new v : GameVehicles)
+			{
+				vehicleTeam[v] = 2; // setting them to the attackers team
+			}	
+
+			foreach(new i : Player)
+			{
+				SetTimerEx("SetPlayerPosDelayedEx", 2000, false, "ifff", i, 693.7504,-2440.9924,12.1498, 0.0);
+				if(PlayerInfo[i][currentTeam] == 1 || PlayerInfo[i][currentTeam] == 2)
+				{
+					TogglePlayerControllable(i, false);
+					if(PlayerInfo[i][currentTeam] == 1) // defenders/cartel
+					{				
+						SetPlayerSkin(i, randomEx(114, 116));
+						InterpolateCameraPos(i, 600.5903,-2386.5789,67.8191, 614.9670,-2396.8892,67.8955, 15000, CAMERA_MOVE);
+						InterpolateCameraLookAt(i, 517.3746,-2373.7263,20.7685, 705.6833,-2525.0840,11.8725, 15000, CAMERA_MOVE);
+						TogglePlayerControllable(i, false);	
+						for(new num = 0; num < 50; num++) SendClientMessageEx(i, -1, " ");	
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Boss: Mierda, we heard some talk that the mafia fuckers wanna attack us.");
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Boss: Hide somewhere, we will ambush them and defend this island.");
+						SendClientMessage(i, COLOR_GREEN, "MISSION:{ffffff} The {69b4ff}Mafia{ffffff} is going to attack this island soon. You must defend it.");
+						SendClientMessage(i, -1, "You can try to hide and ambush them. You can win the event by killing all mobsters or surviving the entire round.");	
+						SetPlayerPos(i, 693.7504,-2440.9924,12.1498);
+						SetPlayerFacingAngle(i, 0.0);								
+					}
+					if(PlayerInfo[i][currentTeam] == 2) // mobsters
+					{
+						SetPlayerSkin(i, randomEx(124, 127));	
+						InterpolateCameraPos(i, 600.5903,-2386.5789,67.8191, 614.9670,-2396.8892,67.8955, 15000, CAMERA_MOVE);
+						InterpolateCameraLookAt(i, 517.3746,-2373.7263,20.7685, 705.6833,-2525.0840,11.8725, 15000, CAMERA_MOVE);
+						TogglePlayerControllable(i, false);						
+						for(new num = 0; num < 50; num++) SendClientMessageEx(i, -1, " ");			
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:1337, S:1] Godfather: Today is the day we attack and take over the infamous Los Pablos island.");
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:1337, S:1] Godfather: Those fuckers will not go down without a fight, so we will give them one.");
+
+						SendClientMessage(i, COLOR_GREEN, "MISSION:{ffffff} Head to {faf74b}Los Pablos{ffffff} island and attack the {faf74b}cartel{ffffff}.");
+						SendClientMessage(i, -1, "You must kill all cartel members before the time runs out in order to win.");	
+
+						SetPlayerPos(i, 693.7504,-2440.9924,12.1498);
+						SetPlayerFacingAngle(i, 0.0);
+					}
+				}
+			}
+			timeFrozen = true;
+			SpawnPABLOS_Timer = SetTimer("SpawnPABLOS", 15000, false);							
+		}
 		if(gameMap == GMAP_HOODDEF)
 		{
 			copsCanEnter = true;
@@ -37171,6 +37411,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		{
 
 		}
+		else if(gameMap == GMAP_PABLOSATTAK){
+
+		}
 		else
 		{
 			SendClientMessageEx(playa, COLOR_GOLD, "The copchase is starting in 10 seconds.");
@@ -37179,7 +37422,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	    SetTimerEx("Freeze", 500, false, "d", playa);
 	    SetTimerEx("Freeze", 2000, false, "d", playa);
 
-		if(gameMap != GMAP_MANSION)
+		if(gameMap != GMAP_MANSION && gameMap != GMAP_PABLOSATTAK)
 		{
 			if(gameMap != GMAP_PRESIDENT)
 			{
@@ -37192,6 +37435,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		{
 			SetPlayerColor(playa, COLOR_FUGITIVE); 
 			if(gameMap == GMAP_HOODDEF) SetPlayerColor(playa, COLOR_BALLAS);
+			if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(playa, COLOR_MAFIA);
 
 			taken[playa] = -1;
 
@@ -37224,6 +37468,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			{
 
 			}
+			
+			else if(gameMap == GMAP_PABLOSATTAK)
+			{
+
+			}
 			else
 			{
 				if(IsValidVehicle(vehicleToBeIn[playa]))
@@ -37232,8 +37481,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		}
 		if(PlayerInfo[playa][currentTeam] == 1)
 		{
-			if(gameMap != GMAP_HOODDEF) SetPlayerColor(playa, COLOR_COP);
-			else SetPlayerColor(playa, COLOR_GROVE);
+			SetPlayerColor(playa, COLOR_COP);
+			if(gameMap == GMAP_HOODDEF) SetPlayerColor(playa, COLOR_GROVE);
+			if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(playa, COLOR_CARTEL);
 
 			taken[playa] = -1;
 
@@ -37255,6 +37505,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			{
 
 			}
+			else if(gameMap == GMAP_PABLOSATTAK)
+			{
+
+			}			
 			else
 			{
 				if(gameMap == GMAP_BANKROB)
@@ -37275,7 +37529,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		if(PlayerInfo[playa][currentTeam] != 1)
 			armour = 25.0;
 
-		if(gameMap == GMAP_BANKROB || gameMap == GMAP_MANSION || gameMap == GMAP_HOODDEF)
+		if(gameMap == GMAP_BANKROB || gameMap == GMAP_MANSION || gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK)
 		{
 			armour = 100.0;
 		}
@@ -37298,6 +37552,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		}
 		SetPlayerColor(i, COLOR_FUGITIVE); 
 		if(gameMap == GMAP_HOODDEF) SetPlayerColor(i, COLOR_BALLAS);
+		if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(i, COLOR_MAFIA);
 		ShowPlayerOnMap(i);
 	}
 
@@ -37448,17 +37703,20 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		}
 	}
 
-	SendClientMessageToAllEx(0xf58d42ff, "|========> ACTIVE MODIFIERS <========|");
-	new cnt = 0;
-	for(new j = 0 ; j < sizeof(GameModifier); j++)
+	if(gameMap < GMAP_BANKROB || gameMap > GMAP_PABLOSATTAK)
 	{
-		if(GameModifier[j] == true)
+		SendClientMessageToAllEx(0xf58d42ff, "|========> ACTIVE MODIFIERS <========|");
+		new cnt = 0;
+		for(new j = 0 ; j < sizeof(GameModifier); j++)
 		{
-			SendClientMessageToAllEx(-1, "-> {ffff77}%s", GetModifierName(j));
-			cnt++;
+			if(GameModifier[j] == true)
+			{
+				SendClientMessageToAllEx(-1, "-> {ffff77}%s", GetModifierName(j));
+				cnt++;
+			}
 		}
+		if(cnt == 0) SendClientMessageToAllEx(COLOR_ACMD, "None!");
 	}
-	if(cnt == 0) SendClientMessageToAllEx(COLOR_ACMD, "None!");
 
 	if(Iter_Count(Fugitives) + Iter_Count(Cops) >= 20)
 	{
@@ -37495,6 +37753,127 @@ public IsDriverAFK(playerid)
 	}
 	return 1;
 }
+
+new Float:PablosCartelSpawns[20][4] = {
+	{537.0587,-2372.9424,12.0811,248.8236 }, // PABLOSATTAK_CARTEL 1
+	{536.1340,-2376.5864,12.0811,248.8236 }, // PABLOSATTAK_CARTEL 2
+	{534.4347,-2380.3003,12.0811,248.8236 }, // PABLOSATTAK_CARTEL 3
+	{532.8858,-2384.7942,12.0811,251.6436 }, // PABLOSATTAK_CARTEL 4
+	{532.5822,-2389.5994,12.0811,272.5117 }, // PABLOSATTAK_CARTEL 5
+	{532.6870,-2397.5461,12.0811,280.4078 }, // PABLOSATTAK_CARTEL 6
+	{533.0405,-2403.4592,12.0811,289.4319 }, // PABLOSATTAK_CARTEL 7
+	{654.2929,-2494.3643,12.0384,179.8503 }, // PABLOSATTAK_CARTEL 8
+	{650.5126,-2494.8269,12.0384,179.8503 }, // PABLOSATTAK_CARTEL 9
+	{645.5191,-2495.2000,12.0462,179.8503 }, // PABLOSATTAK_CARTEL 10
+	{665.2393,-2493.9048,12.0462,181.7832 }, // PABLOSATTAK_CARTEL 11
+	{858.9761,-2412.7993,12.0207,352.7653 }, // PABLOSATTAK_CARTEL 12
+	{862.7462,-2413.0276,12.0307,352.7653 }, // PABLOSATTAK_CARTEL 13
+	{867.0412,-2413.1184,12.0307,355.9613 }, // PABLOSATTAK_CARTEL 14
+	{871.7964,-2413.4783,12.0207,1.9773 }, // PABLOSATTAK_CARTEL 15
+	{610.3088,-2616.0232,12.8212,41.8103 }, // PABLOSATTAK_CARTEL 16
+	{615.0688,-2616.1616,12.8959,53.8424 }, // PABLOSATTAK_CARTEL 17
+	{619.1742,-2616.7532,12.9604,54.2184 }, // PABLOSATTAK_CARTEL 18
+	{623.2271,-2616.5269,13.0241,54.2184 }, // PABLOSATTAK_CARTEL 19
+	{627.3959,-2615.9988,13.0972,54.2184 } // PABLOSATTAK_CARTEL 20	
+};
+new Float:PablosMafiaSpawnsLS[10][4] = {
+	{1565.6228,-2289.4861,-2.9922,90.4796 }, // PABLOSATTAK_LSMAF 1
+	{1565.3940,-2286.7026,-2.9922,90.4796 }, // PABLOSATTAK_LSMAF 2
+	{1565.4758,-2283.7351,-2.9922,90.4796 }, // PABLOSATTAK_LSMAF 3
+	{1570.3844,-2283.4114,-2.9922,90.8556 }, // PABLOSATTAK_LSMAF 4
+	{1569.9528,-2286.3787,-2.9922,90.8556 }, // PABLOSATTAK_LSMAF 5
+	{1569.8698,-2289.4771,-2.9922,90.8556 }, // PABLOSATTAK_LSMAF 6
+	{1574.7756,-2289.6558,-2.9858,90.8556 }, // PABLOSATTAK_LSMAF 7
+	{1574.2963,-2286.7236,-2.9863,90.8556 }, // PABLOSATTAK_LSMAF 8
+	{1573.9270,-2284.1753,-2.9863,90.8556 }, // PABLOSATTAK_LSMAF 9
+	{1577.2534,-2286.7788,-2.9837,91.2316 } // PABLOSATTAK_LSMAF 10	
+};
+new Float:PablosMafiaSpawnsCUNT[10][4] = {
+	{-330.4160,-2049.1697,26.6613,188.3441 }, // PABLOSATTAK_CUNTMAF 1
+	{-333.1611,-2049.5933,26.6610,188.3441 }, // PABLOSATTAK_CUNTMAF 2
+	{-336.4450,-2050.2124,26.6635,188.3441 }, // PABLOSATTAK_CUNTMAF 3
+	{-336.1776,-2047.8290,26.6178,191.3521 }, // PABLOSATTAK_CUNTMAF 4
+	{-333.6560,-2047.2026,26.6147,192.4802 }, // PABLOSATTAK_CUNTMAF 5
+	{-330.6685,-2046.6417,26.6105,188.5321 }, // PABLOSATTAK_CUNTMAF 6
+	{-331.4962,-2042.3082,26.5222,189.0961 }, // PABLOSATTAK_CUNTMAF 7
+	{-334.3763,-2042.3800,26.5175,191.3522 }, // PABLOSATTAK_CUNTMAF 8
+	{-337.1906,-2043.4293,26.5314,191.3522 }, // PABLOSATTAK_CUNTMAF 9
+	{-335.0261,-2040.4445,26.4777,190.2242 } // PABLOSATTAK_CUNTMAF 10
+};
+
+forward SpawnPABLOS();
+public SpawnPABLOS(){
+	timeFrozen = false;
+	new bool:spawnInCity = (random(50)>25);
+	new pos = 0;
+
+	new sniper = Iter_Random(Fugitives);
+
+	foreach(new i : Player){
+
+		PlayAudioStreamForPlayer(i, "https://www.iradeo.com/stream/165878.pls");
+
+		SetCameraBehindPlayer(i);
+		pos = random(9);
+		if(PlayerInfo[i][currentTeam] == 2){ // MAFIA = ATTACKER
+			if(spawnInCity){
+				SetPlayerPos(i, PablosMafiaSpawnsLS[pos][0], PablosMafiaSpawnsLS[pos][1], PablosMafiaSpawnsLS[pos][2]);
+				SetPlayerFacingAngle(i, PablosMafiaSpawnsLS[pos][3]);
+
+				SetPlayerCheckpoint(i, 1043.7227,-2301.6260,13.1013, 10.0);
+				spawnInCity = false;
+
+				SendClientMessageEx(i, 0x00FF00FF, "{00ff00}[EVENT]{ffffff} You were spawned in Los Santos - make your way to the island (marked on your map).");
+
+				TogglePlayerControllable(i, false);
+				SetTimerEx("Unfreeze", 2000, false, "i", i);
+
+				GiveCopWeapons(i);
+
+				if(i == sniper){
+					GivePlayerWeapon(i, 34, 15);
+					SendClientMessageEx(i, COLOR_GREEN, "HINT:{ffffff} You were selected as the sniper this round - you received a Sniper Rifle with 15 ammo.");
+				}
+			}
+			else{
+				SetPlayerPos(i, PablosMafiaSpawnsCUNT[pos][0], PablosMafiaSpawnsCUNT[pos][1], PablosMafiaSpawnsCUNT[pos][2]);
+				SetPlayerFacingAngle(i, PablosMafiaSpawnsCUNT[pos][3]);
+
+				SetPlayerCheckpoint(i, -1.7042,-2567.1934,39.2545, 10.0);
+				spawnInCity = true;
+	
+				SendClientMessageEx(i, 0x00FF00FF, "{00ff00}[EVENT]{ffffff} You were spawned in the countryside - make your way to the island (marked on your map).");
+
+				TogglePlayerControllable(i, false);
+				SetTimerEx("Unfreeze", 2000, false, "i", i);
+
+				GiveCopWeapons(i);
+			}
+			SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:1337, S:1] Godfather: An insider told me he saw a bunch of cartel members heading towards the island.");
+			SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:1337, S:1] Godfather: It must be their backup! Quick - make your way to the island and wipe out those fuckers.");
+			SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:1337, S:1] Godfather: If their backup arrives before we wipe out the island, we will be overwhelmed. Hurry!");
+		}
+		else if(PlayerInfo[i][currentTeam] == 1){ // CARTEL = DEFENDER
+			SetPlayerPos(i, PablosCartelSpawns[pos][0], PablosCartelSpawns[pos][1], PablosCartelSpawns[pos][2]);
+			SetPlayerFacingAngle(i, PablosCartelSpawns[pos][3]);
+
+			SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Boss: I called some of our brothers from the South to help us defend the island.");
+			SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Boss: They will not be here for a few minutes, so we will have to defend the island ourselves...");
+			SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:69420, S:1] Boss: ... until they arrive! Good luck, hermanos.");
+
+			TogglePlayerControllable(i, false);
+			SetTimerEx("Unfreeze", 2000, false, "i", i);
+
+			GangZoneShowForPlayer(i, PABLOS_Zone, 0xFFFFC744);
+			SendClientMessageEx(i, COLOR_ACMD, "[#]{ffffff} Don't leave the Los Pablos island (marked on your radar) or you will start losing health!");
+
+			GiveFugitiveWeapons(i);
+		}
+	}
+	PablosEventStarted = true;
+	KillTimer(SpawnPABLOS_Timer);
+}
+
 
 forward SpawnHD();
 public SpawnHD()
@@ -37961,7 +38340,7 @@ public reEnableCols()
 			}
 			else
 			{
-				if(gameMap != GMAP_PRESIDENT && gameMap != GMAP_HOODDEF)
+				if(gameMap != GMAP_PRESIDENT && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK && gameMap != GMAP_MANSION)
 				{
 					PlayerTextDrawShow(playerid, StartingText[playerid]);
 					if(CollisionCount < 10)
@@ -37985,14 +38364,14 @@ public reEnableCols()
 	if(CollisionCount >= 31)
 	{
 		KillTimer(CollisionTimer);
-		if(gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
+		if(gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK && gameMap != GMAP_MANSION)
 		{
 			foreach(new gv : GameVehicles)
 			{
 				RepairVehicle(gv);
 			}
+			SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}All game vehicles have been fixed and collision has been enabled again.");
 		}
-		SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}All game vehicles have been fixed and collision has been enabled again.");
 	}
 	return 1;
 }
@@ -38443,7 +38822,7 @@ CMD:vfind(playerid, const params[])
 {
 	// needa check gamevehicle for squad members
 	if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
-	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS)
+	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS || gameMap == GMAP_PABLOSATTAK)
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have a vehicle in this event.");
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(!IsValidVehicle(gameVehicle[playerid]))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Your vehicle is destroyed.");
@@ -38738,6 +39117,9 @@ public OnPlayerEnterCheckpoint(playerid)
 		{
 			SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} Use {ffff00}/plant{ffffff} to plant the bomb.");
 		}
+	}
+	if(gameMap == GMAP_PABLOSATTAK){
+		SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} Follow the road to the island. Stay cautious for potential ambushes!");
 	}
     if(gameMap == GMAP_PRESIDENT)
     {
@@ -40332,7 +40714,7 @@ GiveFugitiveWeapons(f)
 	new extraRifleAmmo = PlayerInfo[f][RifleAmmoBought];
 	new extraSniperAmmo = PlayerInfo[f][SniperAmmoBought];
 	new driveGun = 0;
-	if(gameMap != GMAP_HOODDEF)
+	if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 	{
 		if(GameModifier[CHAOS_MODE])
 		{
@@ -40524,7 +40906,7 @@ GiveFugitiveWeapons(f)
 		GivePlayerWeapon(f, 24, 50 + extraDglShotAmmo);
 		GivePlayerWeapon(f, 25, 50 + extraDglShotAmmo);
 		GivePlayerWeapon(f, 29, 100 + extraRifleAmmo);
-		GivePlayerWeapon(f, 30, 200 + extraRifleAmmo);
+		GivePlayerWeapon(f, 31, 300 + extraRifleAmmo);
 		//GivePlayerWeapon(f, 16, 1);	
 		if(gameDriveby)	driveGun = 30;
 	}
@@ -40550,7 +40932,7 @@ GiveCopWeapons(c)
 	new extraRifleAmmo = PlayerInfo[c][RifleAmmoBought];
 	new extraSniperAmmo = PlayerInfo[c][SniperAmmoBought];
 	new driveGun = 0;
-	if(gameMap != GMAP_HOODDEF)
+	if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 	{
 		if(GameModifier[CHAOS_MODE])
 		{
@@ -40738,7 +41120,7 @@ GiveCopWeapons(c)
 		GivePlayerWeapon(c, 24, 50 + extraDglShotAmmo);
 		GivePlayerWeapon(c, 25, 50 + extraDglShotAmmo);
 		GivePlayerWeapon(c, 29, 100 + extraRifleAmmo);
-		GivePlayerWeapon(c, 30, 200 + extraRifleAmmo);
+		GivePlayerWeapon(c, 31, 300 + extraRifleAmmo);
 		if(gameDriveby)	driveGun = 30;
 	}
 	if(driveGun != 0)
@@ -40764,7 +41146,7 @@ public allowCopsToShoot()
 			{
 				if(IsPlayerSpawned(c))
 				{
-				    if(gameMap != GMAP_BANKROB && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Weapons have been given.");
+				    if(gameMap != GMAP_BANKROB && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Weapons have been given.");
 					if(gameMap != GMAP_BOMBS) GiveCopWeapons(c);
 				}
 			}
@@ -40807,7 +41189,7 @@ CMD:gps(playerid)
 {
 	if(!PlayerInfo[playerid][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in copchase!");
 	if(PlayerInfo[playerid][currentTeam] != 1 || playerid == President) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
-	if(gameMap == GMAP_HOODDEF)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use GPS in this event.");
+	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use GPS in this event.");
 	if(GPS[playerid] == true)
 	{
 		GPS[playerid] = false;
@@ -41628,6 +42010,7 @@ CMD:placeroadblock(playerid)
 	if(GetPVarInt(playerid, "RoadblockTime") > gettime()) return SendClientMessageEx(playerid, COLOR_RED, "You must wait atleast 5 seconds when placing another roadblock.");
 	if(PlayerInfo[playerid][InsideTp] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Nice try!");
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
+	if(gameMap == GMAP_PABLOSATTAK || gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	//if(gameMap != GMAP_BANKROB && !PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "You can only place roadblocks in heist maps!");
 	if(PlayerInfo[playerid][Score] < 1500) return SendClientMessageEx(playerid, COLOR_RED, "You must have 1500+ score to use this!");
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You must be onfoot!");
@@ -41742,6 +42125,7 @@ CMD:placespike(playerid)
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(GetTickCount() - gameStartTick < 30000) return SendClientMessageEx(playerid, COLOR_RED, "You can only place tire deflation devices after 30 seconds in the game!");
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You must be onfoot!");
+	if(gameMap == GMAP_PABLOSATTAK || gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(IsPlayerInRangeOfPoint(playerid, 300.0, 1423.7881,-1136.7454,23.9727) && gameMap == GMAP_BANKROB) return SendClientMessageEx(playerid, COLOR_RED, "You cannot place tire deflation devices around this area!");
 	if(PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 500 score to use this.");
 	
@@ -42669,7 +43053,7 @@ public TimeUpdate()
 
 				switch(gameMap)
 				{
-					case GMAP_BANKROB..GMAP_HOODDEF: escapeValue += 2.70;
+					case GMAP_BANKROB..GMAP_PABLOSATTAK: escapeValue += 2.70;
 					default: escapeValue += (longerCopChase == true ? 2.70 : 3.5725);
 				}
 			}
@@ -42700,7 +43084,7 @@ public TimeUpdate()
 						foreach(new c : Cops)
 						{
 							if(TpID != -1) SetPlayerCheckpoint(c, TeleportInfo[TpID][eX], TeleportInfo[TpID][eY], TeleportInfo[TpID][eZ], 2.0);
-						    if(gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive last seen at %s", zone);
+						    if(gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive last seen at %s", zone);
 						}
 				    }
 				}
@@ -42713,7 +43097,7 @@ public TimeUpdate()
 	        }
 	        if(fugitiveShown == true)
 			{
-				if(gameMap != GMAP_PRESIDENT && gameMap != GMAP_HOODDEF)
+				if(gameMap != GMAP_PRESIDENT && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 				{
 					if(GetTickDiff(GetTickCount(), fugitiveShownTick) < 37000 && fugitiveShownTick != 0)
 					{
@@ -42723,6 +43107,7 @@ public TimeUpdate()
 							PlayerTextDrawShow(i, visibleText[i]);
 							SetPlayerColor(i, COLOR_FUGITIVE); 
 							if(gameMap == GMAP_HOODDEF) SetPlayerColor(i, COLOR_BALLAS);
+							if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(i, COLOR_MAFIA);
 							ShowPlayerOnMap(i);
 						}
 					}
@@ -42736,6 +43121,7 @@ public TimeUpdate()
 							PlayerTextDrawHide(i, visibleText[i]);
 							SetPlayerColor(i, COLOR_FUGITIVE);
 							if(gameMap == GMAP_HOODDEF) SetPlayerColor(i, COLOR_BALLAS);
+							if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(i, COLOR_MAFIA);
 							HidePlayerFromMap(i);
 						}
 					}
@@ -42775,12 +43161,14 @@ public OnPlayerStreamIn(playerid, forplayerid)
 	    {
 		    SetPlayerColor(playerid, COLOR_FUGITIVE);
 			if(gameMap == GMAP_HOODDEF) SetPlayerColor(playerid, COLOR_BALLAS);
+			if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(playerid, COLOR_MAFIA);
 			ShowPlayerOnMap(playerid);
 		}
 		if(fugitiveShown == false)
 	    {
 		    SetPlayerColor(playerid, COLOR_FUGITIVE);
 			if(gameMap == GMAP_HOODDEF) SetPlayerColor(playerid, COLOR_BALLAS);
+			if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(playerid, COLOR_MAFIA);
 			HidePlayerFromMap(playerid);
 		}
 	}
@@ -42790,12 +43178,14 @@ public OnPlayerStreamIn(playerid, forplayerid)
 	    {
 		    SetPlayerColor(playerid, COLOR_COP);
 			if(gameMap == GMAP_HOODDEF) SetPlayerColor(playerid, COLOR_GROVE);
+			if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(playerid, COLOR_CARTEL);
 			ShowPlayerOnMap(playerid);
 		}
 		if(GPS[playerid] == false)
 	    {
 		    SetPlayerColor(playerid, COLOR_COP);
 			if(gameMap == GMAP_HOODDEF) SetPlayerColor(playerid, COLOR_GROVE);
+			if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(playerid, COLOR_CARTEL);
 			HidePlayerFromMap(playerid);
 		}
 	}
@@ -42820,12 +43210,14 @@ public OnPlayerStreamOut(playerid, forplayerid)
 	    {
 		    SetPlayerColor(playerid, COLOR_FUGITIVE);
 			if(gameMap == GMAP_HOODDEF) SetPlayerColor(playerid, COLOR_BALLAS);
+			if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(playerid, COLOR_MAFIA);
 			ShowPlayerOnMap(playerid);
 		}
 		if(fugitiveShown == false)
 	    {
 		    SetPlayerColor(playerid, COLOR_FUGITIVE);
 			if(gameMap == GMAP_HOODDEF) SetPlayerColor(playerid, COLOR_BALLAS);
+			if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(playerid, COLOR_MAFIA);
 			HidePlayerFromMap(playerid);
 		}
 	}
@@ -42835,12 +43227,14 @@ public OnPlayerStreamOut(playerid, forplayerid)
 	    {
 		    SetPlayerColor(playerid, COLOR_COP);
 			if(gameMap == GMAP_HOODDEF) SetPlayerColor(playerid, COLOR_GROVE);
+			if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(playerid, COLOR_CARTEL);
 			ShowPlayerOnMap(playerid);
 		}
 		if(GPS[playerid] == false)
 	    {
 		    SetPlayerColor(playerid, COLOR_COP);
 			if(gameMap == GMAP_HOODDEF) SetPlayerColor(playerid, COLOR_GROVE);
+			if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(playerid, COLOR_CARTEL);
 			HidePlayerFromMap(playerid);
 		}
 	}
@@ -45407,7 +45801,7 @@ CMD:snm_debug(playerid, const params[])
 	new mapid;
 	if(sscanf(params, "i", mapid)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] snm_debug (map ID ; /maps ; bank - 34 mansion 35 president 36 bomb 37 hood 38)");
 
-	if(!Iter_Contains(GameMaps, mapid) && (mapid < GMAP_BANKROB && mapid > GMAP_HOODDEF)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} INVALID MAP");
+	if(!Iter_Contains(GameMaps, mapid) && (mapid < GMAP_BANKROB && mapid > GMAP_PABLOSATTAK)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} INVALID MAP");
 
 	nextGameMap = mapid;
 	SendClientMessageToAllEx(COLOR_YELLOW, "[DEBUG] Next map ID set to %d", nextGameMap);
@@ -45466,6 +45860,11 @@ Dialog:EVENT_SELECTION(playerid, response, listitem, inputtext[])
 			nextGameMap = GMAP_HOODDEF; 
 			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Hood Defense{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 		}
+		case 5:
+		{
+			nextGameMap = GMAP_PABLOSATTAK; 
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Los Pablos Attack{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		}		
 		default:{ SendClientMessageEx(playerid, COLOR_RED, "Fatal error (0x69420_FUCK)"); return 1; }
 	}
 
@@ -45498,13 +45897,14 @@ CMD:setevent(playerid)
 		}
 	}	
 
-	static eventsDialog[128] = "";
-	format(eventsDialog, 128, "");
+	static eventsDialog[164] = "";
+	format(eventsDialog, 164, "");
 	strcat(eventsDialog, "{99ff99}Bank Robbery\n");
 	strcat(eventsDialog, "{9999ff}Mansion Raid\n");
 	strcat(eventsDialog, "{faff99}Protect the President\n");
 	strcat(eventsDialog, "{ff9197}Bomb Situation\n");
-	strcat(eventsDialog, "{ff85fb}Hood Defense");
+	strcat(eventsDialog, "{ff85fb}Hood Defense\n");
+	strcat(eventsDialog, "{8442f5}Los Pablos Attack");
 	Dialog_Show(playerid, EVENT_SELECTION, DIALOG_STYLE_LIST, "{ffffff}Events List", eventsDialog, "Select", "Cancel");
 	return 1;
 }
@@ -49497,7 +49897,7 @@ Dialog:TPTOLOC(playerid, response, listitem, inputtext[])
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 1000, false, "d", playerid);
 
-	if(gameMap >= GMAP_BANKROB && gameMap <= GMAP_HOODDEF) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have teleported to the {FF413B}%s{ffffff} event spawn!", GameMap[listitem][Name]);
+	if(gameMap >= GMAP_BANKROB && gameMap <= GMAP_PABLOSATTAK) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have teleported to the {FF413B}%s{ffffff} event spawn!", GameMap[listitem][Name]);
 	else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have teleported to {FF413B}%s{ffffff}!", GameMap[listitem][Name]);
 
 	return 1;
@@ -50829,7 +51229,7 @@ CMD:bombdebug(playerid, const params[])
 	new minmembers;
 	if(sscanf(params, "i", minmembers)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bombdebug [time in seconds] | USED TO ADJUST TIME BEFORE EXPLOSION IN BOMB SITUATION");
 	if(minmembers < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Time must be 100 or higher!");
-	if(gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't do this while Bomb Situation is in progress!");
+	if(gameMap == GMAP_BOMBS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't do this while Bomb Situation is in progress!");
 
 	BOMB_TIME = minmembers;
 	SendAdminMessage(sprintf("Management %s has changed bomb time to %d.", PlayerName(playerid, true), minmembers), 5);
@@ -52282,7 +52682,7 @@ CMD:jammerall(playerid)
 {
 	if(gettime() < JammerCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't use a jammer for the next %d seconds!", JammerCooldown[playerid]-gettime());
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Only fugitives can utilize jammers!");
-	if(gameMap == GMAP_HOODDEF)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer in this event.");
+	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer in this event.");
 	if(Jammer[playerid] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't use this while having a jammer active!");
 	if(PlayerInfo[playerid][Tokens] < 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Jammer for all costs 250 tokens!");
 	if(escapeValue > 60.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer after 60 percentage of game progress.");
@@ -52345,7 +52745,7 @@ CMD:jammer(playerid)
 {
 	if(gettime() < JammerCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't use a jammer for the next %d seconds!", JammerCooldown[playerid]-gettime());
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Only fugitives can utilize jammers!");
-	if(gameMap == GMAP_HOODDEF)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer in this event.");
+	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer in this event.");
 	if(Jammer[playerid] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have a jammer active!");
 	if(PlayerInfo[playerid][Tokens] < 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} A jammer costs 50 tokens!");
 	if(escapeValue > 60.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer after 60 percentage of game progress.");
@@ -57088,7 +57488,7 @@ CMD:mapinfo(playerid)
 {
 	new dick[3000];
 	
-	if(gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF)
+	if(gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 	{
 		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} Your main goal is to escape the police. You can attempt to simply evade them, or you can\n");
 		strcat(dick, "{FFFFFF}attempt to eliminate them. You can enter various interiors throughout San Andreas to barricade yourself.\n\n");
@@ -57139,6 +57539,13 @@ CMD:mapinfo(playerid)
 		strcat(dick, "{FFFFFF}Once the timer reaches zero, you will take over the territory and win the game.");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Hood Defense", dick, "OK", "");		
 	}
+	else if(gameMap == GMAP_PABLOSATTAK){
+		strcat(dick, "{54ccff}MAFIA:{FFFFFF} The Mafia must make their way to Los Pablos island and wipe out all the cartel members in order to take it over.\n");
+		strcat(dick, "{FFFFFF}They have to do it before the round ends, because then the cartel's backup arrives.\n");
+		strcat(dick, "{fff152e}CARTEL:{ffffff} The cartel must defend Los Pablos island from the Mafia until their backup arrives.\n");
+		strcat(dick, "{FFFFFF}They win the game by either killing all mobsters or surviving until round end.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Los Pablos Attack", dick, "OK", "");			
+	}
 	return 1;
 }
 
@@ -57187,6 +57594,13 @@ CMD:nextmap(playerid)
 		strcat(dick, "{FFFFFF}Once the timer reaches zero, you will take over the territory and win the game.");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Hood Defense", dick, "OK", "");		
 	}
+	else if(gameMap == GMAP_PABLOSATTAK){
+		strcat(dick, "{54ccff}MAFIA:{FFFFFF} The Mafia must make their way to Los Pablos island and wipe out all the cartel members in order to take it over.\n");
+		strcat(dick, "{FFFFFF}They have to do it before the round ends, because then the cartel's backup arrives.\n");
+		strcat(dick, "{fff152e}CARTEL:{ffffff} The cartel must defend Los Pablos island from the Mafia until their backup arrives.\n");
+		strcat(dick, "{FFFFFF}They win the game by either killing all mobsters or surviving until round end.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Los Pablos Attack", dick, "OK", "");			
+	}
 	else
 	{
 		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} Your main goal is to escape the police. You can attempt to simply evade them, or you can\n");
@@ -57195,7 +57609,7 @@ CMD:nextmap(playerid)
 		strcat(dick, "{ffffff}You can pit their vehicle to get them off the road. You can also use tools such as (/tracker) which will allow you to track their vehicle.\n");
 		strcat(dick, "{ffffff}You can use the beanbag or taser (deploy by pressing Y or /taser) to help you apprehend suspects who haven't shot yet.");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Copchase", dick, "OK", "");				
-	}
+	}	
 	return 1;
 }
 
