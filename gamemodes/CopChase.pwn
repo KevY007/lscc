@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -572,7 +572,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.8-R1"
+#define SCRIPT_VERSION             			"5.7.8-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -31210,6 +31210,238 @@ RewardBestClan()
 	return 1;
 }
 
+ForceStopGame(){ // ONLY TO BE USED WHEN AN EVENT GLITCHES OUT
+	PablosEventStarted = false;
+	GangZoneHideForAll(PABLOS_Zone);
+	KillTimer(SpawnPABLOS_Timer);
+
+	KillTimer(SpawnHD_Timer);
+	//printf("StopGame ran: StopGame(%d)", reason);
+	if(RoundCount == 3){
+		foreach(new p : Player){
+			if(PlayerInfo[p][Donator] > 0 && TempFugChance[p] != 0.0)
+			{
+				PlayerInfo[p][FugitiveChance] = TempFugChance[p];
+				SendClientMessageEx(p, COLOR_GOLD, "[DONATOR FUG. CHANCE]{ffffff} Your donator fugitive chances (%.2f) have been returned.", TempFugChance[p]);
+				TempFugChance[p] = 0.0;
+			}
+		}
+	}
+
+	gameStatus = 0;
+
+	SaveClans();
+	AreRoadblocksOn = admin_picked_RB;
+	ClearAllSpectators();
+
+	SetActorPos(mvpdude, 1509.1080,-1072.2070,153.1653);
+	SetActorFacingAngle(mvpdude, 359.4649);	
+	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1); // he do be kinda vibin doe
+	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1);
+
+	foreach(new tpid : Teleports)
+	{
+		BarricadedDoor[tpid] = false;
+		HasBeenBarricaded[tpid] = false;
+		DoorBeingRammed[tpid] = false;
+		SetTimerEx("UpdatePickupModel", 2000, false, "ii",tpid, 19198);
+		DestroyDynamic3DTextLabel(BarricadedText[tpid]);
+	}
+
+	for(new i = 0; i < 3; i++)
+	{
+		if(gettime() - adminPosTimer[i] >= 900) // resets /savep
+		{
+			adminPos[i][3] = -69613.0;
+		}
+	}
+
+	KillTimer(robberyTimer);    
+	foreach(new p : Player) if(GetPlayerState(p) != PLAYER_STATE_SPECTATING && !Iter_Contains(DerbyPlayers, p)) SetPlayerTimeEx(p, 12), SetPlayerWeatherEx(p, 0);
+
+	dini_Remove("CrashedPlayers.ini");
+
+	SetWeatherEx(4);
+	SetWorldTimeEx(23);
+	ResetSFGates();
+
+//	DestroyBridgeRoadblocks();
+
+	copsCanEnter = false;
+	copsEnterTimer = false;
+
+	PTP_currentDest = -1;
+
+	gameStatus = 0;
+	escapeValue = 0.0;
+	ResetSpikes();
+	ResetRoadblocks();
+	ResetCorpses();
+	foreach(new vehicleid : GameVehicles)
+	{
+ 		if(IsValidVehicle(vehicleid))
+  		{
+			TrackedCar[vehicleid] = false;
+			CarRadioOn[vehicleid] = false;
+			DestroyDynamicObject(limo_flags[vehicleid][0]);
+			DestroyDynamicObject(limo_flags[vehicleid][1]);
+			DestroyDynamicObject(limo_flags[vehicleid][2]);
+			DestroyDynamicObject(limo_flags[vehicleid][3]);
+  			if(veicolo_callsign_status[vehicleid])
+	  		{
+		  		Delete3DTextLabel(veicolo_callsign_testo[vehicleid]);
+				veicolo_callsign_status[vehicleid] = 0;
+			}
+  			if(Iter_Contains(DerbyVehicles, vehicleid)) continue;
+  			if(Iter_Contains(AdminVehicles, vehicleid)) continue;
+  			if(Iter_Contains(FreeroamVehicles, vehicleid)) continue;
+  			DestroySirens(vehicleid);
+			DestroyVehicleAttachments(vehicleid);
+			DestroyVehicle(vehicleid);
+			if(Iter_Contains(DerbyVehicles, vehicleid)) Iter_Remove(DerbyVehicles, vehicleid);
+			if(Iter_Contains(AdminVehicles, vehicleid)) Iter_Remove(AdminVehicles, vehicleid);
+			if(Iter_Contains(FreeroamVehicles, vehicleid)) Iter_Remove(FreeroamVehicles, vehicleid);
+			if(Iter_Contains(Rentals, vehicleid)) Iter_Remove(Rentals, vehicleid);
+  		}
+	}
+	Iter_Clear(GameVehicles);
+
+	President = -1;
+	ProtectPresidentStage = 0;
+	KillTimer(ProtectPresidentTimer);
+
+	for(new i = 0 ; i < 5 ; i++){GangZoneHideForAll(ProtectPresidentGangZone[i]);}
+	
+	KillTimer(HoodDefenseTimer);
+	KillTimer(HoodTakeoverTimer);
+	HoodDefenseState = 0;
+	HoodDefenseTimeLeft = 110;
+	BallasInGrove = 0;
+
+	KillTimer(HoodDefenseTimer);
+	KillTimer(HoodTakeoverTimer);
+
+	KillTimer(BombSituationTimer);
+	BombPlanted = false;
+	DestroyDynamicObject(BombObject);
+	DestroyDynamic3DTextLabel(BombLabel);
+	BombTime = BOMB_TIME;
+	RealBombPos[0] = 0.0;
+	RealBombPos[1] = 0.0;
+	RealBombPos[2] = 0.0;
+
+	ResetAllTrainRobs();  
+
+	foreach(new i : Player)
+	{
+		KillTimer(PKiller_Timer[i]);
+		JammerCooldown[i] = 0;
+
+		if(PlayerInfo[i][Admin] < 3 && warID[i] == -1)
+		{
+			Masked[i] = false;
+		}
+		if(PlayerInfo[i][InsideTp] != -1)
+		{
+			if(IntRadioOn[PlayerInfo[i][InsideTp]] == true)
+			{
+				StopAudioStreamForPlayer(i);
+			}
+		}
+		if(IsPlayerInAnyVehicle(i))
+		{
+			if(CarRadioOn[GetPlayerVehicleID(i)] == true)
+			{
+				StopAudioStreamForPlayer(i);
+			}
+		}
+
+		WasInCopchase[i] = false;
+		HoldingBomb[i] = false;
+		DefusingBomb[i] = false;
+		beanbagProtection[i] = false;
+		isRobbingTeleport[i] = -1;
+		KillTimer(killWoundedTimer[i]);
+		wasRobbed[i] = false;
+		isRobbingPlayer[i] = -1;
+		isRobbingCar[i] = false;
+		inPainkillerEffect[i] = false;
+		PredictedTeam[i] = -1;
+		HasRequestedCar[i] = false;
+		boughtPara[i] = false;
+		BallasEnteredGrove[i] = false;
+		IsOutOfTerritory[i] = false;
+		PlayerInfo[i][DefuseKits] = 0;
+		Jammer[i] = false;
+		KillTimer(JammerTimer[i]);
+		KillTimer(shotTagTimer[i]);
+		TrackerBullets[i] = 0;
+		Tracker[i] = false;
+		SetWantedLevel(i, 0);
+		isPlayerSwimming[i] = false;
+		SetPlayerSkillLevel(i, WEAPONSKILL_SHOTGUN, 9999);
+		beingCuffed[i] = -1;
+		playerWounded[i] = 0;
+		ReviveStageCount[i] = -1;
+		canPlayaGetFinished[i] = false;
+		beingDragged[i] = -1;
+		beingRevived[i] = -1;
+		selfReviving[i] = false;
+		isReviving[i] = false;
+		isHotwiring[i] = false;
+		Update3DTextLabelText(PlayerInfo[i][injuryTag], COLOR_GOLD, " ");
+		Update3DTextLabelText(PlayerInfo[i][hasShotTag], COLOR_GOLD, " ");
+		PlayerInfo[i][InsideTp] = -1;
+		DisablePlayerCheckpoint(i);
+		if(IsValidLineSegment(Rope[i])) DestroyLineSegment(Rope[i]);
+	    Rappel[i] = 0;
+	    BeanbagBullets[i] = 0;
+
+		KillTimer(reviveTextTimer[i]);
+		ReviveStageCount[i] = -1;
+
+	    IsRappelling[i] = 0;
+	    KillTimer(LandingChecker[i]);
+
+
+ 		if(PlayerInfo[i][LoggedIn] == true)
+   		{
+			if(PlayerInfo[i][inGame] == true)
+			{
+				foreach(new p : Player)
+			    {
+			    	if(GetPlayerState(p) == PLAYER_STATE_SPECTATING)
+			    	{
+			    		if(gSpectateID[p] == i)
+			    		{
+			    			if(gSpectateType[p] == SPEC_TYPE_PLAYER || gSpectateType[p] == SPEC_TYPE_VEHICLE)
+			    			{
+				    			TogglePlayerSpectating(p, false);
+								gSpectateID[p] = INVALID_PLAYER_ID;
+								gSpectateType[p] = SPEC_TYPE_NONE;
+								PlayerInfo[p][inGame] = false;
+								new spawnLoc = random(2);
+								SetSpawnInfo(p, 0, PlayerInfo[p][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+								SpawnPlayer(p);
+							}
+			    		}
+			    	}
+			    }
+			    GPS[i] = false;
+			    PlayerInfo[i][inGame] = false;
+			    PlayerInfo[i][currentTeam] = 0;
+			    if(Iter_Contains(Cops, i)) Iter_Remove(Cops, i);
+			    if(Iter_Contains(Fugitives, i)) Iter_Remove(Fugitives, i);
+
+				SetPlayerTeam(i, 0);
+			    
+				SetPlayerPos(i, FREEROAM_SPAWN_X, FREEROAM_SPAWN_Y, FREEROAM_SPAWN_Z);
+				SpawnPlayer(i);
+			}
+		}
+	}
+}
+
 StopGame(reason)
 {
 	PablosEventStarted = false;
@@ -31459,7 +31691,7 @@ StopGame(reason)
 				//PrisonBreakVehicle = CreateVehicle(563, 1763.4878, -1539.2356, 10.0754, 147.3366, 0, 0, -1, 0);
 				//PrisonBreakActor = CreateActor(273, 1766.1678, -1541.4501, 9.3946, 216.8623);
 				//ApplyActorAnimation(PrisonBreakActor, "ON_LOOKERS", "wave_loop", 4.1, 1, 0, 0, 1, 0);
-				SetTimerEx("StopGameEx", 5000, false, "d", reason);
+				//SetTimerEx("StopGameEx", 5000, false, "d", reason);
 				foreach(new i : Player)
 				{
 					if(!PlayerInfo[i][inGame]) continue;
@@ -37812,10 +38044,10 @@ public SpawnPABLOS(){
 	foreach(new i : Player){
 
 		PlayAudioStreamForPlayer(i, "https://www.iradeo.com/stream/165878.pls");
-
-		SetCameraBehindPlayer(i);
-		pos = random(9);
+		SetCameraBehindPlayer(i);		
 		if(PlayerInfo[i][currentTeam] == 2){ // MAFIA = ATTACKER
+
+			pos = random(9);
 			if(spawnInCity){
 				SetPlayerPos(i, PablosMafiaSpawnsLS[pos][0], PablosMafiaSpawnsLS[pos][1], PablosMafiaSpawnsLS[pos][2]);
 				SetPlayerFacingAngle(i, PablosMafiaSpawnsLS[pos][3]);
@@ -37854,6 +38086,9 @@ public SpawnPABLOS(){
 			SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:1337, S:1] Godfather: If their backup arrives before we wipe out the island, we will be overwhelmed. Hurry!");
 		}
 		else if(PlayerInfo[i][currentTeam] == 1){ // CARTEL = DEFENDER
+
+			pos = random(19);
+
 			SetPlayerPos(i, PablosCartelSpawns[pos][0], PablosCartelSpawns[pos][1], PablosCartelSpawns[pos][2]);
 			SetPlayerFacingAngle(i, PablosCartelSpawns[pos][3]);
 
@@ -42834,6 +43069,14 @@ public TimeUpdate()
 	{
 	    foreach(new p : Fugitives)
 	    {
+			if((PlayerInfo[p][currentTeam] != 2 || PlayerInfo[p][inGame] == false) && PlayerInfo[p][LoggedIn] == true){
+				Iter_SafeRemove(Fugitives, p, p);
+
+				ForceToLobby(p);
+				SendClientMessageEx(p, COLOR_ACMD, "SERVER: The server has detected a bug with you and returned you to the lobby.");
+				SendClientMessageEx(p, COLOR_ACMD, "SERVER: If this is a bug, please contact the developers ASAP.");
+			}
+
 	        if(IsPlayerConnected(p) && IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == true && SpecPlayer[p][PutBack] == false)
 	        {
 				//printf("TimeUpdate(): Running loop on Fugitives, fugitive count incremented for ID %d", p);
@@ -42872,6 +43115,15 @@ public TimeUpdate()
 
 	    foreach(new p : Cops)
 	    {
+
+			if((PlayerInfo[p][currentTeam] != 1 || PlayerInfo[p][inGame] == false) && PlayerInfo[p][LoggedIn] == true){
+				Iter_SafeRemove(Cops, p, p);
+
+				ForceToLobby(p);
+				SendClientMessageEx(p, COLOR_ACMD, "SERVER: The server has detected a bug with you and returned you to the lobby.");
+				SendClientMessageEx(p, COLOR_ACMD, "SERVER: If this is a bug, please contact the developers ASAP.");
+			}
+
             if(IsPlayerConnected(p) && IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == true && SpecPlayer[p][PutBack] == false)
             {
 				//printf("TimeUpdate(): Running loop on Cops, cop count incremented for ID %d", p);
@@ -47398,7 +47650,13 @@ CMD:game(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new option[256], par[64];
-	if(sscanf(params, "s[256]S()[64]", option, par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] game <start/stop/driveby/team(bal)ance/ooc/autostart/freeze>");
+	if(sscanf(params, "s[256]S()[64]", option, par))
+	{
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] game <start/stop/driveby/team(bal)ance/ooc/autostart/freeze>");
+		SendClientMessageEx(playerid, COLOR_USAGE, "/game forcestop -> Forcefully stops the game. USE ONLY IF COPCHASE ROUNDS AREN'T STARTING DUE TO A BUG!");
+		SendClientMessageEx(playerid, COLOR_USAGE, "If the copchase is bugged, you can use /game forcestop, but please, before doing that use {ffff00}/checkteamiterators{ffffff} and send it to devs.");
+		return 1;
+	}
 	if(!strcmp(option, "start"))
 	{
 		if(gameStatus == 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do this right now!");
@@ -47409,6 +47667,15 @@ CMD:game(playerid, const params[])
 
 		LogInstant("Game", "Server", "%s Force game start attempt by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
+	else if(!strcmp(option, "forcestop"))
+	{
+		if(gameStatus == 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do this right now!");
+
+		if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	    ForceStopGame();
+		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been force-stopped by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		LogInstant("Game", "Server", "%s Force game stop attempt by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	}	
 	else if(!strcmp(option, "stop"))
 	{
 		if(gameStatus == 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do this right now!");
@@ -47416,7 +47683,7 @@ CMD:game(playerid, const params[])
 		if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	    if(StopGame(3)) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been stopped by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		else SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Couldn't stop the copchase! Is one even started?");
-		LogInstant("Game", "Server", "%s Force game stop attempt by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		LogInstant("Game", "Server", "%s Game stop attempt by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "teambalance") || !strcmp(option, "bal"))
 	{
@@ -51009,6 +51276,22 @@ CMD:sexdick(playerid){
 	return 1;
 }*/
 
+CMD:checkteamiterators(playerid){
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Not authorized.");
+
+	foreach(new i : Cops){
+		SendClientMessageEx(playerid, COLOR_BLUE, "[%d] %s", i, PlayerName(i, false, false));
+	}
+	foreach(new i : Fugitives){
+		SendClientMessageEx(playerid, COLOR_RED, "[%d] %s", i, PlayerName(i, false, false));
+	}
+
+	SendClientMessageEx(playerid, COLOR_ACMD, "ITERATOR 'Cops' has %d elements.", Iter_Count(Cops));
+	SendClientMessageEx(playerid, COLOR_ACMD, "ITERATOR 'Fugitives' has %d elements.", Iter_Count(Fugitives));
+
+	return 1;
+}
+
 CMD:acmds(playerid)
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -51811,18 +52094,13 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Added {ffff00}PING LIMITER{ffffff}, players who have ping higher than 350 will get kicked after 3 warnings.\n");
-    strcat(update, "{00FF00}[+]{ffffff} A new DM arena - {ffff00}Pleasure Domes [INSANE DAMAGE]{FFFFFF}.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Four new skins by stojakovic.\n");
-	strcat(update, "{00FF00}[+]{ffffff} An alias (/rev) for command (/revive).\n");
-	strcat(update, "{00FF00}[+]{ffffff} A new tag \"No-lifer\" for 40000 score.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug in some events where it would say \"No deathmatching\" or \"Enemy has to shoot first\".\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where you couldn't cancel any action while using a painkiller.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Added a new event - {ffff00}LOS PABLOS ATTACK{ffffff} - similar to Hood Defense.\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed custom vehicle damages.\n");
 
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "{FF7F00}Staff changelog\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Fixed commands and deaths logs (next page issue).\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added /checkteamiterators.\n");
 	}
  
 

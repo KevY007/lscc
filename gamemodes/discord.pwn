@@ -670,6 +670,30 @@ DISCORD:unjail(DCC_Channel: channel, DCC_User: author, const params[])
 	return 1;
 }
 
+DISCORD:checkteamiterators(DCC_Channel: channel, DCC_User: author, const params[]){
+
+    if(DCC_FindChannelByName(CHAN_STAFF) != channel)
+        return 1;
+
+    new user[46];
+    DCC_GetUserName(author, user);
+
+	new teamList[1024];
+
+	foreach(new i : Cops){
+		strcat(teamList, sprintf(("COP[%d] %s \n", i, PlayerName(i, false, false))));
+	}
+	foreach(new i : Fugitives){
+		strcat(teamList, sprintf("FUGI[%d] %s \n", i, PlayerName(i, false, false)));
+	}
+	DCC_SendChannelMessage(channel, teamList);
+
+	DCC_SendChannelMessage(channel, sprintf("ITERATOR 'Cops' has %d elements.", Iter_Count(Cops)));
+	DCC_SendChannelMessage(channel, sprintf("ITERATOR 'Fugitives' has %d elements.", Iter_Count(Fugitives)));
+
+	return 1;
+}
+
 DISCORD:game(DCC_Channel: channel, DCC_User: author, const params[])
 {
     if(DCC_FindChannelByName(CHAN_STAFF) != channel)
@@ -696,6 +720,14 @@ DISCORD:game(DCC_Channel: channel, DCC_User: author, const params[])
 
 	    if(StopGame(3)) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been stopped by [DC] %s.", user));
 		else DCC_SendChannelMessage(channel, "**[!] Couldn't stop the copchase! Is one even in progress?**");
+		LogInstant("Game", "Server", "%s Game stop attempt by [DC] %s.", TimeDate(), user);		
+	}
+	else if(!strcmp(option, "forcestop"))
+	{
+		if(gameStatus == 3) return DCC_SendChannelMessage(channel, "**[!] You can't do this right now!**");
+
+	    ForceStopGame();
+		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been force-stopped by [DC] %s.", user));
 		LogInstant("Game", "Server", "%s Force game stop attempt by [DC] %s.", TimeDate(), user);		
 	}
 	else if(!strcmp(option, "autostart"))
