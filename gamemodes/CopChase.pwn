@@ -37961,7 +37961,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	CallElevator(-1, 0);
 
 	#if defined dcconnector_included
-	SendDCByName(CHAN_STAFF, "> Copchase has started in %s. %d Fugitives & %d Cops.", GameMap[gameMap][Name], Iter_Count(Fugitives), Iter_Count(Cops));
+	if(gameMap < GMAP_BANKROB || gameMap > GMAP_PABLOSATTAK)
+		SendDCByName(CHAN_STAFF, "> Copchase has started in %s. %d Fugitives & %d Cops.", GameMap[gameMap][Name], Iter_Count(Fugitives), Iter_Count(Cops));
 	#endif
 	return 1;
 }
@@ -38102,6 +38103,8 @@ public SpawnPABLOS(){
 			GangZoneShowForPlayer(i, PABLOS_Zone, 0xFFFFC744);
 			SendClientMessageEx(i, COLOR_ACMD, "[#]{ffffff} Don't leave the Los Pablos island (marked on your radar) or you will start losing health!");
 
+			GPS[i] = false;
+			cmd_gps(i);
 			GiveFugitiveWeapons(i);
 		}
 	}
@@ -41424,13 +41427,14 @@ CMD:gps(playerid)
 {
 	if(!PlayerInfo[playerid][inGame]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in copchase!");
 	if(PlayerInfo[playerid][currentTeam] != 1 || playerid == President) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
-	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use GPS in this event.");
+	if(gameMap == GMAP_HOODDEF || (gameMap == GMAP_PABLOSATTAK && PablosEventStarted == true))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use GPS in this event.");
 	if(GPS[playerid] == true)
 	{
 		GPS[playerid] = false;
 		SendClientMessageEx(playerid, COLOR_RED, "GPS has been turned OFF.");
 		SetPlayerColor(playerid, COLOR_COP);
 		if(gameMap == GMAP_HOODDEF) SetPlayerColor(playerid, COLOR_GROVE);
+		if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(playerid, COLOR_CARTEL);
 		HidePlayerFromMap(playerid);
 		UpdatePlayerVariable(playerid);
 	}
@@ -41440,6 +41444,7 @@ CMD:gps(playerid)
 	    SendClientMessageEx(playerid, COLOR_GREEN, "GPS has been turned ON.");
 	    SetPlayerColor(playerid, COLOR_COP);
 		if(gameMap == GMAP_HOODDEF) SetPlayerColor(playerid, COLOR_GROVE);
+		if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(playerid, COLOR_CARTEL);
 	    ShowPlayerOnMap(playerid);
 	    UpdatePlayerVariable(playerid);
 	}
