@@ -43074,14 +43074,6 @@ public TimeUpdate()
 	{
 	    foreach(new p : Fugitives)
 	    {
-			if((PlayerInfo[p][currentTeam] != 2 || PlayerInfo[p][inGame] == false) && PlayerInfo[p][LoggedIn] == true){
-				Iter_SafeRemove(Fugitives, p, p);
-
-				ForceToLobby(p);
-				SendClientMessageEx(p, COLOR_ACMD, "SERVER: The server has detected a bug with you and returned you to the lobby.");
-				SendClientMessageEx(p, COLOR_ACMD, "SERVER: If this is a bug, please contact the developers ASAP.");
-			}
-
 	        if(IsPlayerConnected(p) && IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == true && SpecPlayer[p][PutBack] == false)
 	        {
 				//printf("TimeUpdate(): Running loop on Fugitives, fugitive count incremented for ID %d", p);
@@ -43120,15 +43112,6 @@ public TimeUpdate()
 
 	    foreach(new p : Cops)
 	    {
-
-			if((PlayerInfo[p][currentTeam] != 1 || PlayerInfo[p][inGame] == false) && PlayerInfo[p][LoggedIn] == true){
-				Iter_SafeRemove(Cops, p, p);
-
-				ForceToLobby(p);
-				SendClientMessageEx(p, COLOR_ACMD, "SERVER: The server has detected a bug with you and returned you to the lobby.");
-				SendClientMessageEx(p, COLOR_ACMD, "SERVER: If this is a bug, please contact the developers ASAP.");
-			}
-
             if(IsPlayerConnected(p) && IsPlayerSpawned(p) && PlayerInfo[p][LoggedIn] == true && PlayerInfo[p][inGame] == true && SpecPlayer[p][PutBack] == false)
             {
 				//printf("TimeUpdate(): Running loop on Cops, cop count incremented for ID %d", p);
