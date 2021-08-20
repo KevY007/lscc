@@ -12360,6 +12360,8 @@ bool:IsTrainRobGood(playerid){
 
 public OnGameModeInit()
 {
+	Database = mysql_connect(MYSQL_HOSTNAME, MYSQL_USERNAME, MYSQL_PASSWORD, MYSQL_DATABASE);
+
 	MapAndreas_Init(MAP_ANDREAS_MODE_FULL);
 	CA_Init();
 
@@ -12525,8 +12527,7 @@ public OnGameModeInit()
 		}
 	}
 	#endif
-
-	Database = mysql_connect(MYSQL_HOSTNAME, MYSQL_USERNAME, MYSQL_PASSWORD, MYSQL_DATABASE);
+	
     if(Database == MYSQL_INVALID_HANDLE || mysql_errno(Database) != 0)
     {
         print("\n------------------------------------------");
@@ -12725,7 +12726,7 @@ public OnGameModeInit()
 				`WarWins` int(11) NOT NULL DEFAULT '0', \
 				PRIMARY KEY (`ID`))", false);
 
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `codes` ( \
+		/*mysql_query(Database, "CREATE TABLE IF NOT EXISTS `codes` ( \
 				`ID` int(11) AUTO_INCREMENT, \
 				`Code` char(19) NOT NULL, \
 				`RewardType` int(10) NOT NULL, \
@@ -12739,7 +12740,7 @@ public OnGameModeInit()
 				`DistanceMultiplier` FLOAT NOT NULL DEFAULT '1', \
 				`HeadAddon` FLOAT NOT NULL DEFAULT '10', \
 				`LimbsAddon` FLOAT NOT NULL DEFAULT '-5', \
-				`beanbagDist` FLOAT NOT NULL DEFAULT '0'", false);
+				`beanbagDist` FLOAT NOT NULL DEFAULT '0'", false);*/
 
         mysql_query(Database, "CREATE TABLE IF NOT EXISTS `IPWhitelist` ( \
         		`Note` char(127) NOT NULL, \
@@ -58153,7 +58154,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "RoundsPlayed", PlayerInfo[playerid][RoundsPlayed]);
 		cache_get_value_name_int(0, "PistolKills", PlayerInfo[playerid][PistolKills]);
 		cache_get_value_name_int(0, "ShotgunKills", PlayerInfo[playerid][ShotgunKills]);
-		cache_get_value_name_int(0, "SmgKills", PlayerInfo[playerid][SMGKills]);
+		cache_get_value_name_int(0, "SMGKills", PlayerInfo[playerid][SMGKills]);
 		cache_get_value_name_int(0, "RifleKills", PlayerInfo[playerid][RifleKills]);
 		cache_get_value_name_int(0, "SniperKills", PlayerInfo[playerid][SniperKills]);
 		cache_get_value_name_int(0, "BombKills", PlayerInfo[playerid][BombKills]);
