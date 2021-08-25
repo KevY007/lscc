@@ -300,6 +300,10 @@ new bool:IsRewardShown[MAX_PLAYERS];
 
 new bool:ExperimentalDamageShit = false;
 
+// SPEC KILLER
+new LookAtKiller[MAX_PLAYERS];
+new bool:LookingAtKiller[MAX_PLAYERS];
+new LookAtKillerTimer[MAX_PLAYERS];
 
 // ANTI FAKE KILL
 new FakeKillCheckTimer[MAX_PLAYERS]; 
@@ -15140,6 +15144,8 @@ ForceToLobby(playerid)
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Lobby");
 	inDM[playerid] = -1;
 
+	SetCameraBehindPlayer(playerid);
+
 	if(inRace[playerid] > -1)
 	{
 		DestroyVehicle(RaceVeh[playerid]);
@@ -15309,6 +15315,8 @@ CMD:lobby(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Auto Join has been turned {00FF33}ON{FFFFFF}.");
 
 	HidePlayerRewards(playerid);
+
+	SetCameraBehindPlayer(playerid);
 
 	inDM[playerid] = -1;
 
@@ -18258,6 +18266,10 @@ public CheckTrainDriver(npcid, trainid){
 
 public OnPlayerConnect(playerid)
 {
+	LookAtKiller[playerid] = -1;
+	LookingAtKiller[playerid] = false;
+	KillTimer(LookAtKillerTimer[playerid]);
+
 	changeLSCCIntroPic();
 	if(strfind("ugbase", PlayerName(playerid), false) != -1) Kick(playerid); // to prevent these ugbase dumbasses frome entering
 
@@ -19742,6 +19754,10 @@ public OnPlayerDisconnect(playerid, reason)
 	mysql_tquery(Database, lchQuery2);
 	// ------------------------------------------------------------
 
+	LookAtKiller[playerid] = -1;
+	LookingAtKiller[playerid] = false;
+	KillTimer(LookAtKillerTimer[playerid]);
+
 	KillTimer(TrainDriverTimer[playerid]);
 
 	if(Lagged[playerid] == true) KillTimer(laggyTimer[playerid]);
@@ -20567,6 +20583,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								SendClientMessageEx(playerid, COLOR_GREEN, "[REVIVE]{FFFFFF} You've received 50 tokens for reviving your teammate. (%s)", PlayerName(target));
 								SendClientMessageEx(target, COLOR_GREEN, "[REVIVE]{FFFFFF} You have received your weapon loadout back!");
 								GameTextForPlayer(target, "~b~You were revived", 3000, 4);
+								SetCameraBehindPlayer(target);
 								BodypartHits[target][6] += 69; // to prevent them getting revived again
 								SetPlayerChatBubble(target, "(( PLAYER HAS BEEN REVIVED ))", COLOR_YELLOW, 20.0, 3000);	
 								Update3DTextLabelText(PlayerInfo[target][injuryTag], COLOR_GOLD, " "); 
@@ -24526,6 +24543,76 @@ public CrouchCheck(playerid) {
 	return 1;
 }
 
+forward OnPlayerLookAtKiller(playerid, Float:cx, Float:cy, Float:cz);
+public OnPlayerLookAtKiller(playerid, Float:cx, Float:cy, Float:cz){
+	new killer = LookAtKiller[playerid];
+	if(!IsPlayerConnected(killer) || playerWounded[killer] > 0 || !PlayerInfo[killer][inGame] || !PlayerInfo[playerid][inGame] || playerWounded[playerid] == 0){
+		LookAtKiller[playerid] = -1;
+		KillTimer(LookAtKillerTimer[playerid]);
+		LookingAtKiller[playerid] = false;
+		return 1;
+	}
+	LookingAtKiller[playerid] = true;
+	LookAtKiller[playerid] = killer;
+	KillTimer(LookAtKillerTimer[playerid]);
+
+	LookAtKillerTimer[playerid] = SetTimerEx("UpdateKillerLookAt", 25, false, "ifff", playerid, cx, cy, cz);
+	SetTimerEx("StopLookingAtKiller", 10000, false, "i", playerid);
+	return 1;
+}
+
+forward UpdateKillerLookAt(playerid, Float:cx, Float:cy, Float:cz);
+public UpdateKillerLookAt(playerid, Float:cx, Float:cy, Float:cz)
+{
+	if(PlayerInfo[playerid][inGame] == true)
+	{
+		if(playerWounded[playerid] > 0)
+		{
+			if(LookingAtKiller[playerid] && LookAtKiller[playerid] != -1)
+			{
+				if(IsPlayerConnected(LookAtKiller[playerid]) && PlayerInfo[LookAtKiller[playerid]][inGame] == true){
+					if(PlayerInfo[LookAtKiller[playerid]][InsideTp] == PlayerInfo[playerid][InsideTp])
+					{
+						new Float:targPos[3];
+						GetPlayerPos(LookAtKiller[playerid], targPos[0], targPos[1], targPos[2]);
+						InterpolateCameraLookAt(playerid, cx, cy, cz, targPos[0], targPos[1], targPos[2], 250, CAMERA_MOVE);
+
+						LookAtKillerTimer[playerid] = SetTimerEx("UpdateKillerLookAt", 25, false, "ifff", playerid, targPos[0], targPos[1], targPos[2]);
+					}
+					else{
+						LookingAtKiller[playerid] = false;
+						StopLookingAtKiller(playerid);
+					}
+				}
+				else{
+					LookingAtKiller[playerid] = false;
+					StopLookingAtKiller(playerid);
+				}
+			}
+			else{
+				LookingAtKiller[playerid] = false;
+				StopLookingAtKiller(playerid);				
+			}
+		}
+	}
+}
+
+forward StopLookingAtKiller(playerid);
+public StopLookingAtKiller(playerid){
+
+	if(!PlayerInfo[playerid][inGame] || playerWounded[playerid] == 0){
+		LookAtKiller[playerid] = -1;
+		KillTimer(LookAtKillerTimer[playerid]);
+		LookingAtKiller[playerid] = false;
+		return 1;
+	}
+
+	SetCameraBehindPlayer(playerid);
+	LookAtKiller[playerid] = -1;
+	KillTimer(LookAtKillerTimer[playerid]);
+	LookingAtKiller[playerid] = false;
+	return 1;	
+}
 
 public OnPlayerUpdate(playerid)
 {
@@ -32077,6 +32164,10 @@ StopGame(reason)
 		KillTimer(PKiller_Timer[i]);
 		JammerCooldown[i] = 0;
 
+		if(LookAtKiller[i] != -1 || LookingAtKiller[i] == true){
+			SetCameraBehindPlayer(i);
+		}
+
 		if(MVP_id == INVALID_PLAYER_ID) // if no one is picked as MVP yet set first player to be MVP
 		{
 			MVP_id = i;
@@ -34211,6 +34302,14 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				}
 				
 			}
+
+			new Float:dPos[3];
+			new Float:kPos[3];
+			GetPlayerPos(damagedid, dPos[0], dPos[1], dPos[2]);
+			GetPlayerPos(playerid, kPos[0], kPos[1], kPos[2]);
+			InterpolateCameraLookAt(damagedid, dPos[0], dPos[1], dPos[2], kPos[0], kPos[1], kPos[2], 3100, CAMERA_MOVE);
+			LookAtKiller[damagedid] = playerid;
+			LookAtKillerTimer[damagedid] = SetTimerEx("OnPlayerLookAtKiller", 3200, false, "ifff", damagedid, dPos[0], dPos[1], dPos[2]);
 
 			if(hitmarkerDisplay == true)
 			{
@@ -38819,6 +38918,7 @@ public selfRevive(id, bool:donor_heal)
 	BodypartHits[id][5]  = 0;
 	BodypartHits[id][4]  = 0;
 	canSelfRevive[id] = false;
+	SetCameraBehindPlayer(id);
 	selfReviving[id] = false;
 	for(new i = 0; i < 10; i++)
 	{
@@ -49965,6 +50065,8 @@ CMD:arevive(playerid, const params[])
 	SetPlayerChatBubble(target, "(( PLAYER REVIVED BY ADMIN ))", COLOR_YELLOW, 20.0, 3000);	
 	SendAdminMessage(sprintf("%s %s has revived %s .", AdminLevelName(playerid), PlayerName(playerid), PlayerName(target)));
 	Update3DTextLabelText(PlayerInfo[target][injuryTag], COLOR_GOLD, " "); 
+
+	SetCameraBehindPlayer(target);
 
 	if(PlayerInfo[target][hasShot]){ 
 		if(!HideAllLabels)
