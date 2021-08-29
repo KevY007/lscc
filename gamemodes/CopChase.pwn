@@ -13099,7 +13099,7 @@ public OnGameModeInit()
 	
 	// making sure in case server crashed to clear all launcher shit
 	mysql_tquery(Database, "UPDATE `Accounts` SET `UsingLauncher` = 0");
-	mysql_tquery(Database, "CALL `ClearFolderData`(':::all:::')");
+	//mysql_tquery(Database, "CALL `ClearFolderData`(':::all:::')");
 
 	mysql_tquery(Database, "SET SQL_SAFE_UPDATES = 0;");
 
@@ -19747,11 +19747,11 @@ public OnPlayerEditAttachedObject( playerid, response, index, modelid, boneid,
 public OnPlayerDisconnect(playerid, reason)
 {
 	// MAKING SURE TO DISABLE 'USING LAUNCHER' WHEN THEY DISCONNECT
-	static lchQuery[64], lchQuery2[64];
+	/*static lchQuery[64], lchQuery2[64];
 	mysql_format(Database, lchQuery, sizeof(lchQuery), "CALL `SetUsingLauncher`('%e', 0)", PlayerInfo[playerid][NameBeforeHide]);
 	mysql_tquery(Database, lchQuery);
 	mysql_format(Database, lchQuery2, sizeof(lchQuery2), "CALL `ClearFolderData`('%e')", PlayerInfo[playerid][NameBeforeHide]);
-	mysql_tquery(Database, lchQuery2);
+	mysql_tquery(Database, lchQuery2);*/
 	// ------------------------------------------------------------
 
 	LookAtKiller[playerid] = -1;
