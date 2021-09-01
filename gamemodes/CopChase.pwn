@@ -576,7 +576,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.8-R2"
+#define SCRIPT_VERSION             			"5.7.9"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -1630,6 +1630,11 @@ new Float:EventHP = 0.0;
 new Float:EventAR = 0.0;
 new EventPrize = 0;
 new EventCountdown = 10;
+
+new Iterator:CustomEventPlayers<MAX_PLAYERS>;
+new CustomEventStatus = 0; // 0 - none | 1 - joinable | 2 - started
+new CustomEventName[32];
+new Float:CustomEventSpawn[3];
 
 enum eClanWarriorData
 {
@@ -12362,12 +12367,24 @@ bool:IsTrainRobGood(playerid){
 	return true;
 }
 
+ResetCustomEvent(){
+	CustomEventSpawn[0] = 0.0;
+	CustomEventSpawn[1] = 0.0;
+	CustomEventSpawn[2] = 0.0;
+	format(CustomEventName, 32, "n/a");
+	CustomEventStatus = 0;
+	Iter_Clear(CustomEventPlayers);
+}
+
 public OnGameModeInit()
 {
 	Database = mysql_connect(MYSQL_HOSTNAME, MYSQL_USERNAME, MYSQL_PASSWORD, MYSQL_DATABASE);
 
 	MapAndreas_Init(MAP_ANDREAS_MODE_FULL);
 	CA_Init();
+
+	CustomEventStatus = 0;
+	Iter_Clear(CustomEventPlayers);
 
 	PablosEventStarted = false;
 	HideAllLabels = false;
@@ -13297,6 +13314,7 @@ CMD:sendalltolobby(playerid, const params[])
 		SetSpawnInfo(id, 0, PlayerInfo[id][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 		SpawnPlayer(id);
 	}
+	ResetCustomEvent();
 	SendAdminMessage(sprintf("%s sent all players to lobby.", PlayerName(playerid, true)));
 	return 1;
 }
@@ -13498,7 +13516,7 @@ CMD:pulsate(playerid, const params[])
 }
 CMD:givegun(playerid, const params[])
 {
-    if(PlayerInfo[playerid][Admin] < 3) 
+    if(PlayerInfo[playerid][Admin] < 2) 
 	{
 		if(PlayerInfo[playerid][inGame] == true)
 		{
@@ -14326,10 +14344,12 @@ CMD:sendtolobby(playerid, const params[])
 	}
 
 	inRace[id] = -1;
+	Iter_SafeRemove(CustomEventPlayers, id, id);
 	TogglePlayerSpectating(id, false);
 	gSpectateID[id] = INVALID_PLAYER_ID;
 	gSpectateType[id] = SPEC_TYPE_NONE;
 	new spawnLoc = random(2);
+	SetPlayerColor(id, 0xFFFFFFFF);
 	SetSpawnInfo(id, 0, PlayerInfo[id][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(id);
     SendAdminMessage(sprintf("%s sent %s to lobby", PlayerName(playerid, true), PlayerName(id, true)));
@@ -15128,6 +15148,11 @@ CMD:exitparkour(playerid, const params[]) return cmd_lobby(playerid, params);
 
 ForceToLobby(playerid)
 {
+	if(Iter_Contains(CustomEventPlayers, playerid)){
+		Iter_SafeRemove(CustomEventPlayers, playerid, playerid);
+	}
+
+	SetPlayerColor(playerid, 0xFFFFFFFF);
 	if(IsPlayerInAnyVehicle(playerid) && Iter_Contains(DerbyPlayers, playerid)) 
 	{
 		new vehicleid = GetPlayerVehicleID(playerid);
@@ -15249,6 +15274,7 @@ CMD:lobby(playerid, const params[])
 {
 	//if(Iter_Contains(Fugitives, playerid) && playerWounded[playerid] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't do this right now.");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
+	if(Iter_Contains(CustomEventPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are in a custom event - use {ffff00}/eleave{ffffff} first!");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(beingCuffed[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while being cuffed!");
 	if(Iter_Contains(Fugitives, playerid) && playerTazed[playerid] == true && playerWounded[playerid] == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot do this while tazed/beanbagged.");
@@ -15426,6 +15452,7 @@ CMD:lobby(playerid, const params[])
 CMD:freeroam(playerid, const params[])
 {
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
+	if(Iter_Contains(CustomEventPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are in a custom event - use {ffff00}/eleave{ffffff} first!");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a clan war!!!");
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
     if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
@@ -15686,6 +15713,7 @@ ToggleRaceTextdraws(playerid, bool:on)
 CMD:race(playerid)
 {
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
+	if(Iter_Contains(CustomEventPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are in a custom event - use {ffff00}/eleave{ffffff} first!");
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
     if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
@@ -15717,6 +15745,7 @@ CMD:race(playerid)
 CMD:dm(playerid, const params[])
 {
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
+	if(Iter_Contains(CustomEventPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are in a custom event - use {ffff00}/eleave{ffffff} first!");
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
     if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
@@ -19754,6 +19783,14 @@ public OnPlayerDisconnect(playerid, reason)
 	mysql_tquery(Database, lchQuery2);*/
 	// ------------------------------------------------------------
 
+	if(Iter_Contains(CustomEventPlayers, playerid)){
+		Iter_SafeRemove(CustomEventPlayers, playerid, playerid);
+
+		foreach(new i : CustomEventPlayers){
+			SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has disconnected and been removed from the event.", PlayerName(playerid));
+		}
+	}
+
 	LookAtKiller[playerid] = -1;
 	LookingAtKiller[playerid] = false;
 	KillTimer(LookAtKillerTimer[playerid]);
@@ -20261,6 +20298,7 @@ CMD:requestcar(playerid)
 	new carToSpawn;
 	new Float:playX, Float:playY, Float:playZ;
 	GetPlayerPos(playerid, playX, playY, playZ);
+	SetPlayerChatBubble(playerid, "(( REQUESTED A VEHICLE (/RC) ))", COLOR_YELLOW, 25.0, 2000);
 	if(PlayerInfo[playerid][currentTeam] == 1)
 	{
 		foreach(new f : Fugitives)
@@ -20332,7 +20370,7 @@ CMD:aveh(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	if(PlayerInfo[playerid][Admin] < 4 && PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Not in copchase, my man.");
-	if(PlayerInfo[playerid][Admin] < 4 && PlayerInfo[playerid][InFreeroam] == false)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF} FREEROAM ONLY!");
+	//if(PlayerInfo[playerid][Admin] < 4 && PlayerInfo[playerid][InFreeroam] == false)  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF} FREEROAM ONLY!");
     if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	new veh[32];
 	if(sscanf(params, "s[32]", veh)) 
@@ -22467,6 +22505,7 @@ CMD:joincopchase(playerid)
 	if(PlayerInfo[playerid][Donator] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Sorry, only Gold Donators or higher (/donorperks).");
 	if(PlayerInfo[playerid][Jailed]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in prison!");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Nice try, bastard!");
+	if(Iter_Contains(CustomEventPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are in an event - use /eleave first!");
 	if(WasInCopchase[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No more abuse of /joincopchase, nigga!");
 	if(escapeValue > 12.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}More than 12 percent of the game elapsed, you can't use this now!");
 	if(gameStatus != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no current ongoing game!");
@@ -26353,6 +26392,8 @@ CMD:jail(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot jail higher or equal admin than you!");
+	
+	ForceToLobby(target);	
 	JailPlayer(target, time, reason);
 	new prntStr[512];
 	format(prntStr, 512, "AdmCmd: %s was jailed by %s for %d minutes, reason: %s", PlayerName(target, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), time, reason);
@@ -29401,6 +29442,7 @@ CMD:tutorial(playerid)
 
 CMD:reconnect(playerid, const params[])
 {
+	if(playerid < 65535) return 0;
 	if(PlayerInfo[playerid][Reconnecting] == false)
 	{
 		PlayerInfo[playerid][Reconnecting] = true;
@@ -41668,6 +41710,25 @@ CMD:s(playerid, const params[])
 
 public OnPlayerDeath(playerid, killerid, reason)
 {
+	if(Iter_Contains(CustomEventPlayers, playerid)){
+		Iter_SafeRemove(CustomEventPlayers, playerid, playerid);
+		if(killerid != INVALID_PLAYER_ID){
+			foreach(new i : CustomEventPlayers){ 
+				SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has been killed by %s.", PlayerName(playerid), PlayerName(killerid));
+			}
+			SendClientMessageEx(playerid, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}You were killed by %s.", PlayerName(killerid));
+			SendDeathMessage(killerid, playerid, reason);
+		}
+		else{
+			foreach(new i : CustomEventPlayers){ 
+				SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has died.", PlayerName(playerid));
+			}
+			SendClientMessage(playerid, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}You died and were removed.");
+			SendDeathMessage(playerid, playerid, reason);			
+		}
+		ForceToLobby(playerid);
+	}
+
 	if(PlayerInfo[playerid][inGame] == true)
 	{
 		new tammo = 0, tweaponid = 0;
@@ -48333,7 +48394,7 @@ CMD:nt(playerid, const params[]) return cmd_nametags(playerid, params);
 
 CMD:nametags(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 3)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
+	if(PlayerInfo[playerid][Admin] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
 	if(GetPlayerState(playerid) != PLAYER_STATE_SPECTATING)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to be spectating to use this command.");
 	if(NametagStatus[playerid] == true)
 	{
@@ -49601,6 +49662,7 @@ CMD:autojoin(playerid, const params[])
 {
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a clan war!!!");
 	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a race!");
+	if(Iter_Contains(CustomEventPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are in an event - use /eleave first!");
 	if(inEvent[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "Nah, not gonna happen, mate.");
 
 	if(PlayerInfo[playerid][InFreeroam] == true)
@@ -51319,6 +51381,140 @@ CMD:sexdick(playerid){
 	return 1;
 }
 
+CMD:ejoin(playerid){
+	if(CustomEventStatus == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No custom event is currently started!");
+	if(CustomEventStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry bucko, you're too late, the event was already started!");
+	if(Iter_Contains(CustomEventPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}Nice try - you are already in the event.");
+	if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are jailed!");
+
+	if(PlayerInfo[playerid][inGame] == true || inDM[playerid] > -1 || inRace[playerid] > -1){
+		ForceToLobby(playerid);
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Stand-by, sending you to the lobby first...");
+	}
+	if(PlayerInfo[playerid][InFreeroam]){
+		cmd_lobby(playerid, "");
+	}
+
+	Iter_Add(CustomEventPlayers, playerid);
+	SetPlayerPos(playerid, CustomEventSpawn[0], CustomEventSpawn[1], CustomEventSpawn[2]);
+	TogglePlayerControllable(playerid, false);
+	SetTimerEx("Freeze", 2500, false, "d", playerid);
+
+	SetPlayerColor(playerid, 0xF7C6EFFF);
+
+	PlayerInfo[playerid][AutoJoin] = false;
+
+	ResetPlayerWeapons(playerid);
+	SetPlayerHealth(playerid, 100.0);
+	SetPlayerArmour(playerid, 100.0);
+
+	foreach(new i : CustomEventPlayers){
+		SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has joined the event!", PlayerName(playerid));
+	}
+	SendClientMessageEx(playerid, COLOR_GREEN, "You successfully joined the custom event %s - please wait for it to start.", CustomEventName);
+	SendClientMessageEx(playerid, COLOR_USAGE, "You can use /eleave at any time to leave the event.");
+	return 1;
+}
+CMD:eleave(playerid){
+	ForceToLobby(playerid);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have left the event.");
+
+	foreach(new i : CustomEventPlayers){
+		SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has left the event.", PlayerName(playerid));
+	}
+	return 1;
+}
+
+CMD:cevent(playerid, params[]) return cmd_customevent(playerid, params);
+CMD:customevent(playerid, const params[]){
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
+	new option[16];
+	if(sscanf(params, "s[16]", option)){
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] cevent (option)");
+		SendClientMessageEx(playerid, COLOR_USAGE, "====================[OPTIONS]====================");
+		SendClientMessageEx(playerid, COLOR_USAGE, "> 'start' - starts the custom event, it will no longer be joinable.");
+		SendClientMessageEx(playerid, COLOR_USAGE, "> 'ready' - announces that the event is ready, players can join it.");
+		SendClientMessageEx(playerid, COLOR_USAGE, "> 'name' - sets the event name that will show up.");
+		SendClientMessageEx(playerid, COLOR_USAGE, "> 'spawn' - sets the event spawn to your position.");
+		SendClientMessageEx(playerid, COLOR_USAGE, "> 'stop' - force stops the event.");
+		SendClientMessageEx(playerid, COLOR_USAGE, "> 'players' - shows a list of players currently in the event.");
+		SendClientMessageEx(playerid, COLOR_USAGE, "> NOTE: Use this only for unique events. If you want to create a DM/TDM event, use /event.");
+		return 1;
+	}
+	if(!strcmp(option, "players")){
+		if(CustomEventStatus == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Event is not even ready yet!");
+		if(CustomEventStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been started!");
+
+		foreach(new i : CustomEventPlayers){
+			SendClientMessageEx(playerid, -1, "> %s [%d]", PlayerName(i), i);
+		}
+		if(Iter_Count(CustomEventPlayers) == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No one is in the event. :(");
+		return 1;
+	}
+	if(!strcmp(option, "start")){
+		if(CustomEventStatus == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has not been announced! Use {ffff00}/event ready{ffffff}.");
+		if(CustomEventStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been started!");
+
+		foreach(new i : CustomEventPlayers){
+			TogglePlayerControllable(i, true);
+			SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] THE EVENT HAS STARTED! GOOD LUCK.");
+			GameTextForPlayer(i, "~p~~h~THE EVENT HAS STARTED", 1500, 4);
+			PlayerPlaySound(i, 1057, 0.0, 0.0, 0.0);
+		}
+		CustomEventStatus = 2;
+		return 1;
+	}
+	if(!strcmp(option, "ready")){
+		if(CustomEventStatus == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been announced!");
+		if(CustomEventStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been started!");
+		if(CustomEventSpawn[0] == 0.0 && CustomEventSpawn[1] == 0.0 && CustomEventSpawn[2] == 0.0){
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must set an event spawn! (/cevent spawn)");
+		}
+		if(!strcmp(CustomEventName, "n/a")){
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must set an event name! (/event name)");
+		}
+
+		SendClientMessageToAllEx(COLOR_YELLOW, "Staff %s has started a custom event by the name of {00ff00}%s{ffff00} (/ejoin).", PlayerName(playerid), CustomEventName);
+		CustomEventStatus = 1;
+		return 1;
+	}
+	if(!strcmp(option, "stop")){
+		if(CustomEventStatus == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No event is currently started!");
+
+		foreach(new i : CustomEventPlayers){
+			ForceToLobby(i);
+			SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} The event has been stopped by %s.", PlayerName(playerid));
+		}
+		ResetCustomEvent();
+		CustomEventStatus = 0;
+		return 1;
+	}
+	if(!strcmp(option, "spawn")){
+		if(CustomEventStatus == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been announced!");
+		if(CustomEventStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been started!");
+
+		GetPlayerPos(playerid, CustomEventSpawn[0], CustomEventSpawn[1], CustomEventSpawn[2]);
+		SendClientMessageEx(playerid, COLOR_GREEN, "You set the custom event spawn to your position.");
+		return 1;
+	}
+	if(!strcmp(option, "name")){
+		if(CustomEventStatus == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been announced!");
+		if(CustomEventStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been started!");
+
+		Dialog_Show(playerid, CEVENTNAME, DIALOG_STYLE_INPUT, "Custom Event Name", "{ffffff}Enter the custom event's name (32 chars max.):", "Enter", "");
+		return 1;
+	}
+	return 1;
+}
+Dialog:CEVENTNAME(playerid, response, itemlist, inputtext[])
+{
+	if(!response)   return 1;
+	
+	format(CustomEventName, 32, "%s", inputtext);
+	SendClientMessageEx(playerid, COLOR_GREEN, "You set the event name to %s.", inputtext);
+	return 1;
+}
+
 // old acmds
 /*CMD:acmds(playerid)
 {
@@ -51445,7 +51641,7 @@ AdminCommandsDialog(playerid, id)
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkweapons /getplayervehicle /game <ooc/freeze> /countdown /fpscheck", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap /stopvotekick", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/anotes /oaddnote /oviewnotes /mutelist /jaillist /bringveh /setevent", AdminLevelNameEx(1, true)));
-	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /startvote /cancelvote /fbe (ban evaders as \"SERVER\") /fixallveh", AdminLevelNameEx(1, true)));
+	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /nt (/nametags) /startvote /cancelvote /fbe (ban evaders as \"SERVER\") /fixallveh", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr) /removecorpses", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/dmlisten /spectating", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(1, true)));
@@ -51453,7 +51649,7 @@ AdminCommandsDialog(playerid, id)
 	    }
 	   	if(PlayerInfo[playerid][Admin] >= 2)
 	    {
-			strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/savep /gotop /r(ange)freeze /p2c /gotoloc /game /checkstats /resetshotstats", AdminLevelNameEx(2, true)));
+			strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/givegun /savep /gotop /r(ange)freeze /p2c /gotoloc /game /checkstats /resetshotstats", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /removelastrecord /forceswapseats /ann /ann2", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /giveloadout /removegunsfromall /anonymous /setskin", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)checkplayer /removeguns /bringteam /quiz /showanswer", AdminLevelNameEx(2, true)));
@@ -51464,7 +51660,7 @@ AdminCommandsDialog(playerid, id)
 	    if(PlayerInfo[playerid][Admin] >= 3)
 	    {
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)getip /(o)getgpci /ocheckstats /oipban /viewloginhistory /checkip /mask", AdminLevelNameEx(3, true)));
-	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /giveguntolobby /givegun /serverlogs /playerstatus", AdminLevelNameEx(3, true)));
+	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /giveguntolobby /serverlogs /playerstatus", AdminLevelNameEx(3, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /setskinlobby /removeallvehs /arevive", AdminLevelNameEx(3, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /setteamhp /setteamar /gamemodifiers /forcespecoff", AdminLevelNameEx(3, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(3, true)));
@@ -56528,7 +56724,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit /activity /kdreset");
 
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /support /forums /id /pay /help /donorperks /languages /l");
-	strcat(cmdStr, "\n{ABF8DA}[MISC] /reconnect /blindfold /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime /cancel");
+	strcat(cmdStr, "\n{ABF8DA}[MISC] /blindfold /tutorial /rewards /changepass /tog [hud] /helpme /tog [nametags] /servertime /cancel");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /parkour1 /parkour2 /parkour3 /dragouthelp /dm /colorindicator /help /pm /kill /predictteam /rpm");
 	strcat(cmdStr, "\n{ABF8DA}[MISC] /tog hitsound /clearmychat /credits /update /autoooc /bounty /myweather /requestcar /lobby /derby /isafk");
 
@@ -57045,6 +57241,7 @@ CMD:kill(playerid)
 	//if(Iter_Contains(Fugitives, playerid) && playerWounded[playerid] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't do this right now.");
 	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a race! {c9c9c9}(use /lobby to leave)");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
+	if(Iter_Contains(CustomEventPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are in a custom event - use {ffff00}/eleave{ffffff} first!");
 	if(beingCuffed[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while being cuffed!");
 	if(gameStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}The copchase is about to start, you cannot use this.");
 	if(playerWounded[playerid] > 0 && PlayerInfo[playerid][currentTeam] == 1)
