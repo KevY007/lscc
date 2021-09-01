@@ -2221,6 +2221,7 @@ enum ePlayerData
 	City[64],
 	UsingLauncher,
 	AutoLogin,
+	DeathCamera,
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
 	TurkWhitelist,
 	ClaimedGift,
@@ -10270,8 +10271,8 @@ SavePlayer(playerid, bool:disconnect = false)
 
 	//Quest Save
     mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Accounts` \
-	SET `TurkWhitelist` = %d, `GrantFugitive` = %d, `AutoLogin` = %d, `Country` = '%e', `GPCI` = '%e', `IP` = '%e', `FugitiveChance` = %f, `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
-	PlayerInfo[playerid][TurkWhitelist], fugsave, PlayerInfo[playerid][AutoLogin], PlayerInfo[playerid][Country], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][FugitiveChance], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
+	SET `TurkWhitelist` = %d, `GrantFugitive` = %d, `DeathCamera` = %d, `AutoLogin` = %d, `Country` = '%e', `GPCI` = '%e', `IP` = '%e', `FugitiveChance` = %f, `Score` = %d, `Kills` = %d, `Deaths` = %d, `MVPs` = %d, `SkinCop` = %d, `SkinFugitive` = %d, `Admin` = %d, `AdminPin` = %d, `Donator` = %d, `Namechanges` = %d, `ToysUnlocked` = '%e'", \
+	PlayerInfo[playerid][TurkWhitelist], fugsave, PlayerInfo[playerid][DeathCamera], PlayerInfo[playerid][AutoLogin], PlayerInfo[playerid][Country], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][IP], PlayerInfo[playerid][FugitiveChance], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][CopSkin], PlayerInfo[playerid][FugitiveSkin], \
 	PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin], PlayerInfo[playerid][Donator], PlayerInfo[playerid][Namechanges], PlayerInfo[playerid][ToysUnlocked]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Tokens` = %d, `KDResets` = %d, `LobbySkin` = %d, `Banned` = %d, `BanTime` = %d, `Banner` = '%e', \
@@ -24555,6 +24556,10 @@ public OnPlayerLookAtKiller(playerid, Float:cx, Float:cy, Float:cz){
 	LookAtKiller[playerid] = killer;
 	KillTimer(LookAtKillerTimer[playerid]);
 
+	if(PlayerInfo[playerid][Score] < 250){
+		SendClientMessageEx(playerid, COLOR_GREEN, "TIP: {ffffff}If you do not like this death camera, disable it with {ffff00}/tog deathcam{ffffff}.");
+	}
+
 	LookAtKillerTimer[playerid] = SetTimerEx("UpdateKillerLookAt", 25, false, "ifff", playerid, cx, cy, cz);
 	SetTimerEx("StopLookingAtKiller", 10000, false, "i", playerid);
 	return 1;
@@ -28922,6 +28927,19 @@ CMD:tog(playerid, params[])
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You will now see Global OOC chat.");
 		}
 	}
+	if(!strcmp(option, "deathcam"))
+	{
+	    if(PlayerInfo[playerid][DeathCamera] == 1)
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Your camera will no longer follow your killer upon dying.");
+			PlayerInfo[playerid][DeathCamera] = 0;
+		}
+		else
+		{
+			PlayerInfo[playerid][DeathCamera] = 1;
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Your camera will now follow your killer upon dying.");
+		}
+	}
 	else if(!strcmp(option, "autologin"))
 	{
 		if(PlayerInfo[playerid][AutoLogin] == 1){
@@ -29083,7 +29101,7 @@ CMD:tog(playerid, params[])
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
-		SendClientMessageEx(playerid, COLOR_GREY, "[ooc, pm, nametags, hud, carhud, weather, hitsound, hitmarker, pairing, dchat, mvp, dmspec, autologin]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[deathcam, ooc, pm, nametags, hud, carhud, weather, hitsound, hitmarker, pairing, dchat, mvp, dmspec, autologin]");
 	}
 	return 1;
 }
@@ -34302,13 +34320,15 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				
 			}
 
-			new Float:dPos[3];
-			new Float:kPos[3];
-			GetPlayerPos(damagedid, dPos[0], dPos[1], dPos[2]);
-			GetPlayerPos(playerid, kPos[0], kPos[1], kPos[2]);
-			InterpolateCameraLookAt(damagedid, dPos[0], dPos[1], dPos[2], kPos[0], kPos[1], kPos[2], 3100, CAMERA_MOVE);
-			LookAtKiller[damagedid] = playerid;
-			LookAtKillerTimer[damagedid] = SetTimerEx("OnPlayerLookAtKiller", 3200, false, "ifff", damagedid, dPos[0], dPos[1], dPos[2]);
+			if(PlayerInfo[damagedid][DeathCam] == 1){
+				new Float:dPos[3];
+				new Float:kPos[3];
+				GetPlayerPos(damagedid, dPos[0], dPos[1], dPos[2]);
+				GetPlayerPos(playerid, kPos[0], kPos[1], kPos[2]);
+				InterpolateCameraLookAt(damagedid, dPos[0], dPos[1], dPos[2], kPos[0], kPos[1], kPos[2], 3100, CAMERA_MOVE);
+				LookAtKiller[damagedid] = playerid;
+				LookAtKillerTimer[damagedid] = SetTimerEx("OnPlayerLookAtKiller", 3200, false, "ifff", damagedid, dPos[0], dPos[1], dPos[2]);
+			}
 
 			if(hitmarkerDisplay == true)
 			{
@@ -58094,6 +58114,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "ID", PlayerInfo[playerid][ID]);
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
 		cache_get_value_name_float(0, "FugitiveChance", PlayerInfo[playerid][FugitiveChance]);
+		cache_get_value_name_int(0, "DeathCamera", PlayerInfo[playerid][DeathCamera]);
 		cache_get_value_name_int(0, "KDResets", PlayerInfo[playerid][KDResets]);
 		cache_get_value_name_int(0, "ClaimedGift", PlayerInfo[playerid][ClaimedGift]);
 		cache_get_value_name_int(0, "Kills", PlayerInfo[playerid][Kills]);
