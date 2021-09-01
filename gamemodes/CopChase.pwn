@@ -15148,11 +15148,14 @@ CMD:exitparkour(playerid, const params[]) return cmd_lobby(playerid);
 
 ForceToLobby(playerid)
 {
+	new pid = playerid;
+
 	if(Iter_Contains(CustomEventPlayers, playerid)){
 		Iter_SafeRemove(CustomEventPlayers, playerid, playerid);
 	}
-
+	playerid = pid;
 	SetPlayerColor(playerid, 0xFFFFFFFF);
+	playerid = pid;
 	if(IsPlayerInAnyVehicle(playerid) && Iter_Contains(DerbyPlayers, playerid)) 
 	{
 		new vehicleid = GetPlayerVehicleID(playerid);
@@ -51476,7 +51479,7 @@ CMD:customevent(playerid, const params[]){
 		if(Iter_Count(CustomEventPlayers) == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No one is in the event. :(");
 		return 1;
 	}
-	if(!strcmp(option, "start")){
+	else if(!strcmp(option, "start")){
 		if(CustomEventStatus == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has not been announced! Use {ffff00}/event ready{ffffff}.");
 		if(CustomEventStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been started!");
 
@@ -51489,7 +51492,7 @@ CMD:customevent(playerid, const params[]){
 		CustomEventStatus = 2;
 		return 1;
 	}
-	if(!strcmp(option, "ready")){
+	else if(!strcmp(option, "ready")){
 		if(CustomEventStatus == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been announced!");
 		if(CustomEventStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been started!");
 		if(CustomEventSpawn[0] == 0.0 && CustomEventSpawn[1] == 0.0 && CustomEventSpawn[2] == 0.0){
@@ -51503,18 +51506,25 @@ CMD:customevent(playerid, const params[]){
 		CustomEventStatus = 1;
 		return 1;
 	}
-	if(!strcmp(option, "stop")){
+	else if(!strcmp(option, "forcestop")){
+		ResetCustomEvent();
+		CustomEventStatus = 0;
+		SendClientMessageEx(playerid, -1, "Successfully force stopped.");
+		return 1;
+	}
+	else if(!strcmp(option, "stop")){
 		if(CustomEventStatus == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No event is currently started!");
 
 		foreach(new i : CustomEventPlayers){
 			ForceToLobby(i);
 			SendClientMessageEx(i, COLOR_ACMD, "[!]{ffffff} The event has been stopped by %s.", PlayerName(playerid));
 		}
+		SendClientMessageEx(playerid, COLOR_ACMD, "Event stopped!");
 		ResetCustomEvent();
 		CustomEventStatus = 0;
 		return 1;
 	}
-	if(!strcmp(option, "spawn")){
+	else if(!strcmp(option, "spawn")){
 		if(CustomEventStatus == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been announced!");
 		if(CustomEventStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been started!");
 
@@ -51525,14 +51535,14 @@ CMD:customevent(playerid, const params[]){
 		SendClientMessageEx(playerid, COLOR_ACMD, "Your virtual world was set to 1 - this is the event virtual world.");
 		return 1;
 	}
-	if(!strcmp(option, "name")){
+	else if(!strcmp(option, "name")){
 		if(CustomEventStatus == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been announced!");
 		if(CustomEventStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been started!");
 
 		Dialog_Show(playerid, CEVENTNAME, DIALOG_STYLE_INPUT, "Custom Event Name", "{ffffff}Enter the custom event's name (32 chars max.):", "Enter", "");
 		return 1;
 	}
-	return 1;
+	else return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Invalid option - enter command without parameters for all options.");
 }
 Dialog:CEVENTNAME(playerid, response, itemlist, inputtext[])
 {
