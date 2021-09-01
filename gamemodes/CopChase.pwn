@@ -28933,11 +28933,13 @@ CMD:tog(playerid, params[])
 		{
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Your camera will no longer follow your killer upon dying.");
 			PlayerInfo[playerid][DeathCamera] = 0;
+			return 1;
 		}
 		else
 		{
 			PlayerInfo[playerid][DeathCamera] = 1;
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Your camera will now follow your killer upon dying.");
+			return 1;
 		}
 	}
 	else if(!strcmp(option, "autologin"))
@@ -34320,7 +34322,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				
 			}
 
-			if(PlayerInfo[damagedid][DeathCam] == 1){
+			if(PlayerInfo[damagedid][DeathCamera] == 1){
 				new Float:dPos[3];
 				new Float:kPos[3];
 				GetPlayerPos(damagedid, dPos[0], dPos[1], dPos[2]);
