@@ -15144,7 +15144,7 @@ CMD:beanbag(playerid)
 	return 1;
 }
 
-CMD:exitparkour(playerid, const params[]) return cmd_lobby(playerid, params);
+CMD:exitparkour(playerid, const params[]) return cmd_lobby(playerid);
 
 ForceToLobby(playerid)
 {
@@ -15270,7 +15270,7 @@ ForceToLobby(playerid)
 	return 1;
 }
 
-CMD:lobby(playerid, const params[])
+CMD:lobby(playerid)
 {
 	//if(Iter_Contains(Fugitives, playerid) && playerWounded[playerid] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't do this right now.");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
@@ -41710,23 +41710,45 @@ CMD:s(playerid, const params[])
 
 public OnPlayerDeath(playerid, killerid, reason)
 {
-	if(Iter_Contains(CustomEventPlayers, playerid)){
-		Iter_SafeRemove(CustomEventPlayers, playerid, playerid);
-		if(killerid != INVALID_PLAYER_ID){
-			foreach(new i : CustomEventPlayers){ 
-				SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has been killed by %s.", PlayerName(playerid), PlayerName(killerid));
+	if(playerid != INVALID_PLAYER_ID){
+		if(Iter_Contains(CustomEventPlayers, playerid)){
+
+			new pid = playerid;
+			new kid = killerid;
+
+			Iter_SafeRemove(CustomEventPlayers, playerid, playerid);
+
+			playerid = pid;
+			killerid = kid;
+			if(killerid != INVALID_PLAYER_ID){
+				playerid = pid;
+				killerid = kid;
+				foreach(new i : CustomEventPlayers){ 
+					SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has been killed by %s.", PlayerName(playerid), PlayerName(killerid));
+				}
+				SendClientMessageEx(playerid, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}You were killed by %s.", PlayerName(killerid));
+				SendDeathMessage(killerid, playerid, reason);
 			}
-			SendClientMessageEx(playerid, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}You were killed by %s.", PlayerName(killerid));
-			SendDeathMessage(killerid, playerid, reason);
-		}
-		else{
-			foreach(new i : CustomEventPlayers){ 
-				SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has died.", PlayerName(playerid));
+			else{
+				playerid = pid;
+				killerid = kid;	
+				foreach(new i : CustomEventPlayers){ 
+					SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has died.", PlayerName(playerid));
+				}
+				SendClientMessage(playerid, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}You died and were removed.");
+				SendDeathMessage(playerid, playerid, reason);			
 			}
-			SendClientMessage(playerid, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}You died and were removed.");
-			SendDeathMessage(playerid, playerid, reason);			
+			playerid = pid;
+			killerid = kid;
+			SendClientMessageToAllEx(-1, "playerid %d pid %d | killerid %d kid %d", playerid, pid, killerid, kid);
+			ForceToLobby(playerid);
+			
+
+			if(Iter_Count(CustomEventPlayers) <= 0){
+				ResetCustomEvent();
+				SendAdminMessage("The custom event has been stopped since participants count was 0.");
+			}
 		}
-		ForceToLobby(playerid);
 	}
 
 	if(PlayerInfo[playerid][inGame] == true)
@@ -42942,7 +42964,7 @@ ResetDerby(reason[])
     foreach( new p : DerbyPlayers )
     {
 		Iter_SafeRemove(DerbyPlayers, p, p);
-		cmd_lobby(p, "");
+		cmd_lobby(p);
     }
     Iter_Clear(DerbyPlayers);
     return 1;
@@ -43049,7 +43071,7 @@ public DerbyUpdate()
 
 				AC_SetPlayerHealth(p, 0.0);
 				
-				cmd_lobby(p, "");
+				cmd_lobby(p);
 				SpawnPlayer(p);
 			}
 			if(GetPlayerState(p) != PLAYER_STATE_DRIVER)
@@ -44043,7 +44065,7 @@ public UpdatePlayerVariables()
 				{
 					SendClientMessageEx(i, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for more than 5 sec in arena and have been removed from the arena.");
 					SetPlayerVirtualWorld(i, 1);
-					cmd_lobby(i, "");
+					cmd_lobby(i);
 					inDM[i] = -1;
 					inRace[i] = -1;
 					new spawnLoc = random(2);
@@ -51392,7 +51414,7 @@ CMD:ejoin(playerid){
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Stand-by, sending you to the lobby first...");
 	}
 	if(PlayerInfo[playerid][InFreeroam]){
-		cmd_lobby(playerid, "");
+		cmd_lobby(playerid);
 	}
 
 	Iter_Add(CustomEventPlayers, playerid);
@@ -51407,6 +51429,7 @@ CMD:ejoin(playerid){
 	ResetPlayerWeapons(playerid);
 	SetPlayerHealth(playerid, 100.0);
 	SetPlayerArmour(playerid, 100.0);
+	SetPlayerVirtualWorld(playerid, 1);
 
 	foreach(new i : CustomEventPlayers){
 		SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has joined the event!", PlayerName(playerid));
@@ -51415,7 +51438,10 @@ CMD:ejoin(playerid){
 	SendClientMessageEx(playerid, COLOR_USAGE, "You can use /eleave at any time to leave the event.");
 	return 1;
 }
-CMD:eleave(playerid){
+CMD:eleave(playerid, const params[]){
+
+	if(!Iter_Contains(CustomEventPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You are not in the event.");
+
 	ForceToLobby(playerid);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have left the event.");
 
@@ -51442,8 +51468,7 @@ CMD:customevent(playerid, const params[]){
 		return 1;
 	}
 	if(!strcmp(option, "players")){
-		if(CustomEventStatus == 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Event is not even ready yet!");
-		if(CustomEventStatus == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} The event has already been started!");
+		if(CustomEventStatus == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Event is not even ready or started yet!");
 
 		foreach(new i : CustomEventPlayers){
 			SendClientMessageEx(playerid, -1, "> %s [%d]", PlayerName(i), i);
@@ -51471,7 +51496,7 @@ CMD:customevent(playerid, const params[]){
 			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must set an event spawn! (/cevent spawn)");
 		}
 		if(!strcmp(CustomEventName, "n/a")){
-			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must set an event name! (/event name)");
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must set an event name! (/cevent name)");
 		}
 
 		SendClientMessageToAllEx(COLOR_YELLOW, "Staff %s has started a custom event by the name of {00ff00}%s{ffff00} (/ejoin).", PlayerName(playerid), CustomEventName);
@@ -51495,6 +51520,9 @@ CMD:customevent(playerid, const params[]){
 
 		GetPlayerPos(playerid, CustomEventSpawn[0], CustomEventSpawn[1], CustomEventSpawn[2]);
 		SendClientMessageEx(playerid, COLOR_GREEN, "You set the custom event spawn to your position.");
+
+		SetPlayerVirtualWorld(playerid, 1);
+		SendClientMessageEx(playerid, COLOR_ACMD, "Your virtual world was set to 1 - this is the event virtual world.");
 		return 1;
 	}
 	if(!strcmp(option, "name")){
