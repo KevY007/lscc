@@ -41743,7 +41743,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 			}
 			playerid = pid;
 			killerid = kid;
-			SendClientMessageToAllEx(-1, "playerid %d pid %d | killerid %d kid %d", playerid, pid, killerid, kid);
+			//SendClientMessageToAllEx(-1, "playerid %d pid %d | killerid %d kid %d", playerid, pid, killerid, kid);
 			ForceToLobby(playerid);
 			
 
