@@ -58673,6 +58673,16 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
     if(!strcmp(Salted_Key, PlayerInfo[playerid][Password]))
 	{
 		KillTimer(PlayerInfo[playerid][LoginTimer]);
+		new pinQuery[128];
+		mysql_format(pinQuery, sizeof(pinQuery), "SELECT `Admin` FROM `Accounts` WHERE `Name` = '%e'", PlayerName(playerid));
+		new Cache:pinCache = mysql_query(Database, pinQuery);
+
+		if(cache_num_rows())
+		{
+			cache_get_value_name_int(0, "Admin", PlayerInfo[playerid][Admin]);
+		}
+
+		cache_delete(pinCache);
 
 		if(PlayerInfo[playerid][Admin] > 0/* || PlayerInfo[playerid][_2FA_Enabled]*/)
 	    {
