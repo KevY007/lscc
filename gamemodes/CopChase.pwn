@@ -18298,6 +18298,13 @@ public CheckTrainDriver(npcid, trainid){
 
 public OnPlayerConnect(playerid)
 {
+	printf("playerid connected with admin %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
+
+	PlayerInfo[playerid][Admin] = 0;
+	PlayerInfo[playerid][AdminPin] = 1337;
+
+	printf("playerid admin (pin) set to %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
+
 	LookAtKiller[playerid] = -1;
 	LookingAtKiller[playerid] = false;
 	KillTimer(LookAtKillerTimer[playerid]);
@@ -18307,6 +18314,7 @@ public OnPlayerConnect(playerid)
 
 	IsNPC[playerid] = false;
 	isHitmarkerShown[playerid] = false;
+
 
 	plTime[playerid] = gettime() + 240; // so it can start after 4 minutes
 	lagTime[playerid] = gettime() + 240;
@@ -19631,7 +19639,6 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 		else
 		{
 			GameTextForPlayer(playerid, "~w~Welcome back to~n~~b~~h~Los ~b~~h~Santos ~b~~h~Copchase!", 3000, 4);
-			LoadPlayerStats(playerid);
 			OnPlayerLogin(playerid);			
 			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} You were logged in automatically because your info matches our records, welcome back! {c9c9c9}(/tog autologin to disable)");
 		}
@@ -25226,6 +25233,7 @@ public OnLoadToyData(playerid, corrupt_check)
 forward public OnPlayerLogin(playerid);
 public OnPlayerLogin(playerid)
 {
+	LoadPlayerStats(playerid);
 
 	StopAudioStreamForPlayer(playerid); // stop the login music
 
@@ -58665,8 +58673,6 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
     if(!strcmp(Salted_Key, PlayerInfo[playerid][Password]))
 	{
 		KillTimer(PlayerInfo[playerid][LoginTimer]);
-	   
-		LoadPlayerStats(playerid);
 
 		if(PlayerInfo[playerid][Admin] > 0/* || PlayerInfo[playerid][_2FA_Enabled]*/)
 	    {
@@ -58700,6 +58706,20 @@ Dialog:ADMINVERIFY(playerid, response, listitem, inputtext[])
     {
 		return Dialog_Show(playerid, ADMINVERIFY, DIALOG_STYLE_PASSWORD, "TWO-FACTOR AUTH", "Please enter your four-digit code to log in:\n{FF0000}ONLY NUMBERS!", "Continue", "Quit");
 	}
+
+	new shitQuery[128];
+	mysql_format(Database, shitQuery, sizeof(shitQuery), "SELECT `AdminPin` FROM `Accounts` WHERE `Name` = '%e'", PlayerName(playerid));
+	new Cache:shitCache = mysql_query(Database, shitQuery);
+	if(cache_num_rows() > 0){
+		cache_get_value_name_int(0, "AdminPin", PlayerInfo[playerid][AdminPin]);
+	}
+	else{
+     	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}A fatal error has occurred, please try to relog or contact the staff.");
+       	SendAdminMessage(sprintf("%s has been kicked due to a 2FA bug - could not find account.", PlayerName(playerid)));
+	    Kick(playerid);		
+		return 1;
+	}
+	cache_delete(shitCache);
 
 	if(strval(inputtext) == PlayerInfo[playerid][AdminPin])
 	{
