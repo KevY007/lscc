@@ -58674,7 +58674,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 	{
 		KillTimer(PlayerInfo[playerid][LoginTimer]);
 		new pinQuery[128];
-		mysql_format(pinQuery, sizeof(pinQuery), "SELECT `Admin` FROM `Accounts` WHERE `Name` = '%e'", PlayerName(playerid));
+		mysql_format(Database, pinQuery, sizeof(pinQuery), "SELECT `Admin` FROM `Accounts` WHERE `Name` = '%e'", PlayerName(playerid));
 		new Cache:pinCache = mysql_query(Database, pinQuery);
 
 		if(cache_num_rows())
