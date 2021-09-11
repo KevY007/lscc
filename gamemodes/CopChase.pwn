@@ -18302,6 +18302,7 @@ public OnPlayerConnect(playerid)
 
 	PlayerInfo[playerid][Admin] = 0;
 	PlayerInfo[playerid][AdminPin] = 1337;
+	PlayerInfo[playerid][LoggedIn] = false;
 
 	printf("playerid admin (pin) set to %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
 
@@ -25290,7 +25291,14 @@ public OnPlayerLogin(playerid)
 	{
 		if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false)))
 		{
-			SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
+			foreach(new p : Player)
+			{
+				if(PlayerInfo[p][Admin] < 1)
+				{
+					SendClientMessageEx(p, COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
+				}
+			}
+			//SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
 		}
 	}
 	
@@ -25846,7 +25854,7 @@ CMD:kick(playerid, const params[])
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new target, reason[256];
 	if(sscanf(params, "us[256]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] kick [target] [reason]");
-	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(!IsPlayerConnected(target) || !PlayerInfo[target][LoggedIn]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin]/* && target != playerid*/) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
 	new prntStr[512];
@@ -26750,7 +26758,7 @@ CMD:setname(playerid, const params[])
 	if(!sscanf(params, "us[24]", target, newname))
 	{
 	    if(!IsValidName(newname)) return SendClientMessageEx(playerid, COLOR_RED, "That name is not valid!");
-	    if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	    if(!IsPlayerConnected(target) || !PlayerInfo[target][LoggedIn]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 		if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 
 		if((GetPVarInt(target, "PFakeName") == 1 || GetPVarInt(target, "PHidden") == 1) && PlayerInfo[target][Admin] >= 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do that!");
@@ -44472,7 +44480,7 @@ CMD:restart(playerid, const params[])
 	SetTimer("restartBetter", seconds * 1100, false);
 	foreach(new p : Player)
 	{
-		SavePlayer(p);
+		if(PlayerInfo[p][LoggedIn] == true)	SavePlayer(p);
 	}
 	ServerRestart = true;
 	return 1;
