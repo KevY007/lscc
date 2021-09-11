@@ -2664,7 +2664,6 @@ new PlayerText:visibleText[MAX_PLAYERS];
 new bool:listeningDM[MAX_PLAYERS];
 
 new bool:weatherActive[MAX_PLAYERS];
-new bool:timeActive[MAX_PLAYERS];
 
 new PlayerText:ActionText[MAX_PLAYERS];
 new PlayerText:StartingText[MAX_PLAYERS];
@@ -18581,7 +18580,6 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][HHCount] = 0;
 
 	weatherActive[playerid] = false;
-	timeActive[playerid] = false;
 
 	PlayerInfo[playerid][PlacedBlockades] = 0;
 
