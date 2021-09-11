@@ -2664,6 +2664,7 @@ new PlayerText:visibleText[MAX_PLAYERS];
 new bool:listeningDM[MAX_PLAYERS];
 
 new bool:weatherActive[MAX_PLAYERS];
+new bool:timeActive[MAX_PLAYERS];
 
 new PlayerText:ActionText[MAX_PLAYERS];
 new PlayerText:StartingText[MAX_PLAYERS];
@@ -18580,6 +18581,7 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][HHCount] = 0;
 
 	weatherActive[playerid] = false;
+	timeActive[playerid] = false;
 
 	PlayerInfo[playerid][PlacedBlockades] = 0;
 
@@ -22295,7 +22297,6 @@ CMD:gun(playerid, const params[])
 CMD:time(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are ingame!");
-    if(PlayerInfo[playerid][InFreeroam] == false) return SendClientMessageEx(playerid, COLOR_RED, "You can only use this in freeroam!");
     if(GetPlayerVirtualWorld(playerid) < 256 || GetPlayerVirtualWorld(playerid) > 512) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in freeroam world!");
     if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	new wep;
