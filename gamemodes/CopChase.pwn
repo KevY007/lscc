@@ -35448,22 +35448,24 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					}
 				}*/
 			}
-
-		    new Float:pos[3];
-		    GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
-		    if(pos[1] < -1301.4 && pos[1] > -1303.2417 && pos[0] < 1786.2131 && pos[0] > 1784.1555)    // He is using the elevator button
-		        return ShowElevatorDialog(playerid);
+		}
+		if(!IsPlayerInAnyVehicle(playerid) && PRESSED(newkeys, KEY_CTRL_BACK) && PlayerInfo[playerid][InsideTp] != -1)
+		{
+			new Float:pos[3];
+			GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
+			if(pos[1] < -1301.4 && pos[1] > -1303.2417 && pos[0] < 1786.2131 && pos[0] > 1784.1555)    // He is using the elevator button
+				return ShowElevatorDialog(playerid);
 			else    // Is he in a floor button?
 			{
-			    if(pos[1] > -1301.4 && pos[1] < -1299.1447 && pos[0] < 1785.6147 && pos[0] > 1781.9902)
-			    {
-			        // He is most likely using it, check floor:
+				if(pos[1] > -1301.4 && pos[1] < -1299.1447 && pos[0] < 1785.6147 && pos[0] > 1781.9902)
+				{
+					// He is most likely using it, check floor:
 					new i=5;
 					while(pos[2] < GetDoorsZCoordForFloor(i) + 3.5 && i > 0)
-					    i --;
+						i--;
 
 					if(i == 0 && pos[2] < GetDoorsZCoordForFloor(0) + 2.0)
-					    i = -1;
+						i = -1;
 
 					if(i <= 19)
 					{
@@ -35471,10 +35473,10 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 						GameTextForPlayer(playerid, "~r~Elevator called", 3500, 4);
 					}
 					return 1;
-			    }
+				}
 			}
 		}
-    }
+	}
     return 1;
 }
 
@@ -42639,7 +42641,7 @@ public OnDynamicObjectMoved(objectid)
 	    Floor_OpenDoors(ElevatorFloor);
 
 	    GetDynamicObjectPos(Obj_Elevator, x, y, z);
-	    Label_Elevator	= Create3DTextLabel("{FFD70F}Press '{FFFFFF}~k~~CONVERSATION_YES~{FFD70F}' to use elevator", COLOR_GOLD, 1784.9822, -1302.0426, z - 0.9, 4.0, 0, 1);
+	    Label_Elevator	= Create3DTextLabel("{FFD70F}Press '{FFFFFF}~k~~GROUP_CONTROL_BWD~{FFD70F}' to use elevator", COLOR_GOLD, 1784.9822, -1302.0426, z - 0.9, 4.0, 0, 1);
 
 	    ElevatorState 	= ELEVATOR_STATE_WAITING;
 	    SetTimer("Elevator_TurnToIdle", ELEVATOR_WAIT_TIME, 0);
