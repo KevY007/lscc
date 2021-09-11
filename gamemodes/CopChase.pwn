@@ -36550,8 +36550,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	new weather;
 	new time;
 	
-	weather = random(7);
-	time = random(23);
+	weather = random(1);
+	time = random(10);
 
 	foreach(new i : Player)
 	{
