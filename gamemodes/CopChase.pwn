@@ -18296,13 +18296,23 @@ public CheckTrainDriver(npcid, trainid){
 	return 1;
 }
 
+ClearPlayerData(playerid)
+{
+	PlayerInfo[playerid][LoggedIn] = false;
+	PlayerInfo[playerid][Score] = 0;
+	PlayerInfo[playerid][Tokens] = 0;
+	PlayerInfo[playerid][Kills] = 0;
+	PlayerInfo[playerid][Deaths] = 0;
+	PlayerInfo[playerid][Admin] = 0;
+	PlayerInfo[playerid][AdminPin] = 1337;
+	return 1;
+}
+
 public OnPlayerConnect(playerid)
 {
 	printf("playerid connected with admin %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
 
-	PlayerInfo[playerid][Admin] = 0;
-	PlayerInfo[playerid][AdminPin] = 1337;
-	PlayerInfo[playerid][LoggedIn] = false;
+	ClearPlayerData(playerid);
 
 	printf("playerid admin (pin) set to %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
 
