@@ -18305,6 +18305,20 @@ ClearPlayerData(playerid)
 	PlayerInfo[playerid][Deaths] = 0;
 	PlayerInfo[playerid][Admin] = 0;
 	PlayerInfo[playerid][AdminPin] = 1337;
+	PlayerInfo[playerid][MVPs] = 0;
+	PlayerInfo[playerid][CopSkin] = 280;
+	PlayerInfo[playerid][FugitiveSkin] = 264;
+	PlayerInfo[playerid][LobbySkin] = 0;
+	PlayerInfo[playerid][DJ] = 0;
+	PlayerInfo[playerid][Disabled] = 0;
+	PlayerInfo[playerid][DailyMinutes] = 0;
+	PlayerInfo[playerid][MaxMedkits] = 5;
+	PlayerInfo[playerid][MaxPainkillers] = 5;
+	PlayerInfo[playerid][DisabledTime] = 0;
+	PlayerInfo[playerid][Youtuber] = 0;
+	PlayerInfo[playerid][CarEquipment] = 0;
+	PlayerInfo[playerid][FightStyle] = 4;
+	PlayerInfo[playerid][_2FA_Enabled] = false;
 	return 1;
 }
 
