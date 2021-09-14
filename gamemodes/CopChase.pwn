@@ -6812,7 +6812,7 @@ UpdateSpecStatTD(playerid)
 	new Float: headshotPercent = floatmul(floatdiv(float(PlayerShotsHeads[gSpectateID[playerid]]), float(PlayerShotsHit[gSpectateID[playerid]])), 100.0);
 
 	format(tmpString, sizeof(tmpString), "~y~Max Health: %.1f~y~~n~Health: %.1f~n~Armour: %.1f~n~Packet loss: %.2f%% ~n~%s: %s~n~FPS: %d~n~Ping: %d~n~\
-		~r~Warns: %d~y~~n~Accuracy: %0.1f%%~n~Headshots: %0.1f%%",
+		~r~Warns: %d~y~~n~Accuracy: %0.1f%%~n~Headshots: %0.1f%%~g~~n~DBID: %d",
 		GetPlayerMaxHealth(gSpectateID[playerid]),
 		targetHealth,
 		targetArmour,
@@ -6823,7 +6823,8 @@ UpdateSpecStatTD(playerid)
 		GetPlayerPing(gSpectateID[playerid]),
 		PlayerInfo[gSpectateID[playerid]][Warns],
 		hitPercent,
-		headshotPercent
+		headshotPercent,
+		PlayerInfo[gSpectateID[playerid]][ID]
 	);
 	
 	PlayerTextDrawSetString(playerid, SpecStatText[playerid], tmpString);
@@ -14423,6 +14424,7 @@ CMD:combatstats(playerid, const params[])
 	return 1;
 }
 
+
 CMD:checkstats(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] >= 2)
@@ -18300,7 +18302,7 @@ ClearPlayerData(playerid)
 {
 	PlayerInfo[playerid][LoggedIn] = false;
 	PlayerInfo[playerid][Score] = 0;
-	PlayerInfo[playerid][Tokens] = 0;
+	PlayerInfo[playerid][Tokens] = 500;
 	PlayerInfo[playerid][Kills] = 0;
 	PlayerInfo[playerid][Deaths] = 0;
 	PlayerInfo[playerid][Admin] = 0;
@@ -47513,12 +47515,13 @@ CMD:paytokens(playerid, const params[]) return cmd_pay(playerid, params);
 
 CMD:givetokens(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Score] < 250) return SendClientMessageEx(playerid, COLOR_RED, "You cannot give tokens before having 250 score!");
+	if(PlayerInfo[playerid][Score] < 1000) return SendClientMessageEx(playerid, COLOR_RED, "You cannot give tokens before having 1000 score!");
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] givetokens [target-id] [tokens]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(cash < 1 || cash > 100000) return SendClientMessageEx(playerid, COLOR_RED, "You cannot go below 1 or 100,000.");
+	if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot give tokens to yourself.");
 	if(cash > PlayerInfo[playerid][Tokens]) return SendClientMessageEx(playerid, COLOR_RED, "You don't have that much tokens!");
 	PlayerInfo[target][Tokens] += cash;
 	PlayerInfo[playerid][Tokens] -= cash;
@@ -48345,7 +48348,6 @@ CMD:spec(playerid, const params[])
 	gSpectateType[playerid] = SPEC_TYPE_PLAYER;
 	
 	SetTimerEx("DelayedSpectateID", 500, false, "dd", playerid, target);
-
 	SendClientMessageEx( playerid, COLOR_ACMD, "[SPEC]{FFFFFF} You are now spectating %s (%i).", PlayerName(target, true), target);
 	TextdrawStatusHandler(playerid);
 	return 1;
