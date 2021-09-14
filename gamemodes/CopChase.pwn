@@ -10163,7 +10163,7 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
   	getdate(Date[0],Date[1],Date[2]);
 
 	SendClientMessageEx(toshow, COLOR_GREEN, "|________________________%s [%d %s %d, %d:%d:%d]________________________|", pName, Date[2],GetMonthName(Date[1]),Date[0],Timee[0],Timee[1],Timee[2]);
-    SendClientMessageEx(toshow, COLOR_STATS, "| Account |  Account ID:[%d]  Score:[%d]  Kills:[%d]  Deaths:[%d] MVPs:[%d] Play Time:[%0.2fhr]", PlayerInfo[playerid][ID], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][PlayTime] / 60);
+    SendClientMessageEx(toshow, COLOR_STATS, "| Account |  Database ID:[%d]  Score:[%d]  Kills:[%d]  Deaths:[%d] MVPs:[%d] Play Time:[%0.2fhr]", PlayerInfo[playerid][ID], PlayerInfo[playerid][Score], PlayerInfo[playerid][Kills], PlayerInfo[playerid][Deaths], PlayerInfo[playerid][MVPs], PlayerInfo[playerid][PlayTime] / 60);
     SendClientMessageEx(toshow, COLOR_STATS, "| Account |  Max Health: [%.1f]  Fugitive Skin:[%d]  Tokens:[%d]  Admin Level:[%d]  Cop Skin:[%d]", GetPlayerMaxHealth(playerid), PlayerInfo[playerid][FugitiveSkin], PlayerInfo[playerid][Tokens], PlayerInfo[playerid][Admin], PlayerInfo[playerid][CopSkin]);
 	new sploded[64][32];
 	strexplode(sploded, PlayerInfo[playerid][CarsUnlocked], "|");
@@ -25939,8 +25939,8 @@ CMD:bancheck(playerid, const params[])
 			strreplace(name, "_", " ");
 			if(banned == 1)
 			{
-				SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"%s (Account ID %d) is banned.", name, accid);
-				SendClientMessageEx(playerid, COLOR_GREY, "Account ID: %d", accid);
+				SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"%s (Database ID %d) is banned.", name, accid);
+				SendClientMessageEx(playerid, COLOR_GREY, "Database ID: %d", accid);
 				SendClientMessageEx(playerid, COLOR_GREY, "Banned By: %s", banner);
 				SendClientMessageEx(playerid, COLOR_GREY, "Ban Date: %s", bandate);
 				SendClientMessageEx(playerid, COLOR_GREY, "Ban Reason: %s", banreason);
@@ -25978,15 +25978,15 @@ CMD:bancheck(playerid, const params[])
 			}
 			if(banned >= 2)
 			{
-			    SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"%s (Account ID %d) is banned.", name, accid);
-				SendClientMessageEx(playerid, COLOR_GREY, "Account ID: %d", accid);
+			    SendClientMessageEx(playerid, COLOR_RED, COLOR_ADMINCOMMAND"%s (Database ID %d) is banned.", name, accid);
+				SendClientMessageEx(playerid, COLOR_GREY, "Database ID: %d", accid);
 				SendClientMessageEx(playerid, COLOR_GREY, "Banned By: %s", banner);
 				SendClientMessageEx(playerid, COLOR_GREY, "Ban Date: %s", bandate);
 				SendClientMessageEx(playerid, COLOR_GREY, "Ban Reason: %s", banreason);
 				if(PlayerInfo[playerid][Admin] >= 3) SendClientMessageEx(playerid, COLOR_GREY, "Last IP: %s", lIP);
 				SendClientMessageEx(playerid, COLOR_GREY, "IP Banned: Yes");
 			}
-			if(banned == 0) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is not banned!", name, accid);
+			if(banned == 0) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is not banned!", name, accid);
 		}
 		else
 		{
@@ -26148,7 +26148,7 @@ CMD:unban(playerid, const params[])
 				0, "NaN", "NaN", 0, "NaN", accid);
 
 				mysql_tquery(Database, Query);
-				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been unbanned.", name, accid);
+				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been unbanned.", name, accid);
 				new cmd[128];
 				format(cmd, 128, "unbanip %s", lIP);
 				SendRconCommand(cmd);
@@ -26157,7 +26157,7 @@ CMD:unban(playerid, const params[])
 				NewLog("unban", nStore, PlayerInfo[playerid][NameBeforeHide], "unbanned by %s.", PlayerInfo[playerid][NameBeforeHide]);
 				AddToAdminRecordEx(accid, PlayerInfo[playerid][NameBeforeHide], "Unbanned from the server.");
 		    }
-			if(banned == 0) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is not banned!", name, accid);
+			if(banned == 0) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is not banned!", name, accid);
 		}
 		else
 		{
@@ -26214,9 +26214,9 @@ CMD:ogetip(playerid, const params[])
 			cache_get_value_name(0, "IP", lIP, 64);
 			new cLevel = 0;
 			cache_get_value_name_int(0, "Admin", cLevel);
-			if(cLevel >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher/equal admin than you!", name, accid), cache_delete(cache);
+			if(cLevel >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is higher/equal admin than you!", name, accid), cache_delete(cache);
 			strreplace(name, "_", " ");
-			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s's (Account ID %d) last IP was %s.", name, id, lIP);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s's (Database ID %d) last IP was %s.", name, id, lIP);
 		}
 		else
 		{
@@ -26298,9 +26298,9 @@ CMD:ogetgpci(playerid, const params[])
 			cache_get_value_name(0, "GPCI", lIP, 64);
 			new cLevel = 0;
 			cache_get_value_name_int(0, "Admin", cLevel);
-			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher admin than you!", name, accid);
+			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is higher admin than you!", name, accid);
 			strreplace(name, "_", " ");
-			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s's (Account ID %d) last GPCI was %s.", name, id, lIP);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s's (Database ID %d) last GPCI was %s.", name, id, lIP);
 		}
 		else
 		{
@@ -26888,14 +26888,14 @@ CMD:enableacc(playerid, const params[])
 		        mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `Disabled` = 0, `DisabledReason` = 'N/A', `DisabledTime` = 0 WHERE `ID` = %d", accid);
 				mysql_tquery(Database, Query);
 
-				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been enabled.", name, accid);
+				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been enabled.", name, accid);
 
 				new cmd[128];
 				format(cmd, 128, "%s has enabled %s's account.", PlayerInfo[playerid][NameBeforeHide], name);
 				AdminMsgToAll(cmd);
 				NewLog("enableacc", nStore, PlayerInfo[playerid][NameBeforeHide], "Account enabled by %s.", PlayerInfo[playerid][NameBeforeHide]);
 		    }
-			if(banned == 0) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is not disabled!", name, accid);
+			if(banned == 0) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is not disabled!", name, accid);
 		}
 		else
 		{
@@ -26929,9 +26929,9 @@ CMD:odisableacc(playerid, const params[])
 			cache_get_value_name_int(0, "Disabled", banned);
 			new cLevel = 0;
 			cache_get_value_name_int(0, "Admin", cLevel);
-			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher admin than you!", name, accid), cache_delete(cache);
+			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is higher admin than you!", name, accid), cache_delete(cache);
 			strreplace(name, "_", " ");
-			if(banned >= 1) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is already disabled!", name, accid);
+			if(banned >= 1) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is already disabled!", name, accid);
 		    else
 		    {
 		        new bantime = (gettime() + (hours*60*60));
@@ -26953,7 +26953,7 @@ CMD:odisableacc(playerid, const params[])
 
 				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 
-				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been disabled for %s.", name, accid, reason);
+				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been disabled for %s.", name, accid, reason);
 				NewLog("odisableacc", PlayerInfo[playerid][NameBeforeHide], name, "o-disabled %s for %s. (%d hours)", name, reason, hours);
 				NewLog("odisableacc", nStore, PlayerInfo[playerid][NameBeforeHide], "Off-disabled by %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 		    }
@@ -27022,9 +27022,9 @@ CMD:oban(playerid, const params[])
 			cache_get_value_name_int(0, "Banned", banned);
 			new cLevel = 0;
 			cache_get_value_name_int(0, "Admin", cLevel);
-			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher admin than you!", name, accid), cache_delete(cache);
+			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is higher admin than you!", name, accid), cache_delete(cache);
 			strreplace(name, "_", " ");
-			if(banned >= 1) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is already banned!", name, accid);
+			if(banned >= 1) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is already banned!", name, accid);
 		    else
 		    {
 		        new bantime = (gettime() + (hours*60*60));
@@ -27044,7 +27044,7 @@ CMD:oban(playerid, const params[])
 
 				foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 
-				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been banned for %s.", name, accid, reason);
+				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been banned for %s.", name, accid, reason);
 				NewLog("oban", PlayerInfo[playerid][NameBeforeHide], name, "o-banned %s for %s. (%d hours)", name, reason, hours);
 				NewLog("oban", nStore, PlayerInfo[playerid][NameBeforeHide], "O-Banned By %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 				PlayerInfo[playerid][AdminStats][ADM_BANS]++;
@@ -27101,7 +27101,7 @@ CMD:ounjail(playerid, const params[])
 			new prntStr[512];
 			format(prntStr, 512, "AdmCmd: %s was offline-unjailed by %s", name, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
-			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been unjailed.", name, accid);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been unjailed.", name, accid);
 		}
 		else
 		{
@@ -27133,7 +27133,7 @@ CMD:ojail(playerid, const params[])
 			cache_get_value_name_int(0, "ID", accid);
 			new cLevel = 0;
 			cache_get_value_name_int(0, "Admin", cLevel);
-			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher admin than you!", name, accid), cache_delete(cache);
+			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is higher admin than you!", name, accid), cache_delete(cache);
 			strreplace(name, "_", " ");
 	        new jailTime = minutes * 60;
 
@@ -27149,7 +27149,7 @@ CMD:ojail(playerid, const params[])
 			(PlayerInfo[playerid][Anonymous] == true || (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) ? "Anon" : ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), 
 			name, reason, minutes);
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
-			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been jailed for %d minutes: %s.", name, accid, minutes, reason);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been jailed for %d minutes: %s.", name, accid, minutes, reason);
 			NewLog("ojail", PlayerInfo[playerid][NameBeforeHide], name, "o-jailed %s for %s. (%d mins)", TimeDate(), name, reason, minutes);
 			PlayerInfo[playerid][AdminStats][ADM_JAILS]++;
 		}
@@ -27185,7 +27185,7 @@ CMD:omute(playerid, const params[])
 			cache_get_value_name_int(0, "ID", accid);
 			new cLevel = 0;
 			cache_get_value_name_int(0, "Admin", cLevel);
-			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher admin than you!", name, accid), cache_delete(cache);
+			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is higher admin than you!", name, accid), cache_delete(cache);
 			strreplace(name, "_", " ");
 	        new muteTime = minutes * 60;
 
@@ -27201,7 +27201,7 @@ CMD:omute(playerid, const params[])
 			(PlayerInfo[playerid][Anonymous] == true || (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) ? "Anon" : ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), 
 			name, reason, minutes);
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
-			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been muted for %d minutes: %s.", name, accid, minutes, reason);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been muted for %d minutes: %s.", name, accid, minutes, reason);
 			NewLog("omute", PlayerInfo[playerid][NameBeforeHide], name, "o-muted %s for %s. (%d mins)", TimeDate(), name, reason, minutes);
 		}
 		else
@@ -27236,7 +27236,7 @@ CMD:owarn(playerid, const params[])
 			cache_get_value_name_int(0, "ID", accid);
 			new cLevel = 0;
 			cache_get_value_name_int(0, "Admin", cLevel);
-			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher admin than you!", name, accid), cache_delete(cache);
+			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is higher admin than you!", name, accid), cache_delete(cache);
 			strreplace(name, "_", " ");
 
 	        AddToAdminRecordEx(accid, PlayerInfo[playerid][NameBeforeHide], "Offline-warned for %s", reason);
@@ -27254,7 +27254,7 @@ CMD:owarn(playerid, const params[])
 			(PlayerInfo[playerid][Anonymous] == true || (GetPVarInt(playerid, "PHidden") == 1 || GetPVarInt(playerid, "PFakeName") == 1)) ? "Anon" : ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), 
 			name, reason);
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
-			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been warned for %s.", name, accid, reason);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been warned for %s.", name, accid, reason);
 			NewLog("owarn", PlayerInfo[playerid][NameBeforeHide], name, "o-warned %s for %s.", TimeDate(), name, reason);
 			PlayerInfo[playerid][AdminStats][ADM_WARNS]++;
 		}
@@ -27289,9 +27289,9 @@ CMD:oipban(playerid, const params[])
 			cache_get_value_name_int(0, "Banned", banned);
 			cache_get_value_name_int(0, "ID", accid);
             cache_get_value_name_int(0, "Admin", cLevel);
-			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher admin than you!", name, accid), cache_delete(cache);
+			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is higher admin than you!", name, accid), cache_delete(cache);
 			strreplace(name, "_", " ");
-			if(banned == 2) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is already banned!", name, accid);
+			if(banned == 2) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is already banned!", name, accid);
 		    else
 		    {
 		        AddToAdminRecordEx(accid, PlayerInfo[playerid][NameBeforeHide], "Offline-IP banned for %s", reason);
@@ -27331,7 +27331,7 @@ CMD:oipban(playerid, const params[])
 		cache_delete(cache);
 		return 1;
 	}
-	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] oipban [player name with underscores or account id] [reason]");
+	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] oipban [player name with underscores or database id] [reason]");
 	return 1;
 }
 
@@ -27354,14 +27354,14 @@ CMD:ochangepin(playerid, const params[])
 			cache_get_value_name_int(0, "ID", accid);
 			strreplace(name, "_", " ");
 			cache_get_value_name_int(0, "Admin", cLevel);
-			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher admin than you!", name, accid), cache_delete(cache);
+			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is higher admin than you!", name, accid), cache_delete(cache);
 		    else
 		    {
 		        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
 				`AdminPin` = %d WHERE `ID` = %d", level, accid);
 
 				mysql_query(Database, string);
-				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) new pin is %d.", name, accid, level);
+				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) new pin is %d.", name, accid, level);
 
 				NewLog("ochangepin", PlayerInfo[playerid][NameBeforeHide], name, "changed %s's pin code.", name);
 		    }
@@ -27397,14 +27397,14 @@ CMD:omakeadmin(playerid, const params[])
 			cache_get_value_name_int(0, "ID", accid);
 			strreplace(name, "_", " ");
 			cache_get_value_name_int(0, "Admin", cLevel);
-			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) is higher admin than you!", name, accid), cache_delete(cache);
+			if(cLevel > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is higher admin than you!", name, accid), cache_delete(cache);
 		    else
 		    {
 		        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
 				`Admin` = %d WHERE `ID` = %d", level, accid);
 				mysql_query(Database, string);
 
-				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been made a %s.", name, accid, AdminLevelNameEx(level, true));
+				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been made a %s.", name, accid, AdminLevelNameEx(level, true));
 
 				NewLog("omakeadmin", PlayerInfo[playerid][NameBeforeHide], name, "o-makeadmin %s to %s.", name, AdminLevelNameEx(level, false));
 		    }
@@ -27416,7 +27416,7 @@ CMD:omakeadmin(playerid, const params[])
 		cache_delete(cache);
 		return 1;
 	}
-	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] omakeadmin [player name with underscores or account id] [level]");
+	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] omakeadmin [player name with underscores or database id] [level]");
 	return 1;
 }
 
@@ -27441,7 +27441,7 @@ CMD:omakedonator(playerid, const params[])
 				`Donator` = %d WHERE `ID` = %d", level, accid);
 
 			mysql_query(Database, string);
-			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Account ID %d) has been made donator level %d.", name, accid, level);
+			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been made donator level %d.", name, accid, level);
 		}
 		else
 		{
@@ -48348,7 +48348,8 @@ CMD:spec(playerid, const params[])
 	gSpectateType[playerid] = SPEC_TYPE_PLAYER;
 	
 	SetTimerEx("DelayedSpectateID", 500, false, "dd", playerid, target);
-	SendClientMessageEx( playerid, COLOR_ACMD, "[SPEC]{FFFFFF} You are now spectating %s (%i).", PlayerName(target, true), target);
+	if(PlayerInfo[playerid][Admin] > 0) SendClientMessageEx(playerid, COLOR_ACMD, "[SPEC]{FFFFFF} You are now spectating %s (%i). DBID: {00FF00}%d", PlayerName(target, true), target, PlayerInfo[target][ID]);
+	else SendClientMessageEx(playerid, COLOR_ACMD, "[SPEC]{FFFFFF} You are now spectating %s (%i).", PlayerName(target, true), target);
 	TextdrawStatusHandler(playerid);
 	return 1;
 }
