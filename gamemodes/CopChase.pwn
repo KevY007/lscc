@@ -6812,7 +6812,7 @@ UpdateSpecStatTD(playerid)
 	new Float: headshotPercent = floatmul(floatdiv(float(PlayerShotsHeads[gSpectateID[playerid]]), float(PlayerShotsHit[gSpectateID[playerid]])), 100.0);
 
 	format(tmpString, sizeof(tmpString), "~y~Max Health: %.1f~y~~n~Health: %.1f~n~Armour: %.1f~n~Packet loss: %.2f%% ~n~%s: %s~n~FPS: %d~n~Ping: %d~n~\
-		~r~Warns: %d~y~~n~Accuracy: %0.1f%%~n~Headshots: %0.1f%%~g~~n~DBID: %d",
+		~r~Warns: %d~y~~n~Accuracy: %0.1f%%~n~Headshots: %0.1f%%~g~~n~Playtime: %0.3fhr ~g~~n~DBID: %d",
 		GetPlayerMaxHealth(gSpectateID[playerid]),
 		targetHealth,
 		targetArmour,
@@ -6824,6 +6824,7 @@ UpdateSpecStatTD(playerid)
 		PlayerInfo[gSpectateID[playerid]][Warns],
 		hitPercent,
 		headshotPercent,
+		PlayerInfo[playerid][PlayTime] / 60,
 		PlayerInfo[gSpectateID[playerid]][ID]
 	);
 	
