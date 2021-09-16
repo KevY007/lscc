@@ -6824,7 +6824,7 @@ UpdateSpecStatTD(playerid)
 		PlayerInfo[gSpectateID[playerid]][Warns],
 		hitPercent,
 		headshotPercent,
-		PlayerInfo[playerid][PlayTime] / 60,
+		PlayerInfo[gSpectateID[playerid]][PlayTime] / 60,
 		PlayerInfo[gSpectateID[playerid]][ID]
 	);
 	
