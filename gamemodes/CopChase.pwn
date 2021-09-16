@@ -26231,6 +26231,36 @@ CMD:ogetip(playerid, const params[])
 	return 1;
 }
 
+CMD:getdbid(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+    new namez[24];
+    if(!sscanf(params, "s[24]", namez))
+    {
+        new Cache: cache;
+        static Query[256];
+        format(Query, 256, "");
+        mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+        cache = mysql_query(Database, Query, true);
+        cache_set_active(cache);
+        
+        if (cache_num_rows())
+        {
+            new dbID;
+            cache_get_value_name_int(0, "ID", dbID);
+            SendClientMessageEx(playerid, COLOR_USAGE, "Account %s is connected to DBID %d.", namez, dbID);
+        }
+        else
+        {
+            SendClientMessageEx(playerid, COLOR_USAGE, "Any account with that name was not found!");
+        }
+        cache_delete(cache);
+        return 1;
+    }
+    SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] getdbid [full player name]");
+    return 1;
+}
+
 CMD:ocheckstats(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -51717,7 +51747,7 @@ AdminCommandsDialog(playerid, id)
 	{
 		if(PlayerInfo[playerid][Admin] >= 1)
 	    {
-	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/acmds /a(dmin) /forcerules /forcelanguages /forcetutorial /forceautojoin", AdminLevelNameEx(1, true)));
+	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/acmds /a(dmin) /forcerules /forcelanguages /forcetutorial /forceautojoin /getdbid", AdminLevelNameEx(1, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)showadminrecord /goto /p2p /bring /putinveh /fix /aveh /removeavehs /removeveh", AdminLevelNameEx(1, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(un)freeze /(un)freezeteam /sethp /setar /setvw /setinterior /gotopos /avehcolor", AdminLevelNameEx(1, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/bancheck /(un)freezeall /ar /trashreport /aremovespike(s) /settime /setweather", AdminLevelNameEx(1, true)));
