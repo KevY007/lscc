@@ -6812,7 +6812,7 @@ UpdateSpecStatTD(playerid)
 	new Float: headshotPercent = floatmul(floatdiv(float(PlayerShotsHeads[gSpectateID[playerid]]), float(PlayerShotsHit[gSpectateID[playerid]])), 100.0);
 
 	format(tmpString, sizeof(tmpString), "~y~Max Health: %.1f~y~~n~Health: %.1f~n~Armour: %.1f~n~Packet loss: %.2f%% ~n~%s: %s~n~FPS: %d~n~Ping: %d~n~\
-		~r~Warns: %d~y~~n~Accuracy: %0.1f%%~n~Headshots: %0.1f%%~g~~n~Playtime: %0.3fhr ~g~~n~DBID: %d",
+		~r~Warns: %d~y~~n~Accuracy: %0.1f%%~n~Headshots: %0.1f%%~g~~n~Playtime: %0.2fhr ~g~~n~DBID: %d",
 		GetPlayerMaxHealth(gSpectateID[playerid]),
 		targetHealth,
 		targetArmour,
@@ -19669,6 +19669,7 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 			GameTextForPlayer(playerid, "~w~Welcome back to~n~~b~~h~Los ~b~~h~Santos ~b~~h~Copchase!", 3000, 4);
 			OnPlayerLogin(playerid);			
 			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} You were logged in automatically because your info matches our records, welcome back! {c9c9c9}(/tog autologin to disable)");
+			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{FFFFFF} Gerald is the best manager.");
 		}
 	} 
 	else
