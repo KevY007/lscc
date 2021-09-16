@@ -19669,7 +19669,8 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 			GameTextForPlayer(playerid, "~w~Welcome back to~n~~b~~h~Los ~b~~h~Santos ~b~~h~Copchase!", 3000, 4);
 			OnPlayerLogin(playerid);			
 			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} You were logged in automatically because your info matches our records, welcome back! {c9c9c9}(/tog autologin to disable)");
-			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{AB0707} Gerald {FFFFFF}is the best manager. Should you have any questions or concerns, please contact him by sending him a discord friend request. {c9c9c9}(Gerald#0714)");
+			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} Gerald is the greatest manager.");
+			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} Should you have any questions or concerns, please message him on discord. {c9c9c9}(Gerald#0714)");
 		}
 	} 
 	else
@@ -29738,8 +29739,8 @@ CMD:credits(playerid)
 	SendClientMessage(playerid, 0x00CCFFFF, "LS:CC {FFFFFF}Credits");
 	SendClientMessage(playerid, 0xFF0000FF, "Script by: {ffffff}KevY");
 	SendClientMessage(playerid, 0xFF0000FF, "Current developers: {ffffff}KevY & CodeName420 & tw1tch");
-	SendClientMessage(playerid, 0xFF0000FF, "Management: {ffffff}KevY, CroatiaGM, Habbo, CodeName420");
-	SendClientMessage(playerid, 0x4FF898FF, "Mapping: {ffffff}Keanu Petrosayan, Spredde, CodeName420, unbelievable_10, y0utube, tw1tch...");
+	SendClientMessage(playerid, 0xFF0000FF, "Management: {ffffff}CodeName420, Gerald, RotX");
+	SendClientMessage(playerid, 0x4FF898FF, "Mapping: {ffffff}Keanu Petrosayan, Spredde, CodeName420, Gerald, y0utube, tw1tch...");
 	SendClientMessage(playerid, 0xFFFF00FF, "Staff: {ffffff}All members of the staff team for keeping the server safe and clean.");
 	SendClientMessage(playerid, COLOR_GOLD, "Donators: {ffffff}All donators for helping to keep the server running.");
 	return 1;
