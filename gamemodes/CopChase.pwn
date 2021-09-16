@@ -19669,7 +19669,7 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 			GameTextForPlayer(playerid, "~w~Welcome back to~n~~b~~h~Los ~b~~h~Santos ~b~~h~Copchase!", 3000, 4);
 			OnPlayerLogin(playerid);			
 			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} You were logged in automatically because your info matches our records, welcome back! {c9c9c9}(/tog autologin to disable)");
-			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{FFFFFF} Gerald is the best manager.");
+			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{AB0707} Gerald {FFFFFF}is the best manager. Should you have any questions or concerns, please contact him by sending him a discord friend request. {c9c9c9}(Gerald#0714)");
 		}
 	} 
 	else
