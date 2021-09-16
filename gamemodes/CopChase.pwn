@@ -26248,7 +26248,7 @@ CMD:getdbid(playerid, const params[])
         {
             new dbID;
             cache_get_value_name_int(0, "ID", dbID);
-            SendClientMessageEx(playerid, COLOR_ACMD, "[INFO]{FFFFFF} Account %s is connected to DBID {00FF00}%d", namez, dbID);
+            SendClientMessageEx(playerid, COLOR_ACMD, "[INFO]{FFFFFF} Account {FFFF00}%s{FFFFFF} is connected to DBID: {00FF00}%d", namez, dbID);
         }
         else
         {
