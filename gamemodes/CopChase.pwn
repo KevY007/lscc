@@ -3709,7 +3709,7 @@ UpdateCorpse(eCID)
 	{
 		format(eLabelStr, sizeof eLabelStr, "%s's dead body.", CorpseData[eCID][BodyName]);
 
-		if(CorpseData[eCID][BulletAmount] < 15 && !CorpseData[eCID][Destroyed])
+		if(CorpseData[eCID][BulletAmount] < 20 && !CorpseData[eCID][Destroyed])
 		{
 			switch(CorpseData[eCID][BulletAmount])
 			{
@@ -3722,7 +3722,7 @@ UpdateCorpse(eCID)
 			else 
 				strcat(eLabelStr, "\n{BD6E00}No contents. (( /drag corpse | /bodybag corpse ))");
 		}
-		if(CorpseData[eCID][BulletAmount] >= 15 && !CorpseData[eCID][Destroyed])
+		if(CorpseData[eCID][BulletAmount] >= 20 && !CorpseData[eCID][Destroyed])
 		{
 			CorpseData[eCID][DestroyedObject] = CreateDynamicObject(2907, CorpseData[eCID][cX], CorpseData[eCID][cY], CorpseData[eCID][cZ] - 1.0, 0.0, 0.0, 0.0, CorpseData[eCID][cVw]);
 			CorpseData[eCID][Destroyed] = true;
@@ -34808,19 +34808,19 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		{
 			if(IsPlayerInAnyVehicle(damagedid)){
 				new car = GetVehicleModel(GetPlayerVehicleID(damagedid));
-				NewLog("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d) ; Target's vehicle: %d", PlayerName(damagedid), \
-				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor), car);
+				NewLog("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d) ; Target's vehicle: %d ; Target's distance: %0.1f", PlayerName(damagedid), \
+				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor), car, GetDistanceBetweenPlayers(playerid, damagedid));
 
-				NewLog("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d) ; Vehicle: %d", PlayerName(playerid), \
-				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor), car);
+				NewLog("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d) ; Vehicle: %d ; Distance: %0.1f", PlayerName(playerid), \
+				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor), car, GetDistanceBetweenPlayers(playerid, damagedid));
 			}
 			else
 			{
-				NewLog("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(damagedid), \
-				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));
+				NewLog("Damage", PlayerInfo[playerid][NameBeforeHide], PlayerName(damagedid), "Hit %s with a %s (dmg: %d, %s, HP: %d AR: %d) ; Target's distance: %0.1f", PlayerName(damagedid), \
+				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor), GetDistanceBetweenPlayers(playerid, damagedid));
 
-				NewLog("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d)", PlayerName(playerid), \
-				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor));				
+				NewLog("Damage", PlayerInfo[damagedid][NameBeforeHide], PlayerName(playerid), "Took damage from %s with a %s (dmg: %d, %s, HP: %d AR: %d) ; Distance: %0.1f", PlayerName(playerid), \
+				GetWeaponNameFromID(weaponid), floatround(damage), GetBodypartName(bodypart), floatround(hp), floatround(armor), GetDistanceBetweenPlayers(playerid, damagedid));			
 			}
 			if(damagedid != -1 && playerid != -1)
 			{
