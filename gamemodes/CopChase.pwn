@@ -3709,7 +3709,7 @@ UpdateCorpse(eCID)
 	{
 		format(eLabelStr, sizeof eLabelStr, "%s's dead body.", CorpseData[eCID][BodyName]);
 
-		if(CorpseData[eCID][BulletAmount] < 50 && !CorpseData[eCID][Destroyed])
+		if(CorpseData[eCID][BulletAmount] < 15 && !CorpseData[eCID][Destroyed])
 		{
 			switch(CorpseData[eCID][BulletAmount])
 			{
@@ -3722,7 +3722,7 @@ UpdateCorpse(eCID)
 			else 
 				strcat(eLabelStr, "\n{BD6E00}No contents. (( /drag corpse | /bodybag corpse ))");
 		}
-		if(CorpseData[eCID][BulletAmount] >= 50 && !CorpseData[eCID][Destroyed])
+		if(CorpseData[eCID][BulletAmount] >= 15 && !CorpseData[eCID][Destroyed])
 		{
 			CorpseData[eCID][DestroyedObject] = CreateDynamicObject(2907, CorpseData[eCID][cX], CorpseData[eCID][cY], CorpseData[eCID][cZ] - 1.0, 0.0, 0.0, 0.0, CorpseData[eCID][cVw]);
 			CorpseData[eCID][Destroyed] = true;
