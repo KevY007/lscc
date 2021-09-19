@@ -23591,6 +23591,8 @@ public MinuteUpdateTimer()
 	{
 		TextDrawHideForPlayer(i, DateTimeTD[0]);
 		TextDrawHideForPlayer(i, DateTimeTD[1]);
+		if(PlayerInfo[i][LoggedIn])
+			SavePlayer(i);
 	}
 
 	TextDrawSetString(DateTimeTD[0], sprintf("%02d/%s/%d", date[2], GetMonthName(date[1], true), date[0]));
