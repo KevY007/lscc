@@ -7298,7 +7298,7 @@ AdminLevelName(playerid, bool:color = false)
 		switch(PlayerInfo[playerid][Admin])
 		{
 		    case 1: format(name, 35, "Junior Admin");
-		    case 2: format(name, 35, "Admin");
+		    case 2: format(name, 35, "General Admin");
 		    case 3: format(name, 35, "Senior Admin");
 		    case 4: format(name, 35, "Head Admin");
 		    case 5: format(name, 35, "Senior Head Admin");
@@ -7317,7 +7317,7 @@ AdminLevelName(playerid, bool:color = false)
 		switch(PlayerInfo[playerid][Admin])
 		{
 		    case 1: format(name, 35, "{B6FD9D}Junior Admin");
-		    case 2: format(name, 35, "{27E927}Admin");
+		    case 2: format(name, 35, "{27E927}General Admin");
 		    case 3: format(name, 35, "{36AA01}Senior Admin");
 		    case 4: format(name, 35, "{298300}Head Admin");
 		    case 5: format(name, 35, "{1c5800}Senior Head Admin");
@@ -8095,7 +8095,7 @@ AdminLevelNameEx(levelid, bool:color = false)
 		{
 		    case 0: format(name, 32, "Player");
 		    case 1: format(name, 32, "Junior Admin");
-		    case 2: format(name, 32, "Admin");
+		    case 2: format(name, 32, "General Admin");
 		    case 3: format(name, 32, "Senior Admin");
 		    case 4: format(name, 32, "Head Admin");
 		    case 5: format(name, 32, "Senior Head Admin");
@@ -8109,7 +8109,7 @@ AdminLevelNameEx(levelid, bool:color = false)
 		{
 		    case 0: format(name, 32, "Player");
 		    case 1: format(name, 32, "{B6FD9D}Junior Admin");
-		    case 2: format(name, 32, "{27E927}Admin");
+		    case 2: format(name, 32, "{27E927}General Admin");
 		    case 3: format(name, 32, "{36AA01}Senior Admin");
 		    case 4: format(name, 32, "{298300}Head Admin");
 		    case 5: format(name, 32, "{1c5800}Senior Head Admin");
