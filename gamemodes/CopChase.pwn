@@ -7297,11 +7297,11 @@ AdminLevelName(playerid, bool:color = false)
 	{
 		switch(PlayerInfo[playerid][Admin])
 		{
-		    case 1: format(name, 35, "Moderator");
-		    case 2: format(name, 35, "Trial Admin");
-		    case 3: format(name, 35, "General Admin");
-		    case 4: format(name, 35, "Senior Admin");
-		    case 5: format(name, 35, "Lead Admin");
+		    case 1: format(name, 35, "Junior Admin");
+		    case 2: format(name, 35, "Admin");
+		    case 3: format(name, 35, "Senior Admin");
+		    case 4: format(name, 35, "Head Admin");
+		    case 5: format(name, 35, "Senior Head Admin");
 		    case 6: 
 		    {
 		    	format(name, 35, "Management");
@@ -7316,11 +7316,11 @@ AdminLevelName(playerid, bool:color = false)
 	{
 		switch(PlayerInfo[playerid][Admin])
 		{
-		    case 1: format(name, 35, "{EE9A4D}Moderator");
-		    case 2: format(name, 35, "{298EFF}Trial Admin");
-		    case 3: format(name, 35, "{00FF00}General Admin");
-		    case 4: format(name, 35, "{FF0000}Senior Admin");
-		    case 5: format(name, 35, "{990000}Lead Admin");
+		    case 1: format(name, 35, "{B6FD9D}Junior Admin");
+		    case 2: format(name, 35, "{27E927}Admin");
+		    case 3: format(name, 35, "{36AA01}Senior Admin");
+		    case 4: format(name, 35, "{298300}Head Admin");
+		    case 5: format(name, 35, "{1c5800}Senior Head Admin");
 		    case 6: 
 		    {
 		    	format(name, 35, "{AB0707}Management");
@@ -8094,11 +8094,11 @@ AdminLevelNameEx(levelid, bool:color = false)
 		switch(levelid)
 		{
 		    case 0: format(name, 32, "Player");
-		    case 1: format(name, 32, "Moderator");
-		    case 2: format(name, 32, "Trial Admin");
-		    case 3: format(name, 32, "General Admin");
-		    case 4: format(name, 32, "Senior Admin");
-		    case 5: format(name, 32, "Lead Admin");
+		    case 1: format(name, 32, "Junior Admin");
+		    case 2: format(name, 32, "Admin");
+		    case 3: format(name, 32, "Senior Admin");
+		    case 4: format(name, 32, "Head Admin");
+		    case 5: format(name, 32, "Senior Head Admin");
 		    case 6: format(name, 32, "Management");
 		    default: format(name, 32, "Player");
 		}
@@ -8108,11 +8108,11 @@ AdminLevelNameEx(levelid, bool:color = false)
 		switch(levelid)
 		{
 		    case 0: format(name, 32, "Player");
-		    case 1: format(name, 32, "{EE9A4D}Moderator");
-		    case 2: format(name, 32, "{298EFF}Trial Admin");
-		    case 3: format(name, 32, "{00FF00}General Admin");
-		    case 4: format(name, 32, "{FF0000}Senior Admin");
-		    case 5: format(name, 32, "{990000}Lead Admin");
+		    case 1: format(name, 32, "{B6FD9D}Junior Admin");
+		    case 2: format(name, 32, "{27E927}Admin");
+		    case 3: format(name, 32, "{36AA01}Senior Admin");
+		    case 4: format(name, 32, "{298300}Head Admin");
+		    case 5: format(name, 32, "{1c5800}Senior Head Admin");
 		    case 6: format(name, 32, "{990000}Management");
 		    default: format(name, 32, "Player");
 		}
@@ -27419,7 +27419,7 @@ CMD:omakeadmin(playerid, const params[])
 
 	if(!sscanf(params, "s[24]d", namez, level))
 	{
-	    if(PlayerInfo[playerid][Admin] < 6 && level > 3) return SendClientMessageEx(playerid, COLOR_RED, "You can only make Mod-General admins only!");
+	    if(PlayerInfo[playerid][Admin] < 6 && level > 3) return SendClientMessageEx(playerid, COLOR_RED, "You can only make Junior-Senior only!");
         new string[512];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
 		new Cache: cache = mysql_query(Database, string);
@@ -46240,7 +46240,7 @@ CMD:makeadmin(playerid, const params[])
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is higher admin than you!");
-    if(PlayerInfo[playerid][Admin] == 5 && cash > 3) return SendClientMessageEx(playerid, COLOR_RED, "You can only make Moderator(1) - General admins (3)!");
+    if(PlayerInfo[playerid][Admin] == 5 && cash > 3) return SendClientMessageEx(playerid, COLOR_RED, "You can only make Junior Admin(1) - Senior Admin (3)!");
 	PlayerInfo[target][Admin] = cash;
 	new inStr[128];
 	format(inStr, 128, "%s has set %s's admin level to %s", PlayerName(playerid, true), PlayerName(target, true), AdminLevelName(target, true));
@@ -51682,7 +51682,7 @@ Dialog:CEVENTNAME(playerid, response, itemlist, inputtext[])
     }
     if(PlayerInfo[playerid][Admin] >= 5)
     {
-    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Mod-General only) /omakeadmin (Mod-General only) /managedamages", AdminLevelNameEx(5, true)));
+    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/makeadmin (Junior-Senior only) /omakeadmin (Mod-General only) /managedamages", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/seecmds(all) /cough /givenamechange /clearloginhistory", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakeban /fakekick /clearbounty /fakemakeadmin /fireworks /placefirework", AdminLevelNameEx(5, true)));
         strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /changemapstatus (/cms)", AdminLevelNameEx(5, true)));
@@ -53097,7 +53097,7 @@ CMD:setstation(playerid, const params[])
 			new Cache:radios = mysql_query(Database, "SELECT DISTINCT Genre FROM `Radio` LIMIT 15", true);
 			if(!cache_num_rows()){
 				cache_delete(radios);
-				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a senior admin+ to add some.");
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a head admin+ to add some.");
 			}
 
 			new StationsDialog[1024];
@@ -53118,7 +53118,7 @@ CMD:setstation(playerid, const params[])
 		new Cache:radios = mysql_query(Database, "SELECT DISTINCT Genre FROM `Radio` LIMIT 15", true);
 		if(!cache_num_rows()){
 			cache_delete(radios);
-			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a senior admin+ to add some.");
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a head admin+ to add some.");
 		}
 
 		new StationsDialog[1024];
@@ -53145,7 +53145,7 @@ Dialog:CHOOSE_GENRE(playerid, response, listitem, inputtext[]){
 	new Cache:radios = mysql_query(Database, radioQ, true);
 	if(!cache_num_rows()){
 		cache_delete(radios);
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a senior admin+ to add some.");
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a head admin+ to add some.");
 	}
 	
 	new StationsDialog[1024];
@@ -56654,7 +56654,7 @@ CMD:myfugchance(playerid)
 }
 
 CMD:lcmds(playerid){
-	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Trial Admin+ only, sorry!");
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Admin+ only, sorry!");
 
 	static lcmdStr[1024];
 	format(lcmdStr, 1024, "{ffff99}[>] /filecheck (ID) - {ffffff}Shows a panel where you can see the files in target's GTA folder, cleo folder, etc.\n\n");
@@ -56665,7 +56665,7 @@ CMD:lcmds(playerid){
 }
 CMD:filecheck(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Trial Admin+ only, sorry!");
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Admin+ only, sorry!");
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] filecheck (ID/PartOfName)");
 	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target is not connected/logged in!");
