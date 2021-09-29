@@ -26564,6 +26564,8 @@ CMD:warn(playerid, const params[])
 	CheckWarns(target);
 	NewLog("warn", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Warned %s for %s.", PlayerName(target, true), reason);
 	PlayerInfo[playerid][AdminStats][ADM_WARNS]++;
+	cmd_rules(target);
+	SendClientMessageEx(target, COLOR_ACMD, "[!] You have been forced to read the rules again.");
 	return 1;
 }
 
