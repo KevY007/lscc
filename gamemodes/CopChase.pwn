@@ -242,6 +242,8 @@ new RobbingTrain[MAX_PLAYERS];
 new TrackingTrain[MAX_PLAYERS];
 new TrackingTrainTimer[MAX_PLAYERS];
 
+new rulesTime[MAX_PLAYERS];
+
 
 GetNearestTrain(playerid){
 
@@ -18322,6 +18324,7 @@ ClearPlayerData(playerid)
 	PlayerInfo[playerid][CarEquipment] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
 	PlayerInfo[playerid][_2FA_Enabled] = false;
+	rulesTime[playerid] = gettime();
 	return 1;
 }
 
@@ -26564,8 +26567,11 @@ CMD:warn(playerid, const params[])
 	CheckWarns(target);
 	NewLog("warn", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Warned %s for %s.", PlayerName(target, true), reason);
 	PlayerInfo[playerid][AdminStats][ADM_WARNS]++;
-	cmd_rules(target);
-	SendClientMessageEx(target, COLOR_ACMD, "[!] You have been forced to read the rules again.");
+	if(PlayerInfo[target][inGame] == false && inDM[target] == -1)
+	{
+		rulesTime[target] = gettime() + 10;
+		cmd_rules(target);
+	}
 	return 1;
 }
 
@@ -26602,6 +26608,17 @@ CMD:forcetutorial(playerid, const params[])
 	return 1;
 }
 
+rulesTimerCheck(playerid)
+{
+	if(gettime() < rulesTime[playerid])
+	{
+		cmd_rules(playerid);
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have to wait 10 seconds before closing the dialog.");
+	}
+	return 1;
+}
+
+CMD:fr(playerid, const params[]) return cmd_forcerules(playerid, params);
 CMD:forcerules(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -26611,8 +26628,9 @@ CMD:forcerules(playerid, const params[])
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	cmd_rules(target);
+	rulesTime[target] = gettime() + 10;
 	SendClientMessageEx(target, COLOR_ACMD, "[!] You have been forced to read the rules again.");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have forced %s to see the /rules.", PlayerName(target, true));
+	//SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have forced %s to see the /rules.", PlayerName(target, true));
 	return 1;
 }
 
@@ -31047,7 +31065,18 @@ public ViewRules(playerid)
 		format(rulesStr, 8192, "{FF0000}No rules are yet defined.\n");
 	}
 
-	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{0099FF}Copchase{FFFFFF} Rules", rulesStr, "Okay", "");
+	Dialog_Show(playerid, RULES_DIALOG, DIALOG_STYLE_MSGBOX, "{0099FF}Copchase{FFFFFF} Rules", rulesStr, "Okay", "");
+	return 1;
+}
+
+Dialog:RULES_DIALOG(playerid, response, listitem, inputtext[])
+{
+	if(!response)
+	{
+		rulesTimerCheck(playerid);
+		return 1;
+	}
+	rulesTimerCheck(playerid);
 	return 1;
 }
 
