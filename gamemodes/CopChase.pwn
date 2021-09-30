@@ -7302,8 +7302,8 @@ AdminLevelName(playerid, bool:color = false)
 		    case 1: format(name, 35, "Junior Admin");
 		    case 2: format(name, 35, "General Admin");
 		    case 3: format(name, 35, "Senior Admin");
-		    case 4: format(name, 35, "Head Admin");
-		    case 5: format(name, 35, "Senior Head Admin");
+		    case 4: format(name, 35, "Lead Admin");
+		    case 5: format(name, 35, "Senior Lead Admin");
 		    case 6: 
 		    {
 		    	format(name, 35, "Management");
@@ -53128,7 +53128,7 @@ CMD:setstation(playerid, const params[])
 			new Cache:radios = mysql_query(Database, "SELECT DISTINCT Genre FROM `Radio` LIMIT 15", true);
 			if(!cache_num_rows()){
 				cache_delete(radios);
-				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a head admin+ to add some.");
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a lead admin+ to add some.");
 			}
 
 			new StationsDialog[1024];
@@ -53149,7 +53149,7 @@ CMD:setstation(playerid, const params[])
 		new Cache:radios = mysql_query(Database, "SELECT DISTINCT Genre FROM `Radio` LIMIT 15", true);
 		if(!cache_num_rows()){
 			cache_delete(radios);
-			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a head admin+ to add some.");
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a lead admin+ to add some.");
 		}
 
 		new StationsDialog[1024];
@@ -53176,7 +53176,7 @@ Dialog:CHOOSE_GENRE(playerid, response, listitem, inputtext[]){
 	new Cache:radios = mysql_query(Database, radioQ, true);
 	if(!cache_num_rows()){
 		cache_delete(radios);
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a head admin+ to add some.");
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a lead admin+ to add some.");
 	}
 	
 	new StationsDialog[1024];
