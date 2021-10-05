@@ -31746,10 +31746,10 @@ StopGame(reason)
 		}
 	}
 
-	/*if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 1209600)
+	if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 1209600)
 	{
 		ClearLogs();
-	}*/
+	}
 
 	/*		ACTIVITY REWARDS - TRIGGERED EVERY 24 HOURS		*/
 	if(dini_Int("Server.ini", "LastActivityReward") <= 0)
@@ -44642,17 +44642,18 @@ public Countdown(max_count)
 }
 
 
-/*ClearLogs()
+ClearLogs()
 {
 	dini_IntSet("Server.ini", "LastLogClear", gettime());
-	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'PM'");
-	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Taze'");
-	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Vehicle'");
-	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Commands'");
-	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Anticheat'");
-	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'Damage'");
-
-	SendAdminMessage("The server logs have been cleared as part of weekly routine.");	
+	mysql_tquery(Database, "DELETE FROM `Logs_Admin`");
+	mysql_tquery(Database, "DELETE FROM `Logs_Anticheat`");
+	mysql_tquery(Database, "DELETE FROM `Logs_Chat`");
+	mysql_tquery(Database, "DELETE FROM `Logs_Commands`");
+	mysql_tquery(Database, "DELETE FROM `Logs_Damage`");
+	mysql_tquery(Database, "DELETE FROM `Logs_Kills`");
+	mysql_tquery(Database, "DELETE FROM `Logs_Misc`");
+	mysql_tquery(Database, "DELETE FROM `Logs_Session`");
+	SendAdminMessage("The server logs have been cleared as part of the weekly routine.");	
 	return 1;
 }
 
@@ -44663,7 +44664,7 @@ CMD:clearlogs(playerid, const params[])
 	ClearLogs();
 	SendAdminMessage(sprintf("%s has cleared server logs.", PlayerName(playerid, true)));
 	return 1;
-}*/
+}
 
 CMD:donatorchat(playerid, const params[]) return cmd_dc(playerid, params);
 
