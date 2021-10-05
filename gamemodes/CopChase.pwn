@@ -31746,10 +31746,10 @@ StopGame(reason)
 		}
 	}
 
-	/*if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 1209600)
+	if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 1209600)
 	{
 		ClearLogs();
-	}*/
+	}
 
 	/*		ACTIVITY REWARDS - TRIGGERED EVERY 24 HOURS		*/
 	if(dini_Int("Server.ini", "LastActivityReward") <= 0)
@@ -44642,7 +44642,7 @@ public Countdown(max_count)
 }
 
 
-/*ClearLogs()
+ClearLogs()
 {
 	dini_IntSet("Server.ini", "LastLogClear", gettime());
 	mysql_tquery(Database, "DELETE FROM `Logs` WHERE `LogType` = 'PM'");
@@ -44663,7 +44663,7 @@ CMD:clearlogs(playerid, const params[])
 	ClearLogs();
 	SendAdminMessage(sprintf("%s has cleared server logs.", PlayerName(playerid, true)));
 	return 1;
-}*/
+}
 
 CMD:donatorchat(playerid, const params[]) return cmd_dc(playerid, params);
 
