@@ -31746,10 +31746,10 @@ StopGame(reason)
 		}
 	}
 
-	if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 1209600)
+	/*if(gettime() - dini_Int("Server.ini", "LastLogClear") >= 1209600)
 	{
 		ClearLogs();
-	}
+	}*/
 
 	/*		ACTIVITY REWARDS - TRIGGERED EVERY 24 HOURS		*/
 	if(dini_Int("Server.ini", "LastActivityReward") <= 0)
