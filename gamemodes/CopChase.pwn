@@ -44645,14 +44645,15 @@ public Countdown(max_count)
 ClearLogs()
 {
 	dini_IntSet("Server.ini", "LastLogClear", gettime());
-	mysql_tquery(Database, "DELETE FROM `Logs_Admin`");
-	mysql_tquery(Database, "DELETE FROM `Logs_Anticheat`");
-	mysql_tquery(Database, "DELETE FROM `Logs_Chat`");
-	mysql_tquery(Database, "DELETE FROM `Logs_Commands`");
-	mysql_tquery(Database, "DELETE FROM `Logs_Damage`");
-	mysql_tquery(Database, "DELETE FROM `Logs_Kills`");
-	mysql_tquery(Database, "DELETE FROM `Logs_Misc`");
-	mysql_tquery(Database, "DELETE FROM `Logs_Session`");
+	mysql_tquery(Database, "DELETE FROM `logs_Admin`");
+	mysql_tquery(Database, "DELETE FROM `logs_Anticheat`");
+	mysql_tquery(Database, "DELETE FROM `logs_Chat`");
+	mysql_tquery(Database, "DELETE FROM `logs_Commands`");
+	mysql_tquery(Database, "DELETE FROM `logs_Damage`");
+	mysql_tquery(Database, "DELETE FROM `logs_Kills`");
+	mysql_tquery(Database, "DELETE FROM `logs_Misc`");
+	mysql_tquery(Database, "DELETE FROM `logs_PM`");
+	mysql_tquery(Database, "DELETE FROM `logs_Session`");
 	SendAdminMessage("The server logs have been cleared as part of the weekly routine.");	
 	return 1;
 }
