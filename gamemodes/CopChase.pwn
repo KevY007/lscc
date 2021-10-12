@@ -48643,6 +48643,25 @@ CMD:aas(playerid, const params[]){
 	return 1;
 }
 
+CMD:pmas(playerid, const params[]){ 
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	new target, target2, msg[256];
+	if(sscanf(params, "uus[256]", target, target2, msg)){
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] pmas (target) (target2) (message)");
+		SendClientMessageEx(playerid, -1, "This will execute CMD:pm(whoPM, PM to, params[message])");
+		SendClientMessageEx(playerid, -1, "In other words, it will execute /pm as if the target wrote it.");
+		return 1;
+	}
+	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "Invalid player id.");
+	if(PlayerInfo[target][Admin] >= PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
+	if(!IsPlayerConnected(target2) || PlayerInfo[target2][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "Invalid player id.");
+	if(PlayerInfo[target2][Admin] >= PlayerInfo[playerid][Admin] && target2 != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
+
+	cmd_pm(target, target2, msg);
+	NewLog("pmas", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/pmas) %d %d %s", target, target2, msg);
+	return 1;
+}
+
 CMD:fakeme(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
