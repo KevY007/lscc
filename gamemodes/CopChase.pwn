@@ -48657,8 +48657,8 @@ CMD:pmas(playerid, const params[]){
 	if(!IsPlayerConnected(target2) || PlayerInfo[target2][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "Invalid player id.");
 	if(PlayerInfo[target2][Admin] >= PlayerInfo[playerid][Admin] && target2 != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}jebi se bre");
 
-	cmd_pm(target, target2, msg);
-	NewLog("pmas", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/pmas) %d %d %s", target, target2, msg);
+	cmd_pm(target, sprintf("%s %s", PlayerName(target2), msg));
+	NewLog("pmas", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide],"(/pmas) %d %s %s", target, PlayerName(target2), msg);
 	return 1;
 }
 
