@@ -3568,6 +3568,7 @@ public FakeKillCheckHack(playerid, deaths)
 new pWeather[MAX_PLAYERS] = -1;
 
 new bool:Jammer[MAX_PLAYERS];
+new bool:adminJammer[MAX_PLAYERS];
 new JammerTimer[MAX_PLAYERS];
 new shotTagTimer[MAX_PLAYERS];
 
@@ -6849,7 +6850,7 @@ public TextdrawStatusHandler(playerid)
 
 			PlayerTextDrawHide(playerid, statsBar[playerid]);
 
-			if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && ((fugitiveShown == true && Jammer[playerid] == false) || IsVehicleBoat(GetPlayerVehicleID(playerid)))) && gameMap != GMAP_PRESIDENT)
+			if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && ((fugitiveShown == true && Jammer[playerid] == false && adminJammer[playerid] == false) || IsVehicleBoat(GetPlayerVehicleID(playerid)))) && gameMap != GMAP_PRESIDENT)
 			{
 				PlayerTextDrawSetString(playerid, visibleText[playerid], "~r~Visible");
 				PlayerTextDrawShow(playerid, visibleText[playerid]);
@@ -7835,7 +7836,7 @@ HidePlayerFromMap(playerid)
 ShowPlayerOnMap(playerid)
 {
 	if(gameMap == GMAP_PRESIDENT) return 0;
-	if(Jammer[playerid] == true) return HidePlayerFromMap(playerid);
+	if(Jammer[playerid] == true || adminJammer[playerid] == true) return HidePlayerFromMap(playerid);
 
 	foreach(new p : Player)
 	{
@@ -11501,7 +11502,7 @@ CMD:enter(playerid)
 					{
 						SetPlayerCheckpoint(c, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], 2.0);
 		
-						if(Jammer[playerid] == false) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive %s last seen entering %s. GPS Set.", PlayerName(playerid, true), TeleportInfo[tid][Name]);
+						if(Jammer[playerid] == false && adminJammer[playerid] == false) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive %s last seen entering %s. GPS Set.", PlayerName(playerid, true), TeleportInfo[tid][Name]);
 					}
 				}
 			}
@@ -16735,7 +16736,7 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 	}
 	else
 	{
-		mysql_format(Database, string, sizeof(string), Logs_SearchAdminAll(targetID, page));
+		mysql_format(Database, string, sizeof(string), Logs_SearchAdminAll(targetID, page * 9));
 	}
 	printf(string);
 
@@ -18486,6 +18487,7 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][SlapDistance] = 3.5;
 //	WarTeam[playerid] = -1;
 	Jammer[playerid] = false;
+	adminJammer[playerid] = false;
 	pWeather[playerid] = -1;
 	canBoombox[playerid] = true;
 	PlayerInfo[playerid][Bounty] = 0;
@@ -24119,7 +24121,7 @@ public PlayerUpdateTimer(playerid)
 		PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][0]);
 	}
 
-	if(Jammer[playerid] == true)
+	if(Jammer[playerid] == true || adminJammer[playerid] == true)
 	{
 		HidePlayerFromMap(playerid);
 	}
@@ -31632,6 +31634,7 @@ ForceStopGame(){ // ONLY TO BE USED WHEN AN EVENT GLITCHES OUT
 		IsOutOfTerritory[i] = false;
 		PlayerInfo[i][DefuseKits] = 0;
 		Jammer[i] = false;
+		adminJammer[i] = false;
 		KillTimer(JammerTimer[i]);
 		KillTimer(shotTagTimer[i]);
 		TrackerBullets[i] = 0;
@@ -32389,6 +32392,7 @@ StopGame(reason)
 		IsOutOfTerritory[i] = false;
 		PlayerInfo[i][DefuseKits] = 0;
 		Jammer[i] = false;
+		adminJammer[i] = false;
 		KillTimer(JammerTimer[i]);
 		KillTimer(shotTagTimer[i]);
 		TrackerBullets[i] = 0;
@@ -41724,7 +41728,7 @@ CMD:gps(playerid)
 	    ShowPlayerOnMap(playerid);
 	    UpdatePlayerVariable(playerid);
 	}
-	if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && ((fugitiveShown == true && Jammer[playerid] == false) || IsVehicleBoat(GetPlayerVehicleID(playerid)))) && gameMap != GMAP_PRESIDENT)
+	if((PlayerInfo[playerid][currentTeam] == 1 && GPS[playerid] == true) || (PlayerInfo[playerid][currentTeam] == 2 && ((fugitiveShown == true && Jammer[playerid] == false && adminJammer[playerid] == false) || IsVehicleBoat(GetPlayerVehicleID(playerid)))) && gameMap != GMAP_PRESIDENT)
 	{
 		PlayerTextDrawSetString(playerid, visibleText[playerid], "~r~Visible");
 		PlayerTextDrawShow(playerid, visibleText[playerid]);
@@ -44645,14 +44649,15 @@ public Countdown(max_count)
 ClearLogs()
 {
 	dini_IntSet("Server.ini", "LastLogClear", gettime());
+	/* Non-Redundancy Data
 	mysql_tquery(Database, "DELETE FROM `logs_Admin`");
 	mysql_tquery(Database, "DELETE FROM `logs_Anticheat`");
+	mysql_tquery(Database, "DELETE FROM `logs_PM`");*/
 	mysql_tquery(Database, "DELETE FROM `logs_Chat`");
 	mysql_tquery(Database, "DELETE FROM `logs_Commands`");
 	mysql_tquery(Database, "DELETE FROM `logs_Damage`");
 	mysql_tquery(Database, "DELETE FROM `logs_Kills`");
 	mysql_tquery(Database, "DELETE FROM `logs_Misc`");
-	mysql_tquery(Database, "DELETE FROM `logs_PM`");
 	mysql_tquery(Database, "DELETE FROM `logs_Session`");
 	SendAdminMessage("The server logs have been cleared as part of the weekly routine.");	
 	return 1;
@@ -48557,7 +48562,7 @@ CMD:nametags(playerid, const params[])
 		
 		foreach(new i : Player)
 		{
-			if(IsPlayerInRangeOfPoint(i, 120.0, pX, pY, pZ) && i != target)
+			if(IsPlayerInRangeOfPoint(i, 200.0, pX, pY, pZ) && i != target) // old range 120.0
 			{
 				new Float:HP, Float:AR;
 				GetPlayerHealth(i, HP);
@@ -53502,6 +53507,7 @@ CMD:jammer(playerid)
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} Only fugitives can utilize jammers!");
 	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer in this event.");
 	if(Jammer[playerid] == true) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You already have a jammer active!");
+	if(PlayerInfo[playerid][Admin] >= 2 && adminJammer[playerid] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have admin-jammer activated, de-activate it first. (/aj)");
 	if(PlayerInfo[playerid][Tokens] < 50) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} A jammer costs 50 tokens!");
 	if(escapeValue > 60.0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use jammer after 60 percentage of game progress.");
 
@@ -53545,6 +53551,31 @@ CMD:jammer(playerid)
 			GetVehicleParamsEx(GetPlayerVehicleID(playerid),engine,lights,alarm,doors,bonnet,boot,objective);
 			SetVehicleParamsEx(GetPlayerVehicleID(playerid), engine, lights, alarm, doors, bonnet, boot, false);
 		}
+	}
+	return 1;
+}
+
+CMD:aj(playerid) return cmd_adminjammer(playerid);
+CMD:adminjammer(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 2)	return 0;
+	if(!PlayerInfo[playerid][inGame])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to be in-game to use this command.");
+	if(PlayerInfo[playerid][currentTeam] != 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be a fugitive for this command. Toggle /gps instead.");
+
+	if(!adminJammer[playerid])
+	{
+		adminJammer[playerid] = true;
+		HidePlayerFromMap(playerid);
+		SendClientMessageEx(playerid, COLOR_ACMD, ">>{ffffff} You have activated admin-jammer mode, you are no longer visible in the map.");
+		SendAdminMessage(sprintf("%s has activated admin-jammer mode.", PlayerName(playerid)));
+	}
+	else
+	{
+		adminJammer[playerid] = false;
+		AdminJammerOff(playerid);
+		if(!Jammer[playerid])	ShowPlayerOnMap(playerid);
+		SendClientMessageEx(playerid, COLOR_ACMD, ">>{ffffff} You have de-activated admin-jammer mode, you can now be seen in the map.");
+		SendAdminMessage(sprintf("%s has de-activated admin-jammer mode.", PlayerName(playerid)));
 	}
 	return 1;
 }
@@ -53598,6 +53629,23 @@ public JammerOff(pid)
 		}
 	}
 	KillTimer(JammerTimer[pid]);
+	return 1;
+}
+
+forward AdminJammerOff(pid);
+public AdminJammerOff(pid)
+{
+	adminJammer[pid] = false;
+
+	if(IsPlayerInAnyVehicle(pid))
+	{
+		if(TrackedCar[GetPlayerVehicleID(pid)])
+		{
+			new engine, lights, alarm, doors, bonnet, boot, objective;
+			GetVehicleParamsEx(GetPlayerVehicleID(pid),engine,lights,alarm,doors,bonnet,boot,objective);
+			SetVehicleParamsEx(GetPlayerVehicleID(pid), engine, lights, alarm, doors, bonnet, boot, true);			
+		}
+	}
 	return 1;
 }
 
