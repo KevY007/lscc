@@ -26633,6 +26633,8 @@ CMD:forcerules(playerid, const params[])
 	rulesTime[target] = gettime() + 10;
 	SendClientMessageEx(target, COLOR_ACMD, "[!] You have been forced to read the rules again.");
 	//SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have forced %s to see the /rules.", PlayerName(target, true));
+	SendAdminMessage(sprintf("%s forced rules on %s.", PlayerName(playerid, true), PlayerName(target, true)));
+	NewLog("forcerules", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Forced rules on %s.", PlayerName(target, true));
 	return 1;
 }
 
