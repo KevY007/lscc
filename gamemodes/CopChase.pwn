@@ -2687,6 +2687,7 @@ new AntiRam = 65535;
 new SlowOOC = 65535;
 new Float: KillRatioForClanCar = 65535.0;
 new MinSpecialMapPlayers = 65535;
+new AFKChecking = 65535;
 new IPSTACK_ACCESSKEY[48] = "NaN";
 new PROXYCHECK_ACCESSKEY[48] = "NaN";
 new UseExperimentalFeatures = 0;
@@ -8589,6 +8590,7 @@ ReloadServerOptions()
     	dini_Create("Server.ini");
     	dini_IntSet("Server.ini", "GPCIBanCheck", 0);
     	dini_IntSet("Server.ini", "MinSpecialMapPlayers", 8);
+		dini_IntSet("Server.ini", "AFKChecking", 10);
     	dini_IntSet("Server.ini", "ProxyCheck", 1);
     	dini_IntSet("Server.ini", "SlowOOC", 0);
 		dini_IntSet("Server.ini", "AntiBH", 1);
@@ -8627,6 +8629,9 @@ ReloadServerOptions()
 
     if(MinSpecialMapPlayers != 65535) dini_IntSet("Server.ini", "MinSpecialMapPlayers", MinSpecialMapPlayers);
     else MinSpecialMapPlayers = dini_Int("Server.ini", "MinSpecialMapPlayers");
+
+    if(AFKChecking != 65535) dini_IntSet("Server.ini", "AFKChecking", AFKChecking);
+    else AFKChecking = dini_Int("Server.ini", "AFKChecking");
 
 	if(strcmp(IPSTACK_ACCESSKEY, "NaN", true)) dini_Set("Server.ini", "IpStackAPIKey", IPSTACK_ACCESSKEY);
 	else format(IPSTACK_ACCESSKEY, sizeof IPSTACK_ACCESSKEY, dini_Get("Server.ini", "IpStackAPIKey"));
@@ -23483,7 +23488,7 @@ AFKCheck(playerid)
 			PlayerLastPos[playerid][LastY] = PlayerCurrentPos[playerid][1];
 			PlayerLastPos[playerid][LastZ] = PlayerCurrentPos[playerid][2];
 
-			if(PlayerAFK[playerid] >= 10 * 60)
+			if(PlayerAFK[playerid] >= AFKChecking * 60)
 			{
 				if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][LoginTick]) > 2500 && PlayerInfo[playerid][LoginTick] != 0 && !Iter_Contains(Bots, playerid))
 				{
@@ -47848,6 +47853,16 @@ CMD:serveroptions(playerid, const params[])
 	    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Minimum Special Map start players has been set to %d by %s %s.", MinSpecialMapPlayers, AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		LogInstant("Server Options", "Server", "Special map min players to %d by %s.", MinSpecialMapPlayers, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
+	else if(!strcmp(option, "afkchecking"))
+	{
+		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <afkchecking> <minimum time in minutes>");
+		if(!IsNumeric(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <afkchecking> <minimum time in minutes>");
+	    if(strval(par) < 2) return SendClientMessageEx(playerid, COLOR_USAGE, "Can't be lower than 2 minutes.");
+	    AFKChecking = strval(par);
+	    ReloadServerOptions();
+	    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Minimum AFK time has been set to %d by %s %s.", AFKChecking, AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		LogInstant("Server Options", "Server", "Minimum AFK time set to %d by %s.", AFKChecking, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	}	
 	else if(!strcmp(option, "ipkey"))
 	{
 		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <ipkey> <API KEY IPSTACK>");
@@ -47918,7 +47933,7 @@ CMD:serveroptions(playerid, const params[])
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
-		SendClientMessageEx(playerid, COLOR_GREY, "[gpcibancheck, proxycheck, specialmapplayers, slowooc, experimentalfeatures, antibh, ipkey, proxykey, anticbug, anticarsurf]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[gpcibancheck, proxycheck, specialmapplayers, afkchecking, slowooc, experimentalfeatures, antibh, ipkey, proxykey, anticbug, anticarsurf]");
 		SendClientMessageEx(playerid, COLOR_GREY, "[antiram, clancarratio, lagcheck]");
 	}
 	return 1;
