@@ -47855,13 +47855,12 @@ CMD:serveroptions(playerid, const params[])
 	}
 	else if(!strcmp(option, "afkchecking"))
 	{
-		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <afkchecking> <minimum time in minutes>");
-		if(!IsNumeric(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <afkchecking> <minimum time in minutes>");
-	    if(strval(par) < 2) return SendClientMessageEx(playerid, COLOR_USAGE, "Can't be lower than 2 minutes.");
+		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <afkchecking> <time in minutes>");
+		if(!IsNumeric(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <afkchecking> <time in minutes>");
 	    AFKChecking = strval(par);
 	    ReloadServerOptions();
-	    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Minimum AFK time has been set to %d by %s %s.", AFKChecking, AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-		LogInstant("Server Options", "Server", "Minimum AFK time set to %d by %s.", AFKChecking, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Minimum AFK time has been set to %d minutes by %s %s.", AFKChecking, AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		LogInstant("Server Options", "Server", "Minimum AFK time set to %d minutes by %s.", AFKChecking, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}	
 	else if(!strcmp(option, "ipkey"))
 	{
