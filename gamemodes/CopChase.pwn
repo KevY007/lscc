@@ -9010,14 +9010,14 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	#if !defined TEST_SERVER
 	if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
 	{
-		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Your must verify your account via Discord to play!");
+		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} You must verify your account via Discord to play!");
 		SendClientMessage(playerid, -1, "");
 		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST VERIFY YOURSELF WITH YOUR DISCORD ACCOUNT:");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.info");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}!verify{ffffff} command.");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}!v{ffffff} or {ffff00}!verify{ffffff} command to complete the verification process.");
-		GameTextForPlayer(playerid,"~r~~h~!verify in discord!", 120000, 4);
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}/verify{ffffff} command.");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}/v{ffffff} or {ffff00}/verify{ffffff} command to complete the verification process.");
+		GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
 
 		if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
 		{
@@ -9034,12 +9034,12 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 			}
 			format(PlayerVerify[playerid][VerifyCode], 6, "%s", FinalCode);
 		}
-		SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+		SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} /verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 		//SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify{ffffff} in bot-commands channel.", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy!");
-		GameTextForPlayer(playerid,"~r~~h~!verify in discord!", 120000, 4);
+		GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
 
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}YOU MUST VERIFY", "{ffff00}READ CHAT FOR !VERIFY INFO!!!", "YES SIR", "");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}YOU MUST VERIFY", "{ffff00}READ CHAT FOR /VERIFY INFO!!!", "YES SIR", "");
 
 		static verQuery[128];
 		mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
@@ -9073,7 +9073,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 				static verQuery[128];
 				mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
 				mysql_tquery(Database, verQuery);
-				SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+				SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} /verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 			}			
 		}
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Connect to the server & enjoy! And don't be naughty again.");
