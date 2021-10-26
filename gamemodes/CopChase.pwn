@@ -16437,7 +16437,7 @@ public OnPlayerViewLogs(playerid, table[], page)
 		format(string, sizeof(string), "{ffffff}%s%s\t{c2f8ff}%s\t{ff9999}%s\t{ffffd9}%s\n", string, date, header, targett, text);
 	}
 
-	Dialog_Show(playerid, LOGSEE, DIALOG_STYLE_TABLIST_HEADERS, sprintf("%s - %s Log", target, table), string, "Next", "Exit");
+	Dialog_Show(playerid, LOGSEE, DIALOG_STYLE_TABLIST_HEADERS, sprintf("%s - %s Log", target, table), string, "Next", "Back");
 
 	SetPVarInt(playerid, "LogPage", page);
 
@@ -16657,7 +16657,6 @@ Dialog:LOGSMAIN(playerid, response, listitem, inputtext[])
 
 Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 {
-	if(!response) return 1;
 
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 
@@ -16672,7 +16671,11 @@ Dialog:LOGSEE(playerid, response, listitem, inputtext[])
 	#pragma unused table2
 
 	page = GetPVarInt(playerid, "LogPage");
-	page++;
+	page = page + (response ? 1 : -1);
+	if(page < 0){
+	SetPVarInt(playerid, "LogPage", 0);
+	return 1;
+	}
 
 	static string[2048];
 
