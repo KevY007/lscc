@@ -2618,7 +2618,7 @@ ResetSFGates()
 	SanFierroGate[1] = CreateDynamicObject(971,-2672.173,370.855,3.807,0.000,0.000,90.000,-1,-1,-1,300.000,300.000);	
 }
 
-new FugitiveVehicles_PTP[] = {400, 426, 445, 458, 492, 560, 579}; // Random vehicles that will spawn for fugitives in PTP
+new FugitiveVehicles_PTP[] = {400, 426, 445, 560, 579}; // Random vehicles that will spawn for fugitives in PTP
 #pragma unused FugitiveVehicles_PTP // to prevent a warning (symbol is never used: "FugitiveVehicles_PTP") because the compiler is dumb
 
 new ccRoundTime = 610;
@@ -6005,8 +6005,8 @@ new Float:mapFugitiveLocations[][2][4] =
 		{1236.3490,-809.9487,1084.0078,180.0347}
 	},
 	{ // PtP
-		{1940.3939,-1565.3044,13.6153,165.9698},
-		{1934.3691,-1560.6669,13.6024,155.9430}
+		{2496.2739,-2115.8945,13.5469,359.4786},
+		{2472.1074,-2116.6958,13.5469,0.9732}
 	},
 	{ // Bomb Situation
 		{2753.6560,-2435.0354,13.6484,271.4753},
@@ -33054,7 +33054,7 @@ public SpawnPTP()
 	{
 		HidePlayerFromMap(z);
 
-		SetPlayerPos(z, 1937.4355 + random(5), -1573.7035 + random(5), 13.5897 + random(5));
+		SetPlayerPos(z, 2496.2739 + random(5), -2115.8945 + random(5), 13.5469 + random(5));
 		SetPlayerFacingAngle(z, 180.0);
 		SetPlayerInterior(z, 0);
 
@@ -37533,12 +37533,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			//-------------------------------------------------------------------------------|
 			//FUGITIVE VEHICLES
 			// These vehicles are random, check "FugitiveVehicles_PTP[]" for a list of vehicles.
-			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1932.7963,-1588.7189,13.4347,180.3612,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1932.7207,-1577.0889,13.4359,180.3849,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1940.7910,-1581.8645,13.4407,181.2509,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1940.1488,-1593.7585,13.4255,178.9538,-1,-1, -1, 0));	
-			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1929.2054,-1563.8975,13.4601,231.0890,-1,-1, -1, 0));
-			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],1949.05, -1589.21, 13.27, 200, -1, -1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],2460.5833,-2112.1948,13.4218,0.9981,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],2484.4749,-2113.0286,13.4762,358.7007,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],2508.6870,-2113.3574,13.2905,0.0371,-1, -1, 0));
+			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],2458.6563,-2077.1567,13.2897,180.0752,-1, -1, 0));	
+			Iter_Add(GameVehicles, CreateVehicle(FugitiveVehicles_PTP[random(sizeof(FugitiveVehicles_PTP))],2512.5974,-2089.2512,13.3280,90.3933,-1, -1, 0));
 
 			//-------------------------------------------------------------------------------|
 			foreach(new v : GameVehicles)
