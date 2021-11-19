@@ -25072,6 +25072,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	format(PlayerInfo[playerid][Email], 321, "N/A");
 	format(PlayerInfo[playerid][MusicKit], 321, "https://iradeo.com/stream/160195.pls");
 	SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
+	SetPlayerVirtualWorld(playerid, 1);
 
 	mysql_format(Database, Query, sizeof(Query), "DELETE FROM `PlayerToys` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]);
 	mysql_tquery(Database, Query);
@@ -25332,6 +25333,7 @@ public OnPlayerLogin(playerid)
 	}
 
 	SetPlayerName(playerid, nameGet);
+	SetPlayerVirtualWorld(playerid, 1);
 
 	cache_delete(cache);
 
