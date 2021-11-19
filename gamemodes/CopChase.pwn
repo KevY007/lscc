@@ -17953,7 +17953,7 @@ public OnPlayerFinishedDownloading(playerid, virtualworld)
 
      	KillTimer(PlayerInfo[playerid][LoginTimer]);
 	    TogglePlayerSpectating(playerid, true);
-		SetPlayerVirtualWorld(playerid, 1);
+		SetPlayerVirtualWorld(playerid, 999);
 		TogglePlayerControllable(playerid, false);
 
 
@@ -19512,7 +19512,7 @@ public OnPlayerConnect(playerid)
     PlayerInfo[playerid][Name] = PlayerNameEx(playerid);
 
 	TogglePlayerSpectating(playerid, true);
-	SetPlayerVirtualWorld(playerid, 1);
+	SetPlayerVirtualWorld(playerid, 999);
 	TogglePlayerControllable(playerid, false);
 
 	new Query[256];
