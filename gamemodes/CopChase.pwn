@@ -8929,7 +8929,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		}
 	}
 
-	if(!strcmp("Turkey", PlayerInfo[playerid][Country]))
+	/*if(!strcmp("Turkey", PlayerInfo[playerid][Country]))
 	{ 
 		IsPlayerTurk[playerid] = true;
 		if(PlayerInfo[playerid][TurkWhitelist] == -1)
@@ -9012,7 +9012,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from Indonesia, please contact the LS-CC Management.");
 		SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
 		return 1;
-	}	
+	}*/
 
 	#if !defined TEST_SERVER
 	if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
