@@ -17969,7 +17969,7 @@ public OnPlayerFinishedDownloading(playerid, virtualworld)
 		InterpolateCameraLookAt(playerid, ConnectCameras[CamPos][2][0], ConnectCameras[CamPos][2][1], ConnectCameras[CamPos][2][2], \
 			ConnectCameras[CamPos][3][0], ConnectCameras[CamPos][3][1], ConnectCameras[CamPos][3][2], 20000);
 
-	    PlayerInfo[playerid][LoginTimer] = SetTimerEx("KickPlayer", 100000, false, "i", playerid);
+	    PlayerInfo[playerid][LoginTimer] = SetTimerEx("KickPlayer", 50000, false, "i", playerid);
 	}
 	return 1;
 }
