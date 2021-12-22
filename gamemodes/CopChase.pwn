@@ -474,6 +474,7 @@ CreateMappings()
 	CreateV576Mapping();
 	CreateGNAGHouseMapping();
 	CreateSAPPLobbyMapping();
+	CreateWinterMapping(); // Christmas Lobby + Trees random locations
 
 	printf("\n       > Created %d objects in mappings.\n", GetObjectCount());
     return 1;
@@ -542,13 +543,6 @@ new bool:RandomHostnamesEnabled = true;
 #pragma unused frandom
 #pragma unused GetPlayerSpeed
 #pragma unused GetWeaponSlot
-#pragma unused BalloonNodes
-#pragma unused BalloonTime
-#pragma unused ChangeBalloonBlackboardNumber
-#pragma unused CreateWinterMapping
-#pragma unused PlaceSingleFirework
-#pragma unused StartFireworksShow
-#pragma unused BalloonFlyable
 
 
 #if !defined IsValidVehicle 
@@ -586,7 +580,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.9"
+#define SCRIPT_VERSION             			"5.7.9-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -4870,7 +4864,7 @@ new DMArenas[][] =
 
 new ActiveLobbyMap = 0;
 new LobbyMapTimer = 3;
-new bool:ChristmasTime = false;
+new bool:ChristmasTime = true;
 new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
 {
 	{	// 0 - Vinewood View Lobby
@@ -9455,7 +9449,7 @@ Elevator_Initialize()
 	Obj_ElevatorDoors[0] 	= CreateDynamicObject(18757, X_DOOR_CLOSED, -1303.459472, GROUND_Z_COORD, 0.000000, 0.000000, 270.000000);
 	Obj_ElevatorDoors[1] 	= CreateDynamicObject(18756, X_DOOR_CLOSED, -1303.459472, GROUND_Z_COORD, 0.000000, 0.000000, 270.000000);
 
-	Label_Elevator          = Create3DTextLabel("{00CCFF}Press '{FFFFFF}~k~~CONVERSATION_YES~{00CCFF}' to use elevator", 0xCCCCCCAA, 1784.9822, -1302.0426, 13.6491, 4.0, 0, 1);
+	Label_Elevator          = Create3DTextLabel("{00CCFF}Press '{FFFFFF}~k~~GROUP_CONTROL_BWD~{00CCFF}' to use elevator", 0xCCCCCCAA, 1784.9822, -1302.0426, 13.6491, 4.0, 0, 1);
 
 	new string[128],
 		Float:z;
@@ -9465,7 +9459,7 @@ Elevator_Initialize()
 	    Obj_FloorDoors[oi][0] 	= CreateDynamicObject(18757, X_DOOR_CLOSED, -1303.171142, GetDoorsZCoordForFloor(oi), 0.000000, 0.000000, 270.000000);
 		Obj_FloorDoors[oi][1] 	= CreateDynamicObject(18756, X_DOOR_CLOSED, -1303.171142, GetDoorsZCoordForFloor(oi), 0.000000, 0.000000, 270.000000);
 
-		format(string, sizeof(string), "{00CCFF}[%s]\n{00CCFF}Press '{FFFFFF}~k~~CONVERSATION_YES~{00CCFF}' to call", FloorNames[oi]);
+		format(string, sizeof(string), "{00CCFF}[%s]\n{00CCFF}Press '{FFFFFF}~k~~GROUP_CONTROL_BWD~{00CCFF}' to call", FloorNames[oi]);
 
 		if(oi == 0)
 		    z = 13.4713;
@@ -12254,7 +12248,7 @@ new quizTimer;
 forward HourUpdateTimer();
 public HourUpdateTimer()
 {
-	if(ChristmasTime == true)
+	if(ChristmasTime == false)
 	{
 		if(LobbyMapTimer > 0)
 		{
@@ -12270,6 +12264,10 @@ public HourUpdateTimer()
 				
 			}
 		}
+	}
+	else
+	{
+		ActiveLobbyMap = 4;
 	}
 	if(!YoutuberStartEvent) YoutuberStartEvent = true; // allowing them to start events again
 	if(PlayerVotedMap > 0) 
@@ -12491,7 +12489,8 @@ public OnGameModeInit()
 
 	FirstKiller = -1;	
 
-	ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
+	if(ChristmasTime == false)	ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
+	else	ActiveLobbyMap = 4;
 	LobbyMapTimer = 3;
 
 	for(new i = 0 ; i < MAX_WARS ; i++)
@@ -13155,11 +13154,11 @@ public OnGameModeInit()
 	UpdateLobbyLeaderboard();
 
 	// for winter shit, hope it works well :D
-	/*BalloonTime = 60;
+	BalloonTime = 60;
 	SetTimer("MoveBalloonStart", 1000, true);
-    SetActorVirtualWorld(santa_claus, 1);*/
+    SetActorVirtualWorld(santa_claus, 1);
     return 1;
-}/*
+}
 forward MoveBalloonStart();
 public MoveBalloonStart(){
 
@@ -13199,7 +13198,7 @@ public MoveBalloonTimer(stage){
 	if(moveTo != 0){
 		SetTimerEx("MoveBalloonTimer", time, false, "i", moveTo);
 	}
-}*/
+}
 
 SetPlayerVirtualWorldEx(playerid, vw){
 
@@ -14198,6 +14197,7 @@ CMD:setskin(playerid, const params[])
     if(PlayerInfo[playerid][Admin] < 6) if(hp >= 20055 && hp <= 20106) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're not the server owner!");
 	SetPlayerSkin(id, hp);
 	for(new pos = 0; pos < 10; pos++) RemovePlayerAttachedObject(id, pos);
+	NewLog("setskin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[id][NameBeforeHide], "Set %s's temporary skin to id %d.", PlayerName(id), hp);
     return 1;
 }
 
@@ -42727,7 +42727,7 @@ CMD:placespike(playerid)
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_RED, "You must be onfoot!");
 	if(gameMap == GMAP_PABLOSATTAK || gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(IsPlayerInRangeOfPoint(playerid, 300.0, 1423.7881,-1136.7454,23.9727) && gameMap == GMAP_BANKROB) return SendClientMessageEx(playerid, COLOR_RED, "You cannot place tire deflation devices around this area!");
-	if(PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 500 score to use this.");
+	if(PlayerInfo[playerid][Score] < 1500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 1500 score to use this.");
 	
 	if(GetPVarInt(playerid, "SpikeTime") > gettime()) return SendClientMessageEx(playerid, COLOR_RED, "You must wait atleast 2 seconds when placing tire deflation devices.");
 	
@@ -45054,7 +45054,7 @@ CMD:masked(playerid, const params[])
 CMD:admins(playerid, const params[])
 {
 	new name[64];
-    SendAdminMessage(sprintf("%s used /admins", PlayerName(playerid, true)), PlayerInfo[playerid][Admin] > 0 ? PlayerInfo[playerid][Admin] : 1);
+    SendAdminMessage(sprintf("%s used /admins%s", PlayerName(playerid, true), PlayerInfo[playerid][Score] < 50 ? " (SCORE LESS THAN 50)" : " "), PlayerInfo[playerid][Admin] > 0 ? PlayerInfo[playerid][Admin] : 1);
     if(PlayerInfo[playerid][Score] < 50 && !PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new count = 0;
     new list[1024], addon[256];
@@ -50708,7 +50708,7 @@ CMD:giveloadout(playerid, const params[])
 	return 1;
 }
 
-/*
+
 CMD:placefirework(playerid){
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 
@@ -50731,7 +50731,7 @@ CMD:fireworks(playerid, const params[]){
 		}
 	}
 	return 1;
-}*/
+}
 
 CMD:gifts(playerid){
 	new count = 0;
@@ -52012,6 +52012,10 @@ CMD:christmastime(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 6) return 0;
 	ChristmasTime = !ChristmasTime;
 	SendAdminMessage(sprintf("Management %s has %s Christmas Time.", PlayerName(playerid, true), ChristmasTime == true ? "enabled" : "disabled"), 5);
+	if(ChristmasTime == false)
+	{
+		ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
+	}
 	return 1;
 }
 
@@ -52635,13 +52639,17 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Added a new event - {ffff00}LOS PABLOS ATTACK{ffffff} - similar to Hood Defense.\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed custom vehicle damages.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Enabled {ffff00}CHRISTMAS MODE{ffffff}, you can receive gifts at 24th and 25th of December. (/gift)\n");
+	strcat(update, "{00FF00}[+]{ffffff} Commands for the Christmas Mode can be found in (/cmds)\n");
+	strcat(update, "{FFFF00}[~]{ffffff} You will now need to have 1500 score instead of 500 to use (/placespike).\n");
+    strcat(update, "{FFFF00}[~]{ffffff} Fixed the admin jail map, you will now spawn properly.\n");	
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed players able to use (/changeseat) while wounded.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed the 3D Label Text on the Los Santos Elevator.\n");
 
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "{FF7F00}Staff changelog\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added /checkteamiterators.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added more logs for (/changeskin) and (/setskin)\n");
 	}
  
 
@@ -52772,12 +52780,14 @@ CMD:changeskin(playerid, const params[])
 		PlayerInfo[target][CopSkin] = skin;
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's cop skin to %d!", PlayerName(target, true), skin);
 		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your cop skin to %d!", PlayerName(playerid, true), skin);
+		NewLog("changeskin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Changed %s's cop skin to id %d.", PlayerName(target), skin);
 	}
 	else if(!strcmp(team, "fugitive"))
 	{
 		PlayerInfo[target][FugitiveSkin] = skin;
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's fugitive skin to %d!", PlayerName(target, true), skin);
 		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your fugitive skin to %d!", PlayerName(playerid, true), skin);
+		NewLog("changeskin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Changed %s's fugitive skin to id %d.", PlayerName(target), skin);
 	}
 	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] changegkin (ID/PartOfName)(fugitive/cop)(Skin ID)");
 
