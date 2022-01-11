@@ -1216,7 +1216,8 @@ DISCORD:ooc(DCC_Channel: channel, DCC_User: author, const params[])
 	return 1;
 }
 
-DISCORD:unbanip(DCC_Channel: channel, DCC_User: author, const params[])
+// Needs a check, crashes the server apparently
+/*DISCORD:unbanip(DCC_Channel: channel, DCC_User: author, const params[])
 {
     if(DCC_FindChannelByName(CHAN_STAFF) != channel)
         return 1;
@@ -1236,7 +1237,7 @@ DISCORD:unbanip(DCC_Channel: channel, DCC_User: author, const params[])
 
 	DCC_SendChannelMessage(channel, "**IP has been successfully unbanned!**");	
 	return 1;
-}
+}*/
 
 
 DISCORD:tickrate(DCC_Channel: channel, DCC_User: author) {

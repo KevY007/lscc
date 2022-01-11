@@ -167,7 +167,7 @@ stock GetVehicleModelSeatCount(modelid) {
 #include "mapping\5.6-mappings.pwn"
 #include "mapping\5.7-mappings.pwn"
 #include "mapping\5.7.6-mappings.pwn"
-#include "mapping\snow-mappings.pwn"
+//#include "mapping\snow-mappings.pwn"
 #include "mapping\gnaghouse.pwn"
 #include "mapping\sapplobby.pwn"
 
@@ -474,7 +474,7 @@ CreateMappings()
 	CreateV576Mapping();
 	CreateGNAGHouseMapping();
 	CreateSAPPLobbyMapping();
-	CreateWinterMapping(); // Christmas Lobby + Trees random locations
+	//CreateWinterMapping(); // Christmas Lobby + Trees random locations
 
 	printf("\n       > Created %d objects in mappings.\n", GetObjectCount());
     return 1;
@@ -4864,7 +4864,7 @@ new DMArenas[][] =
 
 new ActiveLobbyMap = 0;
 new LobbyMapTimer = 3;
-new bool:ChristmasTime = true;
+new bool:ChristmasTime = false;
 new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
 {
 	{	// 0 - Vinewood View Lobby
@@ -4882,11 +4882,11 @@ new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
 	{	// 3 - :smirk: sex lobby
 		{1563.3541,-1683.8105,16.1958,1.1769},
 		{1560.5323,-1683.5651,16.1958,1.1769}
-	},
-	{	// 4 - special winter lobby, only this one will be active during this time
+	}
+	/*{	// 4 - special winter lobby, only this one will be active during this time
 		{-2928.7668,3029.9302,41.8393,90.0976},
 		{-2928.7668,3029.9302,41.8393,90.0976}
-	}
+	}*/
 };
 
 new Float:ConnectCameras[/*Active Lobby ID*/][][] = 
@@ -13154,12 +13154,12 @@ public OnGameModeInit()
 	UpdateLobbyLeaderboard();
 
 	// for winter shit, hope it works well :D
-	BalloonTime = 60;
+	/*BalloonTime = 60;
 	SetTimer("MoveBalloonStart", 1000, true);
-    SetActorVirtualWorld(santa_claus, 1);
+    SetActorVirtualWorld(santa_claus, 1);*/
     return 1;
 }
-forward MoveBalloonStart();
+/*forward MoveBalloonStart();
 public MoveBalloonStart(){
 
 	if(BalloonTime <= 0){
@@ -13198,7 +13198,7 @@ public MoveBalloonTimer(stage){
 	if(moveTo != 0){
 		SetTimerEx("MoveBalloonTimer", time, false, "i", moveTo);
 	}
-}
+}*/
 
 SetPlayerVirtualWorldEx(playerid, vw){
 
@@ -18292,8 +18292,8 @@ new bool:helibladeWarnSent[MAX_PLAYERS];
 new bool:olympicSwimWarn[MAX_PLAYERS];
 new bool:beanbagProtection[MAX_PLAYERS];
 
-#define winter_cap_object 9
-new bool:WinterCap[MAX_PLAYERS];
+//#define winter_cap_object 9
+//new bool:WinterCap[MAX_PLAYERS] = false;
 
 new CrashKidTimer;
 
@@ -18391,7 +18391,7 @@ public OnPlayerConnect(playerid)
 
 	PlayerInfo[playerid][HasReadTutorial] = false;
 
-	WinterCap[playerid] = true;
+	//WinterCap[playerid] = true;
 	KillAssist[playerid] = {-1, -1};
 	ResetWarriorData(playerid);
 
@@ -23468,11 +23468,11 @@ public OnPlayerSpawn(playerid)
 			for(new pos = 0; pos < 10; pos++) RemovePlayerAttachedObject(playerid, pos);
 		}
 	}
-	if(WinterCap[playerid])
+	/*if(WinterCap[playerid])
 	{
 		RemovePlayerAttachedObject(playerid, winter_cap_object);
 		SetPlayerAttachedObject(playerid, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
-	}
+	}*/
 
 	if(!gPlayerAnimLibsPreloaded[playerid])
 	{
@@ -25524,7 +25524,8 @@ public OnPlayerLogin(playerid)
 	if(PlayerInfo[playerid][Bounty] >= 750) SendClientMessageToAllEx(COLOR_LIGHTBLUE, "[BOUNTY]{ffffff} %s currently has a %d token bounty on their head!", PlayerName(playerid, true), PlayerInfo[playerid][Bounty]);
 
 
-	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/wintercap{ffffff} to put on a Santa hat!");
+	// CHRISTMAS STUFF
+	/*SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/wintercap{ffffff} to put on a Santa hat!");
 	SendClientMessageEx(playerid, COLOR_POWDERBLUE, "[WINTER EVENT]{ffffff} You can use {ffff00}/cmds{ffffff} for more event-related commands.");
 
 	
@@ -25534,7 +25535,7 @@ public OnPlayerLogin(playerid)
 	{
 		if(PlayerInfo[playerid][ClaimedGift] == 0) SendClientMessageEx(playerid, 0xFF0000FF, "[CHRISTMAS]{ffffff} You can now {ffff00}claim your special (/gift) on the Christmas ship! {c9c9c9}(lobby)");
 	}
-	else SendClientMessageEx(playerid, 0xFF0000FF, "[CHRISTMAS]{ffffff} You will be able to claim special gifts on 24th and 25th December, server-time! (/stime)");
+	else SendClientMessageEx(playerid, 0xFF0000FF, "[CHRISTMAS]{ffffff} You will be able to claim special gifts on 24th and 25th December, server-time! (/stime)");*/
 	
 
 	if(strcmp(PlayerInfo[playerid][MOTD], "N/A"))
@@ -28649,7 +28650,7 @@ public StopAllStreams(playerid){
 	return 1;	
 }
 
-CMD:gift(playerid){
+/*CMD:gift(playerid){
 	new Date[3];
   	getdate(Date[0],Date[1],Date[2]);	
 
@@ -28773,7 +28774,7 @@ CMD:gift(playerid){
 		}
 	}	
 	return 1;
-}
+}*/
 
 CMD:setvw(playerid, const params[])
 {
@@ -32512,11 +32513,11 @@ StopGame(reason)
 
     foreach(new i : Player)
     {
-		if(WinterCap[i])
+		/*if(WinterCap[i])
 		{
 			RemovePlayerAttachedObject(i, winter_cap_object);
 			SetPlayerAttachedObject(i, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
-		}
+		}*/
 
         if(inDM[i] == -1 && PlayerInfo[i][Jailed] == 0 && warID[i] == -1 && IsPlayerSpawned(i))
         {
@@ -32597,7 +32598,7 @@ StopGame(reason)
 	{
 		SendClientMessageEx(p, COLOR_GREEN, ">>{FFFFFF} You have %d medkits and %d painkillers. (/mk, /pk)", PlayerInfo[p][MedKit], PlayerInfo[p][Painkillers]);
 	}
-	ApplySantaAnims(); // applied again to sync it with newly spawned players
+	//ApplySantaAnims(); // applied again to sync it with newly spawned players
 
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "> Copchase has ended.");
@@ -38212,11 +38213,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 	foreach(new i : Player)
 	{
-		if(WinterCap[i])
+		/*if(WinterCap[i])
 		{
 			RemovePlayerAttachedObject(i, winter_cap_object);
 			SetPlayerAttachedObject(i, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
-		}
+		}*/
 
 		KillAssist[i] = {-1, -1};
 
@@ -38874,11 +38875,11 @@ public reEnableCols()
 	CollisionCount++;
 	foreach(new playerid : Player) 
 	{
-		if(WinterCap[playerid] == true)
+		/*if(WinterCap[playerid] == true)
 		{
 			RemovePlayerAttachedObject(playerid, winter_cap_object);
 			SetPlayerAttachedObject(playerid, winter_cap_object, 19065, 2, 0.12500, 0.015500, -0.003400, 0, 100, 100, 1.15, 1.15, 1.15);
-		}
+		}*/
 		if(PlayerInfo[playerid][inGame])
 		{
 			if(GameModifier[ONE_HP] == true) AC_SetPlayerArmour(playerid, 0.0);
@@ -38952,7 +38953,7 @@ public RobberyComplete()
 	ClearAnimationsEx(RobberySquadLeader, 1);
 	//ApplyAnimation(RobberySquadLeader, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 
-	if(!WinterCap[RobberySquadLeader])
+	//if(!WinterCap[RobberySquadLeader])
 	SetPlayerAttachedObject(RobberySquadLeader, 9, 1550, 1, -0.300999,0.337999,-0.093999, 0.000000,-90.400001,166.100006);
 
 	foreach(new p : Fugitives) 
@@ -50709,7 +50710,7 @@ CMD:giveloadout(playerid, const params[])
 }
 
 
-CMD:placefirework(playerid){
+/*CMD:placefirework(playerid){
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 
 	PlaceSingleFirework(playerid);
@@ -50731,7 +50732,7 @@ CMD:fireworks(playerid, const params[]){
 		}
 	}
 	return 1;
-}
+}*/
 
 CMD:gifts(playerid){
 	new count = 0;
@@ -51998,7 +51999,7 @@ CMD:changelobbymap(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
 	new minmembers;
 	if(sscanf(params, "i", minmembers)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] changelobbymap [map ID]");
-	if(minmembers > 4 || minmembers < 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Available map IDs are 0, 1, 2 and 3! (4 is christmas)");
+	if(minmembers > 3 || minmembers < 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Available map IDs are 0, 1, 2 and 3!");
 	if(minmembers == ActiveLobbyMap) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This is already the active lobby map!");
 
 	ActiveLobbyMap = minmembers;
@@ -52007,7 +52008,7 @@ CMD:changelobbymap(playerid, const params[])
 	return 1;
 }
 
-CMD:christmastime(playerid, const params[])
+/*CMD:christmastime(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 6) return 0;
 	ChristmasTime = !ChristmasTime;
@@ -52017,7 +52018,7 @@ CMD:christmastime(playerid, const params[])
 		ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
 	}
 	return 1;
-}
+}*/
 
 CMD:rewardclans(playerid)
 {
@@ -56791,7 +56792,7 @@ CMD:isafk(playerid, const params[])
 	return 1;
 }
 
-CMD:wintercap(playerid, const params[])
+/*CMD:wintercap(playerid, const params[])
 { 
 	if(!WinterCap[playerid]) 
 	{
@@ -56807,7 +56808,8 @@ CMD:wintercap(playerid, const params[])
 		WinterCap[playerid] = false;
 		return 1;
 	}
-}
+}*/
+
 CMD:mfc(playerid) return cmd_myfugchance(playerid);
 CMD:myfugchance(playerid)
 {
@@ -57020,7 +57022,7 @@ CMD:cmds(playerid)
 
 	strcat(cmdStr, "\n\n{FFDC73}[PROPERTY] /buyproperty /propertyinfo /manageproperty /sellproperty /sellpropertytoplayer /acceptproperty /cancelproperty /findproperty");
 
-	strcat(cmdStr, "\n\n{FF0000}[CHRISTMAS] /gifts /claim /gift /wintercap");
+	//strcat(cmdStr, "\n\n{FF0000}[CHRISTMAS] /gifts /claim /gift /wintercap");
 
 	strcat(cmdStr, "\n\n{00CCFF}[MUSIC] /stream /stopstream /currentdj /listenalong /songlist");
 
