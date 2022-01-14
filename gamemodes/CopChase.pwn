@@ -244,6 +244,12 @@ new TrackingTrainTimer[MAX_PLAYERS];
 
 new rulesTime[MAX_PLAYERS];
 
+new normalRounds = 0;
+
+new NCOfferTo[MAX_PLAYERS] = -1;
+new	NCOfferBy[MAX_PLAYERS] = -1;
+new	NCValue[MAX_PLAYERS] = -1;
+new	NCTokens[MAX_PLAYERS] = -1;
 
 GetNearestTrain(playerid){
 
@@ -580,7 +586,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.9-R1"
+#define SCRIPT_VERSION             			"5.7.9-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -2490,6 +2496,7 @@ new Cooldown[MAX_PLAYERS];
 new lastSeenCooldown[MAX_PLAYERS];
 new NOSCooldown[MAX_PLAYERS];
 new CarCmdCooldown[MAX_PLAYERS];
+new stuckCD[MAX_PLAYERS];
 
 new LottoCooldown[MAX_PLAYERS];
 new JammerCooldown[MAX_PLAYERS];
@@ -18404,6 +18411,11 @@ public OnPlayerConnect(playerid)
 	RadioForAll[playerid] = false;
 	RadioForAll[playerid] = false;
 
+	NCOfferTo[playerid] = -1;
+	NCOfferBy[playerid] = -1;
+	NCValue[playerid] = -1;
+	NCTokens[playerid] = -1;
+
 	usedGay[playerid] = false;
 
 	SpyID[playerid] = -1;
@@ -28581,6 +28593,19 @@ CMD:gay(playerid)
 	return 1;
 }
 
+CMD:fakegay(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6)	return 0;
+	new target;
+	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakegay [playerid]");
+
+	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
+	usedGay[target] = true;
+	SendClientMessageToAllEx(-1, "HEY EVERYONE, %s IS {9400d3}F{4b0082}U{0000ff}C{00FF00}K{FFFF00}I{FF7F00}N{FF0000}G G{FF7F00}A{FFFF00}Y{00FF00}!", PlayerName(target));
+	SendClientMessageToAllEx(0x636363ff, "(for legal reasons that's a joke - we have nothing against the LGBTQIABCDEFGH+ community)");
+	return 1;
+}
+
 CMD:help(playerid)
 {
 	Dialog_Show(playerid, HELP, DIALOG_STYLE_LIST, "{0099FF}Los Santos Copchase", "{FF413B}> {FFFFFF}Commands\n{FF413B}> {FFFFFF}Tutorial\n{FF413B}> {FFFFFF}Rewards", "Select", "Exit");
@@ -31900,10 +31925,17 @@ StopGame(reason)
 
 			if(gettime() < (lastGameStop + 30))
 			{
-				SendAdminMessage(sprintf("Game stopped (1) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
-				#if defined dcconnector_included
-				SendDCByName(CHAN_STAFF, sprintf("<@407502707696336897> Game stopped (1) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
-				#endif
+				//SendAdminMessage(sprintf("Game stopped (1) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
+				if(gameMap == GMAP_BANKROB || gameMap == GMAP_MANSION || gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK)
+				{
+					SendAdminMessage(sprintf("Event glitch detected, forcing game stop now..."));
+					ForceStopGame();
+				}
+				else
+				{
+					SendAdminMessage(sprintf("Game isn't starting, attempting to start automatically now..."));
+					StartGame();
+				}
 			}
 			else
 			{
@@ -36461,8 +36493,6 @@ public OnPlayerPickUpPickup(playerid, pickupid)
 	return 1;
 }
 
-new normalRounds = 0;
-
 new callsignUnits[5][2] =
 {
 	"A",
@@ -36680,7 +36710,19 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		}
 		else
 		{
-			gameMap = nextGameMap;
+			new count = 0;
+			foreach(new i : Player) {			
+
+				if(PlayerInfo[i][LoggedIn] == true && !Iter_Contains(EventMembers, i) && PlayerInfo[i][AutoJoin] == true)
+				{
+					if(!isPlayerAFK(i, 3) && GetPlayerState(i) != PLAYER_STATE_SPECTATING && PlayerInfo[i][Jailed] == 0)
+					{
+						count++;
+					}
+				}
+			}
+			if(count >= 3)	gameMap = randomEx(GMAP_BANKROB, GMAP_PABLOSATTAK);
+			else	gameMap = Iter_Random(GameMaps);
 			normalRounds = 0;
 		}
 	}
@@ -38516,10 +38558,14 @@ public HoodTakeover()
 		{
 			foreach(new i : Fugitives)
 			{
-				if(!IsPlayerInRangeOfPoint(i, 105.0, 2490.8967,-1668.5658,13.3438) && BallasEnteredGrove[i] == false)
+				if(PlayerInfo[i][inGame] == true)
 				{
-					AC_SetPlayerHealth(i, 0.0);
-					SendClientMessage(i, COLOR_RED, "You didn't reach Grove Street in time and have been killed!");
+					if(!IsPlayerInRangeOfPoint(i, 105.0, 2490.8967,-1668.5658,13.3438) && BallasEnteredGrove[i] == false)
+					{
+						AC_SetPlayerHealth(i, 0.0);
+						SendClientMessage(i, COLOR_RED, "You didn't reach Grove Street in time and have been killed!");
+					}
+				
 				}
 			}
 		}
@@ -38579,7 +38625,7 @@ public HoodDefenseHandler()
 			}
 		}
 
-		if(PlayerInfo[check][currentTeam] == 2 && BallasEnteredGrove[check])
+		if(PlayerInfo[check][currentTeam] == 2 && BallasEnteredGrove[check] && PlayerInfo[check][inGame] && GetPlayerState(check) != PLAYER_STATE_SPECTATING)
 		{
 			if(!IsPlayerInRangeOfPoint(check, 100.0, 2490.8967,-1668.5658,13.3438))
 			{
@@ -44310,6 +44356,19 @@ CMD:helpme(playerid, const params[])
 	return 1;
 }
 
+CMD:stuck(playerid, const params[])
+{
+	if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0 || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now!");
+	if(gettime() < stuckCD[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need to wait %d more seconds before using this command again!", stuckCD[playerid] - gettime());
+	stuckCD[playerid] = gettime() + 300;
+	new Float:pPos[3];
+	GetPlayerPos(playerid, pPos[0], pPos[1], pPos[2]);
+	SetPlayerPos(playerid, pPos[0], pPos[1], pPos[2] + 2.0);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have been slapped as you were stuck. (ABUSING THIS WILL GET YOU BANNED)");
+	SendAdminMessage(sprintf("%s has used /stuck.", PlayerName(playerid)));
+	return 1;
+}
+
 CMD:assist(playerid, const params[])
 {
 	return cmd_handleassistance(playerid, params);
@@ -47651,7 +47710,7 @@ CMD:givetokens(playerid, const params[])
 
 CMD:agivetokens(playerid, const params[])
 {
-    if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+    if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
     new target, cash;
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] agivetokens [target-id] [tokens]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
@@ -47684,6 +47743,7 @@ CMD:givenamechange(playerid, const params[])
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] %s {FFFFFF}%s has given you %d name changes. You have total of %d name changes now", AdminLevelName(playerid, true), PlayerName(playerid, true), cash, PlayerInfo[target][Namechanges]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] You have given %s %d name changes.", PlayerName(target, true), cash, PlayerInfo[playerid][Namechanges]);
 	SavePlayer(target);
+	NewLog("givenamechange", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Admin Gave %d namechange to %s. Sender has total of %d namechanges now.", cash, PlayerName(target), PlayerInfo[playerid][Namechanges]);
 	return 1;
 }
 
@@ -47734,14 +47794,142 @@ CMD:transfernamechanges(playerid, const params[])
 	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] transfernamechanges [target-id] [amount]");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+	if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't transfer namechanges to yourself.");
 	if(cash < 1 || cash > 100000) return SendClientMessageEx(playerid, COLOR_RED, "You cannot go below 1 or 100,000.");
 	if(cash > PlayerInfo[playerid][Namechanges]) return SendClientMessageEx(playerid, COLOR_RED, "You don't have that much name changes!");
 	PlayerInfo[target][Namechanges] += cash;
 	PlayerInfo[playerid][Namechanges] -= cash;
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] %s has transferred %d name changes to you. You have total of %d name changes now", PlayerName(playerid, true), cash, PlayerInfo[target][Namechanges]);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] You have transferred %d name changes to %s. You have %d name changes left now", cash, PlayerName(target, true), PlayerInfo[playerid][Namechanges]);
+	NewLog("transfernc", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Transfered namechange to %s.", PlayerInfo[target][NameBeforeHide]);
+	NewLog("transfernc", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Received namechange from %s.", PlayerInfo[playerid][NameBeforeHide]);
 	SavePlayer(target);
 	SavePlayer(playerid);
+	return 1;
+}
+
+CMD:sellnc(playerid, const params[])
+{
+    return cmd_sellnamechange(playerid, params);
+}
+
+CMD:sellnamechange(playerid, const params[])
+{
+	if(NCOfferTo[playerid] != -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already offered someone a namechange purchase. (/cancelnc)");
+	new target, value, tokens;
+	if(sscanf(params, "udd", target, value, tokens))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] sellnamechange [target-id] [amount] [price]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+	if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You can't sell namechanges to yourself.");
+	if(value < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF} Namechanges value can't be below 1!");
+	if(tokens < 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF} Price cannot be below 1!");
+	if(value > PlayerInfo[playerid][Namechanges]) return SendClientMessageEx(playerid, COLOR_RED, "You don't have that much name changes!");
+	
+	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] %s has offered %d name changes to you for %d tokens. (/acceptnc, /denync)", PlayerName(playerid, true), value, tokens);
+	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] You offered %s to buy %d name changes for %d tokens.", PlayerName(target), value, tokens);
+	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] You can cancel the offer by using (/cancelnc).");
+
+	NCOfferTo[playerid] = target;
+	NCOfferBy[target] = playerid;
+	NCValue[target] = value;
+	NCTokens[target] = tokens;
+	return 1;
+}
+
+CMD:acceptnc(playerid, const params[])
+{
+	if(NCOfferBy[playerid] == -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} No one offered you a namechange purchase.");
+	
+	new target, value, tokens;
+	target = NCOfferBy[playerid];
+	value = NCValue[playerid];
+	tokens = NCTokens[playerid];
+
+	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false)
+	{
+		NCOfferBy[playerid] = -1;
+		NCValue[playerid] = -1;
+		NCTokens[playerid] = -1;
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Seller is no longer connected, offer canceled.");
+	}
+	if(PlayerInfo[playerid][Tokens] < tokens)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have that amount of tokens! (%d is required)", tokens);
+	if(value > PlayerInfo[target][Namechanges])
+	{
+		NCOfferTo[target] = -1;
+		NCOfferBy[playerid] = -1;
+		NCValue[playerid] = -1;
+		NCTokens[playerid] = -1;
+		SendAdminMessage(sprintf("%s (seller) and %s (buyer) tried to bug abuse the namechanges system.", PlayerName(target), PlayerName(playerid)));
+		SendClientMessageEx(target, COLOR_ACMD, "[!]{FFFFFF} Offer has been canceled since your namechanges amount changed!");
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Seller doesn't have %d namechanges anymore, offer canceled!", value);
+	}
+
+	PlayerInfo[playerid][Namechanges] += value;
+	PlayerInfo[target][Namechanges] -= value;
+
+	PlayerInfo[playerid][Tokens] -= tokens;
+	PlayerInfo[target][Tokens] += tokens;
+
+	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] %s has purchased %d name changes from you for %d tokens. (/acceptnc, /denync)", PlayerName(playerid, true), value, tokens);
+	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] You bought %d name changes from %s for %d tokens.", value, PlayerName(target), tokens);
+
+	NewLog("transfernc", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Sold %d namechanges to %s.", PlayerInfo[target][NameBeforeHide]);
+	NewLog("transfernc", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Purchased %d namechanges from %s.", PlayerInfo[playerid][NameBeforeHide]);
+	
+	NCOfferTo[target] = -1;
+	NCOfferBy[playerid] = -1;
+	NCValue[playerid] = -1;
+	NCTokens[playerid] = -1;
+
+	SavePlayer(target);
+	SavePlayer(playerid);
+	return 1;
+}
+
+CMD:denync(playerid, const params[])
+{
+	if(NCOfferBy[playerid] == -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} No one offered you a namechange purchase.");
+	
+	new target, value, tokens;
+	target = NCOfferBy[playerid];
+	value = NCValue[playerid];
+	tokens = NCTokens[playerid];
+
+	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false)
+	{
+		NCOfferBy[playerid] = -1;
+		NCValue[playerid] = -1;
+		NCTokens[playerid] = -1;
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Seller is no longer connected, offer canceled.");
+	}
+
+	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] %s has denied the namechanges offer. (%d namechanges for %d tokens)", PlayerName(playerid, true), value, tokens);
+	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] You canceled the namechanges offer from %s. (%d namechanges for %d tokens)", PlayerName(target), value, tokens);
+
+	NCOfferTo[target] = -1;
+	NCOfferBy[playerid] = -1;
+	NCValue[playerid] = -1;
+	NCTokens[playerid] = -1;
+	return 1;
+}
+
+CMD:cancelnc(playerid, const params[])
+{
+	if(NCOfferTo[playerid] == -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You didn't offer anyone to buy a namechange.");
+	new target;
+	target = NCOfferTo[playerid];
+	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false)
+	{
+		NCOfferTo[playerid] = -1;
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is no longer connected.");
+	}
+	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] %s canceled the namechange offer.", PlayerName(playerid, true));
+	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] You canceled the offer sent to %s.", PlayerName(target));
+	
+	NCOfferTo[playerid] = -1;
+	NCOfferBy[target] = -1;
+	NCValue[target] = -1;
+	NCTokens[target] = -1;
 	return 1;
 }
 
@@ -47771,7 +47959,7 @@ CMD:sopt(playerid, const params[]) return cmd_serveroptions(playerid, params);
 
 CMD:serveroptions(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new option[256];
     new par[256];
 	if(sscanf(params, "s[256]S()[256]", option, par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <option> (use 'help' for all options)");
@@ -51909,7 +52097,7 @@ AdminCommandsDialog(playerid, id)
         if(PlayerInfo[playerid][Admin] >= 5)
 	    {
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)makeadmin (Mod-General only) /managedamages /seecmds(all) /agivetokens", AdminLevelNameEx(5, true)));
-	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearbounty /givenamechange /clearloginhistory /fireworks /placefirework", AdminLevelNameEx(5, true)));
+	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearbounty /givenamechange /clearloginhistory /fireworks (X-MAS) /sopt", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /hidealllabels", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan /checkvotes", AdminLevelNameEx(5, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[TROLL COMMANDS]=================", AdminLevelNameEx(5, true)));
@@ -52640,17 +52828,17 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Enabled {ffff00}CHRISTMAS MODE{ffffff}, you can receive gifts at 24th and 25th of December. (/gift)\n");
-	strcat(update, "{00FF00}[+]{ffffff} Commands for the Christmas Mode can be found in (/cmds)\n");
-	strcat(update, "{FFFF00}[~]{ffffff} You will now need to have 1500 score instead of 500 to use (/placespike).\n");
-    strcat(update, "{FFFF00}[~]{ffffff} Fixed the admin jail map, you will now spawn properly.\n");	
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed players able to use (/changeseat) while wounded.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed the 3D Label Text on the Los Santos Elevator.\n");
+    strcat(update, "{00FF00}[+]{ffffff} A new way to trade namechanges for tokens, commands can be found in (/cmds)\n");
+	strcat(update, "{00FF00}[+]{ffffff} Server should automatically fix the game not starting problem.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added a new command (/stuck). If you are stuck, you can get slapped easily without an admin.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} A random event will now be chosen by server automatically after every 7 copchase rounds.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed the Grove Street spam message while you are not spawned in the game.\n");
+	strcat(update, "{FF0000}[-]{ffffff} Removed the christmas mode.\n");
 
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "{FF7F00}Staff changelog\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added more logs for (/changeskin) and (/setskin)\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added logs for (/transfernc) and (/sellnc)\n");
 	}
  
 
@@ -57024,6 +57212,8 @@ CMD:cmds(playerid)
 
 	//strcat(cmdStr, "\n\n{FF0000}[CHRISTMAS] /gifts /claim /gift /wintercap");
 
+	strcat(cmdStr, "\n\n{b8ab6a}[NAMECHANGES] /transfernc /sellnc /acceptnc /denync /cancelnc");
+
 	strcat(cmdStr, "\n\n{00CCFF}[MUSIC] /stream /stopstream /currentdj /listenalong /songlist");
 
 	strcat(cmdStr, "\n\n{A2D68F}[FREEROAM] /freeroam /v(ehicle) /world /gun /health /armour /god /time");
@@ -57045,7 +57235,7 @@ CMD:cmds(playerid)
    	if(PlayerInfo[playerid][Donator] >= 1)
    	{
    		strcat(cmdStr, "\n\n{CD7F32}[Bronze Donator]{FFFFFF} /fix /flip /donorweapons /donatorspawning /donatorwheels /copcarcolor [col 1] [col 2]");
-		strcat(cmdStr, "\n{CD7F32}[Bronze Donator]{FFFFFF} /donatorstatus /donatorchat (/dc) /transfernc");
+		strcat(cmdStr, "\n{CD7F32}[Bronze Donator]{FFFFFF} /donatorstatus /donatorchat (/dc)");
    	}
    	if(PlayerInfo[playerid][Donator] >= 2)
    	{
