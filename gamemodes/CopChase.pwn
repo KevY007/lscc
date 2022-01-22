@@ -369,6 +369,8 @@ new LagWarning[MAX_PLAYERS] = 0;
 new LagCheckTimer[MAX_PLAYERS];
 new plTime[MAX_PLAYERS];
 
+new Float:af_pos[MAX_PLAYERS][3];
+
 new MAX_ALLOWED_PING = 350;
 new pingWarning[MAX_PLAYERS] = 0;
 new pingCheckTimer[MAX_PLAYERS];
@@ -1617,7 +1619,7 @@ new bool:diedInWar[MAX_PLAYERS] = false;
 new ClanTimer[MAX_WARS]; // clan war handler
 
 // ----- EVENT STUFF -----
-#define MAX_EVENT_DM_SPAWNS	20
+/*#define MAX_EVENT_DM_SPAWNS	20
 
 new EventType = -1;
 new EventTimer;
@@ -1639,7 +1641,7 @@ new bool:EventUnfrozen[MAX_PLAYERS] = false;
 new Float:EventHP = 0.0;
 new Float:EventAR = 0.0;
 new EventPrize = 0;
-new EventCountdown = 10;
+new EventCountdown = 10;*/
 
 new Iterator:CustomEventPlayers<MAX_PLAYERS>;
 new CustomEventStatus = 0; // 0 - none | 1 - joinable | 2 - started
@@ -15423,11 +15425,10 @@ CMD:lobby(playerid)
 	SetWantedLevel(playerid, 0);
 	PlayerInfo[playerid][inGame] = false;
 	PlayerInfo[playerid][currentTeam] = 0;
-	inEvent[playerid] = false;
-	Iter_Remove(EventMembers, playerid);
+	/*inEvent[playerid] = false;
 	if(PlayerEventTeam[playerid] == 0)	EventTeam[0]--;
 	else if(PlayerEventTeam[playerid] == 1)	EventTeam[1]--;
-	else PlayerEventTeam[playerid] = -1;
+	else PlayerEventTeam[playerid] = -1;*/
 	Iter_Remove(Fugitives, playerid);
 
 	Iter_Remove(DerbyPlayers, playerid);
@@ -18421,8 +18422,8 @@ public OnPlayerConnect(playerid)
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
 
-	PlayerEventTeam[playerid] = -1;
-	EventUnfrozen[playerid] = false;
+	//PlayerEventTeam[playerid] = -1;
+	//EventUnfrozen[playerid] = false;
 
 	TagColor[playerid] = -1;
 	PlayerInfo[playerid][tagColor] = -1;
@@ -18826,7 +18827,7 @@ public OnPlayerConnect(playerid)
 	selfReviving[playerid] = false;
 	isReviving[playerid] = false;
 	isHotwiring[playerid] = false;
-	inEvent[playerid] = false;
+	//inEvent[playerid] = false;
 	InitMappings(playerid);
 	pDrunkLevelLast[playerid] = 0;
 
@@ -19899,7 +19900,7 @@ public OnPlayerDisconnect(playerid, reason)
 	FakeKillCheckOn[playerid] = false;
 	KillTimer(FakeKillCheckTimer[playerid]);
 
-	if(inEvent[playerid] == true)
+	/*if(inEvent[playerid] == true)
 	{
 		if(PlayerEventTeam[playerid] == -1)
 		{
@@ -19915,7 +19916,7 @@ public OnPlayerDisconnect(playerid, reason)
 		}
 		Iter_Remove(EventMembers, playerid);
 		CheckEventProgress(); // because cry baby compiler doesn't detect it was used before
-	}
+	}*/
 
 	if(warID[playerid] != -1) 
 	{
@@ -22590,7 +22591,7 @@ CMD:joincopchase(playerid)
 	if(WasInCopchase[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No more abuse of /joincopchase, nigga!");
 	if(escapeValue > 12.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}More than 12 percent of the game elapsed, you can't use this now!");
 	if(gameStatus != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no current ongoing game!");
-	if(inEvent[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "Nah, not gonna happen, mate.");
+	//if(inEvent[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "Nah, not gonna happen, mate.");
 
 	if(PlayerInfo[playerid][InFreeroam] == true || inDM[playerid] > -1 || inRace[playerid] > -1)
 	{
@@ -22725,7 +22726,7 @@ CMD:setteam(playerid, const params[])
 	if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_RED, "Target is not spawned!");
 	if(gameStatus != 1) return SendClientMessageEx(playerid, COLOR_RED, "There is no current ongoing game!");
 	if(inRace[target] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is in a race! Send them to the lobby fist.");
-	if(inEvent[target] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is in an event!");
+	//if(inEvent[target] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Target is in an event!");
 	if(Iter_Contains(Cops, target)) Iter_Remove(Cops, target);
 	if(Iter_Contains(Fugitives, target)) Iter_Remove(Fugitives, target);
 
@@ -33592,10 +33593,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			return 0;
 		}
 	}
-	if(inEvent[playerid] == true && inEvent[damagedid] == true)
+	/*if(inEvent[playerid] == true && inEvent[damagedid] == true)
 	{
 		if((PlayerEventTeam[playerid] != -1) && (PlayerEventTeam[playerid] == PlayerEventTeam[damagedid]))	return 0;
-	}
+	}*/
 
 	LastShotTime[damagedid] = GetTickCount();
 
@@ -36650,7 +36651,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		new pcount = 0;
 		foreach(new i : Player)
 		{
-			if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(EventMembers, i) && warID[i] == -1\
+			if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(CustomEventPlayers, i) && warID[i] == -1\
 			&& !isPlayerAFK(i, 3) && GetPlayerState(i) != PLAYER_STATE_SPECTATING && PlayerInfo[i][Jailed] == 0)
 			{
 				pcount++;
@@ -36686,7 +36687,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			new AntiCrashCounter = 0;
 			foreach(new i : Player) {			
 
-				if(PlayerInfo[i][LoggedIn] == true && !Iter_Contains(EventMembers, i) && PlayerInfo[i][AutoJoin] == true)
+				if(PlayerInfo[i][LoggedIn] == true && !Iter_Contains(CustomEventPlayers, i) && PlayerInfo[i][AutoJoin] == true)
 				{
 					if(!isPlayerAFK(i, 3) && GetPlayerState(i) != PLAYER_STATE_SPECTATING && PlayerInfo[i][Jailed] == 0)
 					{
@@ -36713,7 +36714,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			new count = 0;
 			foreach(new i : Player) {			
 
-				if(PlayerInfo[i][LoggedIn] == true && !Iter_Contains(EventMembers, i) && PlayerInfo[i][AutoJoin] == true)
+				if(PlayerInfo[i][LoggedIn] == true && !Iter_Contains(CustomEventPlayers, i) && PlayerInfo[i][AutoJoin] == true)
 				{
 					if(!isPlayerAFK(i, 3) && GetPlayerState(i) != PLAYER_STATE_SPECTATING && PlayerInfo[i][Jailed] == 0)
 					{
@@ -36767,7 +36768,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		PlayerTextDrawHide(i, StartingText[i]);
 		swimTimerStarted[i] = false;
 		gameVehicle[i] = -1;
-		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(EventMembers, i) && warID[i] == -1)
+		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(CustomEventPlayers, i) && warID[i] == -1)
 		{					
 			HoldingBomb[i] = false;
 			DefusingBomb[i] = false;
@@ -38341,7 +38342,7 @@ public IsDriverAFK(playerid)
 			if(GetPlayerVehicleID(i) == vid && playerid != i)
 			{
 				if(IsPlayerTurk[i])	SendClientMessageEx(i, COLOR_GREEN, "Eğer sürücü AFK ise (/swapseats %d) komudunu kullanabilirsin, AFK olduğu tespit edilirse otomatik olarak kabul ediliyor.", playerid);
-				else SendClientMessageEx(i, COLOR_GREEN, ">>{FFFFFF} You can use (/swapseats %d) if your driver is AFK and doesn't move, it will be automatically accept.", playerid);
+				else SendClientMessageEx(i, COLOR_GREEN, ">>{FFFFFF} You can use (/swapseats %d) if your driver is AFK and doesn't move, it will be automatically accepted.", playerid);
 			}
 		}
 	}
@@ -39913,8 +39914,21 @@ public PutPlayerInVehicleDelayed(playerid, vehicleid, seat, roundbegin)
 		InterpolateCameraPos(playerid, vehicleX, vehicleY, vehicleZ + 15\
 		, behX, behY, behZ+1.2, 9000, CAMERA_MOVE);
 		InterpolateCameraLookAt(playerid, vehicleX, vehicleY, vehicleZ, vehicleX, vehicleY, vehicleZ+1.2, 9000);
+
+		SetTimerEx("GetSpawnCoords", 5000, false, "i", playerid);
 	}
   	return 1;
+}
+
+forward public GetSpawnCoords(playerid);
+public GetSpawnCoords(playerid)
+{
+	if(PlayerInfo[playerid][inGame])
+	{
+		GetPlayerPos(playerid, af_pos[playerid][0], af_pos[playerid][1], af_pos[playerid][2]);
+	}
+	SetTimerEx("antiAFKCheck", 20000, false, "i", playerid);
+	return 1;
 }
 
 forward public PutPlayerInVehicleDelayedEx(playerid, vehicleid, seat);
@@ -42132,7 +42146,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You (somehow) died and have been disqualified from the race!");
 	}
 
-	if(inEvent[playerid] == true)
+	/*if(inEvent[playerid] == true)
 	{
 		inEvent[playerid] = false;
 		EventUnfrozen[playerid] = false;
@@ -42192,7 +42206,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 			}
 		}
 		Iter_Remove(EventMembers, playerid);
-	}
+	}*/
 
 	if(killerid != INVALID_PLAYER_ID && playerid != INVALID_PLAYER_ID)
 	{
@@ -46572,7 +46586,11 @@ CMD:setevent(playerid)
 	return 1;
 }
 
-CMD:event(playerid, const params[])
+/*
+	Custom event system by tw1tch - UNUSED so I commented it, might have few bugs to check.
+*/
+
+/*CMD:event(playerid, const params[])
 {
 	new option[24];
 	if(PlayerInfo[playerid][Admin] < 3)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
@@ -46585,7 +46603,7 @@ CMD:event(playerid, const params[])
 		ShowEventDialog(playerid);
 		SendClientMessageEx(playerid, 0x0099FFFF, "[EVENT]{FFFFFF} You are now setting up the custom event.");
 	}
-	/*else if(!strcmp(option, "start"))
+	else if(!strcmp(option, "start"))
 	{
 		if(!EventAbleToStart)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event is not ready to start.");
 		if(EventStarted == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event has already started.");
@@ -46607,7 +46625,7 @@ CMD:event(playerid, const params[])
 		EventAbleToStart = false;
 		EventStarted = true;
 		EventTimer = SetTimer("CheckEventProgress", 5000, true);
-	}*/
+	}
 	else if(!strcmp(option, "ready"))
 	{
 		if(!EventReady)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Event settings aren't ready yet.");
@@ -47377,7 +47395,7 @@ public CheckEventProgress()
 		}
 	}
 	return 1;
-}
+}*/
 
 CMD:snm(playerid) return cmd_selectnextmap(playerid);
 CMD:selectnextmap(playerid)
@@ -49492,6 +49510,21 @@ public SwapseatsCheck(playerid)
 	return 1;
 }
 
+forward public IG_AFK_CHECK(playerid);
+public IG_AFK_CHECK(playerid)
+{
+	if(PlayerInfo[playerid][inGame])
+	{
+		if(IsPlayerInRangeOfPoint(playerid, 5.0, af_pos[playerid][0], af_pos[playerid][1], af_pos[playerid][2]))
+		{
+			cmd_lobby(playerid);
+			PlayerInfo[playerid][AutoJoin] = false;
+	    	SendClientMessageEx(playerid, COLOR_RED, "Autojoining Copchase DISABLED as you didn't move from spawn.");
+		}
+	}
+	return 1;
+}
+
 forward public ClearSwapSeats(playerid);
 public ClearSwapSeats(playerid)
 {
@@ -50064,7 +50097,7 @@ CMD:autojoin(playerid, const params[])
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a clan war!!!");
 	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a race!");
 	if(Iter_Contains(CustomEventPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are in an event - use /eleave first!");
-	if(inEvent[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "Nah, not gonna happen, mate.");
+	//if(inEvent[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "Nah, not gonna happen, mate.");
 
 	if(PlayerInfo[playerid][InFreeroam] == true)
 	{
@@ -59037,6 +59070,7 @@ LoadPlayerStats(playerid)
 		{
 			NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Last GPCI does not match the current gpci. GPCI changer suspicion?");
 			SendAdminMessage(sprintf("[AC] %s has GPCI changer suspicion, last GPCI does not match current one.", PlayerName(playerid)), 1);
+			SendClientMessageEx(playerid, COLOR_ACMD, "[SERVER] GPCI changer or sobeit was detected while you are connecting, you cannot login until you remove them.");
 		}
 
 		if(cache_num_rows())
