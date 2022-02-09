@@ -595,7 +595,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.7.9-R2"
+#define SCRIPT_VERSION             			"5.8"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -2407,6 +2407,9 @@ enum ePlayerData
 	AFKHours,
 	NameBeforeHide[MAX_PLAYER_NAME],
 	ScoreBeforeHide,
+	KillsBeforeHide,
+	DeathsBeforeHide,
+	FakeMVPs,
 	BountyLimitTime,
 	InteriorsRobbed,
 	CarsRobbed,
@@ -19901,6 +19904,12 @@ public OnPlayerDisconnect(playerid, reason)
 		}
 	}
 
+	if(GetPVarInt(playerid, "PFakeName") == 1)
+	{
+		PlayerInfo[playerid][Kills] = PlayerInfo[playerid][KillsBeforeHide];
+		PlayerInfo[playerid][Deaths] = PlayerInfo[playerid][DeathsBeforeHide];
+	}
+
 	LookAtKiller[playerid] = -1;
 	LookingAtKiller[playerid] = false;
 	KillTimer(LookAtKillerTimer[playerid]);
@@ -37296,7 +37305,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 					AddVehicleComponent(gameVehicle[player], PlayerInfo[player][DonatorWheels]);
 				}
 
-				if(PlayerInfo[player][ClanID] != -1)
+				if(PlayerInfo[player][ClanID] != -1 && GetPVarInt(player, "PFakeName") != 1)
 				{
 					new clanIter = GetClanBySQL(PlayerInfo[player][ClanID]);
 
@@ -44278,7 +44287,7 @@ public OnPlayerClickPlayer(playerid, clickedplayerid, source)
 		strcat(stats, sprintf("{ffff00}KILLS -> {ffffff}%d\n", PlayerInfo[clickedplayerid][Kills]));
 		strcat(stats, sprintf("{ff6347}DEATHS -> {ffffff}%d\n", PlayerInfo[clickedplayerid][Deaths]));
 		strcat(stats, sprintf("{00ff00}KDR -> {ffffff}%0.1f\n\n", KD));
-		strcat(stats, sprintf("{5555ff}MVPs -> {ffffff}%d\n", PlayerInfo[clickedplayerid][MVPs]));
+		strcat(stats, sprintf("{5555ff}MVPs -> {ffffff}%d\n", GetPVarInt(playerid, "PFakeName") != 1 ? PlayerInfo[clickedplayerid][MVPs] : PlayerInfo[clickedplayerid][FakeMVPs]));
 
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, sprintf("{ffff00}%s's stats.", PlayerName(clickedplayerid)), stats, "OK", "");
 	}
@@ -50018,6 +50027,9 @@ CMD:fakename(playerid, const params[])
 
 		GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 		PlayerInfo[playerid][ScoreBeforeHide] = GetPlayerScore(playerid);
+		PlayerInfo[playerid][KillsBeforeHide] = PlayerInfo[playerid][Kills];
+		PlayerInfo[playerid][DeathsBeforeHide] = PlayerInfo[playerid][Deaths];
+		PlayerInfo[playerid][FakeMVPs] = random(40);
 
 	    SetPVarInt(playerid, "PFakeName", 1);
 
@@ -50025,6 +50037,9 @@ CMD:fakename(playerid, const params[])
 		SendClientMessageEx(playerid, COLOR_GREEN, "FakeNamed you as %s (might wanna /fakeleave or join and /donatorstatus)", eFirst);
 		SetPlayerName(playerid, eFirst);
 		SetPlayerScore(playerid, random(1000));
+		new maxNumb = GetPlayerScore(playerid);
+		PlayerInfo[playerid][Kills] = random(maxNumb);
+		PlayerInfo[playerid][Deaths] = random(1000);
 		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, eFirst);
 		PlayerInfo[playerid][Anonymous] = true;
 		
@@ -50038,6 +50053,8 @@ CMD:fakename(playerid, const params[])
 		SetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide]);
 		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, PlayerInfo[playerid][NameBeforeHide]);
 		SetPlayerScore(playerid, PlayerInfo[playerid][ScoreBeforeHide]);
+		PlayerInfo[playerid][Kills] = PlayerInfo[playerid][KillsBeforeHide];
+		PlayerInfo[playerid][Deaths] = PlayerInfo[playerid][DeathsBeforeHide];
 
 		UpdatePlayerToys(playerid);
 	    SetPVarInt(playerid, "PFakeName", 0);
