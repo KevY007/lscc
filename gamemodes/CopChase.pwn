@@ -335,6 +335,7 @@ new Float:beanbagDistance;
 new bool:h_drivebying[MAX_PLAYERS];
 new bool:Spawning[MAX_PLAYERS];
 new bool:NametagStatus[MAX_PLAYERS];
+new bool:NameTagLabelON[MAX_PLAYERS][MAX_PLAYERS];
 new PlayerText3D:NameTagLabel[MAX_PLAYERS][MAX_PLAYERS];
 forward OnPlayerStartDriveby(playerid);
 forward OnPlayerStopDriveby(playerid);
@@ -7188,14 +7189,14 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 						}
 						else
 						{
-							new cIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
-							if(cIter != -1)
+							new cID = GetClanBySQL(PlayerInfo[playerid][ClanID]);
+							if(cID != -1)
 							{
-								if(ClanData[cIter][ShowTag] == 1)
+								if(ClanData[cID][ShowTag] == 1)
 								{
 									if(!color)
-										format(name, sizeof(name), ClanData[cIter][ClanTag]);
-									else format(name, sizeof(name), "{67cf63}%s", ClanData[cIter][ClanTag]);
+										format(name, sizeof(name), ClanData[cID][ClanTag]);
+									else format(name, sizeof(name), "{67cf63}%s", ClanData[cID][ClanTag]);
 								}
 							}
 						}									
@@ -7321,19 +7322,11 @@ AdminLevelName(playerid, bool:color = false)
 	{
 		switch(PlayerInfo[playerid][Admin])
 		{
-<<<<<<< HEAD
-		    case 1: format(name, 35, "Junior Admin");
-		    case 2: format(name, 35, "General Admin");
-		    case 3: format(name, 35, "Senior Admin");
-		    case 4: format(name, 35, "Lead Admin");
-		    case 5: format(name, 35, "Senior Lead Admin");
-=======
 		    case 1: format(name, 35, "Moderator");
 		    case 2: format(name, 35, "Trial Admin");
 		    case 3: format(name, 35, "General Admin");
 		    case 4: format(name, 35, "Senior Admin");
 		    case 5: format(name, 35, "Lead Admin");
->>>>>>> parent of 6a4b979 (new ranking system)
 		    case 6: 
 		    {
 		    	format(name, 35, "Management");
@@ -7348,19 +7341,11 @@ AdminLevelName(playerid, bool:color = false)
 	{
 		switch(PlayerInfo[playerid][Admin])
 		{
-<<<<<<< HEAD
-		    case 1: format(name, 35, "{B6FD9D}Junior Admin");
-		    case 2: format(name, 35, "{27E927}General Admin");
-		    case 3: format(name, 35, "{36AA01}Senior Admin");
-		    case 4: format(name, 35, "{216B01}Lead Admin");
-		    case 5: format(name, 35, "{AB0707}Senior Lead Admin");
-=======
 		    case 1: format(name, 35, "{EE9A4D}Moderator");
 		    case 2: format(name, 35, "{298EFF}Trial Admin");
 		    case 3: format(name, 35, "{00FF00}General Admin");
 		    case 4: format(name, 35, "{FF0000}Senior Admin");
 		    case 5: format(name, 35, "{990000}Lead Admin");
->>>>>>> parent of 6a4b979 (new ranking system)
 		    case 6: 
 		    {
 		    	format(name, 35, "{AB0707}Management");
@@ -8134,19 +8119,11 @@ AdminLevelNameEx(levelid, bool:color = false)
 		switch(levelid)
 		{
 		    case 0: format(name, 32, "Player");
-<<<<<<< HEAD
-		    case 1: format(name, 32, "Junior Admin");
-		    case 2: format(name, 32, "General Admin");
-		    case 3: format(name, 32, "Senior Admin");
-		    case 4: format(name, 32, "Lead Admin");
-		    case 5: format(name, 32, "Senior Lead Admin");
-=======
 		    case 1: format(name, 32, "Moderator");
 		    case 2: format(name, 32, "Trial Admin");
 		    case 3: format(name, 32, "General Admin");
 		    case 4: format(name, 32, "Senior Admin");
 		    case 5: format(name, 32, "Lead Admin");
->>>>>>> parent of 6a4b979 (new ranking system)
 		    case 6: format(name, 32, "Management");
 		    default: format(name, 32, "Player");
 		}
@@ -8156,19 +8133,11 @@ AdminLevelNameEx(levelid, bool:color = false)
 		switch(levelid)
 		{
 		    case 0: format(name, 32, "Player");
-<<<<<<< HEAD
-		    case 1: format(name, 32, "{B6FD9D}Junior Admin");
-		    case 2: format(name, 32, "{27E927}General Admin");
-		    case 3: format(name, 32, "{36AA01}Senior Admin");
-		    case 4: format(name, 32, "{216B01}Lead Admin");
-		    case 5: format(name, 32, "{990000}Senior Lead Admin");
-=======
 		    case 1: format(name, 32, "{EE9A4D}Moderator");
 		    case 2: format(name, 32, "{298EFF}Trial Admin");
 		    case 3: format(name, 32, "{00FF00}General Admin");
 		    case 4: format(name, 32, "{FF0000}Senior Admin");
 		    case 5: format(name, 32, "{990000}Lead Admin");
->>>>>>> parent of 6a4b979 (new ranking system)
 		    case 6: format(name, 32, "{990000}Management");
 		    default: format(name, 32, "Player");
 		}
@@ -18442,6 +18411,11 @@ public OnPlayerConnect(playerid)
 	JammerCooldown[playerid] = 0;
 	LottoCooldown[playerid] = 0;
 
+	foreach(new i : Player)
+	{
+		NameTagLabelON[playerid][i] = false;
+	}
+
 	rageAdminCooldown[playerid] = 0;
 	rageAdminWarns[playerid] = 0;
 
@@ -28441,7 +28415,7 @@ CMD:obanas(playerid, const params[])
 		cache_get_value_name_int(0, "Admin", aLevel2);
 
 		cache_delete(playerCac2);
-		if(aLevel2 != 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s isn't a moderator.", aName);
+		if(aLevel2 != 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s isn't a junior admin.", aName);
 	}
 	else
 	{
@@ -28500,7 +28474,7 @@ CMD:banas(playerid, const params[])
 
 		cache_delete(banasCache);
 
-		if(adminLevel != 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s isn't a moderator.", aName);
+		if(adminLevel != 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s isn't a junior admin.", aName);
 	}
 	else
 	{
@@ -37832,6 +37806,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 					SetPlayerPos(i, mapLocations[8][0][0], mapLocations[8][0][1], mapLocations[8][0][2]);
 					TogglePlayerControllable(i, false);
 					PutPlayerInVehicle(i, gameVehicle[i], 0);
+					GetSpawnCoords(i);
 
 					if(!IsPlayerTurk[i])
 					{
@@ -37858,6 +37833,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 					TogglePlayerControllable(i, false);
 					SetPlayerCameraPos(i, 2869.5850, -2442.2280, 214.2933);
 					SetPlayerCameraLookAt(i, 2868.5786, -2442.2246, 209.3565);
+					GetSpawnCoords(i);
 
 					if(!IsPlayerTurk[i])
 					{
@@ -37926,7 +37902,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 						SendClientMessage(i, COLOR_GREEN, "MISSION:{ffffff} The {69b4ff}Mafia{ffffff} is going to attack this island soon. You must defend it.");
 						SendClientMessage(i, -1, "You can try to hide and ambush them. You can win the event by killing all mobsters or surviving the entire round.");	
 						SetPlayerPos(i, 693.7504,-2440.9924,12.1498);
-						SetPlayerFacingAngle(i, 0.0);								
+						SetPlayerFacingAngle(i, 0.0);
+						ShowPlayerOnMap(i);
+						GetSpawnCoords(i);								
 					}
 					if(PlayerInfo[i][currentTeam] == 2) // mobsters
 					{
@@ -37943,6 +37921,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 						SetPlayerPos(i, 693.7504,-2440.9924,12.1498);
 						SetPlayerFacingAngle(i, 0.0);
+
+						GetSpawnCoords(i);
 					}
 				}
 			}
@@ -48930,6 +48910,11 @@ CMD:nametags(playerid, const params[])
 				new Str[256];
 				format(Str, 256, "{FFFF77}%s\n{FF8888}HP: %.1f {FFFFFF}|| {CCCCFF}AR: %.1f", PlayerName(i, true), HP, AR);
 				NameTagLabel[playerid][i] = CreatePlayer3DTextLabel(playerid, Str, 0xFFFF88FF, 0.0, 0.0, 0.3, 300.0, i, INVALID_VEHICLE_ID, 0);
+				NameTagLabelON[playerid][i] = true;
+			}
+			else
+			{
+				NameTagLabelON[playerid][i] = false;
 			}
 		}
 		NameTags[playerid] = SetTimerEx("UpdateNametags", 1000, true, "d", playerid);
@@ -48953,7 +48938,7 @@ public UpdateNametags(playerid)
 
 		foreach(new i : Player)
 		{
-			if(IsPlayerInRangeOfPoint(i, 69.0, pX, pY, pZ))
+			if(IsPlayerInRangeOfPoint(i, 100.0, pX, pY, pZ))
 			{
 				new Float:HP, Float:AR;
 				GetPlayerHealth(i, HP);
@@ -48961,7 +48946,16 @@ public UpdateNametags(playerid)
 
 				new Str[256];
 				format(Str, 256, "{FFFF77}%s || {FF8888}HP: %.1f {FFFFFF}|| {CCCCFF}AR: %.1f", PlayerName(i, true), HP, AR);
-				UpdatePlayer3DTextLabelText(playerid, NameTagLabel[playerid][i], 0xFFFF77FF, Str);
+
+				if(!NameTagLabelON[playerid][i])
+				{
+					NameTagLabel[playerid][i] = CreatePlayer3DTextLabel(playerid, Str, 0xFFFF88FF, 0.0, 0.0, 0.3, 300.0, i, INVALID_VEHICLE_ID, 0);
+					NameTagLabelON[playerid][i] = true;
+				}
+				else
+				{
+					UpdatePlayer3DTextLabelText(playerid, NameTagLabel[playerid][i], 0xFFFF77FF, Str);
+				}
 			}
 		}
 	}
@@ -49617,7 +49611,12 @@ public SwapseatsCheck(playerid)
 forward public antiAFKCheck(playerid);
 public antiAFKCheck(playerid)
 {
+	if(!IsPlayerConnected(playerid))	return 0;
 	if(!checkingForAFK[playerid])	return 0;
+	if(gameMap == GMAP_PRESIDENT)
+	{
+		if(President == playerid)	return 0;
+	}
 	if(PlayerInfo[playerid][inGame])
 	{
 		if(IsPlayerInRangeOfPoint(playerid, 5.0, af_pos[playerid][0], af_pos[playerid][1], af_pos[playerid][2]) && gameMap == mapPlayer[playerid])
@@ -51000,7 +50999,7 @@ CMD:requestban(playerid, const params[])
 	new reason[64], target[24];
 
 	if(sscanf(params, "s[24]s[64]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] requestban [target's full name][reason]");
-	if(PlayerInfo[playerid][Admin] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only moderators can use this! Please use /ipban or /ban.");
+	if(PlayerInfo[playerid][Admin] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only junior admins can use this! Please use /ipban or /ban.");
 
 	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: Attempting to request ban through Discord...");
 	NewLog("requestban", PlayerInfo[playerid][NameBeforeHide], target, "Requested ban for %s , reason: %s", target, reason);
@@ -53412,7 +53411,7 @@ CMD:tag(playerid, const params[])
 	if(strfind(tag, "Owner", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 	if(strfind(tag, "Developer", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 	if(strfind(tag, "Management", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
-	if(strfind(tag, "Moderator", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
+	if(strfind(tag, "Junior Admin", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 	if(strfind(tag, "Former Staff", true) != -1 || strfind(tag, "FormerStaff", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 
     format(CustomDonorTag[playerid], 16, "%s", tag);
@@ -53551,11 +53550,7 @@ CMD:setstation(playerid, const params[])
 			new Cache:radios = mysql_query(Database, "SELECT DISTINCT Genre FROM `Radio` LIMIT 15", true);
 			if(!cache_num_rows()){
 				cache_delete(radios);
-<<<<<<< HEAD
-				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a lead admin+ to add some.");
-=======
 				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a senior admin+ to add some.");
->>>>>>> parent of 6a4b979 (new ranking system)
 			}
 
 			new StationsDialog[1024];
@@ -53576,11 +53571,7 @@ CMD:setstation(playerid, const params[])
 		new Cache:radios = mysql_query(Database, "SELECT DISTINCT Genre FROM `Radio` LIMIT 15", true);
 		if(!cache_num_rows()){
 			cache_delete(radios);
-<<<<<<< HEAD
-			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a lead admin+ to add some.");
-=======
 			return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a senior admin+ to add some.");
->>>>>>> parent of 6a4b979 (new ranking system)
 		}
 
 		new StationsDialog[1024];
@@ -53607,11 +53598,7 @@ Dialog:CHOOSE_GENRE(playerid, response, listitem, inputtext[]){
 	new Cache:radios = mysql_query(Database, radioQ, true);
 	if(!cache_num_rows()){
 		cache_delete(radios);
-<<<<<<< HEAD
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a lead admin+ to add some.");
-=======
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No radio stations found! Ask a senior admin+ to add some.");
->>>>>>> parent of 6a4b979 (new ranking system)
 	}
 	
 	new StationsDialog[1024];
