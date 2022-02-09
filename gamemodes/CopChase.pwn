@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -246,10 +246,15 @@ new rulesTime[MAX_PLAYERS];
 
 new normalRounds = 0;
 
+new TazedBy[MAX_PLAYERS];
+
 new NCOfferTo[MAX_PLAYERS] = -1;
 new	NCOfferBy[MAX_PLAYERS] = -1;
 new	NCValue[MAX_PLAYERS] = -1;
 new	NCTokens[MAX_PLAYERS] = -1;
+
+new checkAFK[MAX_PLAYERS];
+new bool:checkingForAFK[MAX_PLAYERS] = false;
 
 GetNearestTrain(playerid){
 
@@ -370,6 +375,7 @@ new LagCheckTimer[MAX_PLAYERS];
 new plTime[MAX_PLAYERS];
 
 new Float:af_pos[MAX_PLAYERS][3];
+new mapPlayer[MAX_PLAYERS];
 
 new MAX_ALLOWED_PING = 350;
 new pingWarning[MAX_PLAYERS] = 0;
@@ -6746,7 +6752,9 @@ new RandomMSG[][] =
 	"If there are no admins on, high-score players can use (/votekick) to kick cheaters!",
 	"You can unlock achievements for certain actions - escaping as fugitive, arresting fugitives, etc.",
 	"Do you prefer rain over sun? You can set your weather with (/myweather)!",
-	"If you want to earn some tokens, you can complete the (/quests)."
+	"If you want to earn some tokens, you can complete the (/quests).",
+	"You are stuck and need to be slapped? You can use (/stuck) instead.",
+	"Every 10 hours players can set an event by using (/setevent)."
 };
 
 new RandomHostnames[][] =
@@ -8670,6 +8678,7 @@ JailPlayer(playerid, minutes, const reason[])
 	PlayerInfo[playerid][JailTimeLeft] = minutes * 60;
 	PlayerInfo[playerid][Jailed] = 1;
 	SpawnPlayer(playerid);
+	ResetPlayerWeapons(playerid);
 	return 1;
 }
 
@@ -14861,12 +14870,19 @@ public CompletePlayerCuff(target, playerid)
 				playerCuffed[target] = true;
 				playerBodybagged[target] = false;
 				playerTazed[target] = false;
+				new score = 10, tokens = 50;
+				if(PlayerInfo[target][hasShot] == true)
+				{
+					score = 15;
+				    tokens = 75;
+				}
 				cuffTimer[target] = SetTimerEx("arrestComplete", 3500, false, "d", target);
-				PlayerInfo[playerid][Score] += 10;
+				PlayerInfo[playerid][Score] += score;
 				PlayerInfo[playerid][Arrests]++;
-				GivePlayerTokens(playerid, 50);
+				GivePlayerTokens(playerid, tokens);
 				IncreaseFugitiveChance(playerid, 0.25);
-				ShowPlayerRewards(playerid, "+10 SCORE~n~+50 TOKENS~n~+1 ARREST~n~+0.25% FUG. CHANCE", 4000);
+				if(PlayerInfo[target][hasShot] == false)	ShowPlayerRewards(playerid, "+10 SCORE~n~+50 TOKENS~n~+1 ARREST~n~+0.25% FUG. CHANCE", 4000);
+				else ShowPlayerRewards(playerid, "+15 SCORE~n~+75 TOKENS~n~+1 ARREST~n~+0.25% FUG. CHANCE", 4000);
 
 				if(PlayerInfo[playerid][Arrests] % 15 == 0)
 				{
@@ -18365,11 +18381,11 @@ ClearPlayerData(playerid)
 
 public OnPlayerConnect(playerid)
 {
-	printf("playerid connected with admin %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
+	//printf("playerid connected with admin %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
 
 	ClearPlayerData(playerid);
 
-	printf("playerid admin (pin) set to %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
+	//printf("playerid admin (pin) set to %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
 
 	LookAtKiller[playerid] = -1;
 	LookingAtKiller[playerid] = false;
@@ -18412,10 +18428,15 @@ public OnPlayerConnect(playerid)
 	RadioForAll[playerid] = false;
 	RadioForAll[playerid] = false;
 
+	TazedBy[playerid] = -1;
+
 	NCOfferTo[playerid] = -1;
 	NCOfferBy[playerid] = -1;
 	NCValue[playerid] = -1;
 	NCTokens[playerid] = -1;
+
+	checkingForAFK[playerid] = false;
+	mapPlayer[playerid] = -1;
 
 	usedGay[playerid] = false;
 
@@ -19889,6 +19910,7 @@ public OnPlayerDisconnect(playerid, reason)
 	if(PlayerInfo[playerid][ID] == 702240){ KillTimer(CrashKidTimer); }
 
 	KillTimer(HeliEjectTimer[playerid]);
+	if(checkingForAFK[playerid])	KillTimer(checkAFK[playerid]);
 
 	if(IsRewardShown[playerid])
 	{
@@ -20150,9 +20172,39 @@ public OnPlayerDisconnect(playerid, reason)
 				if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2 && playerTazed[playerid] == true && playerWounded[playerid] == 0)
 				{
 					PlayerInfo[playerid][Jailed] = 1;
-					PlayerInfo[playerid][JailTimeLeft] = 120;
+					PlayerInfo[playerid][JailTimeLeft] = 420;
 					format(PlayerInfo[playerid][JailReason], 127, "/Q'ing during tase/beanbag anim.");
-					SendClientMessageToAllEx(COLOR_ACMD, "%s quit the server while being tased/beanbag and has been jailed for 2 minutes.", PlayerName(playerid, false));
+					SendClientMessageToAllEx(COLOR_ACMD, "%s quit the server while being tased/beanbag and has been jailed for 7 minutes.", PlayerName(playerid, false));
+				}
+				new officerid = TazedBy[playerid];
+				if(IsPlayerConnected(officerid))
+				{
+					PlayerInfo[officerid][Score] += 10;
+					PlayerInfo[officerid][Arrests]++;
+					GivePlayerTokens(officerid, 50);
+					IncreaseFugitiveChance(officerid, 0.25);
+					ShowPlayerRewards(officerid, "+10 SCORE~n~+50 TOKENS~n~+1 ARREST~n~+0.25% FUG. CHANCE", 4000);
+
+					if(PlayerInfo[officerid][Arrests] % 15 == 0)
+					{
+						UnlockAchievementForPlayer(officerid, PlayerInfo[officerid][Arrests]*15, sprintf("~y~%d arrests!~n~~w~Reward: %d tokens.", PlayerInfo[officerid][Arrests], PlayerInfo[officerid][Arrests]*15));
+						SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d arrests!", PlayerName(officerid, true), PlayerInfo[officerid][Arrests]);
+					}
+
+					SendClientMessageEx(officerid, COLOR_YELLOW, "[!]{FFFFFF} The player you tased/beanbagged has disconnected, so you received an arrest.");
+					if(QuestContent[1] == QUEST_ARRESTS)
+					{
+						if(QuestInfo[officerid][Arrests] < 5)
+						{
+							QuestInfo[officerid][Arrests]++;
+							QuestProgress[officerid][1]++;
+							if(QuestInfo[officerid][Arrests] == 5)
+							{
+								SendClientMessageEx(officerid, COLOR_YELLOW, "[DAILY QUEST]{FFFFFF} Congratulations, you finished the arrests quest and received 250 tokens.");
+								PlayerInfo[officerid][Tokens] += 250;    
+							}
+						}
+					}
 				}
 				if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 1 && playerWounded[playerid] > 0)
 				{
@@ -20160,10 +20212,23 @@ public OnPlayerDisconnect(playerid, reason)
 					{
 						if(isRobbingPlayer[i] == playerid)
 						{
-							PlayerInfo[playerid][Jailed] = 1;
-							PlayerInfo[playerid][JailTimeLeft] = 120;
-							format(PlayerInfo[playerid][JailReason], 127, "/Q'ing while being robbed.");
-							SendClientMessageToAllEx(COLOR_ACMD, "%s quit the server while being robbed and has been jailed for 2 minutes.", PlayerName(playerid, false));		
+							if(PlayerInfo[playerid][Tokens] >= 1250)
+							{
+								PlayerInfo[playerid][Jailed] = 1;
+								PlayerInfo[playerid][JailTimeLeft] = 420;
+								format(PlayerInfo[playerid][JailReason], 127, "/Q'ing while being robbed.");
+								SendClientMessageToAllEx(COLOR_ACMD, "%s quit the server while being robbed and has been jailed for 7 minutes.", PlayerName(playerid, false));	
+								PlayerInfo[playerid][Tokens] -= 1250;
+								PlayerInfo[i][Tokens] += 1250;
+								SendClientMessageEx(i, COLOR_ACMD, "[!]{FFFFFF} The player you were robbing disconnected so you received 1250 tokens from him.");
+							}
+							else
+							{
+								PlayerInfo[playerid][Jailed] = 1;
+								PlayerInfo[playerid][JailTimeLeft] = 600;
+								format(PlayerInfo[playerid][JailReason], 127, "/Q'ing while being robbed.");
+								SendClientMessageToAllEx(COLOR_ACMD, "%s quit the server while being robbed and has been jailed for 10 minutes.", PlayerName(playerid, false));	
+							}
 							break;				
 						}
 					}
@@ -23077,7 +23142,7 @@ public CrashCheck(playerid)
 						SetPlayerVirtualWorld(playerid, GetVehicleVirtualWorld(vid));
 						SetPlayerPos(playerid, vX, vY, vZ);
 	
-						SetTimerEx("PutPlayerInVehicleDelayed", 1000, false, "ddd", playerid, vid, pSeat);
+						SetTimerEx("PutPlayerInVehicleDelayed", 2500, false, "ddd", playerid, vid, pSeat);
 					}
 				}
 				else
@@ -24652,9 +24717,11 @@ public OnPlayerCBug(playerid) {
 
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} C-bug is forbidden on this server!");
 		SetPlayerArmedWeapon(playerid, 0);
-		new Float:Pos[3];
+		/*new Float:Pos[3];
 		GetPlayerPos(playerid,Pos[0],Pos[1],Pos[2]);
-		SetPlayerPos(playerid,Pos[0],Pos[1],Pos[2]+1.0);
+		SetPlayerPos(playerid,Pos[0],Pos[1],Pos[2]+1.0);*/
+		TogglePlayerControllable(playerid, false);
+		SetTimerEx("Unfreeze", 1250, false, "i", playerid);
 		PlayerPlaySound(playerid,1190,0.0,0.0,0.0);
 		C_CheckCrouch[playerid] = 0;
 	}
@@ -25006,6 +25073,7 @@ public UnfreezeForGame(playerid)
 	}
 	
 	TogglePlayerControllable(playerid, true);
+	GetSpawnCoords(playerid);
 	//SetCameraBehindPlayer(playerid);
 	return 1;
 }
@@ -31781,6 +31849,11 @@ StopGame(reason)
 	//printf("StopGame ran: StopGame(%d)", reason);
 	if(RoundCount == 3){
 		foreach(new p : Player){
+			if(checkingForAFK[p])
+			{
+				KillTimer(checkAFK[p]);
+				checkingForAFK[p] = false;
+			}
 			if(PlayerInfo[p][Donator] > 0 && TempFugChance[p] != 0.0)
 			{
 				PlayerInfo[p][FugitiveChance] = TempFugChance[p];
@@ -33630,6 +33703,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					}
                     tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", 7000, false, "i", damagedid);
                     playerTazed[damagedid] = true;
+					TazedBy[damagedid] = playerid;
 					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Tackle mode disabled for 7 seconds cooldown.");
 					tackleMode[playerid] = false;
 					tackleCoolDown[playerid] = gettime();
@@ -33724,6 +33798,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 									
 								tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", time, false, "i", damagedid);
 								playerTazed[damagedid] = true;
+								TazedBy[damagedid] = playerid;
 							}
 						}
 						else
@@ -37993,20 +38068,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				SendClientMessageEx(playa, 0xFFEC8BFF, "[CH:69420, S:1] Stranger: The cops are preparing a team to raid the building so brace yourselves, I'm sure you can do this.");
 			}
 		}
-		else if(gameMap == GMAP_PRESIDENT)
+		else if(gameMap == GMAP_PRESIDENT || gameMap == GMAP_BOMBS || gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK)
 		{
-
-		}
-		else if(gameMap == GMAP_BOMBS)
-		{
-
-		}
-		else if(gameMap == GMAP_HOODDEF)
-		{
-
-		}
-		else if(gameMap == GMAP_PABLOSATTAK){
-
+			print("event starting..");
 		}
 		else
 		{
@@ -38148,6 +38212,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		if(gameMap == GMAP_HOODDEF) SetPlayerColor(i, COLOR_BALLAS);
 		if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(i, COLOR_MAFIA);
 		ShowPlayerOnMap(i);
+	}
+	foreach(new p : Cops)
+	{
+		if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(p, COLOR_CARTEL);
+		ShowPlayerOnMap(p);
 	}
 
 	locationCount = 1;
@@ -38466,7 +38535,7 @@ public SpawnPABLOS(){
 			SendClientMessageEx(i, COLOR_ACMD, "[#]{ffffff} Don't leave the Los Pablos island (marked on your radar) or you will start losing health!");
 
 			GPS[i] = false;
-			cmd_gps(i);
+			ShowPlayerOnMap(i);
 			GiveFugitiveWeapons(i);
 		}
 	}
@@ -39915,7 +39984,7 @@ public PutPlayerInVehicleDelayed(playerid, vehicleid, seat, roundbegin)
 		, behX, behY, behZ+1.2, 9000, CAMERA_MOVE);
 		InterpolateCameraLookAt(playerid, vehicleX, vehicleY, vehicleZ, vehicleX, vehicleY, vehicleZ+1.2, 9000);
 
-		SetTimerEx("GetSpawnCoords", 5000, false, "i", playerid);
+		//SetTimerEx("GetSpawnCoords", 7500, false, "i", playerid);
 	}
   	return 1;
 }
@@ -39923,11 +39992,14 @@ public PutPlayerInVehicleDelayed(playerid, vehicleid, seat, roundbegin)
 forward public GetSpawnCoords(playerid);
 public GetSpawnCoords(playerid)
 {
+	if(!IsPlayerSpawned(playerid))	return 1;
 	if(PlayerInfo[playerid][inGame])
 	{
 		GetPlayerPos(playerid, af_pos[playerid][0], af_pos[playerid][1], af_pos[playerid][2]);
+		mapPlayer[playerid] = gameMap;
 	}
-	SetTimerEx("antiAFKCheck", 20000, false, "i", playerid);
+	checkingForAFK[playerid] = true;
+	checkAFK[playerid] = SetTimerEx("antiAFKCheck", 25000, false, "i", playerid);
 	return 1;
 }
 
@@ -43416,7 +43488,7 @@ public TimeUpdate()
 	        {
 				if(IsPlayerSpawned(i))
 				{
-				    if(!isPlayerAFK(i) && PlayerInfo[i][AutoJoin]) 
+				    if(!isPlayerAFK(i) && PlayerInfo[i][AutoJoin] && PlayerInfo[i][Jailed] == 0) 
 				    {
 				    	countPlayers++;
 				    }
@@ -49510,16 +49582,18 @@ public SwapseatsCheck(playerid)
 	return 1;
 }
 
-forward public IG_AFK_CHECK(playerid);
-public IG_AFK_CHECK(playerid)
+forward public antiAFKCheck(playerid);
+public antiAFKCheck(playerid)
 {
+	if(!checkingForAFK[playerid])	return 0;
 	if(PlayerInfo[playerid][inGame])
 	{
-		if(IsPlayerInRangeOfPoint(playerid, 5.0, af_pos[playerid][0], af_pos[playerid][1], af_pos[playerid][2]))
+		if(IsPlayerInRangeOfPoint(playerid, 5.0, af_pos[playerid][0], af_pos[playerid][1], af_pos[playerid][2]) && gameMap == mapPlayer[playerid])
 		{
 			cmd_lobby(playerid);
 			PlayerInfo[playerid][AutoJoin] = false;
 	    	SendClientMessageEx(playerid, COLOR_RED, "Autojoining Copchase DISABLED as you didn't move from spawn.");
+			SendAdminMessage(sprintf("%s was detected to be AFK and has been sent to lobby.", PlayerName(playerid)));
 		}
 	}
 	return 1;
