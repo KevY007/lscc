@@ -28441,7 +28441,7 @@ CMD:obanas(playerid, const params[])
 		cache_get_value_name_int(0, "Admin", aLevel2);
 
 		cache_delete(playerCac2);
-		if(aLevel2 != 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s isn't a junior admin.", aName);
+		if(aLevel2 != 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s isn't a moderator.", aName);
 	}
 	else
 	{
@@ -28500,7 +28500,7 @@ CMD:banas(playerid, const params[])
 
 		cache_delete(banasCache);
 
-		if(adminLevel != 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s isn't a junior admin.", aName);
+		if(adminLevel != 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s isn't a moderator.", aName);
 	}
 	else
 	{
@@ -51000,7 +51000,7 @@ CMD:requestban(playerid, const params[])
 	new reason[64], target[24];
 
 	if(sscanf(params, "s[24]s[64]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] requestban [target's full name][reason]");
-	if(PlayerInfo[playerid][Admin] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only junior admins can use this! Please use /ipban or /ban.");
+	if(PlayerInfo[playerid][Admin] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only moderators can use this! Please use /ipban or /ban.");
 
 	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: Attempting to request ban through Discord...");
 	NewLog("requestban", PlayerInfo[playerid][NameBeforeHide], target, "Requested ban for %s , reason: %s", target, reason);
@@ -53412,7 +53412,7 @@ CMD:tag(playerid, const params[])
 	if(strfind(tag, "Owner", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 	if(strfind(tag, "Developer", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 	if(strfind(tag, "Management", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
-	if(strfind(tag, "Junior Admin", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
+	if(strfind(tag, "Moderator", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 	if(strfind(tag, "Former Staff", true) != -1 || strfind(tag, "FormerStaff", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 
     format(CustomDonorTag[playerid], 16, "%s", tag);
