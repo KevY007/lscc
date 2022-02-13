@@ -7546,6 +7546,8 @@ UpdateTeleport(id)
 		else format(owName, 24, "Unknown!");
 		cache_delete(tpcache);
 
+
+
 		strcat(labelStr, sprintf("\n{FFD700}Owner: %s%s", COLOR_ADMINCOMMAND, owName));
 
 		TeleportInfo[id][Label] = CreateDynamic3DTextLabel(labelStr, COLOR_GOLD, TeleportInfo[id][eX], TeleportInfo[id][eY], TeleportInfo[id][eZ], 50.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, TeleportInfo[id][eVw], TeleportInfo[id][eInt]);
@@ -9813,8 +9815,8 @@ ShowLoginHistory(playerid, sqlid)
 ShowAdminRecord(playerid, sqlid)
 {
 	new szQuery[128];
-	SetPVarInt(playerid, "ARecordPage", 0);
-	SetPVarInt(playerid, "ARecordPlayer", sqlid);
+	SetPVarInt(playerid, "AdminRecordPage", 0);
+	SetPVarInt(playerid, "AdminRecordPlayer", sqlid);
 
 	mysql_format(Database, szQuery, sizeof(szQuery), "SELECT * FROM `AdminRecords` WHERE `ID` = %d ORDER BY `Time` DESC LIMIT 10 OFFSET 0", sqlid);
 
@@ -53211,12 +53213,13 @@ CMD:update(playerid)
     strcat(update, "{00FF00}[+]{ffffff} Better AFK detection system, now if a player doesn't move from their spawn. He'll be sent back to lobby.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Harsher punishment on players who quit while getting robbed or tazed/beanbagged.\n");
 	strcat(update, "{00FF00}[+]{ffffff} Cartels now are shown in the map in Los Pablos Attack event.\n");
+	strcat(update, "{00FF00}[+]{ffffff} If a player is inactive for 30 days, the property ownership will be revoked.\n");
 	strcat(update, "{00FF00}[+]{ffffff} New 2 cop skins and 5 fugitive skins, can be found in (/skin)\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed when a player uses (/joincopchase) sometimes he would be unfrozen at the start of the round.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where the server would attempt to start copchase while it shouldn't.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Reverted the old admin ranks name and colors.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} The president's skin has been changed in the Protect the President event.\n");
-
+	
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "{FF7F00}\n--- Staff changelog ---\n");
@@ -57320,8 +57323,107 @@ TriggerActivityRewards()
 		PlayerInfo[i][DailyMinutes] = 0;
 		SendClientMessageEx(i, COLOR_GREEN, "[QUESTS]{FFFFFF} Daily Quests has been reset. Use /quests to check your new tasks!");
 	}
+	//PropertyInactiveCheck();
 	return 1;
 }
+
+CMD:propinactive(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6)	return 0;
+	new tpid;
+	if(sscanf(params, "i", tpid))	return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] propinactive [tpid]");
+
+	PropertyInactiveCheck(tpid);
+	return 1;
+}
+
+PropertyInactiveCheck(tp)
+{
+	new string[256];
+	if(TeleportInfo[tp][OwnerID] != -1)
+	{
+		new lastLogin[48], months, tokens;
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `ID` = %d AND `Admin` < 6", TeleportInfo[tp][OwnerID]);
+		new Cache: cache = mysql_query(Database, string);
+		printf("playerid: %d, tp id: %d", TeleportInfo[tp][OwnerID], tp);
+
+		if(cache_num_rows())
+		{
+			cache_get_value_name(0, "Last_Login", lastLogin, 48);
+			cache_get_value_name_int(0, "Tokens", tokens);
+			cache_delete(cache);
+		}
+		else return 1;
+
+		new timeStr[128];
+		mysql_format(Database, timeStr, sizeof(timeStr), "SELECT TIMESTAMPDIFF(MONTH,'%e', NOW())", lastLogin);
+		printf(timeStr);
+		new Cache: timeDiff = mysql_query(Database, timeStr);
+		cache_set_active(timeDiff);
+		cache_get_value_int(0, 0, months);
+		printf("months = %d", months);
+		cache_delete(timeDiff);
+
+		if(months > 0)
+		{
+			printf("removing property ownership...");
+			tokens = tokens + TeleportInfo[tp][SafeTokens];
+			new remQuery[128];
+			mysql_format(Database, remQuery, sizeof(remQuery), "UPDATE `Accounts` SET `Tokens` = %d, `MOTD` = 'Your property has been sold since you were inactive for 30 days.' WHERE `ID` = %d", tokens, TeleportInfo[tp][OwnerID]);
+			printf(remQuery);
+			mysql_tquery(Database, remQuery);
+			TeleportInfo[tp][OwnerID] = -1;
+			TeleportInfo[tp][SafeTokens] = 0;
+			TeleportInfo[tp][Fee] = 15;
+			UpdateTeleport(tp);
+			SaveTeleports();			
+		}
+	}
+	return 1;
+}
+
+/*PropertyInactiveCheck()
+{
+	new string[256];
+	foreach(new tp: Teleports)
+	{
+		if(TeleportInfo[tp][OwnerID] != -1)
+		{
+			new lastLogin[48], months, tokens;
+			mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `ID` = %d AND `Admin` < 6", TeleportInfo[tp][OwnerID]);
+			new Cache: cache = mysql_query(Database, string);
+
+			if(cache_num_rows())
+			{
+				cache_get_value_name(0, "Last_Login", lastLogin, 48);
+				cache_get_value_name_int(0, "Tokens", tokens);
+				cache_delete(cache);
+			}
+			else continue;
+
+			new timeStr[128];
+			mysql_format(Database, timeStr, sizeof(timeStr), "SELECT TIMESTAMPDIFF(MONTH,'%e', NOW())", lastLogin);
+			new Cache: timeDiff = mysql_query(Database, timeStr);
+			cache_set_active(timeDiff);
+			cache_get_value_int(0, 0, months);
+			cache_delete(timeDiff);
+
+			if(months > 0)
+			{
+				tokens = tokens + TeleportInfo[tp][SafeTokens];
+				new remQuery[128];
+				mysql_format(Database, remQuery, sizeof(remQuery), "UPDATE `Accounts SET `Tokens` = %d, `MOTD` = 'Your property has been sold since you were inactive for 30 days.' WHERE `ID` = %d", tokens, TeleportInfo[tp][OwnerID]);
+				mysql_tquery(Database, remQuery);
+				TeleportInfo[tp][OwnerID] = -1;
+				TeleportInfo[tp][SafeTokens] = 0;
+				TeleportInfo[tp][Fee] = 15;
+				UpdateTeleport(tp);
+				SaveTeleports();			
+			}
+		}
+	}
+	return 1;
+}*/
 
 CMD:isafk(playerid, const params[])
 {
