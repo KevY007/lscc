@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -31029,7 +31029,7 @@ Dialog:ADDIPWHITELIST_3(playerid, response, listitem, inputtext[])
 		GetPVarString(playerid, "WhitelistNoteAdd", note, 24);
 
 		new queryIns[512];
-		mysql_format(Database, queryIns, 512, "INSERT INTO `IPWhitelist` (`Note`, `IP`, `AccountID`) VALUES ('%e', '%e', %d)", note, ip, inputtext);
+		mysql_format(Database, queryIns, 512, "INSERT INTO `IPWhitelist` (`Note`, `IP`, `AccountID`) VALUES ('%e', '%e', %d)", note, ip, strval(inputtext));
 		mysql_query(Database, queryIns);
 
 		SendClientMessageEx(playerid, COLOR_GREEN, "[!]{FFFFFF} A new whitelist has been added.");
@@ -53208,17 +53208,23 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} A new way to trade namechanges for tokens, commands can be found in (/cmds)\n");
-	strcat(update, "{00FF00}[+]{ffffff} Server should automatically fix the game not starting problem.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added a new command (/stuck). If you are stuck, you can get slapped easily without an admin.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} A random event will now be chosen by server automatically after every 7 copchase rounds.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed the Grove Street spam message while you are not spawned in the game.\n");
-	strcat(update, "{FF0000}[-]{ffffff} Removed the christmas mode.\n");
+    strcat(update, "{00FF00}[+]{ffffff} Better AFK detection system, now if a player doesn't move from their spawn. He'll be sent back to lobby.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Harsher punishment on players who quit while getting robbed or tazed/beanbagged.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Cartels now are shown in the map in Los Pablos Attack event.\n");
+	strcat(update, "{00FF00}[+]{ffffff} New 2 cop skins and 5 fugitive skins, can be found in (/skin)\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed when a player uses (/joincopchase) sometimes he would be unfrozen at the start of the round.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where the server would attempt to start copchase while it shouldn't.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Reverted the old admin ranks name and colors.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} The president's skin has been changed in the Protect the President event.\n");
 
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
-		strcat(update, "{FF7F00}Staff changelog\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added logs for (/transfernc) and (/sellnc)\n");
+		strcat(update, "{FF7F00}\n--- Staff changelog ---\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added (/oremovelastrecord) for Trial Admins+.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Increased the (/nametags) range further more and it should create nametags automatically-..\n");
+		strcat(update, "{FFFFFF}-..for those who didn't have a nametag above their head.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Improved the undercover staff mode for Senior Admin+, now it changes the kdr\n");
+		strcat(update, "{FFFF00}[~]{ffffff} You can now add account id to the VPN whitelist menu.\n");
 	}
  
 
