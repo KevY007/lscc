@@ -377,6 +377,7 @@ new plTime[MAX_PLAYERS];
 
 new Float:af_pos[MAX_PLAYERS][3];
 new mapPlayer[MAX_PLAYERS];
+new bool:joinCCFrozen[MAX_PLAYERS];
 
 new MAX_ALLOWED_PING = 350;
 new pingWarning[MAX_PLAYERS] = 0;
@@ -18446,6 +18447,7 @@ public OnPlayerConnect(playerid)
 
 	checkingForAFK[playerid] = false;
 	mapPlayer[playerid] = -1;
+	joinCCFrozen[playerid] = false;
 
 	usedGay[playerid] = false;
 
@@ -18835,7 +18837,7 @@ public OnPlayerConnect(playerid)
 		}
 		else
 		{
-			mysql_format(Database, ipQuery, sizeof ipQuery, "SELECT * FROM `IPWhitelist` WHERE `IP` = '%e' OR `Note` = '%e'", PlayerInfo[playerid][IP], PlayerName(playerid, false));
+			mysql_format(Database, ipQuery, sizeof ipQuery, "SELECT * FROM `IPWhitelist` WHERE `IP` = '%e' OR `Note` = '%e' OR `AccountID` = %d", PlayerInfo[playerid][IP], PlayerName(playerid, false), PlayerInfo[playerid][ID]);
 			mysql_tquery(Database, ipQuery, "OnPlayerIpCheck", "dd", playerid, Corrupt_Check[playerid]);
 		}
 	}
@@ -22786,6 +22788,11 @@ CMD:joincopchase(playerid)
 			GiveCopWeapons(target); // to prevent double ammo and shit (BIG BRAIN)
 		}
 	}
+	if(CollisionCount < 10)
+	{
+		TogglePlayerControllable(target, false);
+		joinCCFrozen[target] = true;
+	}
 
 	UpdatePlayerToys(target);
 	UpdatePlayerVariable(target);
@@ -26244,6 +26251,197 @@ Dialog:REMOVELASTRECORD_CONFIRM(playerid, response, listitem, inputtext[])
 
 			SendAdminMessage(sprintf("%s has removed %s's last jail.", PlayerName(playerid, false), PlayerName(target, false)));			
 			AdminMsgToPlayer(target, sprintf("%s has removed your last jail.", PlayerName(playerid, false)));
+		}
+		default:
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[ERROR] An error has occurred, notify the developers about this!"); 
+		}
+	}
+	removeRecord[playerid] = -1;
+	return 1;
+}
+
+CMD:oremovelastrecord(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new namez[256];
+	if(sscanf(params, "s[256]", namez)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] oremovelastrecord [username]");	
+	if(GetPlayerIDFromName(namez) != INVALID_PLAYER_ID) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} That player is online! Their ID is %d, use /removelastrecord instead.", GetPlayerIDFromName(namez));
+
+	new string[512];
+	mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+	new Cache: cache = mysql_query(Database, string);
+	cache_set_active(cache);
+	if(cache_num_rows())
+	{
+		new name[MAX_PLAYER_NAME], accid;
+		cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+		cache_get_value_name_int(0, "ID", accid);
+		new cLevel = 0;
+		cache_get_value_name_int(0, "Admin", cLevel);
+		if(cLevel > PlayerInfo[playerid][Admin])
+		{
+			cache_delete(cache);
+			return SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is higher admin than you!", name, accid);
+		}
+		SetPVarInt(playerid, "removeRecordID", accid);
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] Any account with that name was not found!");
+		cache_delete(cache);
+		return 1;
+	}
+
+	removeRecord[playerid] = -1;
+	Dialog_Show(playerid, OFF_REMOVELASTRECORD, DIALOG_STYLE_LIST, "{00bceb}Remove last record",\
+	"{f7ffc7}Remove last mute\n\
+	{fff2c7}Remove last warn\n\
+	{ffd0c7}Remove last jail", "Continue", "Close");
+	return 1;
+}
+
+Dialog:OFF_REMOVELASTRECORD(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new target = GetPVarInt(playerid, "removeRecordID");
+
+	new bool:isOnline = false;
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][ID] == target)
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Player is now online, you need to use /removelastrecord. (ID %d)", i);
+			isOnline = true;
+			break;
+		}
+	}
+	if(isOnline)	return 1;
+
+	new sickQuery[256];
+	mysql_format(Database, sickQuery, sizeof(sickQuery), "SELECT * FROM `Accounts` WHERE `ID` = %d", target);
+	new Cache: cache = mysql_query(Database, sickQuery);
+
+	new warnReason[128], jailReason[128], muteReason[128], name[MAX_PLAYER_NAME];
+	if(cache_num_rows())
+	{
+		cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+		cache_get_value_name(0, "LastWarnReason", warnReason, 128);
+		cache_get_value_name(0, "JailReason", jailReason, 128);
+		cache_get_value_name(0, "MuteReason", muteReason, 128);
+		strreplace(name, "_", " ");
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} An error occured, contact developers for this! Account cannot be found.");
+		cache_delete(cache);
+		return 1;
+	}
+	cache_delete(cache);
+
+	new pDialog[1024];
+	switch(listitem)
+	{
+		case 0:
+		{
+			strcat(pDialog, "{ffff00}Last mute reason:\n");
+			strcat(pDialog, sprintf("{ffffff}%s", muteReason));
+			removeRecord[playerid] = 0;
+		}
+		case 1:
+		{
+			strcat(pDialog, "{ffff00}Last warn reason:\n");
+			strcat(pDialog, sprintf("{ffffff}%s", warnReason));
+			removeRecord[playerid] = 1;
+		}
+		case 2:
+		{
+			strcat(pDialog, "{ffff00}Last jail reason:\n");
+			strcat(pDialog, sprintf("{ffffff}%s", jailReason));	
+			removeRecord[playerid] = 2;
+		}
+	}
+
+	strcat(pDialog, "\n\n{ffffff}Abuse of this command is {ffff00}FORBIDDEN{ffffff} and will get you\n");
+	strcat(pDialog, "{FF413B}kicked and banned{ffffff} from the admin team! Do NOT abuse this command.");
+
+	Dialog_Show(playerid, OREMLASTRECORD_CONFIRM, DIALOG_STYLE_MSGBOX, sprintf("Remove Last Record - %s", name), pDialog, "Confirm", "Close");
+	return 1;
+}
+
+Dialog:OREMLASTRECORD_CONFIRM(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new target = GetPVarInt(playerid, "removeRecordID");
+
+	new bool:isOnline = false;
+	foreach(new i : Player)
+	{
+		if(PlayerInfo[i][ID] == target)
+		{
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Player is now online, you need to use /removelastrecord. (ID %d)", i);
+			isOnline = true;
+			break;
+		}
+	}
+	if(isOnline)	return 1;
+
+	new string[256];
+	mysql_format(Database, string, sizeof(string), "SELECT `Name`, `Warns` FROM `Accounts` WHERE `ID` = %d", target);
+	new Cache: cache = mysql_query(Database, string);
+
+	new name[MAX_PLAYER_NAME], warns;
+	if(cache_num_rows())
+	{
+		cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+		cache_get_value_name_int(0, "Warns", warns);
+		strreplace(name, "_", " ");
+		cache_delete(cache);
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} An error [2] occured, contact developers for this! Account cannot be found.");
+		cache_delete(cache);
+		return 1;
+	}
+
+	new szquery[512];
+
+	switch(removeRecord[playerid])
+	{
+		case 0: // removing last mute
+		{
+			mysql_format(Database, szquery, sizeof(szquery), "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Muted%%' ORDER BY `Time` DESC LIMIT 1", target);
+			mysql_tquery(Database, szquery);
+
+			mysql_format(Database, szquery, sizeof(szquery), "UPDATE `Accounts` SET `MuteReason` = 'Removed by %e'", PlayerName(playerid));
+			mysql_tquery(Database, szquery);
+
+			SendAdminMessage(sprintf("%s has removed %s's last mute.", PlayerName(playerid, false), name));			
+		}
+		case 1: // removing last warn
+		{
+			mysql_format(Database, szquery, sizeof(szquery), "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Warned%%' ORDER BY `Time` DESC LIMIT 1", target);
+			mysql_tquery(Database, szquery);
+
+			SendAdminMessage(sprintf("%s has removed %s's last warn.", PlayerName(playerid, false), name));	
+
+			if(warns > 0)	warns = warns - 1;
+			mysql_format(Database, szquery, sizeof(szquery), "UPDATE `Accounts` SET `LastWarnReason` = 'Removed by %e', `Warns` = %d", PlayerName(playerid), warns);		
+			mysql_tquery(Database, szquery);
+		}
+		case 2: // removing last jail
+		{
+			mysql_format(Database, szquery, sizeof(szquery), "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Jailed%%' ORDER BY `Time` DESC LIMIT 1", target);
+			mysql_tquery(Database, szquery);
+
+			mysql_format(Database, szquery, sizeof(szquery), "UPDATE `Accounts` SET `JailReason` = 'Removed by %e'", PlayerName(playerid));
+			mysql_tquery(Database, szquery);
+
+			SendAdminMessage(sprintf("%s has removed %s's last jail.", PlayerName(playerid, false), name));			
 		}
 		default:
 		{
@@ -30810,12 +31008,31 @@ Dialog:ADDIPWHITELIST_2(playerid, response, listitem, inputtext[])
    	}
 	else
 	{
-		new ip[24];
+		Dialog_Show(playerid, ADDIPWHITELIST_3, DIALOG_STYLE_INPUT, "{FFD707}Add IP to Whitelist", "{FFFFFF}Type in the account ID if necessary (Type -1 if not):\n", "Add", "Exit");
+		SetPVarString(playerid, "WhitelistNoteAdd", inputtext);
+	}
+	return 1;
+}
+
+Dialog:ADDIPWHITELIST_3(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+	if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(isnull(inputtext) || !IsNumeric(inputtext))
+	{
+		Dialog_Show(playerid, ADDIPWHITELIST_3, DIALOG_STYLE_INPUT, "{FFD707}Add IP to Whitelist", "{FFFFFF}Type in the account ID if necessary (Type -1 if not):\n{FF0000}Account ID is a number (can be found by using /getdbid)", "Add", "Exit");
+	}
+	else
+	{
+		new ip[24], note[24];
 		GetPVarString(playerid, "WhitelistIpAdd", ip, 24);
+		GetPVarString(playerid, "WhitelistNoteAdd", note, 24);
 
 		new queryIns[512];
-		mysql_format(Database, queryIns, 512, "INSERT INTO `IPWhitelist` (`Note`, `IP`) VALUES ('%e', '%e')", inputtext, ip);
+		mysql_format(Database, queryIns, 512, "INSERT INTO `IPWhitelist` (`Note`, `IP`, `AccountID`) VALUES ('%e', '%e', %d)", note, ip, inputtext);
 		mysql_query(Database, queryIns);
+
+		SendClientMessageEx(playerid, COLOR_GREEN, "[!]{FFFFFF} A new whitelist has been added.");
 		cmd_whitelist(playerid);
 	}
 	return 1;
@@ -30928,10 +31145,11 @@ CMD:whitelist(playerid)
 	{
 		for(new i = 0; i < cache_num_rows(); i++)
 		{
-			new ip[24], note[127];
+			new ip[24], note[127], accid;
 			cache_get_value_name(i, "IP", ip, 24);
 			cache_get_value_name(i, "Note", note, 127);
-			format(mngStr, 8192, "%s%s\t%s\n", mngStr, ip, note);
+			cache_get_value_name_int(i, "AccountID", accid);
+			format(mngStr, 8192, "%s%s\t%s - %d\n", mngStr, ip, note, accid);
 		}
 	}
 	cache_delete(cache);
@@ -32500,6 +32718,8 @@ StopGame(reason)
 		KillTimer(PKiller_Timer[i]);
 		JammerCooldown[i] = 0;
 
+		joinCCFrozen[i] = false;
+
 		if(LookAtKiller[i] != -1 || LookingAtKiller[i] == true){
 			SetCameraBehindPlayer(i);
 		}
@@ -33277,7 +33497,7 @@ public SpawnPTP()
 				}
 				else
 				{
-					SetPlayerSkin(playa, 20107); // santa skin
+					SetPlayerSkin(playa, 20160); // santa skin (OLD 20112) - President skin.
 				}
 
 				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
@@ -37815,7 +38035,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 					SetPlayerPos(i, mapLocations[8][0][0], mapLocations[8][0][1], mapLocations[8][0][2]);
 					TogglePlayerControllable(i, false);
 					PutPlayerInVehicle(i, gameVehicle[i], 0);
-					GetSpawnCoords(i);
 
 					if(!IsPlayerTurk[i])
 					{
@@ -37842,7 +38061,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 					TogglePlayerControllable(i, false);
 					SetPlayerCameraPos(i, 2869.5850, -2442.2280, 214.2933);
 					SetPlayerCameraLookAt(i, 2868.5786, -2442.2246, 209.3565);
-					GetSpawnCoords(i);
 
 					if(!IsPlayerTurk[i])
 					{
@@ -37912,8 +38130,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 						SendClientMessage(i, -1, "You can try to hide and ambush them. You can win the event by killing all mobsters or surviving the entire round.");	
 						SetPlayerPos(i, 693.7504,-2440.9924,12.1498);
 						SetPlayerFacingAngle(i, 0.0);
-						ShowPlayerOnMap(i);
-						GetSpawnCoords(i);								
+						ShowPlayerOnMap(i);							
 					}
 					if(PlayerInfo[i][currentTeam] == 2) // mobsters
 					{
@@ -37931,7 +38148,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 						SetPlayerPos(i, 693.7504,-2440.9924,12.1498);
 						SetPlayerFacingAngle(i, 0.0);
 
-						GetSpawnCoords(i);
 					}
 				}
 			}
@@ -38236,8 +38452,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	}
 	foreach(new p : Cops)
 	{
-		if(gameMap == GMAP_PABLOSATTAK) SetPlayerColor(p, COLOR_CARTEL);
-		ShowPlayerOnMap(p);
+		if(gameMap == GMAP_PABLOSATTAK)
+		{
+			SetPlayerColor(p, COLOR_CARTEL);
+			ShowPlayerOnMap(p);
+		}
 	}
 
 	locationCount = 1;
@@ -38555,7 +38774,8 @@ public SpawnPABLOS(){
 			GangZoneShowForPlayer(i, PABLOS_Zone, 0xFFFFC744);
 			SendClientMessageEx(i, COLOR_ACMD, "[#]{ffffff} Don't leave the Los Pablos island (marked on your radar) or you will start losing health!");
 
-			GPS[i] = false;
+			GPS[i] = true;
+			SetPlayerColor(i, COLOR_CARTEL);
 			ShowPlayerOnMap(i);
 			GiveFugitiveWeapons(i);
 		}
@@ -39044,7 +39264,11 @@ public reEnableCols()
 					}
 					else
 					{
-						if(CollisionCount == 10){ SetCameraBehindPlayer(playerid); }
+						if(CollisionCount == 10)
+						{ 
+							SetCameraBehindPlayer(playerid); 
+							if(joinCCFrozen[playerid])	TogglePlayerControllable(playerid, true);
+						}
 
 						PlayerTextDrawSetString(playerid, StartingText[playerid], sprintf("~w~Collisions enable in ~%s~%d~w~.", 
 						(CollisionCount > 20 ? "r" : "g"), 30-CollisionCount));
@@ -40013,6 +40237,7 @@ public PutPlayerInVehicleDelayed(playerid, vehicleid, seat, roundbegin)
 forward public GetSpawnCoords(playerid);
 public GetSpawnCoords(playerid)
 {
+	if(gameMap >= GMAP_BANKROB && gameMap <= GMAP_PABLOSATTAK)	return 1;
 	if(!IsPlayerSpawned(playerid))	return 1;
 	if(PlayerInfo[playerid][inGame])
 	{
@@ -58637,6 +58862,15 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");			
 		}
+		case 20149..20155:
+		{
+			if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3000 tokens!");
+			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
+			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
+			UnlockSkinForPlayer(playerid, selectionID[playerid]);
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");	
+		}
 		default: SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid selection! Report this to Developer as well as the item you selected.");
 	}
 	return 1;
@@ -59193,6 +59427,7 @@ LoadPlayerStats(playerid)
 			NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Last GPCI does not match the current gpci. GPCI changer suspicion?");
 			SendAdminMessage(sprintf("[AC] %s has GPCI changer suspicion, last GPCI does not match current one.", PlayerName(playerid)), 1);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[SERVER] GPCI changer or sobeit was detected while you are connecting, you cannot login until you remove them.");
+			return Kick(playerid);
 		}
 
 		if(cache_num_rows())
