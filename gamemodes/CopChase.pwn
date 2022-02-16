@@ -256,6 +256,8 @@ new	NCTokens[MAX_PLAYERS] = -1;
 new checkAFK[MAX_PLAYERS];
 new bool:checkingForAFK[MAX_PLAYERS] = false;
 
+new bool:propInactive = false;
+
 GetNearestTrain(playerid){
 
 	new Float:npcX, Float:npcY, Float:npcZ;
@@ -20072,6 +20074,10 @@ public OnPlayerDisconnect(playerid, reason)
 			if(ReportInfo[i][ReportedPlayer] == playerid)
 			{
 				ClearPlayerReport(ReportInfo[i][ReportedBy]);
+			}
+			else if(ReportInfo[i][ReportedBy] == playerid)
+			{
+				ClearPlayerReport(playerid);
 			}
 		}
 	}
@@ -45531,6 +45537,32 @@ CMD:admins(playerid, const params[])
     return 1;
 }
 
+CMD:oadmins(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5)	return 0;
+	
+	new aQuery[256];
+	mysql_format(Database, aQuery, sizeof(aQuery), "SELECT * FROM `Accounts` WHERE `Admin` > 0 AND `Verified` != 0 ORDER BY `Admin` DESC");
+	new Cache: cache = mysql_query(Database, aQuery);
+	
+	new string[1024];
+	format(string, 1024, "Name\tAdmin Rank\tDBID\n");
+	if(cache_num_rows())
+	{
+		for(new i = 0; i < cache_num_rows(); i++)
+		{
+			new accid, name[MAX_PLAYER_NAME], aLevel;
+			cache_get_value_name_int(i, "ID", accid);
+			cache_get_value_name(i, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name_int(i, "Admin", aLevel);
+			strcat(string, sprintf("{FFFFFF}%s\t%s {FFFFFF}(%d)\t{578f8e}%d\n", name, AdminLevelNameEx(aLevel, true), aLevel, accid));
+		}
+	}
+	cache_delete(cache);
+	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Server Admins", string, "Close", "");
+	return 1;
+}
+
 Dialog:VIEWCLANS(playerid, response, listitem, inputtext[])
 {
 	new count = 0, display = 0;
@@ -57351,11 +57383,20 @@ TriggerActivityRewards()
 		PlayerInfo[i][DailyMinutes] = 0;
 		SendClientMessageEx(i, COLOR_GREEN, "[QUESTS]{FFFFFF} Daily Quests has been reset. Use /quests to check your new tasks!");
 	}
-	//PropertyInactiveCheck();
+	PropertyInactiveCheck();
 	return 1;
 }
 
 CMD:propinactive(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6)	return 0;
+	
+	propInactive = !propInactive;
+	SendAdminMessage(sprintf("%s has %s the property inactivity check.", PlayerName(playerid), propInactive == true ? "enabled" : "disabled"));
+	return 1;
+}
+
+/*CMD:propinactive(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 6)	return 0;
 	new tpid;
@@ -57408,9 +57449,9 @@ PropertyInactiveCheck(tp)
 		}
 	}
 	return 1;
-}
+}*/
 
-/*PropertyInactiveCheck()
+PropertyInactiveCheck()
 {
 	new string[256];
 	foreach(new tp: Teleports)
@@ -57440,18 +57481,18 @@ PropertyInactiveCheck(tp)
 			{
 				tokens = tokens + TeleportInfo[tp][SafeTokens];
 				new remQuery[128];
-				mysql_format(Database, remQuery, sizeof(remQuery), "UPDATE `Accounts SET `Tokens` = %d, `MOTD` = 'Your property has been sold since you were inactive for 30 days.' WHERE `ID` = %d", tokens, TeleportInfo[tp][OwnerID]);
+				mysql_format(Database, remQuery, sizeof(remQuery), "UPDATE `Accounts` SET `Tokens` = %d, `MOTD` = 'Your property has been sold since you were inactive for 30 days.' WHERE `ID` = %d", tokens, TeleportInfo[tp][OwnerID]);
 				mysql_tquery(Database, remQuery);
 				TeleportInfo[tp][OwnerID] = -1;
 				TeleportInfo[tp][SafeTokens] = 0;
 				TeleportInfo[tp][Fee] = 15;
-				UpdateTeleport(tp);
-				SaveTeleports();			
+				UpdateTeleport(tp);		
 			}
 		}
 	}
+	SaveTeleports();
 	return 1;
-}*/
+}
 
 CMD:isafk(playerid, const params[])
 {
