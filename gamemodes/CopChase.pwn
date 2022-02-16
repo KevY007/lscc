@@ -16968,6 +16968,34 @@ CMD:checkadminrecord(playerid, const params[])
 
 CMD:cadmr(playerid, const params[]) return cmd_checkadminrecord(playerid, params);
 
+CMD:ocheckadminrecord(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new name[32];
+	if(sscanf(params, "s[32]", name)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ocheckadminrecord (username)");
+	if(GetPlayerIDFromName(name) != INVALID_PLAYER_ID) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} That player is online! Their ID is %d, use /removelastrecord instead.", GetPlayerIDFromName(name));
+
+	new sQuery[92];
+	mysql_format(Database, sQuery, sizeof sQuery, "SELECT `ID` FROM `Accounts` WHERE `Name` = '%e'", name);
+	new Cache: cache = mysql_query(Database, sQuery);
+
+	if(!cache_num_rows())
+	{
+		cache_delete(cache);
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target account is not valid.");
+	}
+
+	new sqlID;
+	cache_get_value_name_int(0, "ID", sqlID);
+	cache_delete(cache);
+
+	ShowAdminRecord(playerid, sqlID);
+	SendAdminMessage(sprintf("%s offline-checked %s's admin record.", PlayerName(playerid, true), name), PlayerInfo[playerid][Admin]);
+	return 1;
+}
+
+CMD:ocadmr(playerid, const params[]) return cmd_ocheckadminrecord(playerid, params);
+
 CMD:ravehs(playerid, const params[])
 {
 	return cmd_removeavehs(playerid, params);
