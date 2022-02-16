@@ -10366,6 +10366,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	format(adminStatsStr, sizeof(adminStatsStr), "%d|%d|%d|%d|%d", PlayerInfo[playerid][AdminStats][ADM_ASSISTS], PlayerInfo[playerid][AdminStats][ADM_BANS], \
 	PlayerInfo[playerid][AdminStats][ADM_KICKS], PlayerInfo[playerid][AdminStats][ADM_WARNS], PlayerInfo[playerid][AdminStats][ADM_JAILS]);
 
+	new aSetting[16];
+	format(aSetting, 16, "%d|%d", PlayerInfo[playerid][ListeningDMG] == true ? 1 : 0, PlayerInfo[playerid][ListeningShots] == true ? 1 : 0);
+
 	new result[4] = {0, 0, 0, 0};
 	result[0] = BeanbagKey[playerid] == true ? 1 : 0;
 	result[1] = EnterExitKey[playerid] == true ? 1 : 0;
@@ -10375,8 +10378,8 @@ SavePlayer(playerid, bool:disconnect = false)
 	new keybindsOption[64];
 	format(keybindsOption, sizeof(keybindsOption), "%d/%d/%d/%d", result[0], result[1], result[2], result[3]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `CarEquipment` = %d, `UnlockedCarEquipment` = '%e', `CustomLoadout` = '%e', `KeyBinds` = '%e', `AdminStats` = '%e'", DB_Query, PlayerInfo[playerid][CarEquipment], PlayerInfo[playerid][UnlockedCarEquipment], \
-	eCustomLoadoutStr, keybindsOption, adminStatsStr);
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `CarEquipment` = %d, `UnlockedCarEquipment` = '%e', `CustomLoadout` = '%e', `KeyBinds` = '%e', `AdminStats` = '%e', `AdminSettings` = '%e'", DB_Query, PlayerInfo[playerid][CarEquipment], \
+	PlayerInfo[playerid][UnlockedCarEquipment], eCustomLoadoutStr, keybindsOption, adminStatsStr, aSetting);
 
 	if(disconnect == true)
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Warns` = %d, `LastWarnReason` = '%e', `SkinsUnlocked` = '%e', `CarsUnlocked` = '%e', `LoadoutsUnlocked` = '%e' WHERE `ID` = %d", DB_Query, \
@@ -16975,7 +16978,7 @@ CMD:ocheckadminrecord(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 	new name[32];
 	if(sscanf(params, "s[32]", name)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ocheckadminrecord (username)");
-	if(GetPlayerIDFromName(name) != INVALID_PLAYER_ID) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} That player is online! Their ID is %d, use /removelastrecord instead.", GetPlayerIDFromName(name));
+	if(GetPlayerIDFromName(name) != INVALID_PLAYER_ID) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} That player is online! Their ID is %d, use /checkadminrecord instead.", GetPlayerIDFromName(name));
 
 	new sQuery[92];
 	mysql_format(Database, sQuery, sizeof sQuery, "SELECT `ID` FROM `Accounts` WHERE `Name` = '%e'", name);
@@ -45537,7 +45540,7 @@ CMD:admins(playerid, const params[])
     return 1;
 }
 
-CMD:oadmins(playerid, const params[])
+CMD:oadmins(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 5)	return 0;
 	
@@ -45559,7 +45562,45 @@ CMD:oadmins(playerid, const params[])
 		}
 	}
 	cache_delete(cache);
-	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Server Admins", string, "Close", "");
+	Dialog_Show(playerid, OFFLINE_ADMINS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Server Admins", string, "Choose", "Close");
+	return 1;
+}
+
+Dialog:OFFLINE_ADMINS(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+
+	new aQuery[256];
+	mysql_format(Database, aQuery, sizeof(aQuery), "SELECT * FROM `Accounts` WHERE `Admin` > 0 AND `Verified` != 0 ORDER BY `Admin` DESC");
+	new Cache: cache = mysql_query(Database, aQuery);
+
+	if(cache_num_rows())
+	{
+		for(new i = 0; i < cache_num_rows(); i++)
+		{
+			if(listitem == i)
+			{
+				new accid, name[MAX_PLAYER_NAME], adminStatsStr[128];
+				cache_get_value_name_int(i, "ID", accid);
+				cache_get_value_name(i, "Name", name, MAX_PLAYER_NAME);
+				cache_get_value_name(i, "AdminStats", adminStatsStr, 128);
+
+				new admStats[5][64], admStatsVal[5];
+				strexplode(admStats, adminStatsStr, "|");
+				for(new x = 0; x < 5; x++)
+				{
+					admStatsVal[x] = strval(admStats[x]);
+				}
+
+				SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} %s's admin stats.", name);
+				SendClientMessageEx(playerid, COLOR_ACMD, "[ADMIN]{FFFFFF} Assists: %d | Bans: %d | Kicks: %d | Warns: %d | Jails: %d", admStatsVal[ADM_ASSISTS], \
+				admStatsVal[ADM_BANS], admStatsVal[ADM_KICKS], admStatsVal[ADM_WARNS], admStatsVal[ADM_JAILS]);
+				cmd_oadmins(playerid);
+				break;
+			}
+		}
+	}
+	cache_delete(cache);
 	return 1;
 }
 
@@ -59524,10 +59565,11 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "SniperKills", PlayerInfo[playerid][SniperKills]);
 		cache_get_value_name_int(0, "BombKills", PlayerInfo[playerid][BombKills]);
 
-		new customLoadoutStr[128], keybindsOption[128], adminStatsStr[128];
+		new customLoadoutStr[128], keybindsOption[128], adminStatsStr[128], aSetting[32];
 		cache_get_value_name(0, "CustomLoadout", customLoadoutStr, 128);
 		cache_get_value_name(0, "KeyBinds", keybindsOption, 128);
 		cache_get_value_name(0, "AdminStats", adminStatsStr, 128);
+		cache_get_value_name(0, "AdminSettings", aSetting, 32);
 
 		new loadoutSep[2][64], loadoutVals[4][4];
         strexplode(loadoutSep, customLoadoutStr, "|");
@@ -59543,6 +59585,14 @@ LoadPlayerStats(playerid)
 		PlayerInfo[playerid][CustomLoadoutCop][1] = strval(loadoutVals[1]);
 		PlayerInfo[playerid][CustomLoadoutCop][2] = strval(loadoutVals[2]);
 		PlayerInfo[playerid][CustomLoadoutCop][3] = strval(loadoutVals[3]);
+
+		if(PlayerInfo[playerid][Admin] > 0)
+		{
+			new aSettingVal[2][32];
+        	strexplode(aSettingVal, aSetting, "|");
+			PlayerInfo[playerid][ListeningDMG] = strval(aSettingVal[0]) == 1 ? true : false;
+			PlayerInfo[playerid][ListeningShots] = strval(aSettingVal[1]) == 1 ? true : false;
+		}
 
 		new keybindsVal[64][32];
 		new bool:results[4] = {false, false, false, false};
@@ -59567,8 +59617,6 @@ LoadPlayerStats(playerid)
 		{
 			PlayerInfo[playerid][AdminStats][i] = strval(admStats[i]);
 		}
-
-		if(PlayerInfo[playerid][Admin] > 0)	PlayerInfo[playerid][ListeningShots] = true;
 
 		if(strcmp(offlineWarn, "N/A"))
 		{
