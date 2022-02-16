@@ -52539,8 +52539,8 @@ AdminCommandsDialog(playerid, id)
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap /stopvotekick", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/anotes /oaddnote /oviewnotes /mutelist /jaillist /bringveh /setevent", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /nt (/nametags) /startvote /cancelvote /fbe (ban evaders as \"SERVER\") /fixallveh", AdminLevelNameEx(1, true)));
-	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /checkadminrecord (/cadmr) /removecorpses", AdminLevelNameEx(1, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/dmlisten /spectating", AdminLevelNameEx(1, true)));
+	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /dmglisten /(o)checkadminrecord (/(o)cadmr", AdminLevelNameEx(1, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/dmlisten /removecorpses /spectating", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/kick /requestban /slap /mute(l) /unmute /(o)jail /unjail /warn", AdminLevelNameEx(1, true)));
 	    }
@@ -52583,6 +52583,7 @@ AdminCommandsDialog(playerid, id)
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearbounty /givenamechange /clearloginhistory /fireworks (X-MAS) /sopt", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /hidealllabels", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan /checkvotes", AdminLevelNameEx(5, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oadmins /(o)adminstats", AdminLevelNameEx(5, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[TROLL COMMANDS]=================", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fart /cough /fakeban /fakekick /fakemakeadmin", AdminLevelNameEx(5, true)));
 		}
@@ -53324,7 +53325,9 @@ CMD:update(playerid)
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "{FF7F00}\n--- Staff changelog ---\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added (/oremovelastrecord) for Trial Admins+.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added (/oremovelastrecord) for Trial Admins+ and (/ocheckadminrecord) for Moderators+.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Lead Admins+ can now view all admins with their activities using (/oadmins).\n");
+		strcat(update, "{00FF00}[+]{ffffff} (/shotlisten) and (/dmglisten) now save upon logging out.\n");
 		strcat(update, "{FFFF00}[~]{ffffff} Increased the (/nametags) range further more and it should create nametags automatically-..\n");
 		strcat(update, "{FFFFFF}-..for those who didn't have a nametag above their head.\n");
 		strcat(update, "{FFFF00}[~]{ffffff} Improved the undercover staff mode for Senior Admin+, now it changes the kdr\n");
