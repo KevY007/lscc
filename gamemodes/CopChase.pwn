@@ -11599,6 +11599,17 @@ CMD:ram(playerid)
 	return 1;		
 }
 
+CMD:fixdoor(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot do this!");
+	new id;
+	if(sscanf(params, "i", id))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fixdoor [tpid]");
+	if(!Iter_Contains(Teleports, id)) return SendClientMessageEx(playerid, COLOR_RED, "Invalid teleport id!");
+	DoorBeingRammed[id] = false;
+	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Teleport ID %d's door has been fixed and should be able to be rammed.", id);
+	return 1;
+}
+
 forward breakIntoBuilding(playerid, tpid);
 public breakIntoBuilding(playerid, tpid)
 {
@@ -19974,6 +19985,15 @@ public OnPlayerDisconnect(playerid, reason)
 	FakeKillCheckOn[playerid] = false;
 	KillTimer(FakeKillCheckTimer[playerid]);
 
+	foreach(new i : Player)
+	{
+		if(NameTagLabelON[i][playerid])
+		{
+			NameTagLabelON[i][playerid] = false;
+			DeletePlayer3DTextLabel(i, NameTagLabel[i][playerid]);
+		}
+	}
+
 	/*if(inEvent[playerid] == true)
 	{
 		if(PlayerEventTeam[playerid] == -1)
@@ -26456,7 +26476,7 @@ Dialog:OREMLASTRECORD_CONFIRM(playerid, response, listitem, inputtext[])
 			mysql_format(Database, szquery, sizeof(szquery), "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Muted%%' ORDER BY `Time` DESC LIMIT 1", target);
 			mysql_tquery(Database, szquery);
 
-			mysql_format(Database, szquery, sizeof(szquery), "UPDATE `Accounts` SET `MuteReason` = 'Removed by %e'", PlayerName(playerid));
+			mysql_format(Database, szquery, sizeof(szquery), "UPDATE `Accounts` SET `MuteReason` = 'Removed by %e' WHERE `ID` = %d", PlayerName(playerid), target);
 			mysql_tquery(Database, szquery);
 
 			SendAdminMessage(sprintf("%s has removed %s's last mute.", PlayerName(playerid, false), name));			
@@ -26469,7 +26489,7 @@ Dialog:OREMLASTRECORD_CONFIRM(playerid, response, listitem, inputtext[])
 			SendAdminMessage(sprintf("%s has removed %s's last warn.", PlayerName(playerid, false), name));	
 
 			if(warns > 0)	warns = warns - 1;
-			mysql_format(Database, szquery, sizeof(szquery), "UPDATE `Accounts` SET `LastWarnReason` = 'Removed by %e', `Warns` = %d", PlayerName(playerid), warns);		
+			mysql_format(Database, szquery, sizeof(szquery), "UPDATE `Accounts` SET `LastWarnReason` = 'Removed by %e', `Warns` = %d WHERE `ID` = %d", PlayerName(playerid), warns, target);		
 			mysql_tquery(Database, szquery);
 		}
 		case 2: // removing last jail
@@ -26477,7 +26497,7 @@ Dialog:OREMLASTRECORD_CONFIRM(playerid, response, listitem, inputtext[])
 			mysql_format(Database, szquery, sizeof(szquery), "DELETE FROM `AdminRecords` WHERE `ID` = %d AND `Record` LIKE 'Jailed%%' ORDER BY `Time` DESC LIMIT 1", target);
 			mysql_tquery(Database, szquery);
 
-			mysql_format(Database, szquery, sizeof(szquery), "UPDATE `Accounts` SET `JailReason` = 'Removed by %e'", PlayerName(playerid));
+			mysql_format(Database, szquery, sizeof(szquery), "UPDATE `Accounts` SET `JailReason` = 'Removed by %e' WHERE `ID` = %d", PlayerName(playerid), target);
 			mysql_tquery(Database, szquery);
 
 			SendAdminMessage(sprintf("%s has removed %s's last jail.", PlayerName(playerid, false), name));			
@@ -52568,7 +52588,7 @@ AdminCommandsDialog(playerid, id)
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /change(skin/vehicle) /createtp /gototp /settp /deletetp /boardmsg", AdminLevelNameEx(4, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /bannedgpcis /osetstat /toggledm", AdminLevelNameEx(4, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/set(kills/deaths/arrests/escapes/warns/name/score) /settag /vehiclegod", AdminLevelNameEx(4, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setclanname /setclanslots /createmap /deletemap /checkproperty", AdminLevelNameEx(4, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setclanname /setclanslots /createmap /deletemap /checkproperty /fixdoor", AdminLevelNameEx(4, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[UNDERCOVER COMMANDS]=================", AdminLevelNameEx(4, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /hidesb /fakejoin /fakeleave /fakename /spy", AdminLevelNameEx(4, true)));
 	    }
