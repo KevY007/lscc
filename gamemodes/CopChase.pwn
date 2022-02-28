@@ -16247,7 +16247,7 @@ public OnPlayerModelSelection(playerid, response, listid, modelid)
 	}
 	if(listid == DonorCopSkins)
 	{
-		if(PlayerInfo[playerid][Donator] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Gold Donator!");
+		if(PlayerInfo[playerid][Donator] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Bronze Donator!");
 		if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_RED, "You cannot change skins midgame!");
 	    if(response)
 	    {
@@ -31528,7 +31528,7 @@ CMD:skin(playerid, const params[])
 		}
 		else if(!strcmp(option, "donator"))
 		{
-			if(PlayerInfo[playerid][Donator] >= 2) // Gold Donator+=
+			if(PlayerInfo[playerid][Donator] >= 1) // Bronze Donator+=
 			{
 				ShowModelSelectionMenu(playerid, DonorCopSkins, "~y~~h~Donator Cop Skins", 0xFFD561BB, 0xE6C327AA);
 				/*
@@ -31545,7 +31545,7 @@ CMD:skin(playerid, const params[])
 				*/
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This skin will be applied to you as a cop!");
 			}
-			else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be Silver Donator+ to use this!");
+			else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be Bronze Donator+ to use this!");
 		}
 		else if(!strcmp(option, "fugitive"))
 		{
