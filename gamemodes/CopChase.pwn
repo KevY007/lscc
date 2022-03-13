@@ -598,7 +598,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.8"
+#define SCRIPT_VERSION             			"5.8-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -654,7 +654,7 @@ AntiDeAMX()
 #define MAX_SPIKES                 			75
 #define MAX_ROADBLOCKS						50
 #define MAX_TELEPORTS						200
-#define MAX_CLANS							200
+#define MAX_CLANS							500
 #define MAX_CORPSES							200
 
 #define	MAX_DAMAGES							25
@@ -11601,7 +11601,7 @@ CMD:ram(playerid)
 
 CMD:fixdoor(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot do this!");
+	if(PlayerInfo[playerid][Admin] < 3)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot do this!");
 	new id;
 	if(sscanf(params, "i", id))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fixdoor [tpid]");
 	if(!Iter_Contains(Teleports, id)) return SendClientMessageEx(playerid, COLOR_RED, "Invalid teleport id!");
@@ -27920,7 +27920,7 @@ ToNoteType(const input[])
 
 	return ret;
 }
-PrintAdminNotesEx(playerid, count, WhoToShow=-1, bool:use_ingame_id = true)
+PrintAdminNotesEx(playerid, count, WhoToShow=-1, bool:use_ingame_id = true, bool:showid = false)
 {
 	new bool:fail = false;
 	if(!IsPlayerConnected(playerid) && use_ingame_id == true) fail = true;
@@ -27945,15 +27945,16 @@ PrintAdminNotesEx(playerid, count, WhoToShow=-1, bool:use_ingame_id = true)
 	{
 		for(new i = 0 ; i < cache_num_rows(); i++)
 		{
-			new note[128], date[64], typee, adminn[24];
+			new noteid, note[128], date[64], typee, adminn[24];
 			cache_get_value_name(i, "text", note, 128);
 			cache_get_value_name(i, "timestamp", date, 64);
 			cache_get_value_name(i, "adminName", adminn, 24);
 			cache_get_value_name_int(i, "type", typee);
+			cache_get_value_name_int(i, "noteID", noteid);
 
 			new notep2[84], splitpos = 44;
 
-			strcat(msg, sprintf("\n\n{ffff00}[%s | %s | {88ff88}%s{ffff00}] {ffffff}%s", date, NoteType(typee), adminn, note));
+			strcat(msg, sprintf("\n\n{ffff00}[%s%s | %s | {88ff88}%s{ffff00}] {ffffff}%s", showid == true ? sprintf("ID: %d | ", noteid) : " ", date, NoteType(typee), adminn, note));
 
 			if(strlen(note) > 44)
 			{
@@ -28066,7 +28067,7 @@ Dialog:ADMNOTES(playerid, response, listitem, inputtext[])
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
 
 	new targetid = GetPVarInt(playerid, "NoteTarget");
-	new targetSQL = PlayerInfo[targetid][ID];
+	//new targetSQL = PlayerInfo[targetid][ID];
 	if(!IsPlayerConnected(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[targetid][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in.");
 
@@ -28106,16 +28107,66 @@ Dialog:ADMNOTES(playerid, response, listitem, inputtext[])
 		}
 		case 2: // Delete Notes
 		{
-			static noteQ[128] = "";
+			Dialog_Show(playerid, ADMNOTES_DELETE, DIALOG_STYLE_INPUT, sprintf("Last 5 notes for %s", PlayerName(targetid, false)), PrintAdminNotesEx(targetid, 5, playerid, true, true), "Okay", "");
+			/*static noteQ[128] = "";
 			mysql_format(Database, noteQ, 128, "DELETE FROM `Notes` WHERE `playerID` = %i", targetSQL);
 			mysql_tquery(Database, noteQ);
 
-			SendAdminMessage(sprintf("%s has deleted %s's admin notes.", PlayerName(playerid, false), PlayerName(targetid, false)));
+			SendAdminMessage(sprintf("%s has deleted %s's admin notes.", PlayerName(playerid, false), PlayerName(targetid, false)));*/
 		}
 	}
 	return 1;
 }
+Dialog:ADMNOTES_DELETE(playerid, response, listitem, inputtext[]) 
+{
+	if(!response) return 1;
 
+	new targetid = GetPVarInt(playerid, "NoteTarget");
+
+	if(isnull(inputtext) || !IsNumeric(inputtext))
+	{
+		return Dialog_Show(playerid, ADMNOTES_DELETE, DIALOG_STYLE_INPUT, sprintf("Last 5 notes for %s", PlayerName(targetid, false)), sprintf("%s\n\nType in the note id that you want to delete (69420 if you want to delete all):\n", PrintAdminNotesEx(targetid, 5, playerid, true, true)), "Delete", "Close");
+	}
+
+	if(!IsPlayerConnected(targetid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+
+	new Query[128];
+	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM `Notes` WHERE `playerID` = %d", PlayerInfo[targetid][ID]);
+	new Cache:notesDelete = mysql_query(Database, Query);
+
+	if(!cache_num_rows())	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Player ID %d has no notes.", PlayerInfo[targetid][ID]);
+
+	new id = -2, bool:cont = true;
+	if(strval(inputtext) == 69420)
+	{
+		cont = false;
+		id = -1;
+	}
+	if(cont)
+	{
+		for(new i = 0 ; i < cache_num_rows(); i++)
+		{
+			new noteID;
+			cache_get_value_name_int(i, "noteID", noteID);
+			if(noteID == strval(inputtext))
+			{
+				id = noteID;
+				break;
+			}
+		}
+	}
+
+	SendClientMessageEx(playerid, COLOR_GREEN, "[!]{FFFFFF} Type 69420 to delete all the notes!");
+	cache_delete(notesDelete);
+	static noteQ[128] = "";
+	if(id == -2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Note was not found, contact developer!");
+	else if(id == -1)	mysql_format(Database, noteQ, 128, "DELETE FROM `Notes` WHERE `playerID` = %i", PlayerInfo[targetid][ID]);
+	else	mysql_format(Database, noteQ, 128, "DELETE FROM `Notes` WHERE `playerID` = %i AND `noteID` = %d", PlayerInfo[targetid][ID], id);
+	mysql_tquery(Database, noteQ);
+
+	SendAdminMessage(sprintf("%s has deleted %s's%s", PlayerName(playerid, false), PlayerName(targetid, false), id == -1 ? " all admin notes." : sprintf(" admin note ID %d", id)));
+	return 1;
+}
 CMD:oviewnotes(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -52577,7 +52628,7 @@ AdminCommandsDialog(playerid, id)
 	    if(PlayerInfo[playerid][Admin] >= 3)
 	    {
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)getip /(o)getgpci /ocheckstats /oipban /viewloginhistory /checkip /mask", AdminLevelNameEx(3, true)));
-	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /giveguntolobby /serverlogs /playerstatus", AdminLevelNameEx(3, true)));
+	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /giveguntolobby /serverlogs /playerstatus /fixdoor", AdminLevelNameEx(3, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /setskinlobby /removeallvehs /arevive", AdminLevelNameEx(3, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /setteamhp /setteamar /gamemodifiers /forcespecoff", AdminLevelNameEx(3, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(3, true)));
@@ -52588,7 +52639,7 @@ AdminCommandsDialog(playerid, id)
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /change(skin/vehicle) /createtp /gototp /settp /deletetp /boardmsg", AdminLevelNameEx(4, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /bannedgpcis /osetstat /toggledm", AdminLevelNameEx(4, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/set(kills/deaths/arrests/escapes/warns/name/score) /settag /vehiclegod", AdminLevelNameEx(4, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setclanname /setclanslots /createmap /deletemap /checkproperty /fixdoor", AdminLevelNameEx(4, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setclanname /setclanslots /createmap /deletemap /checkproperty", AdminLevelNameEx(4, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[UNDERCOVER COMMANDS]=================", AdminLevelNameEx(4, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /hidesb /fakejoin /fakeleave /fakename /spy", AdminLevelNameEx(4, true)));
 	    }
@@ -53332,26 +53383,16 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-    strcat(update, "{00FF00}[+]{ffffff} Better AFK detection system, now if a player doesn't move from their spawn. He'll be sent back to lobby.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Harsher punishment on players who quit while getting robbed or tazed/beanbagged.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Cartels now are shown in the map in Los Pablos Attack event.\n");
-	strcat(update, "{00FF00}[+]{ffffff} If a player is inactive for 30 days, the property ownership will be revoked.\n");
-	strcat(update, "{00FF00}[+]{ffffff} New 2 cop skins and 5 fugitive skins, can be found in (/skin)\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed when a player uses (/joincopchase) sometimes he would be unfrozen at the start of the round.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed a bug where the server would attempt to start copchase while it shouldn't.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Reverted the old admin ranks name and colors.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} The president's skin has been changed in the Protect the President event.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed an error with new clans being created, you couldn't use all the clan features.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed an error where some players warns were changed, therefore all players warns has been reset to 0.\n");
 	
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "{FF7F00}\n--- Staff changelog ---\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added (/oremovelastrecord) for Trial Admins+ and (/ocheckadminrecord) for Moderators+.\n");
-		strcat(update, "{00FF00}[+]{ffffff} Lead Admins+ can now view all admins with their activities using (/oadmins).\n");
-		strcat(update, "{00FF00}[+]{ffffff} (/shotlisten) and (/dmglisten) now save upon logging out.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Increased the (/nametags) range further more and it should create nametags automatically-..\n");
-		strcat(update, "{FFFFFF}-..for those who didn't have a nametag above their head.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Improved the undercover staff mode for Senior Admin+, now it changes the kdr\n");
-		strcat(update, "{FFFF00}[~]{ffffff} You can now add account id to the VPN whitelist menu.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added (/fixdoor) for General Admins+ to fix entrances not being able to be rammed.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} You can now choose which note you want to delete using (/anotes).\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Fixed an error with (/oremovelastrecord) query which was changing all of player's warns.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Fixed an error with nametags where it would show after player logging off/on.\n");
 	}
  
 
