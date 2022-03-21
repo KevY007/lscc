@@ -27172,7 +27172,7 @@ CMD:namechange(playerid, const params[])
 	{
 	    if(!IsValidName(newname)) return SendClientMessageEx(playerid, COLOR_RED, "That name is not valid!");
 		new nlength = strlen(newname);
-		if(nlength >= 23) return SendClientMessageEx(playerid, COLOR_RED, "That name is too long!");
+		if(nlength >= 21) return SendClientMessageEx(playerid, COLOR_RED, "That name is too long!");
 	   	new string[512];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", newname);
 		new Cache: cache = mysql_query(Database, string);
@@ -45556,8 +45556,8 @@ CMD:masked(playerid, const params[])
 CMD:admins(playerid, const params[])
 {
 	new name[64];
-    SendAdminMessage(sprintf("%s used /admins%s", PlayerName(playerid, true), PlayerInfo[playerid][Score] < 50 ? " (SCORE LESS THAN 50)" : " "), PlayerInfo[playerid][Admin] > 0 ? PlayerInfo[playerid][Admin] : 1);
-    if(PlayerInfo[playerid][Score] < 50 && !PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+    SendAdminMessage(sprintf("%s used /admins%s", PlayerName(playerid, true), PlayerInfo[playerid][Score] < 1250 ? " (SCORE LESS THAN 1250)" : " "), PlayerInfo[playerid][Admin] > 0 ? PlayerInfo[playerid][Admin] : 1);
+    if(PlayerInfo[playerid][Score] < 1250 && !PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command before reaching 1250 score!");
     new count = 0;
     new list[1024], addon[256];
     format(list, 1024, "Player Name\tAdmin Level\tPlayer ID\n");
@@ -52873,7 +52873,7 @@ CMD:setplayerclan(playerid, const params[])
 
 CMD:ochangepass(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command!");
+	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this command!");
 	new name[24], pass[65];
 	if(sscanf(params, "s[24]s[65]", name, pass)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] ochangepass (account name)(password)");
 	if(strlen(pass) > 64) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Keep the password under 64 characters!");
@@ -53385,7 +53385,8 @@ CMD:update(playerid)
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed an error with new clans being created, you couldn't use all the clan features.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed an error where some players warns were changed, therefore all players warns has been reset to 0.\n");
-	
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue where it allowed players to change their name above the SA:MP limited character size.\n");
+
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "{FF7F00}\n--- Staff changelog ---\n");
