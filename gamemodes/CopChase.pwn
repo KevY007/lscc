@@ -1,6 +1,6 @@
 /*
 
-			Los Santos Copchase
+			San Andreas Professional Police
 			By KevY
 
 */
@@ -364,7 +364,7 @@ new PlayerVotedMap = 0;
 new bool:IsPlayerTurk[MAX_PLAYERS];
 new bool:IsPlayerRussian[MAX_PLAYERS];
 
-new bool:WasInCopchase[MAX_PLAYERS];
+new bool:WasInPursuits[MAX_PLAYERS];
 
 new bool:DMStatus = true;
 
@@ -581,7 +581,7 @@ AntiDeAMX()
 
 /* VirtualWorld - Location/Belongs 
 
-0 		-		Copchase
+0 		-		Pursuits
 1		- 		Lobby
 2 		- 		Jail
 3		-		DM
@@ -597,7 +597,7 @@ AntiDeAMX()
 */
 
 
-#define SCRIPT_NAME                			"LS:CC"
+#define SCRIPT_NAME                			"SA:PP"
 #define SCRIPT_VERSION             			"5.8-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
@@ -1089,12 +1089,12 @@ ToggleGameModifier(playerid, mod)
 		if(GameModifier[HAPPY_HOURS] == true)
 		{				
 			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {00c8ff}%s has activated Happy Hours! You will now receive double tokens in copchase.", PlayerName(playerid, true));
-			SendRconCommand("hostname [0.3.DL] Los Santos Copchase - DOUBLE TOKENS!");
+			SendRconCommand("hostname [0.3.DL] San Andreas Professional Police - DOUBLE TOKENS!");
 		}
 		else
 		{
 			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {FF413B}%s has disabled Happy Hours! You will no longer receive double tokens in copchase.", PlayerName(playerid, true));
-			SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
+			SendRconCommand("hostname [0.3.DL] San Andreas Professional Police");
 		}
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[HAPPY_HOURS] == true ? "ON" : "OFF");
@@ -1357,7 +1357,7 @@ new HitmarkerTimer[MAX_PLAYERS];
 new bool:HitmarkerOn[MAX_PLAYERS];
 new bool:isHitmarkerShown[MAX_PLAYERS];
 
-new PlayerText:TokenDisplayTD[MAX_PLAYERS][2];
+new PlayerText:TokenDisplayTD[MAX_PLAYERS][3];
 
 
 new PlayerText:Indicator[MAX_PLAYERS];
@@ -1564,7 +1564,7 @@ new botRandomMsg[][] =
 	"How do I change my car color?",
 	"can you change cop car color?",
 	"PLEASE BANK ROB EVENT",
-	"ay can you start hood defense",
+	"ay can you start Monkey Fight",
 	"please prison break event",
 	"go interior",
 	"this car sucks",
@@ -1941,7 +1941,7 @@ public LoadGameMaps()
 		Iter_Add(GameMaps, id);
 	}
 	cache_delete(mapLoad);
-	printf("[LS:CC] Loaded %d game maps.", Iter_Count(GameMaps));
+	printf("[SA:PP] Loaded %d game maps.", Iter_Count(GameMaps));
 
 	LoadMapSpawns();
 	return 1;
@@ -2032,7 +2032,7 @@ public OnLoadMapSpawns()
 
 		Iter_Add(MapSpawns, id);
 	}
-	printf("[LS:CC] Loaded %d game map spawns.", Iter_Count(MapSpawns));
+	printf("[SA:PP] Loaded %d game map spawns.", Iter_Count(MapSpawns));
 	return 1;
 }
 
@@ -2265,6 +2265,7 @@ enum ePlayerData
 	FugitiveSkin,
 	AdminSkin,
 	Tokens,
+	Sperm, // Supreme Professional Extra Rare Money
 	FreeroamWorld,
 	Youtuber,
 	LoginTries,
@@ -2900,7 +2901,7 @@ new selectionID[MAX_PLAYERS] = 0;
 
 new bool:WheelsMenuOpen[MAX_PLAYERS] = false;
 
-// LS:CC Daily Quests
+// SA:PP Daily Quests
 enum questsData
 {
 	CarbombKills,
@@ -4868,23 +4869,23 @@ new DMSpawns[][][DMSpawnInfo] =
 
 new DMArenas[][] =
 {
-	"LVPD #1",
-	"LVPD #2",
-	"RC Battle Grounds",
+	"Pedo Zone #1",
+	"Pedo Zone #2",
+	"RC Sex Grounds",
 	"Meat Factory",
 	"Pleasure Domes",
-	"Liberty City Resturant",
-	"Jefferson Motel",
-	"Caligula's Basement",
-	"{FFFF00}[HEADSHOT ONLY]{ffffff} - Air Hangar",
-	"{FFFF00}[DEAGLE ONLY]{ffffff} - LVPD",
-	"{FFFF00}[3X MORE DAMAGE]{ffffff} - LVPD",
+	"Liberty City Cumzone",
+	"Jefferson Clit",
+	"Caligula's Prolapse",
+	"{FFFF00}[HEADSHOT ONLY]{ffffff} - Shit Hangar",
+	"{FFFF00}[DEAGLE ONLY]{ffffff} - Pedo Zone",
+	"{FFFF00}[3X MORE DAMAGE]{ffffff} - Pedo Zone",
 	"{FFFF00}[3X MORE DAMAGE]{ffffff} - Pleasure Domes",
-	"{FFFF00}[ONE SHOT KILL]{ffffff} - RC Battle Grounds",
-	"{FFFF00}[RANDOM WEAPONS]{ffffff} - LVPD"
+	"{FFFF00}[ONE SHOT KILL]{ffffff} - RC Sex Grounds",
+	"{FFFF00}[RANDOM WEAPONS]{ffffff} - Pedo Zone"
 };
 
-new ActiveLobbyMap = 0;
+new ActiveLobbyMap = 3;
 new LobbyMapTimer = 3;
 new bool:ChristmasTime = false;
 new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
@@ -5197,7 +5198,7 @@ new Float:mapLocations[][][4] =
 		{-1988.6753,249.6914,34.8928,267.4075},
 		{-1988.9301,244.0679,34.8928,267.4075}
     },
-    { // Bank Robbery
+    { // Spark's Sextapes Heist
 		{2443.4858,-1653.8732,13.3041,89.8683},
 		{2427.5723,-1654.0715,13.3828,90.2655},
 		{1964.2802,-1987.2048,13.3906,1.4449},
@@ -5247,7 +5248,7 @@ new Float:mapLocations[][][4] =
 		{1564.1699,-1727.1091,13.5469,89.5680}, 
 		{2443.4858,-1653.8732,13.3041,89.8683}
     },
-	{ // Mansion Raid
+	{ // Necrophiliac's Party
 		{1.7170,32.5865,1199.5938,180.0932},
 		{1.7170,32.5865,1199.5938,180.0932},
 		{1.7170,32.5865,1199.5938,180.0932},
@@ -5297,7 +5298,7 @@ new Float:mapLocations[][][4] =
 		{1.7170,32.5865,1199.5938,180.0932},
 		{1.7170,32.5865,1199.5938,180.0932}
 	},
-	{ // Protect the President KUK
+	{ // Protect the Retard KUK
 		{1795.1768,-1793.5676,13.5487,271.9245},
 		{1796.2321,-1797.0643,13.5487,270.6711},
 		{1796.4839,-1793.5585,13.5487,271.2977},
@@ -5347,7 +5348,7 @@ new Float:mapLocations[][][4] =
 		{1807.7062,-1769.4265,13.5487,271.7037},
 		{1808.7792,-1773.4065,13.5487,269.8237}
 	},
-	{ // Bomb Situation
+	{ // Explosive Diarrhea
 		{2189.4128,-2258.3303,13.4904,314.7400}, 
 		{2195.2883,-2264.3608,13.5469,315.8004}, 
 		{2202.3596,-2257.7019,13.5469,315.8004}, 
@@ -5397,7 +5398,7 @@ new Float:mapLocations[][][4] =
 		{2212.0212,-2236.6672,13.5469,314.9873}, 
 		{2206.7891,-2230.7998,13.5469,314.9873}
 	},	
-	{ // Hood Defense
+	{ // Monkey Fight
 		{2504.5647,-1682.6389,13.5469,42.6785},
 		{2508.2185,-1679.6954,13.5469,55.4469}, 
 		{2510.7278,-1677.2261,13.5469,58.4628}, 
@@ -5447,7 +5448,7 @@ new Float:mapLocations[][][4] =
 		{2508.8477,-1658.0510,13.5938,121.9134}, 
 		{2504.7395,-1654.1798,13.5938,142.1236}
 	},
-	{	// Los Pablos Attack
+	{	// Los Niggos Attack
 		{1565.6228,-2289.4861,-2.9922,90.4796 }, // PABLOSATTAK_LSMAF 1
 		{1565.3940,-2286.7026,-2.9922,90.4796 }, // PABLOSATTAK_LSMAF 2
 		{1565.4758,-2283.7351,-2.9922,90.4796 }, // PABLOSATTAK_LSMAF 3
@@ -6021,7 +6022,7 @@ new Float:mapFugitiveLocations[][2][4] =
 		{-1996.5941,468.1067,34.7957,359.7547},
 		{-1996.1504,489.4767,34.7927,358.8158}
 	},
-	{ // Bank Robbery
+	{ // Spark's Sextapes Heist
 		{1454.3800,-1041.7164,23.8281,358.1639},
 		{1454.3800,-1041.7164,23.8281,358.1639}
 	},
@@ -6033,15 +6034,15 @@ new Float:mapFugitiveLocations[][2][4] =
 		{2496.2739,-2115.8945,13.5469,359.4786},
 		{2472.1074,-2116.6958,13.5469,0.9732}
 	},
-	{ // Bomb Situation
+	{ // Explosive Diarrhea
 		{2753.6560,-2435.0354,13.6484,271.4753},
 		{2754.0813,-2443.9968,13.6432,280.6707}
 	},
-	{ // Hood Defense
+	{ // Monkey Fight
 		{2195.1274,-1001.9414,62.5427,163.0024},
 		{2191.5950,-1000.7875,62.7022,162.9966}
 	},
-	{ // Los Pablos Attack
+	{ // Los Niggos Attack
 		{537.0587,-2372.9424,12.0811,248.8236},
 		{536.1340,-2376.5864,12.0811,248.8236}
 	},	
@@ -6109,7 +6110,7 @@ new Float:mapHeliLocations[][2][4] =
 		{-1963.2952,458.3852,57.6925,90.8463},
 		{-2032.9166,481.5912,38.1683,274.3409}
 	},
-	{ // Bank Robbery
+	{ // Spark's Sextapes Heist
 		{2081.0588,-1429.9242,49.6961,1.2356},
 		{2065.9282,-1427.5720,49.7718,0.2922}
 	},
@@ -6121,11 +6122,11 @@ new Float:mapHeliLocations[][2][4] =
 		{0.0, 0.0, 0.0, 0.0},
 		{0.0, 0.0, 0.0, 0.0} // i guess heli spawns are not needed here
 	},
-	{ // Bomb Situation
+	{ // Explosive Diarrhea
 		{0.0, 0.0, 0.0, 0.0},
 		{0.0, 0.0, 0.0, 0.0} // i guess heli spawns are not needed here either
 	},
-	{ // Hood Defense
+	{ // Monkey Fight
 		{0.0, 0.0, 0.0, 0.0},
 		{0.0, 0.0, 0.0, 0.0} // i guess heli spawns are not needed here either too
 	},
@@ -6180,11 +6181,11 @@ new mapNames[][] =
 	"Fort Carson",
 	"Las Venturas",
 	"San Fierro",
-	"Bank Robbery",
-	"Mansion Raid",
-	"Protect the President",
-	"Bomb Situation",
-	"Hood Defense",
+	"Spark's Sextapes Heist",
+	"Necrophiliac's Party",
+	"Protect the Retard",
+	"Explosive Diarrhea",
+	"Monkey Fight",
 	"Palomino Creek",
 	"Santa Maria Beach",
 	"Rodeo",
@@ -6766,8 +6767,8 @@ new RandomMSG[][] =
 
 new RandomHostnames[][] =
 {
-	"[0.3.DL] Los Santos Copchase",
-	"[0.3.DL] Los Santos Copchase"
+	"[0.3.DL] San Andreas Professional Police",
+	"[0.3.DL] San Andreas Professional Police"
 };
 
 AdminMsgToAll(msg[])
@@ -6954,6 +6955,7 @@ public TextdrawStatusHandler(playerid)
 
 		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][0]);
 		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][1]);
+		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][2]);
 	}
 	
 	if(inRace[playerid] > -1 && RaceArenaStarted[inRace[playerid]])
@@ -7592,7 +7594,7 @@ forward public OnLoadTeleports();
 public OnLoadTeleports()
 {
 	new id, result;
-	printf("[LS:CC] %d Teleports Found.", cache_num_rows());
+	printf("[SA:PP] %d Teleports Found.", cache_num_rows());
 	for(new i = 0; i < cache_num_rows(); i++)
 	{ 
 		id = Iter_Free(Teleports);
@@ -7648,7 +7650,7 @@ public OnLoadTeleports()
 	{
 		UpdateTeleport(tp);
 	}
-	printf("[LS:CC] %d Teleports Loaded.", Iter_Count(Teleports));
+	printf("[SA:PP] %d Teleports Loaded.", Iter_Count(Teleports));
 	return 1;
 }
 
@@ -7792,7 +7794,7 @@ public OnLoadClans()
 		WarPoints[1][i] = 0;
 	}
 
-	printf("[LS:CC] %d Clans Loaded.", Iter_Count(Clans));
+	printf("[SA:PP] %d Clans Loaded.", Iter_Count(Clans));
 	return 1;
 }
 
@@ -8288,7 +8290,7 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
 		if(len > 128) SendClientMessageEx(i, COLOR_ACMD, string2);
 	}
   	SendClientMessageEx(banned,COLOR_RED,"==============================================");
-  	SendClientMessageEx(banned,COLOR_RED,"    You have been banned from Copchase! ");
+  	SendClientMessageEx(banned,COLOR_RED,"    You have been banned from Pursuits! ");
   	SendClientMessageEx(banned,COLOR_RED," ");
   	SendClientMessageEx(banned,COLOR_GREY,"Your IP: %s", PlayerInfo[banned][IP]);
   	SendClientMessageEx(banned,COLOR_GREY,"Reason: %s", reason);
@@ -8331,7 +8333,7 @@ BanPlayer(const banner[], banned, const reason[], bool:ipban = false, banHours =
   	SendClientMessageEx(banned,COLOR_YELLOW," NOTE: {FF413B}Screenshot is required for ban appeals! ");
   	SendClientMessageEx(banned,COLOR_RED,"==============================================");
 
-  	ShowInfoBox(banned, "Banned", "~w~You have been banned from ~r~LS:CC~n~~w~ If you think you have been banned for an invalid reason~n~You may appeal at "SCRIPT_WEBSITE" with a screenshot of this.", 10);
+  	ShowInfoBox(banned, "Banned", "~w~You have been banned from ~r~SA:PP~n~~w~ If you think you have been banned for an invalid reason~n~You may appeal at "SCRIPT_WEBSITE" with a screenshot of this.", 10);
 	if(!fake) SavePlayer(banned);
 	if(!fake) SetTimerEx("OnSavedBannedAccount", 500, false, "ds", banned, PlayerInfo[banned][IP]);
 
@@ -8931,7 +8933,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 							if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false)) && 
 							!Iter_Contains(Bots, playerid) && (strcmp(countryName, "Pakistan") || strcmp(countryName, "Turkey") ))
 							{
-								SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s has joined from %s, %s.", PlayerName(playerid, true), cityName, countryName);
+								SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s agrees NTA is gay from %s, %s.", PlayerName(playerid, true), cityName, countryName);
 							}
 						}
 					}
@@ -8964,10 +8966,10 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		IsPlayerTurk[playerid] = true;
 		if(PlayerInfo[playerid][TurkWhitelist] == -1)
 		{
-			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Turkey is blacklisted on Los Santos Copchase!");
+			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Turkey is blacklisted on San Andreas Professional Police!");
 			SendClientMessage(playerid, -1, "");
-			SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST APPLY FOR A WHITELIST ON THE LS-CC FORUMS:");
-			SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Register on LS-CC forums: {ffff00}forum.ls-cc.info");
+			SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST APPLY FOR A WHITELIST ON THE SA:PP FORUMS:");
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Register on SA:PP forums: {ffff00}forum.ls-cc.info");
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the section {9999ff}\"Turkish Whitelist\"");
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Open a new thread (whitelist request) using the {ffff00}format provided in the pinned topic{ffffff}.");			
 			SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
@@ -9025,21 +9027,21 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	if(!strcmp("South Korea", PlayerInfo[playerid][Country])) 
 	{ 
 		IsPlayerTurk[playerid] = true; 
-		SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from South Korea, please contact the LS-CC Management.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from South Korea, please contact the SA:PP Management.");
 		SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
 		return 1;
 	}
 	if(!strcmp("Japan", PlayerInfo[playerid][Country])) 
 	{ 
 		IsPlayerTurk[playerid] = true; 
-		SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from South Korea, please contact the LS-CC Management.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from South Korea, please contact the SA:PP Management.");
 		SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
 		return 1;
 	}
 	if(!strcmp("Indonesia", PlayerInfo[playerid][Country])) 
 	{ 
 		IsPlayerTurk[playerid] = true; 
-		SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from Indonesia, please contact the LS-CC Management.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "ANTI VPN:{ffffff} If you are really from Indonesia, please contact the SA:PP Management.");
 		SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
 		return 1;
 	}*/
@@ -9050,7 +9052,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} You must verify your account via Discord to play!");
 		SendClientMessage(playerid, -1, "");
 		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST VERIFY YOURSELF WITH YOUR DISCORD ACCOUNT:");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.info");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the SA:PP Discord: {ffff00}discord.ls-cc.info");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}/verify{ffffff} command.");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}/v{ffffff} or {ffff00}/verify{ffffff} command to complete the verification process.");
@@ -9090,7 +9092,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} This is done due to security measures. Thank you for your understanding!");
 		SendClientMessage(playerid, -1, "");
 		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST RE-JOIN THE DISCORD:");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.info");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the SA:PP Discord: {ffff00}discord.ls-cc.info");
 		if(!strcmp(PlayerVerify[playerid][DiscordID], "0"))
 		{
 			if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
@@ -10111,7 +10113,7 @@ GetMonthName(month, bool:short = false)
 			"JAN",            // 0 
 			"FEB",          // 1 
 			"MAR",            // 2 
-			"APR",            // 3 
+			"CUM",            // 3 
 			"MAY",                // 4 
 			"JUN",               // 5 
 			"JUL",               // 6 
@@ -11270,9 +11272,9 @@ CMD:enter(playerid)
 		return SendClientMessageEx(playerid, COLOR_RED, "Please wait, you cannot spam this command!");
 	}
 
-	if(gameMap == GMAP_PABLOSATTAK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Los Pablos Attack{ffffff}!");
-	if(gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Hood Defense{ffffff}!");
-	if(gameMap == GMAP_PRESIDENT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");
+	if(gameMap == GMAP_PABLOSATTAK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Los Niggos Attack{ffffff}!");
+	if(gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Monkey Fight{ffffff}!");
+	if(gameMap == GMAP_PRESIDENT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the Retard{ffffff}!");
 
 	if(IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0)
 	{
@@ -11564,7 +11566,7 @@ CMD:ram(playerid)
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return 1;
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot to use this!");
 
-	if(gameMap == GMAP_PRESIDENT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");
+	if(gameMap == GMAP_PRESIDENT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the Retard{ffffff}!");
 
 	foreach(new i : Teleports)
 	{
@@ -11666,7 +11668,7 @@ CMD:barricade(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return 1;
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot to use this!");
-	if(gameMap == GMAP_PRESIDENT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");	
+	if(gameMap == GMAP_PRESIDENT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the Retard{ffffff}!");	
 	new option[16];
 
 	if(sscanf(params, "s[16]", option)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] barricade [buy/remove]");
@@ -12215,7 +12217,7 @@ main()
 {
 	print("\n\n\
 	      ___________________________________");
-	print("[=====] Los Santos Copchase [=====]");
+	print("[=====] San Andreas Professional Police [=====]");
 	printf("[=====] Version %s         [=====]", SCRIPT_VERSION);
 	print("[=====] Coded by KevY       [=====]");
 	print("[=====] Now loading...      [=====]");
@@ -12296,13 +12298,15 @@ public HourUpdateTimer()
 			LobbyMapTimer--;
 			if(LobbyMapTimer == 0)
 			{
+				/*
 				new newMap = random(sizeof(LobbySpawns)-1);
 				while(newMap == ActiveLobbyMap){ newMap = random(sizeof(LobbySpawns)-1); } // preventing same lobby map twice in a row
 					
 				ActiveLobbyMap = newMap;
 				SendClientMessageToAllEx(COLOR_ACMD, "[SERVER]{ffffff} Three hours have passed, the lobby map has been changed to map ID {ffff00}%d{ffffff}! {c9c9c9}(use /lobby to spawn there)", newMap);
 				LobbyMapTimer = 3;
-				
+				*/
+				ActiveLobbyMap = 3;
 			}
 		}
 	}
@@ -12489,7 +12493,7 @@ public OnGameModeInit()
 			PlayerInfo[TrainDriverNPCs[traindriver]][LoggedIn] = true;
 			PlayerInfo[TrainDriverNPCs[traindriver]][Admin] = 1337; // to prevent anyone fucking crashing them baning them etc
 			TrainDriverTimer[TrainDriverNPCs[traindriver]] = SetTimerEx("CheckTrainDriver", 1500, true, "ii", TrainDriverNPCs[traindriver], TrainDriverVehicles[traindriver]);
-			printf("[LS:CC] Successfully created NPC %s with ID %d.", PlayerName(TrainDriverNPCs[traindriver]), TrainDriverNPCs[traindriver]);			
+			printf("[SA:PP] Successfully created NPC %s with ID %d.", PlayerName(TrainDriverNPCs[traindriver]), TrainDriverNPCs[traindriver]);			
 		}
 	}
 
@@ -12529,11 +12533,13 @@ public OnGameModeInit()
 	ShotTagPercentage = 60.0;
 
 	FirstKiller = -1;	
-
+/*
 	if(ChristmasTime == false)	ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
 	else	ActiveLobbyMap = 4;
 	LobbyMapTimer = 3;
-
+*/
+	LobbyMapTimer = 3;
+	ActiveLobbyMap = 3;
 	for(new i = 0 ; i < MAX_WARS ; i++)
 	{
 		ClanWarOn[i] = false;
@@ -12885,7 +12891,7 @@ public OnGameModeInit()
  	SetTimer("SendMSG", 240000, true);
 
 	// MVP TEXTDRAWS
-	MVP_TD[0] = TextDrawCreate(313.333282, 17.337039, "THIS ROUND'S MVP:");
+	MVP_TD[0] = TextDrawCreate(313.333282, 17.337039, "MOST VALUABLE PEDOPHILE:");
 	TextDrawLetterSize(MVP_TD[0], 0.400000, 1.600000);
 	TextDrawTextSize(MVP_TD[0], 0.000000, 190.000000);
 	TextDrawAlignment(MVP_TD[0], 2);
@@ -12922,7 +12928,7 @@ public OnGameModeInit()
 	TextDrawSetPreviewModel(MVP_TD[2], 0);
 	TextDrawSetPreviewRot(MVP_TD[2], 0.000000, 0.000000, 0.000000, 1.000000);
 
-	MVP_TD[3] = TextDrawCreate(308.300079, 52.840770, "Pistol Kills: 99~n~SMG Kills: 99~n~Shotgun Kills: 99~n~AR Kills: 99~n~Other Kills: 99~n~~y~~h~Total Kills: 666");
+	MVP_TD[3] = TextDrawCreate(308.300079, 52.840770, "Penis Kills: 99~n~SMG Kills: 99~n~Cumshot Kills: 99~n~DP Kills: 99~n~Minority Kills: 99~n~~y~~h~Degeneracy: 666");
 	TextDrawLetterSize(MVP_TD[3], 0.300000, 1.609999);
 	TextDrawTextSize(MVP_TD[3], 408.200195, -0.109999);
 	TextDrawAlignment(MVP_TD[3], 1);
@@ -13019,7 +13025,7 @@ public OnGameModeInit()
 	Create3DTextLabel("{5555FF}SWAT LOCKER\n{ffffff}(( /locker ))", COLOR_GOLD, 281.8935,-1608.0537,17.8593, 50.0, 0, 1);
 	// end
 
-	// Protect The President GANG ZONE
+	// Protect the Retard GANG ZONE
 	ProtectPresidentGangZone[0] = GangZoneCreate(-2750.2142639160156, 328.85691833496094, -2661.2142639160156, 421.85691833496094); // San Fierro
 	ProtectPresidentGangZone[1] = GangZoneCreate(2323, 2419.5, 2414, 2506.5); // Las Venturas
 	ProtectPresidentGangZone[2] = GangZoneCreate(-201, 1083.5, -146, 1136.5); // FC
@@ -13107,7 +13113,7 @@ public OnGameModeInit()
 	TextDrawSetProportional(LSCC_Intro[0], 0);
 	TextDrawSetSelectable(LSCC_Intro[0], false);
 
-	LSCC_Intro[1] = TextDrawCreate(60.500095, 58.729736, "Los");
+	LSCC_Intro[1] = TextDrawCreate(60.500095, 58.729736, "San");
 	TextDrawLetterSize(LSCC_Intro[1], 1.074668, 4.979189);
 	TextDrawAlignment(LSCC_Intro[1], 1);
 	TextDrawColor(LSCC_Intro[1], -1);
@@ -13117,7 +13123,7 @@ public OnGameModeInit()
 	TextDrawFont(LSCC_Intro[1], 0);
 	TextDrawSetProportional(LSCC_Intro[1], 1);
 
-	LSCC_Intro[2] = TextDrawCreate(123.432960, 64.929656, "Santos");
+	LSCC_Intro[2] = TextDrawCreate(123.432960, 64.929656, "Andreas");
 	TextDrawLetterSize(LSCC_Intro[2], 1.026666, 4.299173);
 	TextDrawAlignment(LSCC_Intro[2], 1);
 	TextDrawColor(LSCC_Intro[2], -1);
@@ -13127,7 +13133,7 @@ public OnGameModeInit()
 	TextDrawFont(LSCC_Intro[2], 0);
 	TextDrawSetProportional(LSCC_Intro[2], 1);
 
-	LSCC_Intro[3] = TextDrawCreate(78.099571, 104.251884, "Copchase");
+	LSCC_Intro[3] = TextDrawCreate(78.099571, 104.251884, "Professional Police");
 	TextDrawLetterSize(LSCC_Intro[3], 1.026666, 4.299173);
 	TextDrawTextSize(LSCC_Intro[3], 1.000000, 0.000000);
 	TextDrawAlignment(LSCC_Intro[3], 1);
@@ -13160,7 +13166,7 @@ public OnGameModeInit()
 	TextDrawSetProportional(LSCCGameTD[1], 1);
 	TextDrawSetShadow(LSCCGameTD[1], 0);
 
-	LSCCGameTD[3] = TextDrawCreate(549.733825, 396.259063, "Copchase");
+	LSCCGameTD[3] = TextDrawCreate(549.733825, 396.259063, "Pursuits");
 	TextDrawLetterSize(LSCCGameTD[3], 0.400000, 1.600000);
 	TextDrawAlignment(LSCCGameTD[3], 1);
 	TextDrawColor(LSCCGameTD[3], 8454143);
@@ -16235,8 +16241,8 @@ public OnPlayerModelSelection(playerid, response, listid, modelid)
 			SendClientMessageEx(playerid, -1, "Your default fugitive skin has been set to {FFFF00}%d{ffffff}.", modelid);
 			SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} You can always change this with the {ffff00}/skin{ffffff} command.");
 			SendClientMessageEx(playerid, -1, "");
-			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} Thank you very much for choosing {ffffff}Los Santos Copchase{BBBBFF}. We hope you will enjoy!");
-			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} For any questions use {ffffff}/helpme{BBBBFF}, & to report rulebreakers use {ffffff}/report.");
+			SendClientMessageEx(playerid, 0x9999FFFF, "[SA:PP]{BBBBFF} Thank you very much for choosing {ffffff}San Andreas Professional Police{BBBBFF}. We hope you will enjoy!");
+			SendClientMessageEx(playerid, 0x9999FFFF, "[SA:PP]{BBBBFF} For any questions use {ffffff}/helpme{BBBBFF}, & to report rulebreakers use {ffffff}/report.");
 	    }
 	    else 
 		{
@@ -18516,7 +18522,7 @@ public OnPlayerConnect(playerid)
 	WheelsMenuOpen[playerid] = false;
 	IsInTutorial[playerid] = -1;
 	watchingAllCmds[playerid] = false;
-	WasInCopchase[playerid] = false;
+	WasInPursuits[playerid] = false;
 	FakeKillCheckOn[playerid] = false;
 	FakeKillDeaths[playerid] = 0;
 	PlayerInfo[playerid][BountyLimitTime] = gettime();
@@ -18679,6 +18685,17 @@ public OnPlayerConnect(playerid)
 	PlayerTextDrawFont(playerid, TokenDisplayTD[playerid][1], 1);
 	PlayerTextDrawSetProportional(playerid, TokenDisplayTD[playerid][1], 1);
 
+	TokenDisplayTD[playerid][2] = CreatePlayerTextDraw(playerid, 608.666992, 141.474113, "SPERM: 1250");
+	PlayerTextDrawLetterSize(playerid, TokenDisplayTD[playerid][2], 0.400000, 2.000000);
+	PlayerTextDrawTextSize(playerid, TokenDisplayTD[playerid][2], 13.000000, 0.000000);
+	PlayerTextDrawAlignment(playerid, TokenDisplayTD[playerid][2], 3);
+	PlayerTextDrawColor(playerid, TokenDisplayTD[playerid][2], 0xffde85ff);
+	PlayerTextDrawSetShadow(playerid, TokenDisplayTD[playerid][2], 0);
+	PlayerTextDrawSetOutline(playerid, TokenDisplayTD[playerid][2], 1);
+	PlayerTextDrawBackgroundColor(playerid, TokenDisplayTD[playerid][2], 255);
+	PlayerTextDrawFont(playerid, TokenDisplayTD[playerid][2], 3);
+	PlayerTextDrawSetProportional(playerid, TokenDisplayTD[playerid][2], 1);
+
 	Hitmarker[playerid] = CreatePlayerTextDraw(playerid, 339.333343, 171.185241, "X");
 	PlayerTextDrawLetterSize(playerid, Hitmarker[playerid], 0.400000, 1.600000);
 	PlayerTextDrawAlignment(playerid, Hitmarker[playerid], 2);
@@ -18829,7 +18846,7 @@ public OnPlayerConnect(playerid)
 
 	for(new num = 0; num < 100; num++) SendClientMessageEx(playerid, -1, " ");
 
-	SendClientMessageEx(playerid, COLOR_LIGHTBLUE, "{A2D68F}[SERVER] {FFFFFF}Welcome to Los Santos Copchase.");
+	SendClientMessageEx(playerid, COLOR_LIGHTBLUE, "{A2D68F}[SERVER] {FFFFFF}Welcome to San Andreas Professional Police.");
 
 	if(DJMode == true && CurrentDJ != -1 && strlen(CurrentDJStream) > 3)
 		PlayAudioStreamForPlayer(playerid, CurrentDJStream);
@@ -19783,22 +19800,22 @@ public OnPlayerAccountCheck(playerid, corrupt_check)
 		{
 			new szStrN[512];
 			format(szStrN, 512, "{FFFFFF}Welcome back %s!\n{FFFFFF}This account is {00ff33}REGISTERED {FFFFFF}and in order to play with this account, you have to login first.", PlayerName(playerid, true));
-			Dialog_Show(playerid, LOGIN, DIALOG_STYLE_PASSWORD, "Login - Copchase", szStrN, "Login", "Quit");
+			Dialog_Show(playerid, LOGIN, DIALOG_STYLE_PASSWORD, "Login - Pursuits", szStrN, "Login", "Quit");
 			ShowIntroTextdraws(playerid);
 		}
 		else
 		{
-			GameTextForPlayer(playerid, "~w~Welcome back to~n~~b~~h~Los ~b~~h~Santos ~b~~h~Copchase!", 3000, 4);
+			GameTextForPlayer(playerid, "~w~Welcome back to~n~~b~~h~San ~b~~h~Andreas ~b~~h~Professional Police!", 3000, 4);
 			OnPlayerLogin(playerid);			
-			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} You were logged in automatically because your info matches our records, welcome back! {c9c9c9}(/tog autologin to disable)");
-			SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} Should you have any questions or concerns, please contact {FFFF00}Gerald#0714 {BBBBFF}through discord.");
+			SendClientMessageEx(playerid, 0x9999FFFF, "[SA:PP]{BBBBFF} You were logged in automatically because your info matches our records, welcome back! {c9c9c9}(/tog autologin to disable)");
+			SendClientMessageEx(playerid, 0x9999FFFF, "[SA:PP]{BBBBFF} Should you have any questions or concerns, please contact {FFFF00}Gerald#0714 {BBBBFF}through discord.");
 		}
 	} 
 	else
 	{
 	   	new szStrN[512];
 	   	format(szStrN, 512, "{FFFFFF}Welcome %s!\n{FFFFFF}This account is {ff0000}NOT REGISTERED {FFFFFF}and in order to play here, you have to register an account.", PlayerName(playerid, true));
-		Dialog_Show(playerid, REGISTER, DIALOG_STYLE_PASSWORD, "Register - Copchase", szStrN, "Register", "Quit");
+		Dialog_Show(playerid, REGISTER, DIALOG_STYLE_PASSWORD, "Register - Pursuits", szStrN, "Register", "Quit");
 	}
 	return 1;
 }
@@ -20330,7 +20347,7 @@ public OnPlayerDisconnect(playerid, reason)
 		if(reason != 1) // removing the "Leaving" msg
 		{
 			if(!Iter_Contains(Bots, playerid) && ServerRestart == false) 
-				SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
+				SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s is gay and left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
 		}
 		else if(reason == 1)
 		{
@@ -20338,7 +20355,7 @@ public OnPlayerDisconnect(playerid, reason)
 			{
 				if(PlayerInfo[i][Admin] > 0)
 				{	
-					SendClientMessageEx(i, COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
+					SendClientMessageEx(i, COLOR_WHITE, sprintf("{CCE6E6}[PART] %s is gay and left the server. (%s)", PlayerName(playerid, true), szDisconnectReason[reason]));
 				}
 			}
 		}
@@ -22729,7 +22746,7 @@ CMD:joincopchase(playerid)
 	if(PlayerInfo[playerid][Jailed]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this in prison!");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Nice try, bastard!");
 	if(Iter_Contains(CustomEventPlayers, playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are in an event - use /eleave first!");
-	if(WasInCopchase[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No more abuse of /joincopchase, nigga!");
+	if(WasInPursuits[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}No more abuse of /joincopchase, nigga!");
 	if(escapeValue > 12.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}More than 12 percent of the game elapsed, you can't use this now!");
 	if(gameStatus != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is no current ongoing game!");
 	//if(inEvent[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "Nah, not gonna happen, mate.");
@@ -22757,7 +22774,7 @@ CMD:joincopchase(playerid)
 	PlayerInfo[playerid][TireKits] = 0;
 	PlayerInfo[playerid][TireKitsBought] = 0;
 	PlayerInfo[playerid][PlacedBlockades] = 0;
-	WasInCopchase[playerid] = true;
+	WasInPursuits[playerid] = true;
 
 	playerWounded[playerid] = 0;
 	Update3DTextLabelText(PlayerInfo[playerid][injuryTag], COLOR_GOLD, " ");
@@ -22858,7 +22875,57 @@ CMD:joincopchase(playerid)
 	HidePlayerFromMap(target);
 	SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} %s {ffffff}%s has joined the copchase!", DonatorLevelName(playerid, true), PlayerName(playerid, true));
 	return 1;
+}
 
+CMD:spermshop(playerid, params[]){
+	new strDlg[512];
+	format(strDlg, 512, "Item\tPrice\n");
+	strcat(strDlg, sprintf("Momma's Toy\t5 SPERM\n"));
+	strcat(strDlg, sprintf("Daddy's Toy\t10 SPERM\n"));
+	strcat(strDlg, sprintf("Thug Shaker\t15 SPERM\n"));
+	strcat(strDlg, sprintf("Time Travel\t20 SPERM\n"));
+	Dialog_Show(playerid, SPERMSHOP, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}SPERM Shop", strDlg, "Buy", "Cancel");
+}
+Dialog:OFF_REMOVELASTRECORD(playerid, response, listitem, inputtext[])
+{
+	if(!response){
+		SendClientMessage(playerid, 0xFF6347FF, "Fuck you too, bitch nigga!");
+		return 1;
+	}
+	switch(listitem){
+		case 0:{
+			PlayerInfo[playerid][Sperm] -= 5;
+			GivePlayerWeapon(playerid, 11, 1);
+			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffffff}Damn, it even smells the same!");
+			return 1;
+		}
+		case 1:{
+			PlayerInfo[playerid][Sperm] -= 10;
+			GivePlayerWeapon(playerid, 12, 1);
+			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffffff}reddit.com/r/sounding | reddit.com/r/penectomy => Instructions how to use");
+			return 1;
+		}
+		case 2:{
+			PlayerInfo[playerid][Sperm] -= 15;
+			PlayAudioStreamForPlayer(playerid, "https://www.iradeo.com/stream/160784.pls");
+			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffffff}yeah that's some thug ass right there");
+			return 1;
+		}
+		case 3:{
+			PlayerInfo[playerid][Sperm] -= 20;
+			SetPlayerPos(playerid, 69696969.0, 69696969.0, 12.0);
+			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffffff}codename sends his regards");
+			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffffff}please donate to this server wtf imagine not having donator");
+			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffffff}it's 2022 and our store supports all possible methods and you still cant donatr more?");
+			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffffff}nigga i gotta eat please drop at least a dollar smh");
+			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffffff}dont be a stupid please dont be a stupid store.ls-cc.info today");
+			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffffff}imagine it's 2011 and you invested in a lot of bitcoina nd now you have lots of money");
+			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffffff}don't imagine - ROLEPLAY IT GO AHREAD /ME HAS MONEY AND DONATE TO LSCC");
+			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffffff}idk im bored just go donate already thanks bye");
+			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffff00}march 17th 2023");
+			return 1;
+		}
+	}
 }
 
 CMD:setteam(playerid, const params[])
@@ -22889,7 +22956,7 @@ CMD:setteam(playerid, const params[])
 	PlayerInfo[target][TireKits] = 0;
 	PlayerInfo[target][TireKitsBought] = 0;
 	PlayerInfo[target][PlacedBlockades] = 0;
-	WasInCopchase[target] = true;
+	WasInPursuits[target] = true;
 
 	playerWounded[target] = 0;
 	Update3DTextLabelText(PlayerInfo[target][injuryTag], COLOR_GOLD, " ");
@@ -24297,13 +24364,17 @@ public PlayerUpdateTimer(playerid)
 	{
 		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][0]);
 		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][1]);
+		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][2]);
 		PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("~b~~h~TOKENS: ~w~%d", PlayerInfo[playerid][Tokens]));
+		PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][2], sprintf("SPERM: ~w~%d", PlayerInfo[playerid][Sperm]));
 		if(GameModifier[HAPPY_HOURS])
 		{
 			PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][1]); // show HAPPY HOURS text
 			PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("~g~~h~TOKENS: ~w~%d", PlayerInfo[playerid][Tokens])); // light green 'TOKENS' text
+			PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][2], sprintf("SPERM: ~w~%d", PlayerInfo[playerid][Sperm]));
 		}
 		PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][0]);
+		PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][2]);
 	}
 
 	if(Jammer[playerid] == true || adminJammer[playerid] == true)
@@ -25205,7 +25276,7 @@ public OnPlayerRegister(playerid, corrupt_check)
     PlayerInfo[playerid][_2FA_Enabled] = false;
 	PlayerInfo[playerid][LoginTick] = GetTickCount();
     KillTimer(PlayerInfo[playerid][LoginTimer]);
-	SendClientMessageEx(playerid, COLOR_WHITE, "Thank you for registering at Copchase!");
+	SendClientMessageEx(playerid, COLOR_WHITE, "Thank you for registering at Pursuits!");
 	PlayerInfo[playerid][Score] = 1;
 	PlayerInfo[playerid][TurkWhitelist] = -1;
 	format(PlayerVerify[playerid][DiscordID], 256, "0");
@@ -25293,7 +25364,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	SetSpawnInfo(playerid, 0, 20066, LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
 	//SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
-	/*SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
+	/*SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to San Andreas Professional Police! Please use /help & /rules to get started and know about the server.");
 
 	SendClientMessage(playerid, COLOR_ACMD, "SERVER: For security measures, please enter your e-mail using {ffff00}/email{FF413B}.");
 	SendClientMessage(playerid, COLOR_ACMD, "SERVER: To secure your account even further, please consider enabling {ffff00}two-factor authentification (/2fa)!");
@@ -25520,7 +25591,7 @@ public OnPlayerLogin(playerid)
 			{
 				if(PlayerInfo[p][Admin] < 1)
 				{
-					SendClientMessageEx(p, COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
+					SendClientMessageEx(p, COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s agrees NTA is gay.", PlayerNameEx(playerid, true)));
 				}
 			}
 			//SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
@@ -25535,7 +25606,7 @@ public OnPlayerLogin(playerid)
 			new Days, Hours, Minutes, Seconds;
 			StoDHMS(RemainingBanTime, Days, Hours, Minutes, Seconds);
             SendClientMessageEx(playerid,COLOR_RED,"==============================================");
-		  	SendClientMessageEx(playerid,COLOR_RED,"   You are still banned from LS:CC! ");
+		  	SendClientMessageEx(playerid,COLOR_RED,"   You are still banned from SA:PP! ");
 		  	SendClientMessageEx(playerid,COLOR_RED," ");
 		  	SendClientMessageEx(playerid,COLOR_GREY,"Your IP: %s", PlayerInfo[playerid][IP]);
 		  	SendClientMessageEx(playerid,COLOR_GREY,"Reason: %s", PlayerInfo[playerid][BanReason]);
@@ -25584,7 +25655,7 @@ public OnPlayerLogin(playerid)
 	if(PlayerInfo[playerid][Banned] == 2)
 	{
 	    SendClientMessageEx(playerid,COLOR_RED,"==============================================");
-	  	SendClientMessageEx(playerid,COLOR_RED,"  You are permanently banned from LS:CC! ");
+	  	SendClientMessageEx(playerid,COLOR_RED,"  You are permanently banned from SA:PP! ");
 	  	SendClientMessageEx(playerid,COLOR_RED," ");
 	  	SendClientMessageEx(playerid,COLOR_GREY,"Your IP: %s", PlayerInfo[playerid][IP]);
 	  	SendClientMessageEx(playerid,COLOR_GREY,"Reason: %s", PlayerInfo[playerid][BanReason]);
@@ -25675,7 +25746,7 @@ public OnPlayerLogin(playerid)
 	if(!strcmp(PlayerInfo[playerid][Email], "N/A")) 
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[E-MAIL] There is no e-mail linked to this account! Please set an e-mail using {ffff00}/email{FF413B} for security reasons!");
-		SendClientMessage(playerid, COLOR_ACMD, "Without an e-mail address, the LS-CC staff team will not be able to recover your account in case you lose your password or your account gets breached!");
+		SendClientMessage(playerid, COLOR_ACMD, "Without an e-mail address, the SA:PP staff team will not be able to recover your account in case you lose your password or your account gets breached!");
 	}
 	/*if(!PlayerInfo[playerid][_2FA_Enabled])
 	{
@@ -25749,13 +25820,13 @@ public OnPlayerLogin(playerid)
 
 	EvadeCheck(playerid);
 
-	SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} Copchase percentage is currently at {ffffff}%.2f percent, {BBBBFF}next round will start when it reaches 100.", escapeValue);
+	SendClientMessageEx(playerid, 0x9999FFFF, "[SA:PP]{BBBBFF} Pursuits percentage is currently at {ffffff}%.2f percent, {BBBBFF}next round will start when it reaches 100.", escapeValue);
 
 	if(PlayerInfo[playerid][UsingLauncher] != 0)
 	{
 		foreach(new a : Player){
 			if(PlayerInfo[a][Admin] > 0){
-				SendClientMessageEx(a, COLOR_LIGHTGREEN, "[LAUNCHER]{ffffff} %s {00ff00}is using{ffffff} the LS-CC launcher! Special checking commands {c9c9c9}(/lcmds){ffffff} can be used.", PlayerName(playerid));
+				SendClientMessageEx(a, COLOR_LIGHTGREEN, "[LAUNCHER]{ffffff} %s {00ff00}is using{ffffff} the SA:PP launcher! Special checking commands {c9c9c9}(/lcmds){ffffff} can be used.", PlayerName(playerid));
 			}
 		}
 	}
@@ -25939,7 +26010,7 @@ CMD:fakekick(playerid, const params[])
 	foreach(new i : Player) SendClientMessageEx(i, COLOR_WHITE, prntStr);
 
 	SendClientMessage(target, 0xA9C4E4AA, "Server closed the connection.");
-	SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s has left the server. (Kicked)", PlayerName(target, true)));
+	SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[PART] %s was kicked lmao take the L (Kicked)", PlayerName(target, true)));
 	return 1;
 }
 
@@ -25953,7 +26024,7 @@ CMD:2fa(playerid)
 	if(PlayerInfo[playerid][_2FA_Enabled])
 	{
 		PlayerInfo[playerid][AdminPin] = minrandom(1000, 9999);
-		SendClientMessageEx(playerid, COLOR_GREEN, "[2FA AUTH]{ffffff} Thank you for securing your LS-CC account!");
+		SendClientMessageEx(playerid, COLOR_GREEN, "[2FA AUTH]{ffffff} Thank you for securing your SA:PP account!");
 		SendClientMessageEx(playerid, COLOR_GREEN, "[2FA AUTH]{ffffff} Your PIN is {ffff00}%d{ffffff} - change it by using {ffff00}/changemypin{ffffff}!", PlayerInfo[playerid][AdminPin]);
 		SavePlayer(playerid);
 		return 1;
@@ -27097,7 +27168,7 @@ public OnPlayerForceRule(playerid, target, rule)
 		{
 			strcat(rulesStr, "{FF0000}The possible punishment depends on the person who is handling the report & severity of the rule broken.\n");
 			strcat(rulesStr, "{FFFFFF}Banned players will not be accepted in the server until you appeal it via the forums. "SCRIPT_WEBSITE"\n");
-			Dialog_Show(target, FREETOUSE, DIALOG_STYLE_MSGBOX, "{0099FF}Copchase{FFFFFF} Rules", rulesStr, "Okay", "");
+			Dialog_Show(target, FREETOUSE, DIALOG_STYLE_MSGBOX, "{0099FF}Pursuits{FFFFFF} Rules", rulesStr, "Okay", "");
 		}
 		else
 		{
@@ -28982,6 +29053,8 @@ CMD:gay(playerid)
 	usedGay[playerid] = true;
 	SendClientMessageToAllEx(-1, "HEY EVERYONE, %s IS {9400d3}F{4b0082}U{0000ff}C{00FF00}K{FFFF00}I{FF7F00}N{FF0000}G G{FF7F00}A{FFFF00}Y{00FF00}!", PlayerName(playerid));
 	SendClientMessageToAllEx(0x636363ff, "(for legal reasons that's a joke - we have nothing against the LGBTQIABCDEFGH+ community)");
+	SendClientMessageToAllEx(0x636363ff, "(we know where you live btw and i am omw to ur house rn so beat your gay ass up)");
+	SendClientMessageToAllEx(0x636363ff, "(NTA is bisexual)");
 	return 1;
 }
 
@@ -29000,7 +29073,7 @@ CMD:fakegay(playerid, const params[])
 
 CMD:help(playerid)
 {
-	Dialog_Show(playerid, HELP, DIALOG_STYLE_LIST, "{0099FF}Los Santos Copchase", "{FF413B}> {FFFFFF}Commands\n{FF413B}> {FFFFFF}Tutorial\n{FF413B}> {FFFFFF}Rewards", "Select", "Exit");
+	Dialog_Show(playerid, HELP, DIALOG_STYLE_LIST, "{0099FF}San Andreas Professional Police", "{FF413B}> {FFFFFF}Commands\n{FF413B}> {FFFFFF}Tutorial\n{FF413B}> {FFFFFF}Rewards", "Select", "Exit");
 	return 1;
 }
 
@@ -29877,13 +29950,13 @@ ShowBronzeDonatorPerks(playerid)
     format(tutStr, 6364, "{FFD70F}Rank displayed above the head (3DTextLabel)\n");
     strcat(tutStr, "{FFD70F}Donator rank in our discord group\n");
     //strcat(tutStr, "{FFD70F}One time usage of /fix or /flip every round (Both count)\n");
-    strcat(tutStr, "{FFD70F}+60 ammo on AK/M4 and +30 in deagle/shotgun in Copchase\n");
+    strcat(tutStr, "{FFD70F}+60 ammo on AK/M4 and +30 in deagle/shotgun in Pursuits\n");
     strcat(tutStr, "{FFD70F}Lower/Instant taser reload time\n");
-    strcat(tutStr, "{FFD70F}Spawn with M4 as Fugitive in Copchase\n");
+    strcat(tutStr, "{FFD70F}Spawn with M4 as Fugitive in Pursuits\n");
     strcat(tutStr, "{FFD70F}5x nitrous canister\n");
     strcat(tutStr, "{FFD70F}+1m taser/beanbag range\n");
-	strcat(tutStr, "{FFD70F}Ability to use /hitsound in Copchase\n");
-	strcat(tutStr, "{FFD70F}Receive MP5 as president in Protect the President\n");
+	strcat(tutStr, "{FFD70F}Ability to use /hitsound in Pursuits\n");
+	strcat(tutStr, "{FFD70F}Receive MP5 as president in Protect the Retard\n");
     strcat(tutStr, "{FFD70F}/donatorwheels\n");
 	strcat(tutStr, "{FFD70F}/copcarcolor [color id 1] [color id 2]\n");
     strcat(tutStr, "{FFD70F}Rank in /o(oc) chat\n");
@@ -29893,7 +29966,7 @@ ShowBronzeDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Free (1) namechange (/namechange)\n");
     //strcat(tutStr, "{FFD70F}Ability to operate boats as fugitive around the map\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Seasparrow in Freeroam\n");
-	strcat(tutStr, "{FFD70F}+5 HP in Copchase. Total: 105 HP\n");
+	strcat(tutStr, "{FFD70F}+5 HP in Pursuits. Total: 105 HP\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{CD7F32}Bronze {FFFFFF}Donator", tutStr, "Okay", "");
     return 1;
 }
@@ -29908,12 +29981,12 @@ ShowSilverDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Ability to /startvote.\n");
     strcat(tutStr, "{FFD70F}Immunity to getting ejected from vehicles.\n");
 	strcat(tutStr, "{FFD70F}/donorvehcolor [color 1] [color 2]\n");
-    strcat(tutStr, "{FFD70F}+120 ammo on AK/M4 and +60 in deagle/shotgun in Copchase\n");
+    strcat(tutStr, "{FFD70F}+120 ammo on AK/M4 and +60 in deagle/shotgun in Pursuits\n");
     strcat(tutStr, "{FFD70F}Free (3) namechanges (/namechange)\n");
 	strcat(tutStr, "{FFD70F}Hotwire attempt always successful.\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Hydra in Freeroam\n");
     strcat(tutStr, "{FFD70F}Slightly higher chance of spawning as a fugitive\n");
-	strcat(tutStr, "{FFD70F}+10 HP in Copchase. Total: 110 HP\n");
+	strcat(tutStr, "{FFD70F}+10 HP in Pursuits. Total: 110 HP\n");
 	strcat(tutStr, "{FFD70F}+50 Tec9/UZI ammo on fugitive loadout\n");
 	strcat(tutStr, "{FFD70F}Access to donator reserved /loadout fugitive\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{C0C0C0}Silver {FFFFFF}Donator", tutStr, "Okay", "");
@@ -29930,18 +30003,18 @@ ShowGoldDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Ability to set custom chat tag.\n");
     strcat(tutStr, "{FFD70F}Ability to use /joincopchase to join in case you missed the start.\n");
 	strcat(tutStr, "{FFD70F}10x nitrous canister\n");
-    strcat(tutStr, "{FFD70F}+150 ammo on AK/M4 and +80 in deagle/shotgun in Copchase\n");    
+    strcat(tutStr, "{FFD70F}+150 ammo on AK/M4 and +80 in deagle/shotgun in Pursuits\n");    
     strcat(tutStr, "{FFD70F}Free (5) namechanges (/namechange)\n");        
     strcat(tutStr, "{FFD70F}50 percent discount on K/D resets (/kdreset).\n");       
     strcat(tutStr, "{FFD70F}20 percent chance to get Sniper Rifle from /robcar.\n");    
-    strcat(tutStr, "{FFD70F}Receive an M4 as president in Protect the President\n");
+    strcat(tutStr, "{FFD70F}Receive an M4 as president in Protect the Retard\n");
 	strcat(tutStr, "{FFD70F}Ability to buy nitrous as a cop in copchase.\n");
     strcat(tutStr, "{FFD70F}Ability to spawn Rhino & Hunter in Freeroam\n");
     strcat(tutStr, "{FFD70F}Ability to purchase & use Buffalo as a cop.\n");       
     strcat(tutStr, "{FFD70F}Ability to change vehicle's color at any time\n");
     strcat(tutStr, "{FFD70F}Ability to select specific fugitive skins as cop\n");
     strcat(tutStr, "{FFD70F}Moderately higher chance of spawning as a fugitive\n");
-	strcat(tutStr, "{FFD70F}+15 HP in Copchase. Total: 115 HP\n");
+	strcat(tutStr, "{FFD70F}+15 HP in Pursuits. Total: 115 HP\n");
     Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFD70F}Gold {FFFFFF}Donator", tutStr, "Okay", "");
     return 1;
 }
@@ -29954,11 +30027,11 @@ ShowPlatinumDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}Significantly higher chances of spawning as a fugitive.\n");
     strcat(tutStr, "{FFD70F}Will receive DJ rank which means the ability to stream music for everyone on the server. {FF413B}(ABUSE WILL RESULT IN REMOVAL OF DJ RANK)\n");
     strcat(tutStr, "{FFD70F}Complete immunity to entrance fees.\n");
-    strcat(tutStr, "{FFD70F}+20 HP in Copchase. Total: 120 HP\n");
+    strcat(tutStr, "{FFD70F}+20 HP in Pursuits. Total: 120 HP\n");
     strcat(tutStr, "{FFD70F}+12m taser/beanbag range.\n");
     strcat(tutStr, "{FFD70F}+4m taser/beanbag range\n");
     strcat(tutStr, "{FFD70F}30 percent chance to get Sniper Rifle from /robcar.\n");
-    strcat(tutStr, "{FFD70F}+500 ammo on AK/M4 and + 150 in deagle/shotgun in Copchase.\n");
+    strcat(tutStr, "{FFD70F}+500 ammo on AK/M4 and + 150 in deagle/shotgun in Pursuits.\n");
     strcat(tutStr, "{FFD70F}Immunity to bounties from non-donator players {FF413B}(server-sided bounties still possible)\n");
     strcat(tutStr, "{FFD70F}Free (8) namechanges (/namechange).\n");
     strcat(tutStr, "{FFD70F}50 percent chance to get ability to revive yourself (if no enemies are nearby use /selfrevive).\n");
@@ -29977,7 +30050,7 @@ ShowRubyDonatorPerks(playerid)
     strcat(tutStr, "{FFD70F}+5m taser/beanbag range\n");
     strcat(tutStr, "{FFD70F}Can request one custom skin to be added to the server (contact the leadership for that).\n");
     strcat(tutStr, "{FFD70F}ALL vehicle prices significantly reduced (price is 75 percent lower)\n");
-    strcat(tutStr, "{FFD70F}+35 HP in Copchase. Total: 135 HP.\n");
+    strcat(tutStr, "{FFD70F}+35 HP in Pursuits. Total: 135 HP.\n");
     strcat(tutStr, "{FFD70F}13,000 tokens bonus and 10 namechanges on purchase.\n");
     strcat(tutStr, "{FFD70F}The server owners will scream your name in real life.\n");
 
@@ -30093,7 +30166,7 @@ CMD:rewards(playerid)
 	strcat(tutStr, "{FFFFFF}Tokens are the only way to buy custom cosmetics & toys.\n");
 	strcat(tutStr, "\n{FFFF00}Score:\n");
 	strcat(tutStr, "{FFFFFF}Score is a pretty basic feature of the server, you can use it to unlock early vehicles and weapons.\n");
-	strcat(tutStr, "{FFFFFF}Score is mainly earnt by winning games, killing people in /DM and Copchase.\n");
+	strcat(tutStr, "{FFFFFF}Score is mainly earnt by winning games, killing people in /DM and Pursuits.\n");
 	strcat(tutStr, "{FFFFFF}Your police rank is also determined by your score, so the higher the score, the higher rank you have as a Cop.\n");
 	strcat(tutStr, "{FFFFFF}This is a list of things you can unlock with x amount of score;\n");
 	strcat(tutStr, "{00CCFF}LVPD Cruiser {FF0000}- {FFFFFF}200 Score.\n");
@@ -30101,17 +30174,17 @@ CMD:rewards(playerid)
 	strcat(tutStr, "{00CCFF}Several Loadouts {FF0000}- {FFFFFF}They have different score requirements.\n");
 	strcat(tutStr, "\n\n{FF0000}Game Rewards:\n");
 	strcat(tutStr, "{00CCFF}Kill in /DM {FF0000}: {FFFFFF}+1 Score.\n");
-	strcat(tutStr, "{00CCFF}Kill in Copchase {FF0000}: {FFFFFF}+1 Score & +5 Tokens.\n");
-	strcat(tutStr, "{00CCFF}Kill assist in Copchase {FF0000}: {FFFFFF}+1 Score & +3 Tokens.\n");
-	strcat(tutStr, "{00CCFF}First kill in Copchase {FF0000}: {FFFFFF}+100 Tokens.\n");
+	strcat(tutStr, "{00CCFF}Kill in Pursuits {FF0000}: {FFFFFF}+1 Score & +5 Tokens.\n");
+	strcat(tutStr, "{00CCFF}Kill assist in Pursuits {FF0000}: {FFFFFF}+1 Score & +3 Tokens.\n");
+	strcat(tutStr, "{00CCFF}First kill in Pursuits {FF0000}: {FFFFFF}+100 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Arresting a Fugitive {FF0000}: {FFFFFF}+10 Score & +50 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Killing all Cops {FF0000}: {FFFFFF}+5 Score & +100 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Escaping/Timer full {FF0000}: {FFFFFF}+10 Score & +100 Tokens.\n");
- 	strcat(tutStr, "{00CCFF}Stashing Burrito in Bank Robbery {FF0000}: {FFFFFF}+10 Score & +500 Tokens.\n");
+ 	strcat(tutStr, "{00CCFF}Stashing Burrito in Spark's Sextapes Heist {FF0000}: {FFFFFF}+10 Score & +500 Tokens.\n");
 	strcat(tutStr, "{00CCFF}Transporting President to the City Hall {FF0000}: {FFFFFF}+5 Score & +500 Tokens.\n");
  	strcat(tutStr, "{00CCFF}Killing all Fugitives {FF0000}: {FFFFFF}+10 Score & +125 Tokens.\n");
 
-    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{0099FF}Copchase{FFFFFF} Rewards", tutStr, "Okay", "");
+    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{0099FF}Pursuits{FFFFFF} Rewards", tutStr, "Okay", "");
 	return 1;
 }
 
@@ -30248,7 +30321,7 @@ Dialog:MANAGELANGUAGES(playerid, response, listitem, inputtext[])
 
 CMD:credits(playerid)
 {
-	SendClientMessage(playerid, 0x00CCFFFF, "LS:CC {FFFFFF}Credits");
+	SendClientMessage(playerid, 0x00CCFFFF, "SA:PP {FFFFFF}Credits");
 	SendClientMessage(playerid, 0xFF0000FF, "Script by: {ffffff}KevY");
 	SendClientMessage(playerid, 0xFF0000FF, "Current developers: {ffffff}KevY & CodeName420 & tw1tch");
 	SendClientMessage(playerid, 0xFF0000FF, "Management: {ffffff}CodeName420, Gerald, RotX");
@@ -31545,7 +31618,7 @@ public ViewRules(playerid)
 		format(rulesStr, 8192, "{FF0000}No rules are yet defined.\n");
 	}
 
-	Dialog_Show(playerid, RULES_DIALOG, DIALOG_STYLE_MSGBOX, "{0099FF}Copchase{FFFFFF} Rules", rulesStr, "Okay", "");
+	Dialog_Show(playerid, RULES_DIALOG, DIALOG_STYLE_MSGBOX, "{0099FF}Pursuits{FFFFFF} Rules", rulesStr, "Okay", "");
 	return 1;
 }
 
@@ -32095,7 +32168,7 @@ ForceStopGame(){ // ONLY TO BE USED WHEN AN EVENT GLITCHES OUT
 			}
 		}
 
-		WasInCopchase[i] = false;
+		WasInPursuits[i] = false;
 		HoldingBomb[i] = false;
 		DefusingBomb[i] = false;
 		beanbagProtection[i] = false;
@@ -32336,7 +32409,7 @@ StopGame(reason)
 				SendClientMessageToAllEx(COLOR_GOLD, "All GSF members were killed, Ballas win.");
 			}
 			else if(gameMap == GMAP_PABLOSATTAK){
-				SendClientMessageToAllEx(COLOR_GOLD, "The mafia wiped out the cartel and successfully took over Los Pablos island.");
+				SendClientMessageToAllEx(COLOR_GOLD, "The mafia wiped out the cartel and successfully took over Los Niggos island.");
 			}
 			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. All cops are dead.");
 
@@ -32503,7 +32576,7 @@ StopGame(reason)
 			}
 			else if(gameMap == GMAP_PABLOSATTAK)
 			{
-				SendClientMessageToAllEx(COLOR_GOLD, "The cartel's backup arrived & wiped out the mobsters - Los Pablos cartel wins.");
+				SendClientMessageToAllEx(COLOR_GOLD, "The cartel's backup arrived & wiped out the mobsters - Los Niggos cartel wins.");
 				foreach(new i : Cops)
 				{
 					IncreaseFugitiveChance(i, 2.0);
@@ -32645,7 +32718,7 @@ StopGame(reason)
 		{
 			if(gameMap == GMAP_PRESIDENT)
 			{
-				SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} Not enough players to start Protect the President (player(s) left).");
+				SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} Not enough players to start Protect the Retard (player(s) left).");
 			}
 			else if(gameMap == GMAP_BOMBS)
 			{
@@ -32771,7 +32844,7 @@ StopGame(reason)
 			}			
 			else if(gameMap == GMAP_PABLOSATTAK)
 			{
-				SendClientMessageToAllEx(COLOR_GOLD, "All mobsters were killed - Los Pablos island was successfully defended.");
+				SendClientMessageToAllEx(COLOR_GOLD, "All mobsters were killed - Los Niggos island was successfully defended.");
 				foreach(new i : Cops)
 				{
 					IncreaseFugitiveChance(i, 2.0);
@@ -32867,7 +32940,7 @@ StopGame(reason)
 			}
 		}
 
-		WasInCopchase[i] = false;
+		WasInPursuits[i] = false;
 		HoldingBomb[i] = false;
 		DefusingBomb[i] = false;
 		beanbagProtection[i] = false;
@@ -33052,7 +33125,7 @@ StopGame(reason)
 	//ApplySantaAnims(); // applied again to sync it with newly spawned players
 
 	#if defined dcconnector_included
-	SendDCByName(CHAN_STAFF, "> Copchase has ended.");
+	SendDCByName(CHAN_STAFF, "> Pursuits has ended.");
 	#endif
 	return 1;
 }
@@ -33234,7 +33307,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 			/*if((PlayerInfo[playerid][Donator] == 0 && PlayerInfo[playerid][currentTeam] == 2) || gameMap == GMAP_PRESIDENT)
 			{
 				if(gameMap != GMAP_PRESIDENT) SendClientMessageEx(playerid, COLOR_RED, "You cannot operate this vehicle! (Donators only)");
-				else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use boats in Protect the President!");
+				else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use boats in Protect the Retard!");
 				new Float:x, Float:y, Float:z;
 				GetPlayerPos(playerid, Float:x, Float:y, Float:z);
 				SetPlayerPos(playerid, Float:x, Float:y, Float:z + 2.5);
@@ -33607,7 +33680,7 @@ public SpawnPTP()
 				}
 				else
 				{
-					SetPlayerSkin(playa, 20160); // santa skin (OLD 20112) - President skin.
+					SetPlayerSkin(playa, 20161); //20160 - i guess santa skin (OLD 20112) - President skin. | 20161 - rushin april fools skin
 				}
 
 				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
@@ -38249,10 +38322,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 						InterpolateCameraLookAt(i, 517.3746,-2373.7263,20.7685, 705.6833,-2525.0840,11.8725, 15000, CAMERA_MOVE);
 						TogglePlayerControllable(i, false);						
 						for(new num = 0; num < 50; num++) SendClientMessageEx(i, -1, " ");			
-						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:1337, S:1] Godfather: Today is the day we attack and take over the infamous Los Pablos island.");
+						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:1337, S:1] Godfather: Today is the day we attack and take over the infamous Los Niggos island.");
 						SendClientMessageEx(i, 0xFFEC8BFF, "**[CH:1337, S:1] Godfather: Those fuckers will not go down without a fight, so we will give them one.");
 
-						SendClientMessage(i, COLOR_GREEN, "MISSION:{ffffff} Head to {faf74b}Los Pablos{ffffff} island and attack the {faf74b}cartel{ffffff}.");
+						SendClientMessage(i, COLOR_GREEN, "MISSION:{ffffff} Head to {faf74b}Los Niggos{ffffff} island and attack the {faf74b}cartel{ffffff}.");
 						SendClientMessage(i, -1, "You must kill all cartel members before the time runs out in order to win.");	
 
 						SetPlayerPos(i, 693.7504,-2440.9924,12.1498);
@@ -38706,7 +38779,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		}
 		if(PlayerInfo[i][inGame] == true)
 		{
-			WasInCopchase[i] = true;
+			WasInPursuits[i] = true;
 			if(GameModifier[ONE_HP] == true) AC_SetPlayerArmour(i, 0.0);
 
 			if(AutoBuyMask[i] && !Masked[i]){
@@ -38743,7 +38816,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 	#if defined dcconnector_included
 	if(gameMap < GMAP_BANKROB || gameMap > GMAP_PABLOSATTAK)
-		SendDCByName(CHAN_STAFF, "> Copchase has started in %s. %d Fugitives & %d Cops.", GameMap[gameMap][Name], Iter_Count(Fugitives), Iter_Count(Cops));
+		SendDCByName(CHAN_STAFF, "> Pursuits has started in %s. %d Fugitives & %d Cops.", GameMap[gameMap][Name], Iter_Count(Fugitives), Iter_Count(Cops));
 	#endif
 	return 1;
 }
@@ -38882,7 +38955,7 @@ public SpawnPABLOS(){
 			SetTimerEx("Unfreeze", 2000, false, "i", i);
 
 			GangZoneShowForPlayer(i, PABLOS_Zone, 0xFFFFC744);
-			SendClientMessageEx(i, COLOR_ACMD, "[#]{ffffff} Don't leave the Los Pablos island (marked on your radar) or you will start losing health!");
+			SendClientMessageEx(i, COLOR_ACMD, "[#]{ffffff} Don't leave the Los Niggos island (marked on your radar) or you will start losing health!");
 
 			GPS[i] = true;
 			SetPlayerColor(i, COLOR_CARTEL);
@@ -38921,7 +38994,7 @@ public SpawnHD()
 
 	HoodDefenseState = 2;
 	HoodDefenseTimer = SetTimer("HoodDefenseHandler", 2000, true);
-	SendClientMessageToAll(COLOR_ACMD, ">> Hood Defense event has started...");
+	SendClientMessageToAll(COLOR_ACMD, ">> Monkey Fight event has started...");
 	//KillTimer(HoodTutorialTimer);		
 	KillTimer(SpawnHD_Timer);
 	return 1;
@@ -39429,7 +39502,7 @@ public RobberyComplete()
 
 	foreach(new p : Fugitives) 
 	{
-		SendClientMessageEx(p, COLOR_GREEN, "[BANK ROBBERY]{ffffff} The bank was successfully robbed, but the cops could be here any second now!");
+		SendClientMessageEx(p, COLOR_GREEN, "[Spark's Sextapes Heist]{ffffff} The bank was successfully robbed, but the cops could be here any second now!");
 		SendClientMessageEx(p, COLOR_GOLD, "The roads have been closed, but you can still make your way through the alleyways!");
 		SetPlayerCheckpoint(p, 1423.7881,-1136.7454,23.9727, 5.0);
 	}
@@ -39598,7 +39671,7 @@ forward selfRevive(id, bool:donor_heal);
 public selfRevive(id, bool:donor_heal)
 {
 	if(playerWounded[id] != 1) return SendClientMessageEx(id, COLOR_ACMD, "[!]{ffffff} Self-revive failed, you are not brutally wounded.");
-	if(PlayerInfo[id][inGame] == false) return SendClientMessageEx(id, COLOR_ACMD, "[!]{ffffff} Self-revive failed, you are no longer in Copchase!");
+	if(PlayerInfo[id][inGame] == false) return SendClientMessageEx(id, COLOR_ACMD, "[!]{ffffff} Self-revive failed, you are no longer in Pursuits!");
 
 	playerWounded[id] = 0;
 	beingRevived[id] = -1;
@@ -40181,7 +40254,7 @@ public OnPlayerEnterCheckpoint(playerid)
 			SetPlayerColor(President, 0xFFF8C255);
 
 			new newobj[128], newobj2[128];
-			format(newobj, 128, "OBJECTIVE: {FFFFFF}Protect the president until backup arrives! {9c9c9c}(%d seconds)", timeInZonePTP);
+			format(newobj, 128, "OBJECTIVE: {FFFFFF}Protect the Retard until backup arrives! {9c9c9c}(%d seconds)", timeInZonePTP);
 			format(newobj2, 128, "... , go there and try to kill him, you have %d seconds to do so before the backup arrives.", timeInZonePTP);
             foreach(new playboys : Player)
             {
@@ -43619,7 +43692,7 @@ JoinDerby(playerid)
 	if(!IsPlayerConnected(playerid)) return 0;
 
 	if(gameStatus == 2)
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Copchase is starting!");
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Pursuits is starting!");
 
 	if(Iter_Contains(DerbyPlayers, playerid) && !Spawning[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in Derby!");
 
@@ -43863,7 +43936,7 @@ public TimeUpdate()
 					g_CCStartMsg++;
 					if(g_CCStartMsg >= 4)
 					{
-						SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}Copchase not starting. Not enough players (min. 2 must not be afk)");
+						SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}Pursuits not starting. Not enough players (min. 2 must not be afk)");
 						g_CCStartMsg = 0;
 					}
 				}
@@ -43875,7 +43948,7 @@ public TimeUpdate()
 		    if(copChaseManual == false)
 		    {
 		        gameStatus = 2;
-				ResetDerby("Copchase is starting...");
+				ResetDerby("Pursuits is starting...");
 			    foreach(new i : Player) 
 				{
 					if(GetPlayerState(i) == PLAYER_STATE_SPECTATING && inDM[i] > -1)
@@ -43900,11 +43973,11 @@ public TimeUpdate()
 						PlayerTextDrawSetString(i, StartingText[i], "~g~Game is starting..");
 
 						if(!PlayerInfo[i][GrantFugitive])
-							SendClientMessageEx(i, 0x9999FFFF, "[LS:CC]{BBBBFF} Your chances to be a fugitive this round: {ffffff}%.2f percent!", PlayerInfo[i][FugitiveChance]);
-						else SendClientMessageEx(i, 0x9999FFFF, "[LS:CC]{BBBBFF} Your chances to be a fugitive this round: {ffffff}30.25 percent!");
+							SendClientMessageEx(i, 0x9999FFFF, "[SA:PP]{BBBBFF} Your chances to be a fugitive this round: {ffffff}%.2f percent!", PlayerInfo[i][FugitiveChance]);
+						else SendClientMessageEx(i, 0x9999FFFF, "[SA:PP]{BBBBFF} Your chances to be a fugitive this round: {ffffff}30.25 percent!");
 					}
 				}
-				SendClientMessageToAllEx(COLOR_ACMD, "{00FF33}-> {FFFFFF}Copchase is about to start in 10 seconds.");
+				SendClientMessageToAllEx(COLOR_ACMD, "{00FF33}-> {FFFFFF}Pursuits is about to start in 10 seconds.");
 				SendClientMessageToAllEx(COLOR_YELLOW, "-->{ffffff} You can use {ffff00}/predictteam (/pt){ffffff} to make a quick bet on which team you'll be this round.");
 			    SetTimer("StartGameTimer", 10000, false);
 			    CountdownCount = 0;
@@ -47007,32 +47080,32 @@ Dialog:EVENT_SELECTION(playerid, response, listitem, inputtext[])
 		case 0: 
 		{
 			nextGameMap = GMAP_BANKROB; 
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Bank Robbery{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Spark's Sextapes Heist{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 		}
 		case 1:
 		{
 			nextGameMap = GMAP_MANSION; 
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Mansion Raid{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Necrophiliac's Party{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 		}
 		case 2:
 		{
 			nextGameMap = GMAP_PRESIDENT; 
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Protect the President{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Protect the Retard{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 		}
 		case 3: 
 		{
 			nextGameMap = GMAP_BOMBS; 
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Bomb Situation{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Explosive Diarrhea{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 		}
 		case 4:
 		{
 			nextGameMap = GMAP_HOODDEF; 
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Hood Defense{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Monkey Fight{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 		}
 		case 5:
 		{
 			nextGameMap = GMAP_PABLOSATTAK; 
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Los Pablos Attack{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Los Niggos Attack{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 		}		
 		default:{ SendClientMessageEx(playerid, COLOR_RED, "Fatal error (0x69420_FUCK)"); return 1; }
 	}
@@ -47068,12 +47141,12 @@ CMD:setevent(playerid)
 
 	static eventsDialog[164] = "";
 	format(eventsDialog, 164, "");
-	strcat(eventsDialog, "{99ff99}Bank Robbery\n");
-	strcat(eventsDialog, "{9999ff}Mansion Raid\n");
-	strcat(eventsDialog, "{faff99}Protect the President\n");
-	strcat(eventsDialog, "{ff9197}Bomb Situation\n");
-	strcat(eventsDialog, "{ff85fb}Hood Defense\n");
-	strcat(eventsDialog, "{8442f5}Los Pablos Attack");
+	strcat(eventsDialog, "{99ff99}Spark's Sextapes Heist\n");
+	strcat(eventsDialog, "{9999ff}Necrophiliac's Party\n");
+	strcat(eventsDialog, "{faff99}Protect the Retard\n");
+	strcat(eventsDialog, "{ff9197}Explosive Diarrhea\n");
+	strcat(eventsDialog, "{ff85fb}Monkey Fight\n");
+	strcat(eventsDialog, "{8442f5}Los Niggos Attack");
 	Dialog_Show(playerid, EVENT_SELECTION, DIALOG_STYLE_LIST, "{ffffff}Events List", eventsDialog, "Select", "Cancel");
 	return 1;
 }
@@ -48684,7 +48757,7 @@ Dialog:COPCHASE_PERCENT(playerid, response, listitem, inputtext[])
 		case 7: FugitivePercentage = 20.0;
 		case 8: FugitivePercentage = 10.0;
 	}
-	SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase team balance set to %.00000f percent fugitives and %.000000f percent cops by %s %s.", FugitivePercentage, (100.0-FugitivePercentage), AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+	SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Pursuits team balance set to %.00000f percent fugitives and %.000000f percent cops by %s %s.", FugitivePercentage, (100.0-FugitivePercentage), AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	return 1;
 }
 Dialog:EVENTS_PERCENT(playerid, response, listitem, inputtext[])
@@ -48722,7 +48795,7 @@ CMD:game(playerid, const params[])
 		if(gameStatus == 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do this right now!");
 
 		if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-	    if(StartGame()) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been started by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+	    if(StartGame()) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Pursuits has been started by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		else SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Couldn't start the copchase! Is one already going on?");
 
 		LogInstant("Game", "Server", "%s Force game start attempt by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
@@ -48733,7 +48806,7 @@ CMD:game(playerid, const params[])
 
 		if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 	    ForceStopGame();
-		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been force-stopped by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Pursuits has been force-stopped by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		LogInstant("Game", "Server", "%s Force game stop attempt by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}	
 	else if(!strcmp(option, "stop"))
@@ -48741,7 +48814,7 @@ CMD:game(playerid, const params[])
 		if(gameStatus == 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot do this right now!");
 
 		if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
-	    if(StopGame(3)) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase has been stopped by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+	    if(StopGame(3)) SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Pursuits has been stopped by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		else SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Couldn't stop the copchase! Is one even started?");
 		LogInstant("Game", "Server", "%s Game stop attempt by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
@@ -48751,7 +48824,7 @@ CMD:game(playerid, const params[])
 		if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
 		if(!strcmp(par, "copchase"))
 		{
-			Dialog_Show(playerid, COPCHASE_PERCENT, DIALOG_STYLE_TABLIST_HEADERS, "{00c3ff}Copchase Team Percentage",
+			Dialog_Show(playerid, COPCHASE_PERCENT, DIALOG_STYLE_TABLIST_HEADERS, "{00c3ff}Pursuits Team Percentage",
 			"Percent Cops\tPercent Fugitives\n\
 			{ff0000}10.0\t{00c23a}90.0\n\
 			{ff4400}20.0\t{6fff00}80.0\n\
@@ -48787,12 +48860,12 @@ CMD:game(playerid, const params[])
 		if(gameDriveby)
 		{
 		    gameDriveby = false;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase drive-by has been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Pursuits drive-by has been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		}
 		else
 		{
 		    gameDriveby = true;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase drive-by has been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Pursuits drive-by has been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		}
 		LogInstant("Game", "Server", "%s Game driveby toggle (%d) by %s.", gameDriveby, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
@@ -48831,13 +48904,13 @@ CMD:game(playerid, const params[])
 		if(timeFrozen)
 		{
 		    timeFrozen = false;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase time has been resumed by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Pursuits time has been resumed by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
 			LogInstant("Game", "Server", "%s Timer resumed by %s.", PlayerName(playerid, true));
 		}
 		else
 		{
 		    timeFrozen = true;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase time has been paused by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Pursuits time has been paused by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));
 			LogInstant("Game", "Server", "%s Timer paused by %s.", PlayerName(playerid, true));
 		}
 	}
@@ -48849,13 +48922,13 @@ CMD:game(playerid, const params[])
 		{
 			admin_picked_RB = false;
 			AreRoadblocksOn = false;
-			SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase roadblocks have been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
+			SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Pursuits roadblocks have been disabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
 		}
 		else
 		{
 			admin_picked_RB = true;
 			AreRoadblocksOn = true;
-			SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Copchase roadblocks have been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
+			SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Pursuits roadblocks have been enabled by %s %s.", AdminLevelName(playerid, false), PlayerName(playerid, true)));	 
 		}*/
 	}
 	else
@@ -50031,7 +50104,7 @@ public antiAFKCheck(playerid)
 		{
 			cmd_lobby(playerid);
 			PlayerInfo[playerid][AutoJoin] = false;
-	    	SendClientMessageEx(playerid, COLOR_RED, "Autojoining Copchase DISABLED as you didn't move from spawn.");
+	    	SendClientMessageEx(playerid, COLOR_RED, "Autojoining Pursuits DISABLED as you didn't move from spawn.");
 			SendAdminMessage(sprintf("%s was detected to be AFK and has been sent to lobby.", PlayerName(playerid)));
 		}
 	}
@@ -50629,12 +50702,12 @@ CMD:autojoin(playerid, const params[])
 	if(PlayerInfo[playerid][AutoJoin] == false)
 	{
 	    PlayerInfo[playerid][AutoJoin] = true;
-	    SendClientMessageEx(playerid, COLOR_GREEN, "Autojoining Copchase ENABLED");
+	    SendClientMessageEx(playerid, COLOR_GREEN, "Autojoining Pursuits ENABLED");
 	}
 	else
 	{
 	    PlayerInfo[playerid][AutoJoin] = false;
-	    SendClientMessageEx(playerid, COLOR_RED, "Autojoining Copchase DISABLED");
+	    SendClientMessageEx(playerid, COLOR_RED, "Autojoining Pursuits DISABLED");
 	}
 	return 1;
 }
@@ -51901,7 +51974,7 @@ LoadVehiclesInfo()
 			V_DMG[vid][vDamage] = dmg;
 			V_DMG[vid][vPenetration] = penetration;
 		}
-		printf("[LS:CC] Successfully loaded vehicle info.");
+		printf("[SA:PP] Successfully loaded vehicle info.");
 	}
 	cache_delete(cache);
 	return 1;
@@ -52719,7 +52792,7 @@ ShowGameModifierDialog(playerid)
 	strcat(modsDialog, sprintf("{bfff47}Amogus Mode\t{ffffff}All players will have random Among Us skin.\t%s\n", GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{AD0000}Chaos Mode\t{ffffff}Minigun for everyone!\t%s", GameModifier[CHAOS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 
-	Dialog_Show(playerid, D_GAMEMODIFIER, DIALOG_STYLE_TABLIST_HEADERS, "{9999ff}Copchase Modifiers", modsDialog, "Toggle", "Exit");
+	Dialog_Show(playerid, D_GAMEMODIFIER, DIALOG_STYLE_TABLIST_HEADERS, "{9999ff}Pursuits Modifiers", modsDialog, "Toggle", "Exit");
 
 	return 1;
 }
@@ -52799,9 +52872,9 @@ CMD:bombdebug(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this command!");
 	new minmembers;
-	if(sscanf(params, "i", minmembers)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bombdebug [time in seconds] | USED TO ADJUST TIME BEFORE EXPLOSION IN BOMB SITUATION");
+	if(sscanf(params, "i", minmembers)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] bombdebug [time in seconds] | USED TO ADJUST TIME BEFORE EXPLOSION IN Explosive Diarrhea");
 	if(minmembers < 100) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Time must be 100 or higher!");
-	if(gameMap == GMAP_BOMBS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't do this while Bomb Situation is in progress!");
+	if(gameMap == GMAP_BOMBS) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't do this while Explosive Diarrhea is in progress!");
 
 	BOMB_TIME = minmembers;
 	SendAdminMessage(sprintf("Management %s has changed bomb time to %d.", PlayerName(playerid, true), minmembers), 5);
@@ -52911,8 +52984,8 @@ CMD:randomhostname(playerid)
 
 	if(!RandomHostnamesEnabled)
 	{
-		if(!GameModifier[HAPPY_HOURS]) SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
-		else SendRconCommand("hostname [0.3.DL] Los Santos Copchase - DOUBLE TOKENS!");
+		if(!GameModifier[HAPPY_HOURS]) SendRconCommand("hostname [0.3.DL] San Andreas Professional Police");
+		else SendRconCommand("hostname [0.3.DL] San Andreas Professional Police - DOUBLE TOKENS!");
 	}
 	return 1;
 }
@@ -53336,7 +53409,7 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	new update[2150];
 	format(update, 2150, "");
 
-	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s | Pg. 2 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t SA:PP %s | Pg. 2 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where shot tag re-appear before time in (/disguise).\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Improved the 'press H to toggle driveby' system quite a bit so it now puts you in the car more realistically.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where injury tag won't disappear after getting revived by STIM bullet.\n");
@@ -53382,7 +53455,7 @@ CMD:update(playerid)
     new update[2500];
     format(update, 2500, "");
 
-    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
+    strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t SA:PP %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed an error with new clans being created, you couldn't use all the clan features.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed an error where some players warns were changed, therefore all players warns has been reset to 0.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue where it allowed players to change their name above the SA:MP limited character size.\n");
@@ -53400,7 +53473,7 @@ CMD:update(playerid)
     strcat(update, sprintf("To be notified of new updates, please join our Discord {ffff00}%s.\n", SCRIPT_DISCORD));
     strcat(update, "Also, please report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned.\n");
 
-    Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}Los Santos Copchase {ffff00}%s", SCRIPT_VERSION), update, "Close", "");
+    Dialog_Show(playerid, UPDATE_LOGS, DIALOG_STYLE_MSGBOX, sprintf("{aaaaff}San Andreas Professional Police {ffff00}%s", SCRIPT_VERSION), update, "Close", "");
     return 1;
 }
 
@@ -56103,7 +56176,7 @@ CMD:email(playerid)
 	if(strcmp(PlayerInfo[playerid][Email], "N/A")) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} An e-mail is already linked to this account! {c9c9c9}(%s)", PlayerInfo[playerid][Email]);
 
 	new info[1024];
-	strcat(info, "{ffffff}With an e-mail address, the Los Santos Copchase staff team can easily confirm that you are the owner of your account!\n");
+	strcat(info, "{ffffff}With an e-mail address, the San Andreas Professional Police staff team can easily confirm that you are the owner of your account!\n");
 	strcat(info, "{ffffff}If you're about to enter an e-mail address, please enter a valid e-mail address because once you enter it, you can't change it.\n");
 	strcat(info, "{ffffff}Trolling with this command is {ff0000}BANNABLE{ffffff} so we advise you to follow the rules. Enter a valid e-mail address.");
 	Dialog_Show(playerid, EMAIL_INFO, DIALOG_STYLE_MSGBOX, "{ffff00}Entering your e-mail", info, "Understood", "Close");
@@ -56997,7 +57070,7 @@ CMD:rob(playerid){
 	SendClientMessageEx(playerid, -1, "/robcar -> Rob a police car if standing behind it.");
 	SendClientMessageEx(playerid, -1, "/steal -> Steal stuff from dead police officers.");
 	SendClientMessageEx(playerid, -1, "/view -> View the contents of a corpse to steal.");
-	SendClientMessageEx(playerid, -1, "/robbank -> Used in Bank Robbery event to rob bank, heist leader only.");
+	SendClientMessageEx(playerid, -1, "/robbank -> Used in Spark's Sextapes Heist event to rob bank, heist leader only.");
 
 	return 1;
 }
@@ -57397,7 +57470,7 @@ ShowActivityRewards(playerid)
 	new activityDialog[3000];
 	strcat(activityDialog, "\\c{ffa8f8}ACTIVITY REWARDS\n\n");
 	strcat(activityDialog, "\\c{ffff66}ABOUT\n");
-	strcat(activityDialog, "{ffffff}We want to reward LS-CC players who show extraordinary activity every day\n");
+	strcat(activityDialog, "{ffffff}We want to reward SA:PP players who show extraordinary activity every day\n");
 	strcat(activityDialog, "{ffffff}by giving them special rewards. This is why we implemented the {ffff00}activity rewards{ffffff} system.\n");
 	strcat(activityDialog, "{ffffff}Every day at a specific time all players will be rewarded for their daily activity. All players...\n");
 	strcat(activityDialog, "{ffffff}...are rewarded no matter if online or offline. {ff0000}NOTE:{ffffff} Rewards do NOT stack!\n");
@@ -57426,10 +57499,10 @@ TriggerActivityRewards()
 	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 500 tokens and 5 score as an activity reward!', `Tokens` = `Tokens` + 500, `Score` = `Score` + 5, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 60 AND `DailyMinutes` < 120");
 	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 1,250 tokens and 13 score as an activity reward!', `Tokens` = `Tokens` + 1250, `Score` = `Score` + 13, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 120 AND `DailyMinutes` < 180");
 	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 2,000 tokens and 18 score as an activity reward!', `Tokens` = `Tokens` + 2000, `Score` = `Score` + 18, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 180 AND `DailyMinutes` < 300");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 5,500 tokens and 25 score as an activity reward! Thanks for keeping LS-CC alive!', `Tokens` = `Tokens` + 5500, `Score` = `Score` + 25, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 300 AND `DailyMinutes` < 420");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 7,000 tokens and 35 score as an activity reward! Thanks for keeping LS-CC alive!', `Tokens` = `Tokens` + 7000, `Score` = `Score` + 35, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 420 AND `DailyMinutes` < 600");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 9,000 tokens and 50 score as an activity reward! Thanks for keeping LS-CC alive!', `Tokens` = `Tokens` + 9000, `Score` = `Score` + 50, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 600 AND `DailyMinutes` < 900");
-	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 13,000 tokens and 75 score as an activity reward! Thanks for keeping LS-CC alive!', `Tokens` = `Tokens` + 13000, `Score` = `Score` + 75, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 900 AND `DailyMinutes` < 1380");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 5,500 tokens and 25 score as an activity reward! Thanks for keeping SA:PP alive!', `Tokens` = `Tokens` + 5500, `Score` = `Score` + 25, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 300 AND `DailyMinutes` < 420");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 7,000 tokens and 35 score as an activity reward! Thanks for keeping SA:PP alive!', `Tokens` = `Tokens` + 7000, `Score` = `Score` + 35, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 420 AND `DailyMinutes` < 600");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 9,000 tokens and 50 score as an activity reward! Thanks for keeping SA:PP alive!', `Tokens` = `Tokens` + 9000, `Score` = `Score` + 50, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 600 AND `DailyMinutes` < 900");
+	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'You received 13,000 tokens and 75 score as an activity reward! Thanks for keeping SA:PP alive!', `Tokens` = `Tokens` + 13000, `Score` = `Score` + 75, `DailyMinutes` = 0 WHERE `DailyMinutes` >= 900 AND `DailyMinutes` < 1380");
 	mysql_tquery(Database, "UPDATE `Accounts` SET `MOTD` = 'Insane! You played for 23 hours and received 25,000 tokens and 250 score!', `Tokens` = `Tokens` + 25000, `Score` = `Score` + 250, `DailyMinutes` = 0 WHERE `DailyMinutes` > 1380");
 
 	/*		STAGE 2 - Rewarding Online Players		*/
@@ -57482,7 +57555,7 @@ TriggerActivityRewards()
 			case 1380..1440:
 			{
 				PlayerInfo[i][Tokens] += 25000, PlayerInfo[i][Score] += 250;
-				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} Thank you for keeping LS-CC alive! You've played over 23 hours today... crazy nigga!");
+				SendClientMessageEx(i, 0xFFA8F8FF, "[ACTIVITY]{ffffff} Thank you for keeping SA:PP alive! You've played over 23 hours today... crazy nigga!");
 				ShowPlayerRewards(i, "+25000 TOKENS~n~+250 SCORE");				
 			}
 		}
@@ -57670,7 +57743,7 @@ CMD:myfugchance(playerid)
 	if(sendTip)
 	{
 		if(PlayerInfo[playerid][Donator] == 0) SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} Tired of being a cop? Donators always have the advantage when it comes to fugitive chances. {c9c9c9}(ls-cc.info/donate)");
-		else SendClientMessageEx(playerid, COLOR_GREEN, ">> {ffffff}You are a donator & have have higher base chance to be fugitive. Thank you for supporting LS-CC. :)");
+		else SendClientMessageEx(playerid, COLOR_GREEN, ">> {ffffff}You are a donator & have have higher base chance to be fugitive. Thank you for supporting SA:PP. :)");
 	}
 	return 1;
 }
@@ -57691,7 +57764,7 @@ CMD:filecheck(playerid, const params[])
 	new target;
 	if(sscanf(params, "u", target)) return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] filecheck (ID/PartOfName)");
 	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target is not connected/logged in!");
-	if(PlayerInfo[target][UsingLauncher] == 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target is not using the LS-CC launcher!");
+	if(PlayerInfo[target][UsingLauncher] == 0) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Target is not using the SA:PP launcher!");
 	if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} nah, sorry fam");
 
 	SetPVarString(playerid, "FileCheckTarget", PlayerInfo[target][NameBeforeHide]);
@@ -57927,7 +58000,7 @@ CMD:cmds(playerid)
 	{
 		strcat(cmdStr, "\n\n"COLOR_ADMINCOMMAND"Administrator Commands can be found at '/acmds'\n");
    	}
-    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{0099FF}Los Santos Copchase", cmdStr, "Okay", "");
+    Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{0099FF}San Andreas Professional Police", cmdStr, "Okay", "");
 	return 1;
 }
 
@@ -59239,15 +59312,15 @@ CMD:mapinfo(playerid)
 		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You will spawn at the bank. One player will be the heist leader who must go to the safe and rob the bank (/robbank).\n");
 		strcat(dick, "{FFFFFF}One player will be selected to be the sniper. The rest are here to help the heist leader rob the bank and bring it to the hideout using\n");
 		strcat(dick, "{ffffff}the Burrito which will be waiting for them near the bank. Watch out, though! Cops are allowed to shoot you even if you don't shoot at them first!\n\n");
-		strcat(dick, "{9999FF}COPS:{ffffff} You will spawn at the Los Santos Docks. Your mission is to stop the bank robbery by neutralizing the heist leader.");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Bank Robbery", dick, "OK", "");
+		strcat(dick, "{9999FF}COPS:{ffffff} You will spawn at the Los Santos Docks. Your mission is to stop the Spark's Sextapes Heist by neutralizing the heist leader.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Spark's Sextapes Heist", dick, "OK", "");
 	}
 	else if(gameMap == GMAP_MANSION)
 	{
 		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You must defend yourself from the incoming wave of cops inside Madd Dogg's mansion.\n");
 		strcat(dick, "{9999FF}COPS:{ffffff} You will spend the first 30 seconds inside a plane. Then, you will be able to exit it.\n");
 		strcat(dick, "{ffffff}You will have to parachute on top of Madd Dogg's mansion, and then /enter through the main or back exit and clear the fugitives.\n");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Mansion Raid", dick, "OK", "");		
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Necrophiliac's Party", dick, "OK", "");		
 	}
 	else if(gameMap == GMAP_PRESIDENT)
 	{
@@ -59257,7 +59330,7 @@ CMD:mapinfo(playerid)
 		strcat(dick, "{ffffff}whilst making sure that the president is safe. Once you're at the destination, you'll have to wait a certain time there to win the game.\n\n");
 		strcat(dick, "{FFFF00}PRESIDENT:{ffffff} You'll spawn in your limousine. You will be armed with a small weapon to use in case of an emergency.\n");
 		strcat(dick, "{ffffff}It is recommended that you stay inside your armoured limousine and let your secret service do the job for you.");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Protect the President", dick, "OK", "");		
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Protect the Retard", dick, "OK", "");		
 	}
 	else if(gameMap == GMAP_BOMBS)
 	{
@@ -59265,7 +59338,7 @@ CMD:mapinfo(playerid)
 		strcat(dick, "{FFFFFF}Once you plant the charge, you must defend it until it blows up!\n\n");
 		strcat(dick, "{9999FF}MILITARY{ffffff} A group of terrorists planted a bomb on the ship! Your task is to head over there, and\n");
 		strcat(dick, "{ffffff}defuse the bomb before it blows up!");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Bomb Situation", dick, "OK", "");		
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Explosive Diarrhea", dick, "OK", "");		
 	}
 	else if(gameMap == GMAP_HOODDEF)
 	{
@@ -59274,14 +59347,14 @@ CMD:mapinfo(playerid)
 		strcat(dick, "{FFFFFF}Once they arrive, a timer of 130 seconds will start. You must eliminate all Ballas before the timer ends to protect your hood and win the game!\n\n");
 		strcat(dick, "{db40de}Ballas:{ffffff} Make your way to Grove Street which you're supposed to take over. Once you're near Grove Street, a timer will start.\n");
 		strcat(dick, "{FFFFFF}Once the timer reaches zero, you will take over the territory and win the game.");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Hood Defense", dick, "OK", "");		
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Monkey Fight", dick, "OK", "");		
 	}
 	else if(gameMap == GMAP_PABLOSATTAK){
-		strcat(dick, "{54ccff}MAFIA:{FFFFFF} The Mafia must make their way to Los Pablos island and wipe out all the cartel members in order to take it over.\n");
+		strcat(dick, "{54ccff}MAFIA:{FFFFFF} The Mafia must make their way to Los Niggos island and wipe out all the cartel members in order to take it over.\n");
 		strcat(dick, "{FFFFFF}They have to do it before the round ends, because then the cartel's backup arrives.\n");
-		strcat(dick, "{fff152e}CARTEL:{ffffff} The cartel must defend Los Pablos island from the Mafia until their backup arrives.\n");
+		strcat(dick, "{fff152e}CARTEL:{ffffff} The cartel must defend Los Niggos island from the Mafia until their backup arrives.\n");
 		strcat(dick, "{FFFFFF}They win the game by either killing all mobsters or surviving until round end.");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Los Pablos Attack", dick, "OK", "");			
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Los Niggos Attack", dick, "OK", "");			
 	}
 	return 1;
 }
@@ -59294,15 +59367,15 @@ CMD:nextmap(playerid)
 		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You will spawn at the bank. One player will be the heist leader who must go to the safe and rob the bank (/robbank).\n");
 		strcat(dick, "{FFFFFF}One player will be selected to be the sniper. The rest are here to help the heist leader rob the bank and bring it to the hideout using\n");
 		strcat(dick, "{ffffff}the Burrito which will be waiting for them near the bank. Watch out, though! Cops are allowed to shoot you even if you don't shoot at them first!\n\n");
-		strcat(dick, "{9999FF}COPS:{ffffff} You will spawn at the Los Santos Docks. Your mission is to stop the bank robbery by neutralizing the heist leader.");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Bank Robbery", dick, "OK", "");
+		strcat(dick, "{9999FF}COPS:{ffffff} You will spawn at the Los Santos Docks. Your mission is to stop the Spark's Sextapes Heist by neutralizing the heist leader.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Spark's Sextapes Heist", dick, "OK", "");
 	}
 	else if(nextGameMap == GMAP_MANSION)
 	{
 		strcat(dick, "{FF0000}FUGITIVES:{FFFFFF} You must defend yourself from the incoming wave of cops inside Madd Dogg's mansion.\n");
 		strcat(dick, "{9999FF}COPS:{ffffff} You will spend the first 30 seconds inside a plane. Then, you will be able to exit it.\n");
 		strcat(dick, "{ffffff}You will have to parachute on top of Madd Dogg's mansion, and then /enter through the main or back exit and clear the fugitives.\n");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Mansion Raid", dick, "OK", "");		
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Necrophiliac's Party", dick, "OK", "");		
 	}
 	else if(nextGameMap == GMAP_PRESIDENT)
 	{
@@ -59312,7 +59385,7 @@ CMD:nextmap(playerid)
 		strcat(dick, "{ffffff}whilst making sure that the president is safe. Once you're at the destination, you'll have to wait a certain time there to win the game.\n\n");
 		strcat(dick, "{FFFF00}PRESIDENT:{ffffff} You'll spawn in your limousine. You will be armed with a small weapon to use in case of an emergency.\n");
 		strcat(dick, "{ffffff}It is recommended that you stay inside your armoured limousine and let your secret service do the job for you.");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Protect the President", dick, "OK", "");		
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Protect the Retard", dick, "OK", "");		
 	}
 	else if(nextGameMap == GMAP_BOMBS)
 	{
@@ -59320,7 +59393,7 @@ CMD:nextmap(playerid)
 		strcat(dick, "{FFFFFF}Once you plant the charge, you must defend it until it blows up!\n\n");
 		strcat(dick, "{9999FF}MILITARY{ffffff} A group of terrorists planted a bomb on the ship! Your task is to head over there, and\n");
 		strcat(dick, "{ffffff}defuse the bomb before it blows up!");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Bomb Situation", dick, "OK", "");		
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Explosive Diarrhea", dick, "OK", "");		
 	}
 	else if(nextGameMap == GMAP_HOODDEF)
 	{
@@ -59329,14 +59402,14 @@ CMD:nextmap(playerid)
 		strcat(dick, "{FFFFFF}Once they arrive, a timer of 130 seconds will start. You must eliminate all Ballas before the timer ends to protect your hood and win the game!\n\n");
 		strcat(dick, "{db40de}Ballas:{ffffff} Make your way to Grove Street which you're supposed to take over. Once you're near Grove Street, a timer will start.\n");
 		strcat(dick, "{FFFFFF}Once the timer reaches zero, you will take over the territory and win the game.");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Hood Defense", dick, "OK", "");		
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Monkey Fight", dick, "OK", "");		
 	}
 	else if(gameMap == GMAP_PABLOSATTAK){
-		strcat(dick, "{54ccff}MAFIA:{FFFFFF} The Mafia must make their way to Los Pablos island and wipe out all the cartel members in order to take it over.\n");
+		strcat(dick, "{54ccff}MAFIA:{FFFFFF} The Mafia must make their way to Los Niggos island and wipe out all the cartel members in order to take it over.\n");
 		strcat(dick, "{FFFFFF}They have to do it before the round ends, because then the cartel's backup arrives.\n");
-		strcat(dick, "{fff152e}CARTEL:{ffffff} The cartel must defend Los Pablos island from the Mafia until their backup arrives.\n");
+		strcat(dick, "{fff152e}CARTEL:{ffffff} The cartel must defend Los Niggos island from the Mafia until their backup arrives.\n");
 		strcat(dick, "{FFFFFF}They win the game by either killing all mobsters or surviving until round end.");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Los Pablos Attack", dick, "OK", "");			
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Los Niggos Attack", dick, "OK", "");			
 	}
 	else
 	{
@@ -59345,7 +59418,7 @@ CMD:nextmap(playerid)
 		strcat(dick, "{9999FF}COPS:{ffffff} You must chase the fugitives and either arrest them, or neutralize them in case they attempt to shoot you.\n");		
 		strcat(dick, "{ffffff}You can pit their vehicle to get them off the road. You can also use tools such as (/tracker) which will allow you to track their vehicle.\n");
 		strcat(dick, "{ffffff}You can use the beanbag or taser (deploy by pressing Y or /taser) to help you apprehend suspects who haven't shot yet.");
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Copchase", dick, "OK", "");				
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Next game map - Pursuits", dick, "OK", "");				
 	}	
 	return 1;
 }
@@ -59416,7 +59489,7 @@ Dialog:REGISTER(playerid, response, listitem, inputtext[])
 	{
 	    new szStrN[512];
 	    format(szStrN, 512, "{009900}ERROR: Your password must be between 4-64 characters!\n{FFFFFF}Welcome %s!\n{FFFFFF}This account is {ff0000}NOT REGISTERED {FFFFFF}and in order to play here, you have to register an account.", PlayerName(playerid, true));
- 		Dialog_Show(playerid, REGISTER, DIALOG_STYLE_PASSWORD, "Register - Copchase", szStrN, "Register", "Quit");
+ 		Dialog_Show(playerid, REGISTER, DIALOG_STYLE_PASSWORD, "Register - Pursuits", szStrN, "Register", "Quit");
 		return 1;
 	}
 	new count = 0;
@@ -59477,6 +59550,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "Admin", PlayerInfo[playerid][Admin]);
 		cache_get_value_name_int(0, "Donator", PlayerInfo[playerid][Donator]);
 		cache_get_value_name_int(0, "Tokens", PlayerInfo[playerid][Tokens]);
+		PlayerInfo[playerid][Sperm] = floatround(PlayerInfo[playerid][Tokens]/50);
 		cache_get_value_name_int(0, "InteriorsRobbed", PlayerInfo[playerid][InteriorsRobbed]);
 		cache_get_value_name_int(0, "CarsRobbed", PlayerInfo[playerid][CarsRobbed]);
 		cache_get_value_name_int(0, "LobbySkin", PlayerInfo[playerid][LobbySkin]);
@@ -59779,7 +59853,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 	    }
         new szStrN[512];
     	format(szStrN, 512, "{FF0000}Invalid password! You have {990000}%d {FF0000}more tries!\n{FFFFFF}Welcome back %s!\n{FFFFFF}This account is {00ff33}REGISTERED {FFFFFF}and in order to play with this account, you have to login first.", 3-PlayerInfo[playerid][LoginTries], PlayerName(playerid, true));
-        Dialog_Show(playerid, LOGIN, DIALOG_STYLE_PASSWORD, "Login - Copchase", szStrN, "Login", "Quit");
+        Dialog_Show(playerid, LOGIN, DIALOG_STYLE_PASSWORD, "Login - Pursuits", szStrN, "Login", "Quit");
 	}
 	new Salted_Key[65];
 	SHA256_PassHash(inputtext, PlayerInfo[playerid][Salt], Salted_Key, 65);
@@ -59817,7 +59891,7 @@ Dialog:LOGIN(playerid, response, listitem, inputtext[])
 	    }
         new szStrN[512];
     	format(szStrN, 512, "{FF0000}Invalid password! You have {990000}%d {FF0000}more tries!\n{FFFFFF}Welcome back %s!\n{FFFFFF}This account is {00ff33}REGISTERED {FFFFFF}and in order to play with this account, you have to login first.", 3-PlayerInfo[playerid][LoginTries], PlayerName(playerid, true));
-        Dialog_Show(playerid, LOGIN, DIALOG_STYLE_PASSWORD, "Login - Copchase", szStrN, "Login", "Quit");
+        Dialog_Show(playerid, LOGIN, DIALOG_STYLE_PASSWORD, "Login - Pursuits", szStrN, "Login", "Quit");
 	}
     return 1; 
 }
