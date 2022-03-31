@@ -598,7 +598,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"SA:PP"
-#define SCRIPT_VERSION             			"5.8-R1"
+#define SCRIPT_VERSION             			"4.1.2-R7"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -22886,7 +22886,7 @@ CMD:spermshop(playerid, params[]){
 	strcat(strDlg, sprintf("Time Travel\t20 SPERM\n"));
 	Dialog_Show(playerid, SPERMSHOP, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}SPERM Shop", strDlg, "Buy", "Cancel");
 }
-Dialog:OFF_REMOVELASTRECORD(playerid, response, listitem, inputtext[])
+Dialog:SPERMSHOP(playerid, response, listitem, inputtext[])
 {
 	if(!response){
 		SendClientMessage(playerid, 0xFF6347FF, "Fuck you too, bitch nigga!");
@@ -22926,6 +22926,7 @@ Dialog:OFF_REMOVELASTRECORD(playerid, response, listitem, inputtext[])
 			return 1;
 		}
 	}
+	return 1;
 }
 
 CMD:setteam(playerid, const params[])
@@ -34661,7 +34662,11 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}		
 		}
 
-		if(bodypart == 9) PlayerShotsHeads[playerid]++;
+		if(bodypart == 9)
+		{
+			PlayerShotsHeads[playerid]++;
+			PlayerShotsHit[playerid]++;
+		}
 		
 		if(PlayerInfo[damagedid][inGame] == true)
 		{	
@@ -50471,7 +50476,7 @@ CMD:fakejoin(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
 
-	SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
+	SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s agrees NTA is gay.", PlayerNameEx(playerid, true)));
 	return 1;
 }
 
