@@ -127,10 +127,10 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -14645,7 +14645,7 @@ CMD:bodybag(playerid, const params[])
 
   		SetTimerEx("CompletePlayerBodybag", 5000, false, "ddi", targetCorpse, playerid,1);
 
-		Action(playerid, sprintf("starts zipping up a corpse into a bodybag.", CorpseData[targetCorpse][BodyName]));
+		Action(playerid, sprintf("starts zipping up a corpse into a bodybag and takes off his pants, shows his small dick.", CorpseData[targetCorpse][BodyName]));
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are now bodybagging a corpse. This will take 5 seconds.");		
 		return 1;
 	}
@@ -14742,9 +14742,9 @@ public CompletePlayerBodybag(target, playerid, iscorpse)
 						SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d arrests!", PlayerName(playerid, true), PlayerInfo[playerid][Arrests]);
 					}
 
-					SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has bodybagged Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(target, true)));
+					SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has fucked Fugitive %s's dead body, dispatch can't believe it!", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(target, true)));
 				
-					SendClientMessageEx(target, COLOR_USAGE, "You have been bodybagged and are now being returned to the lobby...");
+					SendClientMessageEx(target, COLOR_USAGE, "You have been impregnated while dead and are now being returned to the lobby...");
 				}
 				else 
 				{
@@ -14778,7 +14778,7 @@ public CompletePlayerBodybag(target, playerid, iscorpse)
 					UpdateCorpse(target);
 					GivePlayerTokens(playerid, 40);
 					ShowPlayerRewards(playerid, "+7 SCORE~n~+40 TOKENS~n~+1 ARRESTS", 4000);
-					SendClientMessageEx(playerid, COLOR_ACMD, "[>]{ffffff} You have bodybagged a corpse and received 40 tokens & 7 score as reward.");
+					SendClientMessageEx(playerid, COLOR_ACMD, "[>]{ffffff} You have put your sperm into a corpse and received 40 tokens & 7 score as reward. (+ psycho award)");
 					if(PlayerInfo[playerid][Arrests] % 15 == 0)
 					{
 						UnlockAchievementForPlayer(playerid, PlayerInfo[playerid][Arrests]*15, sprintf("~y~%d arrests!~n~~w~Reward: %d tokens.", PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Arrests]*15));
@@ -14919,7 +14919,7 @@ public CompletePlayerCuff(target, playerid)
 					SendClientMessageToAllEx(COLOR_YELLOW, "[ACHIEVEMENT]{ffffff} %s has unlocked achievement: {ffff00}%d arrests!", PlayerName(playerid, true), PlayerInfo[playerid][Arrests]);
 				}
 
-				SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has apprehended Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(target, true)));
+				SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has taken Fugitive %s into the sex house.", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(target, true)));
 				if(QuestContent[1] == QUEST_ARRESTS)
 				{
 					if(QuestInfo[playerid][Arrests] < 5)
@@ -24679,7 +24679,7 @@ public PlayerUpdateTimer(playerid)
 				}
 			}
 			//printf("%s derby: oo update 2", PlayerName(playerid, true));
-			foreach(new p : DerbyPlayers) SendClientMessageEx(p, COLOR_RED, "%s has been eliminated (Fell Off)", PlayerName(playerid, true));
+			foreach(new p : DerbyPlayers) SendClientMessageEx(p, COLOR_RED, "%s has been fucked up (Fell Off)", PlayerName(playerid, true));
 			//Iter_Remove(DerbyPlayers, playerid);
 			//printf("%s derby: oo update 3", PlayerName(playerid, true));
 			AC_SetPlayerHealth(playerid, 0.0);
@@ -32628,11 +32628,11 @@ StopGame(reason)
 		}
 		case 6:
 		{
-			if(gameMap == GMAP_BANKROB) SendClientMessageToAllEx(COLOR_GOLD, "The heist has failed. Robbers were detained");
-			else if(gameMap == GMAP_MANSION) SendClientMessageToAllEx(COLOR_DARKGREEN, "The law enforcement has successfully eliminated all barricaded fugitives.");
-			else if(gameMap == GMAP_PRESIDENT) SendClientMessageToAllEx(COLOR_DARKGREEN, "Secret service has detained all the fugitives.");
-			else if(gameMap == GMAP_BOMBS) SendClientMessageToAllEx(0xE6BD9EFF, "The military has detained all terrorists.");
-			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. Fugitives were detained successfully");
+			if(gameMap == GMAP_BANKROB) SendClientMessageToAllEx(COLOR_GOLD, "The heist has failed. Robbers were impregnated");
+			else if(gameMap == GMAP_MANSION) SendClientMessageToAllEx(COLOR_DARKGREEN, "The law enforcement has successfully REKT all barricaded fugitives (L).");
+			else if(gameMap == GMAP_PRESIDENT) SendClientMessageToAllEx(COLOR_DARKGREEN, "Secret service has impregnated all the fugitives.");
+			else if(gameMap == GMAP_BOMBS) SendClientMessageToAllEx(0xE6BD9EFF, "The military has impregnated all terrorists.");
+			else SendClientMessageToAllEx(COLOR_GOLD, "The copchase has ended. Fugitives were impregnated successfully");
 			foreach(new i : Cops)
 			{
 				IncreaseFugitiveChance(i, 2.0);
@@ -32811,7 +32811,7 @@ StopGame(reason)
 				}
 				else
 				{
-					SendClientMessageToAllEx(COLOR_GOLD, "Fugitives failed to stash the cash.");
+					SendClientMessageToAllEx(COLOR_GOLD, "Fugitives failed to run like pussies to their stash. (even gay Rushin can do it)");
 					foreach(new i : Cops)
 					{
 						IncreaseFugitiveChance(i, 2.0);
@@ -32823,7 +32823,7 @@ StopGame(reason)
 			}
 			else if(gameMap == GMAP_BOMBS)
 			{
-				SendClientMessageToAllEx(0xE6BD9EFF, "The military has eliminated all terrorists.");
+				SendClientMessageToAllEx(0xE6BD9EFF, "The military has fucked up all terrorists.");
 				foreach(new i : Cops)
 				{
 					IncreaseFugitiveChance(i, 2.0);
@@ -32834,7 +32834,7 @@ StopGame(reason)
 			}
 			else if(gameMap == GMAP_HOODDEF)
 			{
-				SendClientMessageToAllEx(COLOR_GOLD, "GSF has killed all the Ballas and has successfully defended their block.");
+				SendClientMessageToAllEx(COLOR_GOLD, "GSF has pwned all the Ballas and has successfully defended their block.");
 				foreach(new i : Cops)
 				{
 					IncreaseFugitiveChance(i, 2.0);
@@ -32845,7 +32845,7 @@ StopGame(reason)
 			}			
 			else if(gameMap == GMAP_PABLOSATTAK)
 			{
-				SendClientMessageToAllEx(COLOR_GOLD, "All mobsters were killed - Los Niggos island was successfully defended.");
+				SendClientMessageToAllEx(COLOR_GOLD, "All mobsters were smashed - Los Niggos island was successfully defended.");
 				foreach(new i : Cops)
 				{
 					IncreaseFugitiveChance(i, 2.0);
@@ -33422,7 +33422,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 				}
 			}
 			//printf("%s derby: opst update 2", PlayerName(playerid, true));
-			foreach(new p : DerbyPlayers) SendClientMessageEx(p, COLOR_RED, "%s has been eliminated (Exiting vehicle)", PlayerName(playerid, true));
+			foreach(new p : DerbyPlayers) SendClientMessageEx(p, COLOR_RED, "%s has been fucked up. (Exiting vehicle)", PlayerName(playerid, true));
 			//Iter_Remove(DerbyPlayers, playerid);
 			//printf("%s derby: opst update 3", PlayerName(playerid, true));
 			AC_SetPlayerHealth(playerid, 0.0);
@@ -35166,7 +35166,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					ShowPlayerRewards(playerid, sprintf("%d TOKENS", GameModifier[HAPPY_HOURS] == true ? floatround(PlayerInfo[damagedid][Bounty]/2) : PlayerInfo[damagedid][Bounty]), 3000);
 					SendClientMessageEx(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[damagedid][Bounty]);
 					PlayerInfo[damagedid][Bounty] = 0;
-					SendClientMessage(damagedid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
+					SendClientMessage(damagedid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been impregnanted (hope it's a girl so i can fuck too) and therefore you no longer have a bounty on your head.");
 					if(QuestContent[3] == QUEST_BOUNTY)
 					{
 						QuestInfo[playerid][CompleteBounty]++;
@@ -35187,10 +35187,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK) 
 					{
 						if(KillAssist[damagedid][0] == -1 || KillAssist[damagedid][0] == playerid)
-							SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed %s %s", PlayerName(playerid, true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true)));
+							SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has wrecked %s %s", PlayerName(playerid, true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true)));
 						else
 						{
-							SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitives %s and %s have killed %s %s", PlayerName(playerid, true), PlayerName(KillAssist[damagedid][0], true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true)));
+							SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitives %s and %s have owned %s %s", PlayerName(playerid, true), PlayerName(KillAssist[damagedid][0], true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true)));
 							PlayerInfo[KillAssist[damagedid][0]][Tokens] += 3;
 							PlayerInfo[KillAssist[damagedid][0]][Score] += 1;
 
@@ -35226,7 +35226,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 						QuestProgress[playerid][3]++;
 						if(QuestInfo[playerid][CopsKilled] == 4)
 						{
-							SendClientMessageEx(playerid, COLOR_YELLOW,  "[DAILY QUEST]{FFFFFF} Congratulations, you finished the cops killer quest and received 250 tokens.");
+							SendClientMessageEx(playerid, COLOR_YELLOW,  "[DAILY QUEST]{FFFFFF} Congratulations, you finished the cops fucker quest and received 250 tokens.");
 							PlayerInfo[playerid][Tokens] += 250;
 						}
 					}
@@ -35262,9 +35262,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					PlayerInfo[playerid][Tokens] -= 250;				
 					ShowPlayerRewards(playerid, sprintf("-250 TOKENS"), 3000, true);
-					SendClientMessageEx(playerid, COLOR_ACMD, "Watch your fire!{ffffff} You killed your teammate, %s, and were fined 500 tokens as punishment.", PlayerName(damagedid));
+					SendClientMessageEx(playerid, COLOR_ACMD, "Watch your fire!{ffffff} You stabbed your teammate, %s, in the back and were fined 500 tokens as punishment.", PlayerName(damagedid));
 					
-					SendClientMessageToAllEx(COLOR_ORANGERED, sprintf("Traitor %s has killed their teammate, %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
+					SendClientMessageToAllEx(COLOR_ORANGERED, sprintf("Traitor %s has walk out on their teammate, %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
 				}
 			}
 
@@ -35275,10 +35275,10 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK) 
 					{
 						if(KillAssist[damagedid][0] == -1 || KillAssist[damagedid][0] == playerid)
-							SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has killed Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(damagedid, true)));
+							SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has intercourse with Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(damagedid, true)));
 						else
 						{
-							SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s and their partner %s have killed Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(KillAssist[damagedid][0], true), PlayerName(damagedid, true)));
+							SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s and their partner %s had a gang-bang on Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(KillAssist[damagedid][0], true), PlayerName(damagedid, true)));
 							PlayerInfo[KillAssist[damagedid][0]][Tokens] += 3;
 							PlayerInfo[KillAssist[damagedid][0]][Score] += 1;
 
@@ -35339,7 +35339,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					{
 						if(HoldingBomb[damagedid] == true && !BombPlanted)
 						{
-							SendClientMessageToAllEx(COLOR_GOLD, "The bomb holder, %s, was killed by the military!", PlayerName(damagedid, true));
+							SendClientMessageToAllEx(COLOR_GOLD, "The bomb holder, %s, was raped by the military!", PlayerName(damagedid, true));
 							StopGame(0);
 						}
 					}
@@ -35348,15 +35348,15 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					PlayerInfo[playerid][Tokens] -= 250;				
 					ShowPlayerRewards(playerid, sprintf("-250 TOKENS"), 3000, true);
-					SendClientMessageEx(playerid, COLOR_ACMD, "Watch your fire!{ffffff} You killed your teammate, %s, and were fined 500 tokens as punishment.", PlayerName(damagedid));
+					SendClientMessageEx(playerid, COLOR_ACMD, "Watch your fire!{ffffff} You demolished your teammate, %s, and were fined 500 tokens as punishment.", PlayerName(damagedid));
 					
-					SendClientMessageToAllEx(COLOR_ORANGERED, sprintf("Traitor %s has killed their teammate, %s", PlayerName(playerid, true), PlayerName(damagedid, true)));
+					SendClientMessageToAllEx(COLOR_ORANGERED, sprintf("Traitor %s has stabbed their teammate, %s, in the back.", PlayerName(playerid, true), PlayerName(damagedid, true)));
 							
 					if(gameMap == GMAP_BOMBS)
 					{
 						if(HoldingBomb[damagedid] == true && !BombPlanted)
 						{
-							SendClientMessageToAllEx(COLOR_GOLD, "The bomb holder, %s, was killed by an undercover agent!", PlayerName(damagedid, true));
+							SendClientMessageToAllEx(COLOR_GOLD, "The bomb holder, %s, was raped by an undercover agent!", PlayerName(damagedid, true));
 							StopGame(0);
 						}
 					}
@@ -39013,7 +39013,7 @@ public killSnitch(i)
 		if(!IsPlayerInRangeOfPoint(i, 110.0, 2490.8967,-1668.5658,13.3438))
 		{
 			AC_SetPlayerHealth(i, 0.0);
-			SendClientMessage(i, COLOR_RED, "You were killed because you left Grove Street!!!");
+			SendClientMessage(i, COLOR_RED, "You were sent to the Sex House because you left Grove Street!!!");
 			IsOutOfTerritory[i] = false;
 		}
 		else
@@ -39026,7 +39026,7 @@ public killSnitch(i)
 		if(!IsPlayerInRangeOfPoint(i, 105.0, 2490.8967,-1668.5658,13.3438))
 		{
 			AC_SetPlayerHealth(i, 0.0);
-			SendClientMessage(i, COLOR_RED, "You were killed because you left Grove Street!!!");
+			SendClientMessage(i, COLOR_RED, "You were sent to the Sex House because you left Grove Street!!!");
 			IsOutOfTerritory[i] = false;
 		}
 		else
@@ -39062,7 +39062,7 @@ public HoodTakeover()
 					if(!IsPlayerInRangeOfPoint(i, 105.0, 2490.8967,-1668.5658,13.3438) && BallasEnteredGrove[i] == false)
 					{
 						AC_SetPlayerHealth(i, 0.0);
-						SendClientMessage(i, COLOR_RED, "You didn't reach Grove Street in time and have been killed!");
+						SendClientMessage(i, COLOR_RED, "You didn't reach Grove Street in time and have been fooled!");
 					}
 				
 				}
@@ -39107,7 +39107,7 @@ public HoodDefenseHandler()
 			{
 				if(!IsPlayerTurk[check])
 				{
-					SendClientMessage(check, COLOR_ACMD, "You are not allowed to leave Grove Street! Go back or you will be killed! {ffff00}(12 SECONDS)");
+					SendClientMessage(check, COLOR_ACMD, "You are not allowed to leave Grove Street! Go back or you will be screwed! {ffff00}(12 SECONDS)");
 				}
 				else
 				{
@@ -39130,7 +39130,7 @@ public HoodDefenseHandler()
 			{
 				if(!IsPlayerTurk[check])
 				{
-					SendClientMessage(check, COLOR_ACMD, "You are too far! Go back to Grove Street or you will be killed! {ffff00}(12 SECONDS)");
+					SendClientMessage(check, COLOR_ACMD, "You are too far! Go back to Grove Street or you will be annihiliated! {ffff00}(12 SECONDS)");
 				}
 				else
 				{
@@ -42446,18 +42446,18 @@ public OnPlayerDeath(playerid, killerid, reason)
 				playerid = pid;
 				killerid = kid;
 				foreach(new i : CustomEventPlayers){ 
-					SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has been killed by %s.", PlayerName(playerid), PlayerName(killerid));
+					SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has been owned by %s.", PlayerName(playerid), PlayerName(killerid));
 				}
-				SendClientMessageEx(playerid, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}You were killed by %s.", PlayerName(killerid));
+				SendClientMessageEx(playerid, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}You were pwned by %s.", PlayerName(killerid));
 				SendDeathMessage(killerid, playerid, reason);
 			}
 			else{
 				playerid = pid;
 				killerid = kid;	
 				foreach(new i : CustomEventPlayers){ 
-					SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has died.", PlayerName(playerid));
+					SendClientMessageEx(i, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}%s has got fucked.", PlayerName(playerid));
 				}
-				SendClientMessage(playerid, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}You died and were removed.");
+				SendClientMessage(playerid, COLOR_YELLOW, "[CUSTOM EVENT] {ffffff}You got pregnant and were removed.");
 				SendDeathMessage(playerid, playerid, reason);			
 			}
 			playerid = pid;
@@ -42719,7 +42719,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 		if(inDM[playerid] > -1 && inDM[killerid] > -1)
 		{
 			new deathText[70];
-			format(deathText, sizeof(deathText), "~w~You have been killed by ~r~%s (%d) ~w~!", PlayerName(killerid), killerid);
+			format(deathText, sizeof(deathText), "~w~You have been fucked by ~r~%s (%d) ~w~!", PlayerName(killerid), killerid);
 			GameTextForPlayer(playerid, deathText, 3500, 4);
 
 			new bool:hitmarkerDisplay = false, hitmarkerType = 0;
@@ -42751,7 +42751,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 
 			ShowPlayerRewards(killerid, "+0.03% FUG. CHANCE", 1500);
 			IncreaseFugitiveChance(killerid, 0.03);
-			SendClientMessageEx(killerid, COLOR_GREEN, "[KILL] You killed player %s!", PlayerName(playerid, true));
+			SendClientMessageEx(killerid, COLOR_GREEN, "[KILL] You put a sperm in player %s's butt!", PlayerName(playerid, true));
 			if(QuestContent[2] == QUEST_DMKILLS)
 			{
 				if(QuestInfo[killerid][DMKills] < 20)
@@ -42963,7 +42963,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 				ShowPlayerRewards(killerid, sprintf("+%d TOKENS", GameModifier[HAPPY_HOURS] == true ? floatround(PlayerInfo[playerid][Bounty]/2) : PlayerInfo[playerid][Bounty]), 3000);
 				SendClientMessageEx(killerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have claimed the {ffff00}%d token{ffffff} bounty this player had on their head!", PlayerInfo[playerid][Bounty]);
 				PlayerInfo[playerid][Bounty] = 0;
-				SendClientMessage(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been killed and therefore you no longer have a bounty on your head.");
+				SendClientMessage(playerid, COLOR_GREEN, "[BOUNTY]{ffffff} You have been fucked up and therefore you no longer have a bounty on your head.");
 			}
 		}
 
@@ -44014,7 +44014,7 @@ public TimeUpdate()
 					AC_SetPlayerHealth(p, 0.0);
 					SetPlayerVirtualWorld(p, 1);
 					SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for around 30 seconds and have been removed from the game!");
-					foreach(new n : Player) SendClientMessageEx(n, COLOR_ACMD, "%s has been eliminated from the game (AFK)", PlayerName(p, true));
+					foreach(new n : Player) SendClientMessageEx(n, COLOR_ACMD, "%s has been sent to Gulag. (AFK)", PlayerName(p, true));
 					new spawnLoc = random(2);
 					SetSpawnInfo(p, 0, PlayerInfo[p][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 					SpawnPlayer(p);
@@ -44052,7 +44052,7 @@ public TimeUpdate()
 					AC_SetPlayerHealth(p, 0.0);
 					SetPlayerVirtualWorld(p, 1);
 					SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}You have been AFK for around 30 seconds and have been removed from the game!");
-					foreach(new n : Player) SendClientMessageEx(n, COLOR_ACMD, "%s has been eliminated from the game (AFK)", PlayerName(p, true));
+					foreach(new n : Player) SendClientMessageEx(n, COLOR_ACMD, "%s has been sent to the Gulag. (AFK)", PlayerName(p, true));
 					new spawnLoc = random(2);
 					SetSpawnInfo(p, 0, PlayerInfo[p][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 					SpawnPlayer(p);
@@ -58403,7 +58403,7 @@ public OnVehicleDeath(vehicleid, killerid)
 					if(Iter_Contains(DerbyPlayers, p))
 					{
 						//printf("%s derby: death by veh destroy", PlayerName(p, true));
-						foreach(new n : DerbyPlayers) SendClientMessageEx(n, COLOR_RED, "%s has been eliminated (Vehicle Destroyed)", PlayerName(p, true));
+						foreach(new n : DerbyPlayers) SendClientMessageEx(n, COLOR_RED, "%s has been fucked up (Vehicle Destroyed)", PlayerName(p, true));
 						
 						DestroyVehicle(vehicleid);
 						//printf("%s derby: death by veh des mid", PlayerName(p, true));
