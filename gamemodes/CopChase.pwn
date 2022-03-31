@@ -18685,7 +18685,7 @@ public OnPlayerConnect(playerid)
 	PlayerTextDrawFont(playerid, TokenDisplayTD[playerid][1], 1);
 	PlayerTextDrawSetProportional(playerid, TokenDisplayTD[playerid][1], 1);
 
-	TokenDisplayTD[playerid][2] = CreatePlayerTextDraw(playerid, 608.666992, 141.474113, "SPERM: 1250");
+	TokenDisplayTD[playerid][2] = CreatePlayerTextDraw(playerid, 608.666992, 131.474113, "SPERM: 1250");
 	PlayerTextDrawLetterSize(playerid, TokenDisplayTD[playerid][2], 0.400000, 2.000000);
 	PlayerTextDrawTextSize(playerid, TokenDisplayTD[playerid][2], 13.000000, 0.000000);
 	PlayerTextDrawAlignment(playerid, TokenDisplayTD[playerid][2], 3);
