@@ -12892,7 +12892,7 @@ public OnGameModeInit()
 
 	// MVP TEXTDRAWS
 	MVP_TD[0] = TextDrawCreate(313.333282, 17.337039, "MOST VALUABLE PEDOPHILE:");
-	TextDrawLetterSize(MVP_TD[0], 0.340000, 1.000000);
+	TextDrawLetterSize(MVP_TD[0], 0.400000, 1.600000);
 	TextDrawTextSize(MVP_TD[0], 0.000000, 190.000000);
 	TextDrawAlignment(MVP_TD[0], 2);
 	TextDrawColor(MVP_TD[0], -858980353);
@@ -13144,7 +13144,7 @@ public OnGameModeInit()
 	TextDrawFont(LSCC_Intro[3], 0);
 	TextDrawSetProportional(LSCC_Intro[3], 1);	
  
-	LSCCGameTD[0] = TextDrawCreate(530.999572, 379.985168, "SA");
+	LSCCGameTD[0] = TextDrawCreate(530.999572, 379.985168, "Los");
 	TextDrawLetterSize(LSCCGameTD[0], 0.505333, 1.998221);
 	TextDrawAlignment(LSCCGameTD[0], 1);
 	TextDrawColor(LSCCGameTD[0], -1);
@@ -13155,7 +13155,7 @@ public OnGameModeInit()
 	TextDrawSetProportional(LSCCGameTD[0], 1);
 	TextDrawSetShadow(LSCCGameTD[0], 0);
 
-	LSCCGameTD[1] = TextDrawCreate(560.999633, 383.718688, "Professional");
+	LSCCGameTD[1] = TextDrawCreate(560.999633, 383.718688, "Santos");
 	TextDrawLetterSize(LSCCGameTD[1], 0.552331, 1.636888);
 	TextDrawAlignment(LSCCGameTD[1], 1);
 	TextDrawColor(LSCCGameTD[1], -1);
@@ -13166,7 +13166,7 @@ public OnGameModeInit()
 	TextDrawSetProportional(LSCCGameTD[1], 1);
 	TextDrawSetShadow(LSCCGameTD[1], 0);
 
-	LSCCGameTD[3] = TextDrawCreate(549.733825, 396.259063, "Police");
+	LSCCGameTD[3] = TextDrawCreate(549.733825, 396.259063, "Pursuits");
 	TextDrawLetterSize(LSCCGameTD[3], 0.400000, 1.600000);
 	TextDrawAlignment(LSCCGameTD[3], 1);
 	TextDrawColor(LSCCGameTD[3], 8454143);
@@ -13775,7 +13775,7 @@ CMD:fix(playerid, const params[])
 
 			if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not spawned.");
 			if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not in any vehicle.");
-			if(PlayerInfo[playerid][hasShot] == true && PlayerInfo[playerid][currentTeam] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use fix while you have rape tag!");
+			if(PlayerInfo[playerid][hasShot] == true && PlayerInfo[playerid][currentTeam] == 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use fix while you have shot tag!");
 
 			//Players cannot /fix while enemy is close to them.
 			/*new Float:donorPos[3];
@@ -13808,7 +13808,7 @@ CMD:fix(playerid, const params[])
 					{
 						if(PlayerInfo[f][hasShot] == true)
 						{
-							return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} One or more of your vehicle's occupants have the rape tag! You can't /fix it right now.");
+							return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} One or more of your vehicle's occupants have the shot tag! You can't /fix it right now.");
 						}
 					}
 				}
@@ -20867,7 +20867,7 @@ public PlayerActionTimer(playerid, action_type, target)
 								SetPlayerChatBubble(target, "(( PLAYER HAS BEEN REVIVED ))", COLOR_YELLOW, 20.0, 3000);	
 								Update3DTextLabelText(PlayerInfo[target][injuryTag], COLOR_GOLD, " "); 
 								if(PlayerInfo[target][hasShot]){ 
-									Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, "(( PLAYER HAS RAPED ))"); 
+									Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))"); 
 								}
 								ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
 								foreach(new i : Player)
@@ -22908,7 +22908,6 @@ Dialog:SPERMSHOP(playerid, response, listitem, inputtext[])
 		case 2:{
 			PlayerInfo[playerid][Sperm] -= 15;
 			PlayAudioStreamForPlayer(playerid, "https://www.iradeo.com/stream/160784.pls");
-			SetPlayerSkin(playerid, 20161);
 			SendClientMessageEx(playerid, 0xFF6347FF, "[>] {ffffff}yeah that's some thug ass right there");
 			return 1;
 		}
@@ -24253,7 +24252,7 @@ public PlayerUpdateTimer(playerid)
 
 				if(engine == 1){
 					SetPlayerShot(playerid, "Attempted boat escape");
-					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat too long and now have the rape tag!");	
+					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat too long and now have the shot tag!");	
 				}
 			}
 		}
@@ -24619,7 +24618,7 @@ public PlayerUpdateTimer(playerid)
 				if(PlayerInfo[playerid][Disguised] == false)
 				{
 					if(!HideAllLabels){
-						Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS RAPED ))");
+						Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
 					}
 					else Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 				}
@@ -24803,7 +24802,7 @@ public OnPlayerStartSwimming(playerid)
 	{
 		SwimTimer[playerid] = SetTimerEx("shotTagForSwimming", 15000, false, "i", playerid);
 		swimTimerStarted[playerid] = true;
-		SendClientMessageEx(playerid, COLOR_ACMD, "[NO-OLYMPIC-SWIM]{ffffff} You have 15 seconds to get back on land or you will get the rape tag!");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[NO-OLYMPIC-SWIM]{ffffff} You have 15 seconds to get back on land or you will get the shot tag!");
 	}
 	return 1;
 }
@@ -24844,7 +24843,7 @@ public shotTagForSwimming(playerid)
 
 		if(PlayerInfo[playerid][hasShot] == false)
 		{
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have been in the water for too long, you have the rape tag now.");
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have been in the water for too long, you have the shot tag now.");
 			SetPlayerShot(playerid, "Aiding armed suspects");
 			KillTimer(SwimTimer[playerid]);
 			swimTimerStarted[playerid] = false;
@@ -33202,13 +33201,13 @@ public GiveBoatShotTag(playerid, car){
 
 	if(GetPlayerVehicleID(playerid) == car){
 		SetPlayerShot(playerid, "Attempted boat escape");
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat for 5+ seconds and now have the rape tag!");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat for 5+ seconds and now have the shot tag!");
 	}
 	else{
 		surfcar = GetPlayerSurfingVehicleID(playerid);
 		if(surfcar == car){
 			SetPlayerShot(playerid, "Attempted boat escape");
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat for 5+ seconds and now have the rape tag!");			
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat for 5+ seconds and now have the shot tag!");			
 		}
 	}
 	SetPlayerColor(playerid, COLOR_FUGITIVE);
@@ -33225,7 +33224,7 @@ public GiveBoatShotTag(playerid, car){
 			surfcar = GetPlayerSurfingVehicleID(f);
 			if(surfcar == car){
 				SetPlayerShot(playerid, "Attempted boat escape");
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat for 5+ seconds and now have the rape tag!");					
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You stayed on the boat for 5+ seconds and now have the shot tag!");					
 			}
 		}
 	}
@@ -33303,8 +33302,8 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 			if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][hasShot] == false)
 			{				
 				SetTimerEx("GiveBoatShotTag", 5000, false, "ii", playerid, vid);
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You will receive rape tag unless you get off the boat in 5 seconds!");
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Note: Even standing on the boat will give you rape tag, you MUST get off.");
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You will receive shot tag unless you get off the boat in 5 seconds!");
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Note: Even standing on the boat will give you shot tag, you MUST get off.");
 			}
 			/*if((PlayerInfo[playerid][Donator] == 0 && PlayerInfo[playerid][currentTeam] == 2) || gameMap == GMAP_PRESIDENT)
 			{
@@ -33316,7 +33315,7 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 			}
 			if(PlayerInfo[playerid][currentTeam] == 2 && PlayerInfo[playerid][Donator] > 0)
 			{				
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are trying to escape by boat and have the rape tag now!");
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are trying to escape by boat and have the shot tag now!");
 				SetPlayerShot(playerid, "Aiding armed suspects");
 			}*/
 		}
@@ -35570,7 +35569,7 @@ SetPlayerShot(playerid, typeOrWeapon[])
 	if(gameMap != GMAP_HOODDEF && gameMap != GMAP_MANSION && gameMap != GMAP_BOMBS && gameMap != GMAP_PABLOSATTAK)
 	{
 		if(!HideAllLabels){
-			Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS RAPED ))");
+			Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
 		}
 		else Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 		Attach3DTextLabelToPlayer(PlayerInfo[playerid][hasShotTag], playerid, 0.0, 0.0, 0.55);
@@ -38993,7 +38992,7 @@ public SpawnHD()
 			//SetPlayerPos(i, mapFugitiveLocations[9][pos][0] + random(2), mapFugitiveLocations[9][pos][1], mapFugitiveLocations[9][pos][2] + 0.3);
 			//SetPlayerFacingAngle(i, mapFugitiveLocations[9][pos][3]);
 			TogglePlayerControllable(i, true);
-			SetPlayerShot(i, "RAPE TAG");	
+			SetPlayerShot(i, "SHOT TAG");	
 			GiveFugitiveWeapons(i);			
 		}
 	}
@@ -39439,7 +39438,7 @@ public reEnableCols()
 					PlayerTextDrawHide(playerid, StartingText[playerid]);
 				}
 
-				PlayerTextDrawSetString(playerid, StartingText[playerid], "~r~Touching Enabled!");
+				PlayerTextDrawSetString(playerid, StartingText[playerid], "~r~Collisions Enabled!");
 			}
 			else
 			{
@@ -39448,7 +39447,7 @@ public reEnableCols()
 					PlayerTextDrawShow(playerid, StartingText[playerid]);
 					if(CollisionCount < 10)
 					{
-						PlayerTextDrawSetString(playerid, StartingText[playerid], sprintf("~w~Uncuck in ~%s~%d~w~.", 
+						PlayerTextDrawSetString(playerid, StartingText[playerid], sprintf("~w~Unfreeze in ~%s~%d~w~.", 
 						(CollisionCount > 6 ? "g" : "y"), 10-CollisionCount));
 					}
 					else
@@ -39459,7 +39458,7 @@ public reEnableCols()
 							if(joinCCFrozen[playerid])	TogglePlayerControllable(playerid, true);
 						}
 
-						PlayerTextDrawSetString(playerid, StartingText[playerid], sprintf("~w~Touching enable in ~%s~%d~w~.", 
+						PlayerTextDrawSetString(playerid, StartingText[playerid], sprintf("~w~Collisions enable in ~%s~%d~w~.", 
 						(CollisionCount > 20 ? "r" : "g"), 30-CollisionCount));
 					}
 				}
@@ -39477,7 +39476,7 @@ public reEnableCols()
 			{
 				RepairVehicle(gv);
 			}
-			SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}All game vehicles have been fixed and touching has been enabled again.");
+			SendClientMessageToAllEx(COLOR_ACMD, "[!] {FFFFFF}All game vehicles have been fixed and collision has been enabled again.");
 		}
 	}
 	return 1;
@@ -39614,7 +39613,7 @@ CMD:firstshooter(playerid)
 forward StimShotRevive(hitid);
 public StimShotRevive(hitid)
 {
-	if(PlayerInfo[hitid][inGame] == false) return SendClientMessageEx(hitid, COLOR_ACMD, "[!]{ffffff} You are no longer in pursuits and couldn't be revived!");
+	if(PlayerInfo[hitid][inGame] == false) return SendClientMessageEx(hitid, COLOR_ACMD, "[!]{ffffff} You are no longer in cop chase and couldn't be revived!");
 	if(playerWounded[hitid] != 1) return SendClientMessageEx(hitid, COLOR_ACMD, "[!]{ffffff} You are no longer wounded and can't be revived!");
 
 	selfRevive(hitid, false);
@@ -44090,7 +44089,7 @@ public TimeUpdate()
 					{
 						if(PlayerInfo[p][hasShot] == false)
 						{
-							SendClientMessageEx(p, COLOR_GREEN, "TIP:{ffffff} At 60 percent of the game you will get rape tag!");
+							SendClientMessageEx(p, COLOR_GREEN, "TIP:{ffffff} At 60 percent of the game you will get shot tag!");
 							SendClientMessageEx(p, COLOR_GREEN, "It is suggested that you barricade yourself in an interior and defend yourself.");
 						}
 					}
@@ -44103,9 +44102,9 @@ public TimeUpdate()
 				{
 					if(PlayerInfo[p][hasShot] == false)
 					{
-						GameTextForPlayer(p, "~w~YOU HAVE THE ~r~~h~rape tag", 3000, 4);
+						GameTextForPlayer(p, "~w~YOU HAVE THE ~r~~h~SHOT TAG", 3000, 4);
 						SetPlayerShot(p, "Aiding Armed Suspects");
-						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}More than 60 percent of the time has elapsed, you have the rape tag now.");
+						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}More than 60 percent of the time has elapsed, you have the shot tag now.");
 					}
 					if(WantedLevel[p] < 5) SetWantedLevel(p, 5);
 				}
@@ -44116,7 +44115,7 @@ public TimeUpdate()
 				{
 					if(PlayerInfo[p][hasShot] == false)
 					{
-						SendClientMessageEx(p, COLOR_GREEN, "TIP:{ffffff} At 35 percent of the game you will get rape tag!");
+						SendClientMessageEx(p, COLOR_GREEN, "TIP:{ffffff} At 35 percent of the game you will get shot tag!");
 					}
 				}	
 			}
@@ -44127,7 +44126,7 @@ public TimeUpdate()
 					if(PlayerInfo[p][hasShot] == false)
 					{
 						SetPlayerShot(p, "Attempted Assault on a Government Employee");
-						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}35 percent of the time has elapsed, you have the rape tag now.");
+						SendClientMessageEx(p, COLOR_ACMD, "[!] {FFFFFF}35 percent of the time has elapsed, you have the shot tag now.");
 					}
 				}
 			}			
@@ -44213,9 +44212,9 @@ public TimeUpdate()
 				if(getTimeToDisplay() > 0 && gameStatus == 1)
 				{
 					if(getTimeToDisplay() != 1)
-						SendClientMessageToAllEx(0x9999FFFF, "[PURSUITS]{BBBBFF} The round will end in {ffff00}%d{BBBBFF} minutes!", getTimeToDisplay());
+						SendClientMessageToAllEx(0x9999FFFF, "[COP CHASE]{BBBBFF} The round will end in {ffff00}%d{BBBBFF} minutes!", getTimeToDisplay());
 					else{
-						SendClientMessageToAllEx(0x9999FFFF, "[PURSUITS]{BBBBFF} The round will end in {ffff00}less than a minute{BBBBFF}!", getTimeToDisplay());
+						SendClientMessageToAllEx(0x9999FFFF, "[COP CHASE]{BBBBFF} The round will end in {ffff00}less than a minute{BBBBFF}!", getTimeToDisplay());
 					}
 				}
 
@@ -44961,7 +44960,7 @@ CMD:report(playerid, const params[])
 	{
 		if(PlayerInfo[i][Admin] > 0) cnt++;
 	}	
-	if(cnt == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No admins are currently online! If it's urgent, please use {ffff00}download hacks and fuck the boy up{ffffff}.");
+	if(cnt == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} No admins are currently online! If it's urgent, please use {ffff00}/dcpm{ffffff}.");
 	new bool:cangoon = true;
 	new RID;
 	for(new i = 0 ; i < MAX_REPORTS ; i++)
@@ -44973,7 +44972,7 @@ CMD:report(playerid, const params[])
 			break;
 		}
 	}
-	if(!cangoon) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have a pending snitch (RID:%d)! Use /cancelreport to cancel it first.", RID);
+	if(!cangoon) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You have a pending report (RID:%d)! Use /cancelreport to cancel it first.", RID);
 	
 	ReportHandledBy[playerid] = -1;
 	NumberOfReports++;
@@ -44986,7 +44985,7 @@ CMD:report(playerid, const params[])
 	new msgFrmt[512];
 	format(msgFrmt, 512, "{FFD70F}%s(%d)'s report on %s(%d): %s {9c9c9c}(/reports, RID:%d)", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason, playerid);
 	SendAdminMessage(msgFrmt, 1);
-	SendClientMessageEx(playerid, 0x7EA8DEFF, "Thank you for snitching. You are %d in the queue to get shanked.", NumberOfReports);
+	SendClientMessageEx(playerid, 0x7EA8DEFF, "Thank you for your report. Your report ID is %d", NumberOfReports);
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, ":bangbang: **%s (%d) reported %s (%d): %s**", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason);
 	#endif
@@ -48697,13 +48696,13 @@ CMD:serveroptions(playerid, const params[])
 		if(SlowOOC == 0)
 	    {
 	    	SlowOOC = 1;
-	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("[COCK] Slow Mode has been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("[OOC] Slow Mode has been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 			LogInstant("Server Options", "Server", "Slow OOC Mode enabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    else
 	    {
 			SlowOOC = 0;
-	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("[COCK] Slow Mode has been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+	    	SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("[OOC] Slow Mode has been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	   		LogInstant("Server Options", "Server", "Slow OOC Mode disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
@@ -48880,12 +48879,12 @@ CMD:game(playerid, const params[])
 		if(OOC)
 		{
 		    OOC = false;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("COCK chat has been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat has been disabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		}
 		else
 		{
 		    OOC = true;
-		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("COCK chat has been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		    SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("OOC chat has been enabled by %s %s.", AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 		}
 		LogInstant("Game", "Server", "%s OOC toggle (%d) by %s.", OOC, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
@@ -49207,7 +49206,7 @@ CMD:spec(playerid, const params[])
 			}
 		}
 
-		if(SpecPlayer[playerid][PutBack]) SendClientMessageEx(playerid, COLOR_ACMD, "[>]{c9c9c9} You are being put back into the pursuit, please wait...");
+		if(SpecPlayer[playerid][PutBack]) SendClientMessageEx(playerid, COLOR_ACMD, "[>]{c9c9c9} You are being put back into the cop chase, please wait...");
 		return 1;
 	}
 
@@ -49317,7 +49316,7 @@ CMD:forcespecoff(playerid, const params[])
 		}
 	}
 
-	if(SpecPlayer[target][PutBack]) SendClientMessageEx(playerid, COLOR_ACMD, "[>]{c9c9c9} You are being put back into the pursuit, please wait...");
+	if(SpecPlayer[target][PutBack]) SendClientMessageEx(playerid, COLOR_ACMD, "[>]{c9c9c9} You are being put back into the cop chase, please wait...");
 	return 1;
 }
 
@@ -49591,7 +49590,7 @@ CMD:o(playerid, const params[])
     if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && strcmp(CustomDonorTag[playerid], "null"))    name = DonatorLevelName(playerid, true);
 
 	//format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
-	format(text, 256, "(( [GAY] %s {FFFFFF}%s (%d): %s ))", name, PlayerName(playerid, true), playerid, iText);
+	format(text, 256, "(( [OOC] %s {FFFFFF}%s (%d): %s ))", name, PlayerName(playerid, true), playerid, iText);
 
 
   	new
@@ -49610,7 +49609,7 @@ CMD:o(playerid, const params[])
 			}
 		}
 		//strcat(string2, sprintf("{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: ..", name, PlayerName(playerid, true), playerid));
-		strcat(string2, sprintf("(( [GAY] %s {FFFFFF}%s (%d): ..", name, PlayerName(playerid, true), playerid));
+		strcat(string2, sprintf("(( [OOC] %s {FFFFFF}%s (%d): ..", name, PlayerName(playerid, true), playerid));
 		strcat(string2, text[splitpos]);
 
 		text[splitpos] = EOS;
@@ -51188,7 +51187,7 @@ CMD:arevive(playerid, const params[])
 	if(PlayerInfo[target][hasShot]){ 
 		if(!HideAllLabels)
 		{
-			Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, "(( PLAYER HAS RAPED ))"); 
+			Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))"); 
 		} else Update3DTextLabelText(PlayerInfo[target][hasShotTag], COLOR_GOLD, " "); 
 	}
 
@@ -52759,16 +52758,16 @@ CMD:shottagpercent(playerid, const params[])
 
 	new Float:perc = 0.0;
 	if(sscanf(params, "f", perc)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] shottagpercent (percentage)");
-	if(perc < 0.0 || perc > 100.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} rape tag percentage must be between 0 and 100!");
+	if(perc < 0.0 || perc > 100.0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Shot tag percentage must be between 0 and 100!");
 
 	ShotTagPercentage = perc;
 
 	if(PlayerInfo[playerid][Anonymous]){
-		SendClientMessageEx(playerid, COLOR_ACMD, "You've set the percentage at which rape tag is given to %.2f percent.", perc);
+		SendClientMessageEx(playerid, COLOR_ACMD, "You've set the percentage at which shot tag is given to %.2f percent.", perc);
 	}
 	else
 	{
-		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("The game percentage at which fugitives receive rape tag has been set to %.2f by %s %s.", perc, AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));	
+		SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("The game percentage at which fugitives receive shot tag has been set to %.2f by %s %s.", perc, AdminLevelName(playerid, false), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));	
 	}
 	return 1;
 }
@@ -53098,8 +53097,8 @@ CMD:setshot(playerid, const params[])
 	if(!strcmp(crime, "clear")) ResetPlayerShot(target);
 	else SetPlayerShot(target, crime);
 
-	SendClientMessageEx(playerid, COLOR_GREEN, "You gave %s the rape tag for %s", PlayerName(target, true), crime);
-	SendClientMessageEx(target, COLOR_ACMD, "[!]{ffffff} You have the rape tag now!");
+	SendClientMessageEx(playerid, COLOR_GREEN, "You gave %s the shot tag for %s", PlayerName(target, true), crime);
+	SendClientMessageEx(target, COLOR_ACMD, "[!]{ffffff} You have the shot tag now!");
 
 	return 1;
 }
@@ -53416,7 +53415,7 @@ Dialog:UPDATE_LOGS(playerid, response, listitem, inputtext[])
 	format(update, 2150, "");
 
 	strcat(update, sprintf("{FFFF00}>>>>>>>>>>>>>>>>>>>>\t\t SA:PP %s | Pg. 2 / 2 \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where rape tag re-appear before time in (/disguise).\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where shot tag re-appear before time in (/disguise).\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Improved the 'press H to toggle driveby' system quite a bit so it now puts you in the car more realistically.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed bug where injury tag won't disappear after getting revived by STIM bullet.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue with (/createclan) where it won't show the tag dialog.\n");
@@ -54476,11 +54475,11 @@ CMD:disguise(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to be in-game to use this command.");
 	if(PlayerInfo[playerid][currentTeam] != 2)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Fugitives only can use this command.");
-	if(PlayerInfo[playerid][hasShot] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have rape tag.");
-	if(PlayerInfo[playerid][Disguised] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You hid your rape tag already.");
+	if(PlayerInfo[playerid][hasShot] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have shot tag.");
+	if(PlayerInfo[playerid][Disguised] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You hid your shot tag already.");
 	if(LastDisguiseTime[playerid] > gettime())	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} There is a 30-minute cooldown for this command to prevent abuse.");
 
-	SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You paid 250 tokens and successfully hid your rape tag for 60 seconds.");
+	SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You paid 250 tokens and successfully hid your shot tag for 60 seconds.");
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, " ");
 	shotTagTimer[playerid] = SetTimerEx("ShowShotTag", 60000, false, "i", playerid);
 	PlayerInfo[playerid][Disguised] = true;
@@ -54498,8 +54497,8 @@ public ShowShotTag(playerid)
 	if(PlayerInfo[playerid][currentTeam] != 2)	return 1;
 	if(HideAllLabels == true) return 1;
 
-	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS RAPED ))");
-	SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Your rape tag appeared again, you cannot use this command again in the next 30 minutes.");
+	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_GOLD, "(( PLAYER HAS SHOT ))");
+	SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Your shot tag appeared again, you cannot use this command again in the next 30 minutes.");
 	return 1;
 }
 
@@ -56130,7 +56129,7 @@ CMD:ejecthelp(playerid)
 {
 	new pDialog[1500];
 	strcat(pDialog, "{FFFF00}> Only fugitives can use /eject.\n");
-	strcat(pDialog, "{FFFF00}> You can only eject players with rape tag.\n");
+	strcat(pDialog, "{FFFF00}> You can only eject players with shot tag.\n");
 	strcat(pDialog, "{FFFF00}> /eject can only be used if less than 20 percent of game has elapsed.\n");
 	strcat(pDialog, "{FFFF00}> Silver Donators or higher are immune to /eject.\n");
 	strcat(pDialog, "{FFFF00}> Only the driver can use /eject.\n");
@@ -56149,7 +56148,7 @@ CMD:eject(playerid, const params[])
 	if(target == playerid) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} No.");
 	if(!IsPlayerInAnyVehicle(target)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} That player is not in any vehicle!");
 	if(GetPlayerVehicleID(target) != GetPlayerVehicleID(playerid)) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} That player is not in your vehicle!");
-	if(PlayerInfo[target][hasShot] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} That player doesn't have the rape tag!");
+	if(PlayerInfo[target][hasShot] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} That player doesn't have the shot tag!");
 	if(PlayerInfo[target][Donator] >= 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You can't eject a Silver Donator or higher!");
 
 	Action(playerid, sprintf("has ejected %s from the vehicle.", PlayerName(target, true)));
