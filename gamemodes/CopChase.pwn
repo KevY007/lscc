@@ -34588,7 +34588,11 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}		
 		}
 
-		if(bodypart == 9) PlayerShotsHeads[playerid]++;
+		if(bodypart == 9)
+		{
+			PlayerShotsHeads[playerid]++;
+			PlayerShotsHit[playerid]++;
+		}
 		
 		if(PlayerInfo[damagedid][inGame] == true)
 		{	
