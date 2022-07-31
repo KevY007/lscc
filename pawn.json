@@ -17,6 +17,9 @@
 		"urShadow/Pawn.RakNet:1.3.0",
 		"ScavengeSurvive/tick-difference"
 	],
+	"dev_dependencies": [
+		"ScavengeSurvive/test-boilerplate"
+	],
 	"local": true,
 	"runtime": {
 		"version": "0.3.DL",
