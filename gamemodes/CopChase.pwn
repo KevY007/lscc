@@ -2257,6 +2257,7 @@ enum ePlayerData
 	Kills,
 	Deaths,
 	MVPs,
+	Float:KillDistanceBest,
 	Float:LastCheckPos[3],
 	Bounty,
 	bool:LoggedIn,
@@ -10351,9 +10352,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SniperAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
 	PlayerInfo[playerid][WeeklyKills]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `DMSpectate` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `DMSpectate` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d, `KillDistanceBest` = %f", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
-	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, AutoBuyMask[playerid] == true ? 1 : 0, PlayerInfo[playerid][DMSpec] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][_2FA_Enabled] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0);
+	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, AutoBuyMask[playerid] == true ? 1 : 0, PlayerInfo[playerid][DMSpec] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][_2FA_Enabled] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0, PlayerInfo[playerid][KillDistanceBest]);
 
 	new eCustomLoadoutStr[128];
 	format(eCustomLoadoutStr, sizeof eCustomLoadoutStr, 
@@ -35124,11 +35125,17 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK) 
 					{
+						new Float:distanceKill = GetDistanceBetweenPlayers(playerid, damagedid);
+						if(floatcmp(distanceKill, PlayerInfo[playerid][KillDistanceBest]) == 1){
+							SendClientMessageEx(playerid, COLOR_AZURE, "[KILL DISTANCE] {FFFFFFF}You killed %s from {FFFF00}%.2f meters{FFFFFF}, beating your previous record of %.2f meters!", PlayerName(damagedid), distanceKill, PlayerInfo[playerid][KillDistanceBest]);
+							PlayerInfo[playerid][KillDistanceBest] = distanceKill;
+						}
+
 						if(KillAssist[damagedid][0] == -1 || KillAssist[damagedid][0] == playerid)
-							SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed %s %s", PlayerName(playerid, true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true)));
+							SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitive %s has killed %s %s {C9C9C9}(%.2fm)", PlayerName(playerid, true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true), distanceKill));
 						else
 						{
-							SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitives %s and %s have killed %s %s", PlayerName(playerid, true), PlayerName(KillAssist[damagedid][0], true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true)));
+							SendClientMessageToAllEx(COLOR_LIGHTYELLOW, sprintf("Fugitives %s and %s have killed %s %s {C9C9C9}(%.2fm)", PlayerName(playerid, true), PlayerName(KillAssist[damagedid][0], true), PoliceRankByScore(PlayerInfo[damagedid][Score]), PlayerName(damagedid, true), distanceKill));
 							PlayerInfo[KillAssist[damagedid][0]][Tokens] += 3;
 							PlayerInfo[KillAssist[damagedid][0]][Score] += 1;
 
@@ -35210,13 +35217,19 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			{
 				if(PlayerInfo[playerid][currentTeam] == 1)
 				{
+					new Float:distanceKill = GetDistanceBetweenPlayers(playerid, damagedid);
+					if(floatcmp(distanceKill, PlayerInfo[playerid][KillDistanceBest]) == 1){
+						SendClientMessageEx(playerid, COLOR_AZURE, "[KILL DISTANCE] {FFFFFFF}You killed %s from {FFFF00}%.2f meters{FFFFFF}, beating your previous record of %.2f meters!", PlayerName(damagedid), distanceKill, PlayerInfo[playerid][KillDistanceBest]);
+						PlayerInfo[playerid][KillDistanceBest] = distanceKill;
+					}
+
 					if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK) 
 					{
 						if(KillAssist[damagedid][0] == -1 || KillAssist[damagedid][0] == playerid)
-							SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has killed Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(damagedid, true)));
+							SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s has killed Fugitive %s {C9C9C9}(%.2fm)", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(damagedid, true), distanceKill));
 						else
 						{
-							SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s and their partner %s have killed Fugitive %s", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(KillAssist[damagedid][0], true), PlayerName(damagedid, true)));
+							SendClientMessageToAllEx(COLOR_LIGHTBLUE, sprintf("%s %s and their partner %s have killed Fugitive %s {C9C9C9}(%.2fm)", PoliceRankByScore(PlayerInfo[playerid][Score]), PlayerName(playerid, true), PlayerName(KillAssist[damagedid][0], true), PlayerName(damagedid, true), distanceKill));
 							PlayerInfo[KillAssist[damagedid][0]][Tokens] += 3;
 							PlayerInfo[KillAssist[damagedid][0]][Score] += 1;
 
@@ -59502,6 +59515,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "MVPs", PlayerInfo[playerid][MVPs]);
 		cache_get_value_name_int(0, "Bounty", PlayerInfo[playerid][Bounty]);
 		cache_get_value_name_int(0, "SkinCop", PlayerInfo[playerid][CopSkin]);
+		cache_get_value_name_float(0, "KillDistanceBest", PlayerInfo[playerid][KillDistanceBest]);
 		cache_get_value_name_int(0, "SkinFugitive", PlayerInfo[playerid][FugitiveSkin]);
 		cache_get_value_name_int(0, "Admin", PlayerInfo[playerid][Admin]);
 		cache_get_value_name_int(0, "Donator", PlayerInfo[playerid][Donator]);
