@@ -35935,7 +35935,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		{
 		    if(PRESSED(KEY_YES) && BeanbagKey[playerid] == true)
 		    {
-				if(PlayerInfo[playerid][currentTeam] == 1)
+				if(PlayerInfo[playerid][currentTeam] == 1 && gameMap != GMAP_BANKROB && gameMap != GMAP_MANSION)
 				{
 				    if(IsPlayerSpawned(playerid))
 					{
