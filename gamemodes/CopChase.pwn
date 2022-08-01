@@ -20665,6 +20665,36 @@ ClearAnimationsEx(playerid, sync = 1){
 	return 1;
 }
 
+CancelPlayerAction(playerid){
+	ClearAnimationsEx(playerid);
+	TogglePlayerControllable(playerid, true);
+	// resetting some variables
+	ActionTime[playerid] = -1;
+	KillTimer(ActionTimer[playerid]);
+	PlayerTextDrawHide(playerid, ActionText[playerid]);
+	if(isReviving[playerid] == true)
+	{
+		new target = -1;
+		foreach(new i : Player){
+			if(beingRevived[i] == playerid) { target = i; break; }
+		}
+		isReviving[playerid] = false;
+		if(target != -1){
+			beingRevived[target] = -1;
+			ApplyAnimation(target, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
+			reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
+		}
+	}
+	else
+	{
+		isHotwiring[playerid] = false;	
+		isRobbingCar[playerid] = false;			
+		//inPainkillerEffect[playerid] = false;	
+		isRobbingPlayer[playerid] = -1;
+		isRobbingTeleport[playerid] = -1;
+	}
+}
+
 forward public PlayerActionTimer(playerid, action_type, target);
 public PlayerActionTimer(playerid, action_type, target)
 {
@@ -20708,36 +20738,8 @@ public PlayerActionTimer(playerid, action_type, target)
 	}
 	else if(ActionTime[playerid] == 0)
 	{
-		ActionTime[playerid] = -1;
-		KillTimer(ActionTimer[playerid]);
-		PlayerTextDrawHide(playerid, ActionText[playerid]);
-
-		if(cancelledAction[playerid])
-		{
-			SetPlayerChatBubble(playerid, "(( ACTION CANCELLED ))", COLOR_YELLOW, 12.0, 2000);	
-			ClearAnimationsEx(playerid);
-			TogglePlayerControllable(playerid, true);
-
-			SendClientMessage(playerid, COLOR_RED, ">>{ffffff} You have cancelled your action and... nothing happened.");	
-
-			// resetting some variables
-			if(isReviving[playerid] == true)
-			{
-				beingRevived[target] = -1;
-				isReviving[playerid] = false;
-				ApplyAnimation(target, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
-				reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, 9); // reset all
-			}
-			else
-			{
-				isHotwiring[playerid] = false;	
-				isRobbingCar[playerid] = false;			
-				//inPainkillerEffect[playerid] = false;	
-				isRobbingPlayer[playerid] = -1;
-				isRobbingTeleport[playerid] = -1;
-			}
-		}
-		else if(!cancelledAction[playerid])
+		CancelPlayerAction(playerid);
+		if(!cancelledAction[playerid]) // too lazy to remove this if check and move everything back sry
 		{
 			if(playerWounded[playerid] == 0)
 			{
@@ -21615,6 +21617,7 @@ CMD:medkit(playerid, const params[])
 
 		cancelledAction[playerid] = false;
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 0, playerid);
+		ShowInfoBox(playerid, "~y~Performing action", "~w~You are currently performing an action. You can cancel it immediately by pressing ~y~~k~~CONVERSATION_NO~ ~w~.");
 
 		cmd_me(playerid, "sterilizes his wounds and bandages himself up.");
 		Cooldown[playerid] = gettime() + 30 * 1;
@@ -21885,6 +21888,7 @@ CMD:lockpick(playerid, const params[])
 		ActionTime[playerid] = 8;
 		cancelledAction[playerid] = false;
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 1, vehicleid);
+		ShowInfoBox(playerid, "~y~Performing action", "~w~You are currently performing an action. You can cancel it immediately by pressing ~y~~k~~CONVERSATION_NO~ ~w~.");
 
 		cmd_me(playerid, sprintf("reaches for the lock of the %s. Lockpicking it carefully.", GetVehicleNameFromModel(GetVehicleModel(vehicleid))));
 		Cooldown[playerid] = gettime() + 15; // 15 sec cooldown
@@ -21923,6 +21927,7 @@ CMD:hotwire(playerid)
 
 	cancelledAction[playerid] = false;
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 5, vid);
+	ShowInfoBox(playerid, "~y~Performing action", "~w~You are currently performing an action. You can cancel it immediately by pressing ~y~~k~~CONVERSATION_NO~ ~w~.");
 	isHotwiring[playerid] = true;
 	cmd_me(playerid, sprintf("bends down and attempts to hotwire the %s .", GetVehicleNameFromModel(GetVehicleModel(vid))));
 	SendClientMessageEx(playerid, COLOR_GREEN, "HOTWIRE: {ffffff}You are now attempting to hotwire a vehicle.");
@@ -22356,6 +22361,7 @@ CMD:toolkit(playerid, const params[])
 		ActionTime[playerid] = 7;
 		cancelledAction[playerid] = false;
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "dd", playerid, 2);
+		ShowInfoBox(playerid, "~y~Performing action", "~w~You are currently performing an action. You can cancel it immediately by pressing ~y~~k~~CONVERSATION_NO~ ~w~.");
 		
 		cmd_me(playerid, "takes out a toolkit and fixes the vehicle.");
 		Cooldown[playerid] = gettime() + 15 * 2;
@@ -22403,6 +22409,7 @@ CMD:tirekit(playerid, const params[])
 		ActionTime[playerid] = 4;
 		cancelledAction[playerid] = false;
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "dd", playerid, 3);
+		ShowInfoBox(playerid, "~y~Performing action", "~w~You are currently performing an action. You can cancel it immediately by pressing ~y~~k~~CONVERSATION_NO~ ~w~.");
 		SetPVarInt(playerid, "RepairingTires", vehicleid);
 		
 		cmd_me(playerid, "fixes a screwjack on the vehicle and starts replacing the tires.");
@@ -34776,6 +34783,11 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			lastHit[damagedid] = playerid;
 			lastHitTick[damagedid] = GetTickCount();
 			lastHitWeapon[damagedid] = weaponid;
+
+			if(ActionTime[playerid] > 0){
+				CancelPlayerAction(playerid);
+				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been shot & therefore your action has been cancelled!");
+			}
 		}
 		// secret damage decrease for noobs if they are getting drive-by'd
 		if(PlayerInfo[damagedid][Score] < 200)	damage = damage * 0.6;
@@ -35616,6 +35628,7 @@ public PlayerCorpseCrouch(playerid, corpseid)
 	cancelledAction[playerid] = false;
 	ApplyAnimation(playerid, "BOMBER","BOM_Plant_Loop", 4.1, 0, 1, 1, 1, 0, 1);
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 10, corpseid);
+	ShowInfoBox(playerid, "~y~Performing action", "~w~You are currently performing an action. You can cancel it immediately by pressing ~y~~k~~CONVERSATION_NO~ ~w~.");
 	Action(playerid, sprintf("bends his back, crouching down as they pat down the corpse."));
 
 	ShowInfoBox(playerid, "~y~Accessing Corpse", "~w~Do not ~r~move around or the operation will ~r~fail~w~.", 3);
@@ -35942,14 +35955,21 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					}
 				}
 		    }
-			if((newkeys & KEY_NO) && LockUnlockKey[playerid] == true)
+			if((newkeys & KEY_NO))
 			{
-				if(GetVehicleModel(playerid) != 497 && GetVehicleModel(playerid) != 469)
-				{
-					if(IsPlayerSpawned(playerid))
-					{
-						cmd_lock(playerid);
+				if(ActionTime[playerid] <= 0){
+					if(LockUnlockKey[playerid] == true){
+						if(GetVehicleModel(playerid) != 497 && GetVehicleModel(playerid) != 469)
+						{
+							if(IsPlayerSpawned(playerid))
+							{
+								cmd_lock(playerid);
+							}
+						}
 					}
+				}
+				else{
+					cmd_cancel(playerid);
 				}
 			}
 			if(PRESSED( KEY_CTRL_BACK ) && !IsPlayerInAnyVehicle(playerid) && EnterExitKey[playerid] == true)
@@ -39688,6 +39708,7 @@ CMD:revive(playerid, const params[])
 		ActionTime[playerid] = 5;
 		cancelledAction[playerid] = false;
 		ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 4, target);
+		ShowInfoBox(playerid, "~y~Performing action", "~w~You are currently performing an action. You can cancel it immediately by pressing ~y~~k~~CONVERSATION_NO~ ~w~.");
 		PlayerInfo[playerid][ReviveCooldown] = gettime() + 15;
 
 		Update3DTextLabelText(RevivingText[target], COLOR_DARKGREENLSRP, "(( |--------- ))\nHELPING UP");
@@ -39762,6 +39783,7 @@ CMD:robtrain(playerid)
 	ActionTime[playerid] = 30;
 	cancelledAction[playerid] = false;
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 11, trainid);
+	ShowInfoBox(playerid, "~y~Performing action", "~w~You are currently performing an action. You can cancel it immediately by pressing ~y~~k~~CONVERSATION_NO~ ~w~.");
 
 	new zone[156];
 	new Float:fuckpos[3];
@@ -56667,6 +56689,7 @@ CMD:robcar(playerid)
 	ActionTime[playerid] = 5;
 	cancelledAction[playerid] = false;
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 7, car);
+	ShowInfoBox(playerid, "~y~Performing action", "~w~You are currently performing an action. You can cancel it immediately by pressing ~y~~k~~CONVERSATION_NO~ ~w~.");
 	Action(playerid, sprintf("searches for anything helpful inside the %s's trunk.", GetVehicleNameFromModelEx(GetVehicleModel(car), 1)));
 	SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} You are now searching this vehicle's trunk for anything valuable.");
 
@@ -56764,6 +56787,7 @@ CMD:steal(playerid)
 	ActionTime[playerid] = 3;		
 	cancelledAction[playerid] = false;
 	ActionTimer[playerid] = SetTimerEx("PlayerActionTimer", 1000, true, "ddd", playerid, 8, target);
+	ShowInfoBox(playerid, "~y~Performing action", "~w~You are currently performing an action. You can cancel it immediately by pressing ~y~~k~~CONVERSATION_NO~ ~w~.");
 	Action(playerid, sprintf("checks for anything useful on %s.", PlayerName(target, true, true)));
 	ApplyAnimation(playerid, "MEDIC", "CPR", 4.1, 0, 0, 0, 1, 0, 1);
 	return 1;	
@@ -56777,9 +56801,10 @@ CMD:cancel(playerid)
 	if(ActionTime[playerid] <= 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't performing any action at the moment!");
 	if(cancelledAction[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You already cancelled an action, please wait!");
 
+	CancelPlayerAction(playerid);
 	cancelledAction[playerid] = true;
-	ActionTime[playerid] = 0;
-	SendClientMessage(playerid, COLOR_ACMD, "SERVER: Action cancelled, stand-by.");
+	SetPlayerChatBubble(playerid, "(( ACTION CANCELLED ))", COLOR_YELLOW, 12.0, 2000);			
+	SendClientMessage(playerid, COLOR_ACMD, "SERVER: Action cancelled.");
 	return 1;
 }
 
