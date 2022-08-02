@@ -34785,9 +34785,9 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			lastHitTick[damagedid] = GetTickCount();
 			lastHitWeapon[damagedid] = weaponid;
 
-			if(ActionTime[playerid] > 0){
-				CancelPlayerAction(playerid);
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have been shot & therefore your action has been cancelled!");
+			if(ActionTime[damagedid] > 0){
+				CancelPlayerAction(damagedid);
+				SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You have been shot & therefore your action has been cancelled!");
 			}
 		}
 		// secret damage decrease for noobs if they are getting drive-by'd
