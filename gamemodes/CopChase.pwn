@@ -598,7 +598,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.8-R1"
+#define SCRIPT_VERSION             			"5.8.1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -2249,6 +2249,8 @@ enum ePlayerData
 	UsingLauncher,
 	AutoLogin,
 	DeathCamera,
+	UsedDonatorTrial,
+	DonatorBeforeTrial,
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
 	TurkWhitelist,
 	ClaimedGift,
@@ -6762,7 +6764,8 @@ new RandomMSG[][] =
 	"Do you prefer rain over sun? You can set your weather with (/myweather)!",
 	"If you want to earn some tokens, you can complete the (/quests).",
 	"You are stuck and need to be slapped? You can use (/stuck) instead.",
-	"Every 10 hours players can set an event by using (/setevent)."
+	"Every 10 hours players can set an event by using (/setevent).",
+	"You can activate a free 1-hour trial of Platinum Donator by entering code 'TRIAL' in (/redeem)!"
 };
 
 new RandomHostnames[][] =
@@ -10352,9 +10355,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SniperAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
 	PlayerInfo[playerid][WeeklyKills]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `DMSpectate` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d, `KillDistanceBest` = %f", DB_Query, PlayerInfo[playerid][ClanTier], \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `DMSpectate` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d, `KillDistanceBest` = %f, `UsedDonatorTrial` = %d, `DonatorBeforeTrial` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
-	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, AutoBuyMask[playerid] == true ? 1 : 0, PlayerInfo[playerid][DMSpec] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][_2FA_Enabled] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0, PlayerInfo[playerid][KillDistanceBest]);
+	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, AutoBuyMask[playerid] == true ? 1 : 0, PlayerInfo[playerid][DMSpec] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][_2FA_Enabled] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0, PlayerInfo[playerid][KillDistanceBest], PlayerInfo[playerid][UsedDonatorTrial], PlayerInfo[playerid][DonatorBeforeTrial]);
 
 	new eCustomLoadoutStr[128];
 	format(eCustomLoadoutStr, sizeof eCustomLoadoutStr, 
@@ -18409,6 +18412,9 @@ ClearPlayerData(playerid)
 	PlayerInfo[playerid][LoggedIn] = false;
 	PlayerInfo[playerid][Score] = 0;
 	PlayerInfo[playerid][Tokens] = 500;
+	PlayerInfo[playerid][UsedDonatorTrial] = 0;
+	PlayerInfo[playerid][DonatorBeforeTrial] = 0;
+	PlayerInfo[playerid][KillDistanceBest] = 0.0;
 	PlayerInfo[playerid][Kills] = 0;
 	PlayerInfo[playerid][Deaths] = 0;
 	PlayerInfo[playerid][Admin] = 0;
@@ -25225,6 +25231,9 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][FugitiveSkin] = 264;
 	PlayerInfo[playerid][Admin] = 0;
 	PlayerInfo[playerid][Tokens] = 500;
+	PlayerInfo[playerid][UsedDonatorTrial] = 0;
+	PlayerInfo[playerid][DonatorBeforeTrial] = 0;
+	PlayerInfo[playerid][KillDistanceBest] = 0.0;
 	PlayerInfo[playerid][LobbySkin] = 0;
 	PlayerInfo[playerid][DJ] = 0;
 	PlayerInfo[playerid][Disabled] = 0;
@@ -25685,6 +25694,7 @@ public OnPlayerLogin(playerid)
 		SendClientMessage(playerid, COLOR_ACMD, "[E-MAIL] There is no e-mail linked to this account! Please set an e-mail using {ffff00}/email{FF413B} for security reasons!");
 		SendClientMessage(playerid, COLOR_ACMD, "Without an e-mail address, the LS-CC staff team will not be able to recover your account in case you lose your password or your account gets breached!");
 	}
+
 	/*if(!PlayerInfo[playerid][_2FA_Enabled])
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "SERVER: Two protect your account from being stolen/breached, please set up {ffff00}two-factor authentification!");
@@ -25743,6 +25753,11 @@ public OnPlayerLogin(playerid)
 			SendClientMessageEx(playerid, COLOR_POWDERBLUE, ClanData[GetClanBySQL(PlayerInfo[playerid][ClanID])][ClanMOTD]);
 			SendClientMessageEx(playerid, COLOR_YELLOW, "\\\\\\\\\\\\\\\\\\\\ CLAN MESSAGE OF THE DAY //////////");			
 		}
+	}
+
+	if(PlayerInfo[playerid][UsedDonatorTrial] <= 0 && PlayerInfo[playerid][Donator] < 4){
+		SendClientMessage(playerid, COLOR_YELLOW, "[DONATOR TRIAL] {ffffff}You can claim a {ffff00}free 1-hour Platinum Donator trial!");
+		SendClientMessage(playerid, COLOR_YELLOW, "[DONATOR TRIAL] {ffffff}Simply enter code '{ffff00}TRIAL{ffffff}' into the (/redeem) box!");
 	}
 
 	if(PlayerInfo[playerid][HasReadTutorial] == false)
@@ -35127,7 +35142,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 					{
 						new Float:distanceKill = GetDistanceBetweenPlayers(playerid, damagedid);
 						if(floatcmp(distanceKill, PlayerInfo[playerid][KillDistanceBest]) == 1){
-							SendClientMessageEx(playerid, COLOR_AZURE, "[KILL DISTANCE] {FFFFFFF}You killed %s from {FFFF00}%.2f meters{FFFFFF}, beating your previous record of %.2f meters!", PlayerName(damagedid), distanceKill, PlayerInfo[playerid][KillDistanceBest]);
+							SendClientMessageEx(playerid, COLOR_AZURE, "[KILL DISTANCE] {FFFFFF}You killed %s from {FFFF00}%.2f meters{FFFFFF}, beating your previous record of %.2f meters!", PlayerName(damagedid), distanceKill, PlayerInfo[playerid][KillDistanceBest]);
 							PlayerInfo[playerid][KillDistanceBest] = distanceKill;
 						}
 
@@ -35219,7 +35234,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				{
 					new Float:distanceKill = GetDistanceBetweenPlayers(playerid, damagedid);
 					if(floatcmp(distanceKill, PlayerInfo[playerid][KillDistanceBest]) == 1){
-						SendClientMessageEx(playerid, COLOR_AZURE, "[KILL DISTANCE] {FFFFFFF}You killed %s from {FFFF00}%.2f meters{FFFFFF}, beating your previous record of %.2f meters!", PlayerName(damagedid), distanceKill, PlayerInfo[playerid][KillDistanceBest]);
+						SendClientMessageEx(playerid, COLOR_AZURE, "[KILL DISTANCE] {FFFFFF}You killed %s from {FFFF00}%.2f meters{FFFFFF}, beating your previous record of %.2f meters!", PlayerName(damagedid), distanceKill, PlayerInfo[playerid][KillDistanceBest]);
 						PlayerInfo[playerid][KillDistanceBest] = distanceKill;
 					}
 
@@ -44676,6 +44691,20 @@ public UpdatePlayerVariables()
 
 	    if(PlayerInfo[i][LoggedIn] == true)
 	    {
+			if(gettime() > PlayerInfo[i][UsedDonatorTrial] && PlayerInfo[i][UsedDonatorTrial] > 0 && PlayerInfo[i][DonatorBeforeTrial] != 0){
+				PlayerInfo[i][Donator] = PlayerInfo[i][DonatorBeforeTrial];
+				PlayerInfo[i][DonatorBeforeTrial] = 0;
+				SendClientMessageEx(i, COLOR_ACMD, "[DONATOR TRIAL] {ffffff}Unfortunately, your free donator trial has expired (1 hour passed).");
+				SendClientMessageEx(i, COLOR_ACMD, "[>] {ffffff}Your donator rank has been returned to your previous level (%d).", PlayerInfo[i][Donator]);
+    			if(strcmp(CustomDonorTag[i], "null")){
+					format(CustomDonorTag[i], 30, "null");
+					SendClientMessageEx(i, COLOR_ACMD, "[>] {ffffff}Your custom donor tag was also reset.");
+				}
+				SendClientMessageEx(i, COLOR_YELLOW, "[>] {ffffff}If you liked the perks of being a donator, please {ffff00}consider purchasing a donator rank{ffffff}.");
+				SendClientMessageEx(i, COLOR_YELLOW, "[>] {ffffff}Purchased donator ranks are {ffff00}PERMANENT{ffffff}, meaning they will never expire!");
+				SendClientMessageEx(i, COLOR_YELLOW, "[>] {ffffff}If you would like to donate, go to {ffff00}store.ls-cc.info{ffffff}.");
+			}
+
 			if(!isPlayerAFK(i)){ PlayerInfo[i][PlayTime] += 0.166; }
 	       	if(PlayerInfo[i][inGame] == true)
 	       	{
@@ -56825,6 +56854,7 @@ CMD:redeem(playerid, const parmas[])
 {
 	Dialog_Show(playerid, CODE_REDEEM, DIALOG_STYLE_INPUT, "Code Redeeming", \
 	"{ffffff}You must enter a code to redeem your prize.\n\
+	You can enter '{ffff00}TRIAL{ffffff}' to activate {ffff00}1-hour Platinum Donator trial{ffffff}.\n\
 	{00FF00}-{ffffff} Code is received upon donation or given by {AB0707}Management team{FFFFFF}.\n\n\n\
 	Report any bugs on Discord so we can fix them. If you decide to bug abuse, you will be {ff0000}banned{ffffff}.", "Redeem", "Cancel");
 	return 1;
@@ -56837,6 +56867,33 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 	if(strlen(inputtext) > 20)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error, code maximum length is 20 characters.");
 	
 	new redeem[68];
+
+	if(strcmp(inputtext, "TRIAL", true) == 0){ // Trial Donator 
+		if(PlayerInfo[playerid][Donator] >= 4){ 
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already Platinum Donator or higher! No need for you to use this trial.");
+			return 1;
+		}
+		if(PlayerInfo[playerid][UsedDonatorTrial] > 0){ 
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, you already activated 1-hour free donator trial!");
+			SendClientMessageEx(playerid, COLOR_YELLOW, "[>]{ffffff} Liked the perks of a donator rank? Consider buying donator!");
+			SendClientMessageEx(playerid, COLOR_YELLOW, "[>]{ffffff} Purchased donator ranks are {ffff00}PERMANENT{ffffff}!");
+			SendClientMessageEx(playerid, COLOR_YELLOW, "[>]{ffffff} Donate at {ffff00}store.ls-cc.info{ffffff}!");
+			return 1;
+		}
+
+		// Expiry in 1 hour
+		PlayerInfo[playerid][DonatorBeforeTrial] = PlayerInfo[playerid][Donator];
+		PlayerInfo[playerid][UsedDonatorTrial] = gettime() + 3600;
+		PlayerInfo[playerid][Donator] = 4;
+
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[DONATOR TRIAL] {ffffff}You successfully activated your {ffff00}1-hour donator trial{ffffff}!");
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[>] Your donator rank during this trial is {9DB7C9}Platinum Donator{ffffff}!");
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[>] You can use {ffff00}/donorperks & /cmds {ffffff}for a list of available commands.");
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[>] Note: {ff6347}your trial time will expire even while you are offline{ffffff}!");
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[>] We hope you will enjoy this trial. If you do, consider buying a rank to keep it permanently!");
+		return 1;
+	}
+
 	mysql_format(Database, redeem, sizeof(redeem), "SELECT * FROM `codes` WHERE `Code` = '%e'", inputtext);
 	new Cache:codeCache = mysql_query(Database, redeem, true);
 	if(!cache_num_rows())
@@ -56860,7 +56917,8 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 				switch(value)
 				{
 					case 0: // Bronze Donator bundle
-					{
+					{					
+						PlayerInfo[playerid][DonatorBeforeTrial] = 0;
 						PlayerInfo[playerid][Donator] = 1;
 						PlayerInfo[playerid][Tokens] += 1000;
 						PlayerInfo[playerid][Namechanges] += 1;
@@ -56868,6 +56926,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 					}
 					case 1: // Silver Donator bundle
 					{
+						PlayerInfo[playerid][DonatorBeforeTrial] = 0;
 						PlayerInfo[playerid][Donator] = 2;
 						PlayerInfo[playerid][Tokens] += 2000;
 						PlayerInfo[playerid][Namechanges] += 3;
@@ -56875,6 +56934,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 					}
 					case 2: // Gold Donator bundle
 					{
+						PlayerInfo[playerid][DonatorBeforeTrial] = 0;
 						PlayerInfo[playerid][Donator] = 3;
 						PlayerInfo[playerid][Tokens] += 3000;
 						PlayerInfo[playerid][Namechanges] += 5;
@@ -56882,6 +56942,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 					}
 					case 3: // Platinum Donator bundle
 					{
+						PlayerInfo[playerid][DonatorBeforeTrial] = 0;
 						PlayerInfo[playerid][Donator] = 4;
 						PlayerInfo[playerid][Tokens] += 5000;
 						PlayerInfo[playerid][Namechanges] += 8;
@@ -56890,6 +56951,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 					}
 					case 4: // Ruby Donator bundle
 					{
+						PlayerInfo[playerid][DonatorBeforeTrial] = 0;
 						PlayerInfo[playerid][Donator] = 5;
 						PlayerInfo[playerid][Tokens] += 13000;
 						PlayerInfo[playerid][Namechanges] += 10;
@@ -59515,6 +59577,8 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "MVPs", PlayerInfo[playerid][MVPs]);
 		cache_get_value_name_int(0, "Bounty", PlayerInfo[playerid][Bounty]);
 		cache_get_value_name_int(0, "SkinCop", PlayerInfo[playerid][CopSkin]);
+		cache_get_value_name_int(0, "UsedDonatorTrial", PlayerInfo[playerid][UsedDonatorTrial]);
+		cache_get_value_name_int(0, "DonatorBeforeTrial", PlayerInfo[playerid][DonatorBeforeTrial]);
 		cache_get_value_name_float(0, "KillDistanceBest", PlayerInfo[playerid][KillDistanceBest]);
 		cache_get_value_name_int(0, "SkinFugitive", PlayerInfo[playerid][FugitiveSkin]);
 		cache_get_value_name_int(0, "Admin", PlayerInfo[playerid][Admin]);
