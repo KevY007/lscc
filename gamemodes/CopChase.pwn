@@ -56224,6 +56224,14 @@ Dialog:CONFIRM_MAIL(playerid, response, listitem, inputtext[])
 {
 	if(!response) return Dialog_Show(playerid, ENTER_EMAIL, DIALOG_STYLE_INPUT, "{ffff00}Enter your e-mail:", "{ffffff}Please enter a valid e-mail address:", "Continue", "Close");
 	
+	new MailCheckQuery[256];
+	mysql_format(Database, MailCheckQuery, sizeof(MailCheckQuery), "SELECT `ID` FROM `Accounts` WHERE `Email` = '%e'", TempMail[playerid]);
+	new Cache:checkmail = mysql_query(Database, MailCheckQuery, true);
+	if(cache_num_rows()){
+		cache_delete(checkmail);
+		return Dialog_Show(playerid, ENTER_EMAIL, DIALOG_STYLE_INPUT, "{ffff00}Enter your e-mail:", "{ff0000}This e-mail address is already taken!\n{ffffff}Please use a different e-mail:", "Continue", "Close");
+	}
+
 	format(PlayerInfo[playerid][Email], 321, "%s", TempMail[playerid]);
 
 	new DB_Query[512];
