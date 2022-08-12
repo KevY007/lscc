@@ -11273,7 +11273,8 @@ CMD:cancelproperty(playerid, const params[])
 CMD:enter(playerid)
 {
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return 1;
-
+	if(snakeCamInt[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while using a snake cam!");
+	
 	if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][lastEnterExitTick]) < 2000)
 	{
 		return SendClientMessageEx(playerid, COLOR_RED, "Please wait, you cannot spam this command!");
@@ -11598,10 +11599,10 @@ CMD:snakecam(playerid){
 	SendClientMessage(playerid, COLOR_YELLOW, "[>] {FFFFFF}Look carefully! If you see the fugitives trying to ambush you, it will help you plan your attack.");
 	SendClientMessage(playerid, COLOR_YELLOW, "[>] {FFFFFF}You can cancel this process by using the {ffff00}/cancel{ffffff} command or pressing {ffff00}~k~~CONVERSATION_NO~{ffffff}.");
 
+	SetPlayerFacingAngle(playerid, TeleportInfo[tpID][iA]);
 	SetPlayerVirtualWorld(playerid, TeleportInfo[tpID][iVw]);
 	SetPlayerInterior(playerid, TeleportInfo[tpID][iInt]);
 	SetPlayerPos(playerid, TeleportInfo[tpID][iX], TeleportInfo[tpID][iY], TeleportInfo[tpID][iZ]-10.0);
-	SetPlayerFacingAngle(playerid, TeleportInfo[tpID][iA]);
 	TogglePlayerControllable(playerid, false);
 
 	SetPlayerCameraPos(playerid, TeleportInfo[tpID][iX], TeleportInfo[tpID][iY], TeleportInfo[tpID][iZ]);
@@ -11674,6 +11675,7 @@ public SnakeCamMovement(playerid, tpid, stage){
 				SetPlayerPos(playerid, TeleportInfo[tpid][eX], TeleportInfo[tpid][eY], TeleportInfo[tpid][eZ]);
 				SetPlayerFacingAngle(playerid, TeleportInfo[tpid][eA]);
 				TogglePlayerControllable(playerid, true);
+				SetCameraBehindPlayer(playerid);
 
 				Action(playerid, "stops scanning the interior and turns off the snake cam.");
 				SendClientMessage(playerid, COLOR_YELLOW, "[SNAKE CAM] {ffffff}Snake cam finished!");
@@ -11861,6 +11863,7 @@ CMD:barricade(playerid, const params[])
 CMD:exit(playerid)
 {
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid]) return 1;
+	if(snakeCamInt[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while using a snake cam!");
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot to use this!");
 	if(PlayerInfo[playerid][currentTeam] == 2 && gameMap == GMAP_MANSION) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't exit Madd Dogg's mansion, it's too dangerous outside!");
 	
@@ -37098,6 +37101,10 @@ public OnPlayerPickUpDynamicPickup(playerid, pickupid)
 					if(TeleportInfo[i][Fee] <= 0)
 						format(msg, sizeof(msg), "~g~~h~~h~%s~n~~p~~h~Fee: ~w~None.", TeleportInfo[i][Name]);
 					else format(msg, sizeof(msg), "~g~~h~~h~%s~n~~p~~h~Fee: ~y~~h~%d", TeleportInfo[i][Name], TeleportInfo[i][Fee]);
+
+					if(PlayerInfo[playerid][currentTeam] == 1){
+						SendClientMessageEx(playerid, COLOR_GREEN, "[TIP] {ffffff}You can use a {ffff00}/snakecam (/scam) {ffffff}to peek inside the interior.");
+					}
 
 					GameTextForPlayer(playerid, msg, 5500, 4);
 					return 1;
