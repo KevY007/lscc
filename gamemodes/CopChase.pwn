@@ -308,6 +308,8 @@ new bool:boughtPara[MAX_PLAYERS];
 new PlayerText:TD_Wheels[MAX_PLAYERS][23];
 new TD_Page[MAX_PLAYERS];
 
+new PlayerText:SnakeCamTD[MAX_PLAYERS][2];
+
 // REWARDS HUD
 new PlayerText:RewardDisplayTD[MAX_PLAYERS];
 new RewardTD_Timer[MAX_PLAYERS];
@@ -1448,7 +1450,7 @@ enum eTeleportInfo
 	bool:requestCar,
 	TeleportType,
 	SideEntrance,
-	bool:SnakeCamInside
+	bool:snakeCamActive
 }
 new TeleportInfo[MAX_TELEPORTS][eTeleportInfo];
 new bool:isTeleportRobbed[MAX_TELEPORTS];
@@ -2455,9 +2457,6 @@ enum ePlayerData
 	VehicleOfferedPrice,
 	VehicleOfferedModel,
 	VehicleOfferedWhen,
-	SnakeCam,
-	pSnakeCam,
-	SnakeInterior,
 	tagColor, 
 	CreatedAt[64]
 };
@@ -2615,6 +2614,18 @@ GetXYBehindPlayer(playerid, &Float:q, &Float:w, Float:distance)
 	GetPlayerFacingAngle(playerid, a);
 	q += (distance * -floatsin(-a, degrees));
 	w += (distance * -floatcos(-a, degrees));
+}
+GetXYInFrontOfPlayer(playerid, &Float:x, &Float:y, Float:distance)
+{
+	new Float:a;
+	GetPlayerPos(playerid, x, y, a);
+	GetPlayerFacingAngle(playerid, a);
+	if (GetPlayerVehicleID(playerid))
+	{
+	  GetVehicleZAngle(GetPlayerVehicleID(playerid), a);
+	}
+	x += (distance * floatsin(-a, degrees));
+	y += (distance * floatcos(-a, degrees));
 }
 
 stock GetPTPDestName(dest_id)
@@ -2890,6 +2901,10 @@ new beingRevived[MAX_PLAYERS];
 new bool:isReviving[MAX_PLAYERS];
 new bool:isHotwiring[MAX_PLAYERS];
 new bool:selfReviving[MAX_PLAYERS];
+
+new snakeCamInt[MAX_PLAYERS] = -1;
+new snakeCamTimer[MAX_PLAYERS];
+new snakeCamStage[MAX_PLAYERS] = 0;
 
 new tazeTimer[MAX_PLAYERS];
 new weaponAmmo[MAX_PLAYERS][13];
@@ -3666,19 +3681,6 @@ PopPlayerTires(playerid)
 	GetVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
 	UpdateVehicleDamageStatus(vehicleid, panels, doors, lights, 15);
 	return 1;
-}
-
-GetXYInFrontOfPlayer(playerid, &Float:x, &Float:y, Float:distance)
-{
-	new Float:a;
-	GetPlayerPos(playerid, x, y, a);
-	GetPlayerFacingAngle(playerid, a);
-	if (GetPlayerVehicleID(playerid))
-	{
-	  GetVehicleZAngle(GetPlayerVehicleID(playerid), a);
-	}
-	x += (distance * floatsin(-a, degrees));
-	y += (distance * floatcos(-a, degrees));
 }
 
 RappelPlayer(playerid)
@@ -7642,6 +7644,8 @@ public OnLoadTeleports()
 		cache_get_value_name(i, "Name", TeleportInfo[id][Name], 64);
 		Iter_Add(Teleports, id);
 
+		TeleportInfo[id][snakeCamActive] = false;
+
 		TeleportInfo[id][Pickup] = CreateDynamicPickup(TeleportInfo[id][PickupID], 2, TeleportInfo[id][eX], TeleportInfo[id][eY], TeleportInfo[id][eZ], \
 			TeleportInfo[id][eVw], TeleportInfo[id][eInt]);
 
@@ -11454,6 +11458,7 @@ CMD:enter(playerid)
 			{
 				if(BarricadedDoor[i] == true)
 				{
+					SendClientMessage(playerid, COLOR_GREEN, "[TIP]{ffffff} You can use {ffff00}/snakecam [/scam]{ffffff} to peek inside the building!");
 					return SendClientMessageEx(playerid, COLOR_ME2, "** The door seems to be jammed ** {FF413B}(( BARRICADED, use /ram ))");
 				}
 			}
@@ -11561,6 +11566,119 @@ CMD:enter(playerid)
 		}
 	}
 	return 1;
+}
+
+CMD:scam(playerid) return cmd_snakecam(playerid);
+CMD:snakecam(playerid){
+	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a Cop to use this!");
+	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid] || snakeCamInt[playerid] != -1) return 1;
+	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot to use this!");
+
+	if(gameMap == GMAP_PRESIDENT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");	
+
+	new tpID = -1;
+	foreach(new i : Teleports){
+		if(IsPlayerInRangeOfPoint(playerid, 3.0, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ]) && \
+			GetPlayerVirtualWorld(playerid) == TeleportInfo[i][eVw] && GetPlayerInterior(playerid) == TeleportInfo[i][eInt])
+		{
+			tpID = i;
+			break;
+		}
+	}
+	if(tpID == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not within 3m of any entrance!");
+	if(TeleportInfo[tpID][snakeCamActive] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Someone already deployed a snake cam here!");
+
+	KillTimer(snakeCamTimer[playerid]);
+	TeleportInfo[tpID][snakeCamActive] = true;
+	snakeCamInt[playerid] = tpID;
+	snakeCamStage[playerid] = 0;
+
+	Action(playerid, "deploys a snake cam and begins scanning the interior.");
+	SendClientMessage(playerid, COLOR_YELLOW, "[SNAKE CAM] {FFFFFF}You've deployed a snake camera and can now see inside of the interior.");
+	SendClientMessage(playerid, COLOR_YELLOW, "[>] {FFFFFF}Look carefully! If you see the fugitives trying to ambush you, it will help you plan your attack.");
+	SendClientMessage(playerid, COLOR_YELLOW, "[>] {FFFFFF}You can cancel this process by using the {ffff00}/cancel{ffffff} command or pressing {ffff00}~k~~CONVERSATION_NO~{ffffff}.");
+
+	SetPlayerVirtualWorld(playerid, TeleportInfo[tpID][iVw]);
+	SetPlayerInterior(playerid, TeleportInfo[tpID][iInt]);
+	SetPlayerPos(playerid, TeleportInfo[tpID][iX], TeleportInfo[tpID][iY], TeleportInfo[tpID][iZ]-10.0);
+	SetPlayerFacingAngle(playerid, TeleportInfo[tpID][iA]);
+	TogglePlayerControllable(playerid, false);
+
+	SetPlayerCameraPos(playerid, TeleportInfo[tpID][iX], TeleportInfo[tpID][iY], TeleportInfo[tpID][iZ]);
+	new Float:lookX, Float:lookY;
+	GetXYInFrontOfPlayer(playerid, lookX, lookY, 2.5);
+	SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpID][iZ]);
+
+	PlayerTextDrawShow(playerid, SnakeCamTD[playerid][0]);
+	PlayerTextDrawShow(playerid, SnakeCamTD[playerid][1]);
+
+	snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 3000, false, "ddd", playerid, tpID, snakeCamStage[playerid]);
+	return 1;
+}
+forward SnakeCamMovement(playerid, tpid, stage);
+public SnakeCamMovement(playerid, tpid, stage){
+	snakeCamStage[playerid] = (stage+1);
+
+	switch(snakeCamStage[playerid]){
+		case 1:{
+			SetPlayerFacingAngle(playerid, TeleportInfo[tpid][iA]-45.0);
+			SetPlayerCameraPos(playerid, TeleportInfo[tpid][iX], TeleportInfo[tpid][iY], TeleportInfo[tpid][iZ]);
+			new Float:lookX, Float:lookY;
+			GetXYInFrontOfPlayer(playerid, lookX, lookY, 2.5);
+			SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpid][iZ]);
+			TogglePlayerControllable(playerid, false);
+
+			snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 2000, false, "ddd", playerid, tpid, snakeCamStage[playerid]);
+		}
+		case 2:{
+			SetPlayerFacingAngle(playerid, TeleportInfo[tpid][iA]-90.0);
+			SetPlayerCameraPos(playerid, TeleportInfo[tpid][iX], TeleportInfo[tpid][iY], TeleportInfo[tpid][iZ]);
+			new Float:lookX, Float:lookY;
+			GetXYInFrontOfPlayer(playerid, lookX, lookY, 2.5);
+			SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpid][iZ]);
+			TogglePlayerControllable(playerid, false);
+			
+			snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 2000, false, "ddd", playerid, tpid, snakeCamStage[playerid]);
+		}
+		case 3:{
+			SetPlayerFacingAngle(playerid, TeleportInfo[tpid][iA]+90.0);
+			SetPlayerCameraPos(playerid, TeleportInfo[tpid][iX], TeleportInfo[tpid][iY], TeleportInfo[tpid][iZ]);
+			new Float:lookX, Float:lookY;
+			GetXYInFrontOfPlayer(playerid, lookX, lookY, 2.5);
+			SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpid][iZ]);
+			TogglePlayerControllable(playerid, false);
+			
+			snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 2000, false, "ddd", playerid, tpid, snakeCamStage[playerid]);
+		}
+		case 4:{
+			SetPlayerFacingAngle(playerid, TeleportInfo[tpid][iA]+45.0);
+			SetPlayerCameraPos(playerid, TeleportInfo[tpid][iX], TeleportInfo[tpid][iY], TeleportInfo[tpid][iZ]);
+			new Float:lookX, Float:lookY;
+			GetXYInFrontOfPlayer(playerid, lookX, lookY, 2.5);
+			SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpid][iZ]);
+			TogglePlayerControllable(playerid, false);
+			
+			snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 2000, false, "ddd", playerid, tpid, snakeCamStage[playerid]);
+		}
+		default:{
+				KillTimer(snakeCamTimer[playerid]);
+				TeleportInfo[tpid][snakeCamActive] = false;
+				snakeCamInt[playerid] = -1;
+				snakeCamStage[playerid] = 0;
+				
+				PlayerTextDrawHide(playerid, SnakeCamTD[playerid][0]);
+				PlayerTextDrawHide(playerid, SnakeCamTD[playerid][1]);
+
+				SetPlayerVirtualWorld(playerid, TeleportInfo[tpid][eVw]);
+				SetPlayerInterior(playerid, TeleportInfo[tpid][eInt]);
+				SetPlayerPos(playerid, TeleportInfo[tpid][eX], TeleportInfo[tpid][eY], TeleportInfo[tpid][eZ]);
+				SetPlayerFacingAngle(playerid, TeleportInfo[tpid][eA]);
+				TogglePlayerControllable(playerid, true);
+
+				Action(playerid, "stops scanning the interior and turns off the snake cam.");
+				SendClientMessage(playerid, COLOR_YELLOW, "[SNAKE CAM] {ffffff}Snake cam finished!");
+		}
+	}
 }
 
 CMD:ram(playerid)
@@ -15134,6 +15252,7 @@ CMD:taser(playerid)
     if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
 	if(PlayerInfo[playerid][currentTeam] != 1 || playerid == President) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
+	if(snakeCamInt[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while using a snake cam!");
 	if(CanUseTaser[playerid] == false) return SendClientMessageEx(playerid, COLOR_RED, "You cannot do this right now!");
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
 	if(Tracker[playerid] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a taser while having a tracker deployed!");
@@ -15176,6 +15295,7 @@ CMD:beanbag(playerid)
 	if(gameMap == GMAP_HOODDEF || gameMap == GMAP_PABLOSATTAK) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Grove Street Families don't have beanbags!");
     if(PlayerInfo[playerid][inGame] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in the copchase!");
 	if(PlayerInfo[playerid][currentTeam] != 1 || playerid == President) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not a Cop!");
+	if(snakeCamInt[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while using a snake cam!");
 	if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	if(CanUseTaser[playerid] == false) return SendClientMessageEx(playerid, COLOR_RED, "You cannot do this right now!");
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
@@ -17592,6 +17712,11 @@ public OnPlayerText(playerid, text[])
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are completely dead!");
 		return 0;
 	}
+	if(snakeCamInt[playerid] != -1)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot talk while using a snake cam!");
+		return 0;		
+	}
 	if(PlayerInfo[playerid][LoggedIn] == false)
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not logged in!");
@@ -18464,6 +18589,8 @@ public OnPlayerConnect(playerid)
 	TempFugChance[playerid] = 0.0;
 	PlayerInfo[playerid][FugitiveChance] = DEFAULT_FUGI_CHANCE; // default chance to be fugitive is 10%
 
+	snakeCamInt[playerid] = -1;
+
 	MapsDialogPage[playerid] = 1;
 	LastMapShown[playerid] = 0;
 	LastDisguiseTime[playerid] = 0;
@@ -18665,6 +18792,28 @@ public OnPlayerConnect(playerid)
 	CustomDonorTag[playerid] = "null";
 
 	SetWantedLevel(playerid, 0);
+
+	SnakeCamTD[playerid][0] = CreatePlayerTextDraw(playerid, 1053.666259, -239.333358, "box");
+	PlayerTextDrawLetterSize(playerid, SnakeCamTD[playerid][0], 0.000000, 1000.000000);
+	PlayerTextDrawTextSize(playerid, SnakeCamTD[playerid][0], 0.000000, 5000.000000);
+	PlayerTextDrawAlignment(playerid, SnakeCamTD[playerid][0], 2);
+	PlayerTextDrawColor(playerid, SnakeCamTD[playerid][0], -1);
+	PlayerTextDrawUseBox(playerid, SnakeCamTD[playerid][0], 1);
+	PlayerTextDrawBoxColor(playerid, SnakeCamTD[playerid][0], 65350);
+	PlayerTextDrawSetShadow(playerid, SnakeCamTD[playerid][0], 4);
+	PlayerTextDrawBackgroundColor(playerid, SnakeCamTD[playerid][0], 255);
+	PlayerTextDrawFont(playerid, SnakeCamTD[playerid][0], 3);
+	PlayerTextDrawSetProportional(playerid, SnakeCamTD[playerid][0], 1);
+
+	SnakeCamTD[playerid][1] = CreatePlayerTextDraw(playerid, 319.999908, 2.918533, "S-CAM_V0.1");
+	PlayerTextDrawLetterSize(playerid, SnakeCamTD[playerid][1], 0.401333, 1.600000);
+	PlayerTextDrawTextSize(playerid, SnakeCamTD[playerid][1], 0.000000, 295.000000);
+	PlayerTextDrawAlignment(playerid, SnakeCamTD[playerid][1], 2);
+	PlayerTextDrawColor(playerid, SnakeCamTD[playerid][1], 65408);
+	PlayerTextDrawSetShadow(playerid, SnakeCamTD[playerid][1], 0);
+	PlayerTextDrawBackgroundColor(playerid, SnakeCamTD[playerid][1], 255);
+	PlayerTextDrawFont(playerid, SnakeCamTD[playerid][1], 1);
+	PlayerTextDrawSetProportional(playerid, SnakeCamTD[playerid][1], 1);
 
 	TokenDisplayTD[playerid][0] = CreatePlayerTextDraw(playerid, 608.666992, 102.474113, "TOKENS: 1250");
 	PlayerTextDrawLetterSize(playerid, TokenDisplayTD[playerid][0], 0.400000, 2.000000);
@@ -19966,6 +20115,11 @@ public OnPlayerDisconnect(playerid, reason)
 		PlayerInfo[playerid][Kills] = PlayerInfo[playerid][KillsBeforeHide];
 		PlayerInfo[playerid][Deaths] = PlayerInfo[playerid][DeathsBeforeHide];
 	}
+
+	if(snakeCamInt[playerid] != -1){
+		TeleportInfo[snakeCamInt[playerid]][snakeCamActive] = false;
+	}
+	KillTimer(snakeCamTimer[playerid]);
 
 	LookAtKiller[playerid] = -1;
 	LookingAtKiller[playerid] = false;
@@ -29400,6 +29554,7 @@ CMD:tracker(playerid)
 {
 	if(PlayerInfo[playerid][currentTeam] != 1 ) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be a cop to use this!");
 	if(TrackerBullets[playerid] <= 0 && Tracker[playerid] == false) return SendClientMessage(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any tracker bullets left!");
+	if(snakeCamInt[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while using a snake cam!");
 	if(hasFugitivesShot == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not received your weapons yet!");
 	if(PlayerInfo[playerid][UsingSTIMBullets] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can't take out a tracker while having a STIM pistol deployed!");
 	if(tazerEquipped[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must holster your taser/beanbag first!");
@@ -32006,6 +32161,7 @@ ForceStopGame(){ // ONLY TO BE USED WHEN AN EVENT GLITCHES OUT
 
 	foreach(new tpid : Teleports)
 	{
+		TeleportInfo[tpid][snakeCamActive] = false;
 		BarricadedDoor[tpid] = false;
 		HasBeenBarricaded[tpid] = false;
 		DoorBeingRammed[tpid] = false;
@@ -32243,6 +32399,7 @@ StopGame(reason)
 
 	foreach(new tpid : Teleports)
 	{
+		TeleportInfo[tpid][snakeCamActive] = false;
 		BarricadedDoor[tpid] = false;
 		HasBeenBarricaded[tpid] = false;
 		DoorBeingRammed[tpid] = false;
@@ -32851,6 +33008,12 @@ StopGame(reason)
 	ResetAllTrainRobs();
     foreach(new i : Player)
 	{
+		snakeCamInt[i] = -1;
+		KillTimer(snakeCamTimer[i]);
+		snakeCamStage[i] = 0;	
+		PlayerTextDrawHide(i, SnakeCamTD[i][0]);
+		PlayerTextDrawHide(i, SnakeCamTD[i][1]);
+
 		KillTimer(PKiller_Timer[i]);
 		JammerCooldown[i] = 0;
 
@@ -35988,7 +36151,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		    }
 			if((newkeys & KEY_NO))
 			{
-				if(ActionTime[playerid] <= 0){
+				if(ActionTime[playerid] <= 0 && snakeCamInt[playerid] == -1){
 					if(LockUnlockKey[playerid] == true){
 						if(GetVehicleModel(playerid) != 497 && GetVehicleModel(playerid) != 469)
 						{
@@ -37086,6 +37249,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 	foreach(new tpid : Teleports)
 	{
+		TeleportInfo[tpid][snakeCamActive] = false;
 		BarricadedDoor[tpid] = false;
 		DoorBeingRammed[tpid] = false;
 		isTeleportRobbed[tpid] = false;
@@ -42325,6 +42489,7 @@ CMD:gps(playerid)
 CMD:shout(playerid, const params[])
 {	
 	if(playerWounded[playerid] >= 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are completely dead!");
+	if(snakeCamInt[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while using a snake cam!");
     if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	new iText[256];
  	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] s(hout) (text)");
@@ -42341,6 +42506,7 @@ CMD:shout(playerid, const params[])
 CMD:low(playerid, const params[])
 {	
 	if(playerWounded[playerid] >= 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are completely dead!");
+	if(snakeCamInt[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while using a snake cam!");
     if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	new iText[256];
  	if(sscanf(params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] low (text)");
@@ -56855,13 +57021,18 @@ CMD:cancel(playerid)
 	//if(inPainkillerEffect[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't just magically stop a painkiller effect!");
 	if(isRobbingTeleport[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't cancel an interior robbery!");
 	if(PlayerInfo[playerid][inGame] == false && warID[playerid] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can only use this in copchase/clan war!");
-	if(ActionTime[playerid] <= 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't performing any action at the moment!");
+	if(ActionTime[playerid] <= 0 && snakeCamInt[playerid] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't performing any action at the moment!");
 	if(cancelledAction[playerid] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You already cancelled an action, please wait!");
 
-	CancelPlayerAction(playerid);
-	cancelledAction[playerid] = true;
-	SetPlayerChatBubble(playerid, "(( ACTION CANCELLED ))", COLOR_YELLOW, 12.0, 2000);			
-	SendClientMessage(playerid, COLOR_ACMD, "SERVER: Action cancelled.");
+	if(snakeCamInt[playerid] == -1){
+		CancelPlayerAction(playerid);
+		cancelledAction[playerid] = true;
+		SetPlayerChatBubble(playerid, "(( ACTION CANCELLED ))", COLOR_YELLOW, 12.0, 2000);			
+		SendClientMessage(playerid, COLOR_ACMD, "SERVER: Action cancelled.");
+	}
+	else{
+		SnakeCamMovement(playerid, snakeCamInt[playerid], 69); // cancels the snake cam
+	}
 	return 1;
 }
 
