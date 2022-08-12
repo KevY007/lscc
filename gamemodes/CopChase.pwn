@@ -2249,7 +2249,8 @@ enum ePlayerData
 	UsingLauncher,
 	AutoLogin,
 	DeathCamera,
-	UsedDonatorTrial,
+	DonatorTrialActive,
+	DonatorTrialExpiry,
 	DonatorBeforeTrial,
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
 	TurkWhitelist,
@@ -10355,9 +10356,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SniperAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
 	PlayerInfo[playerid][WeeklyKills]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `DMSpectate` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d, `KillDistanceBest` = %f, `UsedDonatorTrial` = %d, `DonatorBeforeTrial` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `DMSpectate` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d, `KillDistanceBest` = %f, `DonatorTrialExpiry` = %d, `DonatorBeforeTrial` = %d, `DonatorTrialActive` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
-	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, AutoBuyMask[playerid] == true ? 1 : 0, PlayerInfo[playerid][DMSpec] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][_2FA_Enabled] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0, PlayerInfo[playerid][KillDistanceBest], PlayerInfo[playerid][UsedDonatorTrial], PlayerInfo[playerid][DonatorBeforeTrial]);
+	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, AutoBuyMask[playerid] == true ? 1 : 0, PlayerInfo[playerid][DMSpec] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][_2FA_Enabled] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0, PlayerInfo[playerid][KillDistanceBest], PlayerInfo[playerid][DonatorTrialExpiry], PlayerInfo[playerid][DonatorBeforeTrial], PlayerInfo[playerid][DonatorTrialActive]);
 
 	new eCustomLoadoutStr[128];
 	format(eCustomLoadoutStr, sizeof eCustomLoadoutStr, 
@@ -18412,7 +18413,8 @@ ClearPlayerData(playerid)
 	PlayerInfo[playerid][LoggedIn] = false;
 	PlayerInfo[playerid][Score] = 0;
 	PlayerInfo[playerid][Tokens] = 500;
-	PlayerInfo[playerid][UsedDonatorTrial] = 0;
+	PlayerInfo[playerid][DonatorTrialActive] = 0;
+	PlayerInfo[playerid][DonatorTrialExpiry] = 0;
 	PlayerInfo[playerid][DonatorBeforeTrial] = 0;
 	PlayerInfo[playerid][KillDistanceBest] = 0.0;
 	PlayerInfo[playerid][Kills] = 0;
@@ -25231,7 +25233,8 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][FugitiveSkin] = 264;
 	PlayerInfo[playerid][Admin] = 0;
 	PlayerInfo[playerid][Tokens] = 500;
-	PlayerInfo[playerid][UsedDonatorTrial] = 0;
+	PlayerInfo[playerid][DonatorTrialActive] = 0;
+	PlayerInfo[playerid][DonatorTrialExpiry] = 0;
 	PlayerInfo[playerid][DonatorBeforeTrial] = 0;
 	PlayerInfo[playerid][KillDistanceBest] = 0.0;
 	PlayerInfo[playerid][LobbySkin] = 0;
@@ -25755,7 +25758,7 @@ public OnPlayerLogin(playerid)
 		}
 	}
 
-	if(PlayerInfo[playerid][UsedDonatorTrial] <= 0 && PlayerInfo[playerid][Donator] < 4){
+	if(PlayerInfo[playerid][DonatorTrialActive] == 0 && PlayerInfo[playerid][Donator] < 4){
 		SendClientMessage(playerid, COLOR_YELLOW, "[DONATOR TRIAL] {ffffff}You can claim a {ffff00}free 1-hour Platinum Donator trial!");
 		SendClientMessage(playerid, COLOR_YELLOW, "[DONATOR TRIAL] {ffffff}Simply enter code '{ffff00}TRIAL{ffffff}' into the (/redeem) box!");
 	}
@@ -44691,9 +44694,12 @@ public UpdatePlayerVariables()
 
 	    if(PlayerInfo[i][LoggedIn] == true)
 	    {
-			if(gettime() > PlayerInfo[i][UsedDonatorTrial] && PlayerInfo[i][UsedDonatorTrial] > 0 && PlayerInfo[i][DonatorBeforeTrial] != 0){
+			// DonatorTrialActive status 1 means their trial is active, 2 means it was used, 0 means it wasnt used
+			if(gettime() > PlayerInfo[i][DonatorTrialExpiry] && PlayerInfo[i][DonatorTrialActive] == 1){
 				PlayerInfo[i][Donator] = PlayerInfo[i][DonatorBeforeTrial];
 				PlayerInfo[i][DonatorBeforeTrial] = 0;
+				PlayerInfo[i][DonatorTrialActive] = 2;
+				PlayerInfo[i][DonatorTrialExpiry] = 0;
 				SendClientMessageEx(i, COLOR_ACMD, "[DONATOR TRIAL] {ffffff}Unfortunately, your free donator trial has expired (1 hour passed).");
 				SendClientMessageEx(i, COLOR_ACMD, "[>] {ffffff}Your donator rank has been returned to your previous level (%d).", PlayerInfo[i][Donator]);
     			if(strcmp(CustomDonorTag[i], "null")){
@@ -44703,6 +44709,7 @@ public UpdatePlayerVariables()
 				SendClientMessageEx(i, COLOR_YELLOW, "[>] {ffffff}If you liked the perks of being a donator, please {ffff00}consider purchasing a donator rank{ffffff}.");
 				SendClientMessageEx(i, COLOR_YELLOW, "[>] {ffffff}Purchased donator ranks are {ffff00}PERMANENT{ffffff}, meaning they will never expire!");
 				SendClientMessageEx(i, COLOR_YELLOW, "[>] {ffffff}If you would like to donate, go to {ffff00}store.ls-cc.info{ffffff}.");
+				SavePlayer(i);
 			}
 
 			if(!isPlayerAFK(i)){ PlayerInfo[i][PlayTime] += 0.166; }
@@ -56881,7 +56888,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already Platinum Donator or higher! No need for you to use this trial.");
 			return 1;
 		}
-		if(PlayerInfo[playerid][UsedDonatorTrial] > 0){ 
+		if(PlayerInfo[playerid][DonatorTrialActive] > 0){ 
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, you already activated 1-hour free donator trial!");
 			SendClientMessageEx(playerid, COLOR_YELLOW, "[>]{ffffff} Liked the perks of a donator rank? Consider buying donator!");
 			SendClientMessageEx(playerid, COLOR_YELLOW, "[>]{ffffff} Purchased donator ranks are {ffff00}PERMANENT{ffffff}!");
@@ -56891,7 +56898,8 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 
 		// Expiry in 1 hour
 		PlayerInfo[playerid][DonatorBeforeTrial] = PlayerInfo[playerid][Donator];
-		PlayerInfo[playerid][UsedDonatorTrial] = gettime() + 3600;
+		PlayerInfo[playerid][DonatorTrialExpiry] = gettime() + 3600;
+		PlayerInfo[playerid][DonatorTrialActive] = 1;
 		PlayerInfo[playerid][Donator] = 4;
 
 		SendClientMessageEx(playerid, COLOR_YELLOW, "[DONATOR TRIAL] {ffffff}You successfully activated your {ffff00}1-hour donator trial{ffffff}!");
@@ -59585,7 +59593,8 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "MVPs", PlayerInfo[playerid][MVPs]);
 		cache_get_value_name_int(0, "Bounty", PlayerInfo[playerid][Bounty]);
 		cache_get_value_name_int(0, "SkinCop", PlayerInfo[playerid][CopSkin]);
-		cache_get_value_name_int(0, "UsedDonatorTrial", PlayerInfo[playerid][UsedDonatorTrial]);
+		cache_get_value_name_int(0, "DonatorTrialActive", PlayerInfo[playerid][DonatorTrialActive]);
+		cache_get_value_name_int(0, "DonatorTrialExpiry", PlayerInfo[playerid][DonatorTrialExpiry]);
 		cache_get_value_name_int(0, "DonatorBeforeTrial", PlayerInfo[playerid][DonatorBeforeTrial]);
 		cache_get_value_name_float(0, "KillDistanceBest", PlayerInfo[playerid][KillDistanceBest]);
 		cache_get_value_name_int(0, "SkinFugitive", PlayerInfo[playerid][FugitiveSkin]);
