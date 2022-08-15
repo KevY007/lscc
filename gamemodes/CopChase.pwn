@@ -12714,6 +12714,7 @@ public OnGameModeInit()
 	
 	SetTimer("VC_OneSecond", 1000, true);
     AddSimpleModel(-1, 19379, -3001, "vc4samp/fbi_logo_large.dff", "vc4samp/fbi_logo.txd");
+	CreateVCMapTextdraws();
 
 	CustomEventStatus = 0;
 	Iter_Clear(CustomEventPlayers);
