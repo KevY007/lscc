@@ -15,7 +15,8 @@
 		"AliLogic/discord-command",
 		"pBlueG/SA-MP-MySQL:R41-4",
 		"urShadow/Pawn.RakNet:1.3.0",
-		"ScavengeSurvive/tick-difference"
+		"ScavengeSurvive/tick-difference",
+		"kristoisberg/samp-td-streamer"
 	],
 	"dev_dependencies": [
 		"ScavengeSurvive/test-boilerplate"
