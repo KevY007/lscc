@@ -12710,10 +12710,9 @@ public OnGameModeInit()
 	MapAndreas_Init(MAP_ANDREAS_MODE_FULL);
 	CA_Init();
 
-	InitializeViceCityMap();
-	
 	SetTimer("VC_OneSecond", 1000, true);
-    AddSimpleModel(-1, 19379, -3001, "vc4samp/fbi_logo_large.dff", "vc4samp/fbi_logo.txd");
+	AddSimpleModel(-1, 19379, -3001, "fbi_logo_large.dff", "fbi_logo.txd");
+	InitializeViceCityMap();
 	CreateVCMapTextdraws();
 
 	CustomEventStatus = 0;
