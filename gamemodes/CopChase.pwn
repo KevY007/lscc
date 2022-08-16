@@ -1355,13 +1355,6 @@ SetWantedLevel(playerid, wanted)
 	return 1;
 }
 
-// Vice City on-screen map
-static Text:screenVCMap;    								// The Map
-static Text:screenVCPlaces[9];                              // Place names
-static PlayerText:screenArrow[MAX_PLAYERS];            // Player arrow in map
-static bool:ViewingMap[MAX_PLAYERS];
-
-
 new PlayerText:Hitmarker[MAX_PLAYERS];
 new HitmarkerTimer[MAX_PLAYERS];
 new bool:HitmarkerOn[MAX_PLAYERS];
@@ -12589,119 +12582,6 @@ stock GetXYForScreenMap(Float:x, Float:y, &Float:rmap_x, &Float:rmap_y) {
 	
 	
 }
-stock CreateVCMapTextdraws(){
-	 // Creating Map Textdraws
-    screenVCMap = TextDrawCreate(170.000000, 91.000000, "mdl-3001:fbi_logo1");
-	TextDrawBackgroundColor(screenVCMap, -65281);
-	TextDrawFont(screenVCMap, 4);
-	TextDrawLetterSize(screenVCMap, 0.500000, 1.000000);
-	TextDrawColor(screenVCMap, -1);
-	TextDrawSetOutline(screenVCMap, 1);
-	TextDrawSetProportional(screenVCMap, 1);
-	TextDrawUseBox(screenVCMap, 1);
-	TextDrawBoxColor(screenVCMap, -1);
-	TextDrawTextSize(screenVCMap, 300.000000, 300.000000);
-	TextDrawSetSelectable(screenVCMap, 0);
-
-	screenVCPlaces[0] = TextDrawCreate(235.000000, 360.000000, "Escobar~n~International~n~Airport");
-	TextDrawAlignment(screenVCPlaces[0], 2);
-	TextDrawBackgroundColor(screenVCPlaces[0], 255);
-	TextDrawFont(screenVCPlaces[0], 2);
-	TextDrawLetterSize(screenVCPlaces[0], 0.169999, 1.000000);
-	TextDrawColor(screenVCPlaces[0], 128);
-	TextDrawSetOutline(screenVCPlaces[0], 0);
-	TextDrawSetProportional(screenVCPlaces[0], 1);
-	TextDrawSetShadow(screenVCPlaces[0], 0);
-	TextDrawSetSelectable(screenVCPlaces[0], 0);
-
-	screenVCPlaces[1] = TextDrawCreate(235.000000, 135.000000, "Downtown");
-	TextDrawAlignment(screenVCPlaces[1], 2);
-	TextDrawBackgroundColor(screenVCPlaces[1], 255);
-	TextDrawFont(screenVCPlaces[1], 2);
-	TextDrawLetterSize(screenVCPlaces[1], 0.169999, 1.000000);
-	TextDrawColor(screenVCPlaces[1], 128);
-	TextDrawSetOutline(screenVCPlaces[1], 0);
-	TextDrawSetProportional(screenVCPlaces[1], 1);
-	TextDrawSetShadow(screenVCPlaces[1], 0);
-	TextDrawSetSelectable(screenVCPlaces[1], 0);
-
-	screenVCPlaces[2] = TextDrawCreate(354.000000, 105.000000, "Prawn~n~Island");
-	TextDrawAlignment(screenVCPlaces[2], 2);
-	TextDrawBackgroundColor(screenVCPlaces[2], 255);
-	TextDrawFont(screenVCPlaces[2], 2);
-	TextDrawLetterSize(screenVCPlaces[2], 0.169999, 1.000000);
-	TextDrawColor(screenVCPlaces[2], 128);
-	TextDrawSetOutline(screenVCPlaces[2], 0);
-	TextDrawSetProportional(screenVCPlaces[2], 1);
-	TextDrawSetShadow(screenVCPlaces[2], 0);
-	TextDrawSetSelectable(screenVCPlaces[2], 0);
-
-	screenVCPlaces[3] = TextDrawCreate(336.000000, 197.000000, "Leaf~n~Links");
-	TextDrawAlignment(screenVCPlaces[3], 2);
-	TextDrawBackgroundColor(screenVCPlaces[3], 255);
-	TextDrawFont(screenVCPlaces[3], 2);
-	TextDrawLetterSize(screenVCPlaces[3], 0.169999, 1.000000);
-	TextDrawColor(screenVCPlaces[3], 128);
-	TextDrawSetOutline(screenVCPlaces[3], 0);
-	TextDrawSetProportional(screenVCPlaces[3], 1);
-	TextDrawSetShadow(screenVCPlaces[3], 0);
-	TextDrawSetSelectable(screenVCPlaces[3], 0);
-
-	screenVCPlaces[4] = TextDrawCreate(319.000000, 291.000000, "Starfish Island");
-	TextDrawAlignment(screenVCPlaces[4], 2);
-	TextDrawBackgroundColor(screenVCPlaces[4], 255);
-	TextDrawFont(screenVCPlaces[4], 2);
-	TextDrawLetterSize(screenVCPlaces[4], 0.169999, 1.000000);
-	TextDrawColor(screenVCPlaces[4], 128);
-	TextDrawSetOutline(screenVCPlaces[4], 0);
-	TextDrawSetProportional(screenVCPlaces[4], 1);
-	TextDrawSetShadow(screenVCPlaces[4], 0);
-	TextDrawSetSelectable(screenVCPlaces[4], 0);
-
-	screenVCPlaces[5] = TextDrawCreate(347.000000, 380.000000, "Ocean Beach");
-	TextDrawAlignment(screenVCPlaces[5], 2);
-	TextDrawBackgroundColor(screenVCPlaces[5], 255);
-	TextDrawFont(screenVCPlaces[5], 2);
-	TextDrawLetterSize(screenVCPlaces[5], 0.169999, 1.000000);
-	TextDrawColor(screenVCPlaces[5], 128);
-	TextDrawSetOutline(screenVCPlaces[5], 0);
-	TextDrawSetProportional(screenVCPlaces[5], 1);
-	TextDrawSetShadow(screenVCPlaces[5], 0);
-	TextDrawSetSelectable(screenVCPlaces[5], 0);
-
-	screenVCPlaces[6] = TextDrawCreate(434.000000, 295.000000, "Washington Beach");
-	TextDrawAlignment(screenVCPlaces[6], 2);
-	TextDrawBackgroundColor(screenVCPlaces[6], 255);
-	TextDrawFont(screenVCPlaces[6], 2);
-	TextDrawLetterSize(screenVCPlaces[6], 0.169999, 1.000000);
-	TextDrawColor(screenVCPlaces[6], 128);
-	TextDrawSetOutline(screenVCPlaces[6], 0);
-	TextDrawSetProportional(screenVCPlaces[6], 1);
-	TextDrawSetShadow(screenVCPlaces[6], 0);
-	TextDrawSetSelectable(screenVCPlaces[6], 0);
-
-	screenVCPlaces[7] = TextDrawCreate(426.000000, 110.000000, "Vice Point");
-	TextDrawAlignment(screenVCPlaces[7], 2);
-	TextDrawBackgroundColor(screenVCPlaces[7], 255);
-	TextDrawFont(screenVCPlaces[7], 2);
-	TextDrawLetterSize(screenVCPlaces[7], 0.169999, 1.000000);
-	TextDrawColor(screenVCPlaces[7], 128);
-	TextDrawSetOutline(screenVCPlaces[7], 0);
-	TextDrawSetProportional(screenVCPlaces[7], 1);
-	TextDrawSetShadow(screenVCPlaces[7], 0);
-	TextDrawSetSelectable(screenVCPlaces[7], 0);
-
-	screenVCPlaces[8] = TextDrawCreate(228.000000, 197.000000, "Little Haiti");
-	TextDrawAlignment(screenVCPlaces[8], 2);
-	TextDrawBackgroundColor(screenVCPlaces[8], 255);
-	TextDrawFont(screenVCPlaces[8], 2);
-	TextDrawLetterSize(screenVCPlaces[8], 0.169999, 1.000000);
-	TextDrawColor(screenVCPlaces[8], 128);
-	TextDrawSetOutline(screenVCPlaces[8], 0);
-	TextDrawSetProportional(screenVCPlaces[8], 1);
-	TextDrawSetShadow(screenVCPlaces[8], 0);
-	TextDrawSetSelectable(screenVCPlaces[8], 0);
-}
 
 public OnGameModeInit()
 {
@@ -12711,9 +12591,7 @@ public OnGameModeInit()
 	CA_Init();
 
 	SetTimer("VC_OneSecond", 1000, true);
-	AddSimpleModel(-1, 19379, -3001, "fbi_logo_large.dff", "fbi_logo.txd");
 	InitializeViceCityMap();
-	CreateVCMapTextdraws();
 
 	CustomEventStatus = 0;
 	Iter_Clear(CustomEventPlayers);
@@ -18714,7 +18592,6 @@ public OnPlayerConnect(playerid)
 
 	//printf("playerid admin (pin) set to %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
 
-    ViewingMap{playerid} = false;
 	LookAtKiller[playerid] = -1;
 	LookingAtKiller[playerid] = false;
 	KillTimer(LookAtKillerTimer[playerid]);
@@ -24440,27 +24317,6 @@ public SessionUpdateTimerFunc(playerid)
 		}
 		#endif
 	}
-}
-
-forward VC_OneSecond();
-public VC_OneSecond(){
-    foreach(new i : Player){
-       	if(ViewingMap{i}) {
-            new Float:pos[3], Float:screen_pos[2];
-
-            GetPlayerPos(i, pos[0], pos[1], pos[2]);
-            GetXYForScreenMap(pos[0], pos[1], screen_pos[0], screen_pos[1]);
-            PlayerTextDrawHide(i, screenArrow[i]);
-            PlayerTextDrawDestroy(i, screenArrow[i]);
-            screenArrow[i] = CreatePlayerTextDraw(i, screen_pos[0]-10.0, screen_pos[1], "hud:arrow");
-            PlayerTextDrawFont(i, screenArrow[i], 4);
-            PlayerTextDrawLetterSize(i, screenArrow[i], 0.500000, 1.000000);
-            PlayerTextDrawSetProportional(i, screenArrow[i], 1);
-            PlayerTextDrawUseBox(i, screenArrow[i], 1);
-            PlayerTextDrawTextSize(i, screenArrow[i], 10.000000, 10.000000);
-            PlayerTextDrawShow(i, screenArrow[i]);
-	    } 
-    }
 }
 
 
@@ -36016,23 +35872,6 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 					return 1;
 				}
 			}
-		}
-
-		if(HOLDING(HOLDING_KEY) && IsPlayerInDynamicArea(playerid, areaViceCity, 0)) {
-			TextDrawShowForPlayer(playerid, screenVCMap);
-			for(new i = 0, k = sizeof(screenVCPlaces); i < k; i++) {
-				TextDrawShowForPlayer(playerid, screenVCPlaces[i]);
-			}
-			ViewingMap{playerid} = true;
-		}
-		else if(RELEASED(HOLDING_KEY)) {
-			TextDrawHideForPlayer(playerid, screenVCMap);
-			for(new i = 0, k = sizeof(screenVCPlaces); i < k; i++) {
-				TextDrawHideForPlayer(playerid, screenVCPlaces[i]);
-			}
-			PlayerTextDrawHide(playerid, screenArrow[playerid]);
-			PlayerTextDrawDestroy(playerid, screenArrow[playerid]);
-			ViewingMap{playerid} = false;
 		}
 
 		if(C_CheckCrouch[playerid] == 1) {
