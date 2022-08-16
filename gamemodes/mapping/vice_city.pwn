@@ -12806,7 +12806,26 @@ public InitializeViceCityMap()
         }
     }
 
-	
+    /* Mall Fixes [no collision stuff] */
+    new VC_Mall_Fix;
+    VC_Mall_Fix = CreateDynamicObjectEx(19445, 5369.911132, 249.056259, 1225.785522, 0.000000, 0.000000, 0.000000, 5.00, 5.00); 
+    SetDynamicObjectMaterial(VC_Mall_Fix, 0, 19297, "matlights", "invisible", 0x00000000);
+    VC_Mall_Fix = CreateDynamicObjectEx(19445, 5428.535156, 63.472705, 1224.712890, 0.000000, 0.000000, -134.899948, 5.00, 5.00); 
+    SetDynamicObjectMaterial(VC_Mall_Fix, 0, 19297, "matlights", "invisible", 0x00000000);
+    VC_Mall_Fix = CreateDynamicObjectEx(19445, 5435.419433, 56.618682, 1224.712890, 0.000000, 0.000000, -134.899948, 5.00, 5.00); 
+    SetDynamicObjectMaterial(VC_Mall_Fix, 0, 19297, "matlights", "invisible", 0x00000000);
+    VC_Mall_Fix = CreateDynamicObjectEx(19445, 5446.377929, 53.092426, 1224.712890, 0.000000, 0.000000, -90.000007, 5.00, 5.00); 
+    SetDynamicObjectMaterial(VC_Mall_Fix, 0, 19297, "matlights", "invisible", 0x00000000);
+    VC_Mall_Fix = CreateDynamicObjectEx(19445, 5456.639648, 53.092426, 1224.712890, 0.000000, 0.000000, -90.000007, 5.00, 5.00); 
+    SetDynamicObjectMaterial(VC_Mall_Fix, 0, 19297, "matlights", "invisible", 0x00000000);
+    VC_Mall_Fix = CreateDynamicObjectEx(19445, 5461.809570, 56.494438, 1224.712890, 0.000000, 0.000000, -44.900024, 5.00, 5.00); 
+    SetDynamicObjectMaterial(VC_Mall_Fix, 0, 19297, "matlights", "invisible", 0x00000000);
+    VC_Mall_Fix = CreateDynamicObjectEx(19445, 5468.641113, 63.351161, 1224.712890, 0.000000, 0.000000, -44.900024, 5.00, 5.00); 
+    SetDynamicObjectMaterial(VC_Mall_Fix, 0, 19297, "matlights", "invisible", 0x00000000);
+    VC_Mall_Fix = CreateDynamicObjectEx(19426, 5423.293457, 260.781280, 1225.579589, 0.000000, 0.000000, 90.000000, 5.00, 5.00); 
+    SetDynamicObjectMaterial(VC_Mall_Fix, 0, 19297, "matlights", "invisible", 0x00000000);
+
+
     printf("Vice City | Total Objects: %d - Total Models: %d - Timed Objects: %d - Normal Models: %d", Streamer_CountItems(STREAMER_TYPE_OBJECT, 0), totalModels, timedModels, normalModels);
     return true;
 }
