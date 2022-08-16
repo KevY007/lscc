@@ -618,7 +618,8 @@ CreateV557Mapping(){
     CreateDynamicObjectEx(18980, -2324.91748, 1983.19226, -49.20374,   0.00000, 0.00000, 0.00000, 500.0, 500.0);
     CreateDynamicObjectEx(18980, -2342.89551, 1983.18298, -53.96771,   0.00000, 0.00000, 0.00000, 500.0, 500.0);
 
-    // Saint Jamal Island
+    // Saint Jamal Island - DISABLED BECAUSE IT COLLIDES WITH VICE CITY MAP
+    /*
     new saintjamal;
     saintjamal = CreateDynamicObjectEx(18804, 2968.677246, -1052.506347, 9.712367, 0.000000, 0.000000, -0.699999, 1000.00, 1000.00); 
     SetDynamicObjectMaterial(saintjamal, 0, -1, "none", "none", 0xFFFFFFFF);
@@ -834,7 +835,7 @@ CreateV557Mapping(){
     saintjamal = CreateDynamicObjectEx(11414, 3061.083740, -1109.208374, 11.671024, 0.000000, 0.000000, 0.000000, 1000.00, 1000.00); 
     saintjamal = CreateDynamicObjectEx(11414, 3167.114257, -1112.028320, 11.671024, 0.000000, 0.000000, 0.000000, 1000.00, 1000.00); 
     saintjamal = CreateDynamicObjectEx(11414, 3285.775146, -1102.118652, 10.751022, 0.000000, 0.000000, 0.000000, 1000.00, 1000.00); 
-
+    */
     // prison break fences on the roof, added to avoid cops from abusing and coming from the back through the garden inside
     CreateDynamicObject(19313, 1777.90430, -1546.01343, 25.02848,   0.00000, 0.00000, 40.44005);
     CreateDynamicObject(19313, 1782.68005, -1551.87097, 25.02848,   0.00000, 0.00000, 40.44005);
