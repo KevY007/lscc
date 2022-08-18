@@ -13322,8 +13322,8 @@ public OnGameModeInit()
 
 	LogInstant("Misc", "Server", "%s Server has started. Version: %s", TimeDate(), SCRIPT_VERSION);
 
-	SetWeatherEx(4);
-    SetWorldTimeEx(23);
+	SetWeatherEx(1);
+    SetWorldTimeEx(6);
 	
 	// making sure in case server crashed to clear all launcher shit
 	mysql_tquery(Database, "UPDATE `Accounts` SET `UsingLauncher` = 0");
@@ -23610,8 +23610,8 @@ public OnPlayerSpawn(playerid)
 
 		if(inDM[playerid] > -1 || warID[playerid] != -1 || inRace[playerid] > -1) Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_RED, " ");
 
-	    SetPlayerWeatherEx(playerid, 4);
-	    SetPlayerTimeEx(playerid, 23, 1);
+	    SetPlayerWeatherEx(playerid, 1);
+	    SetPlayerTimeEx(playerid, 6, 1);
 	    ResetPlayerWeapons(playerid);
 
 		UpdatePlayerVariable(playerid);
@@ -32203,8 +32203,8 @@ ForceStopGame(){ // ONLY TO BE USED WHEN AN EVENT GLITCHES OUT
 
 	dini_Remove("CrashedPlayers.ini");
 
-	SetWeatherEx(4);
-	SetWorldTimeEx(23);
+	SetWeatherEx(1);
+	SetWorldTimeEx(6);
 	ResetSFGates();
 
 //	DestroyBridgeRoadblocks();
@@ -32476,8 +32476,8 @@ StopGame(reason)
 
 	dini_Remove("CrashedPlayers.ini");
 
-	SetWeatherEx(4);
-	SetWorldTimeEx(23);
+	SetWeatherEx(1);
+	SetWorldTimeEx(6);
 	ResetSFGates();
 
 //	DestroyBridgeRoadblocks();
