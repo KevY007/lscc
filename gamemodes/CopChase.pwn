@@ -52750,6 +52750,20 @@ Dialog:CEVENTNAME(playerid, response, itemlist, inputtext[])
 	return 1;
 }
 
+CMD:avp(playerid, const params[]) return cmd_avehplate(playerid, params);
+CMD:avehplate(playerid, const params[]){
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You are not authorized to use this command!");
+	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessage(playerid, COLOR_ACMD, "[!] {ffffff}You are not in a vehicle!");
+
+	new plate[32];
+	if(sscanf(params, "s[32]", plate)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] avehplate [plate text] | Note: 32 chars limit including colors!");
+	if(strlen(plate) > 32) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Plate content must be below 32 characters!");
+
+	SetVehicleNumberPlate(GetPlayerVehicleID(playerid), plate);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[#] {ffffff}You successfully set your vehicle's plate to {ffff00}%s{ffffff}.", plate);
+	return 1;
+}
+
 // old acmds
 /*CMD:acmds(playerid)
 {
@@ -52878,7 +52892,7 @@ AdminCommandsDialog(playerid, id)
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/anotes /oaddnote /oviewnotes /mutelist /jaillist /bringveh /setevent", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /nt (/nametags) /startvote /cancelvote /fbe (ban evaders as \"SERVER\") /fixallveh", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /dmglisten /(o)checkadminrecord (/(o)cadmr", AdminLevelNameEx(1, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/dmlisten /removecorpses /spectating", AdminLevelNameEx(1, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/dmlisten /removecorpses /spectating /avehplate (/avp)", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/kick /requestban /slap /mute(l) /unmute /(o)jail /unjail /warn", AdminLevelNameEx(1, true)));
 	    }
