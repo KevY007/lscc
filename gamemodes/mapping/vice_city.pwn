@@ -12968,6 +12968,20 @@ public InitializeViceCityMap()
     VCtoLS_Bridge = CreateDynamicObjectEx(3463, 3021.961669, -1295.952758, 17.182685, 0.000000, 0.000000, 90.000000, 300.00, 300.00); 
     VCtoLS_Bridge = CreateDynamicObjectEx(3463, 3002.437744, -1295.952758, 17.182685, 0.000000, 0.000000, 90.000000, 300.00, 300.00); 
 
+    /* Fix for random visible objects in an alley */
+    new vsinvisifx;
+    vsinvisifx = CreateDynamicObjectEx(14467, 5223.199218, -2101.251953, 11.835225, 0.000000, 0.000000, 0.000000, 300.00, 300.00); 
+    SetDynamicObjectMaterial(vsinvisifx, 0, -1, "none", "none", 0xFFFFFFFF);
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    vsinvisifx = CreateDynamicObjectEx(970, 5228.499023, -2098.249755, 9.784852, 0.000000, 0.000000, 0.000000, 300.00, 300.00); 
+    vsinvisifx = CreateDynamicObjectEx(970, 5226.008300, -2100.658935, 9.784852, 0.000000, 0.000000, 85.300003, 300.00, 300.00); 
+    vsinvisifx = CreateDynamicObjectEx(970, 5225.673339, -2104.745117, 9.784852, 0.000000, 0.000000, 85.300003, 300.00, 300.00); 
+    vsinvisifx = CreateDynamicObjectEx(970, 5225.333007, -2108.891357, 9.784852, 0.000000, 0.000000, 85.300003, 300.00, 300.00); 
+    vsinvisifx = CreateDynamicObjectEx(970, 5224.994628, -2113.016601, 9.784852, 0.000000, 0.000000, 85.300003, 300.00, 300.00); 
+    vsinvisifx = CreateDynamicObjectEx(970, 5226.889160, -2115.238281, 9.784852, 0.000000, 0.000000, 175.300003, 300.00, 300.00); 
+
 
     printf("Vice City | Total Objects: %d - Total Models: %d - Timed Objects: %d - Normal Models: %d", Streamer_CountItems(STREAMER_TYPE_OBJECT, 0), totalModels, timedModels, normalModels);
     return true;
