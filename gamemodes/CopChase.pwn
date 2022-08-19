@@ -335,6 +335,7 @@ new bool:EnterExitKey[MAX_PLAYERS];
 new bool:LockUnlockKey[MAX_PLAYERS];
 new bool:MegaphoneKey[MAX_PLAYERS];
 
+new bool:IsLoadingGodmode[MAX_PLAYERS];
 
 new Float:beanbagDistance;
 new bool:h_drivebying[MAX_PLAYERS];
@@ -2718,6 +2719,7 @@ new bool:copChaseManual = false;
 new bool:hasFugitivesShot = false;
 new GiveTaserAgainTimer[MAX_PLAYERS];
 new lastTazerTick[MAX_PLAYERS];
+new InteriorGodmodeTime = 65535;
 new GPCIBanCheck = 65535;
 new ProxyCheck = 65535;
 new AntiBH = 65535;
@@ -8791,6 +8793,7 @@ ReloadServerOptions()
     	dini_IntSet("Server.ini", "ProxyCheck", 1);
     	dini_IntSet("Server.ini", "SlowOOC", 0);
 		dini_IntSet("Server.ini", "AntiBH", 1);
+		dini_IntSet("Server.ini", "InteriorGodmodeTime", 1000);
 		dini_IntSet("Server.ini", "AntiCBug", 1);
 		dini_IntSet("Server.ini", "AntiCarSurf", 1);
 		dini_IntSet("Server.ini", "AntiRam", 1);
@@ -8811,6 +8814,9 @@ ReloadServerOptions()
 
 	if(AntiBH != 65535) dini_IntSet("Server.ini", "AntiBH", AntiBH);
     else AntiBH = dini_Int("Server.ini", "AntiBH");
+
+	if(InteriorGodmodeTime != 65535) dini_IntSet("Server.ini", "InteriorGodmodeTime", InteriorGodmodeTime);
+    else InteriorGodmodeTime = dini_Int("Server.ini", "InteriorGodmodeTime");
 
 	if(KillRatioForClanCar != 65535.0) dini_FloatSet("Server.ini", "KillRatioForClanCar", KillRatioForClanCar);
     else KillRatioForClanCar = dini_Float("Server.ini", "KillRatioClanCar");
@@ -11511,6 +11517,8 @@ CMD:enter(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
+		IsLoadingGodmode[playerid] = true;
+
 		SetPlayerPos(playerid, 1450.0000, -1001.0000, 1001.5500);
 		SetPlayerFacingAngle(playerid, 180.0);
 		SetPlayerVirtualWorld(playerid, random(5000));
@@ -11529,6 +11537,8 @@ CMD:enter(playerid)
 		TogglePlayerControllable(playerid, false);
 		
 		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
+		IsLoadingGodmode[playerid] = true;
+
 		SetPlayerPos(playerid, 1416.3000, -1023.3600, 1001.5);
 		SetPlayerFacingAngle(playerid, 0.0);
 		SetPlayerVirtualWorld(playerid, random(5000));
@@ -11548,6 +11558,8 @@ CMD:enter(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
+		IsLoadingGodmode[playerid] = true;
+
 		SetPlayerPos(playerid, 277.9253, 1944.7454, 1401.0859);
 		SetPlayerFacingAngle(playerid, 0.0);
 		SetPlayerVirtualWorld(playerid, random(5000));
@@ -11566,6 +11578,8 @@ CMD:enter(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
+		IsLoadingGodmode[playerid] = true;
+
 		SetPlayerPos(playerid, 2681.3354, 1089.5006, 1308.5800);
 		SetPlayerFacingAngle(playerid, 270.0);
 		SetPlayerVirtualWorld(playerid, random(5000));
@@ -11584,6 +11598,8 @@ CMD:enter(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
+		IsLoadingGodmode[playerid] = true;
+
 		SetPlayerPos(playerid, 2694.8682, 1103.8103, 1308.4700);
 		SetPlayerFacingAngle(playerid, 180.0);
 		SetPlayerVirtualWorld(playerid, random(5000));
@@ -11634,6 +11650,8 @@ CMD:enter(playerid)
 			TogglePlayerControllable(playerid, false);
 
 			InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", time + GetPlayerPing(playerid), false, "d", playerid);
+			IsLoadingGodmode[playerid] = true;
+
 			PlayerInfo[playerid][FrozenInInterior] = TeleportInfo[i][iVw];
 			SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
 			SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
@@ -12037,6 +12055,8 @@ CMD:exit(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 1000, false, "dd", playerid, 0);
+		IsLoadingGodmode[playerid] = true;
+
 		PlayerInfo[playerid][FrozenInExterior] = 0;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
 		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
@@ -12051,6 +12071,8 @@ CMD:exit(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 0);
+		IsLoadingGodmode[playerid] = true;
+
 		PlayerInfo[playerid][FrozenInExterior] = 0;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
 		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
@@ -12068,6 +12090,8 @@ CMD:exit(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 0);
+		IsLoadingGodmode[playerid] = true;
+
 		PlayerInfo[playerid][FrozenInExterior] = 0;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
 		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
@@ -12085,6 +12109,8 @@ CMD:exit(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 0);
+		IsLoadingGodmode[playerid] = true;
+
 		PlayerInfo[playerid][FrozenInExterior] = 0;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
 		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
@@ -12102,6 +12128,8 @@ CMD:exit(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 0);
+		IsLoadingGodmode[playerid] = true;
+
 		PlayerInfo[playerid][FrozenInExterior] = 0;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
 		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
@@ -12119,6 +12147,8 @@ CMD:exit(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 22);
+		IsLoadingGodmode[playerid] = true;
+
 		PlayerInfo[playerid][FrozenInExterior] = 22;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[PRISON]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
 		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
@@ -12150,6 +12180,8 @@ CMD:exit(playerid)
 			TogglePlayerControllable(playerid, false);
 
 			ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, eVw);
+			IsLoadingGodmode[playerid] = true;
+
 			PlayerInfo[playerid][FrozenInExterior] = TeleportInfo[i][eVw];
 			SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
 			SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the map before it loaded, you will not be teleported back.");
@@ -18825,6 +18857,8 @@ public OnPlayerConnect(playerid)
 	ClearPlayerData(playerid);
 
 	//printf("playerid admin (pin) set to %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
+
+	IsLoadingGodmode[playerid] = false;
 
 	LookAtKiller[playerid] = -1;
 	LookingAtKiller[playerid] = false;
@@ -25502,11 +25536,23 @@ public Unfreeze(playerid)
 	}
 	else TogglePlayerControllable(playerid, true);
 }
+
+forward removeLoadingGodmode(playerid);
+public removeLoadingGodmode(playerid){
+	if(!IsPlayerConnected(playerid)) return 0;
+
+	IsLoadingGodmode[playerid] = false;
+	SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ENTER/EXIT] {ffffff}Godmode {ff0000}ended{ffffff}!");
+	return 1;
+}
+
 forward public UnfreezeExterior(playerid, vw);
 public UnfreezeExterior(playerid, vw)
 {
 	SetPlayerVirtualWorld(playerid, PlayerInfo[playerid][FrozenInExterior]);
 	PlayerInfo[playerid][FrozenInExterior] = -1;
+
+	SetTimerEx("removeLoadingGodmode", InteriorGodmodeTime, false, "d", playerid);
 
 	HidePlayerRewards(playerid);
 	if(PlayerInfo[playerid][inGame] && playerWounded[playerid])
@@ -25524,6 +25570,8 @@ public UnfreezeInInterior(playerid)
 
 	SetPlayerVirtualWorld(playerid, PlayerInfo[playerid][FrozenInInterior]);
 	PlayerInfo[playerid][FrozenInInterior] = -1;
+
+	SetTimerEx("removeLoadingGodmode", InteriorGodmodeTime, false, "d", playerid);
 
 	new tpid = PlayerInfo[playerid][InsideTp];
 	new bool:giveShotTag = true;
@@ -33272,6 +33320,8 @@ StopGame(reason)
 		KillTimer(PKiller_Timer[i]);
 		JammerCooldown[i] = 0;
 
+		IsLoadingGodmode[i] = false;
+
 		joinCCFrozen[i] = false;
 
 		if(LookAtKiller[i] != -1 || LookingAtKiller[i] == true){
@@ -34955,7 +35005,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(warID[playerid] != -1) damage = damage*1.35; // making it more fun kinda
 
-		if(playerWounded[damagedid] == 1) // This should prevent instant death.
+		if(playerWounded[damagedid] == 1 || IsLoadingGodmode[damagedid] == true) // This should prevent instant death.
 		{
 			damage = 0.0;
 			penetration = 0.0;
@@ -36486,7 +36536,8 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 		{
 			if(PlayerInfo[playerid][InsideTp] != -1 && PlayerInfo[playerid][FrozenInInterior] > -1){
 				TogglePlayerControllable(playerid, true);
-				SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR]{ffffff} You have been unfrozen!");
+				SendClientMessageEx(playerid, COLOR_GREEN, "[INTERIOR]{ffffff} You have been unfrozen!");		
+				SetTimerEx("removeLoadingGodmode", InteriorGodmodeTime, false, "d", playerid);
 				SetPlayerVirtualWorld(playerid, PlayerInfo[playerid][FrozenInInterior]);
 				KillTimer(InteriorFreezeTimer[playerid]);
 				PlayerInfo[playerid][FrozenInInterior] = -1;
@@ -36504,7 +36555,8 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			}
 			if(PlayerInfo[playerid][FrozenInExterior] > -1)
 			{
-				TogglePlayerControllable(playerid, true);
+				TogglePlayerControllable(playerid, true);				
+				SetTimerEx("removeLoadingGodmode", InteriorGodmodeTime, false, "d", playerid);
 				SendClientMessageEx(playerid, COLOR_GREEN, "[EXTERIOR]{ffffff} You have been unfrozen!");
 				SetPlayerVirtualWorld(playerid, PlayerInfo[playerid][FrozenInExterior]);
 				KillTimer(ExteriorFreezeTimer[playerid]);
@@ -37148,6 +37200,8 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	        	
 	        	if(playerWounded[hitid] == 2) return 0;
 
+				if(IsLoadingGodmode[hitid] == true) return 0;
+
 	        	if(playerCuffed[hitid] == true) return 0;
 
 	        	if((PlayerInfo[playerid][currentTeam] == PlayerInfo[hitid][currentTeam] && PlayerInfo[playerid][currentTeam] > 0) && GameModifier[FRIENDLY_FIRE] == false)
@@ -37669,6 +37723,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		gameVehicle[i] = -1;
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(CustomEventPlayers, i) && warID[i] == -1)
 		{					
+			IsLoadingGodmode[i] = false;
 			HoldingBomb[i] = false;
 			DefusingBomb[i] = false;
 			beanbagProtection[i] = false;
@@ -49026,6 +49081,16 @@ CMD:serveroptions(playerid, const params[])
 			LogInstant("Server Options", "Server", "Anti Bunny Hop disabled by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	    }
 	    ReloadServerOptions();
+	}
+	else if(!strcmp(option, "intgodmode"))
+	{
+		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <intgodmode> <time in miliseconds [1000ms = 1s]>");
+		if(!IsNumeric(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <intgodmode> <time in miliseconds [1000ms = 1s]>");
+	    
+		InteriorGodmodeTime = strval(par);
+		ReloadServerOptions();
+		SendAdminMessage(sprintf("Interior godmode time set to %s ms by %s.", par, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		LogInstant("Server Options", "Server", "Interior godmode time set to %s ms by %s.", par, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "anticbug"))
 	{
