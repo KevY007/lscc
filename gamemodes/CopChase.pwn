@@ -52988,13 +52988,32 @@ CMD:avp(playerid, const params[]) return cmd_avehplate(playerid, params);
 CMD:avehplate(playerid, const params[]){
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}You are not authorized to use this command!");
 	if(!IsPlayerInAnyVehicle(playerid)) return SendClientMessage(playerid, COLOR_ACMD, "[!] {ffffff}You are not in a vehicle!");
+	if(!IsVehicleCar(GetPlayerVehicleID(playerid))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be in a car!");
 
 	new plate[32];
 	if(sscanf(params, "s[32]", plate)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] avehplate [plate text] | Note: 32 chars limit including colors!");
 	if(strlen(plate) > 32) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Plate content must be below 32 characters!");
 
 	SetVehicleNumberPlate(GetPlayerVehicleID(playerid), plate);
-	SendClientMessageEx(playerid, COLOR_ACMD, "[#] {ffffff}You successfully set your vehicle's plate to {ffff00}%s{ffffff}.", plate);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[#] {ffffff}Your vehicle's plate will be set to {ffff00}%s{ffffff}.", plate);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[?] {ffffff}Due to the way SA-MP works, the vehicle has to be re-streamed. This will take 1 second.");
+
+	new seat = GetPlayerVehicleSeat(playerid);
+	SetPlayerPos(playerid, 10000, 10000, 50);
+	SetTimerEx("vehplate_SetIntoCar", 1000, false, "ddd", playerid, GetPlayerVehicleID(playerid), seat);
+	return 1;
+}
+forward vehplate_SetIntoCar(playerid, vehicleid, seatid);
+public vehplate_SetIntoCar(playerid, vehicleid, seatid){
+	if(!IsPlayerConnected(playerid) || !IsPlayerSpawned(playerid)) return 1;
+	if(!IsValidVehicle(vehicleid)){
+		SendClientMessage(playerid, COLOR_RED, "ERROR: Failed to set you back into vehicle -> vehicle no longer exists!");
+		return 1;
+	}
+
+	PutPlayerInVehicle(playerid, vehicleid, seatid);
+	SendClientMessage(playerid, COLOR_ACMD, "[#] {ffffff}Vehicle plate should now be set. Please note that other players will not see it until the vehicle re-streams for them.");
+	SendClientMessage(playerid, COLOR_ACMD, "[#] {ffffff}If the plate still isn't set, try to re-run the command. Sorry, thank SA-MP for this!");
 	return 1;
 }
 
