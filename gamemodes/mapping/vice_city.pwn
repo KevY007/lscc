@@ -12853,6 +12853,34 @@ public InitializeViceCityMap()
     VC_Mall_Fix = CreateDynamicObjectEx(19426, 5423.293457, 260.781280, 1225.579589, 0.000000, 0.000000, 90.000000, 5.00, 5.00); 
     SetDynamicObjectMaterial(VC_Mall_Fix, 0, 19297, "matlights", "invisible", 0x00000000);
 
+    /* Objects for the Bomb Situation event in Vice City */
+    new VC_BombShip;
+    VC_BombShip = CreateDynamicObjectEx(3576, 4339.318847, -2255.035888, 18.793823, 0.000000, 0.000000, 0.000000, 300.00, 300.00); 
+    SetDynamicObjectMaterial(VC_BombShip, 0, -1, "none", "none", 0xFFFFFFFF);
+    VC_BombShip = CreateDynamicObjectEx(16096, 4328.672851, -2299.588867, 11.419184, 0.000000, 0.000000, 25.099994, 300.00, 300.00); 
+    SetDynamicObjectMaterial(VC_BombShip, 0, -1, "none", "none", 0xFFFFFFFF);
+    VC_BombShip = CreateDynamicObjectEx(3268, 4289.261718, -2330.801513, 9.499184, 0.000000, 0.000000, -167.899963, 300.00, 300.00); 
+    SetDynamicObjectMaterial(VC_BombShip, 0, -1, "none", "none", 0xFFFFFFFF);
+    VC_BombShip = CreateDynamicObjectEx(18260, 4297.302246, -2331.161376, 11.103940, 0.000000, 0.000000, 90.000000, 300.00, 300.00); 
+    SetDynamicObjectMaterial(VC_BombShip, 0, -1, "none", "none", 0xFFFFFFFF);
+    VC_BombShip = CreateDynamicObjectEx(3722, 4332.407714, -2326.837402, 13.945500, 0.000000, 0.000000, 45.599994, 300.00, 300.00); 
+    SetDynamicObjectMaterial(VC_BombShip, 0, -1, "none", "none", 0xFFFFFFFF);
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    VC_BombShip = CreateDynamicObjectEx(2932, 4351.801269, -2258.707031, 18.761692, 0.000000, 0.000000, -61.899997, 300.00, 300.00); 
+    VC_BombShip = CreateDynamicObjectEx(1450, 4345.199707, -2259.503173, 17.901689, 0.000000, 0.000000, 25.900001, 300.00, 300.00); 
+    VC_BombShip = CreateDynamicObjectEx(924, 4347.763183, -2262.154541, 17.481678, 0.000000, 0.000000, 0.000000, 300.00, 300.00); 
+    VC_BombShip = CreateDynamicObjectEx(1437, 4344.268554, -2260.429687, 23.194744, 102.399986, 33.300006, -3.900000, 300.00, 300.00); 
+    VC_BombShip = CreateDynamicObjectEx(1437, 4345.932617, -2250.135253, 23.194602, 102.399986, 33.300006, -3.900000, 300.00, 300.00); 
+    VC_BombShip = CreateDynamicObjectEx(2977, 4335.138671, -2253.023925, 23.133832, 0.000000, 0.000000, 114.000007, 300.00, 300.00); 
+    VC_BombShip = CreateDynamicObjectEx(3576, 4323.408203, -2223.747314, 18.815275, 0.000000, 0.000000, 24.099998, 300.00, 300.00); 
+    VC_BombShip = CreateDynamicObjectEx(8302, 4339.678710, -2235.094970, 15.217017, 0.000000, 0.000000, -50.900001, 300.00, 300.00); 
+    VC_BombShip = CreateDynamicObjectEx(2934, 4368.933593, -2278.896972, 16.135799, 0.000000, 0.000000, -2.500000, 300.00, 300.00); 
+    VC_BombShip = CreateDynamicObjectEx(1437, 4262.083007, -2280.310791, 10.507524, -26.299999, 0.000000, -69.700012, 300.00, 300.00); 
+    VC_BombShip = CreateDynamicObjectEx(3577, 4274.456542, -2275.686767, 15.605473, 0.000000, 0.000000, 25.200002, 300.00, 300.00); 
+    VC_BombShip = CreateDynamicObjectEx(1428, 4269.446777, -2274.500732, 14.847592, -73.999992, -25.600000, -4.499999, 300.00, 300.00); 
+
 
     printf("Vice City | Total Objects: %d - Total Models: %d - Timed Objects: %d - Normal Models: %d", Streamer_CountItems(STREAMER_TYPE_OBJECT, 0), totalModels, timedModels, normalModels);
     return true;
