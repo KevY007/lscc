@@ -7241,15 +7241,19 @@ public UpdatePlayerVariable(i)
 	return 1;
 }
 
-SetPlayerTimeEx(playerid, time, min = 1)
+SetPlayerTimeEx(playerid, time, min = 1, bool:freeroam = false)
 {
+	if(PlayerInfo[playerid][InFreeroam] && !freeroam) return 0;
+
 	PlayerTime[playerid] = time;
 	SetPlayerTime(playerid, time, min);
 	return 1;
 }
 
-SetPlayerWeatherEx(playerid, weather)
+SetPlayerWeatherEx(playerid, weather, bool:freeroam = false)
 {
+	if(PlayerInfo[playerid][InFreeroam] && !freeroam) return 0;
+
 	PlayerWeather[playerid] = weather;
 	SetPlayerWeather(playerid, weather);
 	return 1;
@@ -7258,14 +7262,22 @@ SetPlayerWeatherEx(playerid, weather)
 SetWorldTimeEx(time)
 {
 	SetWorldTime(time);
-	foreach(new k : Player) PlayerTime[k] = time;
+	foreach(new k : Player){
+		if(PlayerInfo[k][InFreeroam] == false){
+			PlayerTime[k] = time;
+		}
+	}
 	return 1;
 }
 
 SetWeatherEx(weather)
 {
 	SetWeather(weather);
-	foreach(new k : Player) PlayerWeather[k] = weather;
+	foreach(new k : Player){
+		if(PlayerInfo[k][InFreeroam] == false){
+			PlayerWeather[k] = weather;
+		}
+	}
 	return 1;
 }
 
@@ -22972,7 +22984,7 @@ CMD:time(playerid, const params[])
 	new wep;
 	if(sscanf(params, "d", wep)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] time [time]");
 	if(wep < 0 || wep > 23) return SendClientMessageEx(playerid, COLOR_RED, "Time is between 0 - 23");
-	SetPlayerTimeEx(playerid, wep);
+	SetPlayerTimeEx(playerid, wep, true);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have set your time to %d.", wep);
 	return 1;
 }
@@ -22984,7 +22996,7 @@ CMD:weather(playerid, const params[])
     if(!IsPlayerSpawned(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not spawned!");
 	new wep;
 	if(sscanf(params, "d", wep)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] weather [weather id]");
-	SetPlayerWeatherEx(playerid, wep);
+	SetPlayerWeatherEx(playerid, wep, true);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have set your weather to %d.", wep);
 	return 1;
 }
