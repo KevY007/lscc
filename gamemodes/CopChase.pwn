@@ -12583,6 +12583,77 @@ stock GetXYForScreenMap(Float:x, Float:y, &Float:rmap_x, &Float:rmap_y) {
 	
 }
 
+stock setTrainObjectCombo(vehID, comboID){
+	new trainObj = -1;
+	switch(comboID){
+		case 0:{
+			trainObj = CreateObject(3577, 0, 0, 0, 0, 0, 0);
+			AttachObjectToVehicle(trainObj, vehID, 0.0, 4.000000, -0.330000, 0, 0, 90.0);
+			trainObj = CreateObject(2974, 0, 0, 0, 0, 0, 0);
+			AttachObjectToVehicle(trainObj, vehID, 0.600000, 0.000000, -1.100000, 0, 0, 0.0);
+			trainObj = CreateObject(1431, 0, 0, 0, 0, 0, 0);
+			AttachObjectToVehicle(trainObj, vehID, -0.699999, -4.500000, -0.509999, 0.000000, 0.000000, 115.000000);
+		}
+		case 1:{
+			trainObj = CreateObject(3593, 0, 0, 0, 0, 0, 0);
+			AttachObjectToVehicle(trainObj, vehID, 0.000000, 3.700000, -0.699999, 0, 0, 3.0);
+			trainObj = CreateObject(3594, 0, 0, 0, 0, 0, 0);
+			AttachObjectToVehicle(trainObj, vehID, 0.000000, -5.000000, -0.600000, 0, 0, 0.0);		
+		}
+		default:{
+			trainObj = CreateObject(2934, 0, 0, 0, 0, 0, 0);
+			AttachObjectToVehicle(trainObj, vehID, 0.000000, -5.000000, 0.500000, 0, 0, 0.0);
+			trainObj = CreateObject(19086, 0, 0, 0, 0, 0, 0);
+			AttachObjectToVehicle(trainObj, vehID, -1.200000, 7.000000, -0.800000, 0.000000, 0.000000, 45.000000);
+			/*
+			trainObj = CreateObject(2991, 0, 0, 0, 0, 0, 0);
+			AttachObjectToVehicle(trainObj, vehID, 0.000000, 3.000000, -0.430000, 0.000000, 0.000000, 90.000000);			
+			*/
+		}
+	}
+}
+
+forward SetTrainObjects();
+public SetTrainObjects(){
+	for(new train = 0 ; train < 3 ; train++){
+		if(IsValidVehicle(TrainDriverVehicles[train])){
+			switch(train){
+				case 0:{
+					setTrainObjectCombo(TrainDriverVehicles[train]+1, 0);
+					setTrainObjectCombo(TrainDriverVehicles[train]+2, 1);
+					setTrainObjectCombo(TrainDriverVehicles[train]+3, 2);
+				}
+				case 1:{
+					setTrainObjectCombo(TrainDriverVehicles[train]+1, 1);
+					setTrainObjectCombo(TrainDriverVehicles[train]+2, 2);
+					setTrainObjectCombo(TrainDriverVehicles[train]+3, 0);
+				}
+				case 2:{
+					setTrainObjectCombo(TrainDriverVehicles[train]+1, 2);
+					setTrainObjectCombo(TrainDriverVehicles[train]+2, 0);
+					setTrainObjectCombo(TrainDriverVehicles[train]+3, 1);
+				}
+			}
+		}
+	}
+	printf("[LS:CC] Train objects have been set up!");
+}
+
+/* Old debug command I used to set up object offsets on the train.
+new customObjectEdit = -1;
+CMD:carobj(playerid, const params[]){
+	new Float:offX, Float:offY, Float:offZ, Float:rotX, Float:rotY, Float:rotZ, objID, carID;
+	if(sscanf(params, "ddffffff", carID, objID, offX, offY, offZ, rotX, rotY, rotZ)) return SendClientMessageEx(playerid, -1, "carID, objID, x,y,z, rX, rY, rZ");
+
+	if(IsValidObject(customObjectEdit)) DestroyObject(customObjectEdit);
+
+	customObjectEdit = CreateObject(objID, 0, 0, 0, 0, 0, 0);
+	AttachObjectToVehicle(customObjectEdit, carID, offX, offY, offZ, rotX, rotY, rotZ);
+	SendClientMessageEx(playerid, COLOR_ACMD, "[>] Object created, positions saved inside of console!");
+	printf("[CAROBJ] For VID(%d): MID: %d | POS: (%f, %f, %f) | ROT: (%f, %f, %f)", carID, objID, offX, offY, offZ, rotX, rotY, rotZ);
+	return 1;
+}
+*/
 public OnGameModeInit()
 {
 	Database = mysql_connect(MYSQL_HOSTNAME, MYSQL_USERNAME, MYSQL_PASSWORD, MYSQL_DATABASE);
@@ -12609,6 +12680,7 @@ public OnGameModeInit()
 	TrainDriverNPCs[1] = FCNPC_Create("[NPC]_tw1tch");
 	TrainDriverNPCs[2] = FCNPC_Create("[NPC]_CodeName420");
 
+	SetTimer("SetTrainObjects", 10000, false);
 
 	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
 		if(TrainDriverNPCs[traindriver] != INVALID_PLAYER_ID && TrainDriverVehicles[traindriver] != INVALID_VEHICLE_ID) {
