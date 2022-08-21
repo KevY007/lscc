@@ -12999,6 +12999,13 @@ public InitializeViceCityMap()
     OceanBeachDocks = CreateDynamicObjectEx(3361, 4688.891601, -2302.288574, 5.044855, 0.000000, 0.000000, 90.000000, 300.00, 300.00); 
     OceanBeachDocks = CreateDynamicObjectEx(3361, 4688.891601, -2294.109619, 1.014855, 0.000000, 0.000000, 90.000000, 300.00, 300.00); 
 
+    /* Ocean View Hotel fix and door */
+    new oceanviewfix;
+    oceanviewfix = CreateDynamicObjectEx(1506, 1183.887207, 1550.294067, 1057.156860, 0.000000, 0.000000, 270.000000, 300.00, 300.00); 
+    SetDynamicObjectMaterial(oceanviewfix, 0, -1, "none", "none", 0xFFFFFFFF);
+    oceanviewfix = CreateDynamicObjectEx(19353, 5228.361328, -2227.080810, 14.758452, 0.000000, 0.000000, -11.699996, 300.00, 300.00); 
+    SetDynamicObjectMaterial(oceanviewfix, 0, 3629, "arprtxxref_las", "grn_window2_16", 0xFFFFFFFF);
+
 
     printf("Vice City | Total Objects: %d - Total Models: %d - Timed Objects: %d - Normal Models: %d", Streamer_CountItems(STREAMER_TYPE_OBJECT, 0), totalModels, timedModels, normalModels);
     return true;

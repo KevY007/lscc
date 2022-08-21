@@ -602,7 +602,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.8.1-R1"
+#define SCRIPT_VERSION             			"5.8.2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -1452,7 +1452,10 @@ enum eTeleportInfo
 	bool:requestCar,
 	TeleportType,
 	SideEntrance,
-	bool:snakeCamActive
+	bool:snakeCamActive,
+
+	IntWeather,
+	IntTime
 }
 new TeleportInfo[MAX_TELEPORTS][eTeleportInfo];
 new bool:isTeleportRobbed[MAX_TELEPORTS];
@@ -7673,8 +7676,8 @@ SaveTeleports()
 	    if(TeleportInfo[i][requestCar] == true)	result = 1;
 
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "UPDATE `Teleports` \
-		SET `Name` = '%e', `OwnerID` = %d, `hasBarricade` = %d, `hasBoombox` = %d, `requestCar` = %d, `ExteriorToExterior` = %d, `HourVisits` = %d, `BuyPrice` = %d, `SafeTokens` = %d, `PickupID` = %d, `eVw` = %d, `eInt` = %d, `eX` = %f, `eY` = %f, `eZ` = %f, `eA` = %f", TeleportInfo[i][Name], \
-		TeleportInfo[i][OwnerID], TeleportInfo[i][hasBarricade], TeleportInfo[i][hasBoombox], result, TeleportInfo[i][ExteriorToExterior], TeleportInfo[i][HourVisits], TeleportInfo[i][BuyPrice], TeleportInfo[i][SafeTokens], TeleportInfo[i][PickupID], TeleportInfo[i][eVw], TeleportInfo[i][eInt], TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], TeleportInfo[i][eA]);
+		SET `Name` = '%e', `Weather` = %d, `Time` = %d, `OwnerID` = %d, `hasBarricade` = %d, `hasBoombox` = %d, `requestCar` = %d, `ExteriorToExterior` = %d, `HourVisits` = %d, `BuyPrice` = %d, `SafeTokens` = %d, `PickupID` = %d, `eVw` = %d, `eInt` = %d, `eX` = %f, `eY` = %f, `eZ` = %f, `eA` = %f", TeleportInfo[i][Name], \
+		TeleportInfo[i][IntWeather], TeleportInfo[i][IntTime], TeleportInfo[i][OwnerID], TeleportInfo[i][hasBarricade], TeleportInfo[i][hasBoombox], result, TeleportInfo[i][ExteriorToExterior], TeleportInfo[i][HourVisits], TeleportInfo[i][BuyPrice], TeleportInfo[i][SafeTokens], TeleportInfo[i][PickupID], TeleportInfo[i][eVw], TeleportInfo[i][eInt], TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ], TeleportInfo[i][eA]);
 
 		mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `iVw` = %d, `iInt` = %d, `iX` = %f, `iY` = %f, `iZ` = %f, `iA` = %f, `Fee` = %d", DB_Query, TeleportInfo[i][iVw], \
 			TeleportInfo[i][iInt], TeleportInfo[i][iX], TeleportInfo[i][iY], TeleportInfo[i][iZ], TeleportInfo[i][iA], TeleportInfo[i][Fee]);
@@ -7802,6 +7805,9 @@ public OnLoadTeleports()
 		cache_get_value_name_int(i, "BuyPrice", TeleportInfo[id][BuyPrice]);
 		cache_get_value_name_int(i, "SafeTokens", TeleportInfo[id][SafeTokens]);
 		cache_get_value_name_int(i, "HourVisits", TeleportInfo[id][HourVisits]);
+
+		cache_get_value_name_int(i, "Weather", TeleportInfo[id][IntWeather]);
+		cache_get_value_name_int(i, "Time", TeleportInfo[id][IntTime]);
 
 		cache_get_value_name_int(i, "requestCar", result);	
 		if(result == 1)	TeleportInfo[id][requestCar] = true;
@@ -11466,7 +11472,6 @@ CMD:enter(playerid)
 {
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return 1;
 	if(snakeCamInt[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while using a snake cam!");
-	
 	if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][lastEnterExitTick]) < 2000)
 	{
 		return SendClientMessageEx(playerid, COLOR_RED, "Please wait, you cannot spam this command!");
@@ -11553,7 +11558,7 @@ CMD:enter(playerid)
 		PlayerInfo[playerid][FrozenInInterior] = 23;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
 		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
-
+		UpdateCopchaseWeather(playerid);
 		//SetTimerEx("SetPlayerWorld", 2800, false, "dd", playerid, 23);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1433.8127, -968.4239, 37.3910)) // Bank Back Entrance
@@ -11573,7 +11578,7 @@ CMD:enter(playerid)
 		PlayerInfo[playerid][FrozenInInterior] = 23;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
 		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
-
+		UpdateCopchaseWeather(playerid);
 		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 23);
 
 	}
@@ -11594,6 +11599,7 @@ CMD:enter(playerid)
 		PlayerInfo[playerid][FrozenInInterior] = 22;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
 		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
+		UpdateCopchaseWeather(playerid);
 
 		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 22);
 	}
@@ -11614,6 +11620,7 @@ CMD:enter(playerid)
 		PlayerInfo[playerid][FrozenInInterior] = 24;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
 		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
+		UpdateCopchaseWeather(playerid);
 
 		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 24);
 	}
@@ -11634,6 +11641,7 @@ CMD:enter(playerid)
 		PlayerInfo[playerid][FrozenInInterior] = 24;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
 		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
+		UpdateCopchaseWeather(playerid);
 
 		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 24);
 	}
@@ -11748,6 +11756,7 @@ CMD:enter(playerid)
 					SendClientMessageEx(playerid, COLOR_GREEN, "[ROBBERY]{ffffff} Your teammate, {ffff00}%s{ffffff}, is robbing this interior! Stay inside with them to get some loot!", PlayerName(iff, true));
 				}
 			}
+			UpdateCopchaseWeather(playerid);
 
 			if(TeleportInfo[tid][Fee] != 0 && (PlayerInfo[playerid][ID] != TeleportInfo[tid][OwnerID]) && PlayerInfo[playerid][Score] > 500)
 			{
@@ -11878,8 +11887,10 @@ public SnakeCamMovement(playerid, tpid, stage){
 				SetPlayerInterior(playerid, TeleportInfo[tpid][eInt]);
 				SetPlayerPos(playerid, TeleportInfo[tpid][eX], TeleportInfo[tpid][eY], TeleportInfo[tpid][eZ]);
 				SetPlayerFacingAngle(playerid, TeleportInfo[tpid][eA]);
-				TogglePlayerControllable(playerid, true);
+
 				SetCameraBehindPlayer(playerid);
+				TogglePlayerControllable(playerid, false);
+				SetTimerEx("Unfreeze", 1500, false, "d", playerid);
 
 				Action(playerid, "stops scanning the interior and turns off the snake cam.");
 				SendClientMessage(playerid, COLOR_YELLOW, "[SNAKE CAM] {ffffff}Snake cam finished!");
@@ -12090,6 +12101,8 @@ CMD:exit(playerid)
 
 		SetPlayerPos(playerid, -2405.8904,1719.5369,23.6451);
 		SetPlayerFacingAngle(playerid,271.2878);
+		UpdateCopchaseWeather(playerid);
+
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 3.5, 1450.0000, -1001.0000, 1001.5500)) //Bank Main/Front
 	{
@@ -12108,6 +12121,8 @@ CMD:exit(playerid)
 		SetPlayerFacingAngle(playerid, 180.0);
 		//SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 0);
+		UpdateCopchaseWeather(playerid);
+
 		//SetTimerEx("SetPlayerWorld", 2500, false, "dd", playerid, 0);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 3.5, 1416.3000, -1023.3600, 1001.5)) // Bank Back Exit
@@ -12127,6 +12142,8 @@ CMD:exit(playerid)
 		SetPlayerFacingAngle(playerid, 360.0);
 		//SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 0);
+		UpdateCopchaseWeather(playerid);
+
 		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 0);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 3.5, 277.9253, 1944.7454, 1401.0859)) // County Jail Exit
@@ -12146,6 +12163,8 @@ CMD:exit(playerid)
 		SetPlayerFacingAngle(playerid, 296.0);
 		//SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 0);
+		UpdateCopchaseWeather(playerid);
+
 		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 0);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 3.5, 2681.3354, 1089.5006, 1308.5800)) // Cell block -> Yard
@@ -12165,6 +12184,8 @@ CMD:exit(playerid)
 		SetPlayerFacingAngle(playerid, 40.0);
 		//SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 0);
+		UpdateCopchaseWeather(playerid);
+
 		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 0);
 	}
 	if(IsPlayerInRangeOfPoint(playerid, 3.5, 2694.8682, 1103.8103, 1308.4700)) // Cell block -> RR Department
@@ -12184,6 +12205,8 @@ CMD:exit(playerid)
 		SetPlayerFacingAngle(playerid, 0.0);
 		//SetPlayerVirtualWorld(playerid, random(5000));
 		SetPlayerInterior(playerid, 1);
+		UpdateCopchaseWeather(playerid);
+
 		//SetTimerEx("SetPlayerWorld", 2900, false, "dd", playerid, 22);
 	}
 	
@@ -12230,6 +12253,8 @@ CMD:exit(playerid)
 			}
 
 			PlayerInfo[playerid][InsideTp] = -1;
+			UpdateCopchaseWeather(playerid);
+
 		}
 	}
 	return 1;
@@ -13892,6 +13917,8 @@ CMD:settime(playerid, const params[])
     new hp;
     if (sscanf(params, "d", hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] settime [time id]");
     foreach(new id : Player) SetPlayerTimeEx(id, hp);
+
+	gameTime = hp;
     AdminMsgToPlayer(playerid, sprintf("You have set everyone's time to %d.", hp));
 	return 1;
 }
@@ -13900,6 +13927,8 @@ CMD:setweather(playerid, const params[])
 	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new hp;
     if (sscanf(params, "d", hp)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setweather [weather id]");
+
+	gameWeather = hp;
     foreach(new id : Player) SetPlayerWeatherEx(id, hp);
     AdminMsgToPlayer(playerid, sprintf("You have set everyone's weather to %d.", hp));
 	return 1;
@@ -25573,6 +25602,18 @@ public removeLoadingGodmode(playerid){
 	return 1;
 }
 
+stock UpdateCopchaseWeather(playerid){
+	if(PlayerInfo[playerid][InsideTp] == -1){
+		SetPlayerTimeEx(playerid, gameTime, 1);
+		if(weatherActive[playerid] == true) SetPlayerWeatherEx(playerid, gameWeather);
+		else SetPlayerWeatherEx(playerid, PlayerWeather[playerid]);	
+	}
+	else{
+		SetPlayerTimeEx(playerid, TeleportInfo[PlayerInfo[playerid][InsideTp]][IntTime], 1);
+		SetPlayerWeatherEx(playerid, TeleportInfo[PlayerInfo[playerid][InsideTp]][IntWeather]);
+	}
+}
+
 forward public UnfreezeExterior(playerid, vw);
 public UnfreezeExterior(playerid, vw)
 {
@@ -31163,7 +31204,11 @@ CMD:settp(playerid, const params[])
 
 	new id, variable[128], scmd[130];
 
-	if(sscanf(params, "ds[128]S()[130]", id, variable, scmd)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [exterior/interior/name/pickupmodel/fee/mapicon/freezetime/type/sideentrance/owner/buyprice/forcesell/requestcar]");
+	if(sscanf(params, "ds[128]S()[130]", id, variable, scmd)){
+		SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [exterior/interior/name/pickupmodel/fee/mapicon/freezetime/type/sideentrance/]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[...owner/buyprice/forcesell/requestcar/time/weather]");
+		return 1;
+	}
 
 	if(!Iter_Contains(Teleports, id)) return SendClientMessageEx(playerid, COLOR_RED, "Invalid teleport id!");
 
@@ -31205,6 +31250,22 @@ CMD:settp(playerid, const params[])
 		if(sscanf(scmd, "u", option)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [owner] (ID/PartOfName)");
 		if(!IsPlayerConnected(option)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 		TeleportInfo[id][OwnerID] = PlayerInfo[option][ID];
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
+	}
+	else if(!strcmp(variable, "time"))
+	{
+		new option;
+		if(sscanf(scmd, "d", option)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [time] (Time 0-23)");
+		if(option < 0 || option > 23) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [time] (Time 0-23)");
+		TeleportInfo[id][IntTime] = option;
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
+	}
+	else if(!strcmp(variable, "weather"))
+	{
+		new option;
+		if(sscanf(scmd, "d", option)) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [weather] (weather >0)");
+		if(option < 0) return SendClientMessageEx(playerid, COLOR_GREY, "[USAGE] settp [id] [weather] (weather >0)");
+		TeleportInfo[id][IntWeather] = option;
 		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Teleport updated.");
 	}
 	else if(!strcmp(variable, "forcesell"))
@@ -44821,8 +44882,9 @@ public TimeUpdate()
 				gameTime++;
 				if(gameTime > 23) gameTime = 0;
 
-				foreach(new p : gamePlayers)
+				foreach(new p : Player)
 				{
+					if(PlayerInfo[p][inGame] == false || PlayerInfo[p][InsideTp] != -1) continue;
 					SetPlayerTimeEx(p, gameTime, 1);
 				}
 	        }
@@ -59907,6 +59969,25 @@ Dialog:BUYSKIN(playerid, response, listitem, inputtext[])
 			UnlockSkinForPlayer(playerid, selectionID[playerid]);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");	
 		}
+		case 20162:
+		{
+			if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3000 tokens!");
+			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
+			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
+			UnlockSkinForPlayer(playerid, selectionID[playerid]);
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");	
+		}
+		case 20164..20166:
+		{
+			if(PlayerInfo[playerid][Tokens] < 3000) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] This skin costs at least 3000 tokens!");
+			if(HasUnlockedSkin(playerid, selectionID[playerid]) == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You have already unlocked this skin!");
+			PlayerInfo[playerid][Tokens] -= 3000;
+			ShowPlayerRewards(playerid, sprintf("-3000 TOKENS"), 3000, true);
+			UnlockSkinForPlayer(playerid, selectionID[playerid]);
+			SendClientMessageEx(playerid, COLOR_ACMD, "[!] {3CCF3C}You have sucessfully bought this skin!");	
+		}
+
 		default: SendClientMessageEx(playerid, COLOR_ACMD, "[!] Invalid selection! Report this to Developer as well as the item you selected.");
 	}
 	return 1;
