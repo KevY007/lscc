@@ -12982,6 +12982,23 @@ public InitializeViceCityMap()
     vsinvisifx = CreateDynamicObjectEx(970, 5224.994628, -2113.016601, 9.784852, 0.000000, 0.000000, 85.300003, 300.00, 300.00); 
     vsinvisifx = CreateDynamicObjectEx(970, 5226.889160, -2115.238281, 9.784852, 0.000000, 0.000000, 175.300003, 300.00, 300.00); 
 
+    /* Entrance for Ocean Beach docks where colonel yacht is */
+    //Objects////////////////////////////////////////////////////////////////////////////////////////////////////////
+    new OceanBeachDocks;
+    OceanBeachDocks = CreateDynamicObjectEx(19445, 4749.496093, -2305.622558, 7.022958, 0.000000, 90.000000, 90.000000, 300.00, 300.00); 
+    SetDynamicObjectMaterial(OceanBeachDocks, 0, 6312, "beacliff_law2", "concretebigblu4256128", 0xFFFFFFFF);
+    OceanBeachDocks = CreateDynamicObjectEx(19445, 4739.874511, -2305.622558, 7.022958, 0.000000, 90.000000, 90.000000, 300.00, 300.00); 
+    SetDynamicObjectMaterial(OceanBeachDocks, 0, 6312, "beacliff_law2", "concretebigblu4256128", 0xFFFFFFFF);
+    OceanBeachDocks = CreateDynamicObjectEx(19445, 4751.433105, -2316.134765, 7.022958, 0.000000, 90.000000, 90.000000, 300.00, 300.00); 
+    SetDynamicObjectMaterial(OceanBeachDocks, 0, 6312, "beacliff_law2", "concretebigblu4256128", 0xFFFFFFFF);
+    OceanBeachDocks = CreateDynamicObjectEx(19445, 4741.799804, -2316.134765, 7.022958, 0.000000, 90.000000, 90.000000, 300.00, 300.00); 
+    SetDynamicObjectMaterial(OceanBeachDocks, 0, 6312, "beacliff_law2", "concretebigblu4256128", 0xFFFFFFFF);
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    OceanBeachDocks = CreateDynamicObjectEx(3361, 4688.891601, -2302.288574, 5.044855, 0.000000, 0.000000, 90.000000, 300.00, 300.00); 
+    OceanBeachDocks = CreateDynamicObjectEx(3361, 4688.891601, -2294.109619, 1.014855, 0.000000, 0.000000, 90.000000, 300.00, 300.00); 
+
 
     printf("Vice City | Total Objects: %d - Total Models: %d - Timed Objects: %d - Normal Models: %d", Streamer_CountItems(STREAMER_TYPE_OBJECT, 0), totalModels, timedModels, normalModels);
     return true;

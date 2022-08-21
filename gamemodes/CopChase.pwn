@@ -1832,6 +1832,9 @@ new Iterator:GameMaps<MAX_GAMEMAPS>;
 new MapsDialogPage[MAX_PLAYERS];
 new LastMapShown[MAX_PLAYERS];
 
+new gameWeather = 1;
+new gameTime = 7;
+
 #define GMAP_BANKROB 33
 #define GMAP_MANSION 34
 #define GMAP_PRESIDENT 35
@@ -6407,6 +6410,18 @@ new Float:derbyLocs[][] =
 
 new Float:boatLocs[][] =
 {
+	{4685.1826,-2292.8906,0.2886,356.87},
+	{4693.9253,-2295.1670,0.0183,359.3441},
+	{4600.4092,-1609.9775,-0.3755,90.9250},
+	{4590.0635,-1606.0105,-0.1621,90.0481},
+	{4204.4419,-1271.3845,-0.1020,175.49},
+	{4205.1001,-1283.9471,-0.8678,178.1071},
+	{4202.6318,-1307.6339,-0.7506,180.1638},
+	{5253.9580,-2531.6694,-0.1594,202.8569},
+	{5270.7432,-2529.1675,0.3289,194.5321},
+	{5283.7427,-2538.0984,-0.8715,194.9480},
+	{5241.7642,-2520.9102,-0.3245,224.0822},
+	{5253.3350,-2517.3162,-0.1690,219.5605},
     {9.5571,-1558.9672,-0.4950,216.3218},
 	{16.3876,-1553.9412,-0.4419,216.3367},
 	{3.6822,-1563.2906,-0.5339,216.3367},
@@ -32685,6 +32700,9 @@ StopGame(reason)
 	GangZoneHideForAll(PABLOS_Zone);
 	KillTimer(SpawnPABLOS_Timer);
 
+	gameTime = 7;
+	gameWeather = 1;
+
 	KillTimer(SpawnHD_Timer);
 	//printf("StopGame ran: StopGame(%d)", reason);
 	if(RoundCount == 3){
@@ -37297,9 +37315,21 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 		foreach(new p : Player)
 		{
-			if(GetPlayerVehicleID(p) == vehicleid && GetPlayerState(p) == PLAYER_STATE_DRIVER && playerWounded[p] == 0)
+			// Short explanation:
+			// If the fugitive driver is dead, other passengers won't be able to drive-by.
+			// However, for balancing purposes, if the cops' driver is dead, the passengers will be able to drive-by.
+			// This is because cop cars usually have less passengers than fugitive cars.
+			if(GetPlayerVehicleID(p) == vehicleid && GetPlayerState(p) == PLAYER_STATE_DRIVER)
 			{
-				allowed = 1;
+				if(PlayerInfo[playerid][currentTeam] == 1 && PlayerInfo[p][currentTeam] == 1)
+				{
+					allowed = 1;
+				}
+				else if(PlayerInfo[playerid][currentTeam] == 0 && PlayerInfo[p][currentTeam] == 0){
+					if(playerWounded[p] == 0){
+						allowed = 1;
+					}
+				}
 				break;
 			}
 		}
@@ -37704,8 +37734,11 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	new weather;
 	new time;
 	
-	weather = random(1);
-	time = random(10);
+	weather = random(2);
+	time = random(23);
+
+	gameWeather = weather;
+	gameTime = time;
 
 	foreach(new i : Player)
 	{
@@ -37886,6 +37919,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 	weather = randomEx(0, 20);
 	time = randomEx(0, 23);
+
+	gameWeather = weather;
+	gameTime = time;
 
 	foreach(new p : gamePlayers)
 	{
@@ -40677,6 +40713,54 @@ public FinishBombSituation()
 {
 	if(gameMap != GMAP_BOMBS) return 0;
 	StopGame(7);
+	return 1;
+}
+
+public OnPlayerEnterDynamicArea(playerid, STREAMER_TAG_AREA:areaid){
+
+	if(areaid == areaViceCity)
+	{
+		if(PlayerInfo[playerid][InsideTp] != -1) return 1;
+
+		GameTextForPlayer(playerid, "~p~~h~Welcome to Vice City", 1000, 3);
+
+		if(PlayerInfo[playerid][currentTeam] == 2){
+			new send = 0;
+			if(IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0){ // to not spam message for passengers
+				send = 1;
+			}
+			else send = 1;
+
+			if(send == 1){
+				foreach(new c : Cops){
+					SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive %s has been spotted in Vice City!", PlayerName(playerid));
+				}
+			}
+		}
+	}
+	return 1;
+}
+public OnPlayerLeaveDynamicArea(playerid, STREAMER_TAG_AREA:areaid){
+	if(areaid == areaViceCity)
+	{
+		if(PlayerInfo[playerid][InsideTp] != -1) return 1;
+
+		GameTextForPlayer(playerid, "~y~~h~Welcome to San Andreas", 1000, 3);
+
+		if(PlayerInfo[playerid][currentTeam] == 2){
+			new send = 0;
+			if(IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0){ // to not spam message for passengers
+				send = 1;
+			}
+			else send = 1;
+
+			if(send == 1){
+				foreach(new c : Cops){
+					SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive %s has been spotted leaving Vice City!", PlayerName(playerid));
+				}
+			}
+		}
+	}
 	return 1;
 }
 
@@ -44733,6 +44817,14 @@ public TimeUpdate()
 	            fugitiveShownCount = 0;
 	            fugitiveShown = true;
 	            fugitiveShownTick = GetTickCount();
+
+				gameTime++;
+				if(gameTime > 23) gameTime = 0;
+
+				foreach(new p : gamePlayers)
+				{
+					SetPlayerTimeEx(p, gameTime, 1);
+				}
 	        }
 	        if(fugitiveShown == true)
 			{
