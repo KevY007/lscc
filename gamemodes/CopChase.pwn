@@ -37380,18 +37380,17 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			// If the fugitive driver is dead, other passengers won't be able to drive-by.
 			// However, for balancing purposes, if the cops' driver is dead, the passengers will be able to drive-by.
 			// This is because cop cars usually have less passengers than fugitive cars.
-			if(GetPlayerVehicleID(p) == vehicleid && GetPlayerState(p) == PLAYER_STATE_DRIVER)
-			{
-				if(PlayerInfo[playerid][currentTeam] == 1 && PlayerInfo[p][currentTeam] == 1)
-				{
+			if(GetPlayerVehicleID(p) == vehicleid && GetPlayerState(p) == PLAYER_STATE_DRIVER){
+				if(PlayerInfo[playerid][currentTeam] == 1){
 					allowed = 1;
+					break;
 				}
-				else if(PlayerInfo[playerid][currentTeam] == 0 && PlayerInfo[p][currentTeam] == 0){
-					if(playerWounded[p] == 0){
+				else if(PlayerInfo[playerid][currentTeam] == 2){
+					if(playerWounded[p] < 1){
 						allowed = 1;
+						break;
 					}
 				}
-				break;
 			}
 		}
 		
