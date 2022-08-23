@@ -335,7 +335,9 @@ new bool:EnterExitKey[MAX_PLAYERS];
 new bool:LockUnlockKey[MAX_PLAYERS];
 new bool:MegaphoneKey[MAX_PLAYERS];
 
-new bool:IsLoadingGodmode[MAX_PLAYERS];
+new bool:SpawnProtection[MAX_PLAYERS];
+new bool:SpawnProtectionCooldown[MAX_PLAYERS];
+new SpawnProtectionCooldownTimer[MAX_PLAYERS];
 
 new Float:beanbagDistance;
 new bool:h_drivebying[MAX_PLAYERS];
@@ -11549,7 +11551,7 @@ CMD:enter(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
-		IsLoadingGodmode[playerid] = true;
+		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		SetPlayerPos(playerid, 1450.0000, -1001.0000, 1001.5500);
 		SetPlayerFacingAngle(playerid, 180.0);
@@ -11569,7 +11571,7 @@ CMD:enter(playerid)
 		TogglePlayerControllable(playerid, false);
 		
 		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
-		IsLoadingGodmode[playerid] = true;
+		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		SetPlayerPos(playerid, 1416.3000, -1023.3600, 1001.5);
 		SetPlayerFacingAngle(playerid, 0.0);
@@ -11590,7 +11592,7 @@ CMD:enter(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
-		IsLoadingGodmode[playerid] = true;
+		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		SetPlayerPos(playerid, 277.9253, 1944.7454, 1401.0859);
 		SetPlayerFacingAngle(playerid, 0.0);
@@ -11611,7 +11613,7 @@ CMD:enter(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
-		IsLoadingGodmode[playerid] = true;
+		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		SetPlayerPos(playerid, 2681.3354, 1089.5006, 1308.5800);
 		SetPlayerFacingAngle(playerid, 270.0);
@@ -11632,7 +11634,7 @@ CMD:enter(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
-		IsLoadingGodmode[playerid] = true;
+		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		SetPlayerPos(playerid, 2694.8682, 1103.8103, 1308.4700);
 		SetPlayerFacingAngle(playerid, 180.0);
@@ -11685,7 +11687,7 @@ CMD:enter(playerid)
 			TogglePlayerControllable(playerid, false);
 
 			InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", time + GetPlayerPing(playerid), false, "d", playerid);
-			IsLoadingGodmode[playerid] = true;
+			if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 			PlayerInfo[playerid][FrozenInInterior] = TeleportInfo[i][iVw];
 			SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
@@ -11800,7 +11802,7 @@ CMD:snakecam(playerid){
 		}
 	}
 	if(tpID == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not within 3m of any entrance!");
-	if(TeleportInfo[tpID][snakeCamActive] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Someone already deployed a snake cam here!");
+	//if(TeleportInfo[tpID][snakeCamActive] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Someone already deployed a snake cam here!");
 
 	KillTimer(snakeCamTimer[playerid]);
 	TeleportInfo[tpID][snakeCamActive] = true;
@@ -12093,7 +12095,7 @@ CMD:exit(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 1000, false, "dd", playerid, 0);
-		IsLoadingGodmode[playerid] = true;
+		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		PlayerInfo[playerid][FrozenInExterior] = 0;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
@@ -12111,7 +12113,7 @@ CMD:exit(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 0);
-		IsLoadingGodmode[playerid] = true;
+		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		PlayerInfo[playerid][FrozenInExterior] = 0;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
@@ -12132,7 +12134,7 @@ CMD:exit(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 0);
-		IsLoadingGodmode[playerid] = true;
+		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		PlayerInfo[playerid][FrozenInExterior] = 0;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
@@ -12153,7 +12155,7 @@ CMD:exit(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 0);
-		IsLoadingGodmode[playerid] = true;
+		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		PlayerInfo[playerid][FrozenInExterior] = 0;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
@@ -12174,7 +12176,7 @@ CMD:exit(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 0);
-		IsLoadingGodmode[playerid] = true;
+		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		PlayerInfo[playerid][FrozenInExterior] = 0;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
@@ -12195,7 +12197,7 @@ CMD:exit(playerid)
 		TogglePlayerControllable(playerid, false);
 
 		ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, 22);
-		IsLoadingGodmode[playerid] = true;
+		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		PlayerInfo[playerid][FrozenInExterior] = 22;
 		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[PRISON]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
@@ -12230,7 +12232,7 @@ CMD:exit(playerid)
 			TogglePlayerControllable(playerid, false);
 
 			ExteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeExterior", 2500, false, "dd", playerid, eVw);
-			IsLoadingGodmode[playerid] = true;
+			if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 			PlayerInfo[playerid][FrozenInExterior] = TeleportInfo[i][eVw];
 			SendClientMessage(playerid, COLOR_LIGHTGREEN, "[EXTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier!");
@@ -18914,7 +18916,9 @@ public OnPlayerConnect(playerid)
 
 	//printf("playerid admin (pin) set to %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
 
-	IsLoadingGodmode[playerid] = false;
+	SpawnProtection[playerid] = false;
+	SpawnProtectionCooldown[playerid] = false;
+	KillTimer(SpawnProtectionCooldownTimer[playerid]);
 
 	LookAtKiller[playerid] = -1;
 	LookingAtKiller[playerid] = false;
@@ -20470,6 +20474,9 @@ public OnPlayerDisconnect(playerid, reason)
 	KillTimer(LookAtKillerTimer[playerid]);
 
 	KillTimer(TrainDriverTimer[playerid]);
+
+	SpawnProtectionCooldown[playerid] = false;
+	KillTimer(SpawnProtectionCooldownTimer[playerid]);
 
 	if(Lagged[playerid] == true) KillTimer(laggyTimer[playerid]);
 	KillTimer(InteriorFreezeTimer[playerid]);
@@ -25597,9 +25604,21 @@ forward removeLoadingGodmode(playerid);
 public removeLoadingGodmode(playerid){
 	if(!IsPlayerConnected(playerid)) return 0;
 
-	IsLoadingGodmode[playerid] = false;
-	SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ENTER/EXIT] {ffffff}Godmode {ff0000}ended{ffffff}!");
+	SpawnProtection[playerid] = false;
+	SendClientMessage(playerid, COLOR_LIGHTGREEN, "[ENTER/EXIT] {ffffff}Spawn protection {ff0000}ended{ffffff}! Cooldown: 30s.");
+
+	if(!SpawnProtectionCooldown[playerid]){
+		KillTimer(SpawnProtectionCooldownTimer[playerid]);
+		SpawnProtectionCooldown[playerid] = true;
+		SpawnProtectionCooldownTimer[playerid] = SetTimerEx("ResetSpawnProtectionCooldown", 30000, false, "d", playerid);
+	}
 	return 1;
+}
+forward ResetSpawnProtectionCooldown(playerid);
+public ResetSpawnProtectionCooldown(playerid){
+	KillTimer(SpawnProtectionCooldownTimer[playerid]);
+	SpawnProtectionCooldown[playerid] = false;
+	SendClientMessage(playerid, COLOR_LIGHTGREEN, "[SPAWN PROTECTION] {ffffff}Spawn protection cooldown ended!");
 }
 
 stock UpdateCopchaseWeather(playerid){
@@ -33402,6 +33421,8 @@ StopGame(reason)
 	ResetAllTrainRobs();
     foreach(new i : Player)
 	{
+		SpawnProtectionCooldown[i] = false;
+		KillTimer(SpawnProtectionCooldownTimer[i]);
 		snakeCamInt[i] = -1;
 		KillTimer(snakeCamTimer[i]);
 		snakeCamStage[i] = 0;	
@@ -33411,7 +33432,7 @@ StopGame(reason)
 		KillTimer(PKiller_Timer[i]);
 		JammerCooldown[i] = 0;
 
-		IsLoadingGodmode[i] = false;
+		SpawnProtection[i] = false;
 
 		joinCCFrozen[i] = false;
 
@@ -35096,7 +35117,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 
 		if(warID[playerid] != -1) damage = damage*1.35; // making it more fun kinda
 
-		if(playerWounded[damagedid] == 1 || IsLoadingGodmode[damagedid] == true) // This should prevent instant death.
+		if(playerWounded[damagedid] == 1 || SpawnProtection[damagedid] == true) // This should prevent instant death.
 		{
 			damage = 0.0;
 			penetration = 0.0;
@@ -37291,7 +37312,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	        	
 	        	if(playerWounded[hitid] == 2) return 0;
 
-				if(IsLoadingGodmode[hitid] == true) return 0;
+				if(SpawnProtection[hitid] == true) return 0;
 
 	        	if(playerCuffed[hitid] == true) return 0;
 
@@ -37827,8 +37848,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		swimTimerStarted[i] = false;
 		gameVehicle[i] = -1;
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(CustomEventPlayers, i) && warID[i] == -1)
-		{					
-			IsLoadingGodmode[i] = false;
+		{							
+			SpawnProtectionCooldown[i] = false;
+			KillTimer(SpawnProtectionCooldownTimer[i]);
+			SpawnProtection[i] = false;
 			HoldingBomb[i] = false;
 			DefusingBomb[i] = false;
 			beanbagProtection[i] = false;
@@ -49247,15 +49270,15 @@ CMD:serveroptions(playerid, const params[])
 	    }
 	    ReloadServerOptions();
 	}
-	else if(!strcmp(option, "intgodmode"))
+	else if(!strcmp(option, "spawnprotection"))
 	{
-		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <intgodmode> <time in miliseconds [1000ms = 1s]>");
-		if(!IsNumeric(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <intgodmode> <time in miliseconds [1000ms = 1s]>");
+		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <spawnprotection> <time in miliseconds [1000ms = 1s]>");
+		if(!IsNumeric(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <spawnprotection> <time in miliseconds [1000ms = 1s]>");
 	    
 		InteriorGodmodeTime = strval(par);
 		ReloadServerOptions();
-		SendAdminMessage(sprintf("Interior godmode time set to %s ms by %s.", par, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
-		LogInstant("Server Options", "Server", "Interior godmode time set to %s ms by %s.", par, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+		SendAdminMessage(sprintf("Spawn protection time set to %s ms by %s.", par, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		LogInstant("Server Options", "Server", "Spawn protection time set to %s ms by %s.", par, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
 	else if(!strcmp(option, "anticbug"))
 	{
