@@ -11032,6 +11032,126 @@ public AllowCopsEnter()
 	return 1;	
 }
 
+CMD:top(playerid)
+{
+	ShowLeaderboard(playerid);
+	return 1;
+}
+ShowLeaderboard(playerid)
+{
+	new str[512];
+	strcat(str, "Top Escapes\nTop Arrests\nTop Kills\nTop Deaths\nTop Score\nTop Tokens\nTop MVP");
+	Dialog_Show(playerid, TOP_LEADERBOARD, DIALOG_STYLE_LIST, "Top Leaderboard", str, "Show", "Cancel");
+	return 1;
+}
+Dialog:TOP_LEADERBOARD(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+
+	new LeaderName[10][MAX_PLAYER_NAME], LeaderStats[10], str[512];
+	switch(listitem)
+	{
+		case 0: // Escapes
+		{
+			format(str, 512, "Name\tEscapes\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Escapes` DESC LIMIT 1", true);
+			for(new i = 0; i < cache_num_rows(); i++)
+			{
+				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "Escapes", LeaderStats[i]);
+				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+			}
+			cache_delete(lbcache);
+			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Escapes", str, "Ok", "Back");
+		}
+		case 1: // Arrests
+		{
+			format(str, 512, "Name\tArrests\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Arrests` DESC LIMIT 1", true);
+			for(new i = 0; i < cache_num_rows(); i++)
+			{
+				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "Arrests", LeaderStats[i]);
+				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+			}
+			cache_delete(lbcache);
+			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Arrests", str, "Ok", "Back");
+		}
+		case 2: // Kills
+		{
+			format(str, 512, "Name\tKills\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Kills` DESC LIMIT 1", true);
+			for(new i = 0; i < cache_num_rows(); i++)
+			{
+				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "Kills", LeaderStats[i]);
+				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+			}
+			cache_delete(lbcache);
+			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Kills", str, "Ok", "Back");
+		}
+		case 3: // Deaths
+		{
+			format(str, 512, "Name\tDeaths\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Deaths` DESC LIMIT 1", true);
+			for(new i = 0; i < cache_num_rows(); i++)
+			{
+				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "Deaths", LeaderStats[i]);
+				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+			}
+			cache_delete(lbcache);
+			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Deaths", str, "Ok", "Back");
+		}
+		case 4: // Score
+		{
+			format(str, 512, "Name\tScore\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Score` DESC LIMIT 1", true);
+			for(new i = 0; i < cache_num_rows(); i++)
+			{
+				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "Score", LeaderStats[i]);
+				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+			}
+			cache_delete(lbcache);
+			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Score", str, "Ok", "Back");
+		}
+		case 5: // Tokens
+		{
+			format(str, 512, "Name\tTokens\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Tokens` DESC LIMIT 1", true);
+			for(new i = 0; i < cache_num_rows(); i++)
+			{
+				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "Tokens", LeaderStats[i]);
+				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+			}
+			cache_delete(lbcache);
+			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Tokens", str, "Ok", "Back");
+		}
+		case 6: // MVP
+		{
+			format(str, 512, "Name\tTotal MVP\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `MVPs` DESC LIMIT 1", true);
+			for(new i = 0; i < cache_num_rows(); i++)
+			{
+				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "MVPs", LeaderStats[i]);
+				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+			}
+			cache_delete(lbcache);
+			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top MVPs", str, "Ok", "Back");
+		}
+	}
+	return 1;
+}
+Dialog:LEADERBOARD_QUERY(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return ShowLeaderboard(playerid);
+
+	return 1;
+}
+
 CMD:sellproperty(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return 1;
@@ -12009,7 +12129,7 @@ CMD:ram(playerid)
 
 CMD:fixdoor(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 3)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot do this!");
+	if(PlayerInfo[playerid][Admin] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot do this!");
 	new id;
 	if(sscanf(params, "i", id))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fixdoor [tpid]");
 	if(!Iter_Contains(Teleports, id)) return SendClientMessageEx(playerid, COLOR_RED, "Invalid teleport id!");
@@ -53475,7 +53595,7 @@ AdminCommandsDialog(playerid, id)
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/anotes /oaddnote /oviewnotes /mutelist /jaillist /bringveh /setevent", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /nt (/nametags) /startvote /cancelvote /fbe (ban evaders as \"SERVER\") /fixallveh", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /dmglisten /(o)checkadminrecord (/(o)cadmr", AdminLevelNameEx(1, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/dmlisten /removecorpses /spectating /avehplate (/avp) /anonymous", AdminLevelNameEx(1, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/dmlisten /removecorpses /spectating /avehplate (/avp) /anonymous /fixdoor", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/kick /requestban /slap /mute(l) /unmute /(o)jail /unjail /warn", AdminLevelNameEx(1, true)));
 	    }
@@ -53492,7 +53612,7 @@ AdminCommandsDialog(playerid, id)
 	    if(PlayerInfo[playerid][Admin] >= 3)
 	    {
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)getip /(o)getgpci /ocheckstats /oipban /viewloginhistory /checkip /mask", AdminLevelNameEx(3, true)));
-	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /giveguntolobby /serverlogs /playerstatus /fixdoor", AdminLevelNameEx(3, true)));
+	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /giveguntolobby /serverlogs /playerstatus", AdminLevelNameEx(3, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /setskinlobby /removeallvehs /arevive", AdminLevelNameEx(3, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /setteamhp /setteamar /gamemodifiers /forcespecoff", AdminLevelNameEx(3, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(3, true)));
