@@ -78,6 +78,7 @@
 #include <easyDialog>
 #include <DialogCenter>
 #include <linegen>
+#include <screen-colour-fader>
 //#include <vehicle>
 static const MainVehicle_ModelSeatCount[] = {
 	// Comments indicate last vehicle on row
@@ -1455,6 +1456,7 @@ enum eTeleportInfo
 	TeleportType,
 	SideEntrance,
 	bool:snakeCamActive,
+	Flashbang,
 
 	IntWeather,
 	IntTime
@@ -2916,6 +2918,8 @@ new bool:selfReviving[MAX_PLAYERS];
 new snakeCamInt[MAX_PLAYERS] = -1;
 new snakeCamTimer[MAX_PLAYERS];
 new snakeCamStage[MAX_PLAYERS] = 0;
+
+new bool:UsedFlashbang[MAX_PLAYERS] = false;
 
 new tazeTimer[MAX_PLAYERS];
 new weaponAmmo[MAX_PLAYERS][13];
@@ -11784,6 +11788,68 @@ CMD:enter(playerid)
 	return 1;
 }
 
+CMD:flashbang(playerid)
+{
+	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a Cop to use this!");
+	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "You cannot do this right now!");
+	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot to use this!");
+	if(UsedFlashbang[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already used a flashbang this round.");
+	if(gameMap == GMAP_PRESIDENT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");	
+
+	if(PlayerInfo[playerid][Tokens] < 150)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You need at least 150 tokens to do this!");
+
+	new tpID = -1;
+	foreach(new i : Teleports)
+	{
+		if(IsPlayerInRangeOfPoint(playerid, 3.0, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ]) && \
+			GetPlayerVirtualWorld(playerid) == TeleportInfo[i][eVw] && GetPlayerInterior(playerid) == TeleportInfo[i][eInt])
+		{
+			tpID = i;
+			break;
+		}
+	}
+	if(tpID == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not within 3m of any entrance!");
+
+	if(BarricadedDoor[tpID] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You have to ram the door before throwing a flashbang!");
+	if(DoorBeingRammed[tpID] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need to wait for the door to be rammed first!");
+
+	TeleportInfo[tpID][Flashbang]++;
+	UsedFlashbang[playerid] = true;
+	PlayerInfo[playerid][Tokens] -= 150;				
+	ShowPlayerRewards(playerid, sprintf("-150 TOKENS"), 3000, true);
+
+	foreach(new f : Fugitives)
+	{
+		if(PlayerInfo[f][InsideTp] == tpID)
+		{
+			if(IsPlayerInRangeOfPoint(f, 15.0, TeleportInfo[tpID][iX], TeleportInfo[tpID][iY], TeleportInfo[tpID][iZ]) && \
+				GetPlayerVirtualWorld(f) == TeleportInfo[tpID][iVw] && GetPlayerInterior(f) == TeleportInfo[tpID][iInt])
+			{
+				SetPlayerScreenColour(f, 0x00000000);
+				FadePlayerScreenColour(f, 0xFFFFFFFF, 750, 25);
+				SendClientMessageEx(f, COLOR_ME2, "** FLASHBANG HAS BEEN THROWN UNDER THE DOORWAY! **");
+				if(IsPlayerInRangeOfPoint(f, 3.5, TeleportInfo[tpID][iX], TeleportInfo[tpID][iY], TeleportInfo[tpID][iZ]))
+				{
+					SetPlayerDrunkLevel(f, 5500);
+					SendClientMessageEx(f, COLOR_ME2, "** FLASHBANG EXPLOSION STUNNED YOU SINCE YOU WERE TOO CLOSE TO THE DOOR **");
+					SetTimerEx("removeDrunkEffect", 4500, false, "i", playerid);
+				}
+			}
+		}
+	}
+	Action(playerid, "throws a flashbang under the door of the entrance.");
+	NearMessage(playerid,sprintf("%s says: Throwing flashbang, lets go after it pops!"\
+	, PlayerName(playerid, true)), COLOR_WHITE, 51.0, COLOR_PLAYER_GREY, COLOR_PLAYER_DARKGREY);
+	return 1;
+}
+
+forward public removeDrunkEffect(playerid);
+public removeDrunkEffect(playerid)
+{
+	SetPlayerDrunkLevel(playerid, 0);
+    return 1;
+}
+
 CMD:scam(playerid) return cmd_snakecam(playerid);
 CMD:snakecam(playerid){
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a Cop to use this!");
@@ -16978,6 +17044,12 @@ public OnPlayerViewLogs(playerid, table[], page)
 	return 1;
 }
 
+public OnScreenColourFadeComplete(playerid) {
+
+	FadePlayerScreenColour(playerid, 0x00000000, 4250, 50);
+	return 1;
+}
+
 Dialog:LOGS_INPUTACMD(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
@@ -18980,6 +19052,8 @@ public OnPlayerConnect(playerid)
 	joinCCFrozen[playerid] = false;
 
 	usedGay[playerid] = false;
+
+	UsedFlashbang[playerid] = false;
 
 	SpyID[playerid] = -1;
 	SpyType[playerid] = SPY_TYPE_NONE;
@@ -32572,6 +32646,7 @@ ForceStopGame(){ // ONLY TO BE USED WHEN AN EVENT GLITCHES OUT
 	foreach(new tpid : Teleports)
 	{
 		TeleportInfo[tpid][snakeCamActive] = false;
+		TeleportInfo[tpid][Flashbang] = 0;
 		BarricadedDoor[tpid] = false;
 		HasBeenBarricaded[tpid] = false;
 		DoorBeingRammed[tpid] = false;
@@ -33428,6 +33503,8 @@ StopGame(reason)
 		snakeCamStage[i] = 0;	
 		PlayerTextDrawHide(i, SnakeCamTD[i][0]);
 		PlayerTextDrawHide(i, SnakeCamTD[i][1]);
+
+		UsedFlashbang[i] = false;
 
 		KillTimer(PKiller_Timer[i]);
 		JammerCooldown[i] = 0;
@@ -51352,7 +51429,7 @@ CMD:donatorstatus(playerid, const params[])
 
 CMD:anonymous(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 2) return 0;
+	if(PlayerInfo[playerid][Admin] < 1) return 0;
 	if(AnonStatus == false && PlayerInfo[playerid][Admin] < 6)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Anonymous mode is disabled.");
 	if(PlayerInfo[playerid][Anonymous] == false)
 	{
@@ -53398,7 +53475,7 @@ AdminCommandsDialog(playerid, id)
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/anotes /oaddnote /oviewnotes /mutelist /jaillist /bringveh /setevent", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /nt (/nametags) /startvote /cancelvote /fbe (ban evaders as \"SERVER\") /fixallveh", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /dmglisten /(o)checkadminrecord (/(o)cadmr", AdminLevelNameEx(1, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/dmlisten /removecorpses /spectating /avehplate (/avp)", AdminLevelNameEx(1, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/dmlisten /removecorpses /spectating /avehplate (/avp) /anonymous", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/kick /requestban /slap /mute(l) /unmute /(o)jail /unjail /warn", AdminLevelNameEx(1, true)));
 	    }
@@ -53406,7 +53483,7 @@ AdminCommandsDialog(playerid, id)
 	    {
 			strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/givegun /savep /gotop /r(ange)freeze /p2c /gotoloc /game /checkstats /resetshotstats", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/stopstreamforall /bringall /removelastrecord /forceswapseats /ann /ann2", AdminLevelNameEx(2, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /giveloadout /removegunsfromall /anonymous /setskin", AdminLevelNameEx(2, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /giveloadout /removegunsfromall /setskin", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)checkplayer /removeguns /bringteam /quiz /showanswer", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /oban /ipban /unban /banas /omute /owarn /(o)disableacc /enableacc", AdminLevelNameEx(2, true)));
