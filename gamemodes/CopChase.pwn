@@ -660,7 +660,7 @@ AntiDeAMX()
 
 #define MAX_SPIKES                 			75
 #define MAX_ROADBLOCKS						50
-#define MAX_TELEPORTS						200
+#define MAX_TELEPORTS						450
 #define MAX_CLANS							500
 #define MAX_CORPSES							200
 
@@ -11044,102 +11044,122 @@ ShowLeaderboard(playerid)
 	Dialog_Show(playerid, TOP_LEADERBOARD, DIALOG_STYLE_LIST, "Top Leaderboard", str, "Show", "Cancel");
 	return 1;
 }
+numberColorTop(i)
+{
+	new color[24];
+	format(color, 24, "");
+	switch(i)
+	{
+		case 0: format(color, 24, "32CD32");
+		case 1: format(color, 24, "FFEA00");
+		case 2: format(color, 24, "8b0000");
+		default: format(color, 24, "e97b40");
+	}
+	return color;
+}
 Dialog:TOP_LEADERBOARD(playerid, response, listitem, inputtext[])
 {
 	if(!response)	return 1;
 
-	new LeaderName[10][MAX_PLAYER_NAME], LeaderStats[10], str[512];
+	new LeaderName[10][MAX_PLAYER_NAME], LeaderStats[10], str[640], addon[64];
 	switch(listitem)
 	{
 		case 0: // Escapes
 		{
-			format(str, 512, "Name\tEscapes\n");
-			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Escapes` DESC LIMIT 1", true);
+			format(str, 640, "Name\tEscapes\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Escapes` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
 				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
 				cache_get_value_name_int(i, "Escapes", LeaderStats[i]);
-				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
 			}
 			cache_delete(lbcache);
+			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Escapes", str, "Ok", "Back");
 		}
 		case 1: // Arrests
 		{
-			format(str, 512, "Name\tArrests\n");
-			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Arrests` DESC LIMIT 1", true);
+			format(str, 640, "Name\tArrests\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Arrests` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
 				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
 				cache_get_value_name_int(i, "Arrests", LeaderStats[i]);
-				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
 			}
 			cache_delete(lbcache);
+			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Arrests", str, "Ok", "Back");
 		}
 		case 2: // Kills
 		{
-			format(str, 512, "Name\tKills\n");
-			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Kills` DESC LIMIT 1", true);
+			format(str, 640, "Name\tKills\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Kills` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
 				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
 				cache_get_value_name_int(i, "Kills", LeaderStats[i]);
-				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
 			}
 			cache_delete(lbcache);
+			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Kills", str, "Ok", "Back");
 		}
 		case 3: // Deaths
 		{
-			format(str, 512, "Name\tDeaths\n");
-			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Deaths` DESC LIMIT 1", true);
+			format(str, 640, "Name\tDeaths\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Deaths` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
 				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
 				cache_get_value_name_int(i, "Deaths", LeaderStats[i]);
-				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
 			}
 			cache_delete(lbcache);
+			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Deaths", str, "Ok", "Back");
 		}
 		case 4: // Score
 		{
-			format(str, 512, "Name\tScore\n");
-			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Score` DESC LIMIT 1", true);
+			format(str, 640, "Name\tScore\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Score` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
 				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
 				cache_get_value_name_int(i, "Score", LeaderStats[i]);
-				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
 			}
 			cache_delete(lbcache);
+			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Score", str, "Ok", "Back");
 		}
 		case 5: // Tokens
 		{
-			format(str, 512, "Name\tTokens\n");
-			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Tokens` DESC LIMIT 1", true);
+			format(str, 640, "Name\tTokens\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Tokens` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
 				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
 				cache_get_value_name_int(i, "Tokens", LeaderStats[i]);
-				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
 			}
 			cache_delete(lbcache);
+			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Tokens", str, "Ok", "Back");
 		}
 		case 6: // MVP
 		{
-			format(str, 512, "Name\tTotal MVP\n");
-			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `MVPs` DESC LIMIT 1", true);
+			format(str, 640, "Name\tTotal MVP\n");
+			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `MVPs` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
 				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
 				cache_get_value_name_int(i, "MVPs", LeaderStats[i]);
-				strcat(str, sprintf("{e97b40}%s\t{FFFFFF}%d\n", LeaderName[i], LeaderStats[i]));
+				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
 			}
 			cache_delete(lbcache);
+			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top MVPs", str, "Ok", "Back");
 		}
 	}
@@ -11952,7 +11972,7 @@ CMD:flashbang(playerid)
 				{
 					SetPlayerDrunkLevel(f, 5500);
 					SendClientMessageEx(f, COLOR_ME2, "** FLASHBANG EXPLOSION STUNNED YOU SINCE YOU WERE TOO CLOSE TO THE DOOR **");
-					SetTimerEx("removeDrunkEffect", 4500, false, "i", playerid);
+					SetTimerEx("removeDrunkEffect", 7000, false, "i", f);
 				}
 			}
 		}
@@ -14322,6 +14342,38 @@ CMD:setvehhp(playerid, params[])
     SendAdminMessage(sprintf("%s has set vehicle id (%d) health to %.1f.", PlayerName(playerid), vid, vHP));
     SetVehicleHealth(vid, Float:vHP);
     return 1;
+}
+
+CMD:poptires(playerid, params[])
+{
+	new target;
+	if(PlayerInfo[playerid][Admin] < 3)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized.");
+    if(sscanf(params, "u", target))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] poptires [playerid]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not connected.");
+	if(!IsPlayerSpawned(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
+	if(!IsPlayerInAnyVehicle(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Player is not in any vehicle");
+
+	new vehicleid = GetPlayerVehicleID(target);
+
+	if(IsVehicleBike(vehicleid))
+	{
+		new panels, doors, lights, tires;
+		GetVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
+		UpdateVehicleDamageStatus(vehicleid, panels, doors, lights, encode_tires(1, 1, 1, 1));
+		SendAdminMessage(sprintf("%s has popped %s's vehicle tires.", PlayerName(playerid), PlayerName(target)));
+	}
+	else if(IsVehicleCar(vehicleid))
+	{
+		new panels, doors, lights, tires;
+		GetVehicleDamageStatus(vehicleid, panels, doors, lights, tires);
+		UpdateVehicleDamageStatus(vehicleid, panels, doors, lights, encode_tires(1, 1, 1, 1));
+		SendAdminMessage(sprintf("%s has popped %s's vehicle tires.", PlayerName(playerid), PlayerName(target)));
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] This vehicle doesn't have tires to pop, stupid.");
+	}
+	return 1;
 }
 
 CMD:tp(playerid, const params[]) return cmd_goto(playerid, params);
@@ -26552,7 +26604,35 @@ public CrashKid(target)
 	return 1;
 }
 
-CMD:parkour1(playerid, const params[])
+CMD:parkours(playerid)
+{
+	new strDlg[256];
+	format(strDlg, 256, "Parkour\tDifficulty\n");
+	strcat(strDlg, "{FFFFFF}Parkour #1\t{00FF33}EASY\n");
+	strcat(strDlg, "{FFFFFF}Parkour #2\t{00FF33}EASY\n");
+	strcat(strDlg, "{FFFFFF}Parkour #3\t{ffa500}MEDIUM\n");
+	strcat(strDlg, "{FFFFFF}Parkour #4\t{FF0000}HARD\n");
+	strcat(strDlg, "{FFFFFF}Parkour #5\t{FF0000}HARD\n");
+
+	Dialog_Show(playerid, DIALOG_PARKOUR, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Parkour Maps", strDlg, "Choose", "Cancel");
+	return 1;
+}
+Dialog:DIALOG_PARKOUR(playerid, response, listitem, inputtext[])
+{
+	if(!response) return 1;
+
+	switch(listitem)
+	{
+		case 0: cmd_parkour1(playerid);
+		case 1: cmd_parkour2(playerid);
+		case 2: cmd_parkour3(playerid);
+		case 3: cmd_parkour4(playerid);
+		case 4: cmd_parkour5(playerid);
+	}
+	return 1;
+}
+
+CMD:parkour1(playerid)
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
@@ -26586,7 +26666,7 @@ CMD:colorindicator(playerid, const params[])
 	return 1;
 }
 
-CMD:parkour2(playerid, const params[])
+CMD:parkour2(playerid)
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
@@ -26612,7 +26692,7 @@ CMD:parkour2(playerid, const params[])
 	return 1;
 }
 
-CMD:parkour3(playerid, const params[])
+CMD:parkour3(playerid)
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
@@ -26638,7 +26718,7 @@ CMD:parkour3(playerid, const params[])
 	return 1;
 }
 
-CMD:parkour4(playerid, const params[])
+CMD:parkour4(playerid)
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
@@ -26664,7 +26744,7 @@ CMD:parkour4(playerid, const params[])
 	return 1;
 }
 
-CMD:parkour5(playerid, const params[])
+CMD:parkour5(playerid)
 {
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're in the copchase!");
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
@@ -36304,7 +36384,8 @@ SetPlayerShot(playerid, typeOrWeapon[])
 			GetCoord2DZone(x, y, zone, 32);
 			foreach(new c : Cops)
 			{
-				SendClientMessageEx(c, COLOR_YELLOW, sprintf("{FFEC8B}**[CH:911, S:1] DISPATCH: %s at %s.", typeOrWeapon, zone));
+				if(strcmp(typeOrWeapon, "Barricaded Suspects"))	SendClientMessageEx(c, COLOR_YELLOW, sprintf("{FFEC8B}**[CH:911, S:1] DISPATCH: %s at %s.", typeOrWeapon, zone));
+				else	SendClientMessageEx(c, COLOR_YELLOW, sprintf("{FFEC8B}**[CH:911, S:1] DISPATCH: %s at %s.", typeOrWeapon, TeleportInfo[PlayerInfo[playerid][InsideTp]][Name]));
 			}
 		}
 	}
@@ -53612,7 +53693,7 @@ AdminCommandsDialog(playerid, id)
 	    if(PlayerInfo[playerid][Admin] >= 3)
 	    {
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)getip /(o)getgpci /ocheckstats /oipban /viewloginhistory /checkip /mask", AdminLevelNameEx(3, true)));
-	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /giveguntolobby /serverlogs /playerstatus", AdminLevelNameEx(3, true)));
+	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /giveguntolobby /serverlogs /playerstatus /poptires", AdminLevelNameEx(3, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /setskinlobby /removeallvehs /arevive", AdminLevelNameEx(3, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /setteamhp /setteamar /gamemodifiers /forcespecoff", AdminLevelNameEx(3, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(3, true)));
