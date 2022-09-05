@@ -1301,7 +1301,7 @@ CreateV54Mapping()
 	SetDynamicObjectMaterial(lspd, 1, 14650, "ab_trukstpc", "mp_CJ_WOOD5", 0);
 	SetDynamicObjectMaterial(lspd, 0, 14853, "gen_pol_vegas", "mp_cop_pinboard", 0xFFFFFFFF);
 	lspd = CreateDynamicObject(19477, 1203.232788, 1346.488403, 3012.980225, 0.000000, 0.000000, 0.000000,-1,-1, -1, 500.0, 300.0); // 1
-	SetDynamicObjectMaterialText(lspd, 0, "COMUNITY DELEVOPMENT", 130, "Ariel", 43, 0, 0xFFFFFFFF, 0, 1);
+	SetDynamicObjectMaterialText(lspd, 0, "COMMUNITY DEVELOPMENT", 130, "Ariel", 43, 0, 0xFFFFFFFF, 0, 1);
 	lspd = CreateDynamicObject(19477, 1203.232788, 1340.998047, 3012.980225, 0.000000, 0.000000, 0.000000,-1,-1, -1, 500.0, 300.0); // 1
 	SetDynamicObjectMaterialText(lspd, 0, "ADMINISTRATION", 130, "Ariel", 43, 0, 0xFFFFFFFF, 0, 1);
 	lspd = CreateDynamicObject(19937, 1203.008545, 1343.702148, 3013.707764, 0.000014, 179.999969, -179.999908,-1,-1, -1, 500.0, 300.0); // 1
