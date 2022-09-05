@@ -248,6 +248,8 @@ new rulesTime[MAX_PLAYERS];
 
 new normalRounds = 0;
 
+new recordHolderActor[5];
+
 new TazedBy[MAX_PLAYERS];
 
 new NCOfferTo[MAX_PLAYERS] = -1;
@@ -605,7 +607,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.8.2-R1"
+#define SCRIPT_VERSION             			"5.8.2-R2"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -2207,6 +2209,7 @@ new Interiors[][E_INTERIOR_DATA] =
 new LobbyScoreboard[4]; // self explanatory
 new LobbyAdminMSG; // blackboard in lobby where senior+ can set custom messages
 new Text3D:LobbyMVPLabel;
+new Text3D:recordHolderLabel[5];
 
 new bool:BarricadedDoor[] = false; 
 new bool:HasBeenBarricaded[] = false;
@@ -2757,6 +2760,8 @@ new BombSituationTimer; // will run every second
 new BombTime;
 new bool:DefusingBomb[MAX_PLAYERS];
 
+new parkourMap[MAX_PLAYERS] = -1;
+
 new inRace[MAX_PLAYERS];
 new bool:RaceArenaStarted[4]; // 2 Race arenas for now
 new bool:RaceSpawnTaken[4][5];
@@ -2766,6 +2771,7 @@ new RaceStartTimer[4];
 new RaceSeconds[4];
 new CurrentRaceCP[MAX_PLAYERS];
 new RaceTime[MAX_PLAYERS];
+new parkourTime[MAX_PLAYERS];
 
 new RaceArenaNames[4][] =
 {
@@ -4327,6 +4333,32 @@ public OnPlayerEnterRaceCheckpoint(playerid)
 			}
 		}
 	}
+	if(PlayerInfo[playerid][InParkour])
+	{
+		new tokens, score;
+		switch(parkourMap[playerid])
+		{
+			case 1:	tokens = 25, score = 1;
+			case 2:	tokens = 25, score = 1;
+			case 3:	tokens = 35, score = 2;
+			case 4:	tokens = 50, score = 3;
+			case 5: tokens = 50, score = 3;
+			default: tokens = 25, score = 1;
+		}
+		new day, hour, minute, second;
+		new elapsed = gettime() - parkourTime[playerid];
+		StoDHMS(elapsed, day, hour, minute, second);
+
+		SendClientMessageEx(playerid, COLOR_GREEN, "[PARKOUR]{ffffff} Congratulations, you completed the parkour map (%d) in %d minute(s) and %d seconds!", parkourMap[playerid], minute, second);
+		GivePlayerTokens(playerid, tokens);
+		PlayerInfo[playerid][Score] += score;
+		ShowPlayerRewards(playerid, sprintf("+%d SCORE~n~+%d TOKENS", score, tokens), 4000);
+		DisablePlayerRaceCheckpoint(playerid);
+
+		CheckForRaceRecord(playerid, parkourMap[playerid]+3, elapsed);
+
+		cmd_lobby(playerid);
+	}
 	return 1;
 }
 
@@ -4350,15 +4382,33 @@ CheckForRaceRecord(playerid, trackID, seconds)
 		}
 		else
 		{
+			new skinid;
+			if(PlayerInfo[playerid][LobbySkin] == 0) skinid = PlayerInfo[playerid][CopSkin];
+			else if(PlayerInfo[playerid][LobbySkin] == 1)	skinid = PlayerInfo[playerid][FugitiveSkin];
+			else if(PlayerInfo[playerid][LobbySkin] == 2)	skinid = PlayerInfo[playerid][AdminSkin];
+
 			static newRecord[169];
 			format(newRecord, 169, "");
-			mysql_format(Database, newRecord, sizeof(newRecord), "UPDATE `RaceRecords` SET `RecordHolder` = '%e' , `RecordTime` = %d WHERE `TrackID` = %d", PlayerName(playerid), seconds, trackID);
+			mysql_format(Database, newRecord, sizeof(newRecord), "UPDATE `RaceRecords` SET `RecordHolder` = '%e' , `RecordTime` = %d, `HolderSkin` = %d WHERE `TrackID` = %d", PlayerName(playerid), seconds, skinid, trackID);
 			mysql_tquery(Database, newRecord);
 
-			SendClientMessageToAllEx(COLOR_YELLOW, "[RACE RECORD] {00ff00}%s{ffffff} has finished {ffff00}race in %s{ffffff} in {ffff00}%d{ffffff} seconds!", PlayerName(playerid), RaceArenaNames[trackID], seconds);
-			if(strcmp(recordHolder, "NaN"))
+			if(trackID <= 3)
 			{
-				SendClientMessageToAllEx(COLOR_YELLOW, "[RACE RECORD] They have beaten {c9c9c9}%s's{ffffff} record of {c9c9c9}%d{ffffff} seconds!{00ff00} Congratulations!", recordHolder, currRecord);
+				SendClientMessageToAllEx(COLOR_YELLOW, "[RACE RECORD] {00ff00}%s{ffffff} has finished {ffff00}race in %s{ffffff} in {ffff00}%d{ffffff} seconds!", PlayerName(playerid), RaceArenaNames[trackID], seconds);
+				if(strcmp(recordHolder, "NaN"))
+				{
+					SendClientMessageToAllEx(COLOR_YELLOW, "[RACE RECORD] They have beaten {c9c9c9}%s's{ffffff} record of {c9c9c9}%d{ffffff} seconds!{00ff00} Congratulations!", recordHolder, currRecord);
+				}
+			}
+			else
+			{
+				SendClientMessageToAllEx(COLOR_YELLOW, "[PARKOUR RECORD] {00ff00}%s{ffffff} has finished {ffff00}parkour map (%d){ffffff} in {ffff00}%d{ffffff} seconds!", PlayerName(playerid), trackID-3, seconds);
+				if(strcmp(recordHolder, "NaN"))
+				{
+					SendClientMessageToAllEx(COLOR_YELLOW, "[PARKOUR RECORD]{FFFFFF} They have beaten {c9c9c9}%s's{ffffff} record of {c9c9c9}%d{ffffff} seconds!{00ff00} Congratulations!", recordHolder, currRecord);
+				}
+				Update3DTextLabelText(recordHolderLabel[trackID-4], COLOR_ME2, sprintf("{ffff00}Parkour #%d\n{FFFFFF}%s - {c9c9c9}%d{FFFFFF} seconds", trackID-3, PlayerName(playerid, true), seconds));
+				LobbyActorFix(trackID-4, skinid);
 			}
 
 			PlayerInfo[playerid][Score] += 10;
@@ -4373,6 +4423,56 @@ CheckForRaceRecord(playerid, trackID, seconds)
 	else
 	{
 		printf("[MYSQL] Attempted to check race record for non-existent arena ID %d !", trackID);
+	}
+	return 1;
+}
+
+LobbyActorFix(id, recordSkin)
+{
+	DestroyActor(recordHolderActor[id]);
+	new trackID = id + 4;
+	switch(id)
+	{
+		case 0:
+		{
+			recordHolderActor[trackID-4] = CreateActor(recordSkin, 1495.5890,-1078.5621,152.9951,268.6530);
+			SetActorVirtualWorld(recordHolderActor[trackID-4], 1);
+			ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+			ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+		}
+		case 1:
+		{
+			recordHolderActor[trackID-4] = CreateActor(recordSkin, 1495.6392,-1080.1304,152.9951,266.1242);
+			SetActorVirtualWorld(recordHolderActor[trackID-4], 1);
+			ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+			ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+			//recordHolderLabel[trackID-4] = Create3DTextLabel(sprintf("{ffff00}Parkour #2\n{FFFFFF}%s - {c9c9c9}%d{FFFFFF} seconds", recordHolder, recordTime), COLOR_ME2, 1495.6392,-1080.1304,153.9951, 12.0, 1, 1);
+		}
+		case 2:
+		{
+			recordHolderActor[trackID-4] = CreateActor(recordSkin, 1525.1630,-1078.6343,152.9951,83.6398);
+			SetActorVirtualWorld(recordHolderActor[trackID-4], 1);
+			ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+			ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+			//recordHolderLabel[trackID-4] = Create3DTextLabel(sprintf("{ffff00}Parkour #3\n{FFFFFF}%s - {c9c9c9}%d{FFFFFF} seconds", recordHolder, recordTime), COLOR_ME2, 1525.1630,-1078.6343,153.9951, 12.0, 1, 1);
+		}
+		case 3:
+		{
+			recordHolderActor[trackID-4] = CreateActor(recordSkin, 1525.0076,-1080.2173,152.9951,87.3777);
+			SetActorVirtualWorld(recordHolderActor[trackID-4], 1);
+			ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+			ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+			//recordHolderLabel[trackID-4] = Create3DTextLabel(sprintf("{ffff00}Parkour #4\n{FFFFFF}%s - {c9c9c9}%d{FFFFFF} seconds", recordHolder, recordTime), COLOR_ME2, 1525.0076,-1080.2173,153.9951, 12.0, 1, 1);
+		}
+		case 4:
+		{
+			recordHolderActor[trackID-4] = CreateActor(recordSkin, 1519.5891,-1076.5530,152.9951,178.7771);
+			SetActorVirtualWorld(recordHolderActor[trackID-4], 1);
+			ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+			ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+			//recordHolderLabel[trackID-4] = Create3DTextLabel(sprintf("{ffff00}Parkour #5\n{FFFFFF}%s - {c9c9c9}%d{FFFFFF} seconds", recordHolder, recordTime), COLOR_ME2, 1519.5891,-1076.5530,153.9951, 12.0, 1, 1);
+		}
+		default: return 1;
 	}
 	return 1;
 }
@@ -6942,7 +7042,7 @@ new RandomMSG[][] =
     "Use /cmds to see the server commands.",
     "Have you seen someone cheating? Please, contact an administrator ASAP.",
     "You can earn rewards for playing actively! Check out (/activity) for more info.",
-    "Bored of waiting in the lobby? Check out our side activities - /dm , /race , /parkour...",
+    "Bored of waiting in the lobby? Check out our side activities - /dm , /race , /parkours...",
 	"You can toggle random weather in copchase with the (/tog weather) command.",
 	"Want to earn some tokens? Kill players with (/bounties) on their heads!",
 	"Foreign language in public chats is not allowed. Please use (/languages) and (/L) for that.",
@@ -11061,105 +11161,98 @@ Dialog:TOP_LEADERBOARD(playerid, response, listitem, inputtext[])
 {
 	if(!response)	return 1;
 
-	new LeaderName[10][MAX_PLAYER_NAME], LeaderStats[10], str[640], addon[64];
+	new LeaderName[MAX_PLAYER_NAME], LeaderStats, str[1024];
 	switch(listitem)
 	{
 		case 0: // Escapes
 		{
-			format(str, 640, "Name\tEscapes\n");
+			format(str, 1024, "Name\tEscapes\n");
 			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Escapes` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
-				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
-				cache_get_value_name_int(i, "Escapes", LeaderStats[i]);
-				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
+				cache_get_value_name(i, "Name", LeaderName);
+				cache_get_value_name_int(i, "Escapes", LeaderStats);
+				strcat(str, sprintf("{%s}%d. %s\t{FFFFFF}%d\n", numberColorTop(i), i+1, LeaderName, LeaderStats));
 			}
 			cache_delete(lbcache);
-			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Escapes", str, "Ok", "Back");
 		}
 		case 1: // Arrests
 		{
-			format(str, 640, "Name\tArrests\n");
+			format(str, 1024, "Name\tArrests\n");
 			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Arrests` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
-				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
-				cache_get_value_name_int(i, "Arrests", LeaderStats[i]);
-				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
+				cache_get_value_name(i, "Name", LeaderName, MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "Arrests", LeaderStats);
+				strcat(str, sprintf("{%s}%d. %s\t{FFFFFF}%d\n", numberColorTop(i), i+1, LeaderName, LeaderStats));
 			}
 			cache_delete(lbcache);
-			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Arrests", str, "Ok", "Back");
 		}
 		case 2: // Kills
 		{
-			format(str, 640, "Name\tKills\n");
+			format(str, 1024, "Name\tKills\n");
 			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Kills` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
-				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
-				cache_get_value_name_int(i, "Kills", LeaderStats[i]);
-				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
+				cache_get_value_name(i, "Name", LeaderName, MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "Kills", LeaderStats);
+				strcat(str, sprintf("{%s}%d. %s\t{FFFFFF}%d\n", numberColorTop(i), i+1, LeaderName, LeaderStats));
 			}
 			cache_delete(lbcache);
-			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Kills", str, "Ok", "Back");
 		}
 		case 3: // Deaths
 		{
-			format(str, 640, "Name\tDeaths\n");
+			format(str, 1024, "Name\tDeaths\n");
 			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Deaths` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
-				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
-				cache_get_value_name_int(i, "Deaths", LeaderStats[i]);
-				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
+				cache_get_value_name(i, "Name", LeaderName, MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "Deaths", LeaderStats);
+				strcat(str, sprintf("{%s}%d. %s\t{FFFFFF}%d\n", numberColorTop(i), i+1, LeaderName, LeaderStats));
 			}
 			cache_delete(lbcache);
-			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Deaths", str, "Ok", "Back");
 		}
 		case 4: // Score
 		{
-			format(str, 640, "Name\tScore\n");
+			format(str, 1024, "Name\tScore\n");
 			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Score` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
-				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
-				cache_get_value_name_int(i, "Score", LeaderStats[i]);
-				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
+				cache_get_value_name(i, "Name", LeaderName, MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "Score", LeaderStats);
+				strcat(str, sprintf("{%s}%d. %s\t{FFFFFF}%d\n", numberColorTop(i), i+1, LeaderName, LeaderStats));
 			}
 			cache_delete(lbcache);
-			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Score", str, "Ok", "Back");
 		}
 		case 5: // Tokens
 		{
-			format(str, 640, "Name\tTokens\n");
+			format(str, 1024, "Name\tTokens\n");
 			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `Tokens` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
-				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
-				cache_get_value_name_int(i, "Tokens", LeaderStats[i]);
-				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
+				cache_get_value_name(i, "Name", LeaderName, MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "Tokens", LeaderStats);
+				strcat(str, sprintf("{%s}%d. %s\t{FFFFFF}%d\n", numberColorTop(i), i+1, LeaderName, LeaderStats));
 			}
 			cache_delete(lbcache);
-			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top Tokens", str, "Ok", "Back");
 		}
 		case 6: // MVP
 		{
-			format(str, 640, "Name\tTotal MVP\n");
+			format(str, 1024, "Name\tTotal MVP\n");
 			new Cache:lbcache = mysql_query(Database, "SELECT * FROM `Accounts` WHERE Admin < 6 ORDER BY `MVPs` DESC LIMIT 10", true);
 			for(new i = 0; i < cache_num_rows(); i++)
 			{
-				cache_get_value_name(i, "Name", LeaderName[i], MAX_PLAYER_NAME);
-				cache_get_value_name_int(i, "MVPs", LeaderStats[i]);
-				format(addon, 64, "{%s}%s\t{FFFFFF}%d\n", numberColorTop(i), LeaderName[i], LeaderStats[i]);
+				cache_get_value_name(i, "Name", LeaderName, MAX_PLAYER_NAME);
+				cache_get_value_name_int(i, "MVPs", LeaderStats);
+				strcat(str, sprintf("{%s}%d. %s\t{FFFFFF}%d\n", numberColorTop(i), i+1, LeaderName, LeaderStats));
 			}
 			cache_delete(lbcache);
-			format(str, sizeof str, "%s%s", str, addon);
 			Dialog_Show(playerid, LEADERBOARD_QUERY, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Top MVPs", str, "Ok", "Back");
 		}
 	}
@@ -13634,6 +13727,8 @@ public OnGameModeInit()
 	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1); // he do be kinda vibin doe
 	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1);
 
+	createParkourActors();
+
 	LobbyMVPLabel = Create3DTextLabel("{f200e6}LAST ROUND'S MVP:\n{ffffff}No one yet!\n{ffff00}69420 kills", COLOR_ME2, 1509.1080,-1072.2070,154.1753, 12.0, 1, 1);
 
 	new lscc_lobby_fix;
@@ -13924,6 +14019,71 @@ SetPlayerVirtualWorldEx(playerid, vw){
 	return 1;
 }
 
+createParkourActors()
+{
+	new Cache:lbcache = mysql_query(Database, "SELECT * FROM `RaceRecords`", true);
+	if(cache_num_rows())
+	{
+		for(new i = 0; i < cache_num_rows(); i++)
+		{
+			new trackID, recordHolder[MAX_PLAYER_NAME], recordTime, recordSkin;
+			cache_get_value_name(i, "RecordHolder", recordHolder);
+			cache_get_value_name_int(i, "TrackID", trackID);
+			cache_get_value_name_int(i, "RecordTime", recordTime);
+			cache_get_value_name_int(i, "HolderSkin", recordSkin);
+			if(trackID >= 4)
+			{
+				switch(trackID)
+				{
+					case 4: // parkour 1
+					{
+						recordHolderActor[trackID-4] = CreateActor(recordSkin, 1495.5890,-1078.5621,152.9951,268.6530);
+						SetActorVirtualWorld(recordHolderActor[trackID-4], 1);
+						ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+						ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+						recordHolderLabel[trackID-4] = Create3DTextLabel(sprintf("{ffff00}Parkour #1\n{FFFFFF}%s - {c9c9c9}%d{FFFFFF} seconds", recordHolder, recordTime), COLOR_ME2, 1495.5890,-1078.5621,153.9951, 12.0, 1, 1);
+					}
+					case 5:	// parkour 2
+					{
+						recordHolderActor[trackID-4] = CreateActor(recordSkin, 1495.6392,-1080.1304,152.9951,266.1242);
+						SetActorVirtualWorld(recordHolderActor[trackID-4], 1);
+						ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+						ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+						recordHolderLabel[trackID-4] = Create3DTextLabel(sprintf("{ffff00}Parkour #2\n{FFFFFF}%s - {c9c9c9}%d{FFFFFF} seconds", recordHolder, recordTime), COLOR_ME2, 1495.6392,-1080.1304,153.9951, 12.0, 1, 1);
+					}
+					case 6: // parkour 3
+					{
+						recordHolderActor[trackID-4] = CreateActor(recordSkin, 1525.1630,-1078.6343,152.9951,83.6398);
+						SetActorVirtualWorld(recordHolderActor[trackID-4], 1);
+						ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+						ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+						recordHolderLabel[trackID-4] = Create3DTextLabel(sprintf("{ffff00}Parkour #3\n{FFFFFF}%s - {c9c9c9}%d{FFFFFF} seconds", recordHolder, recordTime), COLOR_ME2, 1525.1630,-1078.6343,153.9951, 12.0, 1, 1);
+					}
+					case 7: // parkour 4
+					{
+						recordHolderActor[trackID-4] = CreateActor(recordSkin, 1525.0076,-1080.2173,152.9951,87.3777);
+						SetActorVirtualWorld(recordHolderActor[trackID-4], 1);
+						ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+						ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+						recordHolderLabel[trackID-4] = Create3DTextLabel(sprintf("{ffff00}Parkour #4\n{FFFFFF}%s - {c9c9c9}%d{FFFFFF} seconds", recordHolder, recordTime), COLOR_ME2, 1525.0076,-1080.2173,153.9951, 12.0, 1, 1);
+					}
+					case 8: // parkour 5
+					{
+						recordHolderActor[trackID-4] = CreateActor(recordSkin, 1519.5891,-1076.5530,152.9951,178.7771);
+						SetActorVirtualWorld(recordHolderActor[trackID-4], 1);
+						ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+						ApplyActorAnimation(recordHolderActor[trackID-4], "DEALER", "DEALER_IDLE", 4.1, 1, 1, 1, 1, 1);
+						recordHolderLabel[trackID-4] = Create3DTextLabel(sprintf("{ffff00}Parkour #5\n{FFFFFF}%s - {c9c9c9}%d{FFFFFF} seconds", recordHolder, recordTime), COLOR_ME2, 1519.5891,-1076.5530,153.9951, 12.0, 1, 1);
+					}
+					default: return 1;
+				}
+			}
+		}
+	}
+	cache_delete(lbcache);
+
+	return 1;
+}
 
 UpdateLobbyLeaderboard()
 {
@@ -16034,6 +16194,7 @@ ForceToLobby(playerid)
 
 	PlayerInfo[playerid][InFreeroam] = false;
 	PlayerInfo[playerid][InParkour] = false;
+	parkourMap[playerid] = -1;
 	PlayerInfo[playerid][AutoJoin] = true;
 	if(IsValidVehicle(gameVehicle[playerid]))
     {
@@ -16211,6 +16372,7 @@ CMD:lobby(playerid)
 
 	PlayerInfo[playerid][InFreeroam] = false;
 	PlayerInfo[playerid][InParkour] = false;
+	parkourMap[playerid] = -1;
 	PlayerInfo[playerid][AutoJoin] = true;
 	if(IsValidVehicle(gameVehicle[playerid]))
     {
@@ -16269,6 +16431,7 @@ Dialog:DMARENA(playerid, response, listitem, inputtext[])
 
 	PlayerInfo[playerid][InFreeroam] = false;
 	PlayerInfo[playerid][InParkour] = false;
+	parkourMap[playerid] = -1;
 	SetPlayerTeam(playerid, NO_TEAM);
 	inDM[playerid] = listitem;
 
@@ -16298,6 +16461,7 @@ Dialog:JOINRACE(playerid, response, listitem, inputtext[])
 
 	PlayerInfo[playerid][InFreeroam] = false;
 	PlayerInfo[playerid][InParkour] = false;
+	parkourMap[playerid] = -1;
 	inDM[playerid] = -1;
 
 	ResetPlayerWeapons(playerid);
@@ -19242,6 +19406,7 @@ public OnPlayerConnect(playerid)
 	}
 	CurrentRaceCP[playerid] = 0;
 	RaceTime[playerid] = 0;
+	parkourTime[playerid] = 0;
 
 	WheelsMenuOpen[playerid] = false;
 	IsInTutorial[playerid] = -1;
@@ -19682,6 +19847,7 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][Namechanges] = 0;
 	PlayerInfo[playerid][InFreeroam] = false;
 	PlayerInfo[playerid][InParkour] = false;
+	parkourMap[playerid] = -1;
 	PlayerInfo[playerid][FreeroamWorld] = 256;
 	PlayerInfo[playerid][Arrests] = 0;
 	PlayerInfo[playerid][DeagleShotgunAmmoBought] = 0;
@@ -24319,6 +24485,7 @@ public OnPlayerSpawn(playerid)
 			inRace[playerid] = -1;
 			PlayerInfo[playerid][InFreeroam] = false;
 			PlayerInfo[playerid][InParkour] = false;
+			parkourMap[playerid] = -1;
 			HidePlayerFromMap(playerid);
 		}
 		else if(PlayerInfo[playerid][Jailed] <= 0 && PlayerInfo[playerid][InFreeroam])
@@ -25303,6 +25470,49 @@ public PlayerUpdateTimer(playerid)
 	if(PlayerInfo[playerid][InFreeroam])
 	{
 		if(HiddenFromMap[playerid] == true && GetPlayerVirtualWorld(playerid) >= 256 && GetPlayerVirtualWorld(playerid) <= 512) Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_RED, " ");
+	}
+	if(PlayerInfo[playerid][InParkour])
+	{
+		new Float:Pos[3];
+		GetPlayerPos(playerid, Pos[0], Pos[1], Pos[2]);
+		switch(parkourMap[playerid])
+		{
+			case 1:
+			{
+				if(Pos[2] <= 2.0708)
+				{
+					cmd_parkour1(playerid);
+				}
+			}
+			case 2:
+			{
+				if(Pos[2] <= 111.3691)
+				{
+					cmd_parkour2(playerid);
+				}
+			}
+			case 3:
+			{
+				if(Pos[2] <= 118.7795)
+				{
+					cmd_parkour3(playerid);
+				}
+			}
+			case 4:
+			{
+				if(Pos[2] <= 56.1791)
+				{
+					cmd_parkour4(playerid);
+				}
+			}
+			case 5:
+			{
+				if(Pos[2] <= 3731.0696)
+				{
+					cmd_parkour5(playerid);
+				}
+			}
+		}
 	}
 
 	if(!playerWounded[playerid])
@@ -26641,20 +26851,26 @@ CMD:parkour1(playerid)
 	SetPlayerPos(playerid, -3404.9995, 1569.8923, 18.5673);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've been sent to the parkour map! (1)");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour1 again if you fail!");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
+	if(parkourMap[playerid] != 1)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've been sent to the parkour map! (1)");
+		//SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour1 again if you fail!");
+		if(PlayerInfo[playerid][AutoJoin])	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type (/exitparkour) or (/lobby)!");
+	}
 	SetPlayerColor(playerid, COLOR_GREEN);
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
 	AC_SetPlayerHealth(playerid, 9999.0);
 	AC_SetPlayerArmour(playerid, 9999.0);
+	SetPlayerRaceCheckpoint(playerid, 1, -3807.9204,1394.4296,105.5186, -3807.9204,1394.4296,105.5186, 15.0);
+	parkourTime[playerid] = gettime();
 
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
 
 	PlayerInfo[playerid][AutoJoin] = false;
 	PlayerInfo[playerid][InParkour] = true;
+	parkourMap[playerid] = 1;
 	return 1;
 }
 
@@ -26675,20 +26891,26 @@ CMD:parkour2(playerid)
 	SetPlayerPos(playerid, -812.9838, -2149.4014, 152.2032);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've been sent to the parkour map! (2)");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour2 again if you fail!");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
+	if(parkourMap[playerid] != 2)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've been sent to the parkour map! (2)");
+		//SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour2 again if you fail!");
+		if(PlayerInfo[playerid][AutoJoin])	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type (/exitparkour) or (/lobby)!");
+	}
 	SetPlayerColor(playerid, COLOR_GREEN);
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
 	AC_SetPlayerHealth(playerid, 9999.0);
 	AC_SetPlayerArmour(playerid, 9999.0);	
-	
+	SetPlayerRaceCheckpoint(playerid, 1, -770.6416,-2933.8147,316.6158, -770.6416,-2933.8147,316.6158, 15.0);
+	parkourTime[playerid] = gettime();
+
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
 
 	PlayerInfo[playerid][AutoJoin] = false;
 	PlayerInfo[playerid][InParkour] = true;
+	parkourMap[playerid] = 2;
 	return 1;
 }
 
@@ -26701,20 +26923,26 @@ CMD:parkour3(playerid)
 	SetPlayerPos(playerid, 1475.7789, -1346.7761, 164.0319);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've been sent to the parkour map! (3)");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour3 again if you fail!");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
+	if(parkourMap[playerid] != 3)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've been sent to the parkour map! (3)");
+		//SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour3 again if you fail!");
+		if(PlayerInfo[playerid][AutoJoin])	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type (/exitparkour) or (/lobby)!");
+	}
 	SetPlayerColor(playerid, COLOR_GREEN);
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
 	AC_SetPlayerHealth(playerid, 9999.0);
 	AC_SetPlayerArmour(playerid, 9999.0);	
-	
+	SetPlayerRaceCheckpoint(playerid, 1, 1412.0798,-1233.5811,234.2046, 1412.0798,-1233.5811,234.2046, 15.0);
+	parkourTime[playerid] = gettime();
+
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
 
 	PlayerInfo[playerid][AutoJoin] = false;
 	PlayerInfo[playerid][InParkour] = true;
+	parkourMap[playerid] = 3;
 	return 1;
 }
 
@@ -26727,20 +26955,26 @@ CMD:parkour4(playerid)
 	SetPlayerPos(playerid, -4432.8271, 1437.2273, 130.4577);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've been sent to the parkour map! (4)");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour4 again if you fail!");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
+	if(parkourMap[playerid] != 4)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've been sent to the parkour map! (4)");
+		//SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour4 again if you fail!");
+		if(PlayerInfo[playerid][AutoJoin])	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type (/exitparkour) or (/lobby)!");
+	}
 	SetPlayerColor(playerid, COLOR_GREEN);
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
 	AC_SetPlayerHealth(playerid, 9999.0);
 	AC_SetPlayerArmour(playerid, 9999.0);	
-	
+	SetPlayerRaceCheckpoint(playerid, 1, -4207.6709,1437.6179,211.6623, -4207.6709,1437.6179,211.6623, 15.0);
+	parkourTime[playerid] = gettime();
+
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
 
 	PlayerInfo[playerid][AutoJoin] = false;
 	PlayerInfo[playerid][InParkour] = true;
+	parkourMap[playerid] = 4;
 	return 1;
 }
 
@@ -26754,20 +26988,26 @@ CMD:parkour5(playerid)
 	SetPlayerFacingAngle(playerid, 355.8596);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've been sent to the parkour map! (5)");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour5 again if you fail!");
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
+	if(parkourMap[playerid] != 5)
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've been sent to the parkour map! (5)");
+		//SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can use /parkour5 again if you fail!");
+		if(PlayerInfo[playerid][AutoJoin])	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Autojoin has been turned {FF0000}OFF{FFFFFF}.");
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type (/exitparkour) or (/lobby)!");
+	}
 	SetPlayerColor(playerid, COLOR_GREEN);
-	SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are still in parkour, if you wish to exit type /exitparkour or /lobby!");
 	SetPlayerInterior(playerid, 0);
 	AC_SetPlayerHealth(playerid, 9999.0);
 	AC_SetPlayerArmour(playerid, 9999.0);	
-	
+	SetPlayerRaceCheckpoint(playerid, 1, 481.7148,124.4419,3939.2800, 481.7148,124.4419,3939.2800, 15.0);
+	parkourTime[playerid] = gettime();
+
 	TogglePlayerControllable(playerid, false);
 	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
 
 	PlayerInfo[playerid][AutoJoin] = false;
 	PlayerInfo[playerid][InParkour] = true;
+	parkourMap[playerid] = 5;
 	return 1;
 }
 
@@ -38188,6 +38428,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				//if((PlayerInfo[i][Donator] && PlayerInfo[i][DonatorSpawning]) || PlayerInfo[i][GrantFugitive]) Iter_Add(Donators, i);
 				PlayerInfo[i][InFreeroam] = false;
 				PlayerInfo[i][InParkour] = false;
+				parkourMap[i] = -1;
 				inDM[i] = -1;
 				if(IsValidVehicle(gameVehicle[i]))
 				{
@@ -46641,8 +46882,8 @@ CMD:oadmins(playerid)
 	mysql_format(Database, aQuery, sizeof(aQuery), "SELECT * FROM `Accounts` WHERE `Admin` > 0 AND `Verified` != 0 ORDER BY `Admin` DESC");
 	new Cache: cache = mysql_query(Database, aQuery);
 	
-	new string[1024];
-	format(string, 1024, "Name\tAdmin Rank\tDBID\n");
+	new string[2048];
+	format(string, 2048, "Name\tAdmin Rank\tDBID\n");
 	if(cache_num_rows())
 	{
 		for(new i = 0; i < cache_num_rows(); i++)
@@ -47944,6 +48185,20 @@ CMD:makedonator(playerid, const params[])
 	SendClientMessageEx(target, COLOR_YELLOW, "[DONATOR]{FFFFFF} You can use (/donorperks) and (/cmds) to check your new perks.");
     SendClientMessageEx(playerid, COLOR_ACMD, "You have set %s's donator level to %d.", PlayerName(target, true), cash);
 	SavePlayer(target);
+	return 1;
+}
+
+CMD:fakemakedonator(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+    new target, cash;
+	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakemakedonator [target-id] [level]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+	
+	SendClientMessageEx(target, COLOR_YELLOW, "[DONATOR]{ffffff} Admin %s has given you donator %d!", PlayerName(playerid, true), cash);
+	SendClientMessageEx(target, COLOR_YELLOW, "[DONATOR]{FFFFFF} You can use (/donorperks) and (/cmds) to check your new perks.");
+    SendClientMessageEx(playerid, COLOR_ACMD, "You have set %s's fake donator level to %d.", PlayerName(target, true), cash);
 	return 1;
 }
 
@@ -49405,8 +49660,8 @@ CMD:acceptnc(playerid, const params[])
 	SendClientMessageEx(target, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] %s has purchased %d name changes from you for %d tokens. (/acceptnc, /denync)", PlayerName(playerid, true), value, tokens);
 	SendClientMessageEx(playerid, COLOR_WHITE, "[{FFD700}NAMECHANGES{FFFFFF}] You bought %d name changes from %s for %d tokens.", value, PlayerName(target), tokens);
 
-	NewLog("transfernc", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Sold %d namechanges to %s.", PlayerInfo[target][NameBeforeHide]);
-	NewLog("transfernc", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Purchased %d namechanges from %s.", PlayerInfo[playerid][NameBeforeHide]);
+	NewLog("transfernc", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Sold %d namechanges to %s.", value, PlayerInfo[target][NameBeforeHide]);
+	NewLog("transfernc", PlayerInfo[target][NameBeforeHide], PlayerInfo[playerid][NameBeforeHide], "Purchased %d namechanges from %s.", value, PlayerInfo[playerid][NameBeforeHide]);
 	
 	NCOfferTo[target] = -1;
 	NCOfferBy[playerid] = -1;
@@ -53673,8 +53928,8 @@ AdminCommandsDialog(playerid, id)
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteam /tptopos /aremoveroadblocks /flip /addtowar /lastteam /lastveh /snm", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkweapons /getplayervehicle /game <ooc/freeze> /countdown /fpscheck", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/aimbotchecking (/abc) /donators /interiors /fixtires /silentslap /stopvotekick", AdminLevelNameEx(1, true)));
-	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/anotes /oaddnote /oviewnotes /mutelist /jaillist /bringveh /setevent", AdminLevelNameEx(1, true)));
-	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /nt (/nametags) /startvote /cancelvote /fbe (ban evaders as \"SERVER\") /fixallveh", AdminLevelNameEx(1, true)));
+	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/anotes /oaddnote /oviewnotes /mutelist /jaillist /bringveh /setevent /fixallveh", AdminLevelNameEx(1, true)));
+	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/lastincar /nt (/nametags) /startvote /cancelvote /fbe (ban evaders as \"SERVER\")", AdminLevelNameEx(1, true)));
 	   		strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/logs /reports /slapdist /shotlisten /dmglisten /(o)checkadminrecord (/(o)cadmr", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/dmlisten /removecorpses /spectating /avehplate (/avp) /anonymous /fixdoor", AdminLevelNameEx(1, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(1, true)));
