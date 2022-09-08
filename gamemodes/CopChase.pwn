@@ -11720,6 +11720,7 @@ CMD:enter(playerid)
 	if(gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Hood Defense{ffffff}!");
 	if(gameMap == GMAP_PRESIDENT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");
 
+	if(!hasFugitivesShot)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot enter without receiving your weapon set!");
 	if(IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0)
 	{
 		for(new id = 0; id < sizeof(PayNSprays); id++)
@@ -12026,6 +12027,7 @@ CMD:flashbang(playerid)
 	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a Cop to use this!");
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "You cannot do this right now!");
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot to use this!");
+	if(!copsCanEnter)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You need to wait 7 seconds since you cannot enter right away after fugitives.");
 	if(UsedFlashbang[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You already used a flashbang this round.");
 	if(gameMap == GMAP_PRESIDENT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");	
 
@@ -12065,7 +12067,7 @@ CMD:flashbang(playerid)
 				{
 					SetPlayerDrunkLevel(f, 5500);
 					SendClientMessageEx(f, COLOR_ME2, "** FLASHBANG EXPLOSION STUNNED YOU SINCE YOU WERE TOO CLOSE TO THE DOOR **");
-					SetTimerEx("removeDrunkEffect", 7000, false, "i", f);
+					SetTimerEx("removeDrunkEffect", 9500, false, "i", f);
 				}
 			}
 		}
@@ -14147,8 +14149,9 @@ CMD:bring(playerid, const params[])
 	if(IsNPC[id] == true) return SendClientMessageEx(playerid, -1, "that's a bot, you are not allowed to touch them");
     if(GetPlayerState(id) == PLAYER_STATE_SPECTATING) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is currently spectating.");
 	if(Iter_Contains(Bots, id) && PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not in your lobby!");
-
-    SendPlayerToPlayer(id, playerid);
+	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "hahaha! bigger admin");
+    
+	SendPlayerToPlayer(id, playerid);
     SendAdminMessage(sprintf("%s summoned %s", PlayerName(playerid, true), PlayerName(id, true)));
     return 1;
 }
@@ -15140,6 +15143,7 @@ CMD:freeze(playerid, const params[])
     if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
     if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
     if(!IsPlayerSpawned(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] That user is not spawned.");
+	if(PlayerInfo[id][Admin] > PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_RED, "hahaha! bigger admin");
 	TogglePlayerControllable(id, false);
 
 	PlayerInfo[id][FrozenInInterior] = -1;
@@ -17382,7 +17386,7 @@ public OnPlayerViewLogs(playerid, table[], page)
 
 public OnScreenColourFadeComplete(playerid) {
 
-	FadePlayerScreenColour(playerid, 0x00000000, 4250, 50);
+	FadePlayerScreenColour(playerid, 0x00000000, 6250, 50);
 	return 1;
 }
 
@@ -31676,6 +31680,28 @@ CMD:togglemap(playerid, const params[])
 
 	ToggleMapActive(map, tog);
 	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have %s map %s.", GameMap[map][MapActive] == 1 ? "enabled" : "disabled", GameMap[map][Name]);
+	return 1;
+}
+
+CMD:nearesttp(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+
+	new Float:pX, Float:pY, Float:pZ;
+	GetPlayerPos(playerid, pX, pY, pZ);
+
+	new Float:dist = 9999.0, tpid;
+	foreach(new i : Teleports)
+	{
+		new Float: nearest;
+		nearest = GetDistance(pX, pY, pZ, TeleportInfo[i][eX], TeleportInfo[i][eY], TeleportInfo[i][eZ]);
+		if(nearest <= dist)
+		{
+			dist = nearest;
+			tpid = i;
+		}
+	}
+	SendClientMessageEx(playerid, COLOR_GREEN, "[SERVER]{FFFFFF} Nearest TP is ID (%d), distance = %0.1f and name is %s", tpid, dist, TeleportInfo[tpid][Name]);
 	return 1;
 }
 
@@ -50232,7 +50258,7 @@ CMD:forceanonymous(playerid, params[])
     if(PlayerInfo[playerid][Admin] < 5)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized."); 
     if(sscanf(params, "u", target))    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] forceanonymous [target]");
     if(!IsPlayerConnected(target))    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not connected.");
-    if(PlayerInfo[target][Admin] < 2)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target cannot have anonymous.");
+    if(PlayerInfo[target][Admin] < 1)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target cannot have anonymous.");
     if(PlayerInfo[target][Anonymous] == true)
     {
         SendAdminMessage(sprintf("%s has toggled %s's anonymous off.", PlayerName(playerid, true), PlayerName(target, true)), 5);
@@ -54703,17 +54729,22 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed an error with new clans being created, you couldn't use all the clan features.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed an error where some players warns were changed, therefore all players warns has been reset to 0.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue where it allowed players to change their name above the SA:MP limited character size.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added {FFFF00}FLASHBANG{FFFFFF} for cops, so they can flashbang before entering the interior.\n");
+	strcat(update, "{00FF00}[+]{ffffff} A leaderboard to see who owns the most tokens and then beg them. (/top)\n");
+	strcat(update, "{00FF00}[+]{ffffff} All parkour maps are now combined in one command (/parkours), stating their difficulty and also player records-..\n");
+	strcat(update, "-.. with actors presenting their nicknames and record time in lobby map ID 0.");
+	strcat(update, "{00FF00}[+]{ffffff} Parkour maps now have a checkpoint and rewards when you win them, depending on difficulty.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue with the transactions of namechanges logs.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue when players fall off parkour map, they won't automatically respawn.\n");
+
 
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "{FF7F00}\n--- Staff changelog ---\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added (/fixdoor) for General Admins+ to fix entrances not being able to be rammed.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} You can now choose which note you want to delete using (/anotes).\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Fixed an error with (/oremovelastrecord) query which was changing all of player's warns.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Fixed an error with nametags where it would show after player logging off/on.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added (/nearesttp) for Senior Admins+, to see the nearest teleport id incase of a bug.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added (/poptires) for General Admins+, to check whether a player has vehicle god mod or not.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} (/fixdoor) and (/anonymous) can now be used by moderators.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Fixed (/oadmins) not displaying correctly.\n");
 	}
  
 
