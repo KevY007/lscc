@@ -607,7 +607,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.8.2-R2"
+#define SCRIPT_VERSION             			"5.8.2-R3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.info"
 #define SCRIPT_WEBSITE						"ls-cc.info"
@@ -624,7 +624,7 @@ AntiDeAMX()
 
 
 #define MYSQL_HOSTNAME                        "localhost"
-#define MYSQL_USERNAME                        "root"
+#define MYSQL_USERNAME                        "REMOVED"
 #define MYSQL_PASSWORD                        "REMOVED"
 #define MYSQL_DATABASE                        "REMOVED"
 
@@ -38077,7 +38077,7 @@ public OnPlayerPickUpDynamicPickup(playerid, pickupid)
 					else format(msg, sizeof(msg), "~g~~h~~h~%s~n~~p~~h~Fee: ~y~~h~%d", TeleportInfo[i][Name], TeleportInfo[i][Fee]);
 
 					if(PlayerInfo[playerid][currentTeam] == 1){
-						SendClientMessageEx(playerid, COLOR_GREEN, "[TIP] {ffffff}You can use a {ffff00}/snakecam (/scam) {ffffff}to peek inside the interior.");
+						SendClientMessageEx(playerid, COLOR_GREEN, "[TIP] {ffffff}You can use a {ffff00}/snakecam (/scam) {ffffff}to peek inside the interior and then {ffff00}/flashbang{ffffff}.");
 					}
 
 					GameTextForPlayer(playerid, msg, 5500, 4);
@@ -47966,7 +47966,7 @@ CMD:fakemakeadmin(playerid, const params[])
 
 CMD:setflags(playerid, const params[])
 {
-    if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+    if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
     new target, flag[128];
 	if(sscanf(params, "us[128]", target, flag)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] setflags [target-id] [flag]");
 	
@@ -48005,6 +48005,7 @@ CMD:setflags(playerid, const params[])
 	}
 	else if(!strcmp(flag, "webdev"))
 	{
+		if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to set this flag!");
 		if(HasFlag(PlayerInfo[target][SpecialFlags], FLAG_WEBDEV))
 		{
 			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] & ~FLAG_WEBDEV;
@@ -48020,6 +48021,7 @@ CMD:setflags(playerid, const params[])
 	}
 	else if(!strcmp(flag, "juniordev"))
 	{
+		if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to set this flag!");
 		if(HasFlag(PlayerInfo[target][SpecialFlags], FLAG_JUNIORDEV))
 		{
 			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] & ~FLAG_JUNIORDEV;
@@ -48035,6 +48037,7 @@ CMD:setflags(playerid, const params[])
 	}
 	else if(!strcmp(flag, "gamedev"))
 	{
+		if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to set this flag!");
 		if(HasFlag(PlayerInfo[target][SpecialFlags], FLAG_GAMEDEV))
 		{
 			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] & ~FLAG_GAMEDEV;
@@ -53983,7 +53986,7 @@ AdminCommandsDialog(playerid, id)
 	    if(PlayerInfo[playerid][Admin] >= 4)
 	    {
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /change(skin/vehicle) /createtp /gototp /settp /deletetp /boardmsg", AdminLevelNameEx(4, true)));
-	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /bannedgpcis /osetstat /toggledm", AdminLevelNameEx(4, true)));
+	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /bannedgpcis /osetstat /toggledm /nearesttp", AdminLevelNameEx(4, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/set(kills/deaths/arrests/escapes/warns/name/score) /settag /vehiclegod", AdminLevelNameEx(4, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setclanname /setclanslots /createmap /deletemap /checkproperty", AdminLevelNameEx(4, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[UNDERCOVER COMMANDS]=================", AdminLevelNameEx(4, true)));
@@ -54000,7 +54003,7 @@ AdminCommandsDialog(playerid, id)
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearbounty /givenamechange /clearloginhistory /fireworks (X-MAS) /sopt", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /hidealllabels", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan /checkvotes", AdminLevelNameEx(5, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oadmins /(o)adminstats", AdminLevelNameEx(5, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oadmins /(o)adminstats /setflags", AdminLevelNameEx(5, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[TROLL COMMANDS]=================", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fart /cough /fakeban /fakekick /fakemakeadmin", AdminLevelNameEx(5, true)));
 		}
@@ -59317,7 +59320,7 @@ CMD:cmds(playerid)
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MANAGETELEPORTS))
 	{
 		strcat(cmdStr, "\n\n"COLOR_ADMINCOMMAND"[TELEPORT PERMS] /teleports /gototp /createtp /deletetp /settp /interiors");
-		strcat(cmdStr, "\n"COLOR_ADMINCOMMAND"[TELEPORT PERMS] /gotopos /setvw");
+		strcat(cmdStr, "\n"COLOR_ADMINCOMMAND"[TELEPORT PERMS] /gotopos /tptopos /setvw");
 	}
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
 	{

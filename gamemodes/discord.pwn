@@ -3,6 +3,7 @@
 
 #define CHAN_STAFF "staff-bot"
 #define CHAN_CLAN_ANN "clan-announcements"
+#define CHAN_LEADSTAFF "lead-staff-bot"
 
 stock SendDCByName(const channel[], const messageText[], {Float, _}:...)
 {
@@ -1315,6 +1316,95 @@ DISCORD:makedonator(DCC_Channel: channel, DCC_User: author, const params[])
 	{
 		DCC_SendChannelMessage(channel, sprintf("**[ERROR]** Target is probably online, but not logged in. (Couldn't set donator rank) <@407502707696336897>"));
 	}
+	return 1;
+}
+
+DISCORD:omakeadmin(DCC_Channel: channel, DCC_User: author, const params[])
+{
+	if(DCC_FindChannelByName(CHAN_LEADSTAFF) != channel)
+        return 1;
+
+	new namez[24], accid, level;
+
+	if(!sscanf(params, "s[24]d", namez, level))
+	{
+	    if(level > 3) return DCC_SendChannelMessage(channel, "**[!]** You can only make `Mod-General admins` only!");
+        new string[512];
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+		new Cache: cache = mysql_query(Database, string);
+		cache_set_active(cache);
+		
+		if(cache_num_rows())
+		{
+			new name[MAX_PLAYER_NAME], cLevel;
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name_int(0, "ID", accid);
+			strreplace(name, "_", " ");
+			cache_get_value_name_int(0, "Admin", cLevel);
+			if(cLevel > 4)
+			{
+				cache_delete(cache);
+				return DCC_SendChannelMessage(channel, sprintf("**%s** (Database ID _%d_) is higher admin than you!", name, accid));
+			}
+		    else
+		    {
+		        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
+				`Admin` = %d WHERE `ID` = %d", level, accid);
+				mysql_query(Database, string);
+
+				DCC_SendChannelMessage(channel, sprintf("**%s** (Database ID _%d_) has been made a ***%s (%d)***.", name, accid, AdminLevelNameEx(level, true), level));
+		    }
+		}
+		else
+		{
+			DCC_SendChannelMessage(channel, "**[!]** Any account with that name was not found!");
+		}
+		cache_delete(cache);
+		return 1;
+	}
+	DCC_SendChannelMessage(channel, "**[USAGE]** omakeadmin [player name with underscores or database id] [level]");
+	return 1;
+}
+
+DISCORD:ochangepin(DCC_Channel: channel, DCC_User: author, const params[])
+{
+	if(DCC_FindChannelByName(CHAN_LEADSTAFF) != channel)
+        return 1;
+
+	new namez[256], accid, level;
+
+	if(!sscanf(params, "s[256]d", namez, level))
+	{
+	    if(level <= 999 || level > 9999) return DCC_SendChannelMessage(channel, "**[!]** The pin can only be between 1000-9999!");
+        new string[512];
+		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+		new Cache: cache = mysql_query(Database, string);
+		cache_set_active(cache);
+		if(cache_num_rows())
+		{
+			new name[MAX_PLAYER_NAME], cLevel;
+			cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+			cache_get_value_name_int(0, "ID", accid);
+			strreplace(name, "_", " ");
+			cache_get_value_name_int(0, "Admin", cLevel);
+			if(cLevel > 4) return DCC_SendChannelMessage(channel, sprintf("**%s** (Database ID _%d_) is higher admin than you!", name, accid)), cache_delete(cache);
+		    else
+		    {
+		        mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
+				`AdminPin` = %d WHERE `ID` = %d", level, accid);
+
+				mysql_query(Database, string);
+				DCC_SendChannelMessage(channel, sprintf("**%s** (Database ID _%d_) new pin is `%d`.", name, accid, level));
+		    }
+		}
+		else
+		{
+			DCC_SendChannelMessage(channel, "**[!]** Any account with that name was not found!");
+		}
+		cache_delete(cache);
+		return 1;
+	}
+	DCC_SendChannelMessage(channel, "**[USAGE]** ochangepin [full player name] [pin]");
 	return 1;
 }
 
