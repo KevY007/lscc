@@ -624,7 +624,7 @@ AntiDeAMX()
 
 
 #define MYSQL_HOSTNAME                        "localhost"
-#define MYSQL_USERNAME                        "root"
+#define MYSQL_USERNAME                        "REMOVED"
 #define MYSQL_PASSWORD                        "REMOVED"
 #define MYSQL_DATABASE                        "REMOVED"
 
