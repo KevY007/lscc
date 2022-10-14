@@ -26310,7 +26310,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	format(req, sizeof(req),"www.ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
 	//printf("IPLOC REQUEST: %s", req);
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
-	GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
+	//GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
 
 	TogglePlayerSpectating(playerid, false);
 	new spawnLoc = random(2);
