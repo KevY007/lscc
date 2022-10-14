@@ -7058,8 +7058,8 @@ new RandomMSG[][] =
 
 new RandomHostnames[][] =
 {
-	"[0.3.DL] Los Santos Copchase",
-	"[0.3.DL] Los Santos Copchase"
+	"[0.3.DL] Los Santos Copchase | NO VERIFICATION NEEDED",
+	"[0.3.DL] Los Santos Copchase | ANYONE CAN JOIN"
 };
 
 AdminMsgToAll(msg[])
