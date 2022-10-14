@@ -9357,7 +9357,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		return 1;
 	}*/
 
-	#if !defined TEST_SERVER
+	/*
 	if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} You must verify your account via Discord to play!");
@@ -9445,7 +9445,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Server obnaruzhil, chto vy iz Rossii.");
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Vy mozhete razgovarivat' po-russki s drugimi igrokami. {ffff00}(/o [text])");		
 	}
-	#endif
+	*/
 
     return 1;
 }
