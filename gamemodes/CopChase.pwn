@@ -28,7 +28,17 @@
 #define YSI_NO_OPTIMISATION_MESSAGE
 #define YSI_NO_CACHE_MESSAGE
 
+/*
+	When making updates, you have to build the server two times: once for 0.3.DL and once for 0.3.7
+	For 0.3.7: comment out the #define SERVER_03DL line
+	For 0.3.DL: the opposite - uncomment that line
+*/
+#define SERVER_03DL
+
 #include <a_samp>
+#if !defined SERVER_03DL
+#include <compat>
+#endif
 #include <strlib>
 
 #undef MAX_PLAYERS
@@ -170,8 +180,11 @@ stock GetVehicleModelSeatCount(modelid) {
 #include "mapping\5.7.6-mappings.pwn"
 //#include "mapping\snow-mappings.pwn"
 #include "mapping\gnaghouse.pwn"
+
+#if defined SERVER_03DL
 #include "mapping\sapplobby.pwn"
 #include "mapping\vice_city.pwn"
+#endif
 
 #define RPC_ServerJoin (137)
 #define RPC_ServerQuit (138)
@@ -500,7 +513,9 @@ CreateMappings()
 	CreateV57Mapping();
 	CreateV576Mapping();
 	CreateGNAGHouseMapping();
+	#if defined SERVER_03DL
 	CreateSAPPLobbyMapping();
+	#endif
 	//CreateWinterMapping(); // Christmas Lobby + Trees random locations
 
 	printf("\n       > Created %d objects in mappings.\n", GetObjectCount());
@@ -542,7 +557,10 @@ InitMappings(playerid)
 	InitV57Mapping(playerid);
 	InitV576Mapping(playerid);
 	InitGNAGHouseMapping(playerid);
+
+	#if defined SERVER_03DL
 	InitSAPPLobbyMapping(playerid);
+	#endif
 
 	return 1;
 }
@@ -1095,6 +1113,18 @@ ToggleGameModifier(playerid, mod)
 	else if(mod == HAPPY_HOURS)
 	{
 		GameModifier[HAPPY_HOURS] = !GameModifier[HAPPY_HOURS]; 
+		#if !defined SERVER_03DL
+		if(GameModifier[HAPPY_HOURS] == true)
+		{				
+			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {00c8ff}%s has activated Happy Hours! You will now receive double tokens in copchase.", PlayerName(playerid, true));
+			SendRconCommand("hostname [0.3.7] Los Santos Copchase - DOUBLE TOKENS!");
+		}
+		else
+		{
+			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {FF413B}%s has disabled Happy Hours! You will no longer receive double tokens in copchase.", PlayerName(playerid, true));
+			SendRconCommand("hostname [0.3.7] Los Santos Copchase");
+		}
+		#else
 		if(GameModifier[HAPPY_HOURS] == true)
 		{				
 			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {00c8ff}%s has activated Happy Hours! You will now receive double tokens in copchase.", PlayerName(playerid, true));
@@ -1105,6 +1135,7 @@ ToggleGameModifier(playerid, mod)
 			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {FF413B}%s has disabled Happy Hours! You will no longer receive double tokens in copchase.", PlayerName(playerid, true));
 			SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
 		}
+		#endif
 		#if defined dcconnector_included
 		SendDCByName(CHAN_STAFF, "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[HAPPY_HOURS] == true ? "ON" : "OFF");
 		#endif
@@ -3859,8 +3890,13 @@ CreateCorpse(playerid)
 	GetPlayerName(playerid, CorpseData[eCID][BodyName], MAX_PLAYER_NAME);
 	ReplaceUnderscores(CorpseData[eCID][BodyName]);
 	
-	new eSkinID = GetPlayerCustomSkin(playerid);
+	new eSkinID = 1;
+	#if defined SERVER_03DL
+	eSkinID = GetPlayerCustomSkin(playerid);
 	if(eSkinID <= 0) eSkinID = GetPlayerSkin(playerid);
+	#else
+	eSkinID = GetPlayerSkin(playerid);
+	#endif
 
 	if(playerBodybagged[playerid] == false)
 	{
@@ -7056,11 +7092,19 @@ new RandomMSG[][] =
 	"You can activate a free 1-hour trial of Platinum Donator by entering code 'TRIAL' in (/redeem)!"
 };
 
+#if !defined SERVER_03DL
+new RandomHostnames[][] =
+{
+	"[0.3.7] Los Santos Copchase | NO VERIFICATION NEEDED",
+	"[0.3.7] Los Santos Copchase | ANYONE CAN JOIN"
+};
+#else
 new RandomHostnames[][] =
 {
 	"[0.3.DL] Los Santos Copchase | NO VERIFICATION NEEDED",
 	"[0.3.DL] Los Santos Copchase | ANYONE CAN JOIN"
 };
+#endif
 
 AdminMsgToAll(msg[])
 {
@@ -13207,7 +13251,10 @@ public OnGameModeInit()
 	CA_Init();
 
 	SetTimer("VC_OneSecond", 1000, true);
+
+	#if defined SERVER_03DL
 	InitializeViceCityMap();
+	#endif
 
 	CustomEventStatus = 0;
 	Iter_Clear(CustomEventPlayers);
@@ -13615,6 +13662,8 @@ public OnGameModeInit()
 		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `FakeNames` ( \
         		`Name` char(24) NOT NULL, \
         		UNIQUE KEY `Name` (`Name`))", false);
+
+		mysql_query(Database, "UPDATE Accounts SET `isOnline` = 0", false);		
 	}
 
    	LoadTeleports();
@@ -18892,8 +18941,7 @@ PilotNextPlayback(index) {
 }
 // FCNPC END
 
-
-#if !defined TEST_ENV
+#if defined SERVER_03DL
 new SERVER_DOWNLOAD[] = "http://gamemodels.ls-cc.info";
 public OnPlayerRequestDownload(playerid, type, crc)
 {
@@ -18914,8 +18962,6 @@ public OnPlayerRequestDownload(playerid, type, crc)
 	}
 	return 1;
 }
-#endif
-
 
 public OnPlayerFinishedDownloading(playerid, virtualworld)
 {
@@ -18945,6 +18991,7 @@ public OnPlayerFinishedDownloading(playerid, virtualworld)
 	}
 	return 1;
 }
+#endif
 
 forward public OnPlayerBannedGPCICheck(playerid, corrupt_check);
 public OnPlayerBannedGPCICheck(playerid, corrupt_check)
@@ -20865,6 +20912,9 @@ public OnPlayerDisconnect(playerid, reason)
 	mysql_format(Database, lchQuery2, sizeof(lchQuery2), "CALL `ClearFolderData`('%e')", PlayerInfo[playerid][NameBeforeHide]);
 	mysql_tquery(Database, lchQuery2);*/
 	// ------------------------------------------------------------
+	if(PlayerInfo[playerid][LoggedIn] == true){
+		DB_SetPlayerOnline(playerid, false);
+	}
 
 	if(Iter_Contains(CustomEventPlayers, playerid)){
 		Iter_SafeRemove(CustomEventPlayers, playerid, playerid);
@@ -26274,6 +26324,8 @@ public OnPlayerRegister(playerid, corrupt_check)
 	mysql_format(Database, Query, sizeof(Query), "DELETE FROM `PlayerToys` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]);
 	mysql_tquery(Database, Query);
 
+	DB_SetPlayerOnline(playerid, true);
+
 	for(new p = 0; p < MAX_PLAYER_TOY_SLOTS; p++)
 	{
 		mysql_format(Database, Query, sizeof(Query), "INSERT INTO `PlayerToys` (`OwnerID`, `Slot`, `ModelID`, `BoneID`, `Team`, `X`, `Y`, `Z`, `RX`, `RY`, `RZ`, `SX`, `SY`, `SZ`, `Color1`, `Color2`) \
@@ -26478,10 +26530,23 @@ public OnLoadToyData(playerid, corrupt_check)
 	return 1;
 }
 
+stock DB_SetPlayerOnline(playerid, bool:toggle){
+	new Query[256];
+	if(toggle == true){
+		mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `isOnline` = 1 WHERE `ID` = %d", PlayerInfo[playerid][ID]);
+		mysql_tquery(Database, Query);
+	}
+	else{
+		mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `isOnline` = 0 WHERE `ID` = %d", PlayerInfo[playerid][ID]);
+		mysql_tquery(Database, Query);
+	}
+}
+
 forward public OnPlayerLogin(playerid);
 public OnPlayerLogin(playerid)
 {
-	LoadPlayerStats(playerid);
+	new statsret = LoadPlayerStats(playerid);
+	if(statsret != 1) return 0;
 
 	StopAudioStreamForPlayer(playerid); // stop the login music
 
@@ -26516,6 +26581,8 @@ public OnPlayerLogin(playerid)
 	new Query[256];
 	mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `IP` = '%e', `GPCI` = '%e', `Last_Login` = NOW() WHERE `ID` = %d", PlayerInfo[playerid][IP], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][ID]);
 	mysql_tquery(Database, Query);
+
+	DB_SetPlayerOnline(playerid, true);
 
 	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM `Accounts` WHERE `ID` = %d", PlayerInfo[playerid][ID]);
 	new Cache: cache = mysql_query(Database, Query);
@@ -26684,6 +26751,20 @@ public OnPlayerLogin(playerid)
 	{
 		SendAdminMessage(sprintf("%s has logged in with active admin notes on them.", PlayerName(playerid, true)));
 	}
+
+	#if !defined SERVER_03DL
+	if(PlayerInfo[playerid][CopSkin] > 311){
+		printf("Player %s's cop skin is not supported on 0.3.7!", PlayerName(playerid, true));
+		PlayerInfo[playerid][CopSkin] = 300;
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[0.3.7 TRANSFER] {FFFFFF}Your cop skin from 0.3.DL is not supported here, it has been reset to a 0.3.7-supported skin.");
+	}
+	if(PlayerInfo[playerid][FugitiveSkin] > 300){
+		printf("Player %s's fugitive skin is not supported on 0.3.7!", PlayerName(playerid, true));
+		PlayerInfo[playerid][FugitiveSkin] = 1;
+		SendClientMessageEx(playerid, COLOR_YELLOW, "[0.3.7 TRANSFER] {FFFFFF}Your fugitive skin from 0.3.DL is not supported here, it has been reset to a 0.3.7-supported skin.");
+	}
+	#endif
+
 
 	TogglePlayerSpectating(playerid, false);
 	new spawnLoc = random(2);
@@ -41343,7 +41424,7 @@ public FinishBombSituation()
 	StopGame(7);
 	return 1;
 }
-
+#if defined SERVER_03DL
 public OnPlayerEnterDynamicArea(playerid, STREAMER_TAG_AREA:areaid){
 
 	if(areaid == areaViceCity)
@@ -41391,6 +41472,8 @@ public OnPlayerLeaveDynamicArea(playerid, STREAMER_TAG_AREA:areaid){
 	}
 	return 1;
 }
+#endif
+
 
 public OnPlayerEnterCheckpoint(playerid)
 {
@@ -54260,8 +54343,13 @@ CMD:randomhostname(playerid)
 
 	if(!RandomHostnamesEnabled)
 	{
+		#if !defined SERVER_03DL
+		if(!GameModifier[HAPPY_HOURS]) SendRconCommand("hostname [0.3.7] Los Santos Copchase");
+		else SendRconCommand("hostname [0.3.7] Los Santos Copchase - DOUBLE TOKENS!");
+		#else
 		if(!GameModifier[HAPPY_HOURS]) SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
 		else SendRconCommand("hostname [0.3.DL] Los Santos Copchase - DOUBLE TOKENS!");
+		#endif
 	}
 	return 1;
 }
@@ -60882,6 +60970,20 @@ Dialog:REGISTER(playerid, response, listitem, inputtext[])
 LoadPlayerStats(playerid)
 {
 		cache_set_active(PlayerInfo[playerid][Player_Cache]);
+
+		new isPlayerOnline = 0;
+		cache_get_value_name_int(0, "isOnline", isPlayerOnline);
+		if(isPlayerOnline == 1){
+			#if !defined SERVER_03DL
+			SendClientMessageEx(playerid, COLOR_RED, "[ERROR] {FFFFFF}Someone is already logged into your account on the {ffff00}0.3.DL LS-CC{ffffff}!");			
+			#else
+			SendClientMessageEx(playerid, COLOR_RED, "[ERROR] {FFFFFF}Someone is already logged into your account on the {ffff00}0.3.7 LS-CC{ffffff}!");
+			#endif
+			SendClientMessageEx(playerid, COLOR_YELLOW, "[>] {FFFFFF}If this is not you, please {ff6347}contact the server admins IMMEDIATELY!{ffffff}.");
+			SetTimerEx("KickPlayer", 100, false, "d", playerid);
+
+			return 0;
+		}
 	   
 		cache_get_value_name_int(0, "ID", PlayerInfo[playerid][ID]);
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
