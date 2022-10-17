@@ -135,7 +135,7 @@ CreateV57Mapping()
     fuckboiHouseCD420Obj = CreateDynamicObject(19786, 311.471802, 303.627197, 2004.595947, 0.000000, 0.000000, 270.000000, g_tmpObjVw, g_tmpObjInt);
     fuckboiHouseCD420Obj = CreateDynamicObject(2255, 310.903961, 301.074615, 2004.268433, 0.000000, -8.399969, 270.000000, g_tmpObjVw, g_tmpObjInt);
 
-
+    #if defined SERVER_03DL
     // Alhambra from LSRP defo not stolen :shush: :snitchesgetstitches:
     new lsrp_AlhambraShit;
     lsrp_AlhambraShit = CreateDynamicObjectEx(1810, 1846.643798, -1579.171020, 12.582840, 0.000000, 0.000000, -26.300041, 400.00, 400.00); 
@@ -746,7 +746,7 @@ CreateV57Mapping()
     lsrp_AlhambraShit = CreateDynamicObjectEx(1280, 2011.780029, -1761.689941, 12.946900, 0.000000, 0.000000, -89.699996, 400.00, 400.00); 
     lsrp_AlhambraShit = CreateDynamicObjectEx(1280, 2067.179931, -1663.020019, 12.949099, 0.000000, 0.000000, 90.799896, 400.00, 400.00); 
     lsrp_AlhambraShit = CreateDynamicObjectEx(-2057, 1805.459960, -1691.880004, 31.012800, 0.000000, 0.000000, -124.352996, 400.00, 400.00); 
-
+    #endif
 
     // CD420'S house
     new lsrp_cd420houseID;
@@ -6374,6 +6374,7 @@ InitV57Mapping(playerid){
     //RemoveBuildingForPlayer(playerid, 4007, 1421.375000, -1477.601563, 42.203098, 0.250);
 
 
+    #if defined SERVER_03DL
     // Alhambra
     RemoveBuildingForPlayer(playerid, 5397, 1866.328979, -1789.780029, 20.945000, 0.250);
     RemoveBuildingForPlayer(playerid, 5503, 1927.703003, -1754.312012, 12.460000, 0.250);
@@ -6392,7 +6393,7 @@ InitV57Mapping(playerid){
     RemoveBuildingForPlayer(playerid, 1226, 1883.818970, -1616.430054, 16.389999, 0.250);
     RemoveBuildingForPlayer(playerid, 5501, 1884.660034, -1613.420044, 12.460000, 0.250);
     RemoveBuildingForPlayer(playerid, 5542, 1884.660034, -1613.420044, 12.460000, 0.250);
-
+    #endif
 
     return playerid;
 }

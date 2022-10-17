@@ -33,7 +33,7 @@
 	For 0.3.7: comment out the #define SERVER_03DL line
 	For 0.3.DL: the opposite - uncomment that line
 */
-#define SERVER_03DL
+//#define SERVER_03DL
 
 #include <a_samp>
 #if !defined SERVER_03DL
