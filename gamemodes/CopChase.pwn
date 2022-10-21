@@ -33,7 +33,7 @@
 	For 0.3.7: comment out the #define SERVER_03DL line
 	For 0.3.DL: the opposite - uncomment that line
 */
-#define SERVER_03DL
+//#define SERVER_03DL
 
 #include <a_samp>
 #if !defined SERVER_03DL
@@ -60972,6 +60972,7 @@ LoadPlayerStats(playerid)
 {
 		cache_set_active(PlayerInfo[playerid][Player_Cache]);
 
+/* disabled till fix
 		new isPlayerOnline = 0;
 		cache_get_value_name_int(0, "isOnline", isPlayerOnline);
 		if(isPlayerOnline == 1){
@@ -60985,6 +60986,7 @@ LoadPlayerStats(playerid)
 
 			return 0;
 		}
+		*/
 	   
 		cache_get_value_name_int(0, "ID", PlayerInfo[playerid][ID]);
 		cache_get_value_name_int(0, "Score", PlayerInfo[playerid][Score]);
