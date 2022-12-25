@@ -30331,6 +30331,8 @@ CMD:gift(playerid){
 			GameTextForPlayer(playerid, sprintf("~p~~h~YOU GOT A CAR,~y~~h~%s,  ~r~~h~MERRY XMAS!!!", carName), 10000, 4);
 			SendClientMessageToAllEx(0xFF0000FF, "[CHRISTMAS GIFT]{ffff00} %s claimed their special gift and got a police{ffff99} %s!", PlayerName(playerid), carName);
 
+			UnlockCarForPlayer(playerid, theCar);
+
 			SendClientMessageEx(playerid, COLOR_YELLOW, "Thank you for being a part of our community! {9999ff}~ LSCC Management");
 
 			static giftQuery[128] = "";
@@ -32928,6 +32930,36 @@ CMD:buycar(playerid, const params[])
 	{
 	    return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] buycar <cop/fugitive>");
 	}
+	return 1;
+}
+
+CMD:givecar(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not authorized.");
+	
+	new id, carModel;
+	if(sscanf(params, "ui", id, carModel))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] givecar <playerid> <model id>");
+
+	if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
+    if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
+
+	for(new index = 0; index < sizeof(buyCopCarArray); index++)
+	{
+	    if(carModel == buyCopCarArray[index]) 
+		{
+			if(HasUnlockedCar(id, buyCopCarArray[index]) == true) 
+			{
+				return SendClientMessageEx(playerid, COLOR_RED, "%s (%d) already has this vehicle!", PlayerName(id), id);
+			}
+		}
+		else
+		{
+			return SendClientMessageEx(playerid, COLOR_RED, "Vehicle is not available for cops! Police cars only are available!");
+		}
+	}
+	UnlockCarForPlayer(id, carModel);
+	SendAdminMessage(sprintf("%s has given a %s to %s (%d)", PlayerName(playerid), GetVehicleNameFromModelEx(carModel, 1), PlayerName(id), id));
+	SendClientMessageEx(id, COLOR_GREEN, "[!]{FFFFFF} Administrator %s has given you a %s.", PlayerName(playerid), GetVehicleNameFromModelEx(carModel, 1));
 	return 1;
 }
 
