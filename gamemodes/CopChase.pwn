@@ -9402,7 +9402,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		return 1;
 	}*/
 
-	/*
+	
 	if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} You must verify your account via Discord to play!");
@@ -9476,6 +9476,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
 	}
 
+	/*
 	if(IsPlayerTurk[playerid])
 	{
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} The server has detected your IP to be in Turkey, you are allowed to speak turkish in /o.");
@@ -9490,7 +9491,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Server obnaruzhil, chto vy iz Rossii.");
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Vy mozhete razgovarivat' po-russki s drugimi igrokami. {ffff00}(/o [text])");		
 	}
-	*/
+	*/	
 
     return 1;
 }
@@ -26364,12 +26365,15 @@ public OnPlayerRegister(playerid, corrupt_check)
 	format(req, sizeof(req),"www.ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
 	//printf("IPLOC REQUEST: %s", req);
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
-	//GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
+	GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
 
-	TogglePlayerSpectating(playerid, false);
+	TogglePlayerSpectating(playerid, true);
+	/*
 	new spawnLoc = random(2);
-	SetSpawnInfo(playerid, 0, 20066, LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+	SetSpawnInfo(playerid, 0, 264, 0,0,0,0, 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
+	TogglePlayerControllable(playerid, false);
+	*/
 	//SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
 	/*SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
 
