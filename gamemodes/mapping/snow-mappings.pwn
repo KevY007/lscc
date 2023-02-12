@@ -105,21 +105,19 @@ ApplySantaAnims(){
 }
 
 CreateWinterMapping(){
-    santa_claus = CreateActor(78, -3002.9548,2934.6116,39.1495,0.0406); // Santa, sitting on the chair
+    santa_claus = CreateActor(20112, -3002.9548,2934.6116,39.1495,0.0406); // Santa, sitting on the chair
     SetActorVirtualWorld(santa_claus, 1);
     SetActorVirtualWorld(santa_claus, 1);
     ApplySantaAnims();
 
-    //AddSimpleModel(-1, 19332, -6942, "lscc_balloon.dff", "lscc_balloon.txd");
+    AddSimpleModel(-1, 19332, -6942, "lscc_balloon.dff", "lscc_balloon.txd");
 
-    BalloonFlyable = CreateDynamicObjectEx(19338, -2949.925048, 3071.049072, 40.663734, 0.000000, 0.000000, 0.000000, 1500.00, 1500.00); 
+    BalloonFlyable = CreateDynamicObjectEx(-6942, -2949.925048, 3071.049072, 40.663734, 0.000000, 0.000000, 0.000000, 1500.00, 1500.00); 
     //SetDynamicObjectMaterial(BalloonFlyable, 3, 19115, "sillyhelmets", "sillyhelmet1", 0x00000000);
 
-    
-    CreateDynamic3DTextLabel("{ff8888}>> SPECIAL GIFT <<\n\
-                              {ffffff}On th {ffff00}24th and 25th December{ffffff} you can use\n\
-                              {ffff00}/gift {ffffff}to claim a one-time very special gift!", 0xFFFF00FF, -3002.9116,2936.6484,39.1495, 35.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, -1);
-    
+    CreateDynamic3DTextLabel("{ff8888}>> CLAIM YOUR GIFT NOW <<\n\
+                              {ffffff}You can now use {ffff00}/gift{ffffff} to claim\n\
+                              {ffffff}a special gift! {ff0000}ONLY ONE USAGE!", 0xFFFF00FF, -3002.9116,2936.6484,39.1495, 35.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, -1);
     WinterShip = CreateObject(8493, -3012.274414, 2933.480712, 50.438549, 0.000000, 0.000000, 90.000000); 
     SetObjectMaterial(WinterShip, 0, -1, "none", "none", 0xFFFFFFFF);
     SetObjectMaterial(WinterShip, 1, 14865, "gf2", "mp_bobbie_pompom", 0x00000000);

@@ -141,7 +141,7 @@ stock GetVehicleModelSeatCount(modelid) {
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -178,7 +178,7 @@ stock GetVehicleModelSeatCount(modelid) {
 #include "mapping\5.6-mappings.pwn"
 #include "mapping\5.7-mappings.pwn"
 #include "mapping\5.7.6-mappings.pwn"
-#include "mapping\snow-mappings.pwn"
+//#include "mapping\snow-mappings.pwn"
 #include "mapping\gnaghouse.pwn"
 
 #if defined SERVER_03DL
@@ -516,7 +516,7 @@ CreateMappings()
 	#if defined SERVER_03DL
 	CreateSAPPLobbyMapping();
 	#endif
-	CreateWinterMapping(); // Christmas Lobby + Trees random locations
+	//CreateWinterMapping(); // Christmas Lobby + Trees random locations
 
 	printf("\n       > Created %d objects in mappings.\n", GetObjectCount());
     return 1;
@@ -641,7 +641,7 @@ AntiDeAMX()
 #else
 
 
-#define MYSQL_HOSTNAME                        "localhost"
+#define MYSQL_HOSTNAME                        "REMOVED"
 #define MYSQL_USERNAME                        "REMOVED"
 #define MYSQL_PASSWORD                        "REMOVED"
 #define MYSQL_DATABASE                        "REMOVED"
@@ -5201,7 +5201,7 @@ new DMArenas[][] =
 
 new ActiveLobbyMap = 0;
 new LobbyMapTimer = 3;
-new bool:ChristmasTime = true;
+new bool:ChristmasTime = false;
 new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
 {
 	{	// 0 - Vinewood View Lobby
@@ -5219,11 +5219,11 @@ new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
 	{	// 3 - :smirk: sex lobby
 		{1563.3541,-1683.8105,16.1958,1.1769},
 		{1560.5323,-1683.5651,16.1958,1.1769}
-	},
-	{	// 4 - special winter lobby, only this one will be active during this time
+	}
+	/*{	// 4 - special winter lobby, only this one will be active during this time
 		{-2928.7668,3029.9302,41.8393,90.0976},
 		{-2928.7668,3029.9302,41.8393,90.0976}
-	}
+	}*/
 };
 
 new Float:ConnectCameras[/*Active Lobby ID*/][][] = 
@@ -8712,12 +8712,12 @@ new copCarArray[] =
 };*/
 new buyCopCarArray[] =
 {
-	597, 579, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421, 416, /*unique cars*/ 541, 415, 402, 451
+	597, 579, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421, /*unique cars*/ 541, 415, 402, 451
 };
 
 new copCarArray[] =
 {
-	596, 579, 598, 599, 597, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421, 416, /*unique cars*/ 541, 415, 402, 451
+	596, 579, 598, 599, 597, 497, 560, 426, 490, 528, 523, 470, 427, 469, 421, /*unique cars*/ 541, 415, 402, 451
 };
 
 new buyFugitiveCarArray[] =
@@ -8752,7 +8752,6 @@ VehiclePrice(modelid)
 		case 470: price = 22500;
 		case 427: price = 13500;
 		case 421: price = 4500;
-		case 416: price = 3000;
 		case 402: price = 100000;
 
 		case 415, 451, 541: price = 69696969;
@@ -14009,12 +14008,12 @@ public OnGameModeInit()
 	UpdateLobbyLeaderboard();
 
 	// for winter shit, hope it works well :D
-	BalloonTime = 60;
+	/*BalloonTime = 60;
 	SetTimer("MoveBalloonStart", 1000, true);
-    SetActorVirtualWorld(santa_claus, 1);
+    SetActorVirtualWorld(santa_claus, 1);*/
     return 1;
 }
-forward MoveBalloonStart();
+/*forward MoveBalloonStart();
 public MoveBalloonStart(){
 
 	if(BalloonTime <= 0){
@@ -14053,7 +14052,7 @@ public MoveBalloonTimer(stage){
 	if(moveTo != 0){
 		SetTimerEx("MoveBalloonTimer", time, false, "i", moveTo);
 	}
-}
+}*/
 
 SetPlayerVirtualWorldEx(playerid, vw){
 
@@ -16919,7 +16918,7 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 	    	{
 	    		if(modelid == buyCopCarArray[index] && HasUnlockedCar(playerid, buyCopCarArray[index]) == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not unlocked this car! You have to buy it with /buycar");
 	    	}
-	    	if((modelid == 598 || modelid == 416) && PlayerInfo[playerid][Score] < 200) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 200 score for LVPD Cruiser or Ambulance");
+	    	if(modelid == 598 && PlayerInfo[playerid][Score] < 200) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 200 score for LVPD Cruiser");
 	  		if(modelid == 599 && PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 500 score for Police Rancher");
 	  		if(modelid == 540 && PlayerInfo[playerid][Score] < 7000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 7000 score for Patriot");
 	  		if(modelid == 528 && PlayerInfo[playerid][Score] < 8000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 8000 score for FBI Truck");
@@ -16933,7 +16932,7 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 	}
 	if(extraid == SELECTION_CAR_BUY)
 	{
-	    if((modelid == 598 || modelid == 416) && PlayerInfo[playerid][Score] < 200) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 200 score for LVPD Cruiser or Ambulance");
+		if(modelid == 598 && PlayerInfo[playerid][Score] < 200) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 200 score for LVPD Cruiser");
 		if(modelid == 599 && PlayerInfo[playerid][Score] < 500) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 500 score for Police Rancher");
 		if(modelid == 540 && PlayerInfo[playerid][Score] < 7000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 7000 score for Patriot");
 		if(modelid == 528 && PlayerInfo[playerid][Score] < 8000) return SendClientMessageEx(playerid, COLOR_RED, "You need atleast 8000 score for FBI Truck");
@@ -25930,7 +25929,7 @@ public OnPlayerUpdate(playerid)
 	GetPlayerKeys(playerid, Keys, ud, lr);
 	if(C_CheckCrouch[playerid] == 1) {
 		switch(C_WeaponID[playerid]) {
-		    case 23,24,25,33,34: {
+		    case 23..25, 27, 29..34, 41: {
 		    	if((Keys & KEY_CROUCH) && !((Keys & KEY_FIRE) || (Keys & KEY_HANDBRAKE)) && GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK ) {
 		    		if(C_Ammo[playerid][GetPlayerWeapon(playerid)] > GetPlayerAmmo(playerid)) {
 						OnPlayerCBug(playerid);
@@ -30242,7 +30241,7 @@ public StopAllStreams(playerid){
 	return 1;	
 }
 
-CMD:gift(playerid){
+/*CMD:gift(playerid){
 	new Date[3];
   	getdate(Date[0],Date[1],Date[2]);	
 
@@ -30368,7 +30367,7 @@ CMD:gift(playerid){
 		}
 	}	
 	return 1;
-}
+}*/
 
 CMD:setvw(playerid, const params[])
 {
@@ -52889,15 +52888,15 @@ CMD:giveloadout(playerid, const params[])
 }
 
 
-CMD:placefirework(playerid){
-	if(PlayerInfo[playerid][Admin] < 1) return 0;
+/*CMD:placefirework(playerid){
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
 
 	PlaceSingleFirework(playerid);
 	return 1;
 }
 
 CMD:fireworks(playerid, const params[]){
-	if(PlayerInfo[playerid][Admin] < 1) return 0;
+	if(PlayerInfo[playerid][Admin] < 5) return 0;
 
 	new Float:delay = 0.0;
 	if(sscanf(params, "f", delay)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fireworks [delay in seconds, decimal]");
@@ -52911,7 +52910,7 @@ CMD:fireworks(playerid, const params[]){
 		}
 	}
 	return 1;
-}
+}*/
 
 CMD:gifts(playerid){
 	new count = 0;
@@ -54221,7 +54220,7 @@ CMD:changelobbymap(playerid, const params[])
 	return 1;
 }
 
-CMD:christmastime(playerid, const params[])
+/*CMD:christmastime(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 6) return 0;
 	ChristmasTime = !ChristmasTime;
@@ -54231,7 +54230,7 @@ CMD:christmastime(playerid, const params[])
 		ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
 	}
 	return 1;
-}
+}*/
 
 CMD:rewardclans(playerid)
 {
@@ -58294,10 +58293,6 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 	new redeem[68];
 
 	if(strcmp(inputtext, "TRIAL", true) == 0){ // Trial Donator 
-		if((PlayerInfo[playerid][PlayTime]) < 360.0 || PlayerInfo[playerid][Score] < 750){
-			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, you need at least {ffff00}6 hours play time and 750 score{ffffff} to claim the Platinum Donator trial!");
-			return 1;
-		}
 		if(PlayerInfo[playerid][Donator] >= 4){ 
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already Platinum Donator or higher! No need for you to use this trial.");
 			return 1;
