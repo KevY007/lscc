@@ -9402,7 +9402,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		return 1;
 	}*/
 
-	
+	/*
 	if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} You must verify your account via Discord to play!");
@@ -9442,6 +9442,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		
 		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
 	}
+	
 	if(PlayerVerify[playerid][LeftDiscord] == 1)
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Nice try, bro, but you must not leave the Discord server while verified!");
@@ -9475,8 +9476,6 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		GameTextForPlayer(playerid,"~r~~h~Join the discord server", 120000, 4);
 		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
 	}
-
-	/*
 	if(IsPlayerTurk[playerid])
 	{
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} The server has detected your IP to be in Turkey, you are allowed to speak turkish in /o.");
