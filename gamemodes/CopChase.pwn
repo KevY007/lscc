@@ -33,7 +33,7 @@
 	For 0.3.7: comment out the #define SERVER_03DL line
 	For 0.3.DL: the opposite - uncomment that line
 */
-//#define SERVER_03DL
+#define SERVER_03DL
 
 #include <a_samp>
 #if !defined SERVER_03DL
@@ -141,7 +141,7 @@ stock GetVehicleModelSeatCount(modelid) {
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -641,7 +641,7 @@ AntiDeAMX()
 #else
 
 
-#define MYSQL_HOSTNAME                        "localhost"
+#define MYSQL_HOSTNAME                        "REMOVED"
 #define MYSQL_USERNAME                        "REMOVED"
 #define MYSQL_PASSWORD                        "REMOVED"
 #define MYSQL_DATABASE                        "REMOVED"
@@ -5201,7 +5201,7 @@ new DMArenas[][] =
 
 new ActiveLobbyMap = 0;
 new LobbyMapTimer = 3;
-new bool:ChristmasTime = true;
+new bool:ChristmasTime = false;
 new Float:LobbySpawns[/*Active Lobby ID*/][][4] =
 {
 	{	// 0 - Vinewood View Lobby
