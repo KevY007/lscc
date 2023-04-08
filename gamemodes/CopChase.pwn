@@ -141,7 +141,7 @@ stock GetVehicleModelSeatCount(modelid) {
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -642,15 +642,9 @@ AntiDeAMX()
 
 
 #define MYSQL_HOSTNAME                        "REMOVED"
-<<<<<<< HEAD
 #define MYSQL_USERNAME                        "REMOVED"
 #define MYSQL_PASSWORD                        "REMOVED"
 #define MYSQL_DATABASE                        "REMOVED"
-=======
-#define MYSQL_USERNAME                        "REMOVED"
-#define MYSQL_PASSWORD                        "REMOVED"
-#define MYSQL_DATABASE                        "REMOVED"
->>>>>>> 9225501a1cb4ac7ca2d0bfbcf5e18c57df8a61a9
 
 
 /*
@@ -26369,7 +26363,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	format(req, sizeof(req),"www.ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
 	//printf("IPLOC REQUEST: %s", req);
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
-	GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
+	//GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
 
 	TogglePlayerSpectating(playerid, true);
 	/*
