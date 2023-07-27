@@ -9263,7 +9263,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 			{
 				new szQuery[256];
 				mysql_format(Database, szQuery, sizeof szQuery, "INSERT INTO `LoginHistory` (`ID`, `Location`, `IP`) \
-					VALUES (%d, '%e, %e', '%e')", 
+					VALUES (%d, '%e', '%e', '%e')", 
 					PlayerInfo[playerid][ID], cityName, countryName, PlayerInfo[playerid][IP]);
 
 				mysql_tquery(Database, szQuery);
