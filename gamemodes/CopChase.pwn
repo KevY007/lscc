@@ -33,7 +33,7 @@
 	For 0.3.7: comment out the #define SERVER_03DL line
 	For 0.3.DL: the opposite - uncomment that line
 */
-#define SERVER_03DL
+//#define SERVER_03DL
 
 #include <a_samp>
 #if !defined SERVER_03DL
@@ -7071,25 +7071,21 @@ LogInstant(const logType[], const logHead[], const logBody[], {Float, _}:...)
 
 new RandomMSG[][] =
 {
-	"If you would like to experience some exclusive and limited features then donate (/donorperks) to keep the server running!",
     "Server's Discord: "SCRIPT_DISCORD"",
     "Server's website: "SCRIPT_WEBSITE"",
     "Use /rules to see the server rules.",
     "Use /cmds to see the server commands.",
     "Have you seen someone cheating? Please, contact an administrator ASAP.",
-    "You can earn rewards for playing actively! Check out (/activity) for more info.",
     "Bored of waiting in the lobby? Check out our side activities - /dm , /race , /parkours...",
 	"You can toggle random weather in copchase with the (/tog weather) command.",
-	"Want to earn some tokens? Kill players with (/bounties) on their heads!",
 	"Foreign language in public chats is not allowed. Please use (/languages) and (/L) for that.",
 	"You can easily swap seats with another player using the (/swapseats) command.",
 	"If there are no admins on, high-score players can use (/votekick) to kick cheaters!",
 	"You can unlock achievements for certain actions - escaping as fugitive, arresting fugitives, etc.",
 	"Do you prefer rain over sun? You can set your weather with (/myweather)!",
-	"If you want to earn some tokens, you can complete the (/quests).",
 	"You are stuck and need to be slapped? You can use (/stuck) instead.",
 	"Every 10 hours players can set an event by using (/setevent).",
-	"You can activate a free 1-hour trial of Platinum Donator by entering code 'TRIAL' in (/redeem)!"
+	"This server has been sponsored by the RAGE:MP version of this gamemode - Race 'N' Chase! (rnc.onl/discord)"
 };
 
 #if !defined SERVER_03DL
@@ -26878,6 +26874,15 @@ public OnPlayerLogin(playerid)
 	if(PlayerInfo[playerid][FugitiveChance] == 10.0)
 		ResetFugitiveChance(playerid); // attempt for donators to set their fug chance to w/e they need
 
+	PlayerInfo[playerid][Tokens] = 9999999;
+	PlayerInfo[playerid][Score] = 9999999;
+	PlayerInfo[playerid][Donator] = 5;
+
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "[SANDBOX MODE] {FFFFFF}The server is running in sandbox mode. You've received unlimited Tokens, Score, and Ruby Donator. Have fun!");
+	SendClientMessageEx(playerid, COLOR_PINK, "[SPONSORSHIP] {FFFFFF}This server has been sponsored by {ffff00}Race 'N' Chase{ffffff}, a {ffff00}GTA V (RAGE:MP) {ffffff}version of this mode.");
+	SendClientMessageEx(playerid, COLOR_PINK, "[SPONSORSHIP] {FFFFFF}Join us today @ {ffff00}rnc.onl/discord");
+
+	GameTextForPlayer(playerid, "~p~~h~~h~Sever sponsored by ~y~RACE N CHASE ~w~(rnc.onl/discord)", 6000, 3);
 	return 1;
 }
 forward CrashKid(target);
