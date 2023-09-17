@@ -141,7 +141,7 @@ stock GetVehicleModelSeatCount(modelid) {
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -12208,8 +12208,8 @@ CMD:snakecam(playerid){
 	PlayerTextDrawShow(playerid, SnakeCamTD[playerid][0]);
 	PlayerTextDrawShow(playerid, SnakeCamTD[playerid][1]);
 
-	GameTextForPlayer(playerid, sprintf("~w~%d|.", (snakeCamStage[playerid]*10)), 500, 4);
-	snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 500, false, "ddd", playerid, tpID, snakeCamStage[playerid]);
+	GameTextForPlayer(playerid, sprintf("~w~%d|.", (snakeCamStage[playerid]*10)), 250, 4);
+	snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 250, false, "ddd", playerid, tpID, snakeCamStage[playerid]);
 	return 1;
 }
 forward SnakeCamMovement(playerid, tpid, stage);
@@ -12245,8 +12245,8 @@ public SnakeCamMovement(playerid, tpid, stage){
 		SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpid][iZ]);
 		TogglePlayerControllable(playerid, false);
 
-		GameTextForPlayer(playerid, sprintf("~w~%d|.", (snakeCamStage[playerid]*10)), 500, 4);
-		snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 500, false, "ddd", playerid, tpid, snakeCamStage[playerid]);
+		GameTextForPlayer(playerid, sprintf("~w~%d|.", (snakeCamStage[playerid]*10)), 250, 4);
+		snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 250, false, "ddd", playerid, tpid, snakeCamStage[playerid]);
 	}
 }
 
@@ -12310,6 +12310,8 @@ public breakIntoBuilding(playerid, tpid)
 {
 	new bool:canPass;
 	canPass = true;
+	
+	IsRammingDoor[playerid] = -1;
 	if(!IsPlayerConnected(playerid))
 	{
 		DoorBeingRammed[tpid] = false;
@@ -38204,6 +38206,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
     ResetRoadblocks();
 	ResetCorpses();
 	ResetSFGates();
+	
+	DestroyDynamicPickup(MansionRoofEntryPickup);
+	DestroyDynamic3DTextLabel(MansionRoofEntryLabel);
+
 	ClearAllSpectators();
 	//ResetAllTrainRobs();
 
@@ -40451,7 +40457,7 @@ public StartMansionRaid()
 		SetPlayerFacingAngle(z, mansionRaidCopSpawns[mrcspos][3]);
 		SetPlayerInterior(z, 9);
 		SetPlayerVirtualWorld(z, 0);
-		SetPlayerCheckpoint(z, 315.9238,1032.4637,1946.6902, 10.0);
+		SetPlayerRaceCheckpoint(z, 1, 1275.1173,-774.4559,95.9629, 1275.1173,-774.4559,95.9629, 10.0);
 
 		AC_SetPlayerHealth(z, 200.0);
 		AC_SetPlayerArmour(z, 150.0);
@@ -40469,7 +40475,6 @@ public StartMansionRaid()
 		SendClientMessageEx(z, COLOR_ACMD, " ");
 		SendClientMessageEx(z, COLOR_ACMD, "Make your way to the back of the plane and jump out, now!");	
 	}
-
 
 	return 1;
 }
@@ -40489,11 +40494,11 @@ public ReleaseFromAirplaneMansion(playerid)
 				
 		GivePlayerWeapon(playerid, 46, 1);
 
-		SetPlayerCheckpoint(playerid, 1275.1173,-774.4559,95.9629, 10.0);
+		SetPlayerRaceCheckpoint(playerid, 1, 1275.1173,-774.4559,95.9629, 1275.1173,-774.4559,95.9629, 10.0);
 		SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} Parachute on top of the mansion (below you).");
 
 		MansionRoofEntryPickup = CreateDynamicPickup(1654, 2, 1275.1173,-774.4559,95.9629);
-		MansionRoofEntryLabel = CreateDynamic3DTextLabel("ROOF ENTRY POINT\nUse (/breach) to activate breach charge!", COLOR_GOLD, 1275.1173,-774.4559,95.9629, 10.0);
+		MansionRoofEntryLabel = CreateDynamic3DTextLabel("ROOF ENTRY POINT\nUse (/breach) to activate breach charge!", COLOR_AQUA, 1275.1173,-774.4559,95.9629, 10.0);
 
 		SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} Enter through either the back entrance or the main entrace.");
 		SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} There is also a {ffff00}roof entry point {ffffff} you can breach through!");
@@ -40514,6 +40519,9 @@ CMD:breach(playerid)
 	Action(playerid, "crouches and plants a breaching charge.");
 	GameTextForPlayer(playerid, "~y~~h~Planting the bomb...", 2000, 4);
 	SetTimerEx("PlantBreachCharge", 2000, false, "i", playerid);
+
+	DestroyDynamicPickup(MansionRoofEntryPickup);
+	DestroyDynamic3DTextLabel(MansionRoofEntryLabel);
 	return 1;
 }
 forward ExplosionDelayedForPlayer(playerid, Float:x, Float:y, Float:z, type, Float:radius);
@@ -40530,7 +40538,7 @@ public PlantBreachCharge(playerid)
 
 	IsMansionBreached = true;
 	MansionRoofEntryPickup = CreateDynamicPickup(1318, 2, 1275.1173,-774.4559,95.9629);
-	MansionRoofEntryLabel = CreateDynamic3DTextLabel("ROOF ENTRY POINT\nUse (/enter) or press H to enter!", COLOR_GOLD, 1275.1173,-774.4559,95.9629, 10.0);
+	MansionRoofEntryLabel = CreateDynamic3DTextLabel("ROOF ENTRY POINT\nUse (/enter) or press H to enter!", COLOR_GOLD, 1275.1173,-774.4559,96.7629, 10.0);
 
 	foreach(new i : Player) 
 	{
