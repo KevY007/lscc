@@ -26215,8 +26215,14 @@ public OnPlayerRegister(playerid, corrupt_check)
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
 	//GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
 
-	PlayerInfo[playerid][Tokens] = 9999999;
-	PlayerInfo[playerid][Score] = 9999999;
+	if(PlayerInfo[playerid][Tokens] < 9999999)
+	{
+		PlayerInfo[playerid][Tokens] = 9999999;
+	}
+	if(PlayerInfo[playerid][Score] < 100000)
+	{
+		PlayerInfo[playerid][Score] = 100000;
+	}
 	PlayerInfo[playerid][Donator] = 5;
 
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "[SANDBOX MODE] {FFFFFF}The server is running in sandbox mode. You've received unlimited Tokens, Score, and Ruby Donator. Have fun!");
@@ -26739,8 +26745,14 @@ public OnPlayerLogin(playerid)
 	if(PlayerInfo[playerid][FugitiveChance] == 10.0)
 		ResetFugitiveChance(playerid); // attempt for donators to set their fug chance to w/e they need
 
-	PlayerInfo[playerid][Tokens] = 9999999;
-	PlayerInfo[playerid][Score] = 9999999;
+	if(PlayerInfo[playerid][Tokens] < 9999999)
+	{
+		PlayerInfo[playerid][Tokens] = 9999999;
+	}
+	if(PlayerInfo[playerid][Score] < 100000)
+	{
+		PlayerInfo[playerid][Score] = 100000;
+	}
 	PlayerInfo[playerid][Donator] = 5;
 
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "[SANDBOX MODE] {FFFFFF}The server is running in sandbox mode. You've received unlimited Tokens, Score, and Ruby Donator. Have fun!");
