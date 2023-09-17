@@ -3029,6 +3029,9 @@ new bool:DonatorChatOn[MAX_PLAYERS];
 
 new bool:canPlayaGetFinished[MAX_PLAYERS] = false;
 
+new bool:BreachChargeBeingPlanted = false;
+new bool:IsMansionBreached = false;
+
 enum {
 	BODY_PART_TORSO = 3,
 	BODY_PART_GROIN,
@@ -3405,7 +3408,8 @@ new AttachmentObjects[][AttachmentEnum] = {
 new bool: _VehicleDied[MAX_VEHICLES];
 new bool: _AttachAttachments[MAX_VEHICLES];
 
-
+new MansionRoofEntryPickup;
+new Text3D:MansionRoofEntryLabel;
 
 realSetPlayerName(playerid, const name[])
 {
@@ -11804,6 +11808,39 @@ CMD:enter(playerid)
 	}
 
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot to use this!");
+
+	if(gameMap == GMAP_MANSION && PlayerInfo[playerid][inGame] && PlayerInfo[playerid][currentTeam] == 1\
+	 && IsPlayerInRangeOfPoint(playerid, 5.0, 1275.1173,-774.4559,95.9629)){
+		if(IsMansionBreached == false){
+			return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}This entrance isn't accessible yet! Use {ffff00}/breach{ffffff}.");
+		}
+		// mansion raid mansion
+		SetCameraBehindPlayer(playerid);
+		TogglePlayerControllable(playerid, false);
+		//GivePlayerWeapon(z, 33, 30);
+
+		PlayerInfo[playerid][InsideTp] = 45;
+		if(IntRadioOn[45] == true)
+		{
+			PlayAudioStreamForPlayer(playerid, IntRadioURL[45]);
+		}
+
+		new time = 1000;
+		TogglePlayerControllable(playerid, false);
+
+		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", time + GetPlayerPing(playerid), false, "d", playerid);
+		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
+
+		PlayerInfo[playerid][FrozenInInterior] = 23;
+		SendClientMessage(playerid, COLOR_LIGHTGREEN, "[INTERIOR]{ffffff} You can use {ffff00}~k~~CONVERSATION_YES~{ffffff} to unfreeze yourself earlier if interior loads faster.");
+		SendClientMessage(playerid, COLOR_ACMD, "[>]{ffffff} Please note: If you press this too early & you fall through the interior before it loaded, you will not be teleported back.");
+		
+		SetPlayerInterior(playerid, 5);
+		SetPlayerPos(playerid, 1274.7770,-809.2947,1089.9375);
+		SetPlayerFacingAngle(playerid, 1.6126);
+
+		SetPlayerVirtualWorld(playerid, random(5000));
+	 }
 
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, -2405.8904,1719.5369,23.6451)) // Prison Island Front Entrance
 	{
@@ -40361,6 +40398,8 @@ forward public StartMansionRaid();
 public StartMansionRaid()
 {
 	if(gameMap != GMAP_MANSION) return 0;
+	BreachChargeBeingPlanted = false;
+	IsMansionBreached = false;
 
 	foreach(new z : Fugitives)
 	{
@@ -40381,10 +40420,10 @@ public StartMansionRaid()
 		AC_SetPlayerHealth(z, 200.0);
 		AC_SetPlayerArmour(z, 75.0);
 
-		PlayerInfo[z][InsideTp] = 42;
-		if(IntRadioOn[42] == true)
+		PlayerInfo[z][InsideTp] = 45;
+		if(IntRadioOn[45] == true)
 		{
-			PlayAudioStreamForPlayer(z, IntRadioURL[42]);
+			PlayAudioStreamForPlayer(z, IntRadioURL[45]);
 		}
 
 		SetTimerEx("Unfreeze", 2500, false, "d", z);
@@ -40454,13 +40493,65 @@ public ReleaseFromAirplaneMansion(playerid)
 				
 		GivePlayerWeapon(playerid, 46, 1);
 
-		SetPlayerCheckpoint(playerid, 1291.3250,-788.2090,96.4609, 15.0);
+		SetPlayerCheckpoint(playerid, 1275.1173,-774.4559,95.9629, 10.0);
 		SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} Parachute on top of the mansion (below you).");
 
+		MansionRoofEntryPickup = CreateDynamicPickup(1654, 2, 1275.1173,-774.4559,95.9629);
+		MansionRoofEntryLabel = CreateDynamic3DTextLabel("ROOF ENTRY POINT\nUse (/breach) to activate breach charge!", COLOR_GOLD, 1275.1173,-774.4559,95.9629, 10.0);
+
 		SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} Enter through either the back entrance or the main entrace.");
+		SendClientMessageEx(playerid, COLOR_GREEN, "HINT:{ffffff} There is also a {ffff00}roof entry point {ffffff} you can breach through!");
 		SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} You should wait & enter with your teammates. Going in alone could be a death sentence.");
 	}
 	return 1;
+}
+
+CMD:breach(playerid)
+{
+	if(gameMap != GMAP_MANSION) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This can't be used in this map!");
+	if(PlayerInfo[playerid][currentTeam] != 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a cop to use this!");
+	if(!IsPlayerInRangeOfPoint(playerid, 4.0, 1275.1173,-774.4559,95.9629)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You aren't in the position to do this!");
+	if(BreachChargeBeingPlanted == true || IsMansionBreached == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {ffffff}The breaching charge is being / has been planted already!");
+	new Float:pX, Float:pY, Float:pZ;
+	GetPlayerPos(playerid, pX, pY, pZ);
+	ApplyAnimation(playerid, "BOMBER", "BOM_PLANT", 4.1, 1, 1, 1, 1, 2000, 1);
+	Action(playerid, "crouches and plants a breaching charge.");
+	GameTextForPlayer(playerid, "~y~~h~Planting the bomb...", 2000, 4);
+	SetTimerEx("PlantBreachCharge", 2000, false, "i", playerid);
+	return 1;
+}
+forward ExplosionDelayedForPlayer(playerid, Float:x, Float:y, Float:z, type, Float:radius);
+public ExplosionDelayedForPlayer(playerid, Float:x, Float:y, Float:z, type, Float:radius){
+	if(IsPlayerConnected(playerid)){
+		CreateExplosionForPlayer(playerid, x, y, z, type, radius);
+	}
+}
+forward PlantBreachCharge(playerid);
+public PlantBreachCharge(playerid)
+{
+	DestroyDynamicPickup(MansionRoofEntryPickup);
+	DestroyDynamic3DTextLabel(MansionRoofEntryLabel);
+
+	IsMansionBreached = true;
+	MansionRoofEntryPickup = CreateDynamicPickup(1318, 2, 1275.1173,-774.4559,95.9629);
+	MansionRoofEntryLabel = CreateDynamic3DTextLabel("ROOF ENTRY POINT\nUse (/enter) or press H to enter!", COLOR_GOLD, 1275.1173,-774.4559,95.9629, 10.0);
+
+	foreach(new i : Player) 
+	{
+		if(PlayerInfo[i][inGame] == true){
+			if(PlayerInfo[i][currentTeam] == 1){
+				SendClientMessageEx(i, COLOR_GREEN, "HINT: {ffffff}The roof entrance on the Mansion has been breached! You can use it as the entry point.");
+			}
+			else{
+				SendClientMessageEx(i, COLOR_ME, "** The building shakes as an explosion is heard in one of the rooms! **");
+				SetTimerEx("ExplosionDelayedForPlayer", 100, false, "ifffif", i, 1274.7770,-809.2947,1089.9775, 11, 5.0);
+				SetTimerEx("ExplosionDelayedForPlayer", 500, false, "ifffif", i, 1274.7770,-809.2947,1089.9675, 11, 5.0);
+				SetTimerEx("ExplosionDelayedForPlayer", 900, false, "ifffif", i, 1274.7770,-809.2947,1089.9575, 11, 5.0);
+				SetTimerEx("ExplosionDelayedForPlayer", 1300, false, "ifffif", i, 1274.7770,-809.2947,1089.9475, 11, 5.0);
+				SetTimerEx("ExplosionDelayedForPlayer", 1500, false, "ifffif", i, 1274.7770,-809.2947,1089.9375, 11, 5.0);
+			}
+		}
+	}
 }
 
 TwoFugitiveVehicle(hsiuVehs = 0)
