@@ -2246,6 +2246,7 @@ new Text3D:recordHolderLabel[5];
 new bool:BarricadedDoor[] = false; 
 new bool:HasBeenBarricaded[] = false;
 new bool:DoorBeingRammed[] = false;
+new IsRammingDoor[MAX_PLAYERS] = -1;
 new Text3D:BarricadedText[MAX_TELEPORTS];
 
 #define HasFlag(%0,%1) ((%0 & (%1)) == (%1))
@@ -12202,80 +12203,50 @@ CMD:snakecam(playerid){
 	SetPlayerCameraPos(playerid, TeleportInfo[tpID][iX], TeleportInfo[tpID][iY], TeleportInfo[tpID][iZ]);
 	new Float:lookX, Float:lookY;
 	GetXYInFrontOfPlayer(playerid, lookX, lookY, 2.5);
-	SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpID][iZ]);
+	SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpID][iA]);
 
 	PlayerTextDrawShow(playerid, SnakeCamTD[playerid][0]);
 	PlayerTextDrawShow(playerid, SnakeCamTD[playerid][1]);
 
-	snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 3000, false, "ddd", playerid, tpID, snakeCamStage[playerid]);
+	GameTextForPlayer(playerid, sprintf("~w~%d|.", (snakeCamStage[playerid]*10)), 500, 4);
+	snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 500, false, "ddd", playerid, tpID, snakeCamStage[playerid]);
 	return 1;
 }
 forward SnakeCamMovement(playerid, tpid, stage);
 public SnakeCamMovement(playerid, tpid, stage){
 	snakeCamStage[playerid] = (stage+1);
 
-	switch(snakeCamStage[playerid]){
-		case 1:{
-			SetPlayerFacingAngle(playerid, TeleportInfo[tpid][iA]-45.0);
-			SetPlayerCameraPos(playerid, TeleportInfo[tpid][iX], TeleportInfo[tpid][iY], TeleportInfo[tpid][iZ]);
-			new Float:lookX, Float:lookY;
-			GetXYInFrontOfPlayer(playerid, lookX, lookY, 2.5);
-			SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpid][iZ]);
-			TogglePlayerControllable(playerid, false);
+	if(snakeCamStage[playerid] > 36){
+		KillTimer(snakeCamTimer[playerid]);
+		TeleportInfo[tpid][snakeCamActive] = false;
+		snakeCamInt[playerid] = -1;
+		snakeCamStage[playerid] = 0;
+		
+		PlayerTextDrawHide(playerid, SnakeCamTD[playerid][0]);
+		PlayerTextDrawHide(playerid, SnakeCamTD[playerid][1]);
 
-			snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 2000, false, "ddd", playerid, tpid, snakeCamStage[playerid]);
-		}
-		case 2:{
-			SetPlayerFacingAngle(playerid, TeleportInfo[tpid][iA]-90.0);
-			SetPlayerCameraPos(playerid, TeleportInfo[tpid][iX], TeleportInfo[tpid][iY], TeleportInfo[tpid][iZ]);
-			new Float:lookX, Float:lookY;
-			GetXYInFrontOfPlayer(playerid, lookX, lookY, 2.5);
-			SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpid][iZ]);
-			TogglePlayerControllable(playerid, false);
-			
-			snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 2000, false, "ddd", playerid, tpid, snakeCamStage[playerid]);
-		}
-		case 3:{
-			SetPlayerFacingAngle(playerid, TeleportInfo[tpid][iA]+90.0);
-			SetPlayerCameraPos(playerid, TeleportInfo[tpid][iX], TeleportInfo[tpid][iY], TeleportInfo[tpid][iZ]);
-			new Float:lookX, Float:lookY;
-			GetXYInFrontOfPlayer(playerid, lookX, lookY, 2.5);
-			SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpid][iZ]);
-			TogglePlayerControllable(playerid, false);
-			
-			snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 2000, false, "ddd", playerid, tpid, snakeCamStage[playerid]);
-		}
-		case 4:{
-			SetPlayerFacingAngle(playerid, TeleportInfo[tpid][iA]+45.0);
-			SetPlayerCameraPos(playerid, TeleportInfo[tpid][iX], TeleportInfo[tpid][iY], TeleportInfo[tpid][iZ]);
-			new Float:lookX, Float:lookY;
-			GetXYInFrontOfPlayer(playerid, lookX, lookY, 2.5);
-			SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpid][iZ]);
-			TogglePlayerControllable(playerid, false);
-			
-			snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 2000, false, "ddd", playerid, tpid, snakeCamStage[playerid]);
-		}
-		default:{
-				KillTimer(snakeCamTimer[playerid]);
-				TeleportInfo[tpid][snakeCamActive] = false;
-				snakeCamInt[playerid] = -1;
-				snakeCamStage[playerid] = 0;
-				
-				PlayerTextDrawHide(playerid, SnakeCamTD[playerid][0]);
-				PlayerTextDrawHide(playerid, SnakeCamTD[playerid][1]);
+		SetPlayerVirtualWorld(playerid, TeleportInfo[tpid][eVw]);
+		SetPlayerInterior(playerid, TeleportInfo[tpid][eInt]);
+		SetPlayerPos(playerid, TeleportInfo[tpid][eX], TeleportInfo[tpid][eY], TeleportInfo[tpid][eZ]);
+		SetPlayerFacingAngle(playerid, TeleportInfo[tpid][eA]);
 
-				SetPlayerVirtualWorld(playerid, TeleportInfo[tpid][eVw]);
-				SetPlayerInterior(playerid, TeleportInfo[tpid][eInt]);
-				SetPlayerPos(playerid, TeleportInfo[tpid][eX], TeleportInfo[tpid][eY], TeleportInfo[tpid][eZ]);
-				SetPlayerFacingAngle(playerid, TeleportInfo[tpid][eA]);
+		SetCameraBehindPlayer(playerid);
+		TogglePlayerControllable(playerid, false);
+		SetTimerEx("Unfreeze", 1500, false, "d", playerid);
 
-				SetCameraBehindPlayer(playerid);
-				TogglePlayerControllable(playerid, false);
-				SetTimerEx("Unfreeze", 1500, false, "d", playerid);
+		Action(playerid, "stops scanning the interior and turns off the snake cam.");
+		SendClientMessage(playerid, COLOR_YELLOW, "[SNAKE CAM] {ffffff}Snake cam finished!");
+	}
+	else{
+		SetPlayerFacingAngle(playerid, TeleportInfo[tpid][iA] + (snakeCamStage[playerid]*10.0));
+		SetPlayerCameraPos(playerid, TeleportInfo[tpid][iX], TeleportInfo[tpid][iY], TeleportInfo[tpid][iZ]);
+		new Float:lookX, Float:lookY;
+		GetXYInFrontOfPlayer(playerid, lookX, lookY, 2.5);
+		SetPlayerCameraLookAt(playerid, lookX, lookY, TeleportInfo[tpid][iZ]);
+		TogglePlayerControllable(playerid, false);
 
-				Action(playerid, "stops scanning the interior and turns off the snake cam.");
-				SendClientMessage(playerid, COLOR_YELLOW, "[SNAKE CAM] {ffffff}Snake cam finished!");
-		}
+		GameTextForPlayer(playerid, sprintf("~w~%d|.", (snakeCamStage[playerid]*10)), 500, 4);
+		snakeCamTimer[playerid] = SetTimerEx("SnakeCamMovement", 500, false, "ddd", playerid, tpid, snakeCamStage[playerid]);
 	}
 }
 
@@ -12315,6 +12286,9 @@ CMD:ram(playerid)
 			Action(playerid, "is now attempting to kick the door down...");
 			ApplyAnimation(playerid,"POLICE","Door_Kick",4.1, 1, 1, 1, 1, 0, 1);
 			DoorBeingRammed[i] = true;
+			
+			IsRammingDoor[playerid] = i;
+			return 1;
 		}
 	}
 	return 1;		
@@ -19243,7 +19217,7 @@ public OnPlayerConnect(playerid)
 	ClearPlayerData(playerid);
 
 	//printf("playerid admin (pin) set to %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
-
+	IsRammingDoor[playerid] = -1;
 	SpawnProtection[playerid] = false;
 	SpawnProtectionCooldown[playerid] = false;
 	KillTimer(SpawnProtectionCooldownTimer[playerid]);
@@ -20783,6 +20757,10 @@ public OnPlayerDisconnect(playerid, reason)
 	// ------------------------------------------------------------
 	if(PlayerInfo[playerid][LoggedIn] == true){
 		DB_SetPlayerOnline(playerid, false);
+	}
+
+	if(IsRammingDoor[playerid] != -1){
+		DoorBeingRammed[IsRammingDoor[playerid]] = false;
 	}
 
 	if(Iter_Contains(CustomEventPlayers, playerid)){
@@ -24144,6 +24122,10 @@ public OnPlayerSpawn(playerid)
 	SetPlayerWorldBounds(playerid, 20000.0000, -20000.0000, 20000.0000, -20000.0000); // resetting to defaults
 
 	Iter_Clear(VehicleKeys[playerid]);
+
+	if(IsRammingDoor[playerid] != -1){
+		DoorBeingRammed[IsRammingDoor[playerid]] = false;
+	}
 
 	PlayerInfo[playerid][UsingExplosiveBullets] = false;
 	PlayerInfo[playerid][UsingSTIMBullets] = false;
@@ -33967,6 +33949,7 @@ StopGame(reason)
 	//ResetAllTrainRobs();
     foreach(new i : Player)
 	{
+		IsRammingDoor[i] = -1;
 		SpawnProtectionCooldown[i] = false;
 		KillTimer(SpawnProtectionCooldownTimer[i]);
 		snakeCamInt[i] = -1;
@@ -38372,6 +38355,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 	foreach(new i : Player)
 	{
+		IsRammingDoor[i] = -1;
 		if(warID[i] == -1 && inDM[i] == -1 && inRace[i] == -1)
 		{
 			TogglePlayerControllable(i, true);
