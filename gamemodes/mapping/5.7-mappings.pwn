@@ -136,6 +136,7 @@ CreateV57Mapping()
     fuckboiHouseCD420Obj = CreateDynamicObject(2255, 310.903961, 301.074615, 2004.268433, 0.000000, -8.399969, 270.000000, g_tmpObjVw, g_tmpObjInt);
 
     #if defined SERVER_03DL
+    /*
     // Alhambra from LSRP defo not stolen :shush: :snitchesgetstitches:
     new lsrp_AlhambraShit;
     lsrp_AlhambraShit = CreateDynamicObjectEx(1810, 1846.643798, -1579.171020, 12.582840, 0.000000, 0.000000, -26.300041, 400.00, 400.00); 
@@ -144,12 +145,16 @@ CreateV57Mapping()
     SetDynamicObjectMaterial(lsrp_AlhambraShit, 0, -1, "none", "none", 0xFFFFFFFF);
     lsrp_AlhambraShit = CreateDynamicObjectEx(1840, 1847.985229, -1580.222167, 12.619961, 0.099999, 1.200013, -90.200004, 400.00, 400.00); 
     SetDynamicObjectMaterial(lsrp_AlhambraShit, 0, -1, "none", "none", 0xFFFFFFFF);
-    /*lsrp_AlhambraShit = CreateDynamicObjectEx(5628, 1801.641723, -1753.886840, 16.668739, 0.000000, 0.000000, 0.020998, 400.00, 400.00); 
+    
+    // USED TO BE COMMENTED
+    lsrp_AlhambraShit = CreateDynamicObjectEx(5628, 1801.641723, -1753.886840, 16.668739, 0.000000, 0.000000, 0.020998, 400.00, 400.00); 
     SetDynamicObjectMaterial(lsrp_AlhambraShit, 1, 19297, "matlights", "invisible", 0x00000000);
     SetDynamicObjectMaterial(lsrp_AlhambraShit, 6, 19297, "matlights", "invisible", 0x00000000);
     SetDynamicObjectMaterial(lsrp_AlhambraShit, 7, 19297, "matlights", "invisible", 0x00000000);
     SetDynamicObjectMaterial(lsrp_AlhambraShit, 8, 19297, "matlights", "invisible", 0x00000000);
-    SetDynamicObjectMaterial(lsrp_AlhambraShit, 9, 4004, "civic07_lan", "downtshop8_LAn", 0x00000000);*/
+    SetDynamicObjectMaterial(lsrp_AlhambraShit, 9, 4004, "civic07_lan", "downtshop8_LAn", 0x00000000);
+    // END
+
     lsrp_AlhambraShit = CreateDynamicObjectEx(3927, 1723.903930, -1741.561157, 14.426900, 0.000000, 90.000000, 180.000000, 400.00, 400.00); 
     SetDynamicObjectMaterial(lsrp_AlhambraShit, 0, 8130, "vgsschurch", "vgschurchsign01_256", 0x00000000);
     lsrp_AlhambraShit = CreateDynamicObjectEx(1265, 1848.036499, -1580.708618, 13.056735, 0.000000, 0.000000, 0.000000, 400.00, 400.00); 
@@ -746,6 +751,7 @@ CreateV57Mapping()
     lsrp_AlhambraShit = CreateDynamicObjectEx(1280, 2011.780029, -1761.689941, 12.946900, 0.000000, 0.000000, -89.699996, 400.00, 400.00); 
     lsrp_AlhambraShit = CreateDynamicObjectEx(1280, 2067.179931, -1663.020019, 12.949099, 0.000000, 0.000000, 90.799896, 400.00, 400.00); 
     lsrp_AlhambraShit = CreateDynamicObjectEx(-2057, 1805.459960, -1691.880004, 31.012800, 0.000000, 0.000000, -124.352996, 400.00, 400.00); 
+    */
     #endif
 
     // CD420'S house
@@ -6375,6 +6381,7 @@ InitV57Mapping(playerid){
 
 
     #if defined SERVER_03DL
+    /*
     // Alhambra
     RemoveBuildingForPlayer(playerid, 5397, 1866.328979, -1789.780029, 20.945000, 0.250);
     RemoveBuildingForPlayer(playerid, 5503, 1927.703003, -1754.312012, 12.460000, 0.250);
@@ -6393,6 +6400,7 @@ InitV57Mapping(playerid){
     RemoveBuildingForPlayer(playerid, 1226, 1883.818970, -1616.430054, 16.389999, 0.250);
     RemoveBuildingForPlayer(playerid, 5501, 1884.660034, -1613.420044, 12.460000, 0.250);
     RemoveBuildingForPlayer(playerid, 5542, 1884.660034, -1613.420044, 12.460000, 0.250);
+    */
     #endif
 
     return playerid;

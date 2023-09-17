@@ -23,17 +23,17 @@
 // I have reduced most of them from the 2018 version and worked a lot on it, I'm just too lazy to rewrite the base so..
 // Good luck whoever got this script. I suggest you to understand the game starting functions, damage systems etc before you code.
 
-#define YSI_NO_MODE_CACHE
-#define YSI_NO_VERSION_CHECK
-#define YSI_NO_OPTIMISATION_MESSAGE
-#define YSI_NO_CACHE_MESSAGE
+//#define YSI_NO_MODE_CACHE
+//#define YSI_NO_VERSION_CHECK
+//#define YSI_NO_OPTIMISATION_MESSAGE
+//#define YSI_NO_CACHE_MESSAGE
 
 /*
 	When making updates, you have to build the server two times: once for 0.3.DL and once for 0.3.7
 	For 0.3.7: comment out the #define SERVER_03DL line
 	For 0.3.DL: the opposite - uncomment that line
 */
-//#define SERVER_03DL
+#define SERVER_03DL
 
 #include <a_samp>
 #if !defined SERVER_03DL
@@ -66,9 +66,9 @@
 #include <Anti_cheat_pack>
 #endif
 
-#include <colandreas>
-#include <mapandreas>
-#include <FCNPC>
+//#include <colandreas>
+//#include <mapandreas>
+//#include <FCNPC>
 
 #include <tick-difference>
 #include <sscanf2>
@@ -141,7 +141,7 @@ stock GetVehicleModelSeatCount(modelid) {
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -240,12 +240,12 @@ stock GetVehicleModelSeatCount(modelid) {
 #define MAX_STANDARD_NPC_TRAINDRIVERS			3
 #define MAX_STANDARD_NPC_PILOTS					3
 #define MAX_DRIVER_NPC							3
-new TrainDriverVehicles[MAX_STANDARD_NPC_TRAINDRIVERS] = {INVALID_VEHICLE_ID, ...};
-new PilotVehicles[MAX_STANDARD_NPC_PILOTS] = {INVALID_VEHICLE_ID, ...};
-new TrainDriverNPCs[MAX_STANDARD_NPC_TRAINDRIVERS] = {INVALID_PLAYER_ID, ...};
-new PilotNPCs[MAX_STANDARD_NPC_PILOTS] = {INVALID_PLAYER_ID, ...};
-new TrainDriverPlaybackCycle[MAX_STANDARD_NPC_TRAINDRIVERS] = {0, ...};
-new PilotPlaybackCycle[MAX_STANDARD_NPC_PILOTS] = {0, ...};
+//new TrainDriverVehicles[MAX_STANDARD_NPC_TRAINDRIVERS] = {INVALID_VEHICLE_ID, ...};
+//new PilotVehicles[MAX_STANDARD_NPC_PILOTS] = {INVALID_VEHICLE_ID, ...};
+//new TrainDriverNPCs[MAX_STANDARD_NPC_TRAINDRIVERS] = {INVALID_PLAYER_ID, ...};
+//new PilotNPCs[MAX_STANDARD_NPC_PILOTS] = {INVALID_PLAYER_ID, ...};
+//new TrainDriverPlaybackCycle[MAX_STANDARD_NPC_TRAINDRIVERS] = {0, ...};
+//new PilotPlaybackCycle[MAX_STANDARD_NPC_PILOTS] = {0, ...};
 
 new TrainDriverTimer[MAX_PLAYERS];
 new AssignedTrain[MAX_PLAYERS];
@@ -274,9 +274,8 @@ new checkAFK[MAX_PLAYERS];
 new bool:checkingForAFK[MAX_PLAYERS] = false;
 
 new bool:propInactive = false;
-
+/*
 GetNearestTrain(playerid){
-
 	new Float:npcX, Float:npcY, Float:npcZ;
 	for(new i = 0 ; i < MAX_STANDARD_NPC_TRAINDRIVERS ; i++){
 		FCNPC_GetPosition(TrainDriverNPCs[i], npcX, npcY, npcZ);
@@ -286,6 +285,7 @@ GetNearestTrain(playerid){
 	}
 	return -1;
 }
+*/
 
 bool:IsPlayerBehindFreight(playerid){
 	new carid = GetPlayerSurfingVehicleID(playerid);
@@ -294,6 +294,7 @@ bool:IsPlayerBehindFreight(playerid){
 	if(modeltrain != 569) return false;
 	return true;
 }
+/*
 ResetAllTrainRobs(){
 	for(new i = 0 ; i < MAX_STANDARD_NPC_TRAINDRIVERS ; i++){
 		SetVehicleParamsEx(TrainDriverVehicles[i], 1, 1, 0, 1, 0, 0, 0);
@@ -308,7 +309,7 @@ ResetAllTrainRobs(){
 	}
 	return 1;
 }
-
+*/
 
 new PKiller_Timer[MAX_PLAYERS];
 
@@ -4266,8 +4267,8 @@ stock CreateDakarVehicles()
 public OnPlayerExitVehicle(playerid, vehicleid)
 {
 	if(IsNPC[playerid] == true){
-		FCNPC_SetVirtualWorld(playerid, 0);
-		FCNPC_PutInVehicle(playerid, vehicleid, 0);
+		//FCNPC_SetVirtualWorld(playerid, 0);
+		//FCNPC_PutInVehicle(playerid, vehicleid, 0);
 		printf("[BOT SHIT] %s (%d) tried to escape slavery train ID %D", PlayerName(playerid), playerid, vehicleid);
 		return 0;
 	}
@@ -9241,14 +9242,14 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		fwrite(ftw, data);
 		fclose(ftw);
 
-		new XML:xml = xml_open(string);
+		new XMLNode:xml = XML_LoadDocument(string);
 		if (xml)
 		{
-			xml_get_string(xml, "query/country", countryName);
-			xml_get_string(xml, "query/city", cityName);
-			isHosting = xml_get_bool(xml, "query/hosting");
-			isProxy = xml_get_bool(xml, "query/proxy");
-			xml_get_string(xml, "query/isp", theISP);
+			XML_GetXPathString(xml, "query/country", countryName);
+			XML_GetXPathString(xml, "query/city", cityName);
+			isHosting = XML_GetXPathBool(xml, "query/hosting");
+			isProxy = XML_GetXPathBool(xml, "query/proxy");
+			XML_GetXPathString(xml, "query/isp", theISP);
 
 			//printf("IS HOSTING: %s", (isHosting == false ? "yes" : "no"));
 
@@ -9290,7 +9291,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 					}
 				}
 			}
-			xml_close(xml);
+			XML_UnloadDocument(xml);
 			//printf("xml closing");
 		}
 
@@ -13197,7 +13198,7 @@ stock setTrainObjectCombo(vehID, comboID){
 		}
 	}
 }
-
+/*
 forward SetTrainObjects();
 public SetTrainObjects(){
 	for(new train = 0 ; train < 3 ; train++){
@@ -13223,7 +13224,7 @@ public SetTrainObjects(){
 	}
 	printf("[LS:CC] Train objects have been set up!");
 }
-
+*/
 /* Old debug command I used to set up object offsets on the train.
 new customObjectEdit = -1;
 CMD:carobj(playerid, const params[]){
@@ -13241,68 +13242,103 @@ CMD:carobj(playerid, const params[]){
 */
 public OnGameModeInit()
 {
-	Database = mysql_connect(MYSQL_HOSTNAME, MYSQL_USERNAME, MYSQL_PASSWORD, MYSQL_DATABASE);
+	printf("1");
+	new MySQLOpt:options = mysql_init_options();
+	mysql_set_option(options, SERVER_PORT, 50733);
+	Database = mysql_connect(MYSQL_HOSTNAME, MYSQL_USERNAME, MYSQL_PASSWORD, MYSQL_DATABASE, options);
+	printf("2");
 
-	MapAndreas_Init(MAP_ANDREAS_MODE_FULL);
-	CA_Init();
+	//CA_Init();
+	//printf("3");
+	//MapAndreas_Init(MAP_ANDREAS_MODE_FULL);
+	//printf("4");
 
-	SetTimer("VC_OneSecond", 1000, true);
 
 	#if defined SERVER_03DL
+	SetTimer("VC_OneSecond", 1000, true);
 	InitializeViceCityMap();
 	#endif
+	printf("5");
 
 	CustomEventStatus = 0;
 	Iter_Clear(CustomEventPlayers);
+	printf("6");
 
 	PablosEventStarted = false;
 	HideAllLabels = false;
 	RoundCount = 0;
+	printf("7");
 
-	ResetAllTrainRobs();
+	//ResetAllTrainRobs();
+	printf("8");
 	// FCNPC STUFF
-	TrainDriverVehicles[0] = AddStaticVehicleEx(537, 1462.0745, 2630.8787, 10.8203, 270.0, -1, -1, 0); // freight
-	TrainDriverVehicles[1] = AddStaticVehicleEx(537, -1942.7950, 168.4164, 27.0006, 270.0, -1, -1, 0); // freight
-	TrainDriverVehicles[2] = AddStaticVehicleEx(537, 1700.7551, -1953.6531, 14.8756, 270.0, -1, -1, 0); // freight
-	TrainDriverNPCs[0] = FCNPC_Create("[NPC]_RotX");
-	TrainDriverNPCs[1] = FCNPC_Create("[NPC]_tw1tch");
-	TrainDriverNPCs[2] = FCNPC_Create("[NPC]_CodeName420");
+	//TrainDriverVehicles[0] = AddStaticVehicleEx(537, 1462.0745, 2630.8787, 10.8203, 270.0, -1, -1, 0); // freight
+	//TrainDriverVehicles[1] = AddStaticVehicleEx(537, -1942.7950, 168.4164, 27.0006, 270.0, -1, -1, 0); // freight
+	//TrainDriverVehicles[2] = AddStaticVehicleEx(537, 1700.7551, -1953.6531, 14.8756, 270.0, -1, -1, 0); // freight
+	//TrainDriverNPCs[0] = FCNPC_Create("[NPC]_RotX");
+	//TrainDriverNPCs[1] = FCNPC_Create("[NPC]_tw1tch");
+	//TrainDriverNPCs[2] = FCNPC_Create("[NPC]_CodeName420");
+	printf("9");
 
-	SetTimer("SetTrainObjects", 10000, false);
+	//SetTimer("SetTrainObjects", 10000, false);
+	printf("10");
 
-	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
+	/*for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
+		printf("loop %d", traindriver);
 		if(TrainDriverNPCs[traindriver] != INVALID_PLAYER_ID && TrainDriverVehicles[traindriver] != INVALID_VEHICLE_ID) {
 
+			printf("loop %d 1", traindriver);
 			AssignedTrain[TrainDriverNPCs[traindriver]] = TrainDriverVehicles[traindriver];
+			printf("loop %d 2", traindriver);
 			SetVehicleVirtualWorld(TrainDriverVehicles[traindriver], 0);
+			printf("loop %d 3", traindriver);
 			FCNPC_SetVirtualWorld(TrainDriverNPCs[traindriver], 0);
+			printf("loop %d 4", traindriver);
 			SetPlayerVirtualWorld(TrainDriverNPCs[traindriver], 0);
+			printf("loop %d 5", traindriver);
 			SetVehicleParamsEx(TrainDriverVehicles[traindriver], 1, 1, 0, 1, 0, 0, 0);
+			printf("loop %d 6", traindriver);
 			FCNPC_Spawn(TrainDriverNPCs[traindriver], 255, 0.0, 0.0, 0.0);
+			printf("loop %d 7", traindriver);
 			FCNPC_SetVirtualWorld(TrainDriverNPCs[traindriver], 0);
+			printf("loop %d 8", traindriver);
 			SetPlayerVirtualWorld(TrainDriverNPCs[traindriver], 0);
+			printf("loop %d 9", traindriver);
 			//SetPlayerTeam(TrainDriverNPCs[traindriver], 69);
 			FCNPC_SetInvulnerable(TrainDriverNPCs[traindriver], true); 
+			printf("loop %d 10", traindriver);
 			SetPlayerColor(TrainDriverNPCs[traindriver], COLOR_NPC_TRAIN);
+			printf("loop %d 11", traindriver);
 			FCNPC_PutInVehicle(TrainDriverNPCs[traindriver], TrainDriverVehicles[traindriver], 0);
+			printf("loop %d 12", traindriver);
 			TrainDriverPlaybackCycle[traindriver] = traindriver;
+			printf("loop %d 13", traindriver);
 			TrainDriverNextPlayback(traindriver);
+			printf("loop %d 14", traindriver);
 
 			IsNPC[TrainDriverNPCs[traindriver]] = true;
+			printf("loop %d 15", traindriver);
 			PlayerInfo[TrainDriverNPCs[traindriver]][LoggedIn] = true;
+			printf("loop %d 16", traindriver);
 			PlayerInfo[TrainDriverNPCs[traindriver]][Admin] = 1337; // to prevent anyone fucking crashing them baning them etc
+			printf("loop %d 17", traindriver);
 			TrainDriverTimer[TrainDriverNPCs[traindriver]] = SetTimerEx("CheckTrainDriver", 1500, true, "ii", TrainDriverNPCs[traindriver], TrainDriverVehicles[traindriver]);
+			printf("loop %d 18", traindriver);
 			printf("[LS:CC] Successfully created NPC %s with ID %d.", PlayerName(TrainDriverNPCs[traindriver]), TrainDriverNPCs[traindriver]);			
 		}
 	}
+	*/
 
-	PilotVehicles[0] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
-	PilotVehicles[1] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
-	PilotVehicles[2] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
-	PilotNPCs[0] = FCNPC_Create("[NPC]_KevY");
-	PilotNPCs[1] = FCNPC_Create("[NPC]_HB");
-	PilotNPCs[2] = FCNPC_Create("[NPC]_unbelievable_10");
+	printf("11");
+	//PilotVehicles[0] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
+	//PilotVehicles[1] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
+	//PilotVehicles[2] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
+	//PilotNPCs[0] = FCNPC_Create("[NPC]_KevY");
+	//PilotNPCs[1] = FCNPC_Create("[NPC]_HB");
+	//PilotNPCs[2] = FCNPC_Create("[NPC]_unbelievable_10");
+	printf("12");
 
+	/*
 	for(new pilot = 0; pilot < MAX_STANDARD_NPC_PILOTS; pilot++) {
 		if(PilotNPCs[pilot] != INVALID_PLAYER_ID && PilotVehicles[pilot] != INVALID_VEHICLE_ID) {
 			SetVehicleVirtualWorld(PilotVehicles[pilot], 0);
@@ -13320,8 +13356,10 @@ public OnGameModeInit()
 			PilotNextPlayback(pilot);
 		}
 	}
+	*/
 	// FCNPC STUFF END
 
+	printf("13");
 
 	#if defined PROFILER_PROFILER_INC
 	Profiler_Start();
@@ -13329,14 +13367,17 @@ public OnGameModeInit()
 	ServerRestart = false;
 	ExperimentalDamageShit = false;
 
+	printf("14");
 	ShotTagPercentage = 60.0;
 
 	FirstKiller = -1;	
+	printf("15");
 
 	if(ChristmasTime == false)	ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
 	else	ActiveLobbyMap = 4;
 	LobbyMapTimer = 3;
 
+	printf("16");
 	for(new i = 0 ; i < MAX_WARS ; i++)
 	{
 		ClanWarOn[i] = false;
@@ -13345,6 +13386,7 @@ public OnGameModeInit()
 		CURRENT_WAR_MAP[i] = 0; // idenfitying which random map is being played, for /addtowar and shit
 		WAR_ROUND_TIME[i] = 5; // can be selected (in minutes) how much each round lasts		
 	}
+	printf("17");
 
 	SetTimer("HourUpdateTimer", 3600000, true);
 
@@ -13359,18 +13401,21 @@ public OnGameModeInit()
 	HealthArmourAC_Enabled = true;
 	ClearVoteKick(4);
 
+	printf("18");
 	RandomHostnamesEnabled = true;
 	YoutuberStartEvent = true;
 
 	longerCopChase = false;
 
 	SetTimer("MinuteUpdateTimer", 60000, true);
+	printf("19");
 
 	SetTimer("LotteryTimer", 300000, true);
 	LotteryNumber = -1;
 	LotteryTime = 1800;
 	LotteryPrize = 1500;
 
+	printf("20");
 	EnableStuntBonusForAll(0);
 	AreRoadblocksOn = false; // used to enable/disable borders
 	CreateBorderObjects();
@@ -13379,11 +13424,13 @@ public OnGameModeInit()
 
 	ResetSFGates();
 	ClearReports();
+	printf("21");
 
 	VoteInProgress = false;
 	VoteStartedBy = INVALID_PLAYER_ID;
 	YesVotes = 0;
 	NoVotes = 0;
+	printf("22");
 
 	FugitivePercentage = 40.0;
 	EventFugitivePercentage = 50.0;
@@ -13397,16 +13444,19 @@ public OnGameModeInit()
 	SendDCByName(CHAN_STAFF, "***Server is starting. Version: %s***", SCRIPT_VERSION);
 	DCC_SetBotActivity("Keeping you and others safe.");
 	#endif
+	printf("23");
 
 	SetNameTagDrawDistance(30.0);
 
 	Streamer_SetMaxItems(STREAMER_TYPE_OBJECT, -1);
 	Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, 1500, -1);
 	
+	printf("24");
 	AntiDeAMX();
 	SetGameModeText("Nigga why'd you steal?");
 	SendRconCommand("meatspin.com");
 	
+	printf("25");
 	#if defined IP_PROTECTION
 	new
 		ip[16];
@@ -13420,6 +13470,7 @@ public OnGameModeInit()
 	}
 	#endif
 	
+	printf("26");
     if(Database == MYSQL_INVALID_HANDLE || mysql_errno(Database) != 0)
     {
         print("\n------------------------------------------");
@@ -13430,250 +13481,21 @@ public OnGameModeInit()
         SetTimer("ExitGamemode", 2000, false);
 		return 1;
     }
-    else
-    {
-        mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Accounts` ( \
-        		`ID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT,\
-        		`Name` char(24) NOT NULL, \
-        		`Password` char(65) NOT NULL, \
-        		`Salt` char(11) NOT NULL, \
-				`HasReadTutorial` smallint(2) NOT NULL DEFAULT '0',\
-        		`Score` int(11) NOT NULL DEFAULT '0', \
-        		`Kills` int(11) NOT NULL DEFAULT '0',\
-        		`Deaths` int(11) NOT NULL DEFAULT '0',\
-        		`MVPs` int(11) NOT NULL DEFAULT '0',\
-        		`Arrests` int(11) NOT NULL DEFAULT '0',\
-        		`WeeklyKills` int(11) NOT NULL DEFAULT '0',\
-        		`Escapes` int(11) NOT NULL DEFAULT '0',\
-        		`SkinCop` int(11) NOT NULL DEFAULT '280',\
-        		`SkinFugitive` int(11) NOT NULL DEFAULT '264',\
-        		`Admin` mediumint(7) NOT NULL DEFAULT '0',\
-        		`AdminPin` mediumint(7) NOT NULL DEFAULT '0000',\
-				`SpecialFlags` bigint(3) NOT NULL DEFAULT '0',\
-        		`Donator` mediumint(7) NOT NULL DEFAULT '0',\
-        		`Tokens` int(11) NOT NULL DEFAULT '0',\
-        		`LobbySkin` smallint(2) NOT NULL DEFAULT '0',\
-        		`Banned` smallint(2) NOT NULL DEFAULT '0',\
-        		`BanTime` bigint(3) NOT NULL DEFAULT '0',\
-        		`Disabled` smallint(2) NOT NULL DEFAULT '0',\
-        		`DisabledTime` bigint(3) NOT NULL DEFAULT '0',\
-        		`DisabledReason` varchar(128) NOT NULL DEFAULT 'N/A',\
-        		`Verified` varchar(256) NOT NULL DEFAULT 'N/A',\
-        		`VerificationCode` varchar(5) NOT NULL DEFAULT 'N/A',\
-        		`Banner` char(24) NOT NULL DEFAULT 'NaN',\
-				`ClanRank` char(24) NOT NULL DEFAULT 'N/A',\
-				`ClanTier` int(11) NOT NULL DEFAULT '2',\
-				`ClanID` int(11) NOT NULL DEFAULT '-1',\
-        		`IP` char(17) NOT NULL DEFAULT 'NaN',\
-        		`GPCI` char(64) NOT NULL DEFAULT 'NaN', \
-        		`BanDate` char(128) NOT NULL DEFAULT 'NaN',\
-        		`BanReason` char(128) NOT NULL DEFAULT 'NaN',\
-        		`Jailed` smallint(2) NOT NULL DEFAULT '0',\
-        		`JailTimeLeft` int(11) NOT NULL DEFAULT '0',\
-        		`JailReason` char(128) NOT NULL DEFAULT 'NaN',\
-        		`CopCar` mediumint(7) NOT NULL DEFAULT '0',\
-				`FugitiveCar` mediumint(7) NOT NULL DEFAULT '0',\
-				`CopCarColor1` mediumint(7) NOT NULL DEFAULT '0',\
-				`CopCarColor2` mediumint(7) NOT NULL DEFAULT '1',\
-				`FugitiveCarColor1` mediumint(7) NOT NULL DEFAULT '1',\
-				`FugitiveCarColor2` mediumint(7) NOT NULL DEFAULT '1',\
-				`DonatorWheels` mediumint(7) NOT NULL DEFAULT '0',\
-				`LoadoutCop` mediumint(7) NOT NULL DEFAULT '0',\
-				`LoadoutFugitive` mediumint(7) NOT NULL DEFAULT '0',\
-				`RifleAmmo` int(11) NOT NULL DEFAULT '0',\
-				`DeagleShotgunAmmo` int(11) NOT NULL DEFAULT '0',\
-        		`Muted` smallint(2) NOT NULL DEFAULT '0',\
-        		`MuteTimeLeft` int(11) NOT NULL DEFAULT '0',\
-        		`MuteReason` char(128) NOT NULL DEFAULT 'NaN',\
-        		`PlayTime` FLOAT NOT NULL DEFAULT '0.0', \
-        		`Warns` mediumint(7) NOT NULL DEFAULT '0',\
-        		`DJ` mediumint(7) NOT NULL DEFAULT '0',\
-        		`Youtuber` mediumint(7) NOT NULL DEFAULT '0',\
-        		`Language` mediumint(7) NOT NULL DEFAULT '0',\
-        		`Namechanges` mediumint(7) NOT NULL DEFAULT '0',\
-        		`LastWarnReason` char(128) NOT NULL DEFAULT 'NaN',\
-				`AdminNotes` varchar(1560) NOT NULL DEFAULT '-',\
-        		`SkinsUnlocked` varchar(1024) NOT NULL DEFAULT '0|',\
-        		`CarsUnlocked` varchar(1024) NOT NULL DEFAULT '0|',\
-        		`ToysUnlocked` varchar(1024) NOT NULL DEFAULT '0|', \
-				`LoadoutsUnlocked` varchar(1024) NOT NULL DEFAULT '0|', \
-				`Hitsounds` smallint(2) NOT NULL DEFAULT '0',\
-				`DonorStatus` smallint(2) NOT NULL DEFAULT '0',\
-				`Hitmarker` smallint(2) NOT NULL DEFAULT '0',\
-				`DonorWeapons` smallint(2) NOT NULL DEFAULT '0',\
-				`AutoBuyNOS` smallint(2) NOT NULL DEFAULT '0',\
-				`AutoBuyMask` smallint(2) NOT NULL DEFAULT '0',\
-				`Anonymous` smallint(2) NOT NULL DEFAULT '0',\
-				`Bounty` int(10) NOT NULL DEFAULT '0',\
-				`MOTD` varchar(128) NOT NULL DEFAULT 'NaN',\
-				`Medkits` int(11) NOT NULL DEFAULT '0',\
-				`Lockpicks` int(11) NOT NULL DEFAULT '0',\
-				`InteriorsRobbed` int(11) NOT NULL DEFAULT '0',\
-				`CarsRobbed` int(11) NOT NULL DEFAULT '0',\
-				`FightingStyle` int(3) NOT NULL DEFAULT '4',\
-				`MaxMedkits` int(11) NOT NULL DEFAULT '1',\
-				`DiscordID` varchar(18) NOT NULL DEFAULT 'NaN',\
-				`Email` varchar(321) NOT NULL DEFAULT 'NaN',\
-				`CarEquipment` int(11) NOT NULL DEFAULT '0',\
-        		`UnlockedCarEquipment` varchar(1024) NOT NULL DEFAULT '0|', \
-				`CustomLoadout` varchar(128) NOT NULL DEFAULT '0/0/0/0|0/0/0/0|', \
-				`MusicKit` varchar(255) NOT NULL DEFAULT 'N/A', \
-				PRIMARY KEY (`ID`),UNIQUE KEY `Name` (`Name`))", false);
 
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `LoginHistory` ( \
-        		`ID` int(11) NOT NULL, \
-				`Location` char(65) NOT NULL, \
-				`IP` char(17) NOT NULL, \
-				`Time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP)", false);
-				
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Radio` ( \
-        		`ID` int(11) NOT NULL, \
-				`StationName` varchar(64) NOT NULL DEFAULT 'None', \
-				`Genre` varchar(64) NOT NULL DEFAULT 'Music', \
-				`URL` varchar(255) NOT NULL DEFAULT 'None')", false);
-
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `TurkWhitelists` ( \
-        		`WhitelistID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT, \
-				`PlayerName` varchar(24) NOT NULL DEFAULT 'N/A', \
-				`VerifiedBy` varchar(64) NOT NULL DEFAULT 'N/A')", false);
-
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Radio` ( \
-        		`ID` int(11) NOT NULL, \
-				`StationName` varchar(64) NOT NULL DEFAULT 'None', \
-				`Genre` varchar(64) NOT NULL DEFAULT 'Music', \
-				`URL` varchar(255) NOT NULL DEFAULT 'None')", false);
-
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `RaceRecords` ( \
-        		`TrackID` int(11) NOT NULL, \
-				`RecordHolder` varchar(24) NOT NULL DEFAULT 'NaN', \
-				`RecordTime` int(11) NOT NULL DEFAULT '0')", false);
-				
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Notes` ( \
-        		`noteID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT, \
-				`playerID` int(11) NOT NULL DEFAULT '-1', \
-				`adminName` varchar(24) NOT NULL DEFAULT 'rcon', \
-				`timestamp` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP, \
-				`text` varchar(128) NOT NULL, \
-				`type` tinyint(4) NOT NULL DEFAULT '0')", false);
-
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `AdminRecords` ( \
-        		`ID` int(11) NOT NULL, \
-				`Record` char(255) NOT NULL, \
-				`Admin` char(36) NOT NULL, \
-				`Time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP)", false);
-
-        mysql_query(Database, "CREATE TABLE IF NOT EXISTS `PlayerToys` ( \
-        		`OwnerID` INTEGER, \
-        		`Slot` INTEGER, \
-        		`ModelID` INTEGER, \
-        		`BoneID` INTEGER, \
-        		`Team` INTEGER, \
-        		`X` FLOAT, \
-        		`Y` FLOAT,\
-     			`Z` FLOAT, \
-     			`RX` FLOAT, \
-     			`RY` FLOAT, \
-     			`RZ` FLOAT, \
-     			`SX` FLOAT, \
-     			`SY` FLOAT, \
-     			`SZ` FLOAT, \
-     			`Color1` INTEGER, \
-     			`Color2` INTEGER)", false);
-
-        mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Teleports` ( \
-        		`ID` int(11) AUTO_INCREMENT, \
-				`OwnerID` int(11) NOT NULL, \
-				`HourVisits` int(11) NOT NULL, \
-				`BuyPrice` int(11) NOT NULL, \
-        		`Name` char(65), \
-        		`PickupID` char(11) NOT NULL, \
-        		`eVw` int(11) NOT NULL, \
-        		`eInt` int(11) NOT NULL, \
-   				`eX` FLOAT NOT NULL, \
-   				`eY` FLOAT NOT NULL, \
-   				`eZ` FLOAT NOT NULL, \
-   				`eA` FLOAT NOT NULL, \
-   				`iVw` int(11) NOT NULL, \
-   				`iInt` int(11) NOT NULL, \
-   				`iX` FLOAT NOT NULL, \
-   				`iY` FLOAT NOT NULL, \
-   				`iZ` FLOAT NOT NULL, \
-   				`iA` FLOAT NOT NULL, \
-				`MapIcon` int(11) NOT NULL DEFAULT '-1', \
-				`Fee` int(11) NOT NULL DEFAULT '0', \
-				`FreezeTime` int(11) NOT NULL DEFAULT '0', \
-				`TeleportType` int(11) NOT NULL DEFAULT '0', \
-				`SideEntrance` int(11) NOT NULL DEFAULT '0', \
-				PRIMARY KEY (`ID`))", false);
-
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Clans` ( \
-        		`ID` int(11) AUTO_INCREMENT, \
-        		`Name` char(65), \
-				`MemberSlots` int(11) NOT NULL DEFAULT '10', \
-				`TotalKills` int(11) NOT NULL DEFAULT '0', \
-				`TotalDeaths` int(11) NOT NULL DEFAULT '0', \
-				`ClanMOTD` char(127) NOT NULL DEFAULT 'N/A', \
-				`ClanSkin` int(11) NOT NULL DEFAULT '285', \
-				`CarsUnlocked` varchar(1024) NOT NULL DEFAULT '0|', \
-				`WarWins` int(11) NOT NULL DEFAULT '0', \
-				PRIMARY KEY (`ID`))", false);
-
-		/*mysql_query(Database, "CREATE TABLE IF NOT EXISTS `codes` ( \
-				`ID` int(11) AUTO_INCREMENT, \
-				`Code` char(19) NOT NULL, \
-				`RewardType` int(10) NOT NULL, \
-				`RewardValue` int(10) NOT NULL, \
-				`Uses` int(10) NOT NULL", false);
-
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Damages` ( \
-				`WeaponID` int(11) NOT NULL DEFAULT '0', \
-				`Damage` FLOAT NOT NULL DEFAULT '0', \
-				`Penetration` FLOAT NOT NULL DEFAULT '0', \
-				`DistanceMultiplier` FLOAT NOT NULL DEFAULT '1', \
-				`HeadAddon` FLOAT NOT NULL DEFAULT '10', \
-				`LimbsAddon` FLOAT NOT NULL DEFAULT '-5', \
-				`beanbagDist` FLOAT NOT NULL DEFAULT '0'", false);*/
-
-        mysql_query(Database, "CREATE TABLE IF NOT EXISTS `IPWhitelist` ( \
-        		`Note` char(127) NOT NULL, \
-        		`IP` char(24) NOT NULL)", false);
-
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `BannedGPCI` ( \
-        		`GPCI` char(127) NOT NULL, \
-        		`Note` char(42) NOT NULL)", false);
-
-        mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Rules` ( \
-        		`Description` char(255) NOT NULL DEFAULT 'Rule is not set')", false);
-
-        mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Languages` ( \
-        		`Name` char(64) NOT NULL DEFAULT 'Unknown')", false);
-
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `Logs` ( \
-				`ID` int(11) AUTO_INCREMENT, \
-				`LogType` char(65), \
-        		`Header` char(65), \
-        		`Text` char(255), \
-				PRIMARY KEY (`ID`))", false);
-
-		mysql_query(Database, "CREATE TABLE IF NOT EXISTS `FakeNames` ( \
-        		`Name` char(24) NOT NULL, \
-        		UNIQUE KEY `Name` (`Name`))", false);
-
-		mysql_query(Database, "SET SQL_SAFE_UPDATES = 0", false);
-		mysql_query(Database, "UPDATE Accounts SET `isOnline` = 0", false);		
-	}
-
+	printf("27");
    	LoadTeleports();
 	LoadGameMaps();
 	LoadClans();
 	LoadWeaponDamages();
 	LoadVehiclesInfo();
 	mysql_tquery(Database, "SELECT * FROM `QuestData`", "OnLoadQuests");
+	printf("28");
 
     ReloadServerOptions();
 	SendRconCommand("weburl "SCRIPT_WEBSITE);
 	SetGameModeText(SCRIPT_GMTEXT);
 
+	printf("29");
 	BlockGarages(.text="NO ENTRY");
 
 	ManualVehicleEngineAndLights();
@@ -13685,6 +13507,7 @@ public OnGameModeInit()
 	AdminSkinList = LoadModelSelectionMenu("Skins/AdminSkins.txt");
 	ShowPlayerMarkers(1);
 	DisableInteriorEnterExits();
+	printf("30");
 
  	SetTimer("UpdatePlayerVariables", 10000, true);
  	SetTimer("TimeUpdate", 15000, true);
@@ -13750,6 +13573,7 @@ public OnGameModeInit()
     TextDrawColor(txtAnimTester,0xFFFFFFFF);
     TextDrawAlignment(txtAnimTester,3);
 
+	printf("31");
     Create3DTextLabel("Vinewood Bank\n/enter or press [H]", COLOR_GOLD, 1462.4130, -1010.6805, 26.8438, 50.0, 0, 1); // Front
     CreatePickup(1274, 23, 1462.4130, -1010.6805, 26.8438, 0);
     Create3DTextLabel("Vinewood Bank\n/exit or press [H]", COLOR_GOLD, 1450.0000, -1001.0000, 1001.5500, 40.0, 23, 1);
@@ -13777,6 +13601,7 @@ public OnGameModeInit()
 
 	createParkourActors();
 
+	printf("32");
 	LobbyMVPLabel = Create3DTextLabel("{f200e6}LAST ROUND'S MVP:\n{ffffff}No one yet!\n{ffff00}69420 kills", COLOR_ME2, 1509.1080,-1072.2070,154.1753, 12.0, 1, 1);
 
 	new lscc_lobby_fix;
@@ -13836,6 +13661,7 @@ public OnGameModeInit()
 
 	PABLOS_Zone = GangZoneCreate(364.1100, -2693.3704, 997.4041,-2264.1599);
 
+	printf("33");
     for(new id = 0; id < MAX_PLAYERS; id++)
     {
     	PlayerInfo[id][hasShotTag] = Create3DTextLabel(" ", COLOR_GOLD, 0.0, 0.0, 999999.0, 125.0, 0, 1);
@@ -13864,6 +13690,7 @@ public OnGameModeInit()
 		adminPos[i][3] = -69613.0; // savep reseting
 	}
 
+	printf("34");
 	// Lobby blackboards with dynamic texts
 	LobbyAdminMSG = CreateDynamicObject(19482,1495.364,-1071.268,154.335,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterialText(LobbyAdminMSG, 0, "{ffff33}MESSAGE FROM ADMIN:{ffffff}\n\nSenior admin or higher will be\nable to enter a message to be\nwritten here. Cool!", 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
@@ -13979,6 +13806,7 @@ public OnGameModeInit()
 	TextDrawSetProportional(LSCCGameTD[3], 1);
 	TextDrawSetShadow(LSCCGameTD[3], 0);
 
+	printf("35");
 	CreateMappings();
 	CreateTutorialTextdraws();
 
@@ -13987,6 +13815,7 @@ public OnGameModeInit()
 
 	LogInstant("Misc", "Server", "%s Server has started. Version: %s", TimeDate(), SCRIPT_VERSION);
 
+	printf("36");
 	SetWeatherEx(1);
     SetWorldTimeEx(7);
 	
@@ -14002,6 +13831,7 @@ public OnGameModeInit()
 	}
 	UpdateLobbyLeaderboard();
 
+	printf("37");
 	// for winter shit, hope it works well :D
 	/*BalloonTime = 60;
 	SetTimer("MoveBalloonStart", 1000, true);
@@ -16808,17 +16638,19 @@ CMD:toggledm(playerid, const params[])
 	return 1;
 }
 
+/*
 public FCNPC_OnDestroy(npcid){
-	KillTimer(TrainDriverTimer[npcid]);
+	//KillTimer(TrainDriverTimer[npcid]);
 	return 1;
 }
-
+*/
 
 
 public OnGameModeExit()
 {
-	ResetAllTrainRobs();
+	//ResetAllTrainRobs();
 	// FCNPC STUFF
+	/*
 	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
 		FCNPC_StopPlayingPlayback(TrainDriverVehicles[traindriver]);
 		DestroyVehicle(TrainDriverVehicles[traindriver]);
@@ -16835,6 +16667,7 @@ public OnGameModeExit()
 		PilotNPCs[pilot] = INVALID_PLAYER_ID;
 		PilotPlaybackCycle[pilot] = 0;
 	}
+	*/
 	// FCNPC STUFF END	
 
 	foreach(new p : Player)
@@ -18866,7 +18699,7 @@ CMD:streamforall(playerid, const params[])
 }
 
 // FCNPC STUFF FUNCTIONS
-
+/*
 public FCNPC_OnFinishPlayback(npcid)
 {
 	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
@@ -18936,9 +18769,11 @@ PilotNextPlayback(index) {
 		PilotPlaybackCycle[index] = 0;
 	}
 }
+*/
 // FCNPC END
 
 #if defined SERVER_03DL
+/*
 new SERVER_DOWNLOAD[] = "http://gamemodels.ls-cc.info";
 public OnPlayerRequestDownload(playerid, type, crc)
 {
@@ -18959,7 +18794,7 @@ public OnPlayerRequestDownload(playerid, type, crc)
 	}
 	return 1;
 }
-
+*/
 public OnPlayerFinishedDownloading(playerid, virtualworld)
 {
 	if(PlayerInfo[playerid][LoggedIn] == false)
@@ -19307,27 +19142,27 @@ new Float:DEFAULT_FUGI_CHANCE = 10.0;
 forward CheckTrainDriver(npcid, trainid);
 public CheckTrainDriver(npcid, trainid){
 
-	FCNPC_SetHealth(npcid, 65535.0);
-	FCNPC_SetArmour(npcid, 65535.0);
+	//FCNPC_SetHealth(npcid, 65535.0);
+	//FCNPC_SetArmour(npcid, 65535.0);
 
 	if(GetVehicleVirtualWorld(trainid) != 0){
 		SetVehicleVirtualWorld(trainid, 0);
 		printf("Train %d's VW was not 0 so it reset.", trainid);
 	}
-	if(FCNPC_GetVirtualWorld(npcid) != 0){
-		FCNPC_SetVirtualWorld(npcid, 0);
-		printf("NPC %d's VW was not 0 so it reset.", npcid);
-	}
+	//if(FCNPC_GetVirtualWorld(npcid) != 0){
+	//	FCNPC_SetVirtualWorld(npcid, 0);
+	//	printf("NPC %d's VW was not 0 so it reset.", npcid);
+	//}
 	if(!IsPlayerInAnyVehicle(npcid)){
 
 		if(!IsValidVehicle(trainid)){
 			SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} %s's train has crashed and their body was never discovered again. RIP");
-			FCNPC_Destroy(npcid);
+			//FCNPC_Destroy(npcid);
 			KillTimer(TrainDriverTimer[npcid]);
 			return 1;
 		}
 
-		FCNPC_PutInVehicle(npcid, trainid, 0);
+		//FCNPC_PutInVehicle(npcid, trainid, 0);
 		printf("NPC %d was not in train %d so he was set.", npcid, trainid);
 	}
 	return 1;
@@ -26361,14 +26196,25 @@ public OnPlayerRegister(playerid, corrupt_check)
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
 	//GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
 
-	TogglePlayerSpectating(playerid, true);
-	/*
+	PlayerInfo[playerid][Tokens] = 9999999;
+	PlayerInfo[playerid][Score] = 9999999;
+	PlayerInfo[playerid][Donator] = 5;
+
+	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "[SANDBOX MODE] {FFFFFF}The server is running in sandbox mode. You've received unlimited Tokens, Score, and Ruby Donator. Have fun!");
+	SendClientMessageEx(playerid, COLOR_PINK, "[SPONSORSHIP] {FFFFFF}This server has been sponsored by {ffff00}Race 'N' Chase{ffffff}, a {ffff00}GTA V (RAGE:MP) {ffffff}version of this mode.");
+	SendClientMessageEx(playerid, COLOR_PINK, "[SPONSORSHIP] {FFFFFF}Join us today @ {ffff00}rnc.onl/discord");
+
+	GameTextForPlayer(playerid, "~p~~h~~h~Sever sponsored by ~y~RACE N CHASE ~w~(rnc.onl/discord)", 6000, 3);
+
+	//TogglePlayerSpectating(playerid, true);
+	
+	//new spawnLoc = random(2);
 	new spawnLoc = random(2);
-	SetSpawnInfo(playerid, 0, 264, 0,0,0,0, 0, 0, 0, 0, 0, 0);
+	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(playerid);
 	TogglePlayerControllable(playerid, false);
-	*/
-	//SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
+	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
+	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
 	/*SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
 
 	SendClientMessage(playerid, COLOR_ACMD, "SERVER: For security measures, please enter your e-mail using {ffff00}/email{FF413B}.");
@@ -33324,7 +33170,7 @@ ForceStopGame(){ // ONLY TO BE USED WHEN AN EVENT GLITCHES OUT
 	RealBombPos[1] = 0.0;
 	RealBombPos[2] = 0.0;
 
-	ResetAllTrainRobs();  
+	//ResetAllTrainRobs();  
 
 	foreach(new i : Player)
 	{
@@ -34081,7 +33927,7 @@ StopGame(reason)
 	new MVP_team;
 	new MVP_kills = 0;
 
-	ResetAllTrainRobs();
+	//ResetAllTrainRobs();
     foreach(new i : Player)
 	{
 		SpawnProtectionCooldown[i] = false;
@@ -34579,8 +34425,8 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 	{
 		if(IsNPC[playerid] == true){
 			new train = AssignedTrain[playerid];
-			FCNPC_SetVirtualWorld(playerid, 0);
-			FCNPC_PutInVehicle(playerid, train, 0);
+			//FCNPC_SetVirtualWorld(playerid, 0);
+			//FCNPC_PutInVehicle(playerid, train, 0);
 			printf("%s %d tried to escape train %d", PlayerName(playerid), playerid, train);
 		}
 
@@ -38327,7 +38173,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	ResetCorpses();
 	ResetSFGates();
 	ClearAllSpectators();
-	ResetAllTrainRobs();
+	//ResetAllTrainRobs();
 
 	if(RoundCount == 3)
 		RoundCount = 0;
@@ -41060,7 +40906,7 @@ public updateRevivingText(playerid, target, count)
 	reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, ReviveStageCount[target]);
 	return 1;
 }
-
+/*
 CMD:robtrain(playerid)
 {
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are not a fugitive!");
@@ -41180,7 +41026,7 @@ public TrackTrainForPlayer(playerid, trainid){
 	SetPlayerRaceCheckpoint(playerid, 2, fuckpos[0], fuckpos[1], fuckpos[2], fuckpos[0], fuckpos[1], fuckpos[2], 10.0);
 	return 1;
 }
-
+*/
 CMD:vfind(playerid, const params[])
 {
 	// needa check gamevehicle for squad members
@@ -45556,10 +45402,13 @@ public TimeUpdate()
 						{
 							format(zone, 156, "Vinewood Bank");
 						}
-						foreach(new c : Cops)
-						{
-							if(TpID != -1) SetPlayerCheckpoint(c, TeleportInfo[TpID][eX], TeleportInfo[TpID][eY], TeleportInfo[TpID][eZ], 2.0);
-						    if(gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive last seen at %s", zone);
+						
+						if(gameMap != GMAP_MANSION){
+							foreach(new c : Cops)
+							{
+								if(TpID != -1) SetPlayerCheckpoint(c, TeleportInfo[TpID][eX], TeleportInfo[TpID][eY], TeleportInfo[TpID][eZ], 2.0);
+								if(gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK) SendClientMessageEx(c, COLOR_YELLOW, "{FFEC8B}**[CH:911, S:1] DISPATCH: Fugitive last seen at %s", zone);
+							}
 						}
 				    }
 				}
@@ -53765,14 +53614,14 @@ CMD:recmove(playerid, const params[]){
 CMD:sexdick(playerid){
 	if(PlayerInfo[playerid][Admin] < 6)	return SendClientMessageEx(playerid, COLOR_ACMD, "dick sex");
 
-	for(new i = 0 ; i < 3 ; i++){ 
-		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Train NPC %d VW: %d", i, FCNPC_GetVirtualWorld(TrainDriverNPCs[i]));
-		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Pilot NPC %d VW: %d", i, FCNPC_GetVirtualWorld(PilotNPCs[i]));
-		SendClientMessageEx(playerid, COLOR_YELLOW, "Train %d speed: %.2f", i, FCNPC_GetVehicleTrainSpeed(TrainDriverNPCs[i]));
-
-		FCNPC_SetVirtualWorld(TrainDriverNPCs[i], 0);
-		FCNPC_SetVirtualWorld(PilotNPCs[i], 0);
-	}
+	//for(new i = 0 ; i < 3 ; i++){ 
+	//	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Train NPC %d VW: %d", i, FCNPC_GetVirtualWorld(TrainDriverNPCs[i]));
+	//	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Pilot NPC %d VW: %d", i, FCNPC_GetVirtualWorld(PilotNPCs[i]));
+	//	SendClientMessageEx(playerid, COLOR_YELLOW, "Train %d speed: %.2f", i, FCNPC_GetVehicleTrainSpeed(TrainDriverNPCs[i]));
+//
+	//	FCNPC_SetVirtualWorld(TrainDriverNPCs[i], 0);
+	//	FCNPC_SetVirtualWorld(PilotNPCs[i], 0);
+	//}
 	return 1;
 }
 
@@ -58504,9 +58353,11 @@ bool:IsPlayerInRobInterior(playerid)
 CMD:rob(playerid){
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be a fugitive to use this!");
 
+	/*
 	if(IsPlayerBehindFreight(playerid)){
 		return cmd_robtrain(playerid);
 	}
+	*/
 	if(IsPlayerInRobInterior(playerid)){
 		return cmd_robint(playerid);
 	}
