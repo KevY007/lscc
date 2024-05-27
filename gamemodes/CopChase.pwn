@@ -7105,10 +7105,10 @@ new RandomHostnames[][] =
 #else
 new RandomHostnames[][] =
 {
-	"[0.3.DL] Los Santos Copchase | discord.ls-cc.info",
+	"[0.3.DL] Los Santos Copchase | discord.ls-cc.com",
 	"[0.3.DL] Los Santos Copchase | HAPPY HOUR 24/7",
-	"[0.3.DL] Los Santos Copchase | DOUBLE TOKENS! | discord.ls-cc.info",
-	"[0.3.DL] Los Santos Copchase | RE-LAUNCHED! | discord.ls-cc.info"
+	"[0.3.DL] Los Santos Copchase | DOUBLE TOKENS! | discord.ls-cc.com",
+	"[0.3.DL] Los Santos Copchase | RE-LAUNCHED! | discord.ls-cc.com"
 };
 #endif
 
