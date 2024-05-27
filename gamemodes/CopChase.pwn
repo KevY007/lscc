@@ -34220,6 +34220,7 @@ StopGame(reason)
 	if(MVP_kills > 0) 
 	{
 		Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
+		SetActorSkin(mvpdude, GetPlayerSkin(MVP_id));
 		SetTimerEx("ClearMVPTextdraws", 13500, false, "i", MVP_id);
 		PlayerInfo[MVP_id][MVPs]++;
 		PlayerInfo[MVP_id][Score] += 5;
