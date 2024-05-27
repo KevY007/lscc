@@ -628,9 +628,9 @@ AntiDeAMX()
 #define SCRIPT_NAME                			"LS:CC"
 #define SCRIPT_VERSION             			"5.8.2-R3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
-#define SCRIPT_DISCORD             			"discord.ls-cc.info"
-#define SCRIPT_WEBSITE						"ls-cc.info"
-#define SCRIPT_FORUMS						"forum.ls-cc.info"
+#define SCRIPT_DISCORD             			"discord.ls-cc.com"
+#define SCRIPT_WEBSITE						"ls-cc.com"
+#define SCRIPT_FORUMS						"forum.ls-cc.com"
 
 #if defined TEST_ENV
 
@@ -1118,23 +1118,23 @@ ToggleGameModifier(playerid, mod)
 		if(GameModifier[HAPPY_HOURS] == true)
 		{				
 			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {00c8ff}%s has activated Happy Hours! You will now receive double tokens in copchase.", PlayerName(playerid, true));
-			SendRconCommand("hostname [0.3.7] Los Santos Copchase - DOUBLE TOKENS!");
+			//SendRconCommand("hostname [0.3.7] Los Santos Copchase - DOUBLE TOKENS!");
 		}
 		else
 		{
 			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {FF413B}%s has disabled Happy Hours! You will no longer receive double tokens in copchase.", PlayerName(playerid, true));
-			SendRconCommand("hostname [0.3.7] Los Santos Copchase");
+			//SendRconCommand("hostname [0.3.7] Los Santos Copchase");
 		}
 		#else
 		if(GameModifier[HAPPY_HOURS] == true)
 		{				
 			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {00c8ff}%s has activated Happy Hours! You will now receive double tokens in copchase.", PlayerName(playerid, true));
-			SendRconCommand("hostname [0.3.DL] Los Santos Copchase - DOUBLE TOKENS!");
+			//SendRconCommand("hostname [0.3.DL] Los Santos Copchase - DOUBLE TOKENS!");
 		}
 		else
 		{
 			SendClientMessageToAllEx(COLOR_LIGHTGREEN, "[HAPPY HOURS] {FF413B}%s has disabled Happy Hours! You will no longer receive double tokens in copchase.", PlayerName(playerid, true));
-			SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
+			//SendRconCommand("hostname [0.3.DL] Los Santos Copchase");
 		}
 		#endif
 		#if defined dcconnector_included
@@ -7097,14 +7097,18 @@ new RandomMSG[][] =
 #if !defined SERVER_03DL
 new RandomHostnames[][] =
 {
-	"[0.3.7] Los Santos Copchase | NO VERIFICATION NEEDED",
-	"[0.3.7] Los Santos Copchase | ANYONE CAN JOIN"
+	"[0.3.7] Los Santos Copchase | RE-LAUNCHED! | discord.ls-cc.info",
+	"[0.3.7] Los Santos Copchase | HAPPY HOUR 24/7",
+	"[0.3.7] Los Santos Copchase | DOUBLE TOKENS! | discord.ls-cc.info",
+	"[0.3.7] Los Santos Copchase | discord.ls-cc.info"
 };
 #else
 new RandomHostnames[][] =
 {
-	"[0.3.DL] Los Santos Copchase | NO VERIFICATION NEEDED",
-	"[0.3.DL] Los Santos Copchase | ANYONE CAN JOIN"
+	"[0.3.DL] Los Santos Copchase | discord.ls-cc.info",
+	"[0.3.DL] Los Santos Copchase | HAPPY HOUR 24/7",
+	"[0.3.DL] Los Santos Copchase | DOUBLE TOKENS! | discord.ls-cc.info",
+	"[0.3.DL] Los Santos Copchase | RE-LAUNCHED! | discord.ls-cc.info"
 };
 #endif
 
@@ -9326,7 +9330,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Turkey is blacklisted on Los Santos Copchase!");
 			SendClientMessage(playerid, -1, "");
 			SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST APPLY FOR A WHITELIST ON THE LS-CC FORUMS:");
-			SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Register on LS-CC forums: {ffff00}forum.ls-cc.info");
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Register on LS-CC forums: {ffff00}forum.ls-cc.com");
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the section {9999ff}\"Turkish Whitelist\"");
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Open a new thread (whitelist request) using the {ffff00}format provided in the pinned topic{ffffff}.");			
 			SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
@@ -9349,7 +9353,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 				SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} A possible error has been found in your whitelist!");
 				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} Your name could not be found in our whitelists database!");
 				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} This could be due to attempts to bypass the whitelist, or other possible errors.");
-				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} Please contact the management @ discord.ls-cc.info to resolve this issue.");
+				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} Please contact the management @ discord.ls-cc.com to resolve this issue.");
 				SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
 				cache_delete(check);
 
@@ -9366,7 +9370,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 				SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} A possible error has been found in your whitelist!");
 				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} Our system has found that some information in your whitelist does not match!");
 				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} This could be due to attempts to bypass the whitelist, or other possible errors.");
-				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} Please contact the management @ discord.ls-cc.info to resolve this issue.");
+				SendClientMessage(playerid, COLOR_ACMD, "[>]{FFFFFF} Please contact the management @ discord.ls-cc.com to resolve this issue.");
 				SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
 
 				#if defined dcconnector_included
@@ -9403,13 +9407,13 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		return 1;
 	}*/
 
-	/*
+	
 	if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} You must verify your account via Discord to play!");
 		SendClientMessage(playerid, -1, "");
 		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST VERIFY YOURSELF WITH YOUR DISCORD ACCOUNT:");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.info");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.com");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}/verify{ffffff} command.");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}/v{ffffff} or {ffff00}/verify{ffffff} command to complete the verification process.");
@@ -9450,7 +9454,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} This is done due to security measures. Thank you for your understanding!");
 		SendClientMessage(playerid, -1, "");
 		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST RE-JOIN THE DISCORD:");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.info");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.com");
 		if(!strcmp(PlayerVerify[playerid][DiscordID], "0"))
 		{
 			if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
@@ -9477,6 +9481,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		GameTextForPlayer(playerid,"~r~~h~Join the discord server", 120000, 4);
 		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
 	}
+	/*
 	if(IsPlayerTurk[playerid])
 	{
 		SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[COUNTRY]{ffffff} The server has detected your IP to be in Turkey, you are allowed to speak turkish in /o.");
@@ -9491,7 +9496,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Server obnaruzhil, chto vy iz Rossii.");
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} Vy mozhete razgovarivat' po-russki s drugimi igrokami. {ffff00}(/o [text])");		
 	}
-	*/	
+	*/
 
     return 1;
 }
@@ -13257,7 +13262,7 @@ public OnGameModeInit()
 {
 	printf("1");
 	new MySQLOpt:options = mysql_init_options();
-	mysql_set_option(options, SERVER_PORT, 50733);
+	mysql_set_option(options, SERVER_PORT, 57540);
 	Database = mysql_connect(MYSQL_HOSTNAME, MYSQL_USERNAME, MYSQL_PASSWORD, MYSQL_DATABASE, options);
 	printf("2");
 
@@ -13521,6 +13526,8 @@ public OnGameModeInit()
 	ShowPlayerMarkers(1);
 	DisableInteriorEnterExits();
 	printf("30");
+
+	GameModifier[HAPPY_HOURS] = true;
 
  	SetTimer("UpdatePlayerVariables", 10000, true);
  	SetTimer("TimeUpdate", 15000, true);
@@ -18786,8 +18793,8 @@ PilotNextPlayback(index) {
 // FCNPC END
 
 #if defined SERVER_03DL
-/*
-new SERVER_DOWNLOAD[] = "http://gamemodels.ls-cc.info";
+
+new SERVER_DOWNLOAD[] = "http://assets.ls-cc.com/models/";
 public OnPlayerRequestDownload(playerid, type, crc)
 {
 	if(!IsPlayerConnected(playerid))
@@ -18807,7 +18814,7 @@ public OnPlayerRequestDownload(playerid, type, crc)
 	}
 	return 1;
 }
-*/
+
 public OnPlayerFinishedDownloading(playerid, virtualworld)
 {
 	if(PlayerInfo[playerid][LoggedIn] == false)
@@ -24650,7 +24657,7 @@ public MinuteUpdateTimer()
 		if(PlayerInfo[i][TurkWhitelist] == -1 && !strcmp(PlayerInfo[i][Country], "Turkey") && PlayerInfo[i][LoggedIn] == true)
 		{
 			SendClientMessageEx(i, COLOR_ACMD, ">> You are not on the Turkish whitelist!");
-			SendClientMessageEx(i, COLOR_ACMD, ">> {ffffff}You must apply for whitelist @{ffff00}forum.ls-cc.info{ffffff} first!");
+			SendClientMessageEx(i, COLOR_ACMD, ">> {ffffff}You must apply for whitelist @{ffff00}forum.ls-cc.com{ffffff} first!");
 
 			SendClientMessageEx(i, COLOR_YELLOW, "[NOTICE]{ffffff} If you are not Turkish & this is an error. Try to relog first.");
 			SendClientMessageEx(i, COLOR_YELLOW, "[NOTICE]{ffffff} If relogging doesn't work, contact the staff team via a Discord support ticket.");
@@ -26215,8 +26222,8 @@ public OnPlayerRegister(playerid, corrupt_check)
 	format(req, sizeof(req),"www.ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
 	//printf("IPLOC REQUEST: %s", req);
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
-	//GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
 
+	/*
 	if(PlayerInfo[playerid][Tokens] < 9999999)
 	{
 		PlayerInfo[playerid][Tokens] = 9999999;
@@ -26226,12 +26233,87 @@ public OnPlayerRegister(playerid, corrupt_check)
 		PlayerInfo[playerid][Score] = 100000;
 	}
 	PlayerInfo[playerid][Donator] = 5;
+	*/
 
-	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "[SANDBOX MODE] {FFFFFF}The server is running in sandbox mode. You've received unlimited Tokens, Score, and Ruby Donator. Have fun!");
+	//SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "[SANDBOX MODE] {FFFFFF}The server is running in sandbox mode. You've received unlimited Tokens, Score, and Ruby Donator. Have fun!");
 	SendClientMessageEx(playerid, COLOR_PINK, "[SPONSORSHIP] {FFFFFF}This server has been sponsored by {ffff00}Race 'N' Chase{ffffff}, a {ffff00}GTA V (RAGE:MP) {ffffff}version of this mode.");
 	SendClientMessageEx(playerid, COLOR_PINK, "[SPONSORSHIP] {FFFFFF}Join us today @ {ffff00}rnc.onl/discord");
 
-	GameTextForPlayer(playerid, "~p~~h~~h~Sever sponsored by ~y~RACE N CHASE ~w~(rnc.onl/discord)", 6000, 3);
+	GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
+	if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
+	{
+		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} You must verify your account via Discord to play!");
+		SendClientMessage(playerid, -1, "");
+		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST VERIFY YOURSELF WITH YOUR DISCORD ACCOUNT:");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.com");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}/verify{ffffff} command.");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}/v{ffffff} or {ffff00}/verify{ffffff} command to complete the verification process.");
+		GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
+
+		if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
+		{
+			new PossibleChars[35];
+			format(PossibleChars, 35, "ABCDEFGHIJKLMNOPQRSTUVXYZ1234567890");
+			new FinalCode[6] = "";
+			new randchar = -1;
+			new charGen[2];
+			for(new i = 0 ; i < 6 ; i++)
+			{
+				randchar = random(35);
+				format(charGen, 2, "%s", PossibleChars[randchar]);
+				strcat(FinalCode, charGen);
+			}
+			format(PlayerVerify[playerid][VerifyCode], 6, "%s", FinalCode);
+		}
+		SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} /verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+		//SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify{ffffff} in bot-commands channel.", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy!");
+		GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
+
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}YOU MUST VERIFY", "{ffff00}READ CHAT FOR /VERIFY INFO!!!", "YES SIR", "");
+
+		static verQuery[128];
+		mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
+		mysql_tquery(Database, verQuery);
+		
+		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
+	}
+	
+	if(PlayerVerify[playerid][LeftDiscord] == 1)
+	{
+		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Nice try, bro, but you must not leave the Discord server while verified!");
+		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} This is done due to security measures. Thank you for your understanding!");
+		SendClientMessage(playerid, -1, "");
+		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST RE-JOIN THE DISCORD:");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.com");
+		if(!strcmp(PlayerVerify[playerid][DiscordID], "0"))
+		{
+			if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
+			{
+				new PossibleChars[35];
+				format(PossibleChars, 35, "ABCDEFGHIJKLMNOPQRSTUVXYZ1234567890");
+				new FinalCode[6] = "";
+				new randchar = -1;
+				new charGen[2];
+				for(new i = 0 ; i < 6 ; i++)
+				{
+					randchar = random(35);
+					format(charGen, 2, "%s", PossibleChars[randchar]);
+					strcat(FinalCode, charGen);
+				}
+				format(PlayerVerify[playerid][VerifyCode], 6, "%s", FinalCode);
+				static verQuery[128];
+				mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
+				mysql_tquery(Database, verQuery);
+				SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} /verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+			}			
+		}
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Connect to the server & enjoy! And don't be naughty again.");
+		GameTextForPlayer(playerid,"~r~~h~Join the discord server", 120000, 4);
+		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
+	}
+	//GameTextForPlayer(playerid, "~p~~h~~h~Sever sponsored by ~y~RACE N CHASE ~w~(rnc.onl/discord)", 6000, 3);
 
 	//TogglePlayerSpectating(playerid, true);
 	
@@ -26747,6 +26829,7 @@ public OnPlayerLogin(playerid)
 	if(PlayerInfo[playerid][FugitiveChance] == 10.0)
 		ResetFugitiveChance(playerid); // attempt for donators to set their fug chance to w/e they need
 
+	/*
 	if(PlayerInfo[playerid][Tokens] < 9999999)
 	{
 		PlayerInfo[playerid][Tokens] = 9999999;
@@ -26758,6 +26841,7 @@ public OnPlayerLogin(playerid)
 	PlayerInfo[playerid][Donator] = 5;
 
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "[SANDBOX MODE] {FFFFFF}The server is running in sandbox mode. You've received unlimited Tokens, Score, and Ruby Donator. Have fun!");
+	*/
 	SendClientMessageEx(playerid, COLOR_PINK, "[SPONSORSHIP] {FFFFFF}This server has been sponsored by {ffff00}Race 'N' Chase{ffffff}, a {ffff00}GTA V (RAGE:MP) {ffffff}version of this mode.");
 	SendClientMessageEx(playerid, COLOR_PINK, "[SPONSORSHIP] {FFFFFF}Join us today @ {ffff00}rnc.onl/discord");
 
@@ -45990,7 +46074,7 @@ public UpdatePlayerVariables()
 				}
 				SendClientMessageEx(i, COLOR_YELLOW, "[>] {ffffff}If you liked the perks of being a donator, please {ffff00}consider purchasing a donator rank{ffffff}.");
 				SendClientMessageEx(i, COLOR_YELLOW, "[>] {ffffff}Purchased donator ranks are {ffff00}PERMANENT{ffffff}, meaning they will never expire!");
-				SendClientMessageEx(i, COLOR_YELLOW, "[>] {ffffff}If you would like to donate, go to {ffff00}store.ls-cc.info{ffffff}.");
+				SendClientMessageEx(i, COLOR_YELLOW, "[>] {ffffff}If you would like to donate, go to {ffff00}store.ls-cc.com{ffffff}.");
 				SavePlayer(i);
 			}
 
@@ -58249,7 +58333,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, you already activated 1-hour free donator trial!");
 			SendClientMessageEx(playerid, COLOR_YELLOW, "[>]{ffffff} Liked the perks of a donator rank? Consider buying donator!");
 			SendClientMessageEx(playerid, COLOR_YELLOW, "[>]{ffffff} Purchased donator ranks are {ffff00}PERMANENT{ffffff}!");
-			SendClientMessageEx(playerid, COLOR_YELLOW, "[>]{ffffff} Donate at {ffff00}store.ls-cc.info{ffffff}!");
+			SendClientMessageEx(playerid, COLOR_YELLOW, "[>]{ffffff} Donate at {ffff00}store.ls-cc.com{ffffff}!");
 			return 1;
 		}
 
@@ -59148,7 +59232,7 @@ CMD:myfugchance(playerid)
 	
 	if(sendTip)
 	{
-		if(PlayerInfo[playerid][Donator] == 0) SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} Tired of being a cop? Donators always have the advantage when it comes to fugitive chances. {c9c9c9}(ls-cc.info/donate)");
+		if(PlayerInfo[playerid][Donator] == 0) SendClientMessageEx(playerid, COLOR_GREEN, "TIP:{ffffff} Tired of being a cop? Donators always have the advantage when it comes to fugitive chances. {c9c9c9}(ls-cc.com/donate)");
 		else SendClientMessageEx(playerid, COLOR_GREEN, ">> {ffffff}You are a donator & have have higher base chance to be fugitive. Thank you for supporting LS-CC. :)");
 	}
 	return 1;
@@ -61220,7 +61304,79 @@ LoadPlayerStats(playerid)
 		cache_get_value_name(0, "Verified", PlayerVerify[playerid][DiscordID], 256); // if this is '0' it means not verified
 		cache_get_value_name(0, "VerificationCode", PlayerVerify[playerid][VerifyCode], 6);
 		cache_get_value_name_int(0, "LeftDiscord", PlayerVerify[playerid][LeftDiscord]);
+		if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
+		{
+			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} You must verify your account via Discord to play!");
+			SendClientMessage(playerid, -1, "");
+			SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST VERIFY YOURSELF WITH YOUR DISCORD ACCOUNT:");
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.com");
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}/verify{ffffff} command.");
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}/v{ffffff} or {ffff00}/verify{ffffff} command to complete the verification process.");
+			GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
 
+			if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
+			{
+				new PossibleChars[35];
+				format(PossibleChars, 35, "ABCDEFGHIJKLMNOPQRSTUVXYZ1234567890");
+				new FinalCode[6] = "";
+				new randchar = -1;
+				new charGen[2];
+				for(new i = 0 ; i < 6 ; i++)
+				{
+					randchar = random(35);
+					format(charGen, 2, "%s", PossibleChars[randchar]);
+					strcat(FinalCode, charGen);
+				}
+				format(PlayerVerify[playerid][VerifyCode], 6, "%s", FinalCode);
+			}
+			SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} /verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+			//SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify{ffffff} in bot-commands channel.", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy!");
+			GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
+
+			Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}YOU MUST VERIFY", "{ffff00}READ CHAT FOR /VERIFY INFO!!!", "YES SIR", "");
+
+			static verQuery[128];
+			mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
+			mysql_tquery(Database, verQuery);
+			
+			SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
+		}
+		
+		if(PlayerVerify[playerid][LeftDiscord] == 1)
+		{
+			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Nice try, bro, but you must not leave the Discord server while verified!");
+			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} This is done due to security measures. Thank you for your understanding!");
+			SendClientMessage(playerid, -1, "");
+			SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST RE-JOIN THE DISCORD:");
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.com");
+			if(!strcmp(PlayerVerify[playerid][DiscordID], "0"))
+			{
+				if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
+				{
+					new PossibleChars[35];
+					format(PossibleChars, 35, "ABCDEFGHIJKLMNOPQRSTUVXYZ1234567890");
+					new FinalCode[6] = "";
+					new randchar = -1;
+					new charGen[2];
+					for(new i = 0 ; i < 6 ; i++)
+					{
+						randchar = random(35);
+						format(charGen, 2, "%s", PossibleChars[randchar]);
+						strcat(FinalCode, charGen);
+					}
+					format(PlayerVerify[playerid][VerifyCode], 6, "%s", FinalCode);
+					static verQuery[128];
+					mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
+					mysql_tquery(Database, verQuery);
+					SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} /verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+				}			
+			}
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Connect to the server & enjoy! And don't be naughty again.");
+			GameTextForPlayer(playerid,"~r~~h~Join the discord server", 120000, 4);
+			SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
+		}
 		//Twich gay
 
 		cache_get_value_name(0, "UnlockedCarEquipment", PlayerInfo[playerid][UnlockedCarEquipment], 1024);
