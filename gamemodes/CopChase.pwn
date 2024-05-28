@@ -43503,7 +43503,7 @@ GiveCopWeapons(c)
 					{
 						GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
 						GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
-						GivePlayerWeapon(c, 31, 10 + extraSniperAmmo);
+						GivePlayerWeapon(c, 31, 10 + extraRifleAmmo);
 
 						if(gameDriveby) driveGun = 31;
 					}
