@@ -43499,6 +43499,14 @@ GiveCopWeapons(c)
 							}
 						}
 					}
+					case 0:
+					{
+						GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+						GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
+						GivePlayerWeapon(c, 31, 10 + extraSniperAmmo);
+
+						if(gameDriveby) driveGun = 31;
+					}
 					case 4:
 					{
 						GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
