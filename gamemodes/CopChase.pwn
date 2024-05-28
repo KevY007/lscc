@@ -18902,6 +18902,32 @@ public PROXYCHECK_HTTPREQUEST(playerid, response_code, data[])
 			//NewLog("ISP", PlayerName(playerid), PlayerInfo[playerid][ISP], "Connected from ISP: %s", PlayerInfo[playerid][ISP]);
 		}
 	}
+	/*if(strfind(data, "\"city\": \"", true) != -1)
+	{
+		new tempString[128];
+		find = strfind(data, "\"city\": \"", true);
+		new endFind = strfind(data[find + strlen("\"city\": \"")], "\"", true);
+
+		if(find != -1 && endFind != -1)
+		{
+			format(tempString, sizeof tempString, data[find + strlen("\"city\": \"")]);
+			tempString[endFind] = '\0';
+			format(PlayerInfo[playerid][City], 64, "%s", tempString);
+		}
+	}
+	if(strfind(data, "\"country\": \"", true) != -1)
+	{
+		new tempString[128];
+		find = strfind(data, "\"country\": \"", true);
+		new endFind = strfind(data[find + strlen("\"country\": \"")], "\"", true);
+
+		if(find != -1 && endFind != -1)
+		{
+			format(tempString, sizeof tempString, data[find + strlen("\"country\": \"")]);
+			tempString[endFind] = '\0';
+			format(PlayerInfo[playerid][Country], 64, "%s", tempString);
+		}
+	}*/
 
 	if(strfind(data, "\"proxy\": \"yes\"", true) != -1)
 	{ // proxy : yes is found aka they are proxy.
