@@ -260,6 +260,8 @@ new TrackingTrainTimer[MAX_PLAYERS];
 
 new rulesTime[MAX_PLAYERS];
 
+new redeemLogsPage[MAX_PLAYERS];
+
 new normalRounds = 0;
 
 new recordHolderActor[5];
@@ -58381,6 +58383,74 @@ CMD:cancel(playerid)
 	return 1;
 }
 
+CMD:redeemlogs(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6)	return 0;
+
+    redeemLogsPage[playerid] = 0;
+    ShowRedeemLogsDialog(playerid, redeemLogsPage[playerid]);
+    return 1;
+}
+
+ShowRedeemLogsDialog(playerid, page)
+{
+    new aQuery[256];
+    new offset = page * 10;
+    mysql_format(Database, aQuery, sizeof(aQuery), "SELECT * FROM `redeemLogs` ORDER BY `LogTime` DESC LIMIT 10 OFFSET %d", offset);
+    new Cache: cache = mysql_query(Database, aQuery);
+
+    new string[2048];
+    format(string, sizeof(string), "ID\tLog Message\tTime\n");
+
+    if(cache_num_rows())
+    {
+        for(new i = 0; i < cache_num_rows(); i++)
+        {
+            new logID;
+            new logMessage[256];
+            new logTime[20];
+
+            cache_get_value_name_int(i, "LogID", logID);
+            cache_get_value_name(i, "LogMessage", logMessage, sizeof(logMessage));
+            cache_get_value_name(i, "LogTime", logTime, sizeof(logTime));
+
+            strcat(string, sprintf("{FFFFFF}%d\t%s\t{578f8e}%s\n", logID, logMessage, logTime));
+        }
+    }
+
+    cache_delete(cache);
+
+    new nextButton[] = "Next";
+    new backButton[] = "Back";
+    if (page == 0)
+    {
+        Dialog_Show(playerid, REDEEM_LOGS_DIALOG, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Redeem Logs", string, nextButton, "Close");
+    }
+    else
+    {
+        Dialog_Show(playerid, REDEEM_LOGS_DIALOG, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Redeem Logs", string, nextButton, backButton);
+    }
+	return 1;
+}
+
+Dialog:REDEEM_LOGS_DIALOG(playerid, response, listitem, inputtext[])
+{
+	if(response)
+    {
+        redeemLogsPage[playerid]++;
+        ShowRedeemLogsDialog(playerid, redeemLogsPage[playerid]);
+    }
+    else if(!response && !listitem)
+    {
+        if(redeemLogsPage[playerid] > 0)
+        {
+            redeemLogsPage[playerid]--;
+            ShowRedeemLogsDialog(playerid, redeemLogsPage[playerid]);
+        }
+    }
+	return 1;
+}
+
 CMD:redeem(playerid, const parmas[])
 {
 	Dialog_Show(playerid, CODE_REDEEM, DIALOG_STYLE_INPUT, "Code Redeeming", \
@@ -58634,6 +58704,11 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 			mysql_tquery(Database, codeQuery);
 		}
 		cache_delete(codeCache);
+
+		new redeemLogsCache[128];
+
+		mysql_format(Database, redeemLogsCache, sizeof(redeemLogsCache), "INSERT INTO `redeemLogs` (`LogMessage`) VALUES ('%e used the code %e')", PlayerName(playerid), inputtext);
+		mysql_tquery(Database, redeemLogsCache);
 	}
 	return 1;
 }
