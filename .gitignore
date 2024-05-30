@@ -2,13 +2,13 @@
 # Package only files
 #
 
-# Compiled Bytecode, precompiled output and assemblyf
+# Compiled Bytecode, precompiled output and assembly
 *.amx
 *.lst
 *.asm
 
 # Vendor directory for dependencies
-# dependencies/
+dependencies/
 
 # Dependency versions lockfile
 pawn.lock
@@ -25,7 +25,7 @@ pawn.lock
 server.cfg
 
 # Plugins directory
-# plugins/
+plugins/
 
 # binaries
 announce
