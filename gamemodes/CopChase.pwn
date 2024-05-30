@@ -52502,7 +52502,7 @@ CMD:answer(playerid, const params[])
 		SendClientMessageToAllEx(0x00A2FFFF, "ANSWER:{ffffff} %s", quizAnswer);
 		SendClientMessageToAllEx(0x00C100FF, "WINNER:{ffffff} %s", PlayerName(playerid));
 		SendClientMessageToAll(-1, "");
-		
+
 		SendClientMessageEx(playerid, 0xB3FF00FF, "[!]{FFFFFF} You received 250 tokens for correctly answering the quiz!");
 		GivePlayerTokens(playerid, 250);
 
@@ -52934,6 +52934,40 @@ CMD:requestban(playerid, const params[])
 	return 1;
 }
 
+forward public debugLoadout(playerid, target);
+public debugLoadout(playerid, target)
+{
+	if(!IsPlayerConnected(playerid) || !IsPlayerConnected(target))	return 1;
+
+	new count = 0, loadout = -5, weaponid = 0, ammo = 0; // -5 doesn't actually exist in loadouts, so i set -5 to check for debugging purpose
+	for(new c = 0; c < 13; c++)
+	{
+		GetPlayerWeaponData(target, c, weaponid, ammo);
+		if (weaponid != 0 && ammo != 0)
+		{
+			count++;
+		}
+	}
+
+	if(count == 0)
+	{
+		if(PlayerInfo[target][currentTeam] == 1) // cop
+		{
+			loadout = PlayerInfo[target][LoadoutCop];
+		}
+		else if(PlayerInfo[target][currentTeam] == 2) // fugitive
+		{
+			loadout = PlayerInfo[target][LoadoutFugitive];
+		}
+		SendClientMessageEx(playerid, COLOR_ACMD, "[ERROR]{FFFFFF} Loadout ID (%d, Team: %s) wasn't successfully given to %s. (SEND TO DEV)", loadout, PlayerInfo[target][currentTeam] == 1 ? "Cop" : "Fugitive", PlayerName(target));
+
+		GivePlayerWeapon(target, 24, 50);
+		GivePlayerWeapon(target, 25, 50);
+		GivePlayerWeapon(target, 31, 150);
+	}
+	return 1;
+}
+
 CMD:giveloadout(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
@@ -52954,6 +52988,8 @@ CMD:giveloadout(playerid, const params[])
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You've given player %s their loadout.", PlayerName(target));
 	}
+
+	SetTimerEx("debugLoadout", 2000, false, "dd", playerid, target);
 	NewLog("giveloadout", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Given player %s their loadout.", PlayerName(target));
 	return 1;
 }
