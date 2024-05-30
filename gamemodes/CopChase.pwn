@@ -142,7 +142,7 @@ stock GetVehicleModelSeatCount(modelid) {
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -33188,7 +33188,7 @@ RewardBestClan()
 	SendDCByName(CHAN_STAFF, sprintf("```Clan '%s' with %d members received %d tokens as a reward for being clan of the week!```", ClanData[GetClanBySQL(cID)][Name], cID, prize));
 	SendDCByName(CHAN_STAFF, sprintf("!forcecotw '%s' %d %d %d", ClanData[GetClanBySQL(cID)][Name], cID, prize, ClanData[GetClanBySQL(cID)][Kills])); //Ime //Memberi //Tokeni //Killovi
 
-	SendDCByName(CHAN_CLAN_ANN, sprintf("Congratulations to members of **%s** for winning **clan of the week** with **%d kills this week**!", ClanName, weekKills));
+	//SendDCByName(CHAN_CLAN_ANN, sprintf("Congratulations to members of **%s** for winning **clan of the week** with **%d kills this week**!", ClanName, weekKills));
 	#endif
 	dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 	return 1;

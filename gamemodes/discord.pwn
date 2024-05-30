@@ -1,9 +1,9 @@
 #include <discord-connector>
 #include <discord-command>
 
-#define CHAN_STAFF "staff-bot"
-#define CHAN_CLAN_ANN "clan-announcements"
-#define CHAN_LEADSTAFF "lead-staff-bot"
+#define CHAN_STAFF "samp-logs"
+// #define CHAN_CLAN_ANN "clan-announcements"
+// #define CHAN_LEADSTAFF "lead-staff-bot"
 
 stock SendDCByName(const channel[], const messageText[], {Float, _}:...)
 {
@@ -1319,7 +1319,7 @@ DISCORD:makedonator(DCC_Channel: channel, DCC_User: author, const params[])
 	return 1;
 }
 
-DISCORD:omakeadmin(DCC_Channel: channel, DCC_User: author, const params[])
+/*DISCORD:omakeadmin(DCC_Channel: channel, DCC_User: author, const params[])
 {
 	if(DCC_FindChannelByName(CHAN_LEADSTAFF) != channel)
         return 1;
@@ -1406,7 +1406,7 @@ DISCORD:ochangepin(DCC_Channel: channel, DCC_User: author, const params[])
 	}
 	DCC_SendChannelMessage(channel, "**[USAGE]** ochangepin [full player name] [pin]");
 	return 1;
-}
+}*/
 
 public OnDiscordCommandPerformed(DCC_Channel: channel, DCC_User: author, bool: success) {
 
