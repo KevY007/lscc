@@ -58452,7 +58452,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 					}
 				}
 			}
-			case 1:
+			case 1: // ranks
 			{
 				uses--;
 				switch(value)
@@ -58484,7 +58484,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 					}					
 				}
 			}
-			case 2:
+			case 2: // namechanges
 			{
 				if(value > 0)
 				{
@@ -58498,7 +58498,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 					// ERROR 1 = namechanges value is invalid (equals 0 or below 0), database error while generating the code.
 				}
 			}
-			case 3:
+			case 3: // tokens
 			{
 				if(value > 0)
 				{
@@ -58524,6 +58524,61 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 				{
 					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error occured while receiving the score, contact an administrator. (ERROR: 3)");
 					// ERROR 3 = tokens value is invalid (equals 0 or below 0), database error while generating the code.
+				}
+			}
+			case 5: // Upgrades
+			{
+				uses--;
+				switch (value)
+				{
+					case 1: // Bronze -> Silver
+					{
+						if (PlayerInfo[playerid][Donator] != 1)
+						{
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be Bronze Donator to use this code.");
+							cache_delete(codeCache);
+							return 1;
+						}
+
+						PlayerInfo[playerid][Donator] = 2;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and upgraded from %s to %s.", DonatorRankColor(1), DonatorRankColor(2));
+					}
+					case 2: // Silver -> Gold
+					{
+						if (PlayerInfo[playerid][Donator] != 2)
+						{
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be Silver Donator to use this code.");
+							cache_delete(codeCache);
+							return 1;
+						}
+
+						PlayerInfo[playerid][Donator] = 3;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and upgraded from %s to %s.", DonatorRankColor(2), DonatorRankColor(3));
+					}
+					case 3: // Gold -> Platinum
+					{
+						if (PlayerInfo[playerid][Donator] != 3)
+						{
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be Gold Donator to use this code.");
+							cache_delete(codeCache);
+							return 1;
+						}
+
+						PlayerInfo[playerid][Donator] = 4;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and upgraded from %s to %s.", DonatorRankColor(3), DonatorRankColor(4));
+					}
+					case 4:
+					{
+						if (PlayerInfo[playerid][Donator] != 4)
+						{
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be Platinum Donator to use this code.");
+							cache_delete(codeCache);
+							return 1;
+						}
+
+						PlayerInfo[playerid][Donator] = 5;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and upgraded from %s to %s.", DonatorRankColor(4), DonatorRankColor(5));
+					}
 				}
 			}
 		}
