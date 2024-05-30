@@ -49,10 +49,5 @@ scriptfiles/Server.ini
 gamemodes/CopChase.zip
 Bots/RakSAMPClient.log
 dependencies.7z
-.vs/ProjectSettings.json
-.vs/lscc/v16/.suo
-.vs/slnx.sqlite
-.vs/lscc/v16/.suo
-.vs/slnx.sqlite
-.vs/lscc/v16/.suo
+.vs
 gamemodes/screenlog.0
