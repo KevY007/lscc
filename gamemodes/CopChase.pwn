@@ -52502,6 +52502,9 @@ CMD:answer(playerid, const params[])
 		SendClientMessageToAllEx(0x00A2FFFF, "ANSWER:{ffffff} %s", quizAnswer);
 		SendClientMessageToAllEx(0x00C100FF, "WINNER:{ffffff} %s", PlayerName(playerid));
 		SendClientMessageToAll(-1, "");
+		
+		SendClientMessageEx(playerid, 0xB3FF00FF, "[!]{FFFFFF} You received 250 tokens for correctly answering the quiz!");
+		GivePlayerTokens(playerid, 250);
 
 		QuizInProgress = false;
 		quizHostID = INVALID_PLAYER_ID;
