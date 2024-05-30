@@ -13446,6 +13446,7 @@ public OnGameModeInit()
 
 	#if defined dcconnector_included
 	//SetTimer("discordBotActivity", 60000, false);
+	//DCC_SetBotPresenceStatus(ONLINE);
 	SendDCByName(CHAN_STAFF, "***Server is starting. Version: %s***", SCRIPT_VERSION);
 	#endif
 	SetNameTagDrawDistance(30.0);
@@ -58442,18 +58443,21 @@ CMD:redeem(playerid, const parmas[])
 
 Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 {
-	if(!response)	return 1;
-	
-	if(strlen(inputtext) > 20)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error, code maximum length is 20 characters.");
-	
+	if(!response) return 1;
+
+	if(strlen(inputtext) > 20) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error, code maximum length is 20 characters.");
+
 	new redeem[68];
 
-	if(strcmp(inputtext, "TRIAL", true) == 0){ // Trial Donator 
-		if(PlayerInfo[playerid][Donator] >= 4){ 
+	if(strcmp(inputtext, "TRIAL", true) == 0)
+	{
+		if(PlayerInfo[playerid][Donator] >= 4)
+		{
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are already Platinum Donator or higher! No need for you to use this trial.");
 			return 1;
 		}
-		if(PlayerInfo[playerid][DonatorTrialActive] > 0){ 
+		if(PlayerInfo[playerid][DonatorTrialActive] > 0)
+		{
 			SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, you already activated 1-hour free donator trial!");
 			SendClientMessageEx(playerid, COLOR_YELLOW, "[>]{ffffff} Liked the perks of a donator rank? Consider buying donator!");
 			SendClientMessageEx(playerid, COLOR_YELLOW, "[>]{ffffff} Purchased donator ranks are {ffff00}PERMANENT{ffffff}!");
@@ -58498,7 +58502,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 				switch(value)
 				{
 					case 0: // Bronze Donator bundle
-					{					
+					{
 						PlayerInfo[playerid][DonatorBeforeTrial] = 0;
 						PlayerInfo[playerid][Donator] = 1;
 						PlayerInfo[playerid][Tokens] += 1000;
@@ -58570,7 +58574,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 					{
 						PlayerInfo[playerid][Donator] = 5;
 						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and received %s.", DonatorRankColor(5));
-					}					
+					}
 				}
 			}
 			case 2: // namechanges
@@ -58684,7 +58688,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 		}
 		cache_delete(codeCache);
 
-		new redeemLogsCache[128];
+		new redeemLogsCache[256];
 
 		mysql_format(Database, redeemLogsCache, sizeof(redeemLogsCache), 
 			"INSERT INTO `logs_codeRedeem` (`LogMessage`, `RewardType`, `RewardValue`, `UsesLeft`) VALUES ('%e used the code %e', %d, %d, %d)", 
@@ -58693,6 +58697,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 	}
 	return 1;
 }
+
 
 
 bool:IsPlayerInRobInterior(playerid)
