@@ -70,6 +70,7 @@
 //#include <mapandreas>
 //#include <FCNPC>
 
+#include <actor_plus>
 #include <tick-difference>
 #include <sscanf2>
 #include <YSI\y_iterate>
