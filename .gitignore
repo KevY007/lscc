@@ -2,7 +2,7 @@
 # Package only files
 #
 
-# Compiled Bytecode, precompiled output and assembly
+# Compiled Bytecode, precompiled output and assemblyf
 *.amx
 *.lst
 *.asm
