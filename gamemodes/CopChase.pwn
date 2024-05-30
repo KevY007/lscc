@@ -36046,7 +36046,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 		}
 		// secret damage decrease for noobs if they are getting drive-by'd
-		if(PlayerInfo[damagedid][Score] < 200)	damage = damage * 0.6;
+		// if(PlayerInfo[damagedid][Score] < 200)	damage = damage * 0.6;
 
 		new Float: penetrationDmg = penetration / 100.0 * damage;
 		// penetration damage = the damage to health;
