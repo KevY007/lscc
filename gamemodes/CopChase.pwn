@@ -13279,19 +13279,15 @@ public OnGameModeInit()
 	SetTimer("VC_OneSecond", 1000, true);
 	InitializeViceCityMap();
 	#endif
-	printf("5");
 
 	CustomEventStatus = 0;
 	Iter_Clear(CustomEventPlayers);
-	printf("6");
 
 	PablosEventStarted = false;
 	HideAllLabels = false;
 	RoundCount = 0;
-	printf("7");
 
 	//ResetAllTrainRobs();
-	printf("8");
 	// FCNPC STUFF
 	//TrainDriverVehicles[0] = AddStaticVehicleEx(537, 1462.0745, 2630.8787, 10.8203, 270.0, -1, -1, 0); // freight
 	//TrainDriverVehicles[1] = AddStaticVehicleEx(537, -1942.7950, 168.4164, 27.0006, 270.0, -1, -1, 0); // freight
@@ -13299,10 +13295,8 @@ public OnGameModeInit()
 	//TrainDriverNPCs[0] = FCNPC_Create("[NPC]_RotX");
 	//TrainDriverNPCs[1] = FCNPC_Create("[NPC]_tw1tch");
 	//TrainDriverNPCs[2] = FCNPC_Create("[NPC]_CodeName420");
-	printf("9");
 
 	//SetTimer("SetTrainObjects", 10000, false);
-	printf("10");
 
 	/*for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
 		printf("loop %d", traindriver);
@@ -13350,14 +13344,12 @@ public OnGameModeInit()
 	}
 	*/
 
-	printf("11");
 	//PilotVehicles[0] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
 	//PilotVehicles[1] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
 	//PilotVehicles[2] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
 	//PilotNPCs[0] = FCNPC_Create("[NPC]_KevY");
 	//PilotNPCs[1] = FCNPC_Create("[NPC]_HB");
 	//PilotNPCs[2] = FCNPC_Create("[NPC]_unbelievable_10");
-	printf("12");
 
 	/*
 	for(new pilot = 0; pilot < MAX_STANDARD_NPC_PILOTS; pilot++) {
@@ -13380,7 +13372,6 @@ public OnGameModeInit()
 	*/
 	// FCNPC STUFF END
 
-	printf("13");
 
 	#if defined PROFILER_PROFILER_INC
 	Profiler_Start();
@@ -13388,17 +13379,14 @@ public OnGameModeInit()
 	ServerRestart = false;
 	ExperimentalDamageShit = false;
 
-	printf("14");
 	ShotTagPercentage = 60.0;
 
 	FirstKiller = -1;	
-	printf("15");
 
 	if(ChristmasTime == false)	ActiveLobbyMap = random(sizeof(LobbySpawns)-1);
 	else	ActiveLobbyMap = 4;
 	LobbyMapTimer = 3;
 
-	printf("16");
 	for(new i = 0 ; i < MAX_WARS ; i++)
 	{
 		ClanWarOn[i] = false;
@@ -13407,7 +13395,6 @@ public OnGameModeInit()
 		CURRENT_WAR_MAP[i] = 0; // idenfitying which random map is being played, for /addtowar and shit
 		WAR_ROUND_TIME[i] = 5; // can be selected (in minutes) how much each round lasts		
 	}
-	printf("17");
 
 	SetTimer("HourUpdateTimer", 3600000, true);
 
@@ -13422,14 +13409,12 @@ public OnGameModeInit()
 	HealthArmourAC_Enabled = true;
 	ClearVoteKick(4);
 
-	printf("18");
 	RandomHostnamesEnabled = true;
 	YoutuberStartEvent = true;
 
 	longerCopChase = false;
 
 	SetTimer("MinuteUpdateTimer", 60000, true);
-	printf("19");
 
 	SetTimer("LotteryTimer", 300000, true);
 	LotteryNumber = -1;
@@ -13445,13 +13430,11 @@ public OnGameModeInit()
 
 	ResetSFGates();
 	ClearReports();
-	printf("21");
 
 	VoteInProgress = false;
 	VoteStartedBy = INVALID_PLAYER_ID;
 	YesVotes = 0;
 	NoVotes = 0;
-	printf("22");
 
 	FugitivePercentage = 40.0;
 	EventFugitivePercentage = 50.0;
@@ -13460,24 +13443,19 @@ public OnGameModeInit()
 	dakarvrata = CreateDynamicObject(2634, 412.052856, 2533.540527, 19.192669, 0.0000, 0.0000, 91.1003, -1, -1, -1, 200.0);
 	dakarograda1 = CreateDynamicObject(982, 378.345764, 2489.771484, 16.167931, 0.0000, 0.0000, 359.1406, -1, -1, -1, 200.0);
 	dakarograda2 = CreateDynamicObject(982, 378.744781, 2515.375977, 16.184555, 0.0000, 0.0000, 359.1406, -1, -1, -1, 200.0);*/
-
+	DCC_SetBotActivity("Keeping you and others safe.");
 	#if defined dcconnector_included
 	SendDCByName(CHAN_STAFF, "***Server is starting. Version: %s***", SCRIPT_VERSION);
-	DCC_SetBotActivity("Keeping you and others safe.");
 	#endif
-	printf("23");
-
 	SetNameTagDrawDistance(30.0);
 
 	Streamer_SetMaxItems(STREAMER_TYPE_OBJECT, -1);
 	Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, 1500, -1);
 	
-	printf("24");
 	AntiDeAMX();
 	SetGameModeText("Nigga why'd you steal?");
 	SendRconCommand("meatspin.com");
 	
-	printf("25");
 	#if defined IP_PROTECTION
 	new
 		ip[16];
@@ -13491,7 +13469,6 @@ public OnGameModeInit()
 	}
 	#endif
 	
-	printf("26");
     if(Database == MYSQL_INVALID_HANDLE || mysql_errno(Database) != 0)
     {
         print("\n------------------------------------------");
@@ -13503,20 +13480,17 @@ public OnGameModeInit()
 		return 1;
     }
 
-	printf("27");
    	LoadTeleports();
 	LoadGameMaps();
 	LoadClans();
 	LoadWeaponDamages();
 	LoadVehiclesInfo();
 	mysql_tquery(Database, "SELECT * FROM `QuestData`", "OnLoadQuests");
-	printf("28");
 
     ReloadServerOptions();
 	SendRconCommand("weburl "SCRIPT_WEBSITE);
 	SetGameModeText(SCRIPT_GMTEXT);
 
-	printf("29");
 	BlockGarages(.text="NO ENTRY");
 
 	ManualVehicleEngineAndLights();
@@ -13528,7 +13502,6 @@ public OnGameModeInit()
 	AdminSkinList = LoadModelSelectionMenu("Skins/AdminSkins.txt");
 	ShowPlayerMarkers(1);
 	DisableInteriorEnterExits();
-	printf("30");
 
 	GameModifier[HAPPY_HOURS] = true;
 
@@ -13596,7 +13569,6 @@ public OnGameModeInit()
     TextDrawColor(txtAnimTester,0xFFFFFFFF);
     TextDrawAlignment(txtAnimTester,3);
 
-	printf("31");
     Create3DTextLabel("Vinewood Bank\n/enter or press [H]", COLOR_GOLD, 1462.4130, -1010.6805, 26.8438, 50.0, 0, 1); // Front
     CreatePickup(1274, 23, 1462.4130, -1010.6805, 26.8438, 0);
     Create3DTextLabel("Vinewood Bank\n/exit or press [H]", COLOR_GOLD, 1450.0000, -1001.0000, 1001.5500, 40.0, 23, 1);
@@ -13624,7 +13596,6 @@ public OnGameModeInit()
 
 	createParkourActors();
 
-	printf("32");
 	LobbyMVPLabel = Create3DTextLabel("{f200e6}LAST ROUND'S MVP:\n{ffffff}No one yet!\n{ffff00}69420 kills", COLOR_ME2, 1509.1080,-1072.2070,154.1753, 12.0, 1, 1);
 
 	new lscc_lobby_fix;
@@ -13684,7 +13655,6 @@ public OnGameModeInit()
 
 	PABLOS_Zone = GangZoneCreate(364.1100, -2693.3704, 997.4041,-2264.1599);
 
-	printf("33");
     for(new id = 0; id < MAX_PLAYERS; id++)
     {
     	PlayerInfo[id][hasShotTag] = Create3DTextLabel(" ", COLOR_GOLD, 0.0, 0.0, 999999.0, 125.0, 0, 1);
@@ -13713,7 +13683,6 @@ public OnGameModeInit()
 		adminPos[i][3] = -69613.0; // savep reseting
 	}
 
-	printf("34");
 	// Lobby blackboards with dynamic texts
 	LobbyAdminMSG = CreateDynamicObject(19482,1495.364,-1071.268,154.335,0.000,0.000,0.000,1,-1,-1,300.000,300.000);
 	SetDynamicObjectMaterialText(LobbyAdminMSG, 0, "{ffff33}MESSAGE FROM ADMIN:{ffffff}\n\nSenior admin or higher will be\nable to enter a message to be\nwritten here. Cool!", 130, "Segoe Keycaps", 25, 1, 0x00000000, 0x00000000, 1);
@@ -13829,7 +13798,6 @@ public OnGameModeInit()
 	TextDrawSetProportional(LSCCGameTD[3], 1);
 	TextDrawSetShadow(LSCCGameTD[3], 0);
 
-	printf("35");
 	CreateMappings();
 	CreateTutorialTextdraws();
 
@@ -13838,7 +13806,6 @@ public OnGameModeInit()
 
 	LogInstant("Misc", "Server", "%s Server has started. Version: %s", TimeDate(), SCRIPT_VERSION);
 
-	printf("36");
 	SetWeatherEx(1);
     SetWorldTimeEx(7);
 	
@@ -13854,7 +13821,6 @@ public OnGameModeInit()
 	}
 	UpdateLobbyLeaderboard();
 
-	printf("37");
 	// for winter shit, hope it works well :D
 	/*BalloonTime = 60;
 	SetTimer("MoveBalloonStart", 1000, true);
