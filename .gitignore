@@ -43,7 +43,6 @@ samp.ban
 #
 # Common files
 #
-
 *.sublime-workspace
 gamemodes/CopChase.amx
 scriptfiles/Server.ini
