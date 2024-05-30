@@ -142,7 +142,7 @@ stock GetVehicleModelSeatCount(modelid) {
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
-#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
+//#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
 #endif
 
 #include "textdraws\tutorialTDs.pwn"
@@ -9233,7 +9233,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	if(!IsPlayerConnected(playerid)) return 1;
 
     new 	
-		string[128], countryName[64], cityName[64], bool:isProxy, bool:isHosting, theISP[64];
+		string[128], countryName[64], cityName[64], /*bool:isProxy, bool:isHosting,*/ theISP[64];
 
 	if(!strcmp(PlayerInfo[playerid][IP], "192.168.", false, 8) || !strcmp(PlayerInfo[playerid][IP], "127.0.0", false, 6) 
 		|| !strcmp(PlayerInfo[playerid][IP], "255.255.255", false, 8)) return 1;
@@ -9259,8 +9259,8 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		{
 			XML_GetXPathString(xml, "query/country", countryName);
 			XML_GetXPathString(xml, "query/city", cityName);
-			isHosting = XML_GetXPathBool(xml, "query/hosting");
-			isProxy = XML_GetXPathBool(xml, "query/proxy");
+			//isHosting = XML_GetXPathBool(xml, "query/hosting");
+			//isProxy = XML_GetXPathBool(xml, "query/proxy");
 			XML_GetXPathString(xml, "query/isp", theISP);
 
 			//printf("IS HOSTING: %s", (isHosting == false ? "yes" : "no"));
@@ -9311,7 +9311,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	}
 	IsPlayerTurk[playerid] = false;
 	IsPlayerRussian[playerid] = false;
-	if(ProxyCheck == 1)
+	/*if(ProxyCheck == 1)
 	{
 		if(!isProxy || !isHosting)
 		{
@@ -9323,7 +9323,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 			SendAdminMessage(sprintf("%s tried to join with a VPN, they have been kicked!", PlayerName(playerid, true)));
 			Kick(playerid);			
 		}
-	}
+	}*/
 
 	/*if(!strcmp("Turkey", PlayerInfo[playerid][Country]))
 	{ 
@@ -18879,7 +18879,7 @@ public PROXYCHECK_HTTPREQUEST(playerid, response_code, data[])
 			//NewLog("ISP", PlayerName(playerid), PlayerInfo[playerid][ISP], "Connected from ISP: %s", PlayerInfo[playerid][ISP]);
 		}
 	}
-	/*if(strfind(data, "\"city\": \"", true) != -1)
+	if(strfind(data, "\"city\": \"", true) != -1)
 	{
 		new tempString[128];
 		find = strfind(data, "\"city\": \"", true);
@@ -18904,7 +18904,7 @@ public PROXYCHECK_HTTPREQUEST(playerid, response_code, data[])
 			tempString[endFind] = '\0';
 			format(PlayerInfo[playerid][Country], 64, "%s", tempString);
 		}
-	}*/
+	}
 
 	if(strfind(data, "\"proxy\": \"yes\"", true) != -1)
 	{ // proxy : yes is found aka they are proxy.
@@ -18918,7 +18918,20 @@ public PROXYCHECK_HTTPREQUEST(playerid, response_code, data[])
 	}
 	else
 	{ // no proxy..
-		
+		if(PlayerInfo[playerid][Anonymous] == false)
+		{
+			foreach(new p : Player)
+			{
+				if(PlayerInfo[p][Admin])
+				{
+					if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false)) && 
+					!Iter_Contains(Bots, playerid) && (strcmp(PlayerInfo[playerid][Country], "Pakistan") || strcmp(PlayerInfo[playerid][Country], "Turkey") ))
+					{
+						SendClientMessageEx(p, COLOR_WHITE, "{CCE6E6}[JOIN] %s has joined from %s, %s.", PlayerName(playerid, true), PlayerInfo[playerid][City], PlayerInfo[playerid][Country]);
+					}
+				}
+			}
+		}
 	}
     return 1;
 }
@@ -26565,14 +26578,14 @@ public OnPlayerLogin(playerid)
 	{
 		if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false)))
 		{
-			foreach(new p : Player)
+			/*foreach(new p : Player)
 			{
 				if(PlayerInfo[p][Admin] < 1)
 				{
 					SendClientMessageEx(p, COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
 				}
-			}
-			//SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
+			}*/
+			SendClientMessageToAllEx(COLOR_WHITE, sprintf("{CCE6E6}[JOIN] %s has joined the server.", PlayerNameEx(playerid, true)));
 		}
 	}
 	
@@ -54940,8 +54953,8 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{ffffff} Added {FFFF00}FLASHBANG{FFFFFF} for cops, so they can flashbang before entering the interior.\n");
-	strcat(update, "{00FF00}[+]{ffffff} A leaderboard to see who owns the most tokens and then beg them. (/top)\n");
+	strcat(update, "{00FF00}[+]{ffffff} You automatically receive tokens after answering a (/quiz).\n");
+	strcat(update, "{00FF00}[+]{ffffff} MVP Actor skin changes now according to the last round MVP skin.\n");
 	strcat(update, "{00FF00}[+]{ffffff} All parkour maps are now combined in one command (/parkours), stating their difficulty and also player records-..\n");
 	strcat(update, "-.. with actors presenting their nicknames and record time in lobby map ID 0.");
 	strcat(update, "{00FF00}[+]{ffffff} Parkour maps now have a checkpoint and rewards when you win them, depending on difficulty.\n");
