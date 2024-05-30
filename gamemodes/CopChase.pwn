@@ -629,7 +629,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.8.2-R3"
+#define SCRIPT_VERSION             			"5.8.2-R4"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.com"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -54955,11 +54955,9 @@ CMD:update(playerid)
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
 	strcat(update, "{00FF00}[+]{ffffff} You automatically receive tokens after answering a (/quiz).\n");
 	strcat(update, "{00FF00}[+]{ffffff} MVP Actor skin changes now according to the last round MVP skin.\n");
-	strcat(update, "{00FF00}[+]{ffffff} All parkour maps are now combined in one command (/parkours), stating their difficulty and also player records-..\n");
-	strcat(update, "-.. with actors presenting their nicknames and record time in lobby map ID 0.");
-	strcat(update, "{00FF00}[+]{ffffff} Parkour maps now have a checkpoint and rewards when you win them, depending on difficulty.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue with the transactions of namechanges logs.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue when players fall off parkour map, they won't automatically respawn.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Adjusted the weapon damages, should be perfect now.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue when some players wouldn't receive their loadout.\n");
+	strcat(update, "{FF0000}[-]{ffffff} Removed old debug messages.\n");
 
 
 	if(PlayerInfo[playerid][Admin] > 0)
