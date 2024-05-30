@@ -13443,8 +13443,9 @@ public OnGameModeInit()
 	dakarvrata = CreateDynamicObject(2634, 412.052856, 2533.540527, 19.192669, 0.0000, 0.0000, 91.1003, -1, -1, -1, 200.0);
 	dakarograda1 = CreateDynamicObject(982, 378.345764, 2489.771484, 16.167931, 0.0000, 0.0000, 359.1406, -1, -1, -1, 200.0);
 	dakarograda2 = CreateDynamicObject(982, 378.744781, 2515.375977, 16.184555, 0.0000, 0.0000, 359.1406, -1, -1, -1, 200.0);*/
-	DCC_SetBotActivity("Keeping you and others safe.");
+
 	#if defined dcconnector_included
+	//SetTimer("discordBotActivity", 60000, false);
 	SendDCByName(CHAN_STAFF, "***Server is starting. Version: %s***", SCRIPT_VERSION);
 	#endif
 	SetNameTagDrawDistance(30.0);
@@ -14001,6 +14002,12 @@ UpdateLobbyLeaderboard()
 
 forward public ExitGamemode();
 public ExitGamemode() return SendRconCommand("exit");
+
+/*forward public discordBotActivity();
+public discordBotActivity()
+{
+	return DCC_SetBotActivity("Keeping you and others safe.");
+}*/
 
 CMD:get(playerid, const params[]) return cmd_bring(playerid, params);
 CMD:tphere(playerid, const params[]) return cmd_bring(playerid, params);
@@ -58362,7 +58369,7 @@ ShowRedeemLogsDialog(playerid, page)
 {
     new aQuery[256];
     new offset = page * 10;
-    mysql_format(Database, aQuery, sizeof(aQuery), "SELECT * FROM `redeemLogs` ORDER BY `LogTime` DESC LIMIT 10 OFFSET %d", offset);
+    mysql_format(Database, aQuery, sizeof(aQuery), "SELECT * FROM `logs_codeRedeem` ORDER BY `LogTime` DESC LIMIT 10 OFFSET %d", offset);
     new Cache: cache = mysql_query(Database, aQuery);
 
     new string[2048];
@@ -58383,6 +58390,12 @@ ShowRedeemLogsDialog(playerid, page)
             strcat(string, sprintf("{FFFFFF}%d\t%s\t{578f8e}%s\n", logID, logMessage, logTime));
         }
     }
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} No more logs can be found.");
+		cache_delete(cache);
+		return 1;
+	}
 
     cache_delete(cache);
 
@@ -58673,7 +58686,9 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 
 		new redeemLogsCache[128];
 
-		mysql_format(Database, redeemLogsCache, sizeof(redeemLogsCache), "INSERT INTO `redeemLogs` (`LogMessage`) VALUES ('%e used the code %e')", PlayerName(playerid), inputtext);
+		mysql_format(Database, redeemLogsCache, sizeof(redeemLogsCache), 
+			"INSERT INTO `logs_codeRedeem` (`LogMessage`, `RewardType`, `RewardValue`, `UsesLeft`) VALUES ('%e used the code %e', %d, %d, %d)", 
+			PlayerName(playerid), inputtext, type, value, uses);
 		mysql_tquery(Database, redeemLogsCache);
 	}
 	return 1;
