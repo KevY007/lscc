@@ -12802,7 +12802,7 @@ public InitializeViceCityMap()
 
             #if defined VICECITY_CUSTOM_TEXTURES
                  new ModelID = ipl_infos[i][modelID];
-                 #include "../vicecity/textures.inc"
+                 #include "../include/vicecity/textures.inc"
             #endif
 
             objectCreated++;
