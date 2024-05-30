@@ -18902,6 +18902,32 @@ public PROXYCHECK_HTTPREQUEST(playerid, response_code, data[])
 			//NewLog("ISP", PlayerName(playerid), PlayerInfo[playerid][ISP], "Connected from ISP: %s", PlayerInfo[playerid][ISP]);
 		}
 	}
+	/*if(strfind(data, "\"city\": \"", true) != -1)
+	{
+		new tempString[128];
+		find = strfind(data, "\"city\": \"", true);
+		new endFind = strfind(data[find + strlen("\"city\": \"")], "\"", true);
+
+		if(find != -1 && endFind != -1)
+		{
+			format(tempString, sizeof tempString, data[find + strlen("\"city\": \"")]);
+			tempString[endFind] = '\0';
+			format(PlayerInfo[playerid][City], 64, "%s", tempString);
+		}
+	}
+	if(strfind(data, "\"country\": \"", true) != -1)
+	{
+		new tempString[128];
+		find = strfind(data, "\"country\": \"", true);
+		new endFind = strfind(data[find + strlen("\"country\": \"")], "\"", true);
+
+		if(find != -1 && endFind != -1)
+		{
+			format(tempString, sizeof tempString, data[find + strlen("\"country\": \"")]);
+			tempString[endFind] = '\0';
+			format(PlayerInfo[playerid][Country], 64, "%s", tempString);
+		}
+	}*/
 
 	if(strfind(data, "\"proxy\": \"yes\"", true) != -1)
 	{ // proxy : yes is found aka they are proxy.
@@ -34220,6 +34246,7 @@ StopGame(reason)
 	if(MVP_kills > 0) 
 	{
 		Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
+		SetActorSkin(mvpdude, GetPlayerSkin(MVP_id));
 		SetTimerEx("ClearMVPTextdraws", 13500, false, "i", MVP_id);
 		PlayerInfo[MVP_id][MVPs]++;
 		PlayerInfo[MVP_id][Score] += 5;
@@ -43497,6 +43524,14 @@ GiveCopWeapons(c)
 								ShowInfoBox(c, "Stim Pistol", "You have a stim pistol, /reload to use it.", 3);
 							}
 						}
+					}
+					case 0:
+					{
+						GivePlayerWeapon(c, 25, 25 + extraDglShotAmmo);
+						GivePlayerWeapon(c, 24, 99 + extraDglShotAmmo);
+						GivePlayerWeapon(c, 31, 10 + extraRifleAmmo);
+
+						if(gameDriveby) driveGun = 31;
 					}
 					case 4:
 					{
@@ -58417,7 +58452,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 					}
 				}
 			}
-			case 1:
+			case 1: // ranks
 			{
 				uses--;
 				switch(value)
@@ -58449,7 +58484,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 					}					
 				}
 			}
-			case 2:
+			case 2: // namechanges
 			{
 				if(value > 0)
 				{
@@ -58463,7 +58498,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 					// ERROR 1 = namechanges value is invalid (equals 0 or below 0), database error while generating the code.
 				}
 			}
-			case 3:
+			case 3: // tokens
 			{
 				if(value > 0)
 				{
@@ -58489,6 +58524,61 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 				{
 					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error occured while receiving the score, contact an administrator. (ERROR: 3)");
 					// ERROR 3 = tokens value is invalid (equals 0 or below 0), database error while generating the code.
+				}
+			}
+			case 5: // Upgrades
+			{
+				uses--;
+				switch (value)
+				{
+					case 1: // Bronze -> Silver
+					{
+						if (PlayerInfo[playerid][Donator] != 1)
+						{
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be Bronze Donator to use this code.");
+							cache_delete(codeCache);
+							return 1;
+						}
+
+						PlayerInfo[playerid][Donator] = 2;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and upgraded from %s to %s.", DonatorRankColor(1), DonatorRankColor(2));
+					}
+					case 2: // Silver -> Gold
+					{
+						if (PlayerInfo[playerid][Donator] != 2)
+						{
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be Silver Donator to use this code.");
+							cache_delete(codeCache);
+							return 1;
+						}
+
+						PlayerInfo[playerid][Donator] = 3;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and upgraded from %s to %s.", DonatorRankColor(2), DonatorRankColor(3));
+					}
+					case 3: // Gold -> Platinum
+					{
+						if (PlayerInfo[playerid][Donator] != 3)
+						{
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be Gold Donator to use this code.");
+							cache_delete(codeCache);
+							return 1;
+						}
+
+						PlayerInfo[playerid][Donator] = 4;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and upgraded from %s to %s.", DonatorRankColor(3), DonatorRankColor(4));
+					}
+					case 4:
+					{
+						if (PlayerInfo[playerid][Donator] != 4)
+						{
+							SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be Platinum Donator to use this code.");
+							cache_delete(codeCache);
+							return 1;
+						}
+
+						PlayerInfo[playerid][Donator] = 5;
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and upgraded from %s to %s.", DonatorRankColor(4), DonatorRankColor(5));
+					}
 				}
 			}
 		}
