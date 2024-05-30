@@ -61521,7 +61521,6 @@ LoadPlayerStats(playerid)
 			NewLog("Anticheat", PlayerInfo[playerid][NameBeforeHide], "N/A", "Last GPCI does not match the current gpci. GPCI changer suspicion?");
 			SendAdminMessage(sprintf("[AC] %s has GPCI changer suspicion, last GPCI does not match current one.", PlayerName(playerid)), 1);
 			SendClientMessageEx(playerid, COLOR_ACMD, "[SERVER] GPCI changer or sobeit was detected while you are connecting, you cannot login until you remove them.");
-			return Kick(playerid);
 		}
 
 		if(cache_num_rows())
