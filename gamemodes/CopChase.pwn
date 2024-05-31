@@ -139,7 +139,7 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
 //#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
@@ -18283,7 +18283,7 @@ CMD:fakelsrppmfrom(playerid, const params[])
 	new fakeName[24], fakeId, msg[256];
 	if( sscanf ( params, "is[24]s[256]", fakeId, fakeName, msg)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakelsrppmfrom (fake id) (fake name) (message)");
 	
-	SendClientMessageEx(playerid, 0xEDD543FF, "(( PM from %s(ID:%d): %s ))", fakeName, fakeId, msg);
+	SendClientMessageEx(playerid, 0xEDD543FF, "(( PM from %s (ID:%d): %s ))", fakeName, fakeId, msg);
 	return 1;
 }
 CMD:fakelsrppmto(playerid, const params[])
@@ -18292,7 +18292,7 @@ CMD:fakelsrppmto(playerid, const params[])
 	new fakeName[24], fakeId, msg[256];
 	if( sscanf ( params, "is[24]s[256]", fakeId, fakeName, msg)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakelsrppmto (fake id) (fake name) (message)");
 	
-	SendClientMessageEx(playerid, 0xF6F16FFF, "(( PM sent to %s(ID:%d): %s ))", fakeName, fakeId, msg);
+	SendClientMessageEx(playerid, 0xF6F16FFF, "(( PM sent to %s (ID:%d): %s ))", fakeName, fakeId, msg);
 	return 1;
 }
 CMD:pm(playerid, const params[])
@@ -26153,8 +26153,10 @@ public UnfreezeForGame(playerid)
 
 public SendMSG()
 {
+	#if !defined TEST_SERVER
     new randMSG = random(sizeof(RandomMSG));
     SendClientMessageToAllEx(COLOR_LIGHTYELLOW, RandomMSG[randMSG]);
+	#endif
 }
 
 HideIntroTextdraws(playerid)
