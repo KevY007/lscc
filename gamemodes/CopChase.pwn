@@ -26156,6 +26156,8 @@ public SendMSG()
 	#if !defined TEST_SERVER
     new randMSG = random(sizeof(RandomMSG));
     SendClientMessageToAllEx(COLOR_LIGHTYELLOW, RandomMSG[randMSG]);
+	#else 
+	#pragma unused RandomMSG
 	#endif
 }
 
