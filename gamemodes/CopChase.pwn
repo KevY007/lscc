@@ -13307,9 +13307,7 @@ public OnGameModeInit()
 
 	#if defined SERVER_03DL
 	SetTimer("VC_OneSecond", 1000, true);
-		#if !defined TEST_SERVER
-		InitializeViceCityMap();
-		#endif
+	InitializeViceCityMap();
 	#endif
 
 	CustomEventStatus = 0;
@@ -35296,15 +35294,6 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 			if(tackleMode[issuerid] != true && weaponid != 0 && PlayerInfo[issuerid][UsingSTIMBullets] == false) GameTextForPlayer(issuerid, "~r~ No deathmatching!", 1500, 6);
 			return 1;
 		}
-		else if(PlayerInfo[issuerid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[issuerid][hasShot])
-		{
-			if(PlayerInfo[issuerid][inGame])
-			{
-				// making sure shooter gets shot tag
-				SetPlayerShot(issuerid, "Shots fired");
-				return 1;
-			}
-		}
     }
     return 0;
 }
@@ -37485,16 +37474,6 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	if(weaponid < 22 || weaponid > 38) return 0;
 
 	if(weaponid == 49 || weaponid == 50)	return 0;
-	printf("0 shot");
-	if(hittype == BULLET_HIT_TYPE_NONE || hittype == BULLET_HIT_TYPE_PLAYER || hittype == BULLET_HIT_TYPE_VEHICLE || BULLET_HIT_TYPE_OBJECT)
-	{
-		printf("1 shot");
-		if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2 && weaponid > 0)
-		{
-			printf("2 shot");
-			SetPlayerShot(playerid, "Shots fired");
-		}
-	}
 
 	if(!PlayerHasWeapon(playerid, weaponid) && 
 		!(gettime() - PlayerInfo[playerid][PauseWeaponAC] < 4 && PlayerInfo[playerid][PauseWeaponAC] != 0) && 
@@ -37504,96 +37483,6 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	
 
 	if(PlayerInfo[playerid][LoggedIn] == false || weaponid == 0) return Kick(playerid);
-
-	printf("before hit veh");
-	if(hittype == BULLET_HIT_TYPE_VEHICLE) // no dmg to teammates vehicles
-	{
-		printf("veh shot 1");
-		if(PlayerInfo[playerid][inGame]) 
-		{
-			printf("veh shot 2");
-			if(PlayerInfo[playerid][currentTeam] == vehicleTeam[hitid])
-			{
-				printf("veh shot 3");
-				foreach(new i : Player)
-				{
-					if(PlayerInfo[i][currentTeam] == PlayerInfo[playerid][currentTeam])
-					{
-						if(IsPlayerInAnyVehicle(i))
-						{
-							if(IsPlayerInVehicle(i, hitid))
-							{
-								printf("veh shot 4");
-								GameTextForPlayer(playerid, "~r~No deathmatching! [4]", 1500, 6);
-								if(PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot])	SetPlayerShot(playerid, "Shots fired");
-								return 0;
-							}
-						}
-					}
-					else
-					{
-						if(PlayerInfo[i][currentTeam] == 1 && IsPlayerInVehicle(i, hitid))
-						{
-							printf("no shot 1");
-							if(PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot])	SetPlayerShot(playerid, "Shots fired");
-						}
-						else if(PlayerInfo[i][currentTeam] == 2 && IsPlayerInVehicle(i, hitid))
-						{
-							printf("no shot 2");
-							if(!PlayerInfo[i][hasShot])	
-							{
-								printf("no shot 3");
-								GameTextForPlayer(playerid, "~r~No deathmatching! [5]", 1500, 6);
-								if(PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot])	SetPlayerShot(playerid, "Shots fired");
-								return 0;
-							}
-						}
-					}
-				}
-			}
-			else
-			{
-				print("tracker 1");
-				if(Tracker[playerid] == true)
-				{
-					print("tracker 2");
-					if(vehicleTeam[hitid] == 2)
-					{
-						print("tracker 3");
-						if(TrackedCar[hitid] == false)
-						{
-							print("tracker 4");
-							if(TrackerBullets[playerid] > 0)
-							{
-								print("tracker 5");
-								if(weaponid == 33) TrackerBullets[playerid]--;
-								if(TrackerBullets[playerid] <= 0) cmd_tracker(playerid);
-
-								new engine, lights, alarm, doors, bonnet, boot, objective;
-								GetVehicleParamsEx(hitid,engine,lights,alarm,doors,bonnet,boot,objective);
-								SetVehicleParamsEx(hitid, engine, lights, alarm, doors, bonnet, boot, true);
-								TrackedCar[hitid] = true;
-
-								foreach(new f : Fugitives)
-								{
-									if(IsPlayerInVehicle(f, hitid))
-									{ 
-										ShowPlayerOnMap(f); 
-										GameTextForPlayer(f, "~y~~h~Your car is being tracked!", 4000, 4); 
-										SendClientMessageEx(f, COLOR_GREEN, "TIP:{ffffff} You can disable the tracker using the {ffff00}/jammer{ffffff}.");
-									}
-								}
-								print("tracker 6");
-
-								GameTextForPlayer(playerid, "~b~~h~Tracker successfully deployed!", 4000, 4);
-							}
-						}
-					}
-					return 0;
-				}
-			}
-		}
-	}
 
 	if(hittype == BULLET_HIT_TYPE_PLAYER)
 	{
@@ -38053,6 +37942,39 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			GameTextForPlayer(playerid, "~r~It had no effect.", 1500, 6);
 			return 0;
 		}
+
+		if(Tracker[playerid] == true)
+		{
+			if(vehicleTeam[hitid] == 2)
+			{
+				if(TrackedCar[hitid] == false)
+				{
+					if(TrackerBullets[playerid] > 0)
+					{
+						if(weaponid == 33) TrackerBullets[playerid]--;
+						if(TrackerBullets[playerid] <= 0) cmd_tracker(playerid);
+
+						new engine, lights, alarm, doors, bonnet, boot, objective;
+						GetVehicleParamsEx(hitid,engine,lights,alarm,doors,bonnet,boot,objective);
+						SetVehicleParamsEx(hitid, engine, lights, alarm, doors, bonnet, boot, true);
+						TrackedCar[hitid] = true;
+
+						foreach(new f : Fugitives)
+						{
+							if(IsPlayerInVehicle(f, hitid))
+							{ 
+								ShowPlayerOnMap(f); 
+								GameTextForPlayer(f, "~y~~h~Your car is being tracked!", 4000, 4); 
+								SendClientMessageEx(f, COLOR_GREEN, "TIP:{ffffff} You can disable the tracker using the {ffff00}/jammer{ffffff}.");
+							}
+						}
+
+						GameTextForPlayer(playerid, "~b~~h~Tracker successfully deployed!", 4000, 4);
+					}
+				}
+			}
+			return 0;
+		}
     }
 
 	if(GetVehicleModel(hitid) == 409 && gameMap == GMAP_PRESIDENT)
@@ -38077,7 +37999,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	    		foreach(new i : Player)
 	    		{
 	    			if(Iter_Contains(Fugitives, i) && PlayerInfo[i][inGame] && GetPlayerVehicleID(i) == hitid)
-	    			{ // wtf is this part
+	    			{
 	    				count++;
 	    				if(PlayerInfo[i][hasShot] == true && playerWounded[i] == 0)
 	    				{
@@ -38174,6 +38096,12 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			SendClientMessageEx(playerid, COLOR_RED, "You cannot shoot until Fugitives have fired first or 30 seconds into game have passed!");
 			return 0;
 		}
+	}
+
+
+	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2)
+	{
+		SetPlayerShot(playerid, "Shots fired");
 	}
 
 	if (IsPlayerInAnyVehicle(playerid))
