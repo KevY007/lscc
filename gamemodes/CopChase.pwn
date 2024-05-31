@@ -37482,12 +37482,6 @@ public HolsterSTIMPistol(playerid){
 
 public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ)
 {
-	#if defined TEST_SERVER
-	new string[144];
-    format(string, sizeof(string), "Weapon %i fired. hittype: %i   hitid: %i   pos: %f, %f, %f", weaponid, hittype, hitid, fX, fY, fZ);
-    SendClientMessage(playerid, -1, string);
-	#endif
-
 	if(weaponid < 22 || weaponid > 38) return 0;
 
 	if(weaponid == 49 || weaponid == 50)	return 0;
