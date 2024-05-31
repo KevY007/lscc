@@ -13276,8 +13276,10 @@ public OnGameModeInit()
 
 
 	#if defined SERVER_03DL
+	#if !defined TEST_SERVER
 	SetTimer("VC_OneSecond", 1000, true);
 	InitializeViceCityMap();
+	#endif
 	#endif
 
 	CustomEventStatus = 0;
