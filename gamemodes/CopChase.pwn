@@ -35221,6 +35221,15 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 			if(tackleMode[issuerid] != true && weaponid != 0 && PlayerInfo[issuerid][UsingSTIMBullets] == false) GameTextForPlayer(issuerid, "~r~ No deathmatching!", 1500, 6);
 			return 1;
 		}
+		else if(PlayerInfo[issuerid][currentTeam] == 2 && PlayerInfo[playerid][currentTeam] == 1 && !PlayerInfo[issuerid][hasShot])
+		{
+			if(PlayerInfo[issuerid][inGame])
+			{
+				// making sure shooter gets shot tag
+				SetPlayerShot(issuerid, "Shots fired");
+				return 1;
+			}
+		}
     }
     return 0;
 }
@@ -37402,6 +37411,12 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 	if(weaponid == 49 || weaponid == 50)	return 0;
 
+	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2)
+	{
+		printf("shots fired ", PlayerName(playerid)); // debug
+		SetPlayerShot(playerid, "Shots fired");
+	}
+
 	if(!PlayerHasWeapon(playerid, weaponid) && 
 		!(gettime() - PlayerInfo[playerid][PauseWeaponAC] < 4 && PlayerInfo[playerid][PauseWeaponAC] != 0) && 
 		AntiCheatTakeAction(playerid, false)) return 0;
@@ -37410,6 +37425,31 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	
 
 	if(PlayerInfo[playerid][LoggedIn] == false || weaponid == 0) return Kick(playerid);
+
+	if(hittype == BULLET_HIT_TYPE_VEHICLE) // no dmg to teammates vehicles
+	{
+		if(PlayerInfo[playerid][inGame]) 
+		{
+			if(PlayerInfo[playerid][currentTeam] == vehicleTeam[hitid])
+			{
+				foreach(new i : Player)
+				{
+					if(PlayerInfo[i][currentTeam] == PlayerInfo[playerid][currentTeam])
+					{
+						if(IsPlayerInAnyVehicle(i))
+						{
+							if(GetPlayerVehicleID(i) == hitid)
+							{
+								GameTextForPlayer(playerid, "~r~No deathmatching! [4]", 1500, 6);
+								if(PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot])	SetPlayerShot(playerid, "Shots fired");
+								return 0;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 
 	if(hittype == BULLET_HIT_TYPE_PLAYER)
 	{
@@ -37926,7 +37966,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 	    		foreach(new i : Player)
 	    		{
 	    			if(Iter_Contains(Fugitives, i) && PlayerInfo[i][inGame] && GetPlayerVehicleID(i) == hitid)
-	    			{
+	    			{ // wtf is this part
 	    				count++;
 	    				if(PlayerInfo[i][hasShot] == true && playerWounded[i] == 0)
 	    				{
@@ -38023,12 +38063,6 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			SendClientMessageEx(playerid, COLOR_RED, "You cannot shoot until Fugitives have fired first or 30 seconds into game have passed!");
 			return 0;
 		}
-	}
-
-
-	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2)
-	{
-		SetPlayerShot(playerid, "Shots fired");
 	}
 
 	if (IsPlayerInAnyVehicle(playerid))
