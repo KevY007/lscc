@@ -38074,7 +38074,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 		}
 
 		new vehicleid = GetPlayerVehicleID(playerid),
-			allowed = 0;
+			bool:allowed = false;
 
 		foreach(new p : Player)
 		{
@@ -38084,19 +38084,19 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 			// This is because cop cars usually have less passengers than fugitive cars.
 			if(GetPlayerVehicleID(p) == vehicleid && GetPlayerState(p) == PLAYER_STATE_DRIVER){
 				if(PlayerInfo[playerid][currentTeam] == 1){
-					allowed = 1;
+					allowed = true;
 					break;
 				}
 				else if(PlayerInfo[playerid][currentTeam] == 2){
 					if(playerWounded[p] < 1){
-						allowed = 1;
+						allowed = true;
 						break;
 					}
 				}
 			}
 		}
 		
-		if (allowed == 0)
+		if (allowed == false)
 		{
 			GameTextForPlayer(playerid, "~r~Don't driveby w/o driver!", 1500, 6);
 			SetPlayerArmedWeapon(playerid, 0);
