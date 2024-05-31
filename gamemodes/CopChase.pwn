@@ -138,7 +138,7 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
 //#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
@@ -13167,6 +13167,17 @@ bool:IsTrainRobGood(playerid){
 	return true;
 }
 
+recreateMVPDude(skin)
+{
+	DestroyActor(mvpdude);
+	mvpdude = CreateActor(skin, 1509.1080,-1072.2070,153.1653,359.4649);
+	SetActorVirtualWorld(mvpdude, 1);
+	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1); // he do be kinda vibin doe
+	ApplyActorAnimation(mvpdude, "MISC","Idle_Chat_02",4.1, 1, 1, 1, 1, 1);
+
+	return 1;
+}
+
 ResetCustomEvent(){
 	CustomEventSpawn[0] = 0.0;
 	CustomEventSpawn[1] = 0.0;
@@ -13175,6 +13186,7 @@ ResetCustomEvent(){
 	CustomEventStatus = 0;
 	Iter_Clear(CustomEventPlayers);
 }
+
 stock GetXYForScreenMap(Float:x, Float:y, &Float:rmap_x, &Float:rmap_y) {
 	rmap_x = SCREEN_MAP_MIN_X + ((positive(x) - 2981.0) / 10.6);
 	
@@ -34309,6 +34321,7 @@ StopGame(reason)
     }
 	if(MVP_kills > 0) 
 	{
+		recreateMVPDude(PlayerInfo[MVP_id][MVP_team == 1 ? CopSkin : FugitiveSkin]);
 		Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
 		SetTimerEx("ClearMVPTextdraws", 13500, false, "i", MVP_id);
 		PlayerInfo[MVP_id][MVPs]++;
