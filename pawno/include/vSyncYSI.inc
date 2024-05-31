@@ -23,8 +23,8 @@
 	#define isodd(%1)				((%1) & 1)
 #endif
 
-#if !defined strcpy
- 	#define strcpy(%0,%1) 			strcat((%0[0] = EOS, %0), %1)
+#if !defined strcopy
+ 	#define strcopy(%0,%1) 			strcat((%0[0] = EOS, %0), %1)
 #endif
 
 #if !defined RELEASED
@@ -660,7 +660,7 @@ stock vSync_CreateVehicle(modelid, Float:x, Float:y, Float:z, Float:rotation, co
 		vSync_gVehicleInternal[vehicleid - 1][vSync_Bullbars][0] = 0;
 		vSync_gVehicleInternal[vehicleid - 1][vSync_Bullbars][1] = 0;
 
-		strcpy(vSync_gVehicleInternal[vehicleid - 1][vSync_NumberP], "XYZSR998", MAX_VEHICLE_NUMBERPLATE);
+		strcopy(vSync_gVehicleInternal[vehicleid - 1][vSync_NumberP], "XYZSR998", MAX_VEHICLE_NUMBERPLATE);
 
 		CallLocalFunction("OnVehicleCreated", "i", vehicleid);
 	}
@@ -725,7 +725,7 @@ stock vSync_AddStaticVehicle(modelid, Float:x, Float:y, Float:z, Float:rotation,
 		vSync_gVehicleInternal[vehicleid - 1][vSync_Bullbars][0] = 0;
 		vSync_gVehicleInternal[vehicleid - 1][vSync_Bullbars][1] = 0;
 
-		strcpy(vSync_gVehicleInternal[vehicleid - 1][vSync_NumberP], "XYZSR998", MAX_VEHICLE_NUMBERPLATE);
+		strcopy(vSync_gVehicleInternal[vehicleid - 1][vSync_NumberP], "XYZSR998", MAX_VEHICLE_NUMBERPLATE);
 
 		CallLocalFunction("OnVehicleCreated", "i", vehicleid);
 	}
@@ -801,7 +801,7 @@ stock vSync_AddStaticVehicleEx(modelid, Float:x, Float:y, Float:z, Float:rotatio
 		vSync_gVehicleInternal[vehicleid - 1][vSync_Bullbars][0] = 0;
 		vSync_gVehicleInternal[vehicleid - 1][vSync_Bullbars][1] = 0;
 
-		strcpy(vSync_gVehicleInternal[vehicleid - 1][vSync_NumberP], "XYZSR998", MAX_VEHICLE_NUMBERPLATE);
+		strcopy(vSync_gVehicleInternal[vehicleid - 1][vSync_NumberP], "XYZSR998", MAX_VEHICLE_NUMBERPLATE);
 
 		CallLocalFunction("OnVehicleCreated", "i", vehicleid);
 	}
@@ -818,7 +818,7 @@ stock vSync_SetVehicleNumberPlate(vehicleid, const numberplate[])
 {
 	if(1 <= vehicleid <= MAX_VEHICLES)
 	{
-		strcpy(vSync_gVehicleInternal[vehicleid - 1][vSync_NumberP], numberplate, MAX_VEHICLE_NUMBERPLATE);
+		strcopy(vSync_gVehicleInternal[vehicleid - 1][vSync_NumberP], numberplate, MAX_VEHICLE_NUMBERPLATE);
 		return SetVehicleNumberPlate(vehicleid, numberplate);
 	}
 	return 0;
@@ -1255,7 +1255,7 @@ stock GetVehicleName(vehicleid, name[], len = sizeof(name))
 
 	if(400 <= modelid <= 611)
 	{
-		strcpy(name, vSync_VehicleInfo[modelid - 400][Name], len);
+		strcopy(name, vSync_VehicleInfo[modelid - 400][Name], len);
 	}
 	return strlen(name);
 }
@@ -1284,7 +1284,7 @@ stock GetVehicleNumberPlate(vehicleid, dest[], len = sizeof(dest))
 {
 	if(1 <= vehicleid <= MAX_VEHICLES)
 	{
-		strcpy(dest, vSync_gVehicleInternal[vehicleid - 1][vSync_NumberP], len);
+		strcopy(dest, vSync_gVehicleInternal[vehicleid - 1][vSync_NumberP], len);
 	}
 	return strlen(dest);
 }

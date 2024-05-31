@@ -70,7 +70,6 @@
 //#include <mapandreas>
 //#include <FCNPC>
 
-#include <actor_plus>
 #include <tick-difference>
 #include <sscanf2>
 #include <YSI\y_iterate>
@@ -13261,6 +13260,37 @@ CMD:carobj(playerid, const params[]){
 	return 1;
 }
 */
+
+forward LoadTeleportsTimer();
+forward LoadGameMapsTimer();
+forward LoadClansTimer();
+forward LoadWeaponDamagesTimer();
+forward LoadVehiclesInfoTimer();
+
+public LoadTeleportsTimer() {
+    LoadTeleports();
+    SetTimer("LoadGameMapsTimer", 1000, false); 
+}
+
+public LoadGameMapsTimer() {
+    LoadGameMaps();
+    SetTimer("LoadClansTimer", 1000, false); 
+}
+
+public LoadClansTimer() {
+    LoadClans();
+    SetTimer("LoadWeaponDamagesTimer", 1000, false); 
+}
+
+public LoadWeaponDamagesTimer() {
+    LoadWeaponDamages();
+    SetTimer("LoadVehiclesInfoTimer", 1000, false); 
+}
+
+public LoadVehiclesInfoTimer() {
+    LoadVehiclesInfo();
+}
+
 public OnGameModeInit()
 {
 	printf("1");
@@ -13276,12 +13306,10 @@ public OnGameModeInit()
 
 
 	#if defined SERVER_03DL
-	#if !defined TEST_SERVER
 	SetTimer("VC_OneSecond", 1000, true);
 		#if !defined TEST_SERVER
 		InitializeViceCityMap();
 		#endif
-	#endif
 	#endif
 
 	CustomEventStatus = 0;
@@ -13486,11 +13514,7 @@ public OnGameModeInit()
 		return 1;
     }
 
-   	LoadTeleports();
-	LoadGameMaps();
-	LoadClans();
-	LoadWeaponDamages();
-	LoadVehiclesInfo();
+   	SetTimer("LoadTeleportsTimer", 1000, false);
 	mysql_tquery(Database, "SELECT * FROM `QuestData`", "OnLoadQuests");
 
     ReloadServerOptions();
@@ -34288,7 +34312,6 @@ StopGame(reason)
 	if(MVP_kills > 0) 
 	{
 		Update3DTextLabelText(LobbyMVPLabel, COLOR_ME2, sprintf("{f200e6}LAST ROUND'S MVP:\n{ffffff}%s\n{ffff00}%d kills", PlayerName(MVP_id, true), MVP_kills));
-		SetActorSkin(mvpdude, GetPlayerSkin(MVP_id));
 		SetTimerEx("ClearMVPTextdraws", 13500, false, "i", MVP_id);
 		PlayerInfo[MVP_id][MVPs]++;
 		PlayerInfo[MVP_id][Score] += 5;
@@ -37459,14 +37482,22 @@ public HolsterSTIMPistol(playerid){
 
 public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY, Float:fZ)
 {
+	#if defined TEST_SERVER
+	new string[144];
+    format(string, sizeof(string), "Weapon %i fired. hittype: %i   hitid: %i   pos: %f, %f, %f", weaponid, hittype, hitid, fX, fY, fZ);
+    SendClientMessage(playerid, -1, string);
+	#endif
+
 	if(weaponid < 22 || weaponid > 38) return 0;
 
 	if(weaponid == 49 || weaponid == 50)	return 0;
-
+	printf("0 shot");
 	if(hittype == BULLET_HIT_TYPE_NONE || hittype == BULLET_HIT_TYPE_PLAYER || hittype == BULLET_HIT_TYPE_VEHICLE || BULLET_HIT_TYPE_OBJECT)
 	{
+		printf("1 shot");
 		if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][currentTeam] == 2 && weaponid > 0)
 		{
+			printf("2 shot");
 			SetPlayerShot(playerid, "Shots fired");
 		}
 	}
@@ -37480,12 +37511,16 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 	if(PlayerInfo[playerid][LoggedIn] == false || weaponid == 0) return Kick(playerid);
 
+	printf("before hit veh");
 	if(hittype == BULLET_HIT_TYPE_VEHICLE) // no dmg to teammates vehicles
 	{
+		printf("veh shot 1");
 		if(PlayerInfo[playerid][inGame]) 
 		{
+			printf("veh shot 2");
 			if(PlayerInfo[playerid][currentTeam] == vehicleTeam[hitid])
 			{
+				printf("veh shot 3");
 				foreach(new i : Player)
 				{
 					if(PlayerInfo[i][currentTeam] == PlayerInfo[playerid][currentTeam])
@@ -37494,6 +37529,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 						{
 							if(IsPlayerInVehicle(i, hitid))
 							{
+								printf("veh shot 4");
 								GameTextForPlayer(playerid, "~r~No deathmatching! [4]", 1500, 6);
 								if(PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot])	SetPlayerShot(playerid, "Shots fired");
 								return 0;
@@ -37504,12 +37540,15 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 					{
 						if(PlayerInfo[i][currentTeam] == 1 && IsPlayerInVehicle(i, hitid))
 						{
+							printf("no shot 1");
 							if(PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot])	SetPlayerShot(playerid, "Shots fired");
 						}
 						else if(PlayerInfo[i][currentTeam] == 2 && IsPlayerInVehicle(i, hitid))
 						{
+							printf("no shot 2");
 							if(!PlayerInfo[i][hasShot])	
 							{
+								printf("no shot 3");
 								GameTextForPlayer(playerid, "~r~No deathmatching! [5]", 1500, 6);
 								if(PlayerInfo[playerid][currentTeam] == 2 && !PlayerInfo[playerid][hasShot])	SetPlayerShot(playerid, "Shots fired");
 								return 0;
