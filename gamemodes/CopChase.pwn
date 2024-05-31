@@ -18250,7 +18250,51 @@ public BotRandomMessagePlayer(botid, playerid)
 // FF9900 -> admin color name
 // FFDC18 -> normal PM name from
 // FCF545 -> color when sending TO someone
-
+CMD:fakelsrpicmsg2(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	new msg[256];
+	if( sscanf ( params, "s[256]", msg)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakelsrpicmsg (fake name) (message)");
+	
+	SendClientMessageEx(playerid, 0xB3B3B3FF, "%s", msg);
+	return 1;
+}
+CMD:fakelsrpicmsg(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	new msg[256];
+	if( sscanf ( params, "s[256]", msg)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakelsrpicmsg (fake name) (message)");
+	
+	SendClientMessageEx(playerid, 0xF1F1F1FF, "%s", msg);
+	return 1;
+}
+CMD:fakelsrpad(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	new fakeId, msg[256];
+	if( sscanf ( params, "is[256]", fakeId, msg)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakelsrpad (fake number) (message)");
+	
+	SendClientMessageEx(playerid, 0x469E46FF, "[Advertisement] %s [PH: %d]", msg, fakeId);
+	return 1;
+}
+CMD:fakelsrppmfrom(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	new fakeName[24], fakeId, msg[256];
+	if( sscanf ( params, "is[24]s[256]", fakeId, fakeName, msg)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakelsrppmfrom (fake id) (fake name) (message)");
+	
+	SendClientMessageEx(playerid, 0xEDD543FF, "(( PM from %s(ID:%d): %s ))", fakeName, fakeId, msg);
+	return 1;
+}
+CMD:fakelsrppmto(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	new fakeName[24], fakeId, msg[256];
+	if( sscanf ( params, "is[24]s[256]", fakeId, fakeName, msg)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fakelsrppmto (fake id) (fake name) (message)");
+	
+	SendClientMessageEx(playerid, 0xF6F16FFF, "(( PM sent to %s(ID:%d): %s ))", fakeName, fakeId, msg);
+	return 1;
+}
 CMD:pm(playerid, const params[])
 {
     if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
