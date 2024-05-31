@@ -33015,19 +33015,23 @@ CMD:givecar(playerid, const params[])
 	if(!IsPlayerConnected(id)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Target is not connected.");
     if(PlayerInfo[id][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "That user is not logged in!");
 
+	new bool:isCopCar = false;
+
 	for(new index = 0; index < sizeof(buyCopCarArray); index++)
 	{
-	    if(carModel == buyCopCarArray[index]) 
+		if(carModel == buyCopCarArray[index]) 
 		{
+			isCopCar = true; // Mark as a valid cop car
 			if(HasUnlockedCar(id, buyCopCarArray[index]) == true) 
 			{
 				return SendClientMessageEx(playerid, COLOR_RED, "%s (%d) already has this vehicle!", PlayerName(id), id);
 			}
 		}
-		else
-		{
-			return SendClientMessageEx(playerid, COLOR_RED, "Vehicle is not available for cops! Police cars only are available!");
-		}
+	}
+
+	if(!isCopCar) // If no valid cop car was found
+	{
+		return SendClientMessageEx(playerid, COLOR_RED, "Vehicle is not available for cops! Police cars only are available!");
 	}
 	UnlockCarForPlayer(id, carModel);
 	SendAdminMessage(sprintf("%s has given a %s to %s (%d)", PlayerName(playerid), GetVehicleNameFromModelEx(carModel, 1), PlayerName(id), id));
