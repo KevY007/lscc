@@ -51,3 +51,9 @@ Bots/RakSAMPClient.log
 dependencies.7z
 .vs
 gamemodes/screenlog.0
+libmariadb.dll
+log-core.dll
+log-core2.dll
+samp-npc.exe
+samp-server.exe
+announce.exe
