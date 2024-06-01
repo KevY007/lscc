@@ -8,8 +8,12 @@ stock SendDCByName(const channel[], const messageText[], {Float, _}:...)
 	
 	va_format(formattedText, sizeof formattedText, messageText, va_start<2>);
 
-    new DCC_Channel: channelId = DCC_FindChannelByName(channel);
-    DCC_SendChannelMessage(channelId, formattedText);
+    //new DCC_Channel: channelId = DCC_FindChannelByName(channel);
+	new DCC_Channel: channel2 = DCC_FindChannelById("1245804142438645791");
+
+	
+    DCC_SendChannelMessage(channel2, formattedText);
+	
 	return 1;
 }
 

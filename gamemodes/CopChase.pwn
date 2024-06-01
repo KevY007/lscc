@@ -38402,6 +38402,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	DestroyDynamicPickup(MansionRoofEntryPickup);
 	DestroyDynamic3DTextLabel(MansionRoofEntryLabel);
 
+	// TBA: Clear only spectators that ware part of the copchase not admins or other people that ware spectating
 	ClearAllSpectators();
 	//ResetAllTrainRobs();
 
