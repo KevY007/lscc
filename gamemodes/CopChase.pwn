@@ -40110,7 +40110,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		}
 		PredictedTeam[i] = -1;
 
-		if(PlayerInfo[i][inGame] == false && warID[i] == -1)
+		if(PlayerInfo[i][inGame] == false && warID[i] == -1 && inDM[i] == -1 && inRace[i] == -1 && !PlayerInfo[i][InParkour] && !PlayerInfo[i][InFreeroam])
 		{
 			TogglePlayerControllable(i, true);
 		}
