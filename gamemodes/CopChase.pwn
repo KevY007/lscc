@@ -38567,7 +38567,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 	foreach(new i : Player)
 	{
 		IsRammingDoor[i] = -1;
-		if(warID[i] == -1 && inDM[i] == -1 && inRace[i] == -1)
+		if(warID[i] == -1 && inDM[i] == -1 && inRace[i] == -1 && PlayerInfo[i][AutoJoin])
 		{
 			TogglePlayerControllable(i, true);
 		}
@@ -50602,7 +50602,7 @@ ClearAllSpectators()
 {
 	foreach(new i : Player)
 	{
-		ClearSpectatorData(i);
+		if(PlayerInfo[i][AutoJoin] && PlayerInfo[i][Admin] < 1)	ClearSpectatorData(i);
 	}
 }
 SaveSpectatorData(playerid)
