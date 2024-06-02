@@ -7098,18 +7098,12 @@ new RandomMSG[][] =
 #if !defined SERVER_03DL
 new RandomHostnames[][] =
 {
-	"[0.3.7] Los Santos Copchase | RE-LAUNCHED!",
-	"[0.3.7] Los Santos Copchase | HAPPY HOUR 24/7",
-	"[0.3.7] Los Santos Copchase | DOUBLE TOKENS!",
 	"[0.3.7] Los Santos Copchase | discord.ls-cc.info"
 };
 #else
 new RandomHostnames[][] =
 {
-	"[0.3.DL] Los Santos Copchase | discord.ls-cc.com",
-	"[0.3.DL] Los Santos Copchase | HAPPY HOUR 24/7",
-	"[0.3.DL] Los Santos Copchase | DOUBLE TOKENS!",
-	"[0.3.DL] Los Santos Copchase | RE-LAUNCHED!"
+	"[0.3.DL] Los Santos Copchase | discord.ls-cc.com"
 };
 #endif
 
@@ -13541,8 +13535,6 @@ public OnGameModeInit()
 	AdminSkinList = LoadModelSelectionMenu("Skins/AdminSkins.txt");
 	ShowPlayerMarkers(1);
 	DisableInteriorEnterExits();
-
-	GameModifier[HAPPY_HOURS] = true;
 
  	SetTimer("UpdatePlayerVariables", 10000, true);
  	SetTimer("TimeUpdate", 15000, true);
