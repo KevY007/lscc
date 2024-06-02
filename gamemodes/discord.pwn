@@ -1,20 +1,37 @@
 #include <discord-cmd>
 
-#define CHAN_STAFF "samp-logs"
 
-stock SendDCByName(const channel[], const messageText[], {Float, _}:...)
+stock DCC_Channel:GetChannel(const name[])
+{
+	// Default Logs Channel
+    new DCC_Channel: channel = DCC_FindChannelById("1246898688937168947");
+
+    if (!strcmp(name, "commands", true)) {
+        channel = DCC_FindChannelById("1246898647182872597");
+    }
+
+    return channel;
+}
+
+stock DiscordLog(const messageText[], {Float, _}:...)
 {
 	new formattedText[256];
 	
-	va_format(formattedText, sizeof formattedText, messageText, va_start<2>);
-
-    //new DCC_Channel: channelId = DCC_FindChannelByName(channel);
-	new DCC_Channel: channel2 = DCC_FindChannelById("1245804142438645791");
-
+	va_format(formattedText, sizeof formattedText, messageText, va_start<1>);
 	
-    DCC_SendChannelMessage(channel2, formattedText);
+    DCC_SendChannelMessage(GetChannel("logs"), formattedText);
 	
 	return 1;
+}
+
+
+// TBA Permission Check and Channel Check
+public OnDiscordCommandAttempt(DCC_User:user, DCC_Channel:channel, cmdtext[]) {
+
+	// Check if channel is either logs or commands channel
+    if(channel != GetChannel("logs") && channel != GetChannel("commands")) return 0;
+
+    return 1;
 }
 
 DCMD:help(user, channel, params[])
