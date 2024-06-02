@@ -43,3 +43,4 @@ DCMD:help(user, channel, params[])
 
 	return 1;
 }
+
