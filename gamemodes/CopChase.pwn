@@ -2301,6 +2301,7 @@ enum ePlayerData
 	City[64],
 	UsingLauncher,
 	AutoLogin,
+	BoosterExpiryTimestamp,
 	DeathCamera,
 	DonatorTrialActive,
 	DonatorTrialExpiry,
@@ -2619,6 +2620,7 @@ GivePlayerTokens(playerid, tokens)
 	new amount = tokens;
 	if(PlayerInfo[playerid][Donator] >= 5) amount = (amount*2);
 	if(GameModifier[HAPPY_HOURS] == true) amount = (amount*2);
+	if(gettime() < PlayerInfo[playerid][BoosterExpiryTimestamp]) amount = (amount*2);
 
 	PlayerInfo[playerid][Tokens] += amount;
 
@@ -10714,9 +10716,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][SniperKills], PlayerInfo[playerid][BombKills]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SniperAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `FugitiveCarColor1` = %d, `FugitiveCarColor2` = %d, `MOTD` = 'N/A', \
-	`WeeklyKills` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
+	`WeeklyKills` = %d, `BoosterExpiryTimestamp` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SniperAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
-	PlayerInfo[playerid][WeeklyKills]);
+	PlayerInfo[playerid][WeeklyKills], PlayerInfo[playerid][BoosterExpiryTimestamp]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `DMSpectate` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d, `KillDistanceBest` = %f, `DonatorTrialExpiry` = %d, `DonatorBeforeTrial` = %d, `DonatorTrialActive` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
@@ -58796,6 +58798,23 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and upgraded from %s to %s.", DonatorRankColor(4), DonatorRankColor(5));
 					}
 				}
+			}
+			case 6: // Boosters
+			{
+				uses--;
+				if(PlayerInfo[playerid][BoosterExpiryTimestamp] == 0) PlayerInfo[playerid][BoosterExpiryTimestamp] = gettime();
+
+				new days, hours, minutes, seconds;
+				new secondsToAdd = (86400 * value);
+				PlayerInfo[playerid][BoosterExpiryTimestamp] += secondsToAdd;
+				StoDHMS(PlayerInfo[playerid][BoosterExpiryTimestamp], days, hours, minutes, seconds);
+				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and activated a %d-Day Booster.", value);
+				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Token Boost time remaining: %d days, %d hours, %d minutes, %d seconds.", days, hours, minutes, seconds);			
+			}
+			case 7: // Starter Pack
+			{
+				uses--;
+				// --- tba		
 			}
 		}
 		new codeQuery[128];
