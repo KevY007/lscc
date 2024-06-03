@@ -27808,6 +27808,68 @@ CMD:unban(playerid, const params[])
 	return 1;
 }
 
+UnverifyPlayer(playerid, namez[])
+{
+    new Query[256], Cache: cache;
+
+    mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+    cache = mysql_query(Database, Query);
+
+    if(cache_num_rows())
+    {
+        new name[MAX_PLAYER_NAME], accID, verified;
+        cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
+        cache_get_value_name_int(0, "ID", accID);
+        cache_get_value_name_int(0, "Verified", verified);
+        strreplace(name, "_", " ");
+
+        if(verified == 1)
+        {
+            if(GetPlayerIDFromName(namez) != INVALID_PLAYER_ID)
+            {
+                SendClientMessageEx(GetPlayerIDFromName(namez), COLOR_ACMD, "SERVER: You have been kicked due to unverification.");
+                SetTimerEx("KickPlayerEx", 500, false, "i", GetPlayerIDFromName(namez));
+                if(playerid != -1)	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} %s was online and has been kicked.", name);
+            }
+            mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `Verified` = 0 WHERE `ID` = %d", accID);
+            mysql_tquery(Database, Query);
+
+            if(playerid != -1)
+			{
+				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been unverified.", name, accID);
+            	SendAdminMessage(sprintf("Admin %s has unverified %s.", PlayerName(playerid, true), name));
+			}
+        }
+        else
+        {
+            if(playerid != -1)	SendClientMessageEx(playerid, COLOR_ACMD, "[!] %s is not verified already.", name);
+        }
+    }
+    else
+    {
+        SendClientMessageEx(playerid, COLOR_ACMD, "[!] Any account with that name was not found!");
+    }
+    cache_delete(cache);
+}
+
+CMD:unverify(playerid, const params[])
+{
+    if(PlayerInfo[playerid][Admin] < 6)
+    {
+        return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized to use this command.");
+    }
+
+    new namez[256];
+    if(!sscanf(params, "s[256]", namez))
+    {
+        UnverifyPlayer(playerid, namez);
+        return 1;
+    }
+    SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] unverify [full player name]");
+    return 1;
+}
+
+
 CMD:getip(playerid, const params[])
 {
     if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -31569,7 +31631,7 @@ ClanTagDialog(playerid)
 	return 1;
 }
 
-MD:createclan(playerid, const params[])
+CMD:createclan(playerid, const params[])
 {
 	if(PlayerInfo[playerid][ClanID] != -1)  
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are already in a clan.");
