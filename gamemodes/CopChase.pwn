@@ -2303,6 +2303,7 @@ enum ePlayerData
 	UsingLauncher,
 	AutoLogin,
 	BoosterExpiryTimestamp,
+	ClanVouchers,
 	DeathCamera,
 	DonatorTrialActive,
 	DonatorTrialExpiry,
@@ -10725,9 +10726,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][SniperKills], PlayerInfo[playerid][BombKills]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SniperAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `FugitiveCarColor1` = %d, `FugitiveCarColor2` = %d, `MOTD` = 'N/A', \
-	`WeeklyKills` = %d, `BoosterExpiryTimestamp` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
+	`WeeklyKills` = %d, `BoosterExpiryTimestamp` = %d, `ClanVouchers` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SniperAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
-	PlayerInfo[playerid][WeeklyKills], PlayerInfo[playerid][BoosterExpiryTimestamp]);
+	PlayerInfo[playerid][WeeklyKills], PlayerInfo[playerid][BoosterExpiryTimestamp], PlayerInfo[playerid][ClanVouchers]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `DMSpectate` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d, `KillDistanceBest` = %f, `DonatorTrialExpiry` = %d, `DonatorBeforeTrial` = %d, `DonatorTrialActive` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
@@ -26240,7 +26241,8 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][Youtuber] = 0;
 	PlayerInfo[playerid][CarEquipment] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
-
+	PlayerInfo[playerid][BoosterExpiryTimestamp] = 0;
+	PlayerInfo[playerid][ClanVouchers] = 0;
 	PlayerInfo[playerid][RoundsPlayed] = 0;
 	PlayerInfo[playerid][PistolKills] = 0;
 	PlayerInfo[playerid][ShotgunKills] = 0;
@@ -31547,8 +31549,8 @@ CMD:createclan(playerid, const params[])
 	if(PlayerInfo[playerid][ClanID] != -1)  
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are already in a clan.");
 
-	if(PlayerInfo[playerid][Tokens] < 30000)
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 30,000 tokens to create a clan or donate.");
+	if(PlayerInfo[playerid][Tokens] < 30000 && PlayerInfo[playerid][ClanVouchers] == 0)
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 30,000 tokens to create a clan or donate for a Clan Voucher.");
 
 	CreateClanDialog(playerid);
 	return 1;
@@ -31600,8 +31602,14 @@ Dialog:CLANTAG(playerid, response, listitem, inputtext[])
 	}
 	else 
 	{
-		PlayerInfo[playerid][Tokens] -= 30000;
-		ShowPlayerRewards(playerid, "-30 000 TOKENS", 3000, true);
+		if(PlayerInfo[playerid][ClanVouchers] == 0){
+			PlayerInfo[playerid][Tokens] -= 30000;
+			ShowPlayerRewards(playerid, "-30 000 TOKENS", 3000, true);
+		}
+		else{
+			PlayerInfo[playerid][ClanVouchers]--;
+			ShowPlayerRewards(playerid, "-1 CLAN VOUCHER", 3000, true);
+		}
 	}
 	return 1;
 }
@@ -58828,19 +58836,53 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 			case 6: // Boosters
 			{
 				uses--;
-				if(PlayerInfo[playerid][BoosterExpiryTimestamp] == 0) PlayerInfo[playerid][BoosterExpiryTimestamp] = gettime();
+				if(PlayerInfo[playerid][BoosterExpiryTimestamp] < gettime()) PlayerInfo[playerid][BoosterExpiryTimestamp] = gettime();
 
 				new days, hours, minutes, seconds;
 				new secondsToAdd = (86400 * value);
 				PlayerInfo[playerid][BoosterExpiryTimestamp] += secondsToAdd;
 				StoDHMS(PlayerInfo[playerid][BoosterExpiryTimestamp], days, hours, minutes, seconds);
 				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and activated a %d-Day Booster.", value);
-				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Token Boost time remaining: %d days, %d hours, %d minutes, %d seconds.", days, hours, minutes, seconds);			
+				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Reward Boost time remaining: %d days, %d hours, %d minutes, %d seconds.", days, hours, minutes, seconds);			
 			}
 			case 7: // Starter Pack
 			{
+				
 				uses--;
-				// --- tba		
+				switch(value)
+				{
+					case 1:
+					{
+						if(!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
+						{
+							PlayerInfo[playerid][SpecialFlags] = PlayerInfo[playerid][SpecialFlags] | FLAG_HELPER;
+						}
+						PlayerInfo[playerid][ClanVouchers]++;
+						if(PlayerInfo[playerid][Donator] < 1) PlayerInfo[playerid][Donator] = 1;
+
+						if(PlayerInfo[playerid][BoosterExpiryTimestamp] < gettime()) PlayerInfo[playerid][BoosterExpiryTimestamp] = gettime();
+
+						new days, hours, minutes, seconds;
+						new secondsToAdd = (86400 * 14); // 2 weeks
+						PlayerInfo[playerid][BoosterExpiryTimestamp] += secondsToAdd;
+						StoDHMS(PlayerInfo[playerid][BoosterExpiryTimestamp], days, hours, minutes, seconds);
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Reward Boost time remaining: %d days, %d hours, %d minutes, %d seconds.", days, hours, minutes, seconds);		
+
+						GivePlayerTokens(playerid, 5000);
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and activated the Starter Pack, which includes:");
+						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} Bronze Donator");
+						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} 2-week Reward Booster");
+						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} Helper flag (use /o when disabled, /votekick with no score requirement, tag in chat...)");
+						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} 1x free Clan Creation Voucher");
+						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} 5 000 Tokens");
+					}
+				}		
+			}	
+			case 8: // Clan Voucher
+			{
+				uses--;
+				PlayerInfo[playerid][ClanVouchers] += value;
+				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and activated a %d Clan Vouchers.", value);	
 			}
 		}
 		new codeQuery[128];
