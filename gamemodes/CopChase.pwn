@@ -2260,7 +2260,8 @@ enum (<<= 1)
 	FLAG_GAMEDEV,
 	FLAG_WEBDEV,
 	FLAG_FORMERSTAFF,
-	FLAG_TAGBYPASS
+	FLAG_TAGBYPASS,
+	FLAG_HELPER
 };
 
 enum spectatorGameData
@@ -2306,6 +2307,8 @@ enum ePlayerData
 	SpecialFlags, // Will be used as a special permission thing like, things we dont need new vars for, tp perms etc. MAX 32 flags/bits
 	TurkWhitelist,
 	ClaimedGift,
+	ClanVouchers,
+	BoosterExpiryTimestamp,
 	KDResets,
 	Score,
 	Kills,
@@ -2617,7 +2620,7 @@ GivePlayerTokens(playerid, tokens)
 	new amount = tokens;
 	if(PlayerInfo[playerid][Donator] >= 5) amount = (amount*2);
 	if(GameModifier[HAPPY_HOURS] == true) amount = (amount*2);
-
+	if(gettime() < PlayerInfo[playerid][BoosterExpiryTimestamp]) amount = (amount*2);
 	PlayerInfo[playerid][Tokens] += amount;
 
 	TextdrawStatusHandler(playerid);
@@ -7515,7 +7518,12 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 					{
 						format(name, sizeof(name), "[YouTube]");
 					}
+					if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
+					{
+						format(name, sizeof(name), "Helper");
+					}
 				}
+				
 			}
 			else if(color)
 			{
@@ -7567,6 +7575,10 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 					if(PlayerInfo[playerid][Youtuber] >= 1)
 					{
 						format(name, sizeof(name), "{ff0000}[You{ffffff}Tube{ff0000}]");
+					}
+					if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
+					{
+						format(name, sizeof(name), "{0d7c7c}Helper");
 					}
 				}
 			}
@@ -10706,9 +10718,9 @@ SavePlayer(playerid, bool:disconnect = false)
 	PlayerInfo[playerid][SniperKills], PlayerInfo[playerid][BombKills]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SniperAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `FugitiveCarColor1` = %d, `FugitiveCarColor2` = %d, `MOTD` = 'N/A', \
-	`WeeklyKills` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
+	`WeeklyKills` = %d, `BoosterExpiryTimestamp` = %d, `ClanVouchers` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SniperAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
-	PlayerInfo[playerid][WeeklyKills]);
+	PlayerInfo[playerid][WeeklyKills], PlayerInfo[playerid][BoosterExpiryTimestamp], PlayerInfo[playerid][ClanVouchers]);
 
 	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `DMSpectate` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d, `KillDistanceBest` = %f, `DonatorTrialExpiry` = %d, `DonatorBeforeTrial` = %d, `DonatorTrialActive` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
 	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
@@ -26254,7 +26266,8 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][Youtuber] = 0;
 	PlayerInfo[playerid][CarEquipment] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
-
+	PlayerInfo[playerid][BoosterExpiryTimestamp] = 0;
+	PlayerInfo[playerid][ClanVouchers] = 0;
 	PlayerInfo[playerid][RoundsPlayed] = 0;
 	PlayerInfo[playerid][PistolKills] = 0;
 	PlayerInfo[playerid][ShotgunKills] = 0;
@@ -31556,13 +31569,13 @@ ClanTagDialog(playerid)
 	return 1;
 }
 
-CMD:createclan(playerid, const params[])
+MD:createclan(playerid, const params[])
 {
 	if(PlayerInfo[playerid][ClanID] != -1)  
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are already in a clan.");
 
-	if(PlayerInfo[playerid][Tokens] < 30000)
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 30,000 tokens to create a clan or donate.");
+	if(PlayerInfo[playerid][Tokens] < 30000 && PlayerInfo[playerid][ClanVouchers] == 0)
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You need at least 30,000 tokens to create a clan or donate for a Clan Voucher.");
 
 	CreateClanDialog(playerid);
 	return 1;
@@ -31614,8 +31627,14 @@ Dialog:CLANTAG(playerid, response, listitem, inputtext[])
 	}
 	else 
 	{
-		PlayerInfo[playerid][Tokens] -= 30000;
-		ShowPlayerRewards(playerid, "-30 000 TOKENS", 3000, true);
+		if(PlayerInfo[playerid][ClanVouchers] == 0){
+			PlayerInfo[playerid][Tokens] -= 30000;
+			ShowPlayerRewards(playerid, "-30 000 TOKENS", 3000, true);
+		}
+		else{
+			PlayerInfo[playerid][ClanVouchers]--;
+			ShowPlayerRewards(playerid, "-1 CLAN VOUCHER", 3000, true);
+		}
 	}
 	return 1;
 }
@@ -48247,6 +48266,21 @@ CMD:setflags(playerid, const params[])
 			SendClientMessageEx(target, COLOR_ACMD, "%s has given you teleport perms.", PlayerName(playerid, true));
 		}
 	}
+	else if(!strcmp(flag, "helper"))
+	{
+		if(HasFlag(PlayerInfo[target][SpecialFlags], FLAG_HELPER))
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] & ~FLAG_HELPER;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have removed %s's helper status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has removed your helper status.", PlayerName(playerid, true));
+		}
+		else
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] | FLAG_HELPER;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have given %s helper status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has given you helper status.", PlayerName(playerid, true));
+		}
+	}
 	else if(!strcmp(flag, "mapper"))
 	{
 		if(HasFlag(PlayerInfo[target][SpecialFlags], FLAG_MAPPER))
@@ -48361,7 +48395,7 @@ CMD:checkflags(playerid, const params[])
 	strcat(tutStr, sprintf("{206694}Junior Developer - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_JUNIORDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{3498DB}Game Developer - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_GAMEDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{4FB4FF}Web Developer - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{0d7c7c}Former Staff - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{0d7c7c}Helper - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_HELPER) ? "{00ff00}YES" : "{ff0000}NO"));
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Player's flags", tutStr, "Okay", "");
 	return 1;
 }
@@ -51046,7 +51080,7 @@ CMD:o(playerid, const params[])
 	if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	if(!OOC) 
 	{
-		if(PlayerInfo[playerid][Admin] < 1 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV)) return SendClientMessageEx(playerid, COLOR_RED, "OOC is off!");
+		if(PlayerInfo[playerid][Admin] < 1 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV)&& !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV)) return SendClientMessageEx(playerid, COLOR_RED, "OOC is off!");
 	}
 
 	if(GetCurrentPlayers() >= 25 || SlowOOC == 1)
@@ -51083,7 +51117,7 @@ CMD:o(playerid, const params[])
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{206694}Junior Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{3498DB}Game Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{4FB4FF}Web Developer";
-	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_FORMERSTAFF) && PlayerInfo[playerid][Anonymous] == false)	name = "{0d7c7c}Former Staff";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER) && PlayerInfo[playerid][Anonymous] == false)	name = "{0d7c7c}Helper";
     if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && strcmp(CustomDonorTag[playerid], "null"))    name = DonatorLevelName(playerid, true);
 
 	//format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
@@ -55084,6 +55118,7 @@ CMD:votekick(playerid, const params[])
 	if(playerCount < 5) MINIMUM_SCORE_REQUIREMENT = 10000;
 	else if(playerCount >= 5 && playerCount <= 10) MINIMUM_SCORE_REQUIREMENT = 15000;
 	else MINIMUM_SCORE_REQUIREMENT = 17500;
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER)) MINIMUM_SCORE_REQUIREMENT = 0;
 
 	if(PlayerInfo[playerid][Score] < MINIMUM_SCORE_REQUIREMENT) return SendClientMessageEx(playerid, COLOR_RED, "You need at least %d score to use this!", MINIMUM_SCORE_REQUIREMENT);
 	new target, reason[64];
@@ -58767,6 +58802,57 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 					}
 				}
 			}
+			case 6: // Boosters
+			{
+				uses--;
+				if(PlayerInfo[playerid][BoosterExpiryTimestamp] < gettime()) PlayerInfo[playerid][BoosterExpiryTimestamp] = gettime();
+
+				new days, hours, minutes, seconds;
+				new secondsToAdd = (86400 * value);
+				PlayerInfo[playerid][BoosterExpiryTimestamp] += secondsToAdd;
+				StoDHMS(PlayerInfo[playerid][BoosterExpiryTimestamp], days, hours, minutes, seconds);
+				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and activated a %d-Day Booster.", value);
+				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Reward Boost time remaining: %d days, %d hours, %d minutes, %d seconds.", days, hours, minutes, seconds);			
+			}
+			case 7: // Starter Pack
+			{
+				
+				uses--;
+				switch(value)
+				{
+					case 1:
+					{
+						if(!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
+						{
+							PlayerInfo[playerid][SpecialFlags] = PlayerInfo[playerid][SpecialFlags] | FLAG_HELPER;
+						}
+						PlayerInfo[playerid][ClanVouchers]++;
+						if(PlayerInfo[playerid][Donator] < 1) PlayerInfo[playerid][Donator] = 1;
+
+						if(PlayerInfo[playerid][BoosterExpiryTimestamp] < gettime()) PlayerInfo[playerid][BoosterExpiryTimestamp] = gettime();
+
+						new days, hours, minutes, seconds;
+						new secondsToAdd = (86400 * 14); // 2 weeks
+						PlayerInfo[playerid][BoosterExpiryTimestamp] += secondsToAdd;
+						StoDHMS(PlayerInfo[playerid][BoosterExpiryTimestamp], days, hours, minutes, seconds);
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Reward Boost time remaining: %d days, %d hours, %d minutes, %d seconds.", days, hours, minutes, seconds);		
+
+						GivePlayerTokens(playerid, 5000);
+						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and activated the Starter Pack, which includes:");
+						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} Bronze Donator");
+						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} 2-week Reward Booster");
+						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} Helper flag (use /o when disabled, /votekick with no score requirement, tag in chat...)");
+						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} 1x free Clan Creation Voucher");
+						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} 5 000 Tokens");
+					}
+				}		
+			}	
+			case 8: // Clan Voucher
+			{
+				uses--;
+				PlayerInfo[playerid][ClanVouchers] += value;
+				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and activated a %d Clan Vouchers.", value);	
+			}			
 		}
 		new codeQuery[128];
 		if(uses == 0)
@@ -59769,7 +59855,10 @@ CMD:cmds(playerid)
 	{
 		strcat(cmdStr, "\n\n{4FF898}[Mapper] /gotopos");
 	}
-
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
+	{
+		strcat(cmdStr, "\n\n{0d7c7c}[Helper] /votekick");
+	}
    	if(PlayerInfo[playerid][Admin])
 	{
 		strcat(cmdStr, "\n\n"COLOR_ADMINCOMMAND"Administrator Commands can be found at '/acmds'\n");
