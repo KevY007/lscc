@@ -2262,7 +2262,8 @@ enum (<<= 1)
 	FLAG_GAMEDEV,
 	FLAG_WEBDEV,
 	FLAG_FORMERSTAFF,
-	FLAG_TAGBYPASS
+	FLAG_TAGBYPASS,
+	FLAG_HELPER
 };
 
 enum spectatorGameData
@@ -7525,6 +7526,10 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 					{
 						format(name, sizeof(name), "[YouTube]");
 					}
+					if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
+					{
+						format(name, sizeof(name), "Helper");
+					}
 				}
 			}
 			else if(color)
@@ -7577,6 +7582,10 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 					if(PlayerInfo[playerid][Youtuber] >= 1)
 					{
 						format(name, sizeof(name), "{ff0000}[You{ffffff}Tube{ff0000}]");
+					}
+					if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
+					{
+						format(name, sizeof(name), "{0d7c7c}Helper");
 					}
 				}
 			}
@@ -48279,6 +48288,21 @@ CMD:setflags(playerid, const params[])
 			SendClientMessageEx(target, COLOR_ACMD, "%s has given you teleport perms.", PlayerName(playerid, true));
 		}
 	}
+	else if(!strcmp(flag, "helper"))
+	{
+		if(HasFlag(PlayerInfo[target][SpecialFlags], FLAG_HELPER))
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] & ~FLAG_HELPER;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have removed %s's helper status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has removed your helper status.", PlayerName(playerid, true));
+		}
+		else
+		{
+			PlayerInfo[target][SpecialFlags] = PlayerInfo[target][SpecialFlags] | FLAG_HELPER;
+			SendClientMessageEx(playerid, COLOR_ACMD, "You have given %s helper status.", PlayerName(target, true));
+			SendClientMessageEx(target, COLOR_ACMD, "%s has given you helper status.", PlayerName(playerid, true));
+		}
+	}
 	else if(!strcmp(flag, "mapper"))
 	{
 		if(HasFlag(PlayerInfo[target][SpecialFlags], FLAG_MAPPER))
@@ -48393,7 +48417,7 @@ CMD:checkflags(playerid, const params[])
 	strcat(tutStr, sprintf("{206694}Junior Developer - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_JUNIORDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{3498DB}Game Developer - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_GAMEDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{4FB4FF}Web Developer - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{0d7c7c}Former Staff - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{0d7c7c}Helper - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_HELPER) ? "{00ff00}YES" : "{ff0000}NO"));
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Player's flags", tutStr, "Okay", "");
 	return 1;
 }
@@ -51078,7 +51102,7 @@ CMD:o(playerid, const params[])
 	if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	if(!OOC) 
 	{
-		if(PlayerInfo[playerid][Admin] < 1 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV)) return SendClientMessageEx(playerid, COLOR_RED, "OOC is off!");
+		if(PlayerInfo[playerid][Admin] < 1 && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV)&& !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV)) return SendClientMessageEx(playerid, COLOR_RED, "OOC is off!");
 	}
 
 	if(GetCurrentPlayers() >= 25 || SlowOOC == 1)
@@ -51115,7 +51139,7 @@ CMD:o(playerid, const params[])
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{206694}Junior Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{3498DB}Game Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{4FB4FF}Web Developer";
-	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_FORMERSTAFF) && PlayerInfo[playerid][Anonymous] == false)	name = "{0d7c7c}Former Staff";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER) && PlayerInfo[playerid][Anonymous] == false)	name = "{0d7c7c}Helper";
     if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && strcmp(CustomDonorTag[playerid], "null"))    name = DonatorLevelName(playerid, true);
 
 	//format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
@@ -55116,6 +55140,8 @@ CMD:votekick(playerid, const params[])
 	if(playerCount < 5) MINIMUM_SCORE_REQUIREMENT = 10000;
 	else if(playerCount >= 5 && playerCount <= 10) MINIMUM_SCORE_REQUIREMENT = 15000;
 	else MINIMUM_SCORE_REQUIREMENT = 17500;
+
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER)) MINIMUM_SCORE_REQUIREMENT = 0;
 
 	if(PlayerInfo[playerid][Score] < MINIMUM_SCORE_REQUIREMENT) return SendClientMessageEx(playerid, COLOR_RED, "You need at least %d score to use this!", MINIMUM_SCORE_REQUIREMENT);
 	new target, reason[64];
@@ -59817,6 +59843,10 @@ CMD:cmds(playerid)
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
 	{
 		strcat(cmdStr, "\n\n{4FF898}[Mapper] /gotopos");
+	}
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
+	{
+		strcat(cmdStr, "\n\n{0d7c7c}[Helper] /votekick");
 	}
 
    	if(PlayerInfo[playerid][Admin])
