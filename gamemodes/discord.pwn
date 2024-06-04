@@ -509,6 +509,26 @@ DCMD:a(user, channel, const params[])
 	return 1;
 }
 
+DCMD:h(user, channel, const params[])
+{
+    new username[DCC_USERNAME_SIZE];
+    DCC_GetUserName(user, username);
+
+  	new textI[256];
+	if(sscanf(params, "s[256]", textI)) return DCC_SendChannelMessage(channel, "USAGE: h <text>");
+
+	foreach(new i : Player)
+	{
+	    if((PlayerInfo[i][LoggedIn] && PlayerInfo[i][Admin] > 0) || (PlayerInfo[i][LoggedIn] && HasFlag(PlayerInfo[i][SpecialFlags], FLAG_HELPER)))
+	    {
+	        SendClientMessageEx(i, 0x2E8FF0FF, "[HELPER CHAT][Discord] %s: %s", username, textI);
+		}
+	}
+
+	DiscordLog("`[HELPER CHAT] %s: %s`", username, textI);
+	return 1;
+}
+
 DCMD:o(user, channel, const params[])
 {
     new username[DCC_USERNAME_SIZE];
