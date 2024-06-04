@@ -18271,6 +18271,34 @@ CMD:dchat(playerid, const params[])
 	SetPVarInt(playerid, "DC_PM_CD", gettime() + 10);
 	return 1;
 }
+CMD:requeststaff(playerid, const params[])
+{
+	if(!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command.");
+	if(PlayerInfo[playerid][Admin] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You're an admin! No need for you to use this!");
+
+	if(PlayerInfo[playerid][Admin] == 0)
+	{
+		foreach(new i : Player)
+		{
+			if(PlayerInfo[i][Admin] > 0 && !isPlayerAFK(i))
+			{
+				return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} There is an administrator online, no need to use /requeststaff right now!");
+			}
+		}
+	}
+
+	new iText[256];
+ 	if(sscanf ( params, "s[256]", iText))
+	{
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] requeststaff (message)");
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] USE IN URGENT CASES ONLY! (Ex: someone is cheating)");
+		return 1;
+	}
+
+	DiscordLog("<@&1247604362952310864>| Helper %s (%d): %s", PlayerName(playerid), playerid, iText);
+	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have sent the message to all the staff available in discord.");
+ 	return 1;
+}
 
 #endif
 
@@ -46990,6 +47018,52 @@ CMD:fa(playerid, const params[])
 	return 1;
 }
 
+CMD:h(playerid, const params[])
+{
+	if((!PlayerInfo[playerid][Admin]) && (!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+
+	new text[256];
+	if(sscanf(params, "s[256]", text))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] h <text>");
+
+	new prntStr[256];
+	format(prntStr, 256, "[H] %s: %s", PlayerName(playerid, true), text);
+
+	
+	new len = strlen(prntStr);
+	new string2[128];
+	format(string2, 128, "");
+	new splitpos = 100;
+    if(len > 128)
+	{
+		for(new c = 128; c > 0; c--)
+		{
+			if(prntStr[c] == ' ' || prntStr[c] ==  ',' || prntStr[c] ==  '.')
+			{
+			    splitpos = c;
+			    break;
+			}
+			if(c <= 1)
+			{
+			    splitpos = 100;
+			}
+		}
+	    strcat(string2, "..");
+		strcat(string2, prntStr[splitpos]);
+		prntStr[splitpos] = EOS;
+	}
+
+	foreach(new i : Player)
+	{
+	    if((PlayerInfo[i][LoggedIn] && PlayerInfo[i][Admin] > 0 && PlayerInfo[i][StreamerMode] == false) || (PlayerInfo[i][LoggedIn] && HasFlag(PlayerInfo[i][SpecialFlags], FLAG_HELPER) && PlayerInfo[i][StreamerMode] == false))
+	    {
+	        SendClientMessageEx(i, 0x009e00FF, prntStr);
+	        if(len > 128) SendClientMessageEx(i, 0x009e00FF, string2);
+		}
+	}
+
+	return 1;
+}
+
 Dialog:LOCKER(playerid, response, listitem, inputtext[])
 {
 	if(!response)
@@ -59934,7 +60008,7 @@ CMD:cmds(playerid)
 	}
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
 	{
-		strcat(cmdStr, "\n\n{0d7c7c}[Helper] /votekick /ar");
+		strcat(cmdStr, "\n\n{0d7c7c}[Helper] /h /ar /votekick /requeststaff");
 	}
    	if(PlayerInfo[playerid][Admin])
 	{
