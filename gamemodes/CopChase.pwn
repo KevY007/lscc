@@ -58978,10 +58978,6 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 				{
 					case 1:
 					{
-						if(!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
-						{
-							PlayerInfo[playerid][SpecialFlags] = PlayerInfo[playerid][SpecialFlags] | FLAG_HELPER;
-						}
 						PlayerInfo[playerid][ClanVouchers]++;
 						if(PlayerInfo[playerid][Donator] < 1) PlayerInfo[playerid][Donator] = 1;
 
@@ -58997,7 +58993,6 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and activated the Starter Pack, which includes:");
 						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} Bronze Donator");
 						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} 2-week Reward Booster");
-						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} Helper flag (use /o when disabled, /votekick with no score requirement, tag in chat...)");
 						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} 1x free Clan Creation Voucher");
 						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} 5 000 Tokens");
 					}
