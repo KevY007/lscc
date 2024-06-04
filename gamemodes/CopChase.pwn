@@ -138,7 +138,7 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
 //#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
@@ -9415,7 +9415,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		return 1;
 	}*/
 
-	
+	#if !defined TEST_SERVER
 	if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} You must verify your account via Discord to play!");
@@ -9424,7 +9424,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.com");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}/verify{ffffff} command.");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}/v{ffffff} or {ffff00}/verify{ffffff} command to complete the verification process.");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}/verify{ffffff} command to complete the verification process.");
 		GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
 
 		if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
@@ -9489,6 +9489,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		GameTextForPlayer(playerid,"~r~~h~Join the discord server", 120000, 4);
 		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
 	}
+	#endif
 	/*
 	if(IsPlayerTurk[playerid])
 	{
@@ -26375,6 +26376,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	SendClientMessageEx(playerid, COLOR_PINK, "[SPONSORSHIP] {FFFFFF}This server has been sponsored by {ffff00}Race 'N' Chase{ffffff}, a {ffff00}GTA V (RAGE:MP) {ffffff}version of this mode.");
 	SendClientMessageEx(playerid, COLOR_PINK, "[SPONSORSHIP] {FFFFFF}Join us today @ {ffff00}rnc.onl/discord");
 
+	#if !defined TEST_SERVER
 	GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
 	if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
 	{
@@ -26384,7 +26386,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.com");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}/verify{ffffff} command.");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}/v{ffffff} or {ffff00}/verify{ffffff} command to complete the verification process.");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}/verify{ffffff} command to complete the verification process.");
 		GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
 
 		if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
@@ -26449,6 +26451,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 		GameTextForPlayer(playerid,"~r~~h~Join the discord server", 120000, 4);
 		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
 	}
+	#endif
 	//GameTextForPlayer(playerid, "~p~~h~~h~Sever sponsored by ~y~RACE N CHASE ~w~(rnc.onl/discord)", 6000, 3);
 
 	//TogglePlayerSpectating(playerid, true);
@@ -58733,7 +58736,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
 
-	if(strlen(inputtext) > 20) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error, code maximum length is 20 characters.");
+	if(strlen(inputtext) > 50) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error, code maximum length is 50 characters.");
 
 	new redeem[68];
 
@@ -61832,6 +61835,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name(0, "Verified", PlayerVerify[playerid][DiscordID], 256); // if this is '0' it means not verified
 		cache_get_value_name(0, "VerificationCode", PlayerVerify[playerid][VerifyCode], 6);
 		cache_get_value_name_int(0, "LeftDiscord", PlayerVerify[playerid][LeftDiscord]);
+		#if !defined TEST_SERVER
 		if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
 		{
 			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} You must verify your account via Discord to play!");
@@ -61840,7 +61844,7 @@ LoadPlayerStats(playerid)
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.com");
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}/verify{ffffff} command.");
-			SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}/v{ffffff} or {ffff00}/verify{ffffff} command to complete the verification process.");
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use or {ffff00}/verify{ffffff} command to complete the verification process.");
 			GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
 
 			if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
@@ -61905,6 +61909,7 @@ LoadPlayerStats(playerid)
 			GameTextForPlayer(playerid,"~r~~h~Join the discord server", 120000, 4);
 			SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
 		}
+		#endif
 		//Twich gay
 
 		cache_get_value_name(0, "UnlockedCarEquipment", PlayerInfo[playerid][UnlockedCarEquipment], 1024);
