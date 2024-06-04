@@ -521,7 +521,7 @@ DCMD:h(user, channel, const params[])
 	{
 	    if((PlayerInfo[i][LoggedIn] && PlayerInfo[i][Admin] > 0) || (PlayerInfo[i][LoggedIn] && HasFlag(PlayerInfo[i][SpecialFlags], FLAG_HELPER)))
 	    {
-	        SendClientMessageEx(i, 0x2E8FF0FF, "[HELPER CHAT][Discord] %s: %s", username, textI);
+	        SendClientMessageEx(i, 0x009e00FF, "[HELPER CHAT][Discord] %s: %s", username, textI);
 		}
 	}
 
