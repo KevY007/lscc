@@ -46480,7 +46480,7 @@ CMD:ar(playerid, const params[]) return cmd_handleassistance(playerid, params);
 
 CMD:handleassistance(playerid, const params[])
 {
-	if(!PlayerInfo[playerid][Admin] || !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if((!PlayerInfo[playerid][Admin]) && (!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new target;
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] handle(assist)ance <target>");
 
@@ -55262,7 +55262,11 @@ CMD:votekick(playerid, const params[])
 	{
 		playerCount++;
 		if(PlayerInfo[i][Admin] >= 1 && PlayerInfo[i][Anonymous] == false) { return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} An administrator is online! Please use /report!"); }
-		if(PlayerInfo[i][Admin] >= 1 && PlayerInfo[i][Anonymous] == true) { return SendClientMessage(playerid, COLOR_ACMD, "SERVER: Sorry, this option is disabled at the moment!"); }
+		if(PlayerInfo[i][Admin] >= 1 && PlayerInfo[i][Anonymous] == true) { 
+			SendClientMessage(playerid, COLOR_ACMD, "SERVER: Sorry, this option is disabled at the moment!"); 
+			SendAdminMessage(sprintf("%s has attempted to use (/votekick).", PlayerName(playerid)));
+			return 1;
+		}
 	}
 	if(playerCount <= 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Not enough players are online! Please use /dcpm.");
 
