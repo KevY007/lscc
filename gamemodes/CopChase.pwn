@@ -7579,7 +7579,7 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 					}
 					if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
 					{
-						format(name, sizeof(name), "{0d7c7c}Helper");
+						format(name, sizeof(name), "{009e00}Helper");
 					}
 				}
 			}
@@ -48540,7 +48540,8 @@ CMD:checkflags(playerid, const params[])
 	strcat(tutStr, sprintf("{206694}Junior Developer - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_JUNIORDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{3498DB}Game Developer - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_GAMEDEV) ? "{00ff00}YES" : "{ff0000}NO"));
 	strcat(tutStr, sprintf("{4FB4FF}Web Developer - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_WEBDEV) ? "{00ff00}YES" : "{ff0000}NO"));
-	strcat(tutStr, sprintf("{0d7c7c}Helper - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_HELPER) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{0d7c7c}Former Staff - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_FORMERSTAFF) ? "{00ff00}YES" : "{ff0000}NO"));
+	strcat(tutStr, sprintf("{009e00}Helper - %s\n", HasFlag(PlayerInfo[target][SpecialFlags], FLAG_HELPER) ? "{00ff00}YES" : "{ff0000}NO"));
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{FFFFFF}Player's flags", tutStr, "Okay", "");
 	return 1;
 }
@@ -51262,7 +51263,7 @@ CMD:o(playerid, const params[])
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{206694}Junior Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{3498DB}Game Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{4FB4FF}Web Developer";
-	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER) && PlayerInfo[playerid][Anonymous] == false)	name = "{0d7c7c}Helper";
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER) && PlayerInfo[playerid][Anonymous] == false)	name = "{009e00}Helper";
     if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && strcmp(CustomDonorTag[playerid], "null"))    name = DonatorLevelName(playerid, true);
 
 	//format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
