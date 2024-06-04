@@ -58738,7 +58738,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 
 	if(strlen(inputtext) > 50) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Error, code maximum length is 50 characters.");
 
-	new redeem[68];
+	new redeem[128];
 
 	if(strcmp(inputtext, "TRIAL", true) == 0)
 	{
@@ -58973,7 +58973,8 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 				new days, hours, minutes, seconds;
 				new secondsToAdd = (86400 * value);
 				PlayerInfo[playerid][BoosterExpiryTimestamp] += secondsToAdd;
-				StoDHMS(PlayerInfo[playerid][BoosterExpiryTimestamp], days, hours, minutes, seconds);
+				new remainingTime = PlayerInfo[playerid][BoosterExpiryTimestamp] - gettime();
+				StoDHMS(remainingTime, days, hours, minutes, seconds);
 				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and activated a %d-Day Booster.", value);
 				SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Reward Boost time remaining: %d days, %d hours, %d minutes, %d seconds.", days, hours, minutes, seconds);			
 			}
