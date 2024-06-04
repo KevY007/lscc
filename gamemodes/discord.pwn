@@ -577,3 +577,14 @@ DCMD:pm(user, channel, const params[])
     }
 	return 1;
 }
+
+DCMD:unverify(user, channel, const params[])
+{
+    new accountName[256];
+ 	if( sscanf ( params, "s[256]", accountName)) return DCC_SendChannelMessage(channel, "USAGE: unverify [name]");
+
+    UnverifyPlayer(-1, accountName);
+
+	DCC_SendChannelMessage(channel, "Player unverified!");
+    return 1;
+}
