@@ -29828,6 +29828,7 @@ CMD:aunban(playerid, const params[])
 		return 1;
 	}
 	SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] aunban [target player name]");
+	SendClientMessageEx(playerid, COLOR_USAGE, "NOTE: This unbans all accounts which has same IP or GPCI as this name like in (/checkplayer).");
 	return 1;
 }
 
@@ -51081,7 +51082,7 @@ CMD:aas(playerid, const params[]){
 }
 
 CMD:pmas(playerid, const params[]){ 
-	if(PlayerInfo[playerid][Admin] < 5) return 0;
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
 	new target, target2, msg[256];
 	if(sscanf(params, "uus[256]", target, target2, msg)){
 		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] pmas (target) (target2) (message)");
@@ -54382,7 +54383,9 @@ AdminCommandsDialog(playerid, id)
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/restart /change(skin/vehicle) /createtp /gototp /settp /deletetp /boardmsg", AdminLevelNameEx(4, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managerules /managelanguages /makedj /bannedgpcis /osetstat /toggledm /nearesttp", AdminLevelNameEx(4, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/set(kills/deaths/arrests/escapes/warns/name/score) /settag /vehiclegod", AdminLevelNameEx(4, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setclanname /setclanslots /createmap /deletemap /checkproperty", AdminLevelNameEx(4, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setclanname /setclanslots /maps /createmap /deletemap /checkproperty", AdminLevelNameEx(4, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/managewords /manageradio /whitelist /ann2 /creategift /removegift /changevehicle", AdminLevelNameEx(4, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/changeskin /aunban", AdminLevelNameEx(4, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[UNDERCOVER COMMANDS]=================", AdminLevelNameEx(4, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/goinvisible /hidesb /fakejoin /fakeleave /fakename /spy", AdminLevelNameEx(4, true)));
 	    }
@@ -54397,9 +54400,10 @@ AdminCommandsDialog(playerid, id)
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearbounty /givenamechange /clearloginhistory /fireworks (X-MAS) /sopt", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /hidealllabels", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan /checkvotes", AdminLevelNameEx(5, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oadmins /(o)adminstats /setflags", AdminLevelNameEx(5, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[TROLL COMMANDS]=================", AdminLevelNameEx(5, true)));
-	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fart /cough /fakeban /fakekick /fakemakeadmin", AdminLevelNameEx(5, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oadmins /(o)adminstats /setflags /spectating /checkvotes /ochangepass", AdminLevelNameEx(5, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/loadquests /restartquests", AdminLevelNameEx(5, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[SECRET COMMANDS]=================", AdminLevelNameEx(5, true)));
+	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fart /cough /fakeban /fakekick /fakemakeadmin /doorknock", AdminLevelNameEx(5, true)));
 		}
 	    if(PlayerInfo[playerid][Admin] >= 6)
 	    {
@@ -54407,8 +54411,11 @@ AdminCommandsDialog(playerid, id)
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/rconcmd /(fake)agivetokenstoall /setflags /setlottonumber /rewardactivity", AdminLevelNameEx(6, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearlogs /shottagpercent /ochangepass /wardebug /bombdebug /changelobbymap", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/toggleanon /forceanonymous(all) /changelobbymap /serveroptions /checkflags", AdminLevelNameEx(6, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[TROLL COMMANDS]=================", AdminLevelNameEx(6, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakedelete /jumpallcars /turnallcars /oas /fake(me/do)", AdminLevelNameEx(6, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/redeemlogs /explode /god /unverify /givecar /fakemakedonator /beanbagdist", AdminLevelNameEx(6, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakevote /playerupdaterate /maxpacketloss /maxping /fugpercent", AdminLevelNameEx(6, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/weaponac /healthac", AdminLevelNameEx(6, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[SECRET COMMANDS]=================", AdminLevelNameEx(6, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakedelete /jumpallcars /turnallcars /oas /pmas /fake(me/do) /bigboom", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
 		}
 		Dialog_Show(playerid, DIALOG_ACMDS2, DIALOG_STYLE_MSGBOX, COLOR_ADMINCOMMAND"Admin Commands", cmdStr, "Back", "Okay");
