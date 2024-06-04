@@ -970,6 +970,7 @@ new LastVeh[MAX_PLAYERS];
 
 new ReportHandledBy[MAX_PLAYERS];
 new NumberOfReports = 0;
+new bool:assistanceReq[MAX_PLAYERS] = true;
 #define MAX_REPORTS 15
 #define REPORT_DELETE_TIME 120000 // Time after which the report will be cleared (in ms).
 
@@ -19778,6 +19779,7 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][DonatorWheels] = 0;
 
 	ReportHandledBy[playerid] = -2;
+	assistanceReq[playerid] = true;
 	PlayerInfo[playerid][DrunkLevelLast] = 0;
 	PlayerInfo[playerid][FugitiveCar] = 0;
 	SetPVarInt(playerid, "InDuel", -1);
@@ -46413,10 +46415,10 @@ CMD:helpme(playerid, const params[])
 	format(msgFrmt, 512, "{1E9913}HELPME: {FFFFFF}%s (%d) has requested help: %s", PlayerName(playerid, true), playerid, reason);
 	foreach(new p : Player)
 	{
-		if(PlayerInfo[p][LoggedIn]) if(PlayerInfo[p][Admin]) SendClientMessageEx(p, COLOR_WHITE, msgFrmt);
+		if(PlayerInfo[p][LoggedIn]) if(PlayerInfo[p][Admin] || HasFlag(PlayerInfo[p][SpecialFlags], FLAG_HELPER)) SendClientMessageEx(p, COLOR_WHITE, msgFrmt);
 	}
 
-	ReportHandledBy[playerid] = -1;
+	assistanceReq[playerid] = false;
 
 	SetTimerEx("ClearAssistanceRequest", 80000, false, "d", playerid);
 
@@ -46450,23 +46452,28 @@ CMD:ar(playerid, const params[]) return cmd_handleassistance(playerid, params);
 
 CMD:handleassistance(playerid, const params[])
 {
-	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+	if(!PlayerInfo[playerid][Admin] || !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
     new target;
 	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] handle(assist)ance <target>");
 
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected.");
 
-	if(ReportHandledBy[target] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already being assisted by another staff or has not requested help.");
+	if(ReportHandledBy[target] != -1 || assistanceReq[target]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already being assisted by another staff or has not requested help.");
 
+	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
+	{
+		if(!assistanceReq[target])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target didn't request a (/helpme).");
+	}
 	new msgFrmt[128];
 	format(msgFrmt, 128, "{32CD32}%s (%d) has came to %s's assistance on their report/helpme.", PlayerName(playerid, true), playerid, PlayerName(target, true));
 	SendAdminMessage(msgFrmt);
+	if(PlayerInfo[playerid][Admin] < 1)	SendClientMessageEx(playerid, COLOR_WHITE, msgFrmt);
 
 	format(msgFrmt, 128, "{1E9913}[ASSISTANCE]: %s {FFFFFF}%s (%d) has came to your assistance. You may communicate with them now.", AdminLevelName(playerid, true), PlayerName(playerid, true), playerid);
 
 	SendClientMessageEx(target, COLOR_WHITE, msgFrmt);
 
-	ReportHandledBy[target] = playerid;
+	if(ReportHandledBy[target] == -1)	ReportHandledBy[target] = playerid;
 
 	new isTargetReporting = false;
 
@@ -46478,6 +46485,7 @@ CMD:handleassistance(playerid, const params[])
 	{
 		ClearPlayerReport(target);
 	}
+	assistanceReq[target] = true;
 	PlayerInfo[playerid][AdminStats][ADM_ASSISTS]++;
 	return 1;
 }
@@ -46485,7 +46493,7 @@ CMD:handleassistance(playerid, const params[])
 forward public ClearAssistanceRequest(playerid);
 public ClearAssistanceRequest(playerid)
 {
-	ReportHandledBy[playerid] = -2;
+	assistanceReq[playerid] = true;
 	return 1;
 }
 
@@ -59926,7 +59934,7 @@ CMD:cmds(playerid)
 	}
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
 	{
-		strcat(cmdStr, "\n\n{0d7c7c}[Helper] /votekick");
+		strcat(cmdStr, "\n\n{0d7c7c}[Helper] /votekick /ar");
 	}
    	if(PlayerInfo[playerid][Admin])
 	{
