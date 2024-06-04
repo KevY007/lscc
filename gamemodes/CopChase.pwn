@@ -58994,15 +58994,18 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 						new days, hours, minutes, seconds;
 						new secondsToAdd = (86400 * 14); // 2 weeks
 						PlayerInfo[playerid][BoosterExpiryTimestamp] += secondsToAdd;
-						StoDHMS(PlayerInfo[playerid][BoosterExpiryTimestamp], days, hours, minutes, seconds);
+						new remainingTime = PlayerInfo[playerid][BoosterExpiryTimestamp] - gettime(); 
+						StoDHMS(remainingTime, days, hours, minutes, seconds);
 						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Reward Boost time remaining: %d days, %d hours, %d minutes, %d seconds.", days, hours, minutes, seconds);		
 
 						GivePlayerTokens(playerid, 5000);
+						PlayerInfo[playerid][Namechanges] += 2;
 						SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You successfully redeemed the code and activated the Starter Pack, which includes:");
-						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} Bronze Donator");
+						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} Bronze Donator and 2 namechanges");
 						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} 2-week Reward Booster");
 						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} 1x free Clan Creation Voucher");
 						SendClientMessageEx(playerid, COLOR_GREEN, "-{FFFFFF} 5 000 Tokens");
+
 					}
 				}		
 			}	
