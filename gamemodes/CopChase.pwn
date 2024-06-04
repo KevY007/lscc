@@ -46979,6 +46979,8 @@ CMD:fa(playerid, const params[])
 	new text[256];
 	if(sscanf(params, "s[256]", text))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] fa <text>");
 
+	if(strfind(text, "`", true) != -1){ strreplace(text, "`", "'"); }
+
 	new prntStr[256];
 	format(prntStr, 256, "[FA] %s: %s", PlayerName(playerid, true), text);
 
@@ -47060,7 +47062,9 @@ CMD:h(playerid, const params[])
 	        if(len > 128) SendClientMessageEx(i, 0x009e00FF, string2);
 		}
 	}
-
+	#if defined dcconnector_included
+	DiscordLog("`[HELPER CHAT] %s: %s`", PlayerName(playerid, true), text);
+	#endif
 	return 1;
 }
 
