@@ -60054,6 +60054,11 @@ CMD:cmds(playerid)
    		strcat(cmdStr, "\n\n{9DB7C9}[Platinum Donator]{FFFFFF} /selfrevive /ctc");
    	}
 
+	if(gettime() < PlayerInfo[playerid][BoosterExpiryTimestamp])
+	{
+		strcat(cmdStr, "\n\n{00C11A}[BOOSTER]{FFFFFF} /boosttime");
+	}
+
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MANAGETELEPORTS))
 	{
 		strcat(cmdStr, "\n\n"COLOR_ADMINCOMMAND"[TELEPORT PERMS] /teleports /gototp /createtp /deletetp /settp /interiors");
