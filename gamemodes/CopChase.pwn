@@ -629,7 +629,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.8.2-R4"
+#define SCRIPT_VERSION             			"5.8.3"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.com"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -7084,10 +7084,14 @@ new RandomMSG[][] =
 {
     "Server's Discord: "SCRIPT_DISCORD"",
     "Server's website: "SCRIPT_WEBSITE"",
+	"If you would like to donate, go to store.ls-cc.com",
     "Use /rules to see the server rules.",
     "Use /cmds to see the server commands.",
     "Have you seen someone cheating? Please, contact an administrator ASAP.",
     "Bored of waiting in the lobby? Check out our side activities - /dm , /race , /parkours...",
+	"You can check out the quests for today to gain some free tokens, check it by using (/quests) command.",
+	"Do you want to be immortalized in the LS:CC lobby? Beat the parkour record now! (/parkours)",
+	"You can check the donator perks by using (/donorperks) if you wish to support LS:CC!",
 	"You can toggle random weather in copchase with the (/tog weather) command.",
 	"Foreign language in public chats is not allowed. Please use (/languages) and (/L) for that.",
 	"You can easily swap seats with another player using the (/swapseats) command.",
@@ -27896,13 +27900,13 @@ UnverifyPlayer(playerid, namez[])
 
     if(cache_num_rows())
     {
-        new name[MAX_PLAYER_NAME], accID, verified;
+        new name[MAX_PLAYER_NAME], accID, verified[256];
         cache_get_value_name(0, "Name", name, MAX_PLAYER_NAME);
         cache_get_value_name_int(0, "ID", accID);
-        cache_get_value_name_int(0, "Verified", verified);
+        cache_get_value_name(0, "Verified", verified, 256);
         strreplace(name, "_", " ");
 
-        if(verified == 1)
+        if(strcmp(verified, "0"))
         {
             if(GetPlayerIDFromName(namez) != INVALID_PLAYER_ID)
             {
@@ -27910,7 +27914,7 @@ UnverifyPlayer(playerid, namez[])
                 SetTimerEx("KickPlayerEx", 500, false, "i", GetPlayerIDFromName(namez));
                 if(playerid != -1)	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} %s was online and has been kicked.", name);
             }
-            mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `Verified` = 0 WHERE `ID` = %d", accID);
+            mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `Verified` = '0' WHERE `ID` = %d", accID);
             mysql_tquery(Database, Query);
 
             if(playerid != -1)
@@ -55274,20 +55278,22 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{ffffff} You automatically receive tokens after answering a (/quiz).\n");
-	strcat(update, "{00FF00}[+]{ffffff} MVP Actor skin changes now according to the last round MVP skin.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Adjusted the weapon damages, should be perfect now.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue when some players wouldn't receive their loadout.\n");
-	strcat(update, "{FF0000}[-]{ffffff} Removed old debug messages.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added new {FFFF00}CLAN VOUCHERS{FFFFFF} which will allow you to create a clan for free.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added new {FFFF00}BOOSTERS{FFFFFF}, it will give you x2 rewards for limited time.\n");
+	strcat(update, "{00FF00}[+]{ffffff} Added new {FFFF00}STARTER PACK{FFFFFF}, it has 2 weeks booster, clan voucher, 2 namechanges and bronze donator.\n");
+	strcat(update, "{00FF00}[+]{ffffff} A new staff rank (HELPER) which is now the trial period to become an admin.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue when players in DM or Parkour would get unfrozen while they aren't frozen.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Reworked the bot that allows admins to moderate the server through Discord.\n");
 
 
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "{FF7F00}\n--- Staff changelog ---\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added (/nearesttp) for Senior Admins+, to see the nearest teleport id incase of a bug.\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added (/poptires) for General Admins+, to check whether a player has vehicle god mod or not.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} (/fixdoor) and (/anonymous) can now be used by moderators.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Fixed (/oadmins) not displaying correctly.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added (/unverify) for Management.\n");
+		strcat(update, "{00FF00}[+]{ffffff} Added a new helper rank with commands (/h, /ar, /votekick, /requeststaff).\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Some commands permissions has been adjusted.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Updated (/acmds).\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Discord bot has been reworked.\n");
 	}
  
 
