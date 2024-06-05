@@ -138,7 +138,7 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 
 #if !defined TEST_ENV
 //#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
@@ -1400,7 +1400,7 @@ new HitmarkerTimer[MAX_PLAYERS];
 new bool:HitmarkerOn[MAX_PLAYERS];
 new bool:isHitmarkerShown[MAX_PLAYERS];
 
-new PlayerText:TokenDisplayTD[MAX_PLAYERS][2];
+new PlayerText:TokenDisplayTD[MAX_PLAYERS][3];
 
 
 new PlayerText:Indicator[MAX_PLAYERS];
@@ -7295,6 +7295,7 @@ public TextdrawStatusHandler(playerid)
 
 		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][0]);
 		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][1]);
+		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][2]);
 	}
 	
 	if(inRace[playerid] > -1 && RaceArenaStarted[inRace[playerid]])
@@ -17271,6 +17272,22 @@ CMD:lastseen(playerid, const params[])
 	return 1;
 }
 
+CMD:boosttime(playerid, const params[])
+{
+	if(gettime() < PlayerInfo[playerid][BoosterExpiryTimestamp])
+	{
+		new days, hours, minutes, seconds;
+		new remainingTime = PlayerInfo[playerid][BoosterExpiryTimestamp] - gettime();
+		StoDHMS(remainingTime, days, hours, minutes, seconds);
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Reward Boost time remaining: %d days, %d hours, %d minutes, %d seconds.", days, hours, minutes, seconds);
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have any booster activated.");
+	}
+	return 1;
+}
+
 new WatchingAllAdminLogs[MAX_PLAYERS];
 
 forward public OnPlayerViewLogs(playerid, table[], page);
@@ -19629,6 +19646,17 @@ public OnPlayerConnect(playerid)
 	PlayerTextDrawBackgroundColor(playerid, TokenDisplayTD[playerid][1], 255);
 	PlayerTextDrawFont(playerid, TokenDisplayTD[playerid][1], 1);
 	PlayerTextDrawSetProportional(playerid, TokenDisplayTD[playerid][1], 1);
+
+	TokenDisplayTD[playerid][2] = CreatePlayerTextDraw(playerid, 563.000122, 121.555488, "BOOST ACTIVE");
+	PlayerTextDrawLetterSize(playerid, TokenDisplayTD[playerid][2], 0.300000, 0.899999);
+	PlayerTextDrawTextSize(playerid, TokenDisplayTD[playerid][2], 0.000000, 116.000000);
+	PlayerTextDrawAlignment(playerid, TokenDisplayTD[playerid][2], 2);
+	PlayerTextDrawColor(playerid, TokenDisplayTD[playerid][2], 2013231103);
+	PlayerTextDrawSetShadow(playerid, TokenDisplayTD[playerid][2], 0);
+	PlayerTextDrawSetOutline(playerid, TokenDisplayTD[playerid][2], 1);
+	PlayerTextDrawBackgroundColor(playerid, TokenDisplayTD[playerid][2], 255);
+	PlayerTextDrawFont(playerid, TokenDisplayTD[playerid][2], 1);
+	PlayerTextDrawSetProportional(playerid, TokenDisplayTD[playerid][2], 1);
 
 	Hitmarker[playerid] = CreatePlayerTextDraw(playerid, 339.333343, 171.185241, "X");
 	PlayerTextDrawLetterSize(playerid, Hitmarker[playerid], 0.400000, 1.600000);
@@ -25278,11 +25306,20 @@ public PlayerUpdateTimer(playerid)
 	{
 		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][0]);
 		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][1]);
+		PlayerTextDrawHide(playerid, TokenDisplayTD[playerid][2]);
 		PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("~b~~h~TOKENS: ~w~%d", PlayerInfo[playerid][Tokens]));
 		if(GameModifier[HAPPY_HOURS])
 		{
 			PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][1]); // show HAPPY HOURS text
 			PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("~g~~h~TOKENS: ~w~%d", PlayerInfo[playerid][Tokens])); // light green 'TOKENS' text
+		}
+		else
+		{
+			if(gettime() < PlayerInfo[playerid][BoosterExpiryTimestamp])
+			{
+				PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][2]); // show BOOST ACTIVE text
+				PlayerTextDrawSetString(playerid, TokenDisplayTD[playerid][0], sprintf("~g~~h~TOKENS: ~w~%d", PlayerInfo[playerid][Tokens])); // light green 'TOKENS' text
+			}
 		}
 		PlayerTextDrawShow(playerid, TokenDisplayTD[playerid][0]);
 	}
@@ -26940,6 +26977,15 @@ public OnPlayerLogin(playerid)
 	if(PlayerInfo[playerid][DonatorTrialActive] == 0 && PlayerInfo[playerid][Donator] < 4){
 		SendClientMessage(playerid, COLOR_YELLOW, "[DONATOR TRIAL] {ffffff}You can claim a {ffff00}free 1-hour Platinum Donator trial!");
 		SendClientMessage(playerid, COLOR_YELLOW, "[DONATOR TRIAL] {ffffff}Simply enter code '{ffff00}TRIAL{ffffff}' into the (/redeem) box!");
+	}
+	
+	if(gettime() < PlayerInfo[playerid][BoosterExpiryTimestamp])
+	{
+		new days, hours, minutes, seconds;
+		new remainingTime = PlayerInfo[playerid][BoosterExpiryTimestamp] - gettime();
+		StoDHMS(remainingTime, days, hours, minutes, seconds);
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Thanks for supporting LS:CC! You have a booster activated (x2 rewards).");
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Reward Boost time remaining: %d days, %d hours, %d minutes, %d seconds.", days, hours, minutes, seconds);
 	}
 
 	if(PlayerInfo[playerid][HasReadTutorial] == false)
