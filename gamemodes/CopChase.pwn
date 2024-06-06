@@ -55445,7 +55445,7 @@ CMD:changevehicle(playerid, const params[])
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's fugitive car to %s!", PlayerName(target, true), GetVehicleNameFromModelEx(skin, 2));
 		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your fugitive car to %s!", PlayerName(playerid, true), GetVehicleNameFromModelEx(skin, 2));
 	}
-	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] changegkin (ID/PartOfName)(fugitive/cop)(Car ID)");
+	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] changevehicle (ID/PartOfName)(fugitive/cop)(Car ID)");
 
 	return 1;
 }
