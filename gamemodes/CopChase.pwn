@@ -55404,14 +55404,14 @@ CMD:changevehicle(playerid, const params[])
 	if(!strcmp(team, "cop"))
 	{
 		PlayerInfo[target][CopCar] = skin;
-		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's cop car to %d!", PlayerName(target, true), GetVehicleNameFromModelEx(skin, 1));
-		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your cop car to %d!", PlayerName(playerid, true), GetVehicleNameFromModelEx(skin, 1));
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's cop car to %s!", PlayerName(target, true), GetVehicleNameFromModelEx(skin, 1));
+		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your cop car to %s!", PlayerName(playerid, true), GetVehicleNameFromModelEx(skin, 1));
 	}
 	else if(!strcmp(team, "fugitive"))
 	{
 		PlayerInfo[target][FugitiveCar] = skin;
-		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's fugitive car to %d!", PlayerName(target, true), GetVehicleNameFromModelEx(skin, 2));
-		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your fugitive car to %d!", PlayerName(playerid, true), GetVehicleNameFromModelEx(skin, 2));
+		SendClientMessageEx(playerid, COLOR_GREEN, ">>{ffffff} You have changed %s's fugitive car to %s!", PlayerName(target, true), GetVehicleNameFromModelEx(skin, 2));
+		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your fugitive car to %s!", PlayerName(playerid, true), GetVehicleNameFromModelEx(skin, 2));
 	}
 	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] changegkin (ID/PartOfName)(fugitive/cop)(Car ID)");
 
@@ -55438,7 +55438,7 @@ CMD:changeskin(playerid, const params[])
 		SendClientMessageEx(target, COLOR_GREEN, ">>{ffffff} Admin %s has changed your fugitive skin to %d!", PlayerName(playerid, true), skin);
 		NewLog("changeskin", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Changed %s's fugitive skin to id %d.", PlayerName(target), skin);
 	}
-	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] changegkin (ID/PartOfName)(fugitive/cop)(Skin ID)");
+	else return SendClientMessage(playerid, COLOR_USAGE, "[USAGE] changeskin (ID/PartOfName)(fugitive/cop)(Skin ID)");
 
 	return 1;
 }
