@@ -22556,7 +22556,7 @@ CMD:medkit(playerid, const params[])
 	new Float:HP;
 	GetPlayerHealth(playerid, HP);
 	new option[256], target;
-	if(sscanf(params, "s[256]U(-1)", option, target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] medkit <mymedkits/buy/upgrade/use/pass [target]/help>");
+	if(sscanf(params, "s[256]U(-1)", option, target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] medkit <mymedkits/buy/upgrade/use/pass/buymax [target]/help>");
 	if(!strcmp(option, "mymedkits"))
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You currently have [%d] medkits!", PlayerInfo[playerid][MedKit]);
@@ -22646,7 +22646,7 @@ CMD:medkit(playerid, const params[])
 CMD:painkillers(playerid, const params[])
 {
 	new option[256], target;
-	if(sscanf(params, "s[256]U(-1)", option, target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] painkillers [use/buy/pass/help/upgrade]");
+	if(sscanf(params, "s[256]U(-1)", option, target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] painkillers [use/buy/pass/help/upgrade/buymax]");
 	
 	if(!strcmp(option, "buy")) {
 		if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_RED, "You can only buy painkillers in the lobby.");
