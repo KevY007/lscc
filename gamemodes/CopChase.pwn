@@ -46533,43 +46533,75 @@ CMD:ar(playerid, const params[]) return cmd_handleassistance(playerid, params);
 
 CMD:handleassistance(playerid, const params[])
 {
-	if((!PlayerInfo[playerid][Admin]) && (!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+    if((!PlayerInfo[playerid][Admin]) && (!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))) 
+    {
+        return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this command!");
+    }
+
     new target;
-	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] handle(assist)ance <target>");
+    if(sscanf(params, "u", target)) 
+    {
+        return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] handle(assist)ance <target>");
+    }
 
-	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected.");
+    if(!IsPlayerConnected(target)) 
+    {
+        return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected.");
+    }
 
-	if(ReportHandledBy[target] != -1 || assistanceReq[target]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already being assisted by another staff or has not requested help.");
+    if(ReportHandledBy[target] != -1 || assistanceReq[target]) 
+    {
+        return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already being assisted by another staff or has not requested help.");
+    }
 
-	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
-	{
-		if(!assistanceReq[target])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target didn't request a (/helpme).");
-	}
-	new msgFrmt[128];
-	format(msgFrmt, 128, "{32CD32}%s (%d) has came to %s's assistance on their report/helpme.", PlayerName(playerid, true), playerid, PlayerName(target, true));
-	SendAdminMessage(msgFrmt);
-	if(PlayerInfo[playerid][Admin] < 1)	SendClientMessageEx(playerid, COLOR_WHITE, msgFrmt);
+    if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER) || PlayerInfo[playerid][Admin])
+    {
+        if(!assistanceReq[target]) 
+        {
+            return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target didn't request a (/helpme).");
+        }
+        assistanceReq[target] = true;
+        new msgFrmt[128];
+        format(msgFrmt, 128, "{32CD32}%s (%d) has come to %s's assistance on their help request.", PlayerName(playerid, true), playerid, PlayerName(target, true));
+        SendAdminMessage(msgFrmt);
+        SendClientMessageEx(target, COLOR_WHITE, "{1E9913}[ASSISTANCE]: %s {FFFFFF}has come to your assistance. You may communicate with them now.", PlayerName(playerid, true));
+        if(PlayerInfo[playerid][Admin] < 1)
+        {
+            SendClientMessageEx(playerid, COLOR_WHITE, msgFrmt);
+        }
+        return 1;
+    }
 
-	format(msgFrmt, 128, "{1E9913}[ASSISTANCE]: %s {FFFFFF}%s (%d) has came to your assistance. You may communicate with them now.", AdminLevelName(playerid, true), PlayerName(playerid, true), playerid);
-
-	SendClientMessageEx(target, COLOR_WHITE, msgFrmt);
-
-	if(ReportHandledBy[target] == -1)	ReportHandledBy[target] = playerid;
-
-	new isTargetReporting = false;
-
-	for(new i = 0 ; i < MAX_REPORTS ; i++)
-	{		
-		if(ReportInfo[i][ReportedBy] == target) {isTargetReporting = true; break;}
-	}
-	if(isTargetReporting)
-	{
-		ClearPlayerReport(target);
-	}
-	assistanceReq[target] = true;
-	PlayerInfo[playerid][AdminStats][ADM_ASSISTS]++;
-	return 1;
+    if(PlayerInfo[playerid][Admin] > 0)
+    {
+        new isTargetReporting = false;
+        for(new i = 0 ; i < MAX_REPORTS ; i++)
+        {
+            if(ReportInfo[i][ReportedBy] == target) 
+            {
+                isTargetReporting = true;
+                break;
+            }
+        }
+        if(isTargetReporting)
+        {
+            ReportHandledBy[target] = playerid;
+            new msgFrmt[128];
+            format(msgFrmt, 128, "{32CD32}%s (%d) has come to %s's assistance on their report.", PlayerName(playerid, true), playerid, PlayerName(target, true));
+            SendAdminMessage(msgFrmt);
+            SendClientMessageEx(target, COLOR_WHITE, "{1E9913}[ASSISTANCE]: %s {FFFFFF}has come to your assistance. You may communicate with them now.", PlayerName(playerid, true));
+            ClearPlayerReport(target);
+            PlayerInfo[playerid][AdminStats][ADM_ASSISTS]++;
+            return 1;
+        }
+        else
+        {
+            return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target did not report any issue.");
+        }
+    }
+    return 1;
 }
+
 
 forward public ClearAssistanceRequest(playerid);
 public ClearAssistanceRequest(playerid)
