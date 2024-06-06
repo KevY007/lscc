@@ -61736,6 +61736,8 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "Arrests", PlayerInfo[playerid][Arrests]);
 		cache_get_value_name_int(0, "WeeklyKills", PlayerInfo[playerid][WeeklyKills]);
 		cache_get_value_name_int(0, "Escapes", PlayerInfo[playerid][Escapes]);
+		cache_get_value_name_int(0, "BoosterExpiryTimestamp", PlayerInfo[playerid][BoosterExpiryTimestamp]);
+		cache_get_value_name_int(0, "ClanVouchers", PlayerInfo[playerid][ClanVouchers]);
 		cache_get_value_name_int(0, "RifleAmmo", PlayerInfo[playerid][RifleAmmoBought]);
 		cache_get_value_name_int(0, "DeagleShotgunAmmo", PlayerInfo[playerid][DeagleShotgunAmmoBought]);
 		cache_get_value_name_int(0, "SniperAmmo", PlayerInfo[playerid][SniperAmmoBought]);
