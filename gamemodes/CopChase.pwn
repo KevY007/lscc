@@ -26991,6 +26991,14 @@ public OnPlayerLogin(playerid)
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Thanks for supporting LS:CC! You have a booster activated (x2 rewards).");
 		SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Reward Boost time remaining: %d days, %d hours, %d minutes, %d seconds.", days, hours, minutes, seconds);
 	}
+	else
+	{
+		if(PlayerInfo[playerid][BoosterExpiryTimestamp] != 0)
+		{
+			SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} Your booster has expired. If you want to re-new it, visit {ffff00}store.ls-cc.com");
+			PlayerInfo[playerid][BoosterExpiryTimestamp] = 0;
+		}
+	}
 
 	if(PlayerInfo[playerid][HasReadTutorial] == false)
 	{
@@ -51871,7 +51879,7 @@ public antiAFKCheck(playerid)
 	}
 	if(PlayerInfo[playerid][inGame])
 	{
-		if(IsPlayerInRangeOfPoint(playerid, 5.0, af_pos[playerid][0], af_pos[playerid][1], af_pos[playerid][2]) && gameMap == mapPlayer[playerid])
+		if(IsPlayerInRangeOfPoint(playerid, 3.0, af_pos[playerid][0], af_pos[playerid][1], af_pos[playerid][2]) && gameMap == mapPlayer[playerid])
 		{
 			cmd_lobby(playerid);
 			PlayerInfo[playerid][AutoJoin] = false;
