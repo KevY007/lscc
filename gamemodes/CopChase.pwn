@@ -17292,6 +17292,66 @@ CMD:boosttime(playerid, const params[])
 	return 1;
 }
 
+CMD:checkboost(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 5)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized to use this command.");
+
+	new target;
+	if(sscanf(params, "u", target))	return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] checkboost [target]");
+
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+
+	if(gettime() < PlayerInfo[target][BoosterExpiryTimestamp])
+	{
+		new days, hours, minutes, seconds;
+		new remainingTime = PlayerInfo[target][BoosterExpiryTimestamp] - gettime();
+		StoDHMS(remainingTime, days, hours, minutes, seconds);
+		SendClientMessageEx(playerid, COLOR_ACMD, ">>{FFFFFF} Reward Boost time remaining for %s: %d days, %d hours, %d minutes, %d seconds.", PlayerName(target), days, hours, minutes, seconds);
+	}
+	else
+	{
+		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s doesn't have any booster activated.", PlayerName(target));
+	}
+	return 1;
+}
+
+CMD:givebooster(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized to use this command.");
+
+	new target, value;
+	if(sscanf(params, "ud", target, value)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] givebooster [target-id] [days]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+
+	if(PlayerInfo[target][BoosterExpiryTimestamp] < gettime()) PlayerInfo[target][BoosterExpiryTimestamp] = gettime();
+
+	new secondsToAdd = (86400 * value);
+	PlayerInfo[target][BoosterExpiryTimestamp] += secondsToAdd;
+	
+	SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You gave %s a %d-Day Booster.", PlayerName(target), value);
+	SendClientMessageEx(target, COLOR_GREEN, ">>{FFFFFF} Admin %s gave you a %d-Day Booster, if you ever want to know the remaining time use (/boosttime).", PlayerName(playerid), value);
+	NewLog("givebooster", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "gave %s a %d-Day Booster.", PlayerName(target, true), value);
+	return 1;
+}
+
+CMD:givevoucher(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not authorized to use this command.");
+
+	new target, value;
+	if(sscanf(params, "ud", target, value)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] givevoucher [target-id] [amount]");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+
+	PlayerInfo[target][ClanVouchers] += value;
+	SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You have given %s %d clan vouchers. His total amount is now %d.", PlayerName(target), value, PlayerInfo[target][ClanVouchers]);
+	SendClientMessageEx(target, COLOR_GREEN, ">>{FFFFFF} Admin %s have given you %d clan vouchers. You have a total of %d clan vouchers now.", PlayerName(playerid), value, PlayerInfo[target][ClanVouchers]);
+	NewLog("givevoucher", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "gave %s %d clan vouchers.", PlayerName(target, true), value);
+	return 1;
+}
+
 new WatchingAllAdminLogs[MAX_PLAYERS];
 
 forward public OnPlayerViewLogs(playerid, table[], page);
@@ -54581,7 +54641,7 @@ AdminCommandsDialog(playerid, id)
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /hidealllabels", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan /checkvotes", AdminLevelNameEx(5, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oadmins /(o)adminstats /setflags /spectating /checkvotes /ochangepass", AdminLevelNameEx(5, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/loadquests /restartquests", AdminLevelNameEx(5, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/loadquests /restartquests /checkboost", AdminLevelNameEx(5, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[SECRET COMMANDS]=================", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fart /cough /fakeban /fakekick /fakemakeadmin /doorknock", AdminLevelNameEx(5, true)));
 		}
@@ -54593,7 +54653,7 @@ AdminCommandsDialog(playerid, id)
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/toggleanon /forceanonymous(all) /changelobbymap /serveroptions /checkflags", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/redeemlogs /explode /god /unverify /givecar /fakemakedonator /beanbagdist", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakevote /playerupdaterate /maxpacketloss /maxping /fugpercent", AdminLevelNameEx(6, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/weaponac /healthac", AdminLevelNameEx(6, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/weaponac /healthac /give(booster/voucher)", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[SECRET COMMANDS]=================", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/fakedelete /jumpallcars /turnallcars /oas /pmas /fake(me/do) /bigboom", AdminLevelNameEx(6, true)));
 			strcat(cmdStr, sprintf("\n\n{FFFFFF}[{00CCFF}Dev Commands (DON'T TOUCH){FFFFFF}] "COLOR_ADMINCOMMAND"/query"));
