@@ -2469,8 +2469,8 @@ enum ePlayerData
 	AFKHours,
 	NameBeforeHide[MAX_PLAYER_NAME],
 	ScoreBeforeHide,
-	KillsBeforeHide,
-	DeathsBeforeHide,
+	FakeKills,
+	FakeDeaths,
 	FakeMVPs,
 	BountyLimitTime,
 	InteriorsRobbed,
@@ -21004,11 +21004,11 @@ public OnPlayerDisconnect(playerid, reason)
 		}
 	}
 
-	if(GetPVarInt(playerid, "PFakeName") == 1)
+	/*if(GetPVarInt(playerid, "PFakeName") == 1)
 	{
 		PlayerInfo[playerid][Kills] = PlayerInfo[playerid][KillsBeforeHide];
 		PlayerInfo[playerid][Deaths] = PlayerInfo[playerid][DeathsBeforeHide];
-	}
+	}*/
 
 	if(snakeCamInt[playerid] != -1){
 		TeleportInfo[snakeCamInt[playerid]][snakeCamActive] = false;
@@ -46382,8 +46382,9 @@ public OnPlayerClickPlayer(playerid, clickedplayerid, source)
 
 		new stats[512];
 		new Float: KD = floatdiv(float(PlayerInfo[clickedplayerid][Kills]), float(PlayerInfo[clickedplayerid][Deaths]));
-		strcat(stats, sprintf("{ffff00}KILLS -> {ffffff}%d\n", PlayerInfo[clickedplayerid][Kills]));
-		strcat(stats, sprintf("{ff6347}DEATHS -> {ffffff}%d\n", PlayerInfo[clickedplayerid][Deaths]));
+		if(GetPVarInt(playerid, "PFakeName") == 1)	KD = floatdiv(float(PlayerInfo[clickedplayerid][FakeKills]), float(PlayerInfo[clickedplayerid][FakeDeaths]));
+		strcat(stats, sprintf("{ffff00}KILLS -> {ffffff}%d\n", GetPVarInt(playerid, "PFakeName") != 1 ? PlayerInfo[clickedplayerid][Kills] : PlayerInfo[clickedplayerid][FakeKills]));
+		strcat(stats, sprintf("{ff6347}DEATHS -> {ffffff}%d\n", GetPVarInt(playerid, "PFakeName") != 1 ? PlayerInfo[clickedplayerid][Deaths] : PlayerInfo[clickedplayerid][FakeDeaths]));
 		strcat(stats, sprintf("{00ff00}KDR -> {ffffff}%0.1f\n\n", KD));
 		strcat(stats, sprintf("{5555ff}MVPs -> {ffffff}%d\n", GetPVarInt(playerid, "PFakeName") != 1 ? PlayerInfo[clickedplayerid][MVPs] : PlayerInfo[clickedplayerid][FakeMVPs]));
 
@@ -52338,8 +52339,8 @@ CMD:fakename(playerid, const params[])
 
 		GetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide], MAX_PLAYER_NAME);
 		PlayerInfo[playerid][ScoreBeforeHide] = GetPlayerScore(playerid);
-		PlayerInfo[playerid][KillsBeforeHide] = PlayerInfo[playerid][Kills];
-		PlayerInfo[playerid][DeathsBeforeHide] = PlayerInfo[playerid][Deaths];
+		/*PlayerInfo[playerid][KillsBeforeHide] = PlayerInfo[playerid][Kills];
+		PlayerInfo[playerid][DeathsBeforeHide] = PlayerInfo[playerid][Deaths];*/
 		PlayerInfo[playerid][FakeMVPs] = random(40);
 
 	    SetPVarInt(playerid, "PFakeName", 1);
@@ -52349,8 +52350,8 @@ CMD:fakename(playerid, const params[])
 		SetPlayerName(playerid, eFirst);
 		SetPlayerScore(playerid, random(1000));
 		new maxNumb = GetPlayerScore(playerid);
-		PlayerInfo[playerid][Kills] = random(maxNumb);
-		PlayerInfo[playerid][Deaths] = random(1000);
+		PlayerInfo[playerid][FakeKills] = random(maxNumb);
+		PlayerInfo[playerid][FakeDeaths] = random(1000);
 		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, eFirst);
 		PlayerInfo[playerid][Anonymous] = true;
 		
@@ -52364,8 +52365,8 @@ CMD:fakename(playerid, const params[])
 		SetPlayerName(playerid, PlayerInfo[playerid][NameBeforeHide]);
 		format(PlayerInfo[playerid][Name], MAX_PLAYER_NAME, PlayerInfo[playerid][NameBeforeHide]);
 		SetPlayerScore(playerid, PlayerInfo[playerid][ScoreBeforeHide]);
-		PlayerInfo[playerid][Kills] = PlayerInfo[playerid][KillsBeforeHide];
-		PlayerInfo[playerid][Deaths] = PlayerInfo[playerid][DeathsBeforeHide];
+		/*PlayerInfo[playerid][Kills] = PlayerInfo[playerid][KillsBeforeHide];
+		PlayerInfo[playerid][Deaths] = PlayerInfo[playerid][DeathsBeforeHide];*/
 
 		UpdatePlayerToys(playerid);
 	    SetPVarInt(playerid, "PFakeName", 0);
