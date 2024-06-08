@@ -9452,14 +9452,14 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy!");
 		GameTextForPlayer(playerid,"~r~~h~Discord verification required!", 120000, 4);
 
-		new verifyDlg[2064];
-		format(verifyDlg, 2064, "");
+		new verifyDlg[4096];
+		format(verifyDlg, 4096, "");
 		strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
 		strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
 		strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
 		strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
 		strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF} \n- Verification Code: {2ae200}%s{FFFFFF}\n", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]));
-		strcat(verifyDlg, "\n\nThanks for being co-operative, message by LS-CC Management Team.");
+		strcat(verifyDlg, "\n\n[*] Thanks for being co-operative, message by LS-CC Management Team.");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}You must verify", verifyDlg, "Understood", "");
 
 		static verQuery[128];
@@ -26517,14 +26517,14 @@ public OnPlayerRegister(playerid, corrupt_check)
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy!");
 		GameTextForPlayer(playerid,"~r~~h~Discord verification required!", 120000, 4);
 
-		new verifyDlg[2064];
-		format(verifyDlg, 2064, "");
+		new verifyDlg[4096];
+		format(verifyDlg, 4096, "");
 		strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
 		strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
 		strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
 		strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
 		strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF} \n- Verification Code: {2ae200}%s{FFFFFF}\n", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]));
-		strcat(verifyDlg, "\n\nThanks for being co-operative, message by LS-CC Management Team.");
+		strcat(verifyDlg, "\n\n[*] Thanks for being co-operative, message by LS-CC Management Team.");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}You must verify", verifyDlg, "Understood", "");
 
 		static verQuery[128];
@@ -62045,14 +62045,14 @@ LoadPlayerStats(playerid)
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy!");
 			GameTextForPlayer(playerid,"~r~~h~Discord verification required!", 120000, 4);
 
-			new verifyDlg[2064];
-			format(verifyDlg, 2064, "");
+			new verifyDlg[4096];
+			format(verifyDlg, 4096, "");
 			strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
 			strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
 			strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
 			strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
 			strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF} \n- Verification Code: {2ae200}%s{FFFFFF}\n", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]));
-			strcat(verifyDlg, "\n\nThanks for being co-operative, message by LS-CC Management Team.");
+			strcat(verifyDlg, "\n\n[*] Thanks for being co-operative, message by LS-CC Management Team.");
 			Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}You must verify", verifyDlg, "Understood", "");
 
 			static verQuery[128];
