@@ -9458,8 +9458,9 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
 		strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
 		strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
-		strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF} \n- Verification Code: {2ae200}%s{FFFFFF}\n", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]));
-		strcat(verifyDlg, "\n\n[*] Thanks for being co-operative, message by LS-CC Management Team.");
+		strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF}\n", PlayerName(playerid)));
+		strcat(verifyDlg, sprintf("- Verification Code: {2ae200}%s{FFFFFF}", PlayerVerify[playerid][VerifyCode]));
+		strcat(verifyDlg, "\n\n{FFFF00}[*]{FFFFFF} Thanks for being co-operative, message by LS-CC Management Team.");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}You must verify", verifyDlg, "Understood", "");
 
 		static verQuery[128];
@@ -26523,8 +26524,9 @@ public OnPlayerRegister(playerid, corrupt_check)
 		strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
 		strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
 		strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
-		strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF} \n- Verification Code: {2ae200}%s{FFFFFF}\n", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]));
-		strcat(verifyDlg, "\n\n[*] Thanks for being co-operative, message by LS-CC Management Team.");
+		strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF}\n", PlayerName(playerid)));
+		strcat(verifyDlg, sprintf("- Verification Code: {2ae200}%s{FFFFFF}", PlayerVerify[playerid][VerifyCode]));
+		strcat(verifyDlg, "\n\n{FFFF00}[*]{FFFFFF} Thanks for being co-operative, message by LS-CC Management Team.");
 		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}You must verify", verifyDlg, "Understood", "");
 
 		static verQuery[128];
@@ -62051,8 +62053,9 @@ LoadPlayerStats(playerid)
 			strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
 			strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
 			strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
-			strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF} \n- Verification Code: {2ae200}%s{FFFFFF}\n", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]));
-			strcat(verifyDlg, "\n\n[*] Thanks for being co-operative, message by LS-CC Management Team.");
+			strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF}\n", PlayerName(playerid)));
+			strcat(verifyDlg, sprintf("- Verification Code: {2ae200}%s{FFFFFF}", PlayerVerify[playerid][VerifyCode]));
+			strcat(verifyDlg, "\n\n{FFFF00}[*]{FFFFFF} Thanks for being co-operative, message by LS-CC Management Team.");
 			Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}You must verify", verifyDlg, "Understood", "");
 
 			static verQuery[128];
