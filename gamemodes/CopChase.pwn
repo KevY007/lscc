@@ -27069,6 +27069,7 @@ public OnPlayerLogin(playerid)
 		}
 		cache_delete(verCache);
 	}
+	KillTimer(PlayerInfo[playerid][LoginTimer]);
 	//SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
     
 	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM `PlayerToys` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]); 
@@ -46722,17 +46723,26 @@ CMD:handleassistance(playerid, const params[])
         return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected.");
     }
 
-    if(ReportHandledBy[target] != -1 || assistanceReq[target]) 
-    {
-        return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already being assisted by another staff or has not requested help.");
-    }
+	new bool:canAr = false;
+	if(PlayerInfo[playerid][Admin])
+	{
+		if(ReportHandledBy[target] == -1) // reported
+		{
+			canAr = true;
+		}
+		else if(!assistanceReq[target]) // requested helpme
+		{
+			canAr = true;
+		}
+		if(!canAr)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already being assisted by another staff or has not requested help.");
+	}
+	else if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
+	{
+		if(assistanceReq[target])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is already being assisted by another staff or has not requested help.");
+	}
 
-    if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER) || PlayerInfo[playerid][Admin])
+    if(!assistanceReq[target])  // requested helpme
     {
-        if(!assistanceReq[target]) 
-        {
-            return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target didn't request a (/helpme).");
-        }
         assistanceReq[target] = true;
         new msgFrmt[128];
         format(msgFrmt, 128, "{32CD32}%s (%d) has come to %s's assistance on their help request.", PlayerName(playerid, true), playerid, PlayerName(target, true));
@@ -46742,7 +46752,7 @@ CMD:handleassistance(playerid, const params[])
         {
             SendClientMessageEx(playerid, COLOR_WHITE, msgFrmt);
         }
-        return 1;
+		return 1;
     }
 
     if(PlayerInfo[playerid][Admin] > 0)
@@ -60985,6 +60995,7 @@ Dialog:CHANGEPASS(playerid, response, listitem, inputtext[])
 
 Dialog:VERIFY_DIALOG(playerid, response, listitem, inputtext[])
 {
+	KillTimer(PlayerInfo[playerid][LoginTimer]);
 	if(!response)
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: You have been kicked, your account is not verified. Read the chat for verification steps.");
@@ -60992,7 +61003,21 @@ Dialog:VERIFY_DIALOG(playerid, response, listitem, inputtext[])
 		return 1;
 	}
 
-	if(gettime() < verifyCheckCooldown[playerid]) return 1;
+	if(gettime() < verifyCheckCooldown[playerid]) // should've made a function to display that dialog smh
+	{
+		new verifyDlg[4096];
+		format(verifyDlg, 4096, "");
+		strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
+		strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
+		strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
+		strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
+		strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF}\n", PlayerName(playerid)));
+		strcat(verifyDlg, sprintf("- Verification Code: {2ae200}%s{FFFFFF}", PlayerVerify[playerid][VerifyCode]));
+		strcat(verifyDlg, "\n\n{FFFF00}[*]{FFFFFF} Thanks for being co-operative, message by LS-CC Management Team.");
+		Dialog_Show(playerid, VERIFY_DIALOG, DIALOG_STYLE_MSGBOX, "{ff0000}You must verify", verifyDlg, "Verified", "");
+
+		return 1;
+	}
 
 	verifyCheckCooldown[playerid] = gettime() + 5;
 
