@@ -139,6 +139,7 @@ stock GetVehicleModelSeatCount(modelid) {
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define VERIFICATION // Comment if you want to disable verification process.
 
 #if !defined TEST_ENV
 //#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
@@ -9420,17 +9421,16 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		return 1;
 	}*/
 
-	#if !defined TEST_SERVER
+	#if defined VERIFICATION
 	if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} You must verify your account via Discord to play!");
 		SendClientMessage(playerid, -1, "");
 		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST VERIFY YOURSELF WITH YOUR DISCORD ACCOUNT:");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.com");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}/verify{ffffff} command.");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}/verify{ffffff} command to complete the verification process.");
-		GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#verification{ffffff} and click on the verify button");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}username{ffffff} and {00ff00}verification code{ffffff} into the dialogue that pops out.");
+		GameTextForPlayer(playerid,"~r~~h~Discord verification required!", 120000, 4);
 
 		if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
 		{
@@ -9447,12 +9447,20 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 			}
 			format(PlayerVerify[playerid][VerifyCode], 6, "%s", FinalCode);
 		}
-		SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} /verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+		SendClientMessageEx(playerid, COLOR_YELLOW, "(INFO){ffffff} Username: {00ff00}%s {FFFFFF}| Verification Code: {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 		//SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify{ffffff} in bot-commands channel.", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy!");
-		GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
+		GameTextForPlayer(playerid,"~r~~h~Discord verification required!", 120000, 4);
 
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}YOU MUST VERIFY", "{ffff00}READ CHAT FOR /VERIFY INFO!!!", "YES SIR", "");
+		new verifyDlg[2064];
+		format(verifyDlg, 2064, "");
+		strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
+		strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
+		strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
+		strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
+		strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF} \n- Verification Code: {2ae200}%s{FFFFFF}\n", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]));
+		strcat(verifyDlg, "\n\nThanks for being co-operative, message by LS-CC Management Team.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}You must verify", verifyDlg, "Understood", "");
 
 		static verQuery[128];
 		mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
@@ -9487,7 +9495,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 				static verQuery[128];
 				mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
 				mysql_tquery(Database, verQuery);
-				SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} /verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+				SendClientMessageEx(playerid, COLOR_YELLOW, "(INFO){ffffff} Username: {00ff00}%s {FFFFFF}| Verification Code: {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 			}			
 		}
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Connect to the server & enjoy! And don't be naughty again.");
@@ -26477,7 +26485,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 	SendClientMessageEx(playerid, COLOR_PINK, "[SPONSORSHIP] {FFFFFF}This server has been sponsored by {ffff00}Race 'N' Chase{ffffff}, a {ffff00}GTA V (RAGE:MP) {ffffff}version of this mode.");
 	SendClientMessageEx(playerid, COLOR_PINK, "[SPONSORSHIP] {FFFFFF}Join us today @ {ffff00}rnc.onl/discord");
 
-	#if !defined TEST_SERVER
+	#if defined VERIFICATION
 	GameTextForPlayer(playerid, "~y~~h~READ THE CHAT~w~ YOU MUST VERIFY YOUR ACCOUNT", 30000, 4);
 	if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
 	{
@@ -26485,10 +26493,9 @@ public OnPlayerRegister(playerid, corrupt_check)
 		SendClientMessage(playerid, -1, "");
 		SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST VERIFY YOURSELF WITH YOUR DISCORD ACCOUNT:");
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.com");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}/verify{ffffff} command.");
-		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use {ffff00}/verify{ffffff} command to complete the verification process.");
-		GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#verification{ffffff} and click on the verify button");
+		SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}username{ffffff} and {00ff00}verification code{ffffff} into the dialogue that pops out.");
+		GameTextForPlayer(playerid,"~r~~h~Discord verification required!", 120000, 4);
 
 		if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
 		{
@@ -26505,12 +26512,20 @@ public OnPlayerRegister(playerid, corrupt_check)
 			}
 			format(PlayerVerify[playerid][VerifyCode], 6, "%s", FinalCode);
 		}
-		SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} /verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+		SendClientMessageEx(playerid, COLOR_YELLOW, "(INFO){ffffff} Username: {00ff00}%s {FFFFFF}| Verification Code: {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 		//SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify{ffffff} in bot-commands channel.", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy!");
-		GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
+		GameTextForPlayer(playerid,"~r~~h~Discord verification required!", 120000, 4);
 
-		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}YOU MUST VERIFY", "{ffff00}READ CHAT FOR /VERIFY INFO!!!", "YES SIR", "");
+		new verifyDlg[2064];
+		format(verifyDlg, 2064, "");
+		strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
+		strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
+		strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
+		strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
+		strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF} \n- Verification Code: {2ae200}%s{FFFFFF}\n", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]));
+		strcat(verifyDlg, "\n\nThanks for being co-operative, message by LS-CC Management Team.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}You must verify", verifyDlg, "Understood", "");
 
 		static verQuery[128];
 		mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
@@ -26545,7 +26560,7 @@ public OnPlayerRegister(playerid, corrupt_check)
 				static verQuery[128];
 				mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
 				mysql_tquery(Database, verQuery);
-				SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} /verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+				SendClientMessageEx(playerid, COLOR_YELLOW, "(INFO){ffffff} Username: {00ff00}%s {FFFFFF}| Verification Code: {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 			}			
 		}
 		SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Connect to the server & enjoy! And don't be naughty again.");
@@ -61999,17 +62014,16 @@ LoadPlayerStats(playerid)
 		cache_get_value_name(0, "Verified", PlayerVerify[playerid][DiscordID], 256); // if this is '0' it means not verified
 		cache_get_value_name(0, "VerificationCode", PlayerVerify[playerid][VerifyCode], 6);
 		cache_get_value_name_int(0, "LeftDiscord", PlayerVerify[playerid][LeftDiscord]);
-		#if !defined TEST_SERVER
+		#if defined VERIFICATION
 		if(!strcmp(PlayerVerify[playerid][DiscordID], "0")) // not verified/linked to any discord account
 		{
 			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} You must verify your account via Discord to play!");
 			SendClientMessage(playerid, -1, "");
 			SendClientMessage(playerid, COLOR_YELLOW, "IF YOU WANT TO PLAY, YOU MUST VERIFY YOURSELF WITH YOUR DISCORD ACCOUNT:");
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(1){ffffff} Join the LS-CC Discord: {ffff00}discord.ls-cc.com");
-			SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#bot-commands");
-			SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}verification code{ffffff} into the {ffff00}/verify{ffffff} command.");
-			SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Use or {ffff00}/verify{ffffff} command to complete the verification process.");
-			GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Go into the channel {9999ff}#verification{ffffff} and click on the verify button");
+			SendClientMessage(playerid, COLOR_POWDERBLUE, "(3){ffffff} Enter your {00ff00}username{ffffff} and {00ff00}verification code{ffffff} into the dialogue that pops out.");
+			GameTextForPlayer(playerid,"~r~~h~Discord verification required!", 120000, 4);
 
 			if(!strcmp(PlayerVerify[playerid][VerifyCode], "00000")) // make a code for the turkiboys :):):):)
 			{
@@ -62026,12 +62040,20 @@ LoadPlayerStats(playerid)
 				}
 				format(PlayerVerify[playerid][VerifyCode], 6, "%s", FinalCode);
 			}
-			SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} /verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+			SendClientMessageEx(playerid, COLOR_YELLOW, "(INFO){ffffff} Username: {00ff00}%s {FFFFFF}| Verification Code: {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 			//SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} !verify{ffffff} in bot-commands channel.", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(4){ffffff} Connect to the server & enjoy!");
-			GameTextForPlayer(playerid,"~r~~h~/verify in discord!", 120000, 4);
+			GameTextForPlayer(playerid,"~r~~h~Discord verification required!", 120000, 4);
 
-			Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}YOU MUST VERIFY", "{ffff00}READ CHAT FOR /VERIFY INFO!!!", "YES SIR", "");
+			new verifyDlg[2064];
+			format(verifyDlg, 2064, "");
+			strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
+			strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
+			strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
+			strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
+			strcat(verifyDlg, sprintf("\n\nYou should type the following into the discord's dialogue:\n- Username: {2ae200}%s{FFFFFF} \n- Verification Code: {2ae200}%s{FFFFFF}\n", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]));
+			strcat(verifyDlg, "\n\nThanks for being co-operative, message by LS-CC Management Team.");
+			Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}You must verify", verifyDlg, "Understood", "");
 
 			static verQuery[128];
 			mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
@@ -62066,7 +62088,7 @@ LoadPlayerStats(playerid)
 					static verQuery[128];
 					mysql_format(Database, verQuery, 128, "UPDATE Accounts SET `VerificationCode` = '%e' WHERE `ID` = %d", PlayerVerify[playerid][VerifyCode], PlayerInfo[playerid][ID]);
 					mysql_tquery(Database, verQuery);
-					SendClientMessageEx(playerid, COLOR_YELLOW, "(COMMAND){ffffff} /verify %s {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
+					SendClientMessageEx(playerid, COLOR_YELLOW, "(INFO){ffffff} Username: {00ff00}%s {FFFFFF}| Verification Code: {00ff00}%s", PlayerName(playerid), PlayerVerify[playerid][VerifyCode]);
 				}			
 			}
 			SendClientMessage(playerid, COLOR_POWDERBLUE, "(2){ffffff} Connect to the server & enjoy! And don't be naughty again.");
