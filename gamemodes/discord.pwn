@@ -4,10 +4,10 @@
 stock DCC_Channel:GetChannel(const name[])
 {
 	// Default Logs Channel
-    new DCC_Channel: channel = DCC_FindChannelById("1246898688937168947");
+    new DCC_Channel: channel = DCC_FindChannelById(logsChannelId);
 
     if(!strcmp(name, "commands", true)) {
-        channel = DCC_FindChannelById("1246898647182872597");
+        channel = DCC_FindChannelById("1249090727426658445");
     }
 	else if(!strcmp(name, "logs", true))
 	{
@@ -31,6 +31,19 @@ stock DiscordLog(const messageText[], {Float, _}:...)
 
 // TBA Permission Check and Channel Check
 public OnDiscordCommandAttempt(DCC_User:user, DCC_Channel:channel, cmdtext[]) {
+	// fuck it cant be bothered to check for perms
+	// check if user id 
+	// tw1tch: 854327387775565834
+	// codename: 367360197900894209
+	// rotx: 253938879554387969
+	// return 1;
+	
+	new userId[DCC_ID_SIZE];
+	DCC_GetUserId(user, userId);
+
+	if (!strcmp(userId, "854327387775565834")) return 1;
+
+	if(!strcmp(userId, "854327387775565834") || !strcmp(userId, "367360197900894209") || !strcmp(userId, "253938879554387969")) return 0;
 
 	// Check if channel is either logs or commands channel
     if(channel != GetChannel("logs") && channel != GetChannel("commands")) return 0;
