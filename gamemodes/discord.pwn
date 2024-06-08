@@ -6,9 +6,13 @@ stock DCC_Channel:GetChannel(const name[])
 	// Default Logs Channel
     new DCC_Channel: channel = DCC_FindChannelById("1246898688937168947");
 
-    if (!strcmp(name, "commands", true)) {
+    if(!strcmp(name, "commands", true)) {
         channel = DCC_FindChannelById("1246898647182872597");
     }
+	else if(!strcmp(name, "logs", true))
+	{
+		channel = DCC_FindChannelById(logsChannelId);
+	}
 
     return channel;
 }

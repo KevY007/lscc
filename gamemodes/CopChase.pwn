@@ -2786,6 +2786,7 @@ new MinSpecialMapPlayers = 65535;
 new AFKChecking = 65535;
 new IPSTACK_ACCESSKEY[48] = "NaN";
 new PROXYCHECK_ACCESSKEY[48] = "NaN";
+new logsChannelId[24] = "1249090852819570880";
 new UseExperimentalFeatures = 0;
 
 #define BOMB_OBJECT 2922
@@ -9047,6 +9048,7 @@ ReloadServerOptions()
 		//dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 		dini_Set("Server.ini", "IpStackAPIKey", "NaN");
 		dini_Set("Server.ini", "ProxyCheckAPIKey", "NaN");
+		dini_Set("Server.ini", "logsChannelId", "1249090852819570880");
     }
     if(GPCIBanCheck != 65535) dini_IntSet("Server.ini", "GPCIBanCheck", GPCIBanCheck);
     else GPCIBanCheck = dini_Int("Server.ini", "GPCIBanCheck");
@@ -9086,6 +9088,9 @@ ReloadServerOptions()
 
 	if(strcmp(PROXYCHECK_ACCESSKEY, "NaN", true)) dini_Set("Server.ini", "ProxyCheckAPIKey", PROXYCHECK_ACCESSKEY);
 	else format(PROXYCHECK_ACCESSKEY, sizeof PROXYCHECK_ACCESSKEY, dini_Get("Server.ini", "ProxyCheckAPIKey"));
+
+	if(strcmp(logsChannelId, "1249090852819570880", true)) dini_Set("Server.ini", "logsChannelId", logsChannelId);
+	else format(logsChannelId, sizeof logsChannelId, dini_Get("Server.ini", "logsChannelId"));
 	return 1;
 }
 
@@ -50687,11 +50692,21 @@ CMD:serveroptions(playerid, const params[])
 		SendAdminMessage(sprintf("%s has %s the Lag-Check system.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), LagCheck == true ? "enabled" : "disabled"));
 		LogInstant("Server Options", "Server", "Lag-Check system %s by %s.", LagCheck == true ? "enabled" : "disabled", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
+	else if(!strcmp(option, "logschannel"))
+	{
+		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <logschannel> <discord logs channel-id>");
+
+	    format(logsChannelId, sizeof logsChannelId, par);
+	    ReloadServerOptions();
+
+	   	SendAdminMessage(sprintf("Discord logs channel-id has been updated by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
+		LogInstant("Server Options", "Server", "Discord logs channel-id has been updated by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+	}
 	else
 	{
 		if(strcmp(option, "help")) SendClientMessageEx(playerid, COLOR_GREY, "Invalid option '%s' Possible values: ", option);
 		SendClientMessageEx(playerid, COLOR_GREY, "[gpcibancheck, proxycheck, specialmapplayers, afkchecking, slowooc, experimentalfeatures, antibh, ipkey, proxykey, anticbug, anticarsurf]");
-		SendClientMessageEx(playerid, COLOR_GREY, "[antiram, clancarratio, lagcheck]");
+		SendClientMessageEx(playerid, COLOR_GREY, "[antiram, clancarratio, lagcheck, logschannel]");
 	}
 	return 1;
 }
