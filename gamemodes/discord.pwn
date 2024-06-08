@@ -36,11 +36,8 @@ public OnDiscordCommandAttempt(DCC_User:user, DCC_Channel:channel, cmdtext[]) {
 	// tw1tch: 854327387775565834
 	// codename: 367360197900894209
 	// rotx: 253938879554387969
-	// return 1;
-	
 	new userId[DCC_ID_SIZE];
 	DCC_GetUserId(user, userId);
-
 	if(!strcmp(userId, "854327387775565834") || !strcmp(userId, "367360197900894209") || !strcmp(userId, "253938879554387969")) return 0;
 
 	// Check if channel is either logs or commands channel
