@@ -185,7 +185,7 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #if defined SERVER_03DL
 #include "mapping\sapplobby.pwn"
-#include "mapping\vice_city.pwn"
+// #include "mapping\vice_city.pwn"
 #endif
 
 #define RPC_ServerJoin (137)
