@@ -41957,7 +41957,7 @@ public FinishBombSituation()
 	StopGame(7);
 	return 1;
 }
-#if defined SERVER_03DL
+/*#if defined SERVER_03DL
 public OnPlayerEnterDynamicArea(playerid, STREAMER_TAG_AREA:areaid){
 
 	if(areaid == areaViceCity)
@@ -42005,7 +42005,7 @@ public OnPlayerLeaveDynamicArea(playerid, STREAMER_TAG_AREA:areaid){
 	}
 	return 1;
 }
-#endif
+#endif*/
 
 
 public OnPlayerEnterCheckpoint(playerid)
@@ -49058,8 +49058,9 @@ Dialog:EVENT_SELECTION(playerid, response, listitem, inputtext[])
 		}
 		case 1:
 		{
-			nextGameMap = GMAP_MANSION; 
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Mansion Raid{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			/*nextGameMap = GMAP_MANSION; 
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Mansion Raid{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));*/
+			return	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed, this event is disabled at the moment.");
 		}
 		case 2:
 		{
@@ -49068,8 +49069,9 @@ Dialog:EVENT_SELECTION(playerid, response, listitem, inputtext[])
 		}
 		case 3: 
 		{
-			nextGameMap = GMAP_BOMBS; 
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Bomb Situation{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
+			/*nextGameMap = GMAP_BOMBS; 
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Bomb Situation{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));*/
+			return	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed, this event is disabled at the moment.");
 		}
 		case 4:
 		{
