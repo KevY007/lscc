@@ -4,26 +4,29 @@
 stock DCC_Channel:GetChannel(const name[])
 {
 	// Default Logs Channel
-    new DCC_Channel: channel = DCC_FindChannelById(logsChannelId);
+    new DCC_Channel: channel = DCC_FindChannelById(gameChatChannelId);
 
     if(!strcmp(name, "commands", true)) {
         channel = DCC_FindChannelById("1249090727426658445");
     }
-	else if(!strcmp(name, "logs", true))
+	if(!strcmp(name, "game-logs", true)) {
+        channel = DCC_FindChannelById("1249417113723076709");
+    }
+	else if(!strcmp(name, "chat", true))
 	{
-		channel = DCC_FindChannelById(logsChannelId);
+		channel = DCC_FindChannelById(gameChatChannelId);
 	}
 
     return channel;
 }
 
-stock DiscordLog(const messageText[], {Float, _}:...)
+stock DiscordLog(const channel[], const messageText[], {Float, _}:...)
 {
 	new formattedText[256];
 	
 	va_format(formattedText, sizeof formattedText, messageText, va_start<1>);
 	
-    DCC_SendChannelMessage(GetChannel("logs"), formattedText);
+    DCC_SendChannelMessage(GetChannel(channel), formattedText);
 	
 	return 1;
 }
@@ -519,7 +522,7 @@ DCMD:a(user, channel, const params[])
 		}
 	}
 
-	DiscordLog("`[ADMIN CHAT] %s: %s`", username, textI);
+	DiscordLog("chat", "`[ADMIN CHAT] %s: %s`", username, textI);
 	return 1;
 }
 
@@ -539,7 +542,7 @@ DCMD:h(user, channel, const params[])
 		}
 	}
 
-	DiscordLog("`[HELPER CHAT] %s: %s`", username, textI);
+	DiscordLog("chat", "`[HELPER CHAT] %s: %s`", username, textI);
 	return 1;
 }
 
@@ -588,7 +591,7 @@ DCMD:o(user, channel, const params[])
 		else SendClientMessageEx(f, -1, text);
  	}
 
-	DiscordLog("**[OOC] %s: %s**", username, iText);	
+	DiscordLog("chat", "**[OOC] %s: %s**", username, iText);	
 	return 1;
 }
 

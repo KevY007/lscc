@@ -1041,7 +1041,7 @@ ToggleGameModifier(playerid, mod)
 			GameModifierTime[MONSTER_MODE] = 3;
 		}
 		#if defined dcconnector_included
-		DiscordLog("**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[MONSTER_MODE] == true ? "ON" : "OFF");
+		DiscordLog("chat", "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[MONSTER_MODE] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
@@ -1055,7 +1055,7 @@ ToggleGameModifier(playerid, mod)
 			GameModifierTime[NEED_FOR_SPEED] = 3;
 		}
 		#if defined dcconnector_included
-		DiscordLog("**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[NEED_FOR_SPEED] == true ? "ON" : "OFF");
+		DiscordLog("chat", "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[NEED_FOR_SPEED] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
@@ -1069,7 +1069,7 @@ ToggleGameModifier(playerid, mod)
 			GameModifierTime[DOUBLE_HP] = 3;
 		}
 		#if defined dcconnector_included
-		DiscordLog("**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[DOUBLE_HP] == true ? "ON" : "OFF");
+		DiscordLog("chat", "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[DOUBLE_HP] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
@@ -1083,7 +1083,7 @@ ToggleGameModifier(playerid, mod)
 			GameModifierTime[ONE_HP] = 3;
 		}
 		#if defined dcconnector_included
-		DiscordLog("**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_HP] == true ? "ON" : "OFF");
+		DiscordLog("chat", "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_HP] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
@@ -1097,7 +1097,7 @@ ToggleGameModifier(playerid, mod)
 			GameModifierTime[ONE_SHOT_KILL] = 3;
 		}
 		#if defined dcconnector_included
-		DiscordLog("**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_SHOT_KILL] == true ? "ON" : "OFF");
+		DiscordLog("chat", "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[ONE_SHOT_KILL] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
@@ -1111,7 +1111,7 @@ ToggleGameModifier(playerid, mod)
 			GameModifierTime[INSANE_DAMAGE] = 3;
 		}
 		#if defined dcconnector_included
-		DiscordLog("**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[INSANE_DAMAGE] == true ? "ON" : "OFF");
+		DiscordLog("chat", "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[INSANE_DAMAGE] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
@@ -1143,7 +1143,7 @@ ToggleGameModifier(playerid, mod)
 		}
 		#endif
 		#if defined dcconnector_included
-		DiscordLog("**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[HAPPY_HOURS] == true ? "ON" : "OFF");
+		DiscordLog("chat", "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[HAPPY_HOURS] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
@@ -1157,7 +1157,7 @@ ToggleGameModifier(playerid, mod)
 			GameModifierTime[FRIENDLY_FIRE] = 3;
 		}
 		#if defined dcconnector_included
-		DiscordLog("**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[FRIENDLY_FIRE] == true ? "ON" : "OFF");
+		DiscordLog("chat", "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[FRIENDLY_FIRE] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
@@ -1171,7 +1171,7 @@ ToggleGameModifier(playerid, mod)
 			GameModifierTime[STRANGER_DANGER] = 3;
 		}
 		#if defined dcconnector_included
-		DiscordLog("**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[STRANGER_DANGER] == true ? "ON" : "OFF");
+		DiscordLog("chat", "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[STRANGER_DANGER] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
@@ -1185,7 +1185,7 @@ ToggleGameModifier(playerid, mod)
 			GameModifierTime[AMOGUS_MODE] = 3;
 		}
 		#if defined dcconnector_included
-		DiscordLog("**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "ON" : "OFF");
+		DiscordLog("chat", "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
@@ -1199,7 +1199,7 @@ ToggleGameModifier(playerid, mod)
 			GameModifierTime[CHAOS_MODE] = 3;
 		}
 		#if defined dcconnector_included
-		DiscordLog("**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "ON" : "OFF");
+		DiscordLog("chat", "**[GAME MODIFIER]** %s %s has turned game modifier **\"%s\"** __%s__!", AdminLevelName(playerid), PlayerName(playerid), GetModifierName(mod), GameModifier[AMOGUS_MODE] == true ? "ON" : "OFF");
 		#endif
 		
 		return 1;
@@ -2786,7 +2786,7 @@ new MinSpecialMapPlayers = 65535;
 new AFKChecking = 65535;
 new IPSTACK_ACCESSKEY[48] = "NaN";
 new PROXYCHECK_ACCESSKEY[48] = "NaN";
-new logsChannelId[24] = "1249090852819570880";
+new gameChatChannelId[24] = "1249090852819570880";
 new UseExperimentalFeatures = 0;
 
 #define BOMB_OBJECT 2922
@@ -7126,7 +7126,7 @@ AdminMsgToAll(msg[])
     foreach(new f : Player) { SendClientMessageEx(f, COLOR_WHITE, strN); }
 
 	#if defined dcconnector_included
-	DiscordLog("`[AdmCmd] %s`", msg);
+	DiscordLog("chat", "`[AdmCmd] %s`", msg);
 	#endif
 	return 1;
 }
@@ -7138,7 +7138,7 @@ AdminMsgToPlayer(player, msg[])
 	SendClientMessageEx(player, COLOR_WHITE, str);
 
 	#if defined dcconnector_included
-	DiscordLog("`[AdmCmd -> %s] %s`", PlayerName(player, true), msg);
+	DiscordLog("chat", "`[AdmCmd -> %s] %s`", PlayerName(player, true), msg);
 	#endif
 	return 1;
 }
@@ -9048,7 +9048,7 @@ ReloadServerOptions()
 		//dini_IntSet("Server.ini", "LastClanRewarding", gettime());
 		dini_Set("Server.ini", "IpStackAPIKey", "NaN");
 		dini_Set("Server.ini", "ProxyCheckAPIKey", "NaN");
-		dini_Set("Server.ini", "logsChannelId", "1249090852819570880");
+		dini_Set("Server.ini", "gameChatChannelId", "1249090852819570880");
     }
     if(GPCIBanCheck != 65535) dini_IntSet("Server.ini", "GPCIBanCheck", GPCIBanCheck);
     else GPCIBanCheck = dini_Int("Server.ini", "GPCIBanCheck");
@@ -9089,8 +9089,8 @@ ReloadServerOptions()
 	if(strcmp(PROXYCHECK_ACCESSKEY, "NaN", true)) dini_Set("Server.ini", "ProxyCheckAPIKey", PROXYCHECK_ACCESSKEY);
 	else format(PROXYCHECK_ACCESSKEY, sizeof PROXYCHECK_ACCESSKEY, dini_Get("Server.ini", "ProxyCheckAPIKey"));
 
-	if(strcmp(logsChannelId, "1249090852819570880", true)) dini_Set("Server.ini", "logsChannelId", logsChannelId);
-	else format(logsChannelId, sizeof logsChannelId, dini_Get("Server.ini", "logsChannelId"));
+	if(strcmp(gameChatChannelId, "1249090852819570880", true)) dini_Set("Server.ini", "gameChatChannelId", gameChatChannelId);
+	else format(gameChatChannelId, sizeof gameChatChannelId, dini_Get("Server.ini", "gameChatChannelId"));
 	return 1;
 }
 
@@ -9419,7 +9419,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 				cache_delete(check);
 
 				#if defined dcconnector_included
-				DiscordLog(sprintf("<@367360197900894209> **[TURK WHITELIST]** _%s attempted to possibly bypass whitelist! (Whitelist ID: %d | ERR:1)_", PlayerName(playerid), PlayerInfo[playerid][TurkWhitelist]));
+				DiscordLog("chat", sprintf("<@367360197900894209> **[TURK WHITELIST]** _%s attempted to possibly bypass whitelist! (Whitelist ID: %d | ERR:1)_", PlayerName(playerid), PlayerInfo[playerid][TurkWhitelist]));
 				#endif
 
 				return 1;				
@@ -9435,7 +9435,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 				SetTimerEx("KickPlayerEx", 450, false, "i", playerid);
 
 				#if defined dcconnector_included
-				DiscordLog(sprintf("<@367360197900894209> **[TURK WHITELIST]** _%s attempted to possibly bypass whitelist! (Whitelist ID: %d | ERR:2)_", PlayerName(playerid), PlayerInfo[playerid][TurkWhitelist]));
+				DiscordLog("chat", sprintf("<@367360197900894209> **[TURK WHITELIST]** _%s attempted to possibly bypass whitelist! (Whitelist ID: %d | ERR:2)_", PlayerName(playerid), PlayerInfo[playerid][TurkWhitelist]));
 				#endif
 				return 1;
 			}
@@ -12865,7 +12865,7 @@ SendAdminMessage(msg[], level = 1)
 	}
 
 	#if defined dcconnector_included
-	DiscordLog("`[AdmWarn] %s`", msg);
+	DiscordLog("chat", "`[AdmWarn] %s`", msg);
 	#endif
 	return 1;
 }
@@ -13561,7 +13561,7 @@ public OnGameModeInit()
 	#if defined dcconnector_included
 	//SetTimer("discordBotActivity", 60000, false);
 	//DCC_SetBotPresenceStatus(ONLINE);
-	DiscordLog("***Server is starting. Version: %s***", SCRIPT_VERSION);
+	DiscordLog("chat", "***Server is starting. Version: %s***", SCRIPT_VERSION);
 	#endif
 	SetNameTagDrawDistance(30.0);
 
@@ -16784,7 +16784,7 @@ public OnGameModeExit()
 	EventFugitivePercentage = 50.0;
 	
 	#if defined dcconnector_included
-	DiscordLog("***Server is stopping. Version: %s***", SCRIPT_VERSION);
+	DiscordLog("chat", "***Server is stopping. Version: %s***", SCRIPT_VERSION);
 	#endif
 
 	DestroyAllDynamicObjects();
@@ -18361,7 +18361,7 @@ CMD:dcpm(playerid, const params[])
 	
 	if(!IsPlayerConnected(target))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not connected.");
 	if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Imagine reporting yourself.");
-	DiscordLog("!dcpm %s %d %s %s", PlayerName(playerid), playerid, PlayerName(target), iText);
+	DiscordLog("chat", "!dcpm %s %d %s %s", PlayerName(playerid), playerid, PlayerName(target), iText);
 
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have sent the message to all the staff available in discord bot.");
 
@@ -18402,7 +18402,7 @@ CMD:dchat(playerid, const params[])
    	new iText[256];
  	if( sscanf ( params, "s[256]", iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] dchat (message)");
 	
-	DiscordLog("[DCHAT] %s (%d) sends from server: %s", PlayerName(playerid), playerid, iText);
+	DiscordLog("chat", "[DCHAT] %s (%d) sends from server: %s", PlayerName(playerid), playerid, iText);
 	SendClientMessageEx(playerid, COLOR_LIGHTYELLOW, "[DCHAT] You: {ffff00}%s", iText);
 
 	if(cooldown == 0) 
@@ -18437,7 +18437,7 @@ CMD:requeststaff(playerid, const params[])
 		return 1;
 	}
 
-	DiscordLog("<@&1247604362952310864>| Helper %s (%d): %s", PlayerName(playerid), playerid, iText);
+	DiscordLog("chat", "<@&1247604362952310864>| Helper %s (%d): %s", PlayerName(playerid), playerid, iText);
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have sent the message to all the staff available in discord.");
  	return 1;
 }
@@ -19840,7 +19840,7 @@ public OnPlayerConnect(playerid)
 	if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false)))
 	{
 		#if defined dcconnector_included
-		DiscordLog("**%s (%d) has connected to the server.**", PlayerNameEx(playerid, true), playerid);
+		DiscordLog("chat", "**%s (%d) has connected to the server.**", PlayerNameEx(playerid, true), playerid);
 
 		SetPVarInt(playerid, "DC_PM_CD", 0);
 		#endif
@@ -21472,7 +21472,7 @@ public OnPlayerDisconnect(playerid, reason)
 	#if defined dcconnector_included
 	if(strcmp("alfreedoojavler", PlayerNameEx(playerid, false)) && !Iter_Contains(Bots, playerid))
 	{
-		DiscordLog("**%s (%d) has left the server. (%s)**", PlayerName(playerid, true), playerid, szDisconnectReason[reason]);
+		DiscordLog("chat", "**%s (%d) has left the server. (%s)**", PlayerName(playerid, true), playerid, szDisconnectReason[reason]);
 	}
 	#endif
 
@@ -32888,7 +32888,7 @@ public FinishTurkAdd(playerid)
 	cache_delete(cache);
 
 	#if defined dcconnector_included
-	DiscordLog(sprintf("<@367360197900894209> **[TURK WHITELIST]** _%s was added to whitelist by %s._", name, PlayerName(playerid)));
+	DiscordLog("chat", sprintf("<@367360197900894209> **[TURK WHITELIST]** _%s was added to whitelist by %s._", name, PlayerName(playerid)));
 	#endif
 	return 1;
 }
@@ -33621,8 +33621,8 @@ RewardBestClan()
 	}
 	SendAdminMessage(sprintf("Clan '%s' (%d) members received %d tokens as reward for being clan of the week.", ClanData[GetClanBySQL(cID)][Name], cID, prize), 5);
 	#if defined dcconnector_included
-	DiscordLog(sprintf("```Clan '%s' with %d members received %d tokens as a reward for being clan of the week!```", ClanData[GetClanBySQL(cID)][Name], cID, prize));
-	DiscordLog(sprintf("!forcecotw '%s' %d %d %d", ClanData[GetClanBySQL(cID)][Name], cID, prize, ClanData[GetClanBySQL(cID)][Kills])); //Ime //Memberi //Tokeni //Killovi
+	DiscordLog("chat", sprintf("```Clan '%s' with %d members received %d tokens as a reward for being clan of the week!```", ClanData[GetClanBySQL(cID)][Name], cID, prize));
+	DiscordLog("chat", sprintf("!forcecotw '%s' %d %d %d", ClanData[GetClanBySQL(cID)][Name], cID, prize, ClanData[GetClanBySQL(cID)][Kills])); //Ime //Memberi //Tokeni //Killovi
 
 	//DiscordLog(CHAN_CLAN_ANN, sprintf("Congratulations to members of **%s** for winning **clan of the week** with **%d kills this week**!", ClanName, weekKills));
 	#endif
@@ -34215,7 +34215,7 @@ StopGame(reason)
 			{
 				SendAdminMessage(sprintf("Game stopped (2) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
 				#if defined dcconnector_included
-				DiscordLog(sprintf("<@407502707696336897> Game stopped (2) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
+				DiscordLog("chat", sprintf("<@407502707696336897> Game stopped (2) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
 				#endif
 			}
 			else
@@ -34262,7 +34262,7 @@ StopGame(reason)
 			{
 				SendAdminMessage(sprintf("Game stopped (6) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
 				#if defined dcconnector_included
-				DiscordLog(sprintf("<@407502707696336897> Game stopped (6) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
+				DiscordLog("chat", sprintf("<@407502707696336897> Game stopped (6) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
 				#endif
 			}
 			else
@@ -34320,7 +34320,7 @@ StopGame(reason)
 			{
 				SendAdminMessage(sprintf("Game stopped (7) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
 				#if defined dcconnector_included
-				DiscordLog(sprintf("<@407502707696336897> Game stopped (7) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
+				DiscordLog("chat", sprintf("<@407502707696336897> Game stopped (7) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
 				#endif
 			}
 			else
@@ -34349,7 +34349,7 @@ StopGame(reason)
 			{
 				SendAdminMessage(sprintf("Game stopped (8) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
 				#if defined dcconnector_included
-				DiscordLog(sprintf("<@407502707696336897> Game stopped (8) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
+				DiscordLog("chat", sprintf("<@407502707696336897> Game stopped (8) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
 				#endif
 			}
 			else
@@ -34471,7 +34471,7 @@ StopGame(reason)
 			{
 				SendAdminMessage(sprintf("Game stopped (def) after 30 seconds from the last game, contact devs. GMAP: %d, nextMAP: %d", gameMap, nextGameMap), 5);
 				#if defined dcconnector_included
-				DiscordLog(sprintf("<@407502707696336897> Game stopped (def) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
+				DiscordLog("chat", sprintf("<@407502707696336897> Game stopped (def) after 30 seconds from last game, GMAP: %d, nextMAP: %d", gameMap, nextGameMap));
 				#endif
 			}
 			else
@@ -34753,7 +34753,7 @@ StopGame(reason)
 	//ApplySantaAnims(); // applied again to sync it with newly spawned players
 
 	#if defined dcconnector_included
-	DiscordLog("> Copchase has ended.");
+	DiscordLog("chat", "> Copchase has ended.");
 	#endif
 	return 1;
 }
@@ -40511,7 +40511,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 	#if defined dcconnector_included
 	if(gameMap < GMAP_BANKROB || gameMap > GMAP_PABLOSATTAK)
-		DiscordLog("> Copchase has started in %s. %d Fugitives & %d Cops.", GameMap[gameMap][Name], Iter_Count(Fugitives), Iter_Count(Cops));
+		DiscordLog("chat", "> Copchase has started in %s. %d Fugitives & %d Cops.", GameMap[gameMap][Name], Iter_Count(Fugitives), Iter_Count(Cops));
 	#endif
 	return 1;
 }
@@ -44720,7 +44720,7 @@ public OnPlayerDeath(playerid, killerid, reason)
 			GetWeaponName(reason, wName, 24);
 			if(strlen(wName) < 1) format(wName, sizeof wName, "Unknown/Fists");
 
-			DiscordLog("`%s killed %s. Weapon: %s`", PlayerName(killerid, true), PlayerName(playerid, true), wName);
+			DiscordLog("chat", "`%s killed %s. Weapon: %s`", PlayerName(killerid, true), PlayerName(playerid, true), wName);
 		}
 		#endif
 
@@ -46710,7 +46710,7 @@ CMD:helpme(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_WHITE, "{1EE913}You have requested for help.");
 
 	#if defined dcconnector_included
-	DiscordLog(":bangbang: **%s (%d) requested helpme: %s**", PlayerName(playerid, true), playerid, reason);
+	DiscordLog("chat", ":bangbang: **%s (%d) requested helpme: %s**", PlayerName(playerid, true), playerid, reason);
 	#endif
 	return 1;
 }
@@ -46873,7 +46873,7 @@ CMD:report(playerid, const params[])
 	SendAdminMessage(msgFrmt, 1);
 	SendClientMessageEx(playerid, 0x7EA8DEFF, "Thank you for your report. Your report ID is %d", NumberOfReports);
 	#if defined dcconnector_included
-	DiscordLog(":bangbang: **%s (%d) reported %s (%d): %s**", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason);
+	DiscordLog("chat", ":bangbang: **%s (%d) reported %s (%d): %s**", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason);
 	#endif
 	return 1;
 }
@@ -46977,7 +46977,7 @@ CMD:clearallreports(playerid)
 	SendClientMessageEx(playerid, COLOR_GOLD, "%s has been reported for %s.", PlayerName(target, true), reason);
 
 	#if defined dcconnector_included
-	DiscordLog(":bangbang: **%s (%d) reported %s (%d): %s**", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason);
+	DiscordLog("chat", ":bangbang: **%s (%d) reported %s (%d): %s**", PlayerName(playerid, true), playerid, PlayerName(target, true), target, reason);
 	#endif
 	return 1;
 }*/
@@ -47265,7 +47265,7 @@ CMD:a(playerid, const params[])
 	}
 
 	#if defined dcconnector_included
-	DiscordLog("`[ADMIN CHAT] %s: %s`", PlayerName(playerid, true), iStr);
+	DiscordLog("chat", "`[ADMIN CHAT] %s: %s`", PlayerName(playerid, true), iStr);
 	#endif
 	return 1;
 }
@@ -47361,7 +47361,7 @@ CMD:h(playerid, const params[])
 		}
 	}
 	#if defined dcconnector_included
-	DiscordLog("`[HELPER CHAT] %s: %s`", PlayerName(playerid, true), text);
+	DiscordLog("chat", "`[HELPER CHAT] %s: %s`", PlayerName(playerid, true), text);
 	#endif
 	return 1;
 }
@@ -50721,7 +50721,7 @@ CMD:serveroptions(playerid, const params[])
 	{
 		if(isnull(par)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] serveroptions <logschannel> <discord logs channel-id>");
 
-	    format(logsChannelId, sizeof logsChannelId, par);
+	    format(gameChatChannelId, sizeof gameChatChannelId, par);
 	    ReloadServerOptions();
 
 	   	SendAdminMessage(sprintf("Discord logs channel-id has been updated by %s.", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
@@ -51658,7 +51658,7 @@ CMD:o(playerid, const params[])
  	PlayerInfo[playerid][lastOOCTick] = GetTickCount();
 
 	#if defined dcconnector_included
-	if(!IsPlayerTurk[playerid] && !IsPlayerRussian[playerid]) DiscordLog("`[OOC] %s %s (%d): %s`", AdminLevelName(playerid, false), PlayerName(playerid, true), playerid, iText);
+	if(!IsPlayerTurk[playerid] && !IsPlayerRussian[playerid]) DiscordLog("chat", "`[OOC] %s %s (%d): %s`", AdminLevelName(playerid, false), PlayerName(playerid, true), playerid, iText);
 	#endif
 	return 1;
 }
@@ -53491,7 +53491,7 @@ CMD:requestban(playerid, const params[])
 	SendClientMessageEx(playerid, COLOR_ACMD, "SERVER: Attempting to request ban through Discord...");
 	NewLog("requestban", PlayerInfo[playerid][NameBeforeHide], target, "Requested ban for %s , reason: %s", target, reason);
 	#if defined dcconnector_included
-	DiscordLog("!requestban %s %s %s", PlayerName(playerid), target, reason);
+	DiscordLog("chat", "!requestban %s %s %s", PlayerName(playerid), target, reason);
 	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "You have requested to ban player %s for reason: %s !", target, reason);
 	#endif
 
