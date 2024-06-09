@@ -28069,6 +28069,33 @@ CMD:unban(playerid, const params[])
 	return 1;
 }
 
+leftDiscord(namez[])
+{
+    new Query[256], Cache: cache;
+
+    mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
+    cache = mysql_query(Database, Query);
+
+    if(cache_num_rows())
+    {
+        new accID, value;
+        cache_get_value_name_int(0, "ID", accID);
+        cache_get_value_name_int(0, "LeftDiscord", value);
+
+        if(value == 0)
+        {
+            if(GetPlayerIDFromName(namez) != INVALID_PLAYER_ID)
+            {
+                SendClientMessageEx(GetPlayerIDFromName(namez), COLOR_ACMD, "SERVER: You have been kicked due to leaving the discord server.");
+                SetTimerEx("KickPlayerEx", 500, false, "i", GetPlayerIDFromName(namez));
+            }
+            mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `LeftDiscord` = 1 WHERE `ID` = %d", accID);
+            mysql_tquery(Database, Query);
+        }
+    }
+    cache_delete(cache);
+}
+
 UnverifyPlayer(playerid, namez[])
 {
     new Query[256], Cache: cache;
@@ -28108,7 +28135,7 @@ UnverifyPlayer(playerid, namez[])
     }
     else
     {
-        SendClientMessageEx(playerid, COLOR_ACMD, "[!] Any account with that name was not found!");
+        if(playerid != -1)	SendClientMessageEx(playerid, COLOR_ACMD, "[!] Any account with that name was not found!");
     }
     cache_delete(cache);
 }
