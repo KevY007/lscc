@@ -28548,6 +28548,9 @@ CMD:warn(playerid, const params[])
 	CheckWarns(target);
 	NewLog("warn", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Warned %s for %s.", PlayerName(target, true), reason);
 	PlayerInfo[playerid][AdminStats][ADM_WARNS]++;
+
+	DiscordLog("logs",  "%s warned %s for %s.", PlayerInfo[playerid][NameBeforeHide], PlayerName(target, true), reason);
+	
 	if(PlayerInfo[target][inGame] == false && inDM[target] == -1)
 	{
 		rulesTime[target] = gettime() + 10;
@@ -29027,6 +29030,10 @@ CMD:ban(playerid, const params[])
 
 	BanPlayer(PlayerInfo[playerid][NameBeforeHide], target, reason, false, hours, false, false, PlayerInfo[playerid][Anonymous]);
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++;
+
+	// Discord Log
+	DiscordLog("logs", "%s banned %s for %d hours. Reason: %s", PlayerInfo[playerid][NameBeforeHide], target, hours, reason);
+
 	if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
 	else
 	{
@@ -30400,6 +30407,8 @@ CMD:banas(playerid, const params[])
 
 	BanPlayer(aName, target, reason, true, 0, false, false, PlayerInfo[playerid][Anonymous]);
 	AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "IP-Banned as %s for %s.", aName, reason);
+
+	DiscordLog("logs", "%s IP-Banned as %s for %s.", PlayerInfo[playerid][NameBeforeHide], aName, reason);
 	// wanna count the ban for the one who used the command instead of the moderator - tw1tch
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++;
 	if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
@@ -30424,6 +30433,10 @@ CMD:banip(playerid, const params[])
 	if(sscanf(params, "s[256]", reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] banip [ip]");
 	SendRconCommand(sprintf("banip %s", reason));
 	SendClientMessageEx(playerid, COLOR_GREEN, "Banned IP %s", reason);
+	
+	// Discord Log
+	DiscordLog("logs", "%s banned ip: %s", PlayerInfo[playerid][NameBeforeHide], reason);
+
 	NewLog("banip", PlayerInfo[playerid][NameBeforeHide], reason, "banned ip %s.", reason);
 	PlayerInfo[playerid][AdminStats][ADM_BANS]++; // banning IPs should be counted as bans ¯\_(ツ)_/¯
 	if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;

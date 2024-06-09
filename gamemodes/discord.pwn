@@ -9,7 +9,7 @@ stock DCC_Channel:GetChannel(const name[])
     if(!strcmp(name, "commands", true)) {
         channel = DCC_FindChannelById("1249090727426658445");
     }
-	if(!strcmp(name, "game-logs", true)) {
+	if(!strcmp(name, "logs", true)) {
         channel = DCC_FindChannelById("1249417113723076709");
     }
 	else if(!strcmp(name, "chat", true))
