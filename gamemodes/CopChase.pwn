@@ -27604,6 +27604,9 @@ CMD:kick(playerid, const params[])
 	SetTimerEx("KickPlayerEx", 1000, false, "i", target);
 	NewLog("kick", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Kicked %s for %s.", PlayerName(target), reason);
 	PlayerInfo[playerid][AdminStats][ADM_KICKS]++;
+
+	DiscordLog("logs", "%s kicked %s for %s.", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), reason)
+
 	if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
 	else
 	{
@@ -28426,6 +28429,8 @@ CMD:mute(playerid, const params[])
 
     AddToAdminRecord(target, PlayerInfo[playerid][NameBeforeHide], "Muted for %s. (%d minutes)", reason, time);
 	NewLog("mute", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "[%s] Muted %s for %d minutes, reason: %s", TimeDate(), PlayerName(target, true), time, reason);
+	
+	DiscordLog("logs",  "%s muted %s for %s. (%d minutes)", PlayerInfo[playerid][NameBeforeHide], PlayerName(target, true), reason, time);
 	return 1;
 }
 
@@ -28495,6 +28500,8 @@ CMD:jail(playerid, const params[])
 	PlayerInfo[playerid][AdminStats][ADM_JAILS]++;
     inDM[target] = -1;
 	inRace[target] = -1;
+
+	DiscordLog("logs",  "%s jailed %s for %s for %d minutes.", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), reason, time);
 	return 1;
 }
 
@@ -28550,7 +28557,7 @@ CMD:warn(playerid, const params[])
 	PlayerInfo[playerid][AdminStats][ADM_WARNS]++;
 
 	DiscordLog("logs",  "%s warned %s for %s.", PlayerInfo[playerid][NameBeforeHide], PlayerName(target, true), reason);
-	
+
 	if(PlayerInfo[target][inGame] == false && inDM[target] == -1)
 	{
 		rulesTime[target] = gettime() + 10;
