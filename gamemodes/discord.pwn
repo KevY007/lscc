@@ -623,6 +623,17 @@ DCMD:unverify(user, channel, const params[])
     return 1;
 }
 
+DCMD:nkick(user, channel, const params[])
+{
+    new accountName[256];
+ 	if( sscanf ( params, "s[256]", accountName)) return DCC_SendChannelMessage(channel, "USAGE: nkick [name]");
+
+    leftDiscord(accountName);
+
+	DCC_SendChannelMessage(channel, "Player left the discord, so they can no longer login!");
+    return 1;
+}
+
 DCMD:players(user, channel, const params[])
 {
 	new count = 0;
