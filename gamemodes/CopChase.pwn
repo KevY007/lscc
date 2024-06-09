@@ -138,7 +138,7 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 #define VERIFICATION // Comment if you want to disable verification process.
 
 #if !defined TEST_ENV
@@ -630,7 +630,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.8.3"
+#define SCRIPT_VERSION             			"5.8.3-R1"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.com"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -13377,11 +13377,9 @@ public LoadVehiclesInfoTimer() {
 
 public OnGameModeInit()
 {
-	printf("1");
 	new MySQLOpt:options = mysql_init_options();
 	mysql_set_option(options, SERVER_PORT, 57540);
 	Database = mysql_connect(MYSQL_HOSTNAME, MYSQL_USERNAME, MYSQL_PASSWORD, MYSQL_DATABASE, options);
-	printf("2");
 
 	//CA_Init();
 	//printf("3");
@@ -13535,7 +13533,6 @@ public OnGameModeInit()
 	LotteryTime = 1800;
 	LotteryPrize = 1500;
 
-	printf("20");
 	EnableStuntBonusForAll(0);
 	AreRoadblocksOn = false; // used to enable/disable borders
 	CreateBorderObjects();
@@ -33269,7 +33266,7 @@ CMD:skin(playerid, const params[])
 			if(PlayerInfo[playerid][Donator] >= 1) // Bronze Donator+=
 			{
 				ShowModelSelectionMenu(playerid, DonorCopSkins, "~y~~h~Donator Cop Skins", 0xFFD561BB, 0xE6C327AA);
-				new skArray[311+50];
+				/*new skArray[311+50];
 		    	for(new i = 0; i < sizeof(skArray); i++)
 		    	{
 		    		skArray[i] = i+1;
@@ -33277,9 +33274,9 @@ CMD:skin(playerid, const params[])
 		    		{
 		    			skArray[i] = 20000 + (i - 311);
 		    		}
-		    	}
-		    	ShowModelSelectionMenuEx(playerid, skArray, sizeof(skArray), "~y~~h~Donator Cop Skins", SELECTION_DONATOR_SKINS, 5.0, 0.0, 340.0, 0.85, 0xFFD561BB, 0xE6C327AA);
-				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This skin will be applied to you as a cop!");
+		    	}*/
+		    	//ShowModelSelectionMenuEx(playerid, skArray, sizeof(skArray), "~y~~h~Donator Cop Skins", SELECTION_DONATOR_SKINS, 5.0, 0.0, 340.0, 0.85, 0xFFD561BB, 0xE6C327AA);
+				//SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This skin will be applied to you as a cop!");
 			}
 			else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be Bronze Donator+ to use this!");
 		}
@@ -55574,12 +55571,11 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{ffffff} Added new {FFFF00}CLAN VOUCHERS{FFFFFF} which will allow you to create a clan for free.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added new {FFFF00}BOOSTERS{FFFFFF}, it will give you x2 rewards for limited time.\n");
-	strcat(update, "{00FF00}[+]{ffffff} Added new {FFFF00}STARTER PACK{FFFFFF}, it has 2 weeks booster, clan voucher, 2 namechanges and bronze donator.\n");
-	strcat(update, "{00FF00}[+]{ffffff} A new staff rank (HELPER) which is now the trial period to become an admin.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Fixed an issue when players in DM or Parkour would get unfrozen while they aren't frozen.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Reworked the bot that allows admins to moderate the server through Discord.\n");
+	strcat(update, "{00FF00}[+]{ffffff} A new and simple {FFFF00}VERIFICATION{FFFFFF} process.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} AFK Detector has been adjusted to be more accurate.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Temporarily disabled Mansion Raid and Bomb Situation until further updates.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Donator skins has been modified.\n");
+	strcat(update, "{FF0000}[-]{ffffff} Reworked vice city map.\n");
 
 
 	if(PlayerInfo[playerid][Admin] > 0)
