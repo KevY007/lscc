@@ -27605,7 +27605,7 @@ CMD:kick(playerid, const params[])
 	NewLog("kick", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Kicked %s for %s.", PlayerName(target), reason);
 	PlayerInfo[playerid][AdminStats][ADM_KICKS]++;
 
-	DiscordLog("logs", "%s kicked %s for %s.", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), reason)
+	DiscordLog("logs", "%s kicked %s for %s.", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), reason);
 
 	if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
 	else
@@ -28058,7 +28058,10 @@ CMD:unban(playerid, const params[])
 				AdminMsgToAll(cmd);
 				NewLog("unban", nStore, PlayerInfo[playerid][NameBeforeHide], "unbanned by %s.", PlayerInfo[playerid][NameBeforeHide]);
 				AddToAdminRecordEx(accid, PlayerInfo[playerid][NameBeforeHide], "Unbanned from the server.");
+
+				DiscordLog("logs", "%s has unbanned %s.", PlayerInfo[playerid][NameBeforeHide], name);
 		    }
+
 			if(banned == 0) SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) is not banned!", name, accid);
 		}
 		else
@@ -28154,6 +28157,8 @@ CMD:unverify(playerid, const params[])
     if(!sscanf(params, "s[256]", namez))
     {
         UnverifyPlayer(playerid, namez);
+
+		DiscordLog("logs", "%s has unverified %s.", PlayerInfo[playerid][NameBeforeHide], namez);
         return 1;
     }
     SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] unverify [full player name]");
@@ -28449,6 +28454,8 @@ CMD:unmute(playerid, const params[])
 	foreach(new i : Player) if(PlayerInfo[playerid][Anonymous] == false) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by %s {FF413B}%s", PlayerName(target, true), AdminLevelName(playerid, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide])));
 	NewLog("unmute", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Unmuted %s.", PlayerName(target, true));
 
+	DiscordLog("logs", "%s unmuted %s.", PlayerInfo[playerid][NameBeforeHide], PlayerName(target));
+
 	return 1;
 }
 
@@ -28581,6 +28588,9 @@ CMD:unjail(playerid, const params[])
 	SetSpawnInfo(target, 0, PlayerInfo[target][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
 	SpawnPlayer(target);
 	NewLog("unjail", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Unjailed %s.", PlayerName(target, true));
+
+	DiscordLog("logs", "%s unjailed %s.", PlayerInfo[playerid][NameBeforeHide], PlayerName(target));
+
 	if(PlayerInfo[playerid][Anonymous] == false) AdminMsgToAll(sprintf("{FF413B}%s was unjailed by %s %s", PlayerName(target, true), AdminLevelName(playerid, true), PlayerName(playerid, true)));
 	return 1;
 }
@@ -29100,6 +29110,8 @@ CMD:oban(playerid, const params[])
 				NewLog("oban", PlayerInfo[playerid][NameBeforeHide], name, "o-banned %s for %s. (%d hours)", name, reason, hours);
 				NewLog("oban", nStore, PlayerInfo[playerid][NameBeforeHide], "O-Banned By %s for %s. (%d hours)", PlayerInfo[playerid][NameBeforeHide], reason, hours);
 				PlayerInfo[playerid][AdminStats][ADM_BANS]++;
+
+				DiscordLog("logs", "%s o-banned %s for %d hours. Reason: %s", PlayerInfo[playerid][NameBeforeHide], name, hours, reason);
 				if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
 				else
 				{
@@ -29255,6 +29267,8 @@ CMD:omute(playerid, const params[])
 			foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been muted for %d minutes: %s.", name, accid, minutes, reason);
 			NewLog("omute", PlayerInfo[playerid][NameBeforeHide], name, "o-muted %s for %s. (%d mins)", TimeDate(), name, reason, minutes);
+
+			DiscordLog("logs", "%s o-muted %s for %d minutes. Reason: %s", PlayerInfo[playerid][NameBeforeHide], name, minutes, reason);
 		}
 		else
 		{
@@ -29309,6 +29323,8 @@ CMD:owarn(playerid, const params[])
 			SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been warned for %s.", name, accid, reason);
 			NewLog("owarn", PlayerInfo[playerid][NameBeforeHide], name, "o-warned %s for %s.", TimeDate(), name, reason);
 			PlayerInfo[playerid][AdminStats][ADM_WARNS]++;
+
+			DiscordLog("logs", "%s o-warned %s. Reason: %s", PlayerInfo[playerid][NameBeforeHide], name, reason);
 		}
 		else
 		{
@@ -30467,6 +30483,8 @@ CMD:unbanip(playerid, const params[])
 	SendRconCommand(sprintf("unbanip %s", reason));
 	SendClientMessageEx(playerid, COLOR_GREEN, "Unbanned IP %s", reason);
 	NewLog("unbanip", PlayerInfo[playerid][NameBeforeHide], reason, "unbanned ip %s.", reason);
+
+	DiscordLog("logs", "%s unbanned ip: %s", PlayerInfo[playerid][NameBeforeHide], reason);
 	return 1;
 }
 
