@@ -24,7 +24,7 @@ stock DiscordLog(const channel[], const messageText[], {Float, _}:...)
 {
 	new formattedText[256];
 	
-	va_format(formattedText, sizeof formattedText, messageText, va_start<1>);
+	va_format(formattedText, sizeof formattedText, messageText, va_start<2>);
 	
     DCC_SendChannelMessage(GetChannel(channel), formattedText);
 	
