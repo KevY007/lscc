@@ -27605,7 +27605,7 @@ CMD:kick(playerid, const params[])
 	NewLog("kick", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Kicked %s for %s.", PlayerName(target), reason);
 	PlayerInfo[playerid][AdminStats][ADM_KICKS]++;
 
-	DiscordLog("logs", "%s kicked %s for %s.", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), reason)
+	DiscordLog("logs", "%s kicked %s for %s.", PlayerInfo[playerid][NameBeforeHide], PlayerName(target), reason);
 
 	if(gettime() < rageAdminCooldown[playerid])	rageAdminWarns[playerid]++;
 	else

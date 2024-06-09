@@ -104,7 +104,8 @@ DCMD:oban(user, channel, params[])
             new prntStr[128];
             format(prntStr, 128, "AdmCmd: %s was offline-banned for %d hours by [DC] %s", nameInDb, hours, username);
             foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, prntStr);
-            DCC_SendChannelMessage(channel, sprintf("%s (Account ID %d) has been offline-temp banned for %d hours.", nameInDb, hours, accid));
+            DCC_SendChannelMessage(channel, sprintf("%s (Account ID %d) has been offline-temp banned for %d hours.", nameInDb, accid, hours));
+			DiscordLog("logs", "%s (Account ID %d) has been offline-temp banned for %d hours. [Reason: %s]", nameInDb, accid, hours, reason);
         }
         else
         {
@@ -138,6 +139,7 @@ DCMD:ipban(user, channel, const params[])
 	NewLog("Admin", PlayerName(target), "%s ipbanned by DC: %s for %s.", TimeDate(), username, reason);
 
     DCC_SendChannelMessage(channel, "**Target permanently banned!**");
+	DiscordLog("logs", "%s has been ipbanned by %s for %s.", PlayerName(target), username, reason);
 	return 1;
 }
 
@@ -185,6 +187,7 @@ DCMD:oipban(user, channel, const params[])
 				format(cmd, 128, "banip %s", lIP);
 				SendRconCommand(cmd);
 				NewLog("Admin", nStore, "%s O-IPBanned By [DC] %s for %s. (%d hours)", TimeDate(), username, reason);
+				DiscordLog("logs", "%s was offline-permanently banned by %s, reason: %s", name, username, reason);
 		    }
 		}
 		else
@@ -219,6 +222,7 @@ DCMD:ban(user, channel, const params[])
 	BanPlayer(sprintf("DC: %s", username), target, reason, false, hours, false);
 
     DCC_SendChannelMessage(channel, "***Target banned!***");
+	DiscordLog("logs", "%s has been banned by %s for %s (%d hours).", PlayerName(target), username, reason, hours);
 	return 1;
 }
 
@@ -260,6 +264,7 @@ DCMD:unban(user, channel, const params[])
 
 				format(cmd, 128, "[DC] %s has unbanned %s", username, name);
 				AdminMsgToAll(cmd);
+				DiscordLog("logs", "%s has been unbanned by %s", name, username);
 		    }
 			if(banned == 0) DCC_SendChannelMessage(channel, "*Target is not banned!*");
 		}
@@ -297,6 +302,7 @@ DCMD:kick(user, channel, const params[])
 	SetTimerEx("KickPlayerEx", 1000, false, "i", target);
 
  	DCC_SendChannelMessage(channel, "***Target kicked!***");
+	DiscordLog("logs", "%s has kicked %s for %s", username, PlayerName(target), reason);
 	return 1;
 }
 
@@ -349,6 +355,7 @@ DCMD:mute(user, channel, const params[])
 
     AddToAdminRecord(target, sprintf("[DC] %s", username), "Muted for %s. (%d minutes)", reason, time);
 	DCC_SendChannelMessage(channel, "*Target muted!*");
+	DiscordLog("logs", "%s has muted %s for %s (%d minutes).", username, PlayerName(target), reason, time);
 	return 1;
 }
 
@@ -370,6 +377,7 @@ DCMD:unmute(user, channel, const params[])
 
 	foreach(new i : Player) SendClientMessageEx(i, COLOR_ACMD, sprintf("AdmCmd: %s was unmuted by {FF5A3D}[DC] %s", PlayerName(target, true), username));
 	DCC_SendChannelMessage(channel, "*Target unmuted!*");
+	DiscordLog("logs", "%s was unmuted by %s", PlayerName(target), username);
 	return 1;
 }
 
@@ -421,6 +429,7 @@ DCMD:jail(user, channel, const params[])
 	
 	inDM[target] = -1;
 	DCC_SendChannelMessage(channel, "*Target jailed!*");
+	DiscordLog("logs", "%s has been jailed for %d minutes by %s [Reason: %s]", PlayerName(target), time, username, reason);
 	return 1;
 }
 
@@ -472,6 +481,7 @@ DCMD:warn(user, channel, const params[])
     SavePlayer(target);
 	CheckWarns(target);
     DCC_SendChannelMessage(channel, "**Target warned!**");
+	DiscordLog("logs", "%s has been warned by %s for %s (Total: %d)", PlayerName(target), username, reason, PlayerInfo[target][Warns]);
 	return 1;
 }
 
@@ -492,6 +502,7 @@ DCMD:unjail(user, channel, const params[])
 	SpawnPlayer(target);
 	AdminMsgToAll(sprintf("{FF5A3D}%s was unjailed by [DC] %s", PlayerName(target, true), username));
     DCC_SendChannelMessage(channel, "**Target unjailed!**");
+	DiscordLog("logs", "%s was unjailed by %s", PlayerName(target), username);
 	return 1;
 }
 
