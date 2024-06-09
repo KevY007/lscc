@@ -52638,9 +52638,10 @@ CMD:donatorstatus(playerid, const params[])
 	return 1;
 }
 
+// Disable for now
 CMD:anonymous(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 1) return 0;
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
 	if(AnonStatus == false && PlayerInfo[playerid][Admin] < 6)    return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Anonymous mode is disabled.");
 	if(PlayerInfo[playerid][Anonymous] == false)
 	{
