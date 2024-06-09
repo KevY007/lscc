@@ -36,12 +36,13 @@ public OnDiscordCommandAttempt(DCC_User:user, DCC_Channel:channel, cmdtext[]) {
 	// tw1tch: 854327387775565834
 	// codename: 367360197900894209
 	// rotx: 253938879554387969
+	// gm: 1244311923751653538
 	new userId[DCC_ID_SIZE];
 	DCC_GetUserId(user, userId);
-	if(!strcmp(userId, "854327387775565834") || !strcmp(userId, "367360197900894209") || !strcmp(userId, "253938879554387969")) return 0;
-
-	// Check if channel is either logs or commands channel
-    if(channel != GetChannel("logs") && channel != GetChannel("commands")) return 0;
+	if(!strcmp(userId, "854327387775565834") || !strcmp(userId, "367360197900894209") || !strcmp(userId, "253938879554387969") || !strcmp(userId, "1244311923751653538")) {
+		// Check if channel is either logs or commands channel
+    	if(channel != GetChannel("logs") && channel != GetChannel("commands")) return 0;
+	}
 
     return 1;
 }
@@ -295,6 +296,7 @@ DCMD:kick(user, channel, const params[])
  	DCC_SendChannelMessage(channel, "***Target kicked!***");
 	return 1;
 }
+
 
 DCMD:mute(user, channel, const params[])
 {
