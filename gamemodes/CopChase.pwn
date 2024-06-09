@@ -185,7 +185,7 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #if defined SERVER_03DL
 #include "mapping\sapplobby.pwn"
-#include "mapping\vice_city.pwn"
+//#include "mapping\vice_city.pwn"
 #endif
 
 #define RPC_ServerJoin (137)
@@ -13389,10 +13389,10 @@ public OnGameModeInit()
 	//printf("4");
 
 
-	#if defined SERVER_03DL
+	/*#if defined SERVER_03DL
 	SetTimer("VC_OneSecond", 1000, true);
 	InitializeViceCityMap();
-	#endif
+	#endif*/
 
 	CustomEventStatus = 0;
 	Iter_Clear(CustomEventPlayers);
@@ -33231,7 +33231,6 @@ CMD:skin(playerid, const params[])
 			if(PlayerInfo[playerid][Donator] >= 1) // Bronze Donator+=
 			{
 				ShowModelSelectionMenu(playerid, DonorCopSkins, "~y~~h~Donator Cop Skins", 0xFFD561BB, 0xE6C327AA);
-				/*
 				new skArray[311+50];
 		    	for(new i = 0; i < sizeof(skArray); i++)
 		    	{
@@ -33242,7 +33241,6 @@ CMD:skin(playerid, const params[])
 		    		}
 		    	}
 		    	ShowModelSelectionMenuEx(playerid, skArray, sizeof(skArray), "~y~~h~Donator Cop Skins", SELECTION_DONATOR_SKINS, 5.0, 0.0, 340.0, 0.85, 0xFFD561BB, 0xE6C327AA);
-				*/
 				SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} This skin will be applied to you as a cop!");
 			}
 			else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You must be Bronze Donator+ to use this!");
