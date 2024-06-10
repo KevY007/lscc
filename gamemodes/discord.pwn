@@ -4,17 +4,17 @@
 stock DCC_Channel:GetChannel(const name[])
 {
 	// Default Logs Channel
-    new DCC_Channel: channel = DCC_FindChannelById(gameChatChannelId);
+    new DCC_Channel: channel = DCC_FindChannelById("1249090852819570880");
 
     if(!strcmp(name, "commands", true)) {
         channel = DCC_FindChannelById("1249090727426658445");
     }
 	if(!strcmp(name, "logs", true)) {
-        channel = DCC_FindChannelById("1249417113723076709");
+        channel = DCC_FindChannelById("1249783599394197505");
     }
 	else if(!strcmp(name, "chat", true))
 	{
-		channel = DCC_FindChannelById(gameChatChannelId);
+		channel = DCC_FindChannelById("1249090852819570880");
 	}
 
     return channel;
@@ -42,12 +42,14 @@ public OnDiscordCommandAttempt(DCC_User:user, DCC_Channel:channel, cmdtext[]) {
 	// gm: 1244311923751653538
 	new userId[DCC_ID_SIZE];
 	DCC_GetUserId(user, userId);
+
 	if(!strcmp(userId, "854327387775565834") || !strcmp(userId, "367360197900894209") || !strcmp(userId, "253938879554387969") || !strcmp(userId, "1244311923751653538")) {
-		// Check if channel is either logs or commands channel
-    	if(channel != GetChannel("logs") && channel != GetChannel("commands")) return 0;
+		return 1;
 	}
 
-    return 1;
+	if(channel != GetChannel("chat") && channel != GetChannel("commands")) return 0;
+
+	return 1;
 }
 
 
