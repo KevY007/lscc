@@ -37882,6 +37882,8 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 	if(weaponid == 49 || weaponid == 50)	return 0;
 
+	if(PlayerInfo[playerid][inGame] == true && playerWounded[playerid] > 0)	SendAdminMessage(sprintf("%s is suspected to be using unfreeze cleo, please spectate.", PlayerName(playerid)));
+
 	if(!PlayerHasWeapon(playerid, weaponid) && 
 		!(gettime() - PlayerInfo[playerid][PauseWeaponAC] < 4 && PlayerInfo[playerid][PauseWeaponAC] != 0) && 
 		AntiCheatTakeAction(playerid, false)) return 0;
@@ -55561,7 +55563,7 @@ CMD:update(playerid)
 	strcat(update, "{FFFF00}[~]{ffffff} AFK Detector has been adjusted to be more accurate.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Temporarily disabled Mansion Raid and Bomb Situation until further updates.\n");
 	strcat(update, "{FFFF00}[~]{ffffff} Donator skins has been modified.\n");
-	strcat(update, "{FF0000}[-]{ffffff} Reworked vice city map.\n");
+	strcat(update, "{FF0000}[-]{ffffff} Removed vice city map.\n");
 
 
 	if(PlayerInfo[playerid][Admin] > 0)
