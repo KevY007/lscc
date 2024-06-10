@@ -47,7 +47,9 @@ public OnDiscordCommandAttempt(DCC_User:user, DCC_Channel:channel, cmdtext[]) {
 		return 1;
 	}
 
-	if(channel != GetChannel("logs") && channel != GetChannel("commands")) return 0;
+	if(channel != GetChannel("chat") && channel != GetChannel("commands")) return 0;
+
+	return 1;
 }
 
 
