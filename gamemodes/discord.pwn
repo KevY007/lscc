@@ -1,7 +1,7 @@
-#include <discord-cmd>
-
+#define DCMD_PREFIX '.'
 #define DCMD_ALLOW_BOTS
 
+#include <discord-cmd>
 
 stock DCC_Channel:GetChannel(const name[])
 {
