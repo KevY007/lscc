@@ -55586,11 +55586,9 @@ CMD:update(playerid)
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "{FF7F00}\n--- Staff changelog ---\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added (/unverify) for Management.\n");
-		strcat(update, "{00FF00}[+]{ffffff} Added a new helper rank with commands (/h, /ar, /votekick, /requeststaff).\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Some commands permissions has been adjusted.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Updated (/acmds).\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Discord bot has been reworked.\n");
+		strcat(update, "{00FF00}[+]{ffffff} BETA Unfreeze detector.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} /anonymous has been temporarily disabled.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Discord bot prefix changed to . instead of !\n");
 	}
  
 
