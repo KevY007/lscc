@@ -4,17 +4,17 @@
 stock DCC_Channel:GetChannel(const name[])
 {
 	// Default Logs Channel
-    new DCC_Channel: channel = DCC_FindChannelById(gameChatChannelId);
+    new DCC_Channel: channel = DCC_FindChannelById("1249090852819570880");
 
     if(!strcmp(name, "commands", true)) {
         channel = DCC_FindChannelById("1249090727426658445");
     }
 	if(!strcmp(name, "logs", true)) {
-        channel = DCC_FindChannelById("1249417113723076709");
+        channel = DCC_FindChannelById("1249783599394197505");
     }
 	else if(!strcmp(name, "chat", true))
 	{
-		channel = DCC_FindChannelById(gameChatChannelId);
+		channel = DCC_FindChannelById("1249090852819570880");
 	}
 
     return channel;
