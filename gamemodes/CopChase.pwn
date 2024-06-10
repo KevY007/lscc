@@ -9499,7 +9499,8 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 
 		new verifyDlg[4096];
 		format(verifyDlg, 4096, "");
-		strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
+		strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n", PlayerName(playerid)));
+		strcat(verifyDlg, "- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n");
 		strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
 		strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
 		strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
@@ -9519,6 +9520,13 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	
 	if(PlayerVerify[playerid][LeftDiscord] == 1)
 	{
+		new leftDlg[2048];
+		format(leftDlg, 2048, "");
+		strcat(leftDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n", PlayerName(playerid)));
+		strcat(leftDlg, "- You have left the LS:CC discord server and cannot play, you must re-join to be able to play.\n");
+		strcat(leftDlg, "\n\n");
+		strcat(leftDlg, "{26ca00}[**]{FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}Discord Server", leftDlg, "Understood", "");
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Nice try, bro, but you must not leave the Discord server while verified!");
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} This is done due to security measures. Thank you for your understanding!");
 		SendClientMessage(playerid, -1, "");
@@ -26569,7 +26577,8 @@ public OnPlayerRegister(playerid, corrupt_check)
 
 		new verifyDlg[4096];
 		format(verifyDlg, 4096, "");
-		strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
+		strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n", PlayerName(playerid)));
+		strcat(verifyDlg, "- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n");
 		strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
 		strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
 		strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
@@ -26589,6 +26598,13 @@ public OnPlayerRegister(playerid, corrupt_check)
 	
 	if(PlayerVerify[playerid][LeftDiscord] == 1)
 	{
+		new leftDlg[2048];
+		format(leftDlg, 2048, "");
+		strcat(leftDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n", PlayerName(playerid)));
+		strcat(leftDlg, "- You have left the LS:CC discord server and cannot play, you must re-join to be able to play.\n");
+		strcat(leftDlg, "\n\n");
+		strcat(leftDlg, "{26ca00}[**]{FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.");
+		Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}Discord Server", leftDlg, "Understood", "");
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Nice try, bro, but you must not leave the Discord server while verified!");
 		SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} This is done due to security measures. Thank you for your understanding!");
 		SendClientMessage(playerid, -1, "");
@@ -27049,7 +27065,8 @@ public OnPlayerLogin(playerid)
 			
 			new verifyDlg[4096];
 			format(verifyDlg, 4096, "");
-			strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
+			strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n", PlayerName(playerid)));
+			strcat(verifyDlg, "- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n");
 			strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
 			strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
 			strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
@@ -61072,7 +61089,8 @@ Dialog:VERIFY_DIALOG(playerid, response, listitem, inputtext[])
 	{
 		new verifyDlg[4096];
 		format(verifyDlg, 4096, "");
-		strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
+		strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n", PlayerName(playerid)));
+		strcat(verifyDlg, "- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n");
 		strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
 		strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
 		strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
@@ -61102,7 +61120,8 @@ Dialog:VERIFY_DIALOG(playerid, response, listitem, inputtext[])
 			
 			new verifyDlg[4096];
 			format(verifyDlg, 4096, "");
-			strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
+			strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n", PlayerName(playerid)));
+			strcat(verifyDlg, "- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n");
 			strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
 			strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
 			strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
@@ -62287,7 +62306,8 @@ LoadPlayerStats(playerid)
 
 			new verifyDlg[4096];
 			format(verifyDlg, 4096, "");
-			strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n", PlayerName(playerid)));
+			strcat(verifyDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n", PlayerName(playerid)));
+			strcat(verifyDlg, "- You need discord verification to be able to play on LS-CC, below are the detailed steps on how to do that.\n");
 			strcat(verifyDlg, "\n\nSteps:\n{26ca00}(1){FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.\n");
 			strcat(verifyDlg, "{26ca00}(2){FFFFFF} Go into the channel {FFFF00}#verification{FFFFFF} and press the verify button.\n");
 			strcat(verifyDlg, "{26ca00}(3){FFFFFF} Enter your username and verification code into the dialogue that pops out.\n");
@@ -62307,6 +62327,13 @@ LoadPlayerStats(playerid)
 		
 		if(PlayerVerify[playerid][LeftDiscord] == 1)
 		{
+			new leftDlg[2048];
+			format(leftDlg, 2048, "");
+			strcat(leftDlg, sprintf("Hello, {FFFF00}%s{FFFFFF}.\n", PlayerName(playerid)));
+			strcat(leftDlg, "- You have left the LS:CC discord server and cannot play, you must re-join to be able to play.\n");
+			strcat(leftDlg, "\n\n");
+			strcat(leftDlg, "{26ca00}[**]{FFFFFF} Join the LS-CC discord by visiting {FFFF00}discord.ls-cc.com{FFFFFF}.");
+			Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "{ff0000}Discord Server", leftDlg, "Understood", "");
 			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} Nice try, bro, but you must not leave the Discord server while verified!");
 			SendClientMessage(playerid, COLOR_ACMD, "[WARNING]{FFFFFF} This is done due to security measures. Thank you for your understanding!");
 			SendClientMessage(playerid, -1, "");

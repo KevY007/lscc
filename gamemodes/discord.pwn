@@ -1,14 +1,13 @@
 #include <discord-cmd>
 
 #define DCMD_ALLOW_BOTS
-#define DCMD_PREFIX 'lscc!'
 
 
 stock DCC_Channel:GetChannel(const name[])
 {
     // Default Logs Channel
-new DCC_Channel:
-    channel = DCC_FindChannelById("1249090852819570880");
+    new DCC_Channel:
+        channel = DCC_FindChannelById("1249090852819570880");
 
 
     if (!strcmp(name, "commands", true))
@@ -88,8 +87,7 @@ DCMD:oban(user, channel, params[])
     {
         new string[512];
         mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", name);
-new Cache:
-        cache = mysql_query(Database, string);
+        new Cache:cache = mysql_query(Database, string);
         cache_set_active(cache);
         if (cache_num_rows())
         {
@@ -166,8 +164,7 @@ DCMD:oipban(user, channel, const params[])
     {
         new string[512];
         mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
-new Cache:
-        cache = mysql_query(Database, string);
+        new Cache:cache = mysql_query(Database, string);
         cache_set_active(cache);
         if (cache_num_rows())
         {
@@ -247,8 +244,8 @@ DCMD:unban(user, channel, const params[])
     new namez[256], accid;
     if (!sscanf(params, "s[256]", namez))
     {
-new Query[256], Cache:
-        cache;
+        new Query[256], Cache:
+            cache;
 
         mysql_format(Database, Query, sizeof Query, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", namez);
         cache = mysql_query(Database, Query);
