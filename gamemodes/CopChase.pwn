@@ -11949,11 +11949,12 @@ CMD:enter(playerid)
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1462.4130, -1010.6805, 26.8438)) // Bank Front Entrance
 	{
 		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
+		if(gameMap != GMAP_BANKROB)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot enter this interior, it is well guarded!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 
-		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
+		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 1500, false, "d", playerid);
 		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		SetPlayerPos(playerid, 1450.0000, -1001.0000, 1001.5500);
@@ -11969,11 +11970,12 @@ CMD:enter(playerid)
 	if(IsPlayerInRangeOfPoint(playerid, 6.5, 1433.8127, -968.4239, 37.3910)) // Bank Back Entrance
 	{
 		if(PlayerInfo[playerid][currentTeam] == 1 && copsCanEnter == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Cops can only enter buildings 7 seconds after a fugitive enters one!");
+		if(gameMap != GMAP_BANKROB)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot enter this interior, it is well guarded!");
 		if(PlayerInfo[playerid][InFreeroam]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in freeroam.");
 		PlayerInfo[playerid][lastEnterExitTick] = GetTickCount();
 		TogglePlayerControllable(playerid, false);
 		
-		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 2500, false, "d", playerid);
+		InteriorFreezeTimer[playerid] = SetTimerEx("UnfreezeInInterior", 1500, false, "d", playerid);
 		if(!SpawnProtectionCooldown[playerid]) SpawnProtection[playerid] = true;
 
 		SetPlayerPos(playerid, 1416.3000, -1023.3600, 1001.5);
