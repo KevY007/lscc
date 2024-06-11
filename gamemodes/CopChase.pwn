@@ -11852,7 +11852,10 @@ CMD:enter(playerid)
 	if(gameMap == GMAP_HOODDEF) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Hood Defense{ffffff}!");
 	if(gameMap == GMAP_PRESIDENT) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You cannot use this command in {c9c9c9}Protect the President{ffffff}!");
 
-	if(!hasFugitivesShot)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot enter without receiving your weapon set!");
+	if(!hasFugitivesShot)
+	{
+		if(gameMap != GMAP_BANKROB)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot enter without receiving your weapon set!");
+	}
 	if(IsPlayerInAnyVehicle(playerid) && GetPlayerVehicleSeat(playerid) == 0)
 	{
 		for(new id = 0; id < sizeof(PayNSprays); id++)
@@ -38019,7 +38022,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 	if(weaponid == 49 || weaponid == 50)	return 0;
 
-	if(PlayerInfo[playerid][inGame] == true && playerWounded[playerid] > 0 && gettime() < unfreezeWarnCD[playerid])
+	if(PlayerInfo[playerid][inGame] == true && playerWounded[playerid] > 0 && gettime() > unfreezeWarnCD[playerid])
 	{
 		if(unfreezeWarnings)
 		{
