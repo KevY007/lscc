@@ -16948,7 +16948,11 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 			}
 		}
 
+		new transferFee = floatround(VehiclePrice(modelid) * 0.25);
+		if(PlayerInfo[playerid][Tokens] < transferFee)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have enough for the transfer fee (%d)", transferFee);
+
 		RemoveCarFromPlayer(playerid, modelid);
+		PlayerInfo[playerid][Tokens] -= transferFee;
 
 		new fmt[128];
 		format(fmt, 128, "%d|", modelid);
@@ -33607,6 +33611,111 @@ CMD:car(playerid, const params[])
 	return 1;
 }
 
+// needs to be checked, clanid is incorrect
+// for example, it reads clan id 0 while it's supposed to be clan id 1
+/*clanVehiclesMaintenance()
+{
+    foreach(new clanid : Clans)
+    {
+		new sploded[64][32];
+		strexplode(sploded, ClanData[clanid][CarsUnlocked], "|");
+		new vehicleCount = 0;
+		for(new n = 0; n < sizeof(sploded); n++)
+		{
+			if(IsNumeric(sploded[n]))
+			{
+				if(strval(sploded[n]) >= 400 && strval(sploded[n]) <= 611)
+				{
+					vehicleCount++;
+				}
+			}
+		}
+		printf("clan id: %d, vehicle count: %d", clanid, vehicleCount);
+		if(vehicleCount == 0)	continue;
+
+        new maintenanceCost = vehicleCount * 500;
+
+        new leaderid = -1, leaderOnline = false;
+        foreach(new p : Player)
+        {
+            if(PlayerInfo[p][LoggedIn] && PlayerInfo[p][ClanID] == clanid && PlayerInfo[p][ClanTier] == 0)
+            {
+				printf("one found");
+                leaderid = p;
+				leaderOnline = true;
+                break;
+            }
+        }
+		printf("leaderid is %s, id = %d", leaderid == -1 ? "offline" : "online", leaderid);
+
+		if(!leaderOnline)
+		{
+			printf("not online");
+			if(leaderid == -1)
+			{
+				new Query[512];
+				mysql_format(Database, Query, 512, "SELECT * FROM `Accounts` WHERE `ClanID` = %d AND `ClanTier` = 0", clanid);
+				new Cache: cache = mysql_query(Database, Query);
+
+				if(cache_num_rows())
+				{
+					new accid, tokens;
+					cache_get_value_name_int(0, "ID", accid);
+					cache_get_value_name_int(0, "Tokens", tokens);
+
+					if(tokens < maintenanceCost)	continue;
+					tokens -= maintenanceCost;
+
+					new tokQuery[128];
+					mysql_format(Database, tokQuery, sizeof(tokQuery), "UPDATE `Accounts` SET `Tokens` = %d, `MOTD` = 'Clan vehicles maintenance cost (%d) was seized.' WHERE `ID` = %d", tokens, maintenanceCost, accid);
+					//mysql_tquery(Database, tokQuery);
+
+					printf(tokQuery);
+
+					foreach(new p : Player)
+					{
+						if(PlayerInfo[p][LoggedIn] && PlayerInfo[p][ClanID] == clanid)
+						{
+							SendClientMessageEx(p, COLOR_YELLOW, "[CLAN]{FFFFFF} Maintenance cost of %d tokens deducted for %d vehicles.", maintenanceCost, vehicleCount);
+						}
+					}
+				}
+				else
+				{
+					SendAdminMessage(sprintf("Detected an error whilst collecting maintenance cost, couldn't find leader of clan id (%d)", clanid));
+				}
+				cache_delete(cache);
+			}
+			else
+			{
+				printf("error occured, code: maintenance clan");
+			}
+		}
+		else
+		{
+			printf("he is online %d", leaderid);
+
+			if(PlayerInfo[leaderid][Tokens] < maintenanceCost)	continue;
+			else
+			{
+
+				PlayerInfo[leaderid][Tokens] -= maintenanceCost;
+
+				// Notify the clan members about the maintenance cost deduction
+				foreach(new p : Player)
+				{
+					if(PlayerInfo[p][LoggedIn] && PlayerInfo[p][ClanID] == clanid)
+					{
+						printf("check 1");
+						SendClientMessageEx(p, COLOR_YELLOW, "[CLAN]{FFFFFF} Maintenance cost of %d tokens deducted for %d vehicles.", maintenanceCost, vehicleCount);
+					}
+				}
+			}
+		}
+    }
+    return 1;
+}*/
+
 RewardBestClan()
 {
 	SaveClans();
@@ -33639,6 +33748,8 @@ RewardBestClan()
 	mysql_tquery(Database, "UPDATE `Clans` SET `TotalKills` = 0 , `TotalDeaths` = 0");
 	mysql_tquery(Database, "UPDATE `Accounts` SET `WeeklyKills` = 0");
 
+	// TBA
+	//clanVehiclesMaintenance();
 	
 	static memberQuery[128];
 	format(memberQuery, 128, "");
@@ -54975,6 +55086,15 @@ CMD:rewardclans(playerid)
 	RewardBestClan();
 	return 1;
 }
+
+// debug msg for clan maintenance cost
+/*CMD:clanmaintenance(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Play, niBBa, don't cheat!");
+
+	clanVehiclesMaintenance();
+	return 1;
+}*/
 
 CMD:rewardactivity(playerid)
 {
