@@ -2966,6 +2966,7 @@ new bool:selfReviving[MAX_PLAYERS];
 
 new snakeCamInt[MAX_PLAYERS] = -1;
 new snakeCamTimer[MAX_PLAYERS];
+new snakeUnfreezeTimer[MAX_PLAYERS];
 new snakeCamStage[MAX_PLAYERS] = 0;
 
 new bool:UsedFlashbang[MAX_PLAYERS] = false;
@@ -12183,6 +12184,7 @@ CMD:enter(playerid)
 			if(TeleportInfo[tid][ExteriorToExterior] > 0) PlayerInfo[playerid][InsideTp] = -1;
 		}
 	}
+	KillTimer(snakeUnfreezeTimer[playerid]);
 	return 1;
 }
 
@@ -12317,7 +12319,7 @@ public SnakeCamMovement(playerid, tpid, stage){
 
 		SetCameraBehindPlayer(playerid);
 		TogglePlayerControllable(playerid, false);
-		SetTimerEx("Unfreeze", 1500, false, "d", playerid);
+		snakeUnfreezeTimer[playerid] = SetTimerEx("Unfreeze", 1500, false, "d", playerid);
 
 		Action(playerid, "stops scanning the interior and turns off the snake cam.");
 		SendClientMessage(playerid, COLOR_YELLOW, "[SNAKE CAM] {ffffff}Snake cam finished!");
