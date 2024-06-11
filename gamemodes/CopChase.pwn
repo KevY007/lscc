@@ -2520,6 +2520,7 @@ new Float:TempFugChance[MAX_PLAYERS];
 
 new bool:WeaponAC_Enabled;
 new bool:HealthArmourAC_Enabled;
+new bool:unfreezeWarnings;
 
 new RoundKills[MAX_PLAYERS][36]; // stores kills per round for the MVP system for each gun ; ID 35 - total kills.
 
@@ -2570,6 +2571,7 @@ new lastSeenCooldown[MAX_PLAYERS];
 new NOSCooldown[MAX_PLAYERS];
 new CarCmdCooldown[MAX_PLAYERS];
 new verifyCheckCooldown[MAX_PLAYERS];
+new unfreezeWarnCD[MAX_PLAYERS];
 new stuckCD[MAX_PLAYERS];
 
 new LottoCooldown[MAX_PLAYERS];
@@ -13523,6 +13525,7 @@ public OnGameModeInit()
 
 	WeaponAC_Enabled = true;
 	HealthArmourAC_Enabled = true;
+	unfreezeWarnings = true;
 	ClearVoteKick(4);
 
 	RandomHostnamesEnabled = true;
@@ -37901,7 +37904,14 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 
 	if(weaponid == 49 || weaponid == 50)	return 0;
 
-	if(PlayerInfo[playerid][inGame] == true && playerWounded[playerid] > 0)	SendAdminMessage(sprintf("%s is suspected to be using unfreeze cleo, please spectate.", PlayerName(playerid)));
+	if(PlayerInfo[playerid][inGame] == true && playerWounded[playerid] > 0 && gettime() < unfreezeWarnCD[playerid])
+	{
+		if(unfreezeWarnings)
+		{
+			SendAdminMessage(sprintf("%s is suspected to be using unfreeze cleo, please spectate.", PlayerName(playerid)));
+			unfreezeWarnCD[playerid] = gettime() + 1;
+		}
+	}
 
 	if(!PlayerHasWeapon(playerid, weaponid) && 
 		!(gettime() - PlayerInfo[playerid][PauseWeaponAC] < 4 && PlayerInfo[playerid][PauseWeaponAC] != 0) && 
@@ -54983,6 +54993,14 @@ CMD:healthac(playerid)
 	if(PlayerInfo[playerid][Admin] < 6) return 0;
 	HealthArmourAC_Enabled = !HealthArmourAC_Enabled;
 	SendAdminMessage(sprintf("Management %s has %s health-armour hacks checker.", PlayerName(playerid), HealthArmourAC_Enabled == true ? "enabled" : "disabled"), 6);
+	return 1;
+}
+
+CMD:unfreezeac(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	unfreezeWarnings = !unfreezeWarnings;
+	SendAdminMessage(sprintf("Management %s has %s unfreeze CLEO checker.", PlayerName(playerid), unfreezeWarnings == true ? "enabled" : "disabled"), 6);
 	return 1;
 }
 
