@@ -16948,7 +16948,7 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 			}
 		}
 
-		new transferFee = floatround(VehiclePrice(modelid) * 0.25);
+		new transferFee = (floatround(VehiclePrice(modelid) * 25 / 100));
 		if(PlayerInfo[playerid][Tokens] < transferFee)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have enough for the transfer fee (%d)", transferFee);
 
 		RemoveCarFromPlayer(playerid, modelid);
