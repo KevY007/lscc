@@ -24355,6 +24355,8 @@ public CrashCheck(playerid)
 						SetPlayerPos(playerid, vX, vY, vZ);
 	
 						SetTimerEx("PutPlayerInVehicleDelayed", 2500, false, "ddd", playerid, vid, pSeat);
+						// call function again due to teleportation
+						SetTimerEx("PutPlayerInVehicleDelayed", 5000, false, "ddd", playerid, vid, pSeat);
 					}
 				}
 				else
@@ -39355,8 +39357,9 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		new pos = rspawn(gameMap, 1);
 		if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 		{
+				// (Z - 30.0) << old value, changed due to players falling through map and dying
 				SetTimerEx("SetPlayerPosDelayed", 1 + (player * 200), false, "dffffdd", \
-				player, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 30.0, \
+				player, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] + 25.0, \
 				0.0, 0, 0);
 		}
 		else
@@ -39639,7 +39642,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			if(gameMap !=  GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 			{
 				SetTimerEx("SetPlayerPosDelayed", 1 + (driver * 200), false, "dffffdd", \
-					driver, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 15.0, \
+					driver, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] + 15.0, \
 					0.0, 0, 0);
 			}
 			else
@@ -39685,7 +39688,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 				if(gameMap != GMAP_HOODDEF && gameMap != GMAP_BANKROB && gameMap != GMAP_BOMBS && gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_PABLOSATTAK)
 				{
 					SetTimerEx("SetPlayerPosDelayed", 1 + (fugitive * 200), false, "dffffdd", \
-						fugitive, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] - 15.0, \
+						fugitive, MapSpawn[pos][gmpX], MapSpawn[pos][gmpY], MapSpawn[pos][gmpZ] + 15.0, \
 						0.0, 0, 0);
 				}
 				else
