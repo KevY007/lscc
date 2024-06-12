@@ -5680,54 +5680,54 @@ new Float:mapLocations[][][4] =
 		{1808.7792,-1773.4065,13.5487,269.8237}
 	},
 	{ // Bomb Situation
-		{3594.8557,-1637.9233,14.1550,270.0779},
-		{3596.3250,-1642.9270,14.1550,270.0779}, 
-		{3612.3010,-1642.9063,14.1550,270.0779}, 
-		{3613.4578,-1638.4061,14.1550,270.0779}, 
-		{3622.6526,-1638.3937,14.1550,270.0779}, 
-		{3625.0945,-1642.7372,14.1550,270.0779}, 
-		{3634.2053,-1642.7229,14.1550,270.0779}, 
-		{3634.6829,-1638.3259,14.1550,270.0779}, 
-		{3642.9880,-1638.3136,14.1550,270.0779}, 
-		{3643.5154,-1642.9213,14.1550,270.0779}, 
-		{3652.4463,-1642.9071,14.1550,270.0779}, 
-		{3653.0188,-1638.4980,14.1550,270.0779}, 
-		{3660.4211,-1638.4875,14.1550,270.0779}, 
-		{3660.9316,-1642.6265,14.1550,270.0779}, 
-		{3671.1394,-1642.6105,14.1550,270.0779}, 
-		{3672.1003,-1638.3937,14.1550,270.0779}, 
-		{3679.7959,-1638.3821,14.1550,270.0779}, 
-		{3680.3252,-1642.6613,14.1550,270.0779}, 
-		{3687.2715,-1642.6508,14.1550,270.0779}, 
-		{3688.0593,-1638.3679,14.1550,270.0779}, 
-		{3695.3638,-1638.3569,14.1550,270.0779}, 
-		{3695.8418,-1642.7408,14.1550,270.0779}, 
-		{3703.4368,-1642.7292,14.1550,270.0779}, 
-		{3703.9658,-1638.5851,14.1550,270.0779}, 
-		{3711.4285,-1638.5737,14.1550,270.0779}, 
-		{3711.9805,-1642.3936,14.1550,270.0779}, 
-		{3721.1528,-1642.3794,14.1550,270.0779}, 
-		{3721.6821,-1638.0211,14.1550,270.0779}, 
-		{3740.3396,-1628.2225,14.1550,181.3254}, 
-		{3744.1750,-1628.7181,14.1550,179.9153}, 
-		{3744.1589,-1639.3601,14.1550,179.9153}, 
-		{3740.4128,-1639.8627,14.1550,179.9153}, 
-		{3740.4128,-1647.8972,14.1550,179.9153}, 
-		{3743.9563,-1648.3590,14.1550,179.9153}, 
-		{3743.9563,-1655.8789,14.1550,179.9153}, 
-		{3739.9324,-1656.4491,14.1550,179.9153}, 
-		{3739.9324,-1664.9841,14.1550,179.9153}, 
-		{3744.3406,-1665.4677,14.1550,179.9153}, 
-		{3744.3406,-1671.7683,14.1550,179.9153}, 
-		{3740.1157,-1672.2865,14.1550,179.9153}, 
-		{3740.1155,-1679.4492,14.1550,179.9153}, 
-		{3744.4185,-1680.4122,14.1550,179.9153}, 
-		{3744.4185,-1686.5487,14.1550,179.9153}, 
-		{3739.9705,-1687.3097,14.1550,179.9153}, 
-		{3739.9702,-1693.9723,14.1550,179.9153}, 
-		{3744.1228,-1694.4902,14.1550,179.9153}, 
-		{3744.1226,-1702.3907,14.1550,179.9153}, 
-		{3739.8311,-1704.5704,14.1550,179.9153}
+		{2189.4128,-2258.3303,13.4904,314.7400}, 
+		{2195.2883,-2264.3608,13.5469,315.8004}, 
+		{2202.3596,-2257.7019,13.5469,315.8004}, 
+		{2198.1008,-2251.7654,13.5469,315.8004}, 
+		{2204.7908,-2244.9248,13.5469,315.4469}, 
+		{2200.5654,-2237.9397,13.5469,312.8844}, 
+		{2197.2529,-2232.1453,13.5469,312.8844}, 
+		{2216.0337,-2241.4033,13.5469,315.9239}, 
+		{2212.0212,-2236.6672,13.5469,314.9873}, 
+		{2206.7891,-2230.7998,13.5469,314.9873}, 
+		{2203.1218,-2226.3660,13.5469,315.0756}, 
+		{2210.7349,-2219.0505,13.5469,281.1804}, 
+		{2216.1047,-2224.8516,13.5469,299.0470}, 
+		{2221.0481,-2229.5774,13.5469,310.7637}, 
+		{2227.4441,-2233.2263,13.5469,336.6356}, 
+		{2232.2432,-2227.5752,13.5469,331.0866}, 
+		{2229.4971,-2221.7559,13.5469,315.3936}, 
+		{2226.1565,-2216.6274,13.5469,305.6386}, 
+		{2224.1453,-2211.7329,13.5469,259.3377}, 
+		{2235.7002,-2209.9895,13.5469,226.8386},
+		{2195.2883,-2264.3608,13.5469,315.8004}, 
+		{2202.3596,-2257.7019,13.5469,315.8004}, 
+		{2198.1008,-2251.7654,13.5469,315.8004}, 
+		{2204.7908,-2244.9248,13.5469,315.4469}, 
+		{2200.5654,-2237.9397,13.5469,312.8844}, 
+		{2197.2529,-2232.1453,13.5469,312.8844}, 
+		{2216.0337,-2241.4033,13.5469,315.9239}, 
+		{2212.0212,-2236.6672,13.5469,314.9873}, 
+		{2206.7891,-2230.7998,13.5469,314.9873}, 
+		{2203.1218,-2226.3660,13.5469,315.0756}, 
+		{2210.7349,-2219.0505,13.5469,281.1804}, 
+		{2216.1047,-2224.8516,13.5469,299.0470}, 
+		{2221.0481,-2229.5774,13.5469,310.7637}, 
+		{2227.4441,-2233.2263,13.5469,336.6356}, 
+		{2232.2432,-2227.5752,13.5469,331.0866}, 
+		{2229.4971,-2221.7559,13.5469,315.3936}, 
+		{2226.1565,-2216.6274,13.5469,305.6386}, 
+		{2224.1453,-2211.7329,13.5469,259.3377}, 
+		{2235.7002,-2209.9895,13.5469,226.8386},
+		{2195.2883,-2264.3608,13.5469,315.8004}, 
+		{2202.3596,-2257.7019,13.5469,315.8004}, 
+		{2198.1008,-2251.7654,13.5469,315.8004}, 
+		{2204.7908,-2244.9248,13.5469,315.4469}, 
+		{2200.5654,-2237.9397,13.5469,312.8844}, 
+		{2197.2529,-2232.1453,13.5469,312.8844}, 
+		{2216.0337,-2241.4033,13.5469,315.9239}, 
+		{2212.0212,-2236.6672,13.5469,314.9873}, 
+		{2206.7891,-2230.7998,13.5469,314.9873}
 	},	
 	{ // Hood Defense
 		{2504.5647,-1682.6389,13.5469,42.6785},
@@ -6366,8 +6366,8 @@ new Float:mapFugitiveLocations[][2][4] =
 		{2472.1074,-2116.6958,13.5469,0.9732}
 	},
 	{ // Bomb Situation
-		{4289.8931,-2328.8691,10.6390,290.1317},
-		{4270.6934,-2285.2886,10.5542,293.1708}
+		{2753.6560,-2435.0354,13.6484,271.4753},
+		{2754.0813,-2443.9968,13.6432,280.6707}
 	},
 	{ // Hood Defense
 		{2195.1274,-1001.9414,62.5427,163.0024},
@@ -16423,7 +16423,7 @@ Dialog:DMARENA(playerid, response, listitem, inputtext[])
 
 	new arenaPlayers[sizeof(DMArenas)];
 	foreach(new i : Player) if(PlayerInfo[i][LoggedIn] && inDM[i] > -1) arenaPlayers[inDM[i]]++;
-	if(((arenaPlayers[listitem] >= 7 && listitem != 2) || (arenaPlayers[listitem] >= 15 && listitem == 2)) && !PlayerInfo[playerid][Donator]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}That arena is full!");
+	if(arenaPlayers[listitem] >= 7 && !PlayerInfo[playerid][Donator]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}That arena is full!");
 
 	PlayerInfo[playerid][InFreeroam] = false;
 	PlayerInfo[playerid][InParkour] = false;
@@ -16713,9 +16713,6 @@ CMD:dm(playerid, const params[])
 		new status[24] = "{00FF33}Joinable";
 		for(new ix = 0; ix < sizeof(DMArenas); ix++)
 		{
-			if(ix != 2) maxArenaPlaya = 7;
-			else maxArenaPlaya = 15;
-
 			if(arenaPlayers[ix] >= maxArenaPlaya && !PlayerInfo[playerid][Donator]) format(status, 24, "{FF0000}Locked");
 			else format(status, 24, "{00FF33}Joinable");
 			format(dmArenas, 1024, "%s"COLOR_ADMINCOMMAND"%s\t{FFFFFF}%d/%d\t%s\n", dmArenas, DMArenas[ix], arenaPlayers[ix], maxArenaPlaya, status);
@@ -24593,7 +24590,7 @@ public OnPlayerSpawn(playerid)
 
             SetPlayerInterior(playerid, DMSpawns[inDM[playerid]][spawnLoc][dInt]);			
 
-			if(inDM[playerid] != 9 && inDM[playerid] != 10 && inDM[playerid] != 11 && inDM[playerid] != 12 && inDM[playerid] != 13 && inDM[playerid] != 14)
+			if(inDM[playerid] != 8 && inDM[playerid] != 9 && inDM[playerid] != 10 && inDM[playerid] != 11 && inDM[playerid] != 12 && inDM[playerid] != 13)
 			{
 				//GivePlayerWeapon(playerid, 10, 1);
 				GivePlayerWeapon(playerid, 24, 25000);
@@ -24606,7 +24603,7 @@ public OnPlayerSpawn(playerid)
 				AC_SetPlayerHealth(playerid, 100.0);
 				AC_SetPlayerArmour(playerid, 100.0);
 			}
-			else if(inDM[playerid] == 9) // headshot only
+			else if(inDM[playerid] == 8) // headshot only
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				GivePlayerWeapon(playerid, 33, 25000);
@@ -24614,14 +24611,14 @@ public OnPlayerSpawn(playerid)
 				AC_SetPlayerHealth(playerid, 100.0);
 				AC_SetPlayerArmour(playerid, 0.0);	
 			}
-			else if(inDM[playerid] == 10) // deagle only
+			else if(inDM[playerid] == 9) // deagle only
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				SetPlayerVirtualWorld(playerid, 8);		
 				AC_SetPlayerHealth(playerid, 100.0);
 				AC_SetPlayerArmour(playerid, 100.0);
 			}
-			else if(inDM[playerid] == 11) // insane damages - LVPD
+			else if(inDM[playerid] == 10) // insane damages - LVPD
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				GivePlayerWeapon(playerid, 31, 25000);
@@ -24632,7 +24629,7 @@ public OnPlayerSpawn(playerid)
 				AC_SetPlayerHealth(playerid, 100.0);
 				AC_SetPlayerArmour(playerid, 100.0);	
 			}
-			else if(inDM[playerid] == 12)
+			else if(inDM[playerid] == 11)
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				GivePlayerWeapon(playerid, 31, 25000);
@@ -24643,14 +24640,14 @@ public OnPlayerSpawn(playerid)
 				AC_SetPlayerHealth(playerid, 100.0);
 				AC_SetPlayerArmour(playerid, 100.0);
 			}
-			else if(inDM[playerid] == 13) // one shot kill
+			else if(inDM[playerid] == 12) // one shot kill
 			{
 				GivePlayerWeapon(playerid, 24, 25000);
 				SetPlayerVirtualWorld(playerid, 11);		
 				AC_SetPlayerHealth(playerid, 5.0);
 				AC_SetPlayerArmour(playerid, 0.0);		
 			}
-			else if(inDM[playerid] == 14) // random weapons
+			else if(inDM[playerid] == 13) // random weapons
 			{
 				new gun1 = randomEx(22, 34);
 				new gun2 = randomEx(22, 34);
@@ -35339,7 +35336,7 @@ public SpawnBS()
 
 			SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Head towards the terrorists and the ship, be careful!");
 			SendClientMessage(i, COLOR_GREEN, "HINT:{ffffff} Use {ffff00}/e{ffffff} to turn the engine on!");
-			SetPlayerSkin(i, 20162);
+			SetPlayerSkin(i, 287);
 
 			GameTextForPlayer(i, "~y~/e ~w~to turn engine on!", 5000, 4);
 
@@ -35479,7 +35476,7 @@ public SpawnPTP()
 				}
 				else
 				{
-					SetPlayerSkin(playa, 20160); // santa skin (OLD 20112) - President skin.
+					SetPlayerSkin(playa, 20112); // santa skin (OLD 20112) - President skin.
 				}
 
 				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
@@ -36393,7 +36390,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 		}
 		if(PlayerInfo[damagedid][currentTeam] == 2 && weaponid == 18)	return 0; // prevent molotov abuse
 
-		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 11 && inDM[damagedid] == 11) || (inDM[playerid] == 12 && inDM[damagedid] == 12)) 
+		if(GameModifier[INSANE_DAMAGE] == true || (inDM[playerid] == 10 && inDM[damagedid] == 10) || (inDM[playerid] == 11 && inDM[damagedid] == 11)) 
 		{
 			if(warID[playerid] == -1 && warID[damagedid] == -1)
 				damage *= 2.75;
@@ -36403,7 +36400,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			if(warID[playerid] == -1 && warID[damagedid] == -1)
 				damage = 69420.0;
 		}
-		if(inDM[playerid] == 9 && inDM[damagedid] == 9)
+		if(inDM[playerid] == 8 && inDM[damagedid] == 8)
 		{
 			if(bodypart == 9)
 			{
@@ -40102,8 +40099,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 					if(!IsPlayerTurk[i])
 					{
-						SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: There are reports of a possible terrorist attack at Viceport.");
-						SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: Word is they are targetting the cargo with valuable artifacts.");
+						SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: There are reports of a terrorist attack at Los Santos Docks.");
+						SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: Apparently they plan to plant a bomb on a ship carrying valuable artifacts.");
 						SendClientMessageEx(i, 0xE6BD9EFF,"**[MILITARY] Commander: Your main task is to defuse the bomb if they plant it, and to eliminate them!");
 					}
 					else
@@ -40111,8 +40108,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 						SendClientMessageEx(i, 0xE6BD9EFF,"**[ASKERIYE] Komutan: Viceport bir terorist saldirisi olacaginin bildirileri geliyor.");
 						SendClientMessageEx(i, 0xE6BD9EFF,"**[ASKERİYE] Komutan: Ana goreviniz, bombayi kurarlarsa onu etkisiz hale getirmek ve onlari yok etmek!");
 					}
-					SetPlayerCameraPos(i, 4270.6934,-2285.2886, 100.5542);
-					SetPlayerCameraLookAt(i, 4344.7046,-2262.0125,18.3017);
+					SetPlayerCameraPos(i, 2869.5850, -2442.2280, 214.2933);
+					SetPlayerCameraLookAt(i, 2868.5786, -2442.2246, 209.3565);
 				}
 				if(PlayerInfo[i][currentTeam] == 2)
 				{			
@@ -40123,8 +40120,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 					SetPlayerPos(i, mapFugitiveLocations[8][0][0], mapFugitiveLocations[8][0][1], mapFugitiveLocations[8][0][2]);
 					SetPlayerFacingAngle(i, mapFugitiveLocations[8][0][3]);
 					TogglePlayerControllable(i, false);
-					SetPlayerCameraPos(i, 4270.6934,-2285.2886, 100.5542);
-					SetPlayerCameraLookAt(i, 4344.7046,-2262.0125,18.3017);
+					SetPlayerCameraPos(i, 2869.5850, -2442.2280, 214.2933);
+					SetPlayerCameraLookAt(i, 2868.5786, -2442.2246, 209.3565);
 
 					if(!IsPlayerTurk[i])
 					{
@@ -49255,9 +49252,8 @@ Dialog:EVENT_SELECTION(playerid, response, listitem, inputtext[])
 		}
 		case 3: 
 		{
-			/*nextGameMap = GMAP_BOMBS; 
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Bomb Situation{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));*/
-			return	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed, this event is disabled at the moment.");
+			nextGameMap = GMAP_BOMBS; 
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Bomb Situation{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 		}
 		case 4:
 		{
