@@ -36810,6 +36810,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			SendClientMessageEx(damagedid, COLOR_ACMD, "[!] {FFFFFF}You are now completely dead. You will be respawned in 15 seconds or sooner.");
 			ResetPlayerWeapons(damagedid);
 			killWoundedTimer[damagedid] = SetTimerEx("KillWoundedPlayer", 15000, false, "d", damagedid);
+			unfreezeWarnCD[damagedid] = gettime() + 1;
 
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
@@ -36878,6 +36879,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			playerTazed[damagedid] = true;
 			playerWounded[damagedid] = 1;
 			SetPlayerArmedWeapon(damagedid, 0);
+			unfreezeWarnCD[damagedid] = gettime() + 1;
 
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
 			ApplyAnimation(damagedid, "WUZI", "CS_Dead_Guy", 4.1, 0, 1, 1, 1, 0, 1);
