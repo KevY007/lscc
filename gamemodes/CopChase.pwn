@@ -4974,7 +4974,7 @@ new DMSpawns[][][DMSpawnInfo] =
 	    {283.3949, 191.2911, 1007.1719, 90.0, 3},
 	    {220.5131, 158.1609, 1003.0234, 270.0, 3}
 	},
-	{	// North Point Mall
+	/*{	// North Point Mall
 		{5380.2329,290.3003,1218.7096,261.9551, 6},
 		{5414.5483,259.4393,1218.5872,180.2468, 6}, 
 		{5452.4458,291.7729,1218.6008,145.7857, 6}, 
@@ -4990,7 +4990,7 @@ new DMSpawns[][][DMSpawnInfo] =
 		{5431.8696,289.5645,1224.7734,222.3181, 6}, 
 		{5459.3467,251.5586,1218.4655,270.6718, 6}, 
 		{5450.3022,201.1109,1223.1362,93.4136, 6}
-	},
+	},*/
 	{ // RC Battle Grounds
 		{-975.3876, 1078.2764, 1344.9803, 90.0, 10},
 		{-996.0621, 1034.1926, 1341.9211, 360.0, 10},
@@ -5201,7 +5201,7 @@ new DMArenas[][] =
 {
 	"LVPD #1",
 	"LVPD #2",
-	"{F27DFD}North Point Mall",
+	//"{F27DFD}North Point Mall",
 	"RC Battle Grounds",
 	"Meat Factory",
 	"Pleasure Domes",
@@ -35788,8 +35788,11 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, weaponid, bodypart)
 						SetTimerEx("Unfreeze", 350, false, "i", issuerid);
 
 						GameTextForPlayer(issuerid, "~r~No ramming!", 2000, 6);
-						TogglePlayerControllable(playerid, true);
-						ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+						if(playerWounded[playerid] == 0) // not to confuse with unfreeze cleo
+						{
+							TogglePlayerControllable(playerid, true);
+							ApplyAnimation(playerid, "CARRY", "crry_prtial", 1.0, 0, 0, 0, 0, 0);
+						}
 
 						if(ramWarnSent[issuerid] == false) // to prevent spam, probably could make this in a better way but fcuk it
 						{
