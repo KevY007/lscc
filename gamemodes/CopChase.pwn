@@ -138,7 +138,7 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 #define VERIFICATION // Comment if you want to disable verification process.
 
 #if !defined TEST_ENV
@@ -222,6 +222,7 @@ stock GetVehicleModelSeatCount(modelid) {
 
 
 #define MAX_QUESTS 4
+#define MAX_WEPTINTS 11
 #define QUESTS 2664
 
 /*
@@ -278,6 +279,8 @@ new checkAFK[MAX_PLAYERS];
 new bool:checkingForAFK[MAX_PLAYERS] = false;
 
 new bool:propInactive = false;
+
+new pCurrentWeapon[MAX_PLAYERS];
 /*
 GetNearestTrain(playerid){
 	new Float:npcX, Float:npcY, Float:npcZ;
@@ -2480,6 +2483,8 @@ enum ePlayerData
 
 	WeeklyKills,
 
+	p_iWepTints[MAX_WEPTINTS],
+
 	WeaponsAtDeath[13],
 	WeaponsAmmoAtDeath[13],
 
@@ -3652,6 +3657,17 @@ new reviveTextTimer[MAX_PLAYERS];
 
 new Killstreak[MAX_PLAYERS];
 
+new iWeaponTints[9] = {
+    0xFF4B5320, // Army
+    0xFF9EAF43, // Green
+    0xFFFFAE1A, // Orange
+    0xFF0073E6, // LSPD
+    0xFFFF1493, // Pink
+    0xFFFFD700, // Gold 
+	0xFF000000, // Black
+	0xFF7c3aed, // Violet
+	0xFFdc2626 // Red
+};
 
 forward FakeKillCheckHack(playerid, deaths);
 public FakeKillCheckHack(playerid, deaths)
@@ -3738,6 +3754,64 @@ ResetCorpses()
     	RemoveCorpse(rb);
     }
     Iter_Clear(Corpses);
+    return 1;
+}
+
+WepTint_GetChoiceIDFromWeapon(iWeaponID) {
+
+    new iChoiceID;
+    switch(iWeaponID) {
+
+        case 22: iChoiceID = 0;
+        case 23: iChoiceID = 1;
+        case 24: iChoiceID = 2;
+        case 25: iChoiceID = 3;
+        case 27: iChoiceID = 4;
+        case 28: iChoiceID = 5;
+        case 29: iChoiceID = 6;
+        case 30: iChoiceID = 7;
+        case 31: iChoiceID = 8;
+        case 32: iChoiceID = 9;
+        case 33: iChoiceID = 10;
+        case 35: iChoiceID = 11;
+        case 36: iChoiceID = 12;
+        case 38: iChoiceID = 13;
+        default: iChoiceID = 0;
+    }
+    return iChoiceID;
+}
+
+WepTint_OnPlayerChangeWeapon(playerid, newweapon) {
+
+    RemovePlayerAttachedObject(playerid, 7);
+    if(PlayerInfo[playerid][p_iWepTints][WepTint_GetChoiceIDFromWeapon(newweapon)]) {
+
+        SetPlayerWeaponPrint(playerid, newweapon, PlayerInfo[playerid][p_iWepTints][WepTint_GetChoiceIDFromWeapon(newweapon)]);
+    }
+}
+
+SetPlayerWeaponPrint(playerid, iWepID, iChoice) {
+
+    switch(iWepID) {
+
+        case 22: SetPlayerAttachedObject(playerid, 7, 346, 6, -0.004999, -0.003999, -0.006000, 0.000000, 0.000000, -1.800000, 1.007000, 1.337999, 1.069000, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 23: SetPlayerAttachedObject(playerid, 7, 347, 6, -0.003999, -0.001999, -0.003999, 0.000000, 0.299999, -0.999999, 1.000000, 1.188000, 1.063000, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 24: SetPlayerAttachedObject(playerid, 7, 348, 6, -0.006999, -0.004000, 0.002000, -1.600000, -0.200000, 0.400000, 1.019999, 1.146999, 1.027000, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 25: SetPlayerAttachedObject(playerid, 7, 349, 6, 0.000000, -0.008999, -0.004000, 0.000000, 1.099999, 1.499999, 1.000000, 1.222000, 1.088000, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 27: SetPlayerAttachedObject(playerid, 7, 351, 6, 0.003000, -0.014000, -0.003000, 0.000000, 0.000000, 2.199999, 1.000000, 1.371000, 1.023000, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 28: SetPlayerAttachedObject(playerid, 7, 352, 6, -0.002000, -0.008000, -0.001999, -0.300000, 0.000000, 1.199999, 1.019999, 1.245000, 1.043000, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 29: SetPlayerAttachedObject(playerid, 7, 353, 6, 0.000000, -0.009000, -0.009000, 0.000000, 0.099999, 2.100000, 1.000000, 1.290001, 1.053000, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 30: SetPlayerAttachedObject(playerid, 7, 355, 6, 0.000000, -0.011000, 0.000000, 0.000000, 0.000000, 2.100000, 1.009000, 1.424000, 1.013000, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 31: SetPlayerAttachedObject(playerid, 7, 356, 6, -0.002000, -0.005999, 0.001000, 0.000000, 0.899999, 1.699999, 0.997999, 1.318999, 1.088001, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 32: SetPlayerAttachedObject(playerid, 7, 372, 6, -0.003000, -0.009000, -0.001999, 0.000000, 0.400000, 0.800000, 1.015000, 1.232000, 1.055000, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 33: SetPlayerAttachedObject(playerid, 7, 357, 6, 0.000000, -0.015000, -0.001999, 0.000000, 1.200000, 2.199999, 1.000000, 1.286001, 1.096001, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 35: SetPlayerAttachedObject(playerid, 7, 359, 6, 0.001999, -0.007000, -0.009000, 0.000000, -0.100000, 0.000000, 0.989999, 1.213001, 1.084001, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 36: SetPlayerAttachedObject(playerid, 7, 360, 6, 0.001000, -0.004999, -0.008000, 0.000000, 0.000000, 0.000000, 1.000000, 1.140000, 1.055000, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        case 38: SetPlayerAttachedObject(playerid, 7, 362, 6, -0.041000, 0.001999, 0.012000, 0.000000, 0.999999, -0.599999, 1.085000, 1.189999, 1.134000, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+        default: return 1;
+    }
+    GivePlayerWeapon(playerid, iWepID, 999999);
+    PlayerInfo[playerid][p_iWepTints][WepTint_GetChoiceIDFromWeapon(iWepID)] = iChoice;
     return 1;
 }
 
@@ -26093,6 +26167,14 @@ public StopLookingAtKiller(playerid){
 
 public OnPlayerUpdate(playerid)
 {
+	// weapon tints
+	new pCurWeap = GetPlayerWeapon(playerid);
+    if(pCurWeap != pCurrentWeapon[playerid]) {
+
+        WepTint_OnPlayerChangeWeapon(playerid, pCurWeap);
+        pCurrentWeapon[playerid] = pCurWeap;
+    }
+
 	new Keys, ud, lr;
 	GetPlayerKeys(playerid, Keys, ud, lr);
 	if(C_CheckCrouch[playerid] == 1) {
@@ -55099,6 +55181,27 @@ CMD:rewardclans(playerid)
 	clanVehiclesMaintenance();
 	return 1;
 }*/
+
+CMD:testweaptint(playerid, params[])
+{
+    if (PlayerInfo[playerid][Admin] < 6)
+        return SendClientMessage(playerid, COLOR_RED, "You are not authorized to use this command.");
+
+    Dialog_Show(playerid, WEAPON_TINTS, DIALOG_STYLE_LIST, "Select Weapon Tint", 
+    "{4B5320}Army\n{9EAF43}Green\n{FFAE1A}Orange\n{0073E6}LSPD\n{FF1493}Pink\n{FFD700}Gold\n{000000}Black\n{7c3aed}Violet\n{dc2626}Red",
+    "Select", "Cancel");
+    return 1;
+}
+
+Dialog:WEAPON_TINTS(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+
+	new newweapon = GetPlayerWeapon(playerid);
+    SetPlayerWeaponPrint(playerid, newweapon, listitem);
+    SendClientMessage(playerid, COLOR_GREEN, "[SERVER]{FFFFFF} Weapon tint applied.");
+	return 1;
+}
 
 CMD:rewardactivity(playerid)
 {
