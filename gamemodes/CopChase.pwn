@@ -3657,16 +3657,18 @@ new reviveTextTimer[MAX_PLAYERS];
 
 new Killstreak[MAX_PLAYERS];
 
-new iWeaponTints[9] = {
-    0xFF4B5320, // Army
-    0xFF9EAF43, // Green
-    0xFFFFAE1A, // Orange
+new iWeaponTints[11] = {
+    0xFF46ff00, // Lime
+    0xFF00FF00, // Neon Green
+    0xFFFFA500, // Vibrant Orange
+    0xFF00baff, // Light Blue
     0xFF0073E6, // LSPD
-    0xFFFF1493, // Pink
-    0xFFFFD700, // Gold 
-	0xFF000000, // Black
-	0xFF7c3aed, // Violet
-	0xFFdc2626 // Red
+    0xFF0000FF, // Electric Blue
+    0xFFFF00FF, // Magenta
+    0xFFFFFF00, // Sunshine Yellow
+    0xFF8A2BE2, // Bright Purple
+    0xFFFF0000, // Red
+    0xFF8B0000  // Dark Red
 };
 
 forward FakeKillCheckHack(playerid, deaths);
@@ -19578,11 +19580,18 @@ ClearPlayerData(playerid)
 	return 1;
 }
 
+stock ClearPlayerWeaponTints(playerid) {
+    for(new i = 0; i < MAX_WEPTINTS; i++) {
+        PlayerInfo[playerid][p_iWepTints][i] = 0;
+    }
+}
+
 public OnPlayerConnect(playerid)
 {
 	//printf("playerid connected with admin %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
 
 	ClearPlayerData(playerid);
+	ClearPlayerWeaponTints(playerid);
 
 	//printf("playerid admin (pin) set to %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
 	IsRammingDoor[playerid] = -1;
@@ -55188,7 +55197,7 @@ CMD:testweaptint(playerid, params[])
         return SendClientMessage(playerid, COLOR_RED, "You are not authorized to use this command.");
 
     Dialog_Show(playerid, WEAPON_TINTS, DIALOG_STYLE_LIST, "Select Weapon Tint", 
-    "{4B5320}Army\n{9EAF43}Green\n{FFAE1A}Orange\n{0073E6}LSPD\n{FF1493}Pink\n{FFD700}Gold\n{000000}Black\n{7c3aed}Violet\n{dc2626}Red",
+    "{46ff00}Lime\n{00FF00}Neon Green\n{FFA500}Vibrant Orange\n{00baff}Light Blue\n{0073E6}LSPD\n{0000FF}Electric Blue\n{FF00FF}Magenta\n{FFFF00}Sunshine Yellow\n{8A2BE2}Bright Purple\n{FF0000}Red\n{8B0000}Dark Red",
     "Select", "Cancel");
     return 1;
 }
