@@ -1,29 +1,63 @@
 #define DCMD_PREFIX '.'
 #define DCMD_ALLOW_BOTS
 
+#define GUILD_ID '602542922142842884'
+
+// Channels
+#define CHAT_CHANNEL_ID '1249090852819570880'
+#define COMMANDS_CHANNEL_ID '1249090727426658445'
+#define LOGS_CHANNEL_ID '1249783599394197505'
+
+
+// Roles
+#define ADMIN_ROLE_ID '1153026566067064933'
+#define MOD_ROLE_ID '1249087400920092853'
+
 #include <discord-cmd>
 
 stock DCC_Channel:GetChannel(const name[])
 {
     // Default Logs Channel
     new DCC_Channel:
-        channel = DCC_FindChannelById("1249090852819570880");
+        channel = DCC_FindChannelById(COMMANDS_CHANNEL_ID);
 
 
     if (!strcmp(name, "commands", true))
     {
-        channel = DCC_FindChannelById("1249090727426658445");
+        channel = DCC_FindChannelById(COMMANDS_CHANNEL_ID);
     }
     if (!strcmp(name, "logs", true))
     {
-        channel = DCC_FindChannelById("1249783599394197505");
+        channel = DCC_FindChannelById(LOGS_CHANNEL_ID);
     }
     else if (!strcmp(name, "chat", true))
     {
-        channel = DCC_FindChannelById("1249090852819570880");
+        channel = DCC_FindChannelById(CHAT_CHANNEL_ID);
     }
 
     return channel;
+}
+
+stock DCC_Role:GetRole(const name[])
+{
+    new DCC_Role:
+        role = DCC_FindRoleById(ADMIN_ROLE_ID);
+
+    if (!strcmp(name, "admin", true))
+    {
+        role = DCC_FindRoleById(ADMIN_ROLE_ID);
+    }
+    else if (!strcmp(name, "mod", true))
+    {
+        role = DCC_FindRoleById(MOD_ROLE_ID);
+    }
+
+    return role;
+}
+
+stock DCC_Guilds:GetGuild()
+{
+    return DCC_FindGuildById("1249087400920092850");
 }
 
 stock DiscordLog(const channel[], const messageText[], {Float, _} : ...)
@@ -36,6 +70,14 @@ stock DiscordLog(const channel[], const messageText[], {Float, _} : ...)
 
     return 1;
 }
+
+stock DiscordEmbedLog(const channel[], const title[], const description[], const type[], {Float, _} : ...)
+{
+    // TBA
+
+    return 1;
+}
+
 
 
 // TBA Permission Check and Channel Check
@@ -60,11 +102,22 @@ public OnDiscordCommandAttempt(DCC_User:user, DCC_Channel:channel, cmdtext[])
     return 1;
 }
 
-
+/*
+* Admin: 2
+* Mod: 1
+*/
 stock DiscordAdminCheck(const adminLevel[])
 {
-    //TBA
-    return 1;
+    const adminRole = GetRole("admin");
+    const modRole = GetRole("mod");
+
+    if (adminLevel == 2) {
+        if (strcmp(adminRole))
+    } else if (adminLevel == 1) {
+
+    } else {
+        return 1;
+    }
 }
 
 DCMD:help(user, channel, params[])
