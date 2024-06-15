@@ -41242,7 +41242,7 @@ public StartMansionRaid()
 		SetPlayerFacingAngle(z, mansionRaidCopSpawns[mrcspos][3]);
 		SetPlayerInterior(z, 9);
 		SetPlayerVirtualWorld(z, 0);
-		SetPlayerRaceCheckpoint(z, 1, 1275.1173,-774.4559,95.9629, 1275.1173,-774.4559,95.9629, 10.0);
+		SetPlayerRaceCheckpoint(z, 1, 315.8216,1031.7844,1947.0242, 315.8216,1031.7844,1947.0242, 10.0);
 
 		AC_SetPlayerHealth(z, 200.0);
 		AC_SetPlayerArmour(z, 150.0);
