@@ -3798,7 +3798,21 @@ SetPlayerWeaponPrint(playerid, iWepID, iChoice) {
     switch(iWepID) {
         case 22: SetPlayerAttachedObject(playerid, 7, 346, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
 		case 23: SetPlayerAttachedObject(playerid, 7, 347, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
-		case 24: SetPlayerAttachedObject(playerid, 7, 348, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+		//case 24: SetPlayerAttachedObject(playerid, 7, 348, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
+		case 24:
+		{
+			new Float:scaleFactor = 1.07; // 20% larger
+			new Float:offsetDown = -0.0076; // Adjust as needed
+			new Float:offsetForward = -0.0005; // Adjust as needed
+			new Float:offsetSideways = -0.002; // Adjust as needed
+
+			SetPlayerAttachedObject(playerid, 7, 348, 6, 
+                -0.006999 + offsetSideways, -0.004000 + offsetForward, 0.002000 + offsetDown, 
+                -1.600000, -0.200000, 0.400000, 
+                1.019999 * scaleFactor, 1.146999 * scaleFactor, 1.027000 * scaleFactor, 
+                iWeaponTints[iChoice], iWeaponTints[iChoice]
+            );
+		}
 		case 25: SetPlayerAttachedObject(playerid, 7, 349, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
 		case 27: SetPlayerAttachedObject(playerid, 7, 351, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
 		case 28: SetPlayerAttachedObject(playerid, 7, 352, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
@@ -24101,7 +24115,7 @@ CMD:setteam(playerid, const params[])
 		
 		SetPlayerSkin(target, PlayerInfo[target][CopSkin]);
 
-		if(gameMap < GMAP_MANSION || gameMap > GMAP_PABLOSATTAK)
+		if(gameMap < GMAP_BANKROB || gameMap > GMAP_PABLOSATTAK)
 		{
 			new model = -1;
 
@@ -24170,6 +24184,10 @@ CMD:setteam(playerid, const params[])
 				SetPlayerPos(target, mapLocations[gameMap-28][0][0], mapLocations[gameMap-28][0][1], mapLocations[gameMap-28][0][2] + 2.0);
 				
 			}
+		}
+		else
+		{
+			SetPlayerPos(target, mapLocations[gameMap-28][0][0], mapLocations[gameMap-28][0][1], mapLocations[gameMap-28][0][2] + 2.0);
 		}
 
 		SendClientMessageEx(playerid, COLOR_GREEN, "%s's team is set to cop and they have been spawned into the game.", PlayerName(target, true));
@@ -24251,7 +24269,6 @@ CMD:setteam(playerid, const params[])
 			else
 			{
 				SetPlayerPos(target, mapFugitiveLocations[gameMap-28][0][0], mapFugitiveLocations[gameMap-28][0][1], mapFugitiveLocations[gameMap-28][0][2] + 2.0);
-				
 			}
 		}
 
@@ -55099,24 +55116,110 @@ CMD:testweaptint(playerid, params[])
         return SendClientMessage(playerid, COLOR_RED, "You are not authorized to use this command.");
 
     Dialog_Show(playerid, WEAPON_TINTS2, DIALOG_STYLE_LIST, "Select Weapon Tint", 
-    "{CFE8A3}Light Lime\n{00FF00}Neon Green\n{FFA500}Vibrant Orange\n{00baff}Light Blue\n{0073E6}LSPD\n{0000FF}Electric Blue\n{FF00FF}Magenta\n{FFFF00}Sunshine Yellow\n{8A2BE2}Bright Purple\n{FF0000}Red\n{8B0000}Dark Red",
+    "{CFE8A3}Light Lime\n{00FF00}Neon Green\n{FFA500}Gold\n{00baff}Light Blue\n{0073E6}LSPD\n{0000FF}Electric Blue\n{FF00FF}Magenta\n{FFFF00}Sunshine Yellow\n{8A2BE2}Bright Purple\n{FF0000}Red\n{8B0000}Dark Red",
     "Select", "Cancel");
     return 1;
+}
+
+GetTintColor(tint)
+{
+	new colorName[32];
+	switch(tint)
+	{
+		case 0: strcopy(colorName, "{CFE8A3}Light Lime");
+		case 1: strcopy(colorName, "{00FF00}Neon Green");
+		case 2: strcopy(colorName, "{FFA500}Gold");
+		case 3: strcopy(colorName, "{00baff}Light Blue");
+		case 4: strcopy(colorName, "{0073E6}LSPD");
+		case 5: strcopy(colorName, "{0000FF}Electric Blue");
+		case 6: strcopy(colorName, "{FF00FF}Magenta");
+		case 7: strcopy(colorName, "{FFFF00}Sunshine Yellow");
+		case 8: strcopy(colorName, "{8A2BE2}Bright Purple");
+		case 9: strcopy(colorName, "{FF0000}Red");
+		case 10: strcopy(colorName, "{8B0000}Dark Red");
+
+		default: strcopy(colorName, "{FFFFFF}Unknown");
+	}
+	return colorName;
 }
 
 // TBA
 CMD:mytints(playerid, params[])
 {
-	if(PlayerInfo[playerid][Donator] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for Platinum Donator+ only.");
+	if(PlayerInfo[playerid][Donator] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for Platinum Donator+ only.");
 	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in lobby to use this command.");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1 || PlayerInfo[playerid][InParkour] == true || PlayerInfo[playerid][InFreeroam] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
 	
+	new tQuery[128];
+	mysql_format(Database, tQuery, sizeof(tQuery), "SELECT * FROM `WeaponTints` WHERE `AccountID` = %d", PlayerInfo[playerid][ID]);
+	new Cache: cache = mysql_query(Database, tQuery);
+	
+	new string[2048];
+	format(string, 2048, "Weapon\tTint\tActive\n");
+	if(cache_num_rows())
+	{
+		for(new i = 0; i < cache_num_rows(); i++)
+		{
+			new weapid, tint, active;
+			cache_get_value_name_int(i, "weaponID", weapid);
+			cache_get_value_name_int(i, "tint", tint);
+			cache_get_value_name_int(i, "active", active);
+
+			new weapName[32];
+			GetWeaponName(weapid, weapName, sizeof(weapName));
+			strcat(string, sprintf("{FFFFFF}%s\t%s {FFFFFF}\t%s\n", weapName, GetTintColor(tint), active == 1 ? "{00ff00}ENABLED" : "{ff0000}DISABLED"));
+		}
+	}
+	else
+	{
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You did not purchase any tints!");
+	}
+	cache_delete(cache);
+	Dialog_Show(playerid, PLAYER_TINTS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Weapon Tints", string, "Choose", "Close");
+	return 1;
+}
+
+Dialog:PLAYER_TINTS(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+
+	new tQuery[256];
+	mysql_format(Database, tQuery, sizeof(tQuery), "SELECT * FROM `WeaponTints` WHERE `AccountID` = %d", PlayerInfo[playerid][ID]);
+	new Cache: cache = mysql_query(Database, tQuery);
+	
+	new string[2048];
+	format(string, 2048, "Weapon\tTint\tActive\n");
+	if(cache_num_rows())
+	{
+		for(new i = 0; i < cache_num_rows(); i++)
+		{
+			if(listitem == i)
+			{	
+				new weapid, tint, active;
+				cache_get_value_name_int(i, "weaponID", weapid);
+				cache_get_value_name_int(i, "tint", tint);
+				cache_get_value_name_int(i, "active", active);
+
+				mysql_format(Database, tQuery, sizeof(tQuery), "UPDATE `WeaponTints` SET `active` = %d WHERE `AccountID` = %d", active == 1 ? 0 : 1, PlayerInfo[playerid][ID]);
+				mysql_query(Database, tQuery);
+
+				printf(tQuery);
+
+				new weapName[32];
+				GetWeaponName(weapid, weapName, sizeof(weapName));
+
+				SendClientMessageEx(playerid, COLOR_YELLOW, ">>{FFFFFF} You %s the %s {FFFFFF}tint for %s weapon.", active == 1 ? "disabled" : "enabled", GetTintColor(tint), weapName);
+				// reset that weapon tint, a function for that
+			}
+		}
+	}
+	cache_delete(cache);
 	return 1;
 }
 
 CMD:buytint(playerid, params[])
 {
-	if(PlayerInfo[playerid][Donator] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for Platinum Donator+ only.");
+	if(PlayerInfo[playerid][Donator] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for Platinum Donator+ only.");
 	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in lobby to use this command.");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1 || PlayerInfo[playerid][InParkour] == true || PlayerInfo[playerid][InFreeroam] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
 
@@ -55141,7 +55244,7 @@ CMD:buytint(playerid, params[])
 			{
 				case 0: strcopy(colorName, "{CFE8A3}Light Lime");
 				case 1: strcopy(colorName, "{00FF00}Neon Green");
-				case 2: strcopy(colorName, "{FFA500}Vibrant Orange");
+				case 2: strcopy(colorName, "{FFA500}Gold");
 				case 3: strcopy(colorName, "{00baff}Light Blue");
 				case 4: strcopy(colorName, "{0073E6}LSPD");
 				case 5: strcopy(colorName, "{0000FF}Electric Blue");
@@ -55210,7 +55313,7 @@ Dialog:CHOOSE_WEAPONS(playerid, response, listitem, inputtext[])
 
 	SetPVarInt(playerid, "weaponIDTint", weapID);
 	Dialog_Show(playerid, WEAPON_TINTS_COLOR, DIALOG_STYLE_LIST, "Select Weapon Tint", 
-    "{46ff00}Lime\n{00FF00}Neon Green\n{FFA500}Vibrant Orange\n{00baff}Light Blue\n{0073E6}LSPD\n{0000FF}Electric Blue\n{FF00FF}Magenta\n{FFFF00}Sunshine Yellow\n{8A2BE2}Bright Purple\n{FF0000}Red\n{8B0000}Dark Red",
+    "{46ff00}Lime\n{00FF00}Neon Green\n{FFA500}Gold\n{00baff}Light Blue\n{0073E6}LSPD\n{0000FF}Electric Blue\n{FF00FF}Magenta\n{FFFF00}Sunshine Yellow\n{8A2BE2}Bright Purple\n{FF0000}Red\n{8B0000}Dark Red",
     "Select", "Cancel");
 	return 1;
 }
