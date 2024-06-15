@@ -112,7 +112,7 @@ stock DiscordAdminCheck(const adminLevel[])
     const modRole = GetRole("mod");
 
     if (adminLevel == 2) {
-        if (strcmp(adminRole))
+        // has role check
     } else if (adminLevel == 1) {
 
     } else {
