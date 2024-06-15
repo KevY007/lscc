@@ -280,6 +280,8 @@ new bool:checkingForAFK[MAX_PLAYERS] = false;
 
 new bool:propInactive = false;
 
+new bool:testingWeapTint[MAX_PLAYERS] = false;
+
 new pCurrentWeapon[MAX_PLAYERS];
 /*
 GetNearestTrain(playerid){
@@ -3658,9 +3660,9 @@ new reviveTextTimer[MAX_PLAYERS];
 new Killstreak[MAX_PLAYERS];
 
 new iWeaponTints[11] = {
-    0xFF46ff00, // Lime
+    0xFFCFE8A3, // Light Lime
     0xFF00FF00, // Neon Green
-    0xFFFFA500, // Vibrant Orange
+    0xFFFFA500, // Gold
     0xFF00baff, // Light Blue
     0xFF0073E6, // LSPD
     0xFF0000FF, // Electric Blue
@@ -8110,6 +8112,43 @@ LoadTeleports()
 	UnloadTeleports();
 	mysql_tquery(Database, "SELECT * FROM `Teleports`", "OnLoadTeleports");
 }
+
+LoadPlayerWeaponTints(playerid)
+{
+	mysql_tquery(Database, sprintf("SELECT weaponID, tint FROM WeaponTints WHERE AccountID = %d AND active = 1", PlayerInfo[playerid][ID]),
+	 "OnPlayerWeaponTintsLoaded");
+}
+
+forward OnPlayerWeaponTintsLoaded(playerid, MySQLResult:result);
+public OnPlayerWeaponTintsLoaded(playerid, MySQLResult:result)
+{
+	if(!cache_num_rows())	return 1;
+    for(new i = 0; i < cache_num_rows(); i++)
+    {
+        new weapid, tint;
+		cache_get_value_name_int(i, "tint", tint);
+		cache_get_value_name_int(i, "weaponID", weapid);
+
+        // Store the tint in the PlayerInfo array
+        switch(weapid)
+        {
+            case 22: PlayerInfo[playerid][p_iWepTints][0] = tint; // Colt-45
+            case 23: PlayerInfo[playerid][p_iWepTints][1] = tint; // Silenced Pistol
+            case 24: PlayerInfo[playerid][p_iWepTints][2] = tint; // Desert Eagle
+            case 25: PlayerInfo[playerid][p_iWepTints][3] = tint; // Shotgun
+            case 27: PlayerInfo[playerid][p_iWepTints][4] = tint; // Combat Shotgun
+            case 28: PlayerInfo[playerid][p_iWepTints][5] = tint; // Uzi
+            case 29: PlayerInfo[playerid][p_iWepTints][6] = tint; // MP5
+            case 30: PlayerInfo[playerid][p_iWepTints][7] = tint; // AK-47
+            case 31: PlayerInfo[playerid][p_iWepTints][8] = tint; // M4
+            case 32: PlayerInfo[playerid][p_iWepTints][9] = tint; // Tec-9
+            case 33: PlayerInfo[playerid][p_iWepTints][10] = tint; // Country Rifle
+            default: return 1;
+        }
+    }
+	return 1;
+}
+
 
 //
 
@@ -16331,6 +16370,15 @@ CMD:lobby(playerid)
 			if(Iter_Contains(Rentals, vehicleid)) Iter_Remove(Rentals, vehicleid);
 		}
 	}
+	if(testingWeapTint[playerid])
+	{
+		testingWeapTint[playerid] = false;
+
+		SetPVarInt(playerid, "weaponIDTint", -1);
+		SetPVarInt(playerid, "selectedTint", -1);
+	}
+	ClearPlayerWeaponTints(playerid);
+	LoadPlayerWeaponTints(playerid);
 	if(PlayerInfo[playerid][inGame] == true)
 	{
 		// commented in case you wanna add it later
@@ -19598,6 +19646,8 @@ public OnPlayerConnect(playerid)
 	SpawnProtectionCooldown[playerid] = false;
 	KillTimer(SpawnProtectionCooldownTimer[playerid]);
 
+	testingWeapTint[playerid] = false;
+
 	LookAtKiller[playerid] = -1;
 	LookingAtKiller[playerid] = false;
 	KillTimer(LookAtKillerTimer[playerid]);
@@ -19696,6 +19746,9 @@ public OnPlayerConnect(playerid)
 
 	SetPVarInt(playerid, "bountyOnAll", 0);
 	SetPVarInt(playerid, "bTotalAmount", 0);
+
+	SetPVarInt(playerid, "weaponIDTint", -1);
+	SetPVarInt(playerid, "selectedTint", -1);
 
 	DonatorChatOn[playerid] = true;
 
@@ -55195,13 +55248,205 @@ CMD:testweaptint(playerid, params[])
     if (PlayerInfo[playerid][Admin] < 6)
         return SendClientMessage(playerid, COLOR_RED, "You are not authorized to use this command.");
 
-    Dialog_Show(playerid, WEAPON_TINTS, DIALOG_STYLE_LIST, "Select Weapon Tint", 
-    "{46ff00}Lime\n{00FF00}Neon Green\n{FFA500}Vibrant Orange\n{00baff}Light Blue\n{0073E6}LSPD\n{0000FF}Electric Blue\n{FF00FF}Magenta\n{FFFF00}Sunshine Yellow\n{8A2BE2}Bright Purple\n{FF0000}Red\n{8B0000}Dark Red",
+    Dialog_Show(playerid, WEAPON_TINTS2, DIALOG_STYLE_LIST, "Select Weapon Tint", 
+    "{CFE8A3}Light Lime\n{00FF00}Neon Green\n{FFA500}Vibrant Orange\n{00baff}Light Blue\n{0073E6}LSPD\n{0000FF}Electric Blue\n{FF00FF}Magenta\n{FFFF00}Sunshine Yellow\n{8A2BE2}Bright Purple\n{FF0000}Red\n{8B0000}Dark Red",
     "Select", "Cancel");
     return 1;
 }
 
+CMD:mytints(playerid, params[])
+{
+	if(PlayerInfo[playerid][Donator] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for Platinum Donator+ only.");
+	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in lobby to use this command.");
+
+	return 1;
+}
+
+CMD:buytint(playerid, params[])
+{
+	if(PlayerInfo[playerid][Donator] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for Platinum Donator+ only.");
+	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in lobby to use this command.");
+	new text[24];
+	if(sscanf(params, "s[24]", text))
+	{
+		Dialog_Show(playerid, CHOOSE_WEAPONS, DIALOG_STYLE_LIST, "Select Weapon", 
+		"Colt-45\nSilenced Pistol\nDesert Eagle\nShotgun\nCombat Shotgun\nUzi\nMP5\nAK-47\nM4\nTec-9\nCountry Rifle",
+		"Select", "Cancel");
+	}
+	else
+	{
+		if(!strcmp(text, "confirm", true))
+		{
+			if(GetPVarInt(playerid, "weaponIDTint") == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not testing a weapon, nigga!");
+			new tint, weapName[32], colorName[32];
+			new weapid = GetPVarInt(playerid, "weaponIDTint");
+			GetWeaponName(weapid, weapName, sizeof(weapName));
+
+			tint = GetPVarInt(playerid, "selectedTint");
+			switch(tint)
+			{
+				case 0: strcopy(colorName, "{CFE8A3}Light Lime");
+				case 1: strcopy(colorName, "{00FF00}Neon Green");
+				case 2: strcopy(colorName, "{FFA500}Vibrant Orange");
+				case 3: strcopy(colorName, "{00baff}Light Blue");
+				case 4: strcopy(colorName, "{0073E6}LSPD");
+				case 5: strcopy(colorName, "{0000FF}Electric Blue");
+				case 6: strcopy(colorName, "{FF00FF}Magenta");
+				case 7: strcopy(colorName, "{FFFF00}Sunshine Yellow");
+				case 8: strcopy(colorName, "{8A2BE2}Bright Purple");
+				case 9: strcopy(colorName, "{FF0000}Red");
+				case 10: strcopy(colorName, "{8B0000}Dark Red");
+			}
+
+			Dialog_Show(playerid, CONFIRM_TINT_PURCHASE, DIALOG_STYLE_MSGBOX, "Confirm Purchase",
+			 sprintf("{FF0000}[*] {FFFFFF}Are you sure you want to purchase the %s {FFFFFF}tint (Weapon %s) for 30,000 tokens?", colorName, weapName),
+			"Confirm", "Cancel");
+		}
+		else if(!strcmp(text, "cancel", true))
+		{
+			new weapid;
+			cmd_lobby(playerid);
+			weapid = GetPVarInt(playerid, "weaponIDTint");
+
+			switch(weapid)
+			{
+				case 22: PlayerInfo[playerid][p_iWepTints][0] = 0; // Colt-45
+				case 23: PlayerInfo[playerid][p_iWepTints][1] = 0; // Silenced Pistol
+				case 24: PlayerInfo[playerid][p_iWepTints][2] = 0; // Desert Eagle
+				case 25: PlayerInfo[playerid][p_iWepTints][3] = 0; // Shotgun
+				case 27: PlayerInfo[playerid][p_iWepTints][4] = 0; // Combat Shotgun
+				case 28: PlayerInfo[playerid][p_iWepTints][5] = 0; // Uzi
+				case 29: PlayerInfo[playerid][p_iWepTints][6] = 0; // MP5
+				case 30: PlayerInfo[playerid][p_iWepTints][7] = 0; // AK-47
+				case 31: PlayerInfo[playerid][p_iWepTints][8] = 0; // M4
+				case 32: PlayerInfo[playerid][p_iWepTints][9] = 0; // Tec-9
+				case 33: PlayerInfo[playerid][p_iWepTints][10] = 0; // Country Rifle
+				default: return 1;
+			}
+			LoadPlayerWeaponTints(playerid);
+
+			SetPVarInt(playerid, "weaponIDTint", -1);
+			SetPVarInt(playerid, "selectedTint", -1);
+		}
+	}
+	return 1;
+}
+
+Dialog:CHOOSE_WEAPONS(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+
+	new weapID;
+	switch(listitem)
+	{
+		case 0: weapID = 22; // Colt-45
+        case 1: weapID = 23; // Silenced Pistol
+        case 2: weapID = 24; // Desert Eagle
+        case 3: weapID = 25; // Shotgun
+        case 4: weapID = 27; // Combat Shotgun
+        case 5: weapID = 28; // Uzi
+        case 6: weapID = 29; // MP5
+        case 7: weapID = 30; // AK-47
+        case 8: weapID = 31; // M4
+        case 9: weapID = 32; // Tec-9
+        case 10: weapID = 33; // Country Rifle
+
+		default: return 1;
+	}
+
+	SetPVarInt(playerid, "weaponIDTint", weapID);
+	Dialog_Show(playerid, WEAPON_TINTS_COLOR, DIALOG_STYLE_LIST, "Select Weapon Tint", 
+    "{46ff00}Lime\n{00FF00}Neon Green\n{FFA500}Vibrant Orange\n{00baff}Light Blue\n{0073E6}LSPD\n{0000FF}Electric Blue\n{FF00FF}Magenta\n{FFFF00}Sunshine Yellow\n{8A2BE2}Bright Purple\n{FF0000}Red\n{8B0000}Dark Red",
+    "Select", "Cancel");
+	return 1;
+}
+
+Dialog:WEAPON_TINTS_COLOR(playerid, response, listitem, inputtext[])
+{
+    if(!response) return 1;
+
+    new tint, colorName[32];
+    switch(listitem)
+    {
+        case 0: strcopy(colorName, "{46ff00}Lime");
+        case 1: strcopy(colorName, "{00FF00}Neon Green");
+        case 2: strcopy(colorName, "{FFA500}Gold");
+        case 3: strcopy(colorName, "{00baff}Light Blue");
+        case 4: strcopy(colorName, "{0073E6}LSPD");
+        case 5: strcopy(colorName, "{0000FF}Electric Blue");
+        case 6: strcopy(colorName, "{FF00FF}Magenta");
+        case 7: strcopy(colorName, "{FFFF00}Sunshine Yellow");
+        case 8: strcopy(colorName, "{8A2BE2}Bright Purple");
+        case 9: strcopy(colorName, "{FF0000}Red");
+        case 10: strcopy(colorName, "{8B0000}Dark Red");
+    }
+	tint = listitem;
+
+    SetPVarInt(playerid, "selectedTint", tint);
+
+	PlayerInfo[playerid][AutoJoin] = false;
+
+	SetPlayerWorldBounds(playerid, 20000.0000, -20000.0000, 20000.0000, -20000.0000); // resetting to defaults
+	SetPlayerPos(playerid, JAIL_X,JAIL_Y,JAIL_Z);
+	SetPlayerInterior(playerid, JAIL_INT);
+	SetPlayerVirtualWorld(playerid, 6600+playerid);
+
+	testingWeapTint[playerid] = true;
+
+	new weapid = GetPVarInt(playerid, "weaponIDTint");
+
+	GivePlayerWeapon(playerid, weapid, 99999);
+	SendClientMessageEx(playerid, COLOR_GREEN, "[!]{FFFFFF} You can view the weapon before purchasing. [/buytint confirm] or [/buytint cancel]");
+	SetPlayerWeaponPrint(playerid, weapid, tint);
+    return 1;
+}
+
+Dialog:CONFIRM_TINT_PURCHASE(playerid, response, listitem, inputtext[])
+{
+    if(!response) return 1;
+
+    new tint = GetPVarInt(playerid, "selectedTint");
+    new weapid = GetPVarInt(playerid, "weaponIDTint");
+
+    if(PlayerInfo[playerid][Tokens] < 30000) {
+        return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You do not have enough tokens to purchase this tint.");
+    }
+
+	ResetPlayerWeapons(playerid);
+
+	new spawnLoc = random(2);
+	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+	SpawnPlayer(playerid);
+
+    PlayerInfo[playerid][Tokens] -= 30000;
+
+	new Query[128];
+	mysql_format(Database, Query, sizeof(Query), "INSERT INTO WeaponTints (AccountID, weaponID, tint, active) VALUES (%d, %d, %d, 0)",
+	PlayerInfo[playerid][ID], weapid, tint);
+	mysql_tquery(Database, Query);
+
+	printf("Query: %s", Query);
+
+    SetPlayerWeaponPrint(playerid, weapid, tint);
+
+    SendClientMessage(playerid, COLOR_GREEN, "[!]{FFFFFF} You have successfully purchased the weapon tint!");
+	SendClientMessage(playerid, COLOR_GREEN, "[!]{FFFFFF} To equip the tint, use (/mytints)");
+	ClearPlayerWeaponTints(playerid);
+	LoadPlayerWeaponTints(playerid);
+    return 1;
+}
+
 Dialog:WEAPON_TINTS(playerid, response, listitem, inputtext[])
+{
+	if(!response)	return 1;
+
+	new newweapon = GetPVarInt(playerid, "weaponIDTint");
+    SetPlayerWeaponPrint(playerid, newweapon, listitem);
+    SendClientMessage(playerid, COLOR_GREEN, "[SERVER]{FFFFFF} Weapon tint applied.");
+	return 1;
+}
+
+Dialog:WEAPON_TINTS2(playerid, response, listitem, inputtext[])
 {
 	if(!response)	return 1;
 
@@ -62680,6 +62925,7 @@ LoadPlayerStats(playerid)
 			PlayerInfo[playerid][MaxMedkits] = 5;
 		}
 
+		LoadPlayerWeaponTints(playerid);
 		return 1;
 }
 
