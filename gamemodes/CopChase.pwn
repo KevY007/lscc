@@ -33341,6 +33341,7 @@ CMD:skin(playerid, const params[])
 		{
 			if(PlayerInfo[playerid][Donator] >= 1) // Bronze Donator+=
 			{
+				if(PlayerInfo[playerid][DonatorTrialExpiry] > gettime())	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You cannot use this while on trial donator.");
 				ShowModelSelectionMenu(playerid, DonorCopSkins, "~y~~h~Donator Cop Skins", 0xFFD561BB, 0xE6C327AA);
 				/*new skArray[311+50];
 		    	for(new i = 0; i < sizeof(skArray); i++)
@@ -41241,7 +41242,7 @@ public StartMansionRaid()
 		SetPlayerFacingAngle(z, mansionRaidCopSpawns[mrcspos][3]);
 		SetPlayerInterior(z, 9);
 		SetPlayerVirtualWorld(z, 0);
-		SetPlayerRaceCheckpoint(z, 1, 1275.1173,-774.4559,95.9629, 1275.1173,-774.4559,95.9629, 10.0);
+		SetPlayerRaceCheckpoint(z, 1, 315.8216,1031.7844,1947.0242, 315.8216,1031.7844,1947.0242, 10.0);
 
 		AC_SetPlayerHealth(z, 200.0);
 		AC_SetPlayerArmour(z, 150.0);
