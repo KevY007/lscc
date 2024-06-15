@@ -55254,11 +55254,13 @@ CMD:testweaptint(playerid, params[])
     return 1;
 }
 
+// TBA
 CMD:mytints(playerid, params[])
 {
 	if(PlayerInfo[playerid][Donator] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for Platinum Donator+ only.");
 	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in lobby to use this command.");
-
+	if(inDM[playerid] > -1 || inRace[playerid] > -1 || PlayerInfo[playerid][InParkour] == true || PlayerInfo[playerid][InFreeroam] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
+	
 	return 1;
 }
 
@@ -55266,6 +55268,8 @@ CMD:buytint(playerid, params[])
 {
 	if(PlayerInfo[playerid][Donator] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for Platinum Donator+ only.");
 	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in lobby to use this command.");
+	if(inDM[playerid] > -1 || inRace[playerid] > -1 || PlayerInfo[playerid][InParkour] == true || PlayerInfo[playerid][InFreeroam] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
+
 	new text[24];
 	if(sscanf(params, "s[24]", text))
 	{
