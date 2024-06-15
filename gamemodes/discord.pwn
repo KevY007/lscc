@@ -1,36 +1,35 @@
 #define DCMD_PREFIX '.'
 #define DCMD_ALLOW_BOTS
 
-#define GUILD_ID '602542922142842884'
+#define GUILD_ID "602542922142842884"
 
 // Channels
-#define CHAT_CHANNEL_ID '1249090852819570880'
-#define COMMANDS_CHANNEL_ID '1249090727426658445'
-#define LOGS_CHANNEL_ID '1249783599394197505'
+#define CHAT_CHANNEL_ID "1249090852819570880"
+#define COMMANDS_CHANNEL_ID "1249090727426658445"
+#define LOGS_CHANNEL_ID "1249783599394197505"
 
 
 // Roles
-#define ADMIN_ROLE_ID '1153026566067064933'
-#define MOD_ROLE_ID '1249087400920092853'
+#define ADMIN_ROLE_ID "1153026566067064933"
+#define MOD_ROLE_ID "1249087400920092853"
 
 #include <discord-cmd>
 
 stock DCC_Channel:GetChannel(const name[])
 {
     // Default Logs Channel
-    new DCC_Channel:
-        channel = DCC_FindChannelById(COMMANDS_CHANNEL_ID);
+    new DCC_Channel:channel = DCC_FindChannelById(COMMANDS_CHANNEL_ID);
 
 
-    if (!strcmp(name, "commands", true))
+    if(!strcmp(name, "commands", true))
     {
         channel = DCC_FindChannelById(COMMANDS_CHANNEL_ID);
     }
-    if (!strcmp(name, "logs", true))
+    if(!strcmp(name, "logs", true))
     {
         channel = DCC_FindChannelById(LOGS_CHANNEL_ID);
     }
-    else if (!strcmp(name, "chat", true))
+    else if(!strcmp(name, "chat", true))
     {
         channel = DCC_FindChannelById(CHAT_CHANNEL_ID);
     }
@@ -106,7 +105,9 @@ public OnDiscordCommandAttempt(DCC_User:user, DCC_Channel:channel, cmdtext[])
 * Admin: 2
 * Mod: 1
 */
-stock DiscordAdminCheck(const adminLevel[])
+
+// TBA
+/*stock DiscordAdminCheck(const adminLevel[])
 {
     const adminRole = GetRole("admin");
     const modRole = GetRole("mod");
@@ -118,7 +119,7 @@ stock DiscordAdminCheck(const adminLevel[])
     } else {
         return 1;
     }
-}
+}*/
 
 DCMD:help(user, channel, params[])
 {
