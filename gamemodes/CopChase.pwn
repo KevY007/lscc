@@ -714,8 +714,7 @@ AntiDeAMX()
 #define SELECTION_CAR_SELL				    9
 #define SELECTION_CAR_FUGITIVE              10
 #define SELECTION_CAR_SELLPLAYER			11
-#define SELECTION_CAR_TRANSFERCLAN			12
-#define SELECTION_AVEH_GUI					13
+#define SELECTION_AVEH_GUI					12
 
 #define MAX_LOGIN_HISTORY 					500
 
@@ -8180,7 +8179,7 @@ SaveClan(i)
 	SET `Name` = '%e', `ClanTag` = '%e', `ShowTag` = %d, `MemberSlots` = %d, `TotalKills` = %d, `TotalDeaths` = %d, `PeaceHours` = %d, `ClanMOTD` = '%e', `ClanSkin` = %d",
 	ClanData[i][Name], ClanData[i][ClanTag], ClanData[i][ShowTag], ClanData[i][MemberSlots], ClanData[i][Kills], ClanData[i][Deaths], ClanData[i][PeaceHours], ClanData[i][ClanMOTD], ClanData[i][ClanSkin]);
 	
-	mysql_format(Database, DB_Query, sizeof DB_Query, "%s, `CarsUnlocked` = '%e', `WarWins` = %d WHERE `ID` = %d", DB_Query, ClanData[i][CarsUnlocked], ClanData[i][WarWins], ClanData[i][SQLID]);
+	mysql_format(Database, DB_Query, sizeof DB_Query, "%s, `WarWins` = %d WHERE `ID` = %d", DB_Query, ClanData[i][WarWins], ClanData[i][SQLID]);
 	mysql_tquery(Database, DB_Query);
 
 	return 1;
@@ -8271,7 +8270,6 @@ public OnLoadClans()
 		cache_get_value_name_int(i, "TotalDeaths", ClanData[id][Deaths]);
 		cache_get_value_name_int(i, "PeaceHours", ClanData[id][PeaceHours]);
 		cache_get_value_name(i, "ClanMOTD", ClanData[id][ClanMOTD], 128);
-		cache_get_value_name(i, "CarsUnlocked", ClanData[id][CarsUnlocked], 1024);
 		cache_get_value_name_int(i, "ClanSkin", ClanData[id][ClanSkin]);
 		cache_get_value_name_int(i, "WarWins", ClanData[id][WarWins]);
 
@@ -10404,52 +10402,11 @@ bool:HasUnlockedCarEx(playerid, model)
 	return toret;
 }
 
+
+
 bool:HasUnlockedCar(playerid, model)
 {
-	new sploded[64][32];
-	strexplode(sploded, PlayerInfo[playerid][CarsUnlocked], "|");
-	new bool:toret = false;
-	for(new n = 0; n < sizeof(sploded); n++)
-	{
-   		if(IsNumeric(sploded[n]))
-   		{
-   		    if(model == strval(sploded[n]))
-   		    {
-				toret = true;
-				break;
-   		    }
-   		}
-	}
-
-	if(!toret && PlayerInfo[playerid][ClanID] != -1)
-	{
-		new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
-
-		if(clanIter != -1) {
-
-			new KillsContribution = floatround(((PlayerInfo[playerid][WeeklyKills] * 1.0) / (ClanData[clanIter][Kills] * 1.0)) * 100.0);
-			if(PlayerInfo[playerid][WeeklyKills] < 1 || ClanData[clanIter][Kills] < 1) KillsContribution = 0;
-			if(KillsContribution >= KillRatioForClanCar || PlayerInfo[playerid][ClanTier] <= 0)
-			{
-				strexplode(sploded, ClanData[clanIter][CarsUnlocked], "|");
-				for(new n = 0; n < sizeof(sploded); n++)
-				{
-					if(IsNumeric(sploded[n]))
-					{
-						if(model != 402 && model != 541 && model != 451 && model != 415)
-						{
-							if(model == strval(sploded[n]))
-							{
-								toret = true;
-								break;
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	return toret;
+	return HasUnlockedCarEx(playerid, model);
 }
 
 bool:HasUnlockedLoadout(playerid, loadout)
@@ -17042,56 +16999,6 @@ public OnPlayerModelSelectionEx(playerid, response, extraid, modelid)
 		}
 
 		Dialog_Show(playerid, SELLCAR, DIALOG_STYLE_MSGBOX, sprintf("Sell Car - %s", GetVehicleNameFromModelEx(modelid, 1)), szMsg, "Sell", "Exit");
-	}
-
-	if(extraid == SELECTION_CAR_TRANSFERCLAN)
-	{
-		if(!response) return SendClientMessageEx(playerid, 0xFF0000FF, "Canceled clan car transfer menu.");
-
-		if(HasUnlockedCarEx(playerid, modelid) == false) return SendClientMessageEx(playerid, COLOR_RED, "You have not unlocked this car!");
-		if(modelid == 541 || modelid == 451 || modelid == 415 || modelid == 402) return SendClientMessageEx(playerid, COLOR_RED, "Nice try, asswipe, but this car can't be transfered to a clan.");
-
-		if(PlayerInfo[playerid][ClanID] == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are not in any clan!");
-		if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this!");
-
-		new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
-		if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
-
-		new sploded[64][32];
-
-		strexplode(sploded, ClanData[clanIter][CarsUnlocked], "|");
-		for(new n = 0; n < sizeof(sploded); n++)
-		{
-			if(IsNumeric(sploded[n]))
-			{
-				if(modelid == strval(sploded[n]))
-				{
-					return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Your clan has already unlocked this vehicle.");
-				}
-			}
-		}
-
-		new transferFee = (floatround(VehiclePrice(modelid) * 25 / 100));
-		if(PlayerInfo[playerid][Tokens] < transferFee)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You don't have enough for the transfer fee (%d)", transferFee);
-
-		RemoveCarFromPlayer(playerid, modelid);
-		PlayerInfo[playerid][Tokens] -= transferFee;
-
-		new fmt[128];
-		format(fmt, 128, "%d|", modelid);
-		strcat(ClanData[clanIter][CarsUnlocked], fmt);
-
-		SaveClan(clanIter);
-		SavePlayer(playerid);
-		
-		foreach(new p : Player)
-		{
-			if(PlayerInfo[p][LoggedIn] && PlayerInfo[p][ClanID] == PlayerInfo[playerid][ClanID])
-			{
-				SendClientMessageEx(p, 0x04D8DCFF, "[%s] %s has transfered a %s to clan vehicles.", PlayerInfo[playerid][ClanRank], 
-					PlayerName(playerid, true), GetVehicleNameFromModelEx(modelid, 0));
-			}
-		}
 	}
 
 	if(extraid == SELECTION_CAR_SELLPLAYER)
@@ -48605,36 +48512,6 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 	{
 		Dialog_Show(playerid, CLANMEMBERS_SELECTION, DIALOG_STYLE_LIST, "Choose an option", "{fff4ad}View all members\n{a6ff96}View online members", "Continue", "Exit");
 	}
-	else if(!strcmp(inputtext, "> Unlocked Vehicles"))
-	{
-		new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
-
-		if(clanIter == -1) return SendClientMessageEx(playerid, COLOR_ACMD, "An unknown error has occured, error 0xDE2.");
-
-		static szStats[1024];
-		format(szStats, sizeof szStats, "");
-
-		new sploded[64][32];
-		strexplode(sploded, ClanData[clanIter][CarsUnlocked], "|");
-		new amount = 0;
-		for(new n = 0; n < sizeof(sploded); n++)
-		{
-			if(IsNumeric(sploded[n]))
-			{
-				if(strval(sploded[n]) >= 400 && strval(sploded[n]) <= 611)
-				{
-					amount++;
-
-					format(szStats, sizeof szStats, "%s\n%s", szStats, GetVehicleNameFromModel(strval(sploded[n])));
-				}
-			}
-		}
-		if(amount == 0) format(szStats, sizeof szStats, "{E00000}Your clan has not unlocked any vehicles.");
-
-		SendClientMessage(playerid, -1, "{FFFF00}# You can use any clan vehicle by {FFFFFF}'/car <cop/fugitive>'");
-
-		Dialog_Show(playerid, FREETOUSE, (amount == 0) ? DIALOG_STYLE_MSGBOX : DIALOG_STYLE_LIST, "Clan Vehicles", szStats, "Okay", "");
-	}
 	else if(!strcmp(inputtext, "> Statistics"))
 	{
 		new clanIter = GetClanBySQL(PlayerInfo[playerid][ClanID]);
@@ -48737,34 +48614,6 @@ Dialog:CLANMENU(playerid, response, listitem, inputtext[])
 			}
 			return 1;
 		}
-	}
-	else if(!strcmp(inputtext, "> Transfer Vehicle"))
-	{
-		if(PlayerInfo[playerid][ClanTier] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You don't have the power to do this.");
-
-		new cnt = 0;
-		new vList[211];
-			
-		new sploded[64][32];
-		strexplode(sploded, PlayerInfo[playerid][CarsUnlocked], "|");
-
-		for(new n = 0; n < sizeof(sploded); n++)
-		{
-			if(IsNumeric(sploded[n]))
-			{
-				if(strval(sploded[n]) >= 400 && strval(sploded[n]) <= 611)
-				{
-					vList[cnt] = strval(sploded[n]);
-					cnt++;
-				}
-			}
-		}
-
-		if(cnt == 0) {
-			return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not own any vehicles!");
-		}
-
-		ShowModelSelectionMenuEx(playerid, vList, cnt, "Transfer To Clan", SELECTION_CAR_TRANSFERCLAN);
 	}
 	else if(!strcmp(inputtext, "> Kick Offline Member"))
 	{
