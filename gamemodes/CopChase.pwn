@@ -13623,7 +13623,7 @@ public OnGameModeInit()
 	WeaponAC_Enabled = true;
 	HealthArmourAC_Enabled = true;
 	unfreezeWarnings = true;
-	Tints_Enabled = true;
+	Tints_Enabled = false;
 	ClearVoteKick(4);
 
 	RandomHostnamesEnabled = true;
@@ -17931,8 +17931,6 @@ CMD:namelogs(playerid, const params[])
 
 	new Cache: cache = mysql_query(Database, sQuery);
 
-	printf("sQuery: %s", sQuery);
-
 	if(!cache_num_rows())
 	{
 		cache_delete(cache);
@@ -17947,8 +17945,6 @@ CMD:namelogs(playerid, const params[])
 	new sQuery2[128];
 	mysql_format(Database, sQuery2, sizeof sQuery2, "SELECT * FROM logs_Namechange WHERE AccountID = %d", accid);
 	new Cache: cache2 = mysql_query(Database, sQuery2);
-
-	printf("sQuery2: %s", sQuery2);
 
 	new logString[2048], Header[32];
 	format(logString, sizeof(logString), "[*] {FFFFFF}Namechange Logs for {FFFF00}%s{FFFFFF}:\n\n", target);
