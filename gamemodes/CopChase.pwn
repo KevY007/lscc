@@ -36747,35 +36747,37 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 				}   
 			}*/
 		}
-
-		switch(PlayerInfo[playerid][AimbotChecking])
+		if(weaponid == 29 || weaponid == 30 || weaponid == 31) // mp5, m4, ak47 only
 		{
-			case 1:
+			switch(PlayerInfo[playerid][AimbotChecking])
 			{
-				new Float: x, Float: y, Float: z;
-				GetPlayerPos(damagedid, x, y, z);
-				SetPlayerPos(damagedid, x, y, z+PlayerInfo[playerid][SlapDistance]);
-				damage = damage / 2;
+				case 1:
+				{
+					new Float: x, Float: y, Float: z;
+					GetPlayerPos(damagedid, x, y, z);
+					SetPlayerPos(damagedid, x, y, z+PlayerInfo[playerid][SlapDistance]);
+					damage = damage / 2;
 
-				SendClientMessageEx(damagedid, COLOR_GREY, "> You were slapped in the air because the player that shot you is being checked for aimbot.");
-			}
-			case 2:
-			{
-				new Float: x, Float: y, Float: z;
-				GetPlayerPos(damagedid, x, y, z);
-				SetPlayerPos(damagedid, x+PlayerInfo[playerid][SlapDistance], y+PlayerInfo[playerid][SlapDistance], z);
-				damage = damage / 2;				
+					SendClientMessageEx(damagedid, COLOR_GREY, "> You were slapped in the air because the player that shot you is being checked for aimbot.");
+				}
+				case 2:
+				{
+					new Float: x, Float: y, Float: z;
+					GetPlayerPos(damagedid, x, y, z);
+					SetPlayerPos(damagedid, x+PlayerInfo[playerid][SlapDistance], y+PlayerInfo[playerid][SlapDistance], z);
+					damage = damage / 2;				
 
-				SendClientMessageEx(damagedid, COLOR_GREY, "> You were slapped sideways because the player that shot you is being checked for aimbot.");
-			}
-			case 3:
-			{
-				new Float: x, Float: y, Float: z;
-				GetPosBehindPlayer(playerid, x, y, z, 7.5);
-				SetPlayerPos(damagedid, x, y, z);
-				damage = damage / 2;			
+					SendClientMessageEx(damagedid, COLOR_GREY, "> You were slapped sideways because the player that shot you is being checked for aimbot.");
+				}
+				case 3:
+				{
+					new Float: x, Float: y, Float: z;
+					GetPosBehindPlayer(playerid, x, y, z, 7.5);
+					SetPlayerPos(damagedid, x, y, z);
+					damage = damage / 2;			
 
-				SendClientMessageEx(damagedid, COLOR_GREY, "> You were teleported behind the player that shot you because they are being checked for aimbot.");	
+					SendClientMessageEx(damagedid, COLOR_GREY, "> You were teleported behind the player that shot you because they are being checked for aimbot.");	
+				}
 			}
 		}
 
@@ -39299,6 +39301,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		PlayerTextDrawHide(i, StartingText[i]);
 		swimTimerStarted[i] = false;
 		gameVehicle[i] = -1;
+		if(!PlayerInfo[i][AutoJoin])	SendClientMessageEx(i, COLOR_ACMD, "[!]{FFFFFF} Your autojoin was {FF0000}OFF{FFFFFF} so you didn't join the game. (/autojoin to turn it on)");
+		
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(CustomEventPlayers, i) && warID[i] == -1)
 		{							
 			SpawnProtectionCooldown[i] = false;
@@ -39381,7 +39385,6 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		}
 	}
 
-	if(!PlayerInfo[i][AutoJoin])	SendClientMessageEx(i, COLOR_ACMD, "[!]{FFFFFF} Your autojoin was {FF0000}OFF{FFFFFF} so you didn't join the game. (/autojoin to turn it on)");
 
 	if(gameMap == GMAP_BANKROB)
 	{
