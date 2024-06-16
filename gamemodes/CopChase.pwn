@@ -55228,7 +55228,8 @@ Dialog:PLAYER_TINTS(playerid, response, listitem, inputtext[])
 					mysql_query(Database, tQuery);
 				}
 
-				mysql_format(Database, tQuery, sizeof(tQuery), "UPDATE `WeaponTints` SET `active` = %d WHERE `AccountID` = %d", active == 1 ? 0 : 1, PlayerInfo[playerid][ID]);
+				mysql_format(Database, tQuery, sizeof(tQuery), "UPDATE `WeaponTints` SET `active` = %d WHERE `AccountID` = %d AND `weaponID` = %d", 
+					active == 1 ? 0 : 1, PlayerInfo[playerid][ID], weapid);
 				mysql_query(Database, tQuery);
 
 				printf(tQuery);
@@ -55267,7 +55268,8 @@ CMD:buytint(playerid, params[])
 	{
 		if(!strcmp(text, "confirm", true))
 		{
-			if(GetPVarInt(playerid, "weaponIDTint") == 0)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not testing a weapon, nigga!");
+			if(GetPVarInt(playerid, "weaponIDTint") == -1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You are not testing a weapon, nigga!");
+			
 			new tint, weapName[32], colorName[32];
 			new weapid = GetPVarInt(playerid, "weaponIDTint");
 			GetWeaponName(weapid, weapName, sizeof(weapName));
@@ -55294,6 +55296,7 @@ CMD:buytint(playerid, params[])
 		}
 		else if(!strcmp(text, "cancel", true))
 		{
+			if(!testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You aren't testing a weapon tint to cancel.");
 			new weapid;
 			testingWeapTint[playerid] = false;
 			cmd_lobby(playerid);

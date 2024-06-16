@@ -62,10 +62,17 @@ stock DCC_Guilds:GetGuild()
 stock DiscordLog(const channel[], const messageText[], {Float, _} : ...)
 {
     new formattedText[256];
+    new finalMessage[256];
 
     va_format(formattedText, sizeof formattedText, messageText, va_start<2>);
 
-    DCC_SendChannelMessage(GetChannel(channel), formattedText);
+    #if defined TEST_SERVER
+    format(finalMessage, sizeof finalMessage, "[TEST] %s", formattedText);
+    #else
+    format(finalMessage, sizeof finalMessage, "%s", formattedText);
+    #endif
+
+    DCC_SendChannelMessage(GetChannel(channel), finalMessage);
 
     return 1;
 }
