@@ -1,4 +1,9 @@
-#define DCMD_PREFIX '.'
+#if defined TEST_SERVER
+    #define DCMD_PREFIX ','
+#else
+    #define DCMD_PREFIX '.'
+#endif
+
 #define DCMD_ALLOW_BOTS
 
 #define GUILD_ID "602542922142842884"
@@ -106,7 +111,7 @@ stock DiscordEmbedLog(const channel[], const title[], const description[], const
 
     new DCC_Embed:embed = DCC_CreateEmbed("", message, "", "", color);
     DCC_SendChannelEmbedMessage(GetChannel(channel), embed);
-    
+
     return 1;
 }
 
