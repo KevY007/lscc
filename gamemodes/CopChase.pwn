@@ -17916,6 +17916,54 @@ CMD:viewloginhistory(playerid, const params[])
   	return 1;
 }
 
+CMD:namelogs(playerid, const params[])
+{
+	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
+	new target[128];
+	if(sscanf(params, "s[128]", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] namelogs [target's name]");
+
+	new sQuery[128];
+	mysql_format(Database, sQuery, sizeof sQuery, "SELECT AccountID FROM logs_Namechange WHERE Target = '%e' OR Header = '%e'", target, target);
+
+	new Cache: cache = mysql_query(Database, sQuery);
+
+	printf("sQuery: %s", sQuery);
+
+	if(!cache_num_rows())
+	{
+		cache_delete(cache);
+		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Nothing was found connected to this name.");
+	}
+
+	new accid;
+	cache_get_value_name_int(0, "AccountID", accid);
+
+	cache_delete(cache);
+
+	new sQuery2[128];
+	mysql_format(Database, sQuery2, sizeof sQuery2, "SELECT * FROM logs_Namechange WHERE AccountID = %d", accid);
+	new Cache: cache2 = mysql_query(Database, sQuery2);
+
+	printf("sQuery2: %s", sQuery2);
+
+	new logString[2048], Header[32];
+	format(logString, sizeof(logString), "[*] Namechange Logs for {FFFF00}%s{FFFFFF}:\n\n", target);
+	for(new i = 0; i < cache_num_rows(); i++)
+	{
+		new Timestamp[24], Target[32], Text[128];
+		cache_get_value_name(i, "Timestamp", Timestamp);
+		cache_get_value_name(i, "Header", Header);
+		cache_get_value_name(i, "Target", Target);
+		cache_get_value_name(i, "Text", Text);
+
+		format(logString, sizeof logString, "%s%s\t"COLOR_ADMINCOMMAND"%s{FFFFFF}\t%s\n", logString, Timestamp, Target, Text);
+	}
+	cache_delete(cache2);
+	format(logString, sizeof(logString), "Current name: {FFFF00}%s{FFFFFF}:\n\n", Header);
+	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Name Change Logs", logString, "Close", "");
+	return 1;
+}
+
 Dialog:ADMINRECORD(playerid, response, listitem, inputtext[])
 {
 	if(!response) return 1;
@@ -55291,7 +55339,7 @@ GetTintColor(tint)
 // TBA
 CMD:mytints(playerid, params[])
 {
-	if(PlayerInfo[playerid][Donator] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for Platinum Donator+ only.");
+	if(PlayerInfo[playerid][Donator] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for donators only.");
 	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in lobby to use this command.");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1 || PlayerInfo[playerid][InParkour] == true || PlayerInfo[playerid][InFreeroam] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
 	
@@ -55321,14 +55369,6 @@ CMD:mytints(playerid, params[])
 	}
 	cache_delete(cache);
 	Dialog_Show(playerid, PLAYER_TINTS, DIALOG_STYLE_TABLIST_HEADERS, "{FF413B}Weapon Tints", string, "Choose", "Close");
-	return 1;
-}
-
-CMD:loadtints(playerid, params[])
-{
-	if(PlayerInfo[playerid][Admin] < 6)	return 0;
-
-	LoadPlayerWeaponTints(playerid);
 	return 1;
 }
 
@@ -55382,7 +55422,7 @@ Dialog:PLAYER_TINTS(playerid, response, listitem, inputtext[])
 
 CMD:buytint(playerid, params[])
 {
-	if(PlayerInfo[playerid][Donator] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for Platinum Donator+ only.");
+	if(PlayerInfo[playerid][Donator] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for donators only.");
 	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in lobby to use this command.");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1 || PlayerInfo[playerid][InParkour] == true || PlayerInfo[playerid][InFreeroam] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
 
@@ -55419,9 +55459,11 @@ CMD:buytint(playerid, params[])
 				case 10: strcopy(colorName, "{8B0000}Dark Red");
 			}
 
-			Dialog_Show(playerid, CONFIRM_TINT_PURCHASE, DIALOG_STYLE_MSGBOX, "Confirm Purchase",
-			 sprintf("{FF0000}[*] {FFFFFF}Are you sure you want to purchase the %s {FFFFFF}tint (Weapon %s) for 30,000 tokens?", colorName, weapName),
-			"Confirm", "Cancel");
+			new tintStr[1024];
+			format(tintStr, 1024, "{FF0000}[*] {FFFFFF}Are you sure you want to purchase the %s {FFFFFF}tint (Weapon %s) for 30,000 tokens?\n\n", colorName, weapName);
+			strcat(tintStr, "{FF0000}[CAUTION]{FFFFFF} Before purchasing, make sure that the tint is working perfect.\n");
+			strcat(tintStr, "{FF0000}[CAUTION]{FFFFFF} The tint may not work with all weapon mods and might require samp addon if you don't see it.\n");
+			Dialog_Show(playerid, CONFIRM_TINT_PURCHASE, DIALOG_STYLE_MSGBOX, "Confirm Purchase", tintStr, "Confirm", "Cancel");
 		}
 		else if(!strcmp(text, "cancel", true))
 		{
@@ -56254,9 +56296,9 @@ CMD:votekick(playerid, const params[])
 	}
 	if(playerCount <= 2) return SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Not enough players are online! Please use /dcpm.");
 
-	if(playerCount < 5) MINIMUM_SCORE_REQUIREMENT = 10000;
-	else if(playerCount >= 5 && playerCount <= 10) MINIMUM_SCORE_REQUIREMENT = 15000;
-	else MINIMUM_SCORE_REQUIREMENT = 17500;
+	if(playerCount < 5) MINIMUM_SCORE_REQUIREMENT = 2500;
+	else if(playerCount >= 5 && playerCount <= 10) MINIMUM_SCORE_REQUIREMENT = 5000;
+	else MINIMUM_SCORE_REQUIREMENT = 7500;
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER)) MINIMUM_SCORE_REQUIREMENT = 0;
 
 	if(PlayerInfo[playerid][Score] < MINIMUM_SCORE_REQUIREMENT) return SendClientMessageEx(playerid, COLOR_RED, "You need at least %d score to use this!", MINIMUM_SCORE_REQUIREMENT);
@@ -60969,7 +61011,7 @@ CMD:cmds(playerid)
    	if(PlayerInfo[playerid][Donator] >= 1)
    	{
    		strcat(cmdStr, "\n\n{CD7F32}[Bronze Donator]{FFFFFF} /fix /flip /donorweapons /donatorspawning /donatorwheels /copcarcolor [col 1] [col 2]");
-		strcat(cmdStr, "\n{CD7F32}[Bronze Donator]{FFFFFF} /donatorstatus /donatorchat (/dc)");
+		strcat(cmdStr, "\n{CD7F32}[Bronze Donator]{FFFFFF} /donatorstatus /donatorchat (/dc) /buytint /mytints");
    	}
    	if(PlayerInfo[playerid][Donator] >= 2)
    	{
