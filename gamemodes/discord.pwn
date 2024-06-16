@@ -31,6 +31,36 @@
 
 #include <discord-cmd>
 
+stock AdminCheck(DCC_User:user, DCC_Channel:channel, const adminLevel)
+{
+    new discordId[DCC_ID_SIZE];
+    DCC_GetUserId(user, discordId);
+
+    new string[256];
+    mysql_format(Database, string, sizeof(string), "SELECT ID,Name,Admin,Donator FROM `Accounts` WHERE `Verified` = '%e'", discordId);
+    new Cache:cache = mysql_query(Database, string);
+    cache_set_active(cache);
+    if (!cache_num_rows())
+    {
+        cache_delete(cache);
+        return 0;
+    }
+
+    new accountAdminLevel;
+    cache_get_value_name_int(0, "Admin", accountAdminLevel);
+
+    if (accountAdminLevel >= adminLevel)
+    {
+        cache_delete(cache);
+        return 1;
+    }
+
+    cache_delete(cache);
+    
+    DiscordEmbedLogPlain(channel, "You do not have permission to use this command.", "", "warning");
+    return 0;
+}
+
 stock DCC_Channel:GetChannel(const name[])
 {
     // Default Logs Channel
@@ -84,13 +114,13 @@ stock DCC_Guilds:GetGuild()
 * warning - Use it for warning messages like player is already banned or account not found
 * error - STRICTLY FOR ERRORS
 */
-stock DiscordEmbedLog(const channel[], const title[], const description[], const type[] = "primary", {Float, _} : ...)
+stock DiscordEmbedLogPlain(DCC_Channel:channel, const title[], const description[], const type[] = "primary", {Float, _} : ...)
 {
     new color = PRIMARY_COLOR;
     new emoji[64];
     format(emoji, sizeof emoji, "%s", PRIMARY_EMOJI);
 
-    else if (!strcmp(type, "success", true))
+    if (!strcmp(type, "success", true))
     {
         color = SUCCESS_COLOR;
         format(emoji, sizeof emoji, "%s", SUCCESS_EMOJI);
@@ -110,12 +140,19 @@ stock DiscordEmbedLog(const channel[], const title[], const description[], const
     format(message, sizeof message, "%s %s\n\n%s", emoji, title, description);
 
     new DCC_Embed:embed = DCC_CreateEmbed("", message, "", "", color);
-    DCC_SendChannelEmbedMessage(GetChannel(channel), embed);
+    DCC_SendChannelEmbedMessage(channel, embed);
 
     return 1;
 }
 
-stock DiscordLog(const channel[], const messageText[], {Float, _} : ...)
+stock DiscordEmbedLog(const channelName[], const title[], const description[], const type[] = "primary", {Float, _} : ...)
+{
+    new DCC_Channel:channel = GetChannel(channelName);
+    DiscordEmbedLogPlain(channel, title, description, type);
+    return 1;
+}
+
+stock DiscordLogPlain(DCC_Channel:channel, const messageText[], {Float, _} : ...)
 {
     new formattedText[256];
     new finalMessage[256];
@@ -128,14 +165,17 @@ stock DiscordLog(const channel[], const messageText[], {Float, _} : ...)
     format(finalMessage, sizeof finalMessage, "%s", formattedText);
     #endif
 
-    DCC_SendChannelMessage(GetChannel(channel), finalMessage);
+    DCC_SendChannelMessage(channel, finalMessage);
     
     return 1;
 }
 
-
-
-
+stock DiscordLog(const channelName[], const messageText[], {Float, _} : ...)
+{
+    new DCC_Channel:channel = GetChannel(channelName);
+    DiscordLogPlain(channel, messageText, va_start<2>);
+    return 1;
+}
 
 // TBA Permission Check and Channel Check
 public OnDiscordCommandAttempt(DCC_User:user, DCC_Channel:channel, cmdtext[])
@@ -191,6 +231,8 @@ DCMD:help(user, channel, params[])
 
 DCMD:oban(user, channel, params[])
 {
+    if (!AdminCheck(user, channel, 10)) return 0;
+
     new username[DCC_USERNAME_SIZE];
     DCC_GetUserName(user, username);
 
