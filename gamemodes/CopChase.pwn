@@ -2527,6 +2527,7 @@ new Float:TempFugChance[MAX_PLAYERS];
 new bool:WeaponAC_Enabled;
 new bool:HealthArmourAC_Enabled;
 new bool:unfreezeWarnings;
+new bool:Tints_Enabled;
 
 new RoundKills[MAX_PLAYERS][36]; // stores kills per round for the MVP system for each gun ; ID 35 - total kills.
 
@@ -3795,6 +3796,7 @@ WepTint_OnPlayerChangeWeapon(playerid, newweapon) {
 
 SetPlayerWeaponPrint(playerid, iWepID, iChoice) {
 
+	if(!Tints_Enabled)	return 1;
     switch(iWepID) {
         case 22: SetPlayerAttachedObject(playerid, 7, 346, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
 		case 23: SetPlayerAttachedObject(playerid, 7, 347, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
@@ -8128,8 +8130,10 @@ LoadTeleports()
 
 LoadPlayerWeaponTints(playerid)
 {
+	if(!Tints_Enabled)	return 1;
 	mysql_tquery(Database, sprintf("SELECT weaponID, tint FROM WeaponTints WHERE AccountID = %d AND active = 1", PlayerInfo[playerid][ID]),
 	 "OnPlayerWeaponTintsLoaded");
+	return 1;
 }
 
 forward OnPlayerWeaponTintsLoaded(playerid, MySQLResult:result);
@@ -8159,7 +8163,6 @@ public OnPlayerWeaponTintsLoaded(playerid, MySQLResult:result)
             case 33: PlayerInfo[playerid][p_iWepTints][10] = tint; // Country Rifle
             default: return 1;
         }
-		printf("weapon id %d tint %d loaded", weapid, tint);
     }
 	return 1;
 }
@@ -13620,6 +13623,7 @@ public OnGameModeInit()
 	WeaponAC_Enabled = true;
 	HealthArmourAC_Enabled = true;
 	unfreezeWarnings = true;
+	Tints_Enabled = true;
 	ClearVoteKick(4);
 
 	RandomHostnamesEnabled = true;
@@ -17947,7 +17951,7 @@ CMD:namelogs(playerid, const params[])
 	printf("sQuery2: %s", sQuery2);
 
 	new logString[2048], Header[32];
-	format(logString, sizeof(logString), "[*] Namechange Logs for {FFFF00}%s{FFFFFF}:\n\n", target);
+	format(logString, sizeof(logString), "[*] {FFFFFF}Namechange Logs for {FFFF00}%s{FFFFFF}:\n\n", target);
 	for(new i = 0; i < cache_num_rows(); i++)
 	{
 		new Timestamp[24], Target[32], Text[128];
@@ -17956,10 +17960,10 @@ CMD:namelogs(playerid, const params[])
 		cache_get_value_name(i, "Target", Target);
 		cache_get_value_name(i, "Text", Text);
 
-		format(logString, sizeof logString, "%s%s\t"COLOR_ADMINCOMMAND"%s{FFFFFF}\t%s\n", logString, Timestamp, Target, Text);
+		strcat(logString, sprintf("[%s]\t"COLOR_ADMINCOMMAND"%s{FFFFFF}\t%s\n", Timestamp, Target, Text));
 	}
 	cache_delete(cache2);
-	format(logString, sizeof(logString), "Current name: {FFFF00}%s{FFFFFF}:\n\n", Header);
+	strcat(logString, sprintf("\nCurrent name: {FFFF00}%s{FFFFFF}\n", Header));
 	Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "Name Change Logs", logString, "Close", "");
 	return 1;
 }
@@ -18629,7 +18633,7 @@ CMD:pm(playerid, const params[])
 	if(PlayerInfo[iPlayer][TogglePM] == false && ReportHandledBy[playerid] != iPlayer) 
 		if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_RED, "Target has disabled PM's!");
 
-	if(strlen(iText) > 135)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Message's length is too long!");
+	if(strlen(iText) > 112)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Message's length is too long!");
 	if(PlayerInfo[playerid][Admin] == 0 || PlayerInfo[playerid][Anonymous] == true)
 	{
    		SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from %s(ID:%d): %s ))", PlayerName(playerid, true), playerid, iText);
@@ -30552,6 +30556,7 @@ CMD:ipban(playerid, const params[])
 	{
 		BanPlayer("SERVER", playerid, "Admin Abuse", true, 8760);
 	}
+	DiscordLog("logs", "%s permanently banned %s for %s", PlayerInfo[playerid][NameBeforeHide], PlayerName(target, true), reason);
 	return 1;
 }
 
@@ -55339,6 +55344,7 @@ GetTintColor(tint)
 // TBA
 CMD:mytints(playerid, params[])
 {
+	if(!Tints_Enabled)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is temporarily disabled by an administrator.");
 	if(PlayerInfo[playerid][Donator] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for donators only.");
 	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in lobby to use this command.");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1 || PlayerInfo[playerid][InParkour] == true || PlayerInfo[playerid][InFreeroam] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
@@ -55401,8 +55407,6 @@ Dialog:PLAYER_TINTS(playerid, response, listitem, inputtext[])
 					active == 1 ? 0 : 1, PlayerInfo[playerid][ID], weapid, tint);
 				mysql_query(Database, tQuery);
 
-				printf(tQuery);
-
 				new weapName[32];
 				GetWeaponName(weapid, weapName, sizeof(weapName));
 
@@ -55422,6 +55426,7 @@ Dialog:PLAYER_TINTS(playerid, response, listitem, inputtext[])
 
 CMD:buytint(playerid, params[])
 {
+	if(!Tints_Enabled)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is temporarily disabled by an administrator.");
 	if(PlayerInfo[playerid][Donator] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for donators only.");
 	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in lobby to use this command.");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1 || PlayerInfo[playerid][InParkour] == true || PlayerInfo[playerid][InFreeroam] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
@@ -55521,7 +55526,7 @@ Dialog:CHOOSE_WEAPONS(playerid, response, listitem, inputtext[])
 
 	SetPVarInt(playerid, "weaponIDTint", weapID);
 	Dialog_Show(playerid, WEAPON_TINTS_COLOR, DIALOG_STYLE_LIST, "Select Weapon Tint", 
-    "{46ff00}Lime\n{00FF00}Neon Green\n{FFA500}Gold\n{00baff}Light Blue\n{0073E6}LSPD\n{0000FF}Electric Blue\n{FF00FF}Magenta\n{FFFF00}Sunshine Yellow\n{8A2BE2}Bright Purple\n{FF0000}Red\n{8B0000}Dark Red",
+    "{CFE8A3}Light Lime\n{00FF00}Neon Green\n{FFA500}Gold\n{00baff}Light Blue\n{0073E6}LSPD\n{0000FF}Electric Blue\n{FF00FF}Magenta\n{FFFF00}Sunshine Yellow\n{8A2BE2}Bright Purple\n{FF0000}Red\n{8B0000}Dark Red",
     "Select", "Cancel");
 	return 1;
 }
@@ -55651,6 +55656,14 @@ CMD:unfreezeac(playerid)
 	if(PlayerInfo[playerid][Admin] < 6) return 0;
 	unfreezeWarnings = !unfreezeWarnings;
 	SendAdminMessage(sprintf("Management %s has %s unfreeze CLEO checker.", PlayerName(playerid), unfreezeWarnings == true ? "enabled" : "disabled"), 6);
+	return 1;
+}
+
+CMD:toggletints(playerid)
+{
+	if(PlayerInfo[playerid][Admin] < 6) return 0;
+	Tints_Enabled = !Tints_Enabled;
+	SendAdminMessage(sprintf("Management %s has %s weapon tints.", PlayerName(playerid), Tints_Enabled == true ? "enabled" : "disabled"), 6);
 	return 1;
 }
 
