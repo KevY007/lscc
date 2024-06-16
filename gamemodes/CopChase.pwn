@@ -717,6 +717,7 @@ AntiDeAMX()
 #define SELECTION_AVEH_GUI					12
 
 #define MAX_LOGIN_HISTORY 					500
+#define MAX_SPLIT_LENGTH					70
 
 #define PRESSED(%0) \
 	(((newkeys & (%0)) == (%0)) && ((oldkeys & (%0)) != (%0)))
@@ -18547,7 +18548,7 @@ CMD:requeststaff(playerid, const params[])
 		return 1;
 	}
 
-	DiscordLog("chat", "<@&1247604362952310864>| Helper %s (%d): %s", PlayerName(playerid), playerid, iText);
+	DiscordLog("chat", "<@&1251989873749917799> | Helper %s (%d): %s", PlayerName(playerid), playerid, iText);
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have sent the message to all the staff available in discord.");
  	return 1;
 }
@@ -18619,8 +18620,8 @@ CMD:pm(playerid, const params[])
 {
     if(PlayerInfo[playerid][Muted] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are muted! Timeleft: %d seconds (%s)", PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason]);
 	if(PlayerInfo[playerid][TogglePM] == false && PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_RED, "Your PM's are disabled!");
-	new iPlayer, iText[256];
- 	if( sscanf ( params, "us[256]", iPlayer, iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] pm (playerid) (message)");
+	new iPlayer, iText[128];
+ 	if( sscanf ( params, "us[128]", iPlayer, iText)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] pm (playerid) (message)");
  
   	if(!IsPlayerConnected(iPlayer)) return SendClientMessageEx(playerid, COLOR_RED, "Target not connected!");
   	if(PlayerInfo[iPlayer][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_RED, "Target not logged in!");
@@ -18629,18 +18630,55 @@ CMD:pm(playerid, const params[])
 	if(PlayerInfo[iPlayer][TogglePM] == false && ReportHandledBy[playerid] != iPlayer) 
 		if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_RED, "Target has disabled PM's!");
 
-	if(strlen(iText) > 112)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Message's length is too long!");
 	if(PlayerInfo[playerid][Admin] == 0 || PlayerInfo[playerid][Anonymous] == true)
 	{
-   		SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from %s(ID:%d): %s ))", PlayerName(playerid, true), playerid, iText);
+   		if(strlen(iText) > MAX_SPLIT_LENGTH)
+		{
+			SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from %s(ID:%d): %.*s... ))", PlayerName(playerid, true), playerid, MAX_SPLIT_LENGTH, iText);
+			SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from %s(ID:%d): ...%s ))", PlayerName(playerid, true), playerid, iText[MAX_SPLIT_LENGTH]);
+		}
+		else
+		{
+			SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from %s(ID:%d): %s ))", PlayerName(playerid, true), playerid, iText);
+		}
 	}
-	else SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from {FF9900}%s(ID:%d){FFDC18}: %s ))", PlayerName(playerid, true), playerid, iText);
+	else
+	{
+		if(strlen(iText) > MAX_SPLIT_LENGTH)
+		{
+			SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from {FF9900}%s(ID:%d){FFDC18}: %.*s... ))", PlayerName(playerid, true), playerid, MAX_SPLIT_LENGTH, iText);
+			SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from {FF9900}%s(ID:%d){FFDC18}: ...%s ))", PlayerName(playerid, true), playerid, iText[MAX_SPLIT_LENGTH]);
+		}
+		else
+		{
+			SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from {FF9900}%s(ID:%d){FFDC18}: %s ))", PlayerName(playerid, true), playerid, iText);
+		}
+	}
 
 	if(PlayerInfo[iPlayer][Admin] == 0 || PlayerInfo[iPlayer][Anonymous] == true)
 	{
-  		SendClientMessageEx(playerid, 0xFCF545FF, "(( PM sent to %s(ID:%d): %s ))", PlayerName(iPlayer, true), iPlayer, iText);
+		if(strlen(iText) > MAX_SPLIT_LENGTH)
+		{
+			SendClientMessageEx(playerid, 0xFFDC18FF, "(( PM sent to %s(ID:%d): %.*s... ))", PlayerName(iPlayer, true), iPlayer, MAX_SPLIT_LENGTH, iText);
+			SendClientMessageEx(playerid, 0xFFDC18FF, "(( PM sent to %s(ID:%d): ...%s ))", PlayerName(iPlayer, true), iPlayer, iText[MAX_SPLIT_LENGTH]);
+		}
+		else
+		{
+			SendClientMessageEx(playerid, 0xFFDC18FF, "(( PM sent to %s(ID:%d): %s ))", PlayerName(iPlayer, true), iPlayer, iText);
+		}
 	}
-	else SendClientMessageEx(playerid, 0xFCF545FF, "(( PM sent to {FF9900}%s(ID:%d){FCF545}: %s ))", PlayerName(iPlayer, true), iPlayer, iText);
+	else
+	{
+		if(strlen(iText) > MAX_SPLIT_LENGTH)
+		{
+			SendClientMessageEx(playerid, 0xFFDC18FF, "(( PM sent to {FF9900}%s(ID:%d){FCF545}: %.*s... ))", PlayerName(iPlayer, true), iPlayer, MAX_SPLIT_LENGTH, iText);
+			SendClientMessageEx(playerid, 0xFFDC18FF, "(( PM sent to {FF9900}%s(ID:%d){FCF545}: ...%s ))", PlayerName(iPlayer, true), iPlayer, iText[MAX_SPLIT_LENGTH]);
+		}
+		else
+		{
+			SendClientMessageEx(playerid, 0xFFDC18FF, "(( PM sent to {FF9900}%s(ID:%d){FCF545}: %s ))", PlayerName(iPlayer, true), iPlayer, iText);
+		}
+	}
 
 	PlayerInfo[iPlayer][LastPMFrom] = playerid;
 
@@ -53857,8 +53895,32 @@ CMD:addtowar(playerid, const params[])
 	return 1;
 }
 
-
 CMD:requestban(playerid, const params[])
+{
+	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
+	new reason[64], target;
+
+	if(sscanf(params, "us[64]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] requestban [playerid/name] [reason]");
+	//(PlayerInfo[playerid][Admin] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only junior admins can use this! Please use /ipban or /ban.");
+	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
+	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
+    if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "the fuck are you trying to do, faggot?");
+	if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "no way to troll around here :)");
+
+	JailPlayer(target, 99999, reason);
+	new prntStr[256];
+	format(prntStr, 256, "AdmCmd: %s was jailed by %s for 99999 minutes, reason: %s", PlayerName(target, true), ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]), reason);
+	SendClientMessageToAllEx(COLOR_ACMD, prntStr);
+
+	NewLog("requestban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Requested ban for %s , reason: %s", PlayerName(target), reason);
+
+	DiscordEmbedLog("staffchat", sprintf("**%s**'s ban request", PlayerName(playerid)), 
+		sprintf("**Player Name:** %s\n**Reason:** %s\n\n **Command:** `.oipban %s %s`", PlayerName(target, true), reason, PlayerName(target, true), reason), "primary");
+	return 1;
+}
+
+// old requestban
+/*CMD:requestban(playerid, const params[])
 {
 	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
 	new reason[64], target[24];
@@ -53874,7 +53936,7 @@ CMD:requestban(playerid, const params[])
 	#endif
 
 	return 1;
-}
+}*/
 
 forward public debugLoadout(playerid, target);
 public debugLoadout(playerid, target)

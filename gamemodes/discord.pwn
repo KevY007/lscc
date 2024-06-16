@@ -12,6 +12,7 @@
 #define CHAT_CHANNEL_ID "1249090852819570880"
 #define COMMANDS_CHANNEL_ID "1249090727426658445"
 #define LOGS_CHANNEL_ID "1249783599394197505"
+#define STAFFCHAT_CHANNEL_ID "1249090072624627824"
 
 
 // Roles
@@ -78,6 +79,10 @@ stock DCC_Channel:GetChannel(const name[])
     else if(!strcmp(name, "chat", true))
     {
         channel = DCC_FindChannelById(CHAT_CHANNEL_ID);
+    }
+    else if(!strcmp(name, "staffchat", true))
+    {
+        channel = DCC_FindChannelById(STAFFCHAT_CHANNEL_ID);
     }
 
     return channel;
