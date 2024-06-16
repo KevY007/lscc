@@ -13,6 +13,17 @@
 #define ADMIN_ROLE_ID "1153026566067064933"
 #define MOD_ROLE_ID "1249087400920092853"
 
+// Colors
+#define PRIMARY_COLOR 0x60a5fa
+#define SUCCESS_COLOR 0x4ade80
+#define WARNING_COLOR 0xfbbf24
+#define ERROR_COLOR 0xf87171
+// Emojis
+#define PRIMARY_EMOJI "<:icon_info:1249236708218765344>"
+#define SUCCESS_EMOJI "<:icon_success:1249236710840074303>"
+#define WARNING_EMOJI "<:icon_warning:1249236712127987743>"
+#define ERROR_EMOJI "<:icon_error:1249236706972930129>"
+
 #include <discord-cmd>
 
 stock DCC_Channel:GetChannel(const name[])
@@ -59,6 +70,46 @@ stock DCC_Guilds:GetGuild()
     return DCC_FindGuildById("1249087400920092850");
 }
 
+/*
+* Title - Title of the embed (Example: rotx has been successfully banned!)
+* Description - Only for additional information
+* Types
+* primary - Use it for general messages like output for commands
+* success - Use it for success messages like successfuly banned a player
+* warning - Use it for warning messages like player is already banned or account not found
+* error - STRICTLY FOR ERRORS
+*/
+stock DiscordEmbedLog(const channel[], const title[], const description[], const type[] = "primary", {Float, _} : ...)
+{
+    new color = PRIMARY_COLOR;
+    new emoji[64];
+    format(emoji, sizeof emoji, "%s", PRIMARY_EMOJI);
+
+    else if (!strcmp(type, "success", true))
+    {
+        color = SUCCESS_COLOR;
+        format(emoji, sizeof emoji, "%s", SUCCESS_EMOJI);
+    }
+    else if (!strcmp(type, "warning", true))
+    {
+        color = WARNING_COLOR;
+        format(emoji, sizeof emoji, "%s", WARNING_EMOJI);
+    }
+    else if (!strcmp(type, "error", true))
+    {
+        color = ERROR_COLOR;
+        format(emoji, sizeof emoji, "%s", ERROR_EMOJI);
+    }
+
+    new message[256];
+    format(message, sizeof message, "%s %s\n\n%s", emoji, title, description);
+
+    new DCC_Embed:embed = DCC_CreateEmbed("", message, "", "", color);
+    DCC_SendChannelEmbedMessage(GetChannel(channel), embed);
+    
+    return 1;
+}
+
 stock DiscordLog(const channel[], const messageText[], {Float, _} : ...)
 {
     new formattedText[256];
@@ -73,16 +124,11 @@ stock DiscordLog(const channel[], const messageText[], {Float, _} : ...)
     #endif
 
     DCC_SendChannelMessage(GetChannel(channel), finalMessage);
-
+    
     return 1;
 }
 
-stock DiscordEmbedLog(const channel[], const title[], const description[], const type[], {Float, _} : ...)
-{
-    // TBA
 
-    return 1;
-}
 
 
 
