@@ -18581,6 +18581,7 @@ CMD:pm(playerid, const params[])
 	if(PlayerInfo[iPlayer][TogglePM] == false && ReportHandledBy[playerid] != iPlayer) 
 		if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_RED, "Target has disabled PM's!");
 
+	if(strlen(iText) > 135)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Message's length is too long!");
 	if(PlayerInfo[playerid][Admin] == 0 || PlayerInfo[playerid][Anonymous] == true)
 	{
    		SendClientMessageEx(iPlayer, 0xFFDC18FF, "(( PM from %s(ID:%d): %s ))", PlayerName(playerid, true), playerid, iText);
@@ -39302,7 +39303,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 		swimTimerStarted[i] = false;
 		gameVehicle[i] = -1;
 		if(!PlayerInfo[i][AutoJoin])	SendClientMessageEx(i, COLOR_ACMD, "[!]{FFFFFF} Your autojoin was {FF0000}OFF{FFFFFF} so you didn't join the game. (/autojoin to turn it on)");
-		
+
 		if(PlayerInfo[i][AutoJoin] == true && PlayerInfo[i][LoggedIn] == true && !Iter_Contains(CustomEventPlayers, i) && warID[i] == -1)
 		{							
 			SpawnProtectionCooldown[i] = false;
@@ -42595,6 +42596,7 @@ public GetSpawnCoords(playerid)
 		mapPlayer[playerid] = gameMap;
 	}
 	checkingForAFK[playerid] = true;
+	SetTimerEx("afkWarningMsg", 20000, false, "i", playerid);
 	checkAFK[playerid] = SetTimerEx("antiAFKCheck", 25000, false, "i", playerid);
 	return 1;
 }
@@ -51771,9 +51773,9 @@ CMD:aas(playerid, const params[]){
 	if(PlayerInfo[playerid][Admin] < 5) return 0;
 	new target, msg[256];
 	if(sscanf(params, "us[256]", target, msg)){
-		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] oas (target)(message)");
-		SendClientMessageEx(playerid, -1, "This will execute CMD:o(target, params[message])");
-		SendClientMessageEx(playerid, -1, "In other words, it will execute /o as if the target wrote it.");
+		SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] aas (target)(message)");
+		SendClientMessageEx(playerid, -1, "This will execute CMD:a(target, params[message])");
+		SendClientMessageEx(playerid, -1, "In other words, it will execute /a as if the target wrote it.");
 		return 1;
 	}
 	if(!IsPlayerConnected(target) || PlayerInfo[target][LoggedIn] == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "Invalid player id.");
@@ -52387,6 +52389,25 @@ public SwapseatsCheck(playerid)
 	if(!IsPlayerInVehicle(playerid, vid))
 	{
 		SetTimerEx("PutPlayerInVehicleDelayedEx", 50 + GetPlayerPing(playerid), false, "ddd", playerid, vid, seat);
+	}
+	return 1;
+}
+
+forward public afkWarningMsg(playerid);
+public afkWarningMsg(playerid)
+{
+	if(!IsPlayerConnected(playerid))	return 0;
+	if(!checkingForAFK[playerid])	return 0;
+	if(gameMap == GMAP_PRESIDENT)
+	{
+		if(President == playerid)	return 0;
+	}
+	if(PlayerInfo[playerid][inGame])
+	{
+		if(IsPlayerInRangeOfPoint(playerid, 3.0, af_pos[playerid][0], af_pos[playerid][1], af_pos[playerid][2]) && gameMap == mapPlayer[playerid])
+		{
+	    	SendClientMessageEx(playerid, COLOR_RED, "[SERVER] If you don't move in 5 seconds, you'll be sent to the lobby!");
+		}
 	}
 	return 1;
 }
