@@ -53901,7 +53901,7 @@ CMD:requestban(playerid, const params[])
 	new reason[64], target;
 
 	if(sscanf(params, "us[64]", target, reason)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] requestban [playerid/name] [reason]");
-	//(PlayerInfo[playerid][Admin] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only junior admins can use this! Please use /ipban or /ban.");
+	if(PlayerInfo[playerid][Admin] > 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Only junior admins can use this! Please use /ipban or /ban.");
 	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
 	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin] && target != playerid) return SendClientMessageEx(playerid, COLOR_ACMD, "the fuck are you trying to do, faggot?");
