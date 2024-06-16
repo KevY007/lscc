@@ -1009,7 +1009,7 @@ GetModifierName(mod)
 		case FRIENDLY_FIRE: format(name, 24, "Friendly Fire");
 		case NEED_FOR_SPEED: format(name, 24, "Need for Speed");
 		case STRANGER_DANGER: format(name, 24, "Stranger Danger");
-		case AMOGUS_MODE: format(name, 24, "Amogus Mode");
+		case AMOGUS_MODE: format(name, 24, "Weirdos Mode");
 		case CHAOS_MODE: format(name, 24, "Chaos Mode");
 	}
 	return name;
@@ -2801,7 +2801,7 @@ new BOMB_TIME = 200; // how much before explosion
 #define DEFUSE_TIME 8 // how much it takes to defuse
 new bool:HoldingBomb[MAX_PLAYERS] = false;
 new bool:BombPlanted = false;
-new Float:BombLocation[3] = {4344.7046,-2262.0125,18.3017}; // player will have to be near this pos to plant
+new Float:BombLocation[3] = {2845.0542,-2495.8760,14.6081}; // player will have to be near this pos to plant
 new Float:RealBombPos[3] = {0.0, 0.0, 0.0}; // this will be the bomb's exact location
 new BombObject; // object that will spawn when bomb is planted
 new Text3D:BombLabel; // yup
@@ -3787,7 +3787,7 @@ WepTint_GetChoiceIDFromWeapon(iWeaponID) {
 WepTint_OnPlayerChangeWeapon(playerid, newweapon) {
 
     RemovePlayerAttachedObject(playerid, 7);
-    if(PlayerInfo[playerid][p_iWepTints][WepTint_GetChoiceIDFromWeapon(newweapon)]) {
+    if(PlayerInfo[playerid][p_iWepTints][WepTint_GetChoiceIDFromWeapon(newweapon)] != -1) {
 
         SetPlayerWeaponPrint(playerid, newweapon, PlayerInfo[playerid][p_iWepTints][WepTint_GetChoiceIDFromWeapon(newweapon)]);
     }
@@ -5670,54 +5670,54 @@ new Float:mapLocations[][][4] =
 		{2443.4858,-1653.8732,13.3041,89.8683}
     },
 	{ // Mansion Raid
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932},
-		{1.7170,32.5865,1199.5938,180.0932}
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0},
+		{1259.1974,-784.8229,906.0189, 180.0}
 	},
 	{ // Protect the President KUK
 		{1795.1768,-1793.5676,13.5487,271.9245},
@@ -7032,7 +7032,7 @@ NewLog(const logType[], const logHead[], const logTarget[], const logBody[], {Fl
 	format(logQ, 1024, "");
 
 	new AccID = -1, AdminLVL = 0;
-	mysql_format(Database, logQ, sizeof(logQ), "SELECT `ID` FROM `Accounts` WHERE `Name` = '%e'", logHead);
+	mysql_format(Database, logQ, sizeof(logQ), "SELECT `ID`, `Admin` FROM `Accounts` WHERE `Name` = '%e'", logHead);
 	new Cache:lcache = mysql_query(Database, logQ, true);
 	if(cache_num_rows())
 	{
@@ -8135,6 +8135,7 @@ LoadPlayerWeaponTints(playerid)
 forward OnPlayerWeaponTintsLoaded(playerid, MySQLResult:result);
 public OnPlayerWeaponTintsLoaded(playerid, MySQLResult:result)
 {
+	ClearPlayerWeaponTints(playerid);
 	if(!cache_num_rows())	return 1;
     for(new i = 0; i < cache_num_rows(); i++)
     {
@@ -8158,6 +8159,7 @@ public OnPlayerWeaponTintsLoaded(playerid, MySQLResult:result)
             case 33: PlayerInfo[playerid][p_iWepTints][10] = tint; // Country Rifle
             default: return 1;
         }
+		printf("weapon id %d tint %d loaded", weapid, tint);
     }
 	return 1;
 }
@@ -19554,7 +19556,7 @@ ClearPlayerData(playerid)
 
 stock ClearPlayerWeaponTints(playerid) {
     for(new i = 0; i < MAX_WEPTINTS; i++) {
-        PlayerInfo[playerid][p_iWepTints][i] = 0;
+        PlayerInfo[playerid][p_iWepTints][i] = -1;
     }
 }
 
@@ -24008,12 +24010,6 @@ CMD:joincopchase(playerid)
 
    	SetPlayerSkin(target, PlayerInfo[target][CopSkin]);
 
-
-	if(PlayerInfo[target][Donator] > 0 && PlayerInfo[target][DonatorWheels] >= 1000 && IsVehicleCar(gameVehicle[target]))
-	{
-		AddVehicleComponent(gameVehicle[target], PlayerInfo[target][DonatorWheels]);
-	}
-
 	new setspawn = rspawn(gameMap, 1);
 	if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 	{
@@ -24048,6 +24044,29 @@ CMD:joincopchase(playerid)
 		else
 		{
 			GiveCopWeapons(target); // to prevent double ammo and shit (BIG BRAIN)
+		}
+
+		if(PlayerInfo[target][Donator] > 0 && PlayerInfo[target][DonatorWheels] >= 1000 && IsVehicleCar(gameVehicle[target]))
+		{
+			AddVehicleComponent(gameVehicle[target], PlayerInfo[target][DonatorWheels]);
+		}
+
+		if(PlayerInfo[target][ClanID] != -1 && GetPVarInt(target, "PFakeName") != 1)
+		{
+			new clanIter = GetClanBySQL(PlayerInfo[target][ClanID]);
+
+			if(clanIter != -1)
+			{ 
+				if(veicolo_callsign_status[gameVehicle[target]])
+				{
+					Delete3DTextLabel(veicolo_callsign_testo[gameVehicle[target]]);
+					veicolo_callsign_status[gameVehicle[target]] = 0;
+				}
+
+				veicolo_callsign_testo[gameVehicle[target]] = Create3DTextLabel(ClanData[clanIter][Name], 0x189A0EFF, 0.0, 0.0, 900.0, 50.0, 0, 1);
+				Attach3DTextLabelToVehicle( veicolo_callsign_testo[gameVehicle[target]], gameVehicle[target], -0.7, -1.9, -0.3);
+				veicolo_callsign_status[gameVehicle[target]] = 1;
+			}
 		}
 	}
 	if(CollisionCount < 10)
@@ -24159,6 +24178,23 @@ CMD:setteam(playerid, const params[])
 			{
 				AddVehicleComponent(gameVehicle[target], PlayerInfo[target][DonatorWheels]);
 			}
+			if(PlayerInfo[target][ClanID] != -1 && GetPVarInt(target, "PFakeName") != 1)
+			{
+				new clanIter = GetClanBySQL(PlayerInfo[target][ClanID]);
+
+				if(clanIter != -1)
+				{ 
+					if(veicolo_callsign_status[gameVehicle[target]])
+					{
+						Delete3DTextLabel(veicolo_callsign_testo[gameVehicle[target]]);
+						veicolo_callsign_status[gameVehicle[target]] = 0;
+					}
+
+					veicolo_callsign_testo[gameVehicle[target]] = Create3DTextLabel(ClanData[clanIter][Name], 0x189A0EFF, 0.0, 0.0, 900.0, 50.0, 0, 1);
+					Attach3DTextLabelToVehicle( veicolo_callsign_testo[gameVehicle[target]], gameVehicle[target], -0.7, -1.9, -0.3);
+					veicolo_callsign_status[gameVehicle[target]] = 1;
+				}
+			}
 
 			if(gameMap != GMAP_MANSION && gameMap != GMAP_PRESIDENT && gameMap != GMAP_BOMBS && gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK)
 			{
@@ -24193,6 +24229,46 @@ CMD:setteam(playerid, const params[])
 		else
 		{
 			SetPlayerPos(target, mapLocations[gameMap-28][0][0], mapLocations[gameMap-28][0][1], mapLocations[gameMap-28][0][2] + 2.0);
+			if(gameMap == GMAP_MANSION)	GivePlayerWeapon(playerid, 46, 1);
+			GiveCopWeapons(target);
+			if(gameMap == GMAP_BANKROB)
+			{
+				new model = -1;
+
+				for(new index = 0; index < sizeof(copCarArray); index++)
+				{
+					if(PlayerInfo[target][CopCar] == copCarArray[index]) model = copCarArray[index];
+				}
+
+				for(new index = 0; index < sizeof(buyCopCarArray); index++)
+				{
+					if(PlayerInfo[target][CopCar] == buyCopCarArray[index] && HasUnlockedCar(target, buyCopCarArray[index]) == false) model = -1;
+				}
+
+				if(model == 598 && PlayerInfo[target][Score] < 200) model = -1;
+				if(model == 599 && PlayerInfo[target][Score] < 500) model = -1;
+				if(model == 540 && PlayerInfo[target][Score] < 7000) model = -1;
+				if(model == 528 && PlayerInfo[target][Score] < 8000) model = -1;
+				if(model == 560 && PlayerInfo[target][Score] < 10000) model = -1;
+				
+				if(model < 400 || model > 611) model = 596;
+
+				gameVehicle[target] = CreateVehicle(model, mapLocations[gameMap-28][0][0], mapLocations[gameMap-28][0][1], mapLocations[gameMap-28][0][2], \
+					mapLocations[gameMap-28][0][3], PlayerInfo[target][CopCarCol][0], PlayerInfo[target][CopCarCol][1], 0, 1, false);
+
+				Iter_Add(GameVehicles, gameVehicle[target]);
+				Iter_Add(VehicleKeys[target], gameVehicle[target]);
+				vehicleTeam[gameVehicle[target]] = 1;
+				PutPlayerInVehicle(target, gameVehicle[target], 0);
+				new engine, lights, alarm, doors, bonnet, boot, objective;
+				GetVehicleParamsEx(gameVehicle[target],engine,lights,alarm,doors,bonnet,boot,objective);
+				SetVehicleParamsEx(gameVehicle[target],true,lights,alarm,true,bonnet,boot,objective);
+
+				DestroyVehicleAttachments(gameVehicle[target]);
+				AttachVehicleAttachments(gameVehicle[target], target, 1000);
+
+				SetTimerEx("PutPlayerInVehicleDelayed", 2000, false, "ddd", target, gameVehicle[target], 0);
+			}
 		}
 
 		SendClientMessageEx(playerid, COLOR_GREEN, "%s's team is set to cop and they have been spawned into the game.", PlayerName(target, true));
@@ -24279,6 +24355,11 @@ CMD:setteam(playerid, const params[])
 		else
 		{
 			SetPlayerPos(target, mapFugitiveLocations[gameMap-28][0][0], mapFugitiveLocations[gameMap-28][0][1], mapFugitiveLocations[gameMap-28][0][2] + 2.0);
+			if(gameMap == GMAP_MANSION)
+			{
+				SetPlayerInterior(target, 5);
+				SetPlayerVirtualWorld(target, 23);
+			}
 		}
 
 
@@ -30512,7 +30593,7 @@ CMD:banas(playerid, const params[])
     if(PlayerInfo[target][Admin] > PlayerInfo[playerid][Admin]/* && target != playerid*/) return SendClientMessageEx(playerid, COLOR_ACMD, "Really nigga?");
 	if(IsNPC[target] == true) return SendClientMessageEx(playerid, -1, "you cant kick bots lil nigga");
 	new banAs[128];
-	mysql_format(Database, banAs, sizeof banAs, "SELECT `Admin` FROM `Accounts` WHERE `Name` = '%e'", adminName);
+	mysql_format(Database, banAs, sizeof banAs, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", adminName);
 	new Cache:banasCache = mysql_query(Database, banAs, true);
 
 	new aName[24], adminLevel;
@@ -35970,10 +36051,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 		}
 	}
-	else if(weaponid == 48)
-	{
-		return 0;
-	}
 	/*if(inEvent[playerid] == true && inEvent[damagedid] == true)
 	{
 		if((PlayerEventTeam[playerid] != -1) && (PlayerEventTeam[playerid] == PlayerEventTeam[damagedid]))	return 0;
@@ -38113,7 +38190,7 @@ public OnPlayerWeaponShot(playerid, weaponid, hittype, hitid, Float:fX, Float:fY
 {
 	if(weaponid < 22 || weaponid > 38) return 0;
 
-	if(weaponid == 49 || weaponid == 50)	return 0;
+	if(weaponid == 48 || weaponid == 49 || weaponid == 50)	return 0;
 
 	if(PlayerInfo[playerid][inGame] == true && playerWounded[playerid] > 0 && gettime() > unfreezeWarnCD[playerid])
 	{
@@ -39242,6 +39319,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			IsOutOfTerritory[i] = false;
 			Jammer[i] = false;
 			ReviveStageCount[i] = -1;
+			TrackingTrain[i] = -1;
    		    taken[i] = 0;
    		    PlayerInfo[i][currentTeam] = 0;
 			SetPlayerTeam(i, 0);
@@ -39302,6 +39380,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			}
 		}
 	}
+
+	if(!PlayerInfo[i][AutoJoin])	SendClientMessageEx(i, COLOR_ACMD, "[!]{FFFFFF} Your autojoin was {FF0000}OFF{FFFFFF} so you didn't join the game. (/autojoin to turn it on)");
 
 	if(gameMap == GMAP_BANKROB)
 	{
@@ -39571,7 +39651,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 		if(GameModifier[AMOGUS_MODE]) // monster mode = all cops get monster trucks
 		{
-			SetPlayerSkin(player, randomEx(20116, 20124));
+			//SetPlayerSkin(player, randomEx(20116, 20124));
+			SetPlayerSkin(player, 20072); // spongebob because amogus skins aren't added
 		}
 		else SetPlayerSkin(player, PlayerInfo[player][CopSkin]);
 
@@ -39883,7 +39964,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 			if(GameModifier[AMOGUS_MODE]) // monster mode = all cops get monster trucks
 			{
-				SetPlayerSkin(driver, randomEx(20116, 20124));
+				//SetPlayerSkin(driver, randomEx(20116, 20124));
+				SetPlayerSkin(driver, 20072); // spongebob because amogus skins aren't added
 			}
 			else SetPlayerSkin(driver, PlayerInfo[driver][FugitiveSkin]);
 
@@ -39929,7 +40011,8 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 				if(GameModifier[AMOGUS_MODE]) // monster mode = all cops get monster trucks
 				{
-					SetPlayerSkin(fugitive, randomEx(20116, 20124));
+					//SetPlayerSkin(fugitive, randomEx(20116, 20124));
+					SetPlayerSkin(fugitive, 20064);
 				}
 				else SetPlayerSkin(fugitive, PlayerInfo[fugitive][FugitiveSkin]);
 
@@ -40187,6 +40270,10 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 					SetPlayerPos(i, mapLocations[8][0][0], mapLocations[8][0][1], mapLocations[8][0][2]);
 					TogglePlayerControllable(i, false);
 					PutPlayerInVehicle(i, gameVehicle[i], 0);
+
+					new engine, lights, alarm, doors, bonnet, boot, objective;
+					GetVehicleParamsEx(gameVehicle[i],engine,lights,alarm,doors,bonnet,boot,objective);
+					SetVehicleParamsEx(gameVehicle[i],true,lights,alarm,doors,bonnet,boot,objective);
 
 					if(!IsPlayerTurk[i])
 					{
@@ -41282,7 +41369,7 @@ public StartMansionRaid()
 		SetPlayerFacingAngle(z, mansionRaidCopSpawns[mrcspos][3]);
 		SetPlayerInterior(z, 9);
 		SetPlayerVirtualWorld(z, 0);
-		SetPlayerRaceCheckpoint(z, 1, 315.8216,1031.7844,1947.0242, 315.8216,1031.7844,1947.0242, 10.0);
+		SetPlayerCheckpoint(z, 315.8216,1031.7844,1947.0242, 10.0);
 
 		AC_SetPlayerHealth(z, 200.0);
 		AC_SetPlayerArmour(z, 150.0);
@@ -44493,7 +44580,18 @@ CMD:m(playerid, const params[])
 	if(!near) return SendClientMessageEx(playerid, COLOR_RED, "You must be near a Police Vehicle to use this command!");
 	new iStr[288];
   	format(iStr, sizeof(iStr), "[MEGAPHONE] %s: %s", PlayerName(playerid), iText);
-	NewLog("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A","(/m) %s", iText);
+	if (strcmp(iText, "Los Santos Police Department! Pull over to the side of the road!", true) != 0 &&
+    strcmp(iText, "This is the LSPD! Pull over your vehicle and surrender, you can't escape!", true) != 0 &&
+    strcmp(iText, "This is the LSPD! Pull over and exit your vehicle with your hands in the air!", true) != 0 &&
+    strcmp(iText, "Los Santos Police - pull over now, or we will shoot you!", true) != 0 &&
+    strcmp(iText, "Stop the vehicle and surrender! You can't escape from the LSPD!", true) != 0 &&
+    strcmp(iText, "This is the police! Pull over your vehicle, NOW!", true) != 0 &&
+    strcmp(iText, "LSPD! Pull over your damn vehicle or we will shoot you!", true) != 0 &&
+    strcmp(iText, "LSPD! Leave your vehicle with your hands in the air!", true) != 0 &&
+    strcmp(iText, "You can't escape from the police, so give up!", true) != 0)
+	{
+		NewLog("Chat", PlayerInfo[playerid][NameBeforeHide], "N/A", "(/m) %s", iText);
+	}
   	
     NearMessage(playerid,iStr,COLOR_YELLOW,200.0,COLOR_YELLOW,COLOR_YELLOW);
   	SetPlayerChatBubble(playerid, iText, 0xFFFF00FF, 200.0, 4000);
@@ -49274,9 +49372,8 @@ Dialog:EVENT_SELECTION(playerid, response, listitem, inputtext[])
 		}
 		case 1:
 		{
-			/*nextGameMap = GMAP_MANSION; 
-			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Mansion Raid{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));*/
-			return	SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Failed, this event is disabled at the moment.");
+			nextGameMap = GMAP_MANSION; 
+			SendClientMessageToAllEx(COLOR_GOLD, "Next game map has been changed to {99cc00}Mansion Raid{FFD700} by %s. {99cc00}(/nextmap)", ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 		}
 		case 2:
 		{
@@ -55070,7 +55167,7 @@ ShowGameModifierDialog(playerid)
 	strcat(modsDialog, sprintf("{ffffff}Friendly Fire\t{ffffff}Killing teammates will auto-deduct tokens!\t%s\n", GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Need for Speed\t{ffffff}Spawns cops & fugitives with sports cars (Bullet, Infernus...)!\t%s\n", GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Stranger Danger\t{ffffff}Everyone has masks which can't be taken off! Also, mask IDs are randomized.\t%s\n", GameModifier[STRANGER_DANGER] == true ? "{00ff00}ON" : "{ff0000}OFF"));
-	strcat(modsDialog, sprintf("{bfff47}Amogus Mode\t{ffffff}All players will have random Among Us skin.\t%s\n", GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{bfff47}Weirdos Mode\t{ffffff}All players will have weird skins.\t%s\n", GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{AD0000}Chaos Mode\t{ffffff}Minigun for everyone!\t%s", GameModifier[CHAOS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 
 	Dialog_Show(playerid, D_GAMEMODIFIER, DIALOG_STYLE_TABLIST_HEADERS, "{9999ff}Copchase Modifiers", modsDialog, "Toggle", "Exit");
@@ -55203,6 +55300,14 @@ CMD:mytints(playerid, params[])
 	return 1;
 }
 
+CMD:loadtints(playerid, params[])
+{
+	if(PlayerInfo[playerid][Admin] < 6)	return 0;
+
+	LoadPlayerWeaponTints(playerid);
+	return 1;
+}
+
 Dialog:PLAYER_TINTS(playerid, response, listitem, inputtext[])
 {
 	if(!response)	return 1;
@@ -55228,8 +55333,8 @@ Dialog:PLAYER_TINTS(playerid, response, listitem, inputtext[])
 					mysql_query(Database, tQuery);
 				}
 
-				mysql_format(Database, tQuery, sizeof(tQuery), "UPDATE `WeaponTints` SET `active` = %d WHERE `AccountID` = %d AND `weaponID` = %d", 
-					active == 1 ? 0 : 1, PlayerInfo[playerid][ID], weapid);
+				mysql_format(Database, tQuery, sizeof(tQuery), "UPDATE `WeaponTints` SET `active` = %d WHERE `AccountID` = %d AND `weaponID` = %d AND `tint` = %d", 
+					active == 1 ? 0 : 1, PlayerInfo[playerid][ID], weapid, tint);
 				mysql_query(Database, tQuery);
 
 				printf(tQuery);
@@ -55238,8 +55343,8 @@ Dialog:PLAYER_TINTS(playerid, response, listitem, inputtext[])
 				GetWeaponName(weapid, weapName, sizeof(weapName));
 
 				SendClientMessageEx(playerid, COLOR_YELLOW, ">>{FFFFFF} You %s the %s {FFFFFF}tint for %s weapon.", active == 1 ? "disabled" : "enabled", GetTintColor(tint), weapName);
-				if(active == 1)	PlayerInfo[playerid][p_iWepTints][weapid-22] = 0; // disables the weapon tint if it's activated
-				else	PlayerInfo[playerid][p_iWepTints][weapid-22] = tint; // enables it
+				ClearPlayerWeaponTints(playerid);
+				LoadPlayerWeaponTints(playerid);
 			}
 		}
 	}
@@ -55304,17 +55409,17 @@ CMD:buytint(playerid, params[])
 
 			switch(weapid)
 			{
-				case 22: PlayerInfo[playerid][p_iWepTints][0] = 0; // Colt-45
-				case 23: PlayerInfo[playerid][p_iWepTints][1] = 0; // Silenced Pistol
-				case 24: PlayerInfo[playerid][p_iWepTints][2] = 0; // Desert Eagle
-				case 25: PlayerInfo[playerid][p_iWepTints][3] = 0; // Shotgun
-				case 27: PlayerInfo[playerid][p_iWepTints][4] = 0; // Combat Shotgun
-				case 28: PlayerInfo[playerid][p_iWepTints][5] = 0; // Uzi
-				case 29: PlayerInfo[playerid][p_iWepTints][6] = 0; // MP5
-				case 30: PlayerInfo[playerid][p_iWepTints][7] = 0; // AK-47
-				case 31: PlayerInfo[playerid][p_iWepTints][8] = 0; // M4
-				case 32: PlayerInfo[playerid][p_iWepTints][9] = 0; // Tec-9
-				case 33: PlayerInfo[playerid][p_iWepTints][10] = 0; // Country Rifle
+				case 22: PlayerInfo[playerid][p_iWepTints][0] = -1; // Colt-45
+				case 23: PlayerInfo[playerid][p_iWepTints][1] = -1; // Silenced Pistol
+				case 24: PlayerInfo[playerid][p_iWepTints][2] = -1; // Desert Eagle
+				case 25: PlayerInfo[playerid][p_iWepTints][3] = -1; // Shotgun
+				case 27: PlayerInfo[playerid][p_iWepTints][4] = -1; // Combat Shotgun
+				case 28: PlayerInfo[playerid][p_iWepTints][5] = -1; // Uzi
+				case 29: PlayerInfo[playerid][p_iWepTints][6] = -1; // MP5
+				case 30: PlayerInfo[playerid][p_iWepTints][7] = -1; // AK-47
+				case 31: PlayerInfo[playerid][p_iWepTints][8] = -1; // M4
+				case 32: PlayerInfo[playerid][p_iWepTints][9] = -1; // Tec-9
+				case 33: PlayerInfo[playerid][p_iWepTints][10] = -1; // Country Rifle
 				default: return 1;
 			}
 			LoadPlayerWeaponTints(playerid);
@@ -55403,7 +55508,9 @@ Dialog:CONFIRM_TINT_PURCHASE(playerid, response, listitem, inputtext[])
     new weapid = GetPVarInt(playerid, "weaponIDTint");
 
     if(PlayerInfo[playerid][Tokens] < 30000) {
-        return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You do not have enough tokens to purchase this tint.");
+        SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You do not have enough tokens to purchase this tint.");
+		cmd_lobby(playerid);
+		return 1;
     }
 
 	ResetPlayerWeapons(playerid);
@@ -55420,8 +55527,7 @@ Dialog:CONFIRM_TINT_PURCHASE(playerid, response, listitem, inputtext[])
 	mysql_tquery(Database, Query);
 
 	testingWeapTint[playerid] = false;
-
-    SetPlayerWeaponPrint(playerid, weapid, tint);
+	PlayerInfo[playerid][AutoJoin] = true;
 
     SendClientMessage(playerid, COLOR_GREEN, "[!]{FFFFFF} You have successfully purchased the weapon tint!");
 	SendClientMessage(playerid, COLOR_GREEN, "[!]{FFFFFF} To equip the tint, use (/mytints)");
