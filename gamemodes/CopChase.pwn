@@ -2581,6 +2581,7 @@ new CarCmdCooldown[MAX_PLAYERS];
 new verifyCheckCooldown[MAX_PLAYERS];
 new unfreezeWarnCD[MAX_PLAYERS];
 new stuckCD[MAX_PLAYERS];
+new exitCooldown[MAX_PLAYERS];
 
 new LottoCooldown[MAX_PLAYERS];
 new JammerCooldown[MAX_PLAYERS];
@@ -11932,6 +11933,7 @@ CMD:cancelproperty(playerid, const params[])
 
 CMD:enter(playerid)
 {
+	if(gettime() < exitCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before using this command.", (exitCooldown[playerid]-gettime()));
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return 1;
 	if(snakeCamInt[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while using a snake cam!");
 	if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][lastEnterExitTick]) < 2000)
@@ -12281,6 +12283,7 @@ CMD:enter(playerid)
 		}
 	}
 	KillTimer(snakeUnfreezeTimer[playerid]);
+	exitCooldown[playerid] = gettime() + 2;
 	return 1;
 }
 
@@ -12617,6 +12620,7 @@ CMD:barricade(playerid, const params[])
 
 CMD:exit(playerid)
 {
+	if(gettime() < exitCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before using this command.", (exitCooldown[playerid]-gettime()));
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid]) return 1;
 	if(snakeCamInt[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while using a snake cam!");
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot to use this!");
@@ -12797,6 +12801,7 @@ CMD:exit(playerid)
 
 		}
 	}
+	exitCooldown[playerid] = gettime() + 2;
 	return 1;
 }
 
@@ -35167,7 +35172,7 @@ StopGame(reason)
 	}
 	foreach(new p : Player)
 	{
-		SendClientMessageEx(p, COLOR_GREEN, ">>{FFFFFF} You have %d medkits and %d painkillers. (/mk, /pk)", PlayerInfo[p][MedKit], PlayerInfo[p][Painkillers]);
+		if(PlayerInfo[p][LoggedIn])	SendClientMessageEx(p, COLOR_GREEN, ">>{FFFFFF} You have %d medkits and %d painkillers. (/mk, /pk)", PlayerInfo[p][MedKit], PlayerInfo[p][Painkillers]);
 	}
 	//ApplySantaAnims(); // applied again to sync it with newly spawned players
 
@@ -53916,6 +53921,8 @@ CMD:requestban(playerid, const params[])
 
 	DiscordEmbedLog("staffchat", sprintf("**%s**'s ban request", PlayerName(playerid)), 
 		sprintf("**Player Name:** %s\n**Reason:** %s\n\n **Command:** `.oipban %s %s`", PlayerName(target, true), reason, PlayerName(target, true), reason), "primary");
+
+	SetTimerEx("KickPlayerEx", 750, false, "i", target);
 	return 1;
 }
 
