@@ -55454,7 +55454,7 @@ GetTintColor(tint)
 CMD:mytints(playerid, params[])
 {
 	if(!Tints_Enabled)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is temporarily disabled by an administrator.");
-	if(PlayerInfo[playerid][Donator] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for donators only.");
+	if(PlayerInfo[playerid][Donator] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for Platinum Donators+ only.");
 	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in lobby to use this command.");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1 || PlayerInfo[playerid][InParkour] == true || PlayerInfo[playerid][InFreeroam] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
 	
@@ -55536,7 +55536,7 @@ Dialog:PLAYER_TINTS(playerid, response, listitem, inputtext[])
 CMD:buytint(playerid, params[])
 {
 	if(!Tints_Enabled)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is temporarily disabled by an administrator.");
-	if(PlayerInfo[playerid][Donator] < 1)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for donators only.");
+	if(PlayerInfo[playerid][Donator] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} This is for Platinum Donators+ only.");
 	if(PlayerInfo[playerid][inGame] == true)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You must be in lobby to use this command.");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1 || PlayerInfo[playerid][InParkour] == true || PlayerInfo[playerid][InFreeroam] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be in the lobby");
 
