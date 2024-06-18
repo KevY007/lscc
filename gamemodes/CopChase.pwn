@@ -35739,7 +35739,7 @@ public SpawnPTP()
 				}
 				else
 				{
-					SetPlayerSkin(playa, 20112); // santa skin (OLD 20112) - President skin.
+					SetPlayerSkin(playa, 20062); // santa skin (OLD 20112) - President skin.
 				}
 
 				if(playa != President) SendClientMessageEx(playa, COLOR_GREEN, "OBJECTIVE: {FFFFFF}Transport the president (%s) to the destination and protect them from the fugitives.", PlayerName(President, true));
@@ -40071,7 +40071,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 			if(GameModifier[AMOGUS_MODE]) // monster mode = all cops get monster trucks
 			{
 				//SetPlayerSkin(driver, randomEx(20116, 20124));
-				SetPlayerSkin(driver, 20072); // spongebob because amogus skins aren't added
+				SetPlayerSkin(driver, 20064); // spongebob because amogus skins aren't added
 			}
 			else SetPlayerSkin(driver, PlayerInfo[driver][FugitiveSkin]);
 
@@ -42698,8 +42698,8 @@ public GetSpawnCoords(playerid)
 		mapPlayer[playerid] = gameMap;
 	}
 	checkingForAFK[playerid] = true;
-	SetTimerEx("afkWarningMsg", 20000, false, "i", playerid);
-	checkAFK[playerid] = SetTimerEx("antiAFKCheck", 25000, false, "i", playerid);
+	SetTimerEx("afkWarningMsg", 25000, false, "i", playerid);
+	checkAFK[playerid] = SetTimerEx("antiAFKCheck", 30000, false, "i", playerid);
 	return 1;
 }
 
