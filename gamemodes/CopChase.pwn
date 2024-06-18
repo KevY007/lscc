@@ -31909,6 +31909,16 @@ CMD:donorperks(playerid)
 	return 1;
 }
 
+CMD:buy(playerid) return cmd_store(playerid);
+CMD:donate(playerid) return cmd_store(playerid);
+CMD:rank(playerid) return cmd_store(playerid);
+
+CMD:store(playerid)
+{
+	SendClientMessageEx(playerid, COLOR_GREEN, ">>{FFFFFF} You can donate at {FFD70F}store.ls-cc.com{FFFFFF}, we appreciate supporting the server!");
+	return 1;
+}
+
 CMD:tutorial(playerid)
 {
 	ShowPlayerTutorial(playerid, 1);
@@ -36144,6 +36154,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 			}
 		}
 	}
+	if(weaponid == 48)	return 0;
 	/*if(inEvent[playerid] == true && inEvent[damagedid] == true)
 	{
 		if((PlayerEventTeam[playerid] != -1) && (PlayerEventTeam[playerid] == PlayerEventTeam[damagedid]))	return 0;
@@ -36227,7 +36238,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 						if(IsPlayerInAnyVehicle(damagedid) && (weaponid == 23 || weaponid == 25)) dist = 0.0;
 
 						new Float:dist2 = GetDistanceBetweenPlayers(playerid, damagedid);
-						printf("dist: %0.1f, dist2: %0.1f", dist, dist2);
 						if(dist2 <= dist && playerTazed[damagedid] == false && playerWounded[damagedid] == 0)
 						{
 							new bool: wasInVeh = false;
@@ -36272,7 +36282,6 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 									case 23: time = 10000, cmd_me(damagedid, sprintf("gets tased by %s's taser%s", \
 										PlayerName(playerid), (wasInVeh == true) ? "." : "."));
 								}
-								printf("dist: %0.1f, dist2: %0.1f || dist2 <= dist", dist, dist2);
 									
 								tazeTimer[damagedid] = SetTimerEx("UnfreezeTazer", time, false, "i", damagedid);
 								playerTazed[damagedid] = true;
@@ -61050,7 +61059,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram /defusekit");
 	strcat(cmdStr, "\n{3366FF}[COP] /remove /place - These are short & easy commands to place/remove barricades or spikes.");
 
-	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /tokens /stats /streamermode /tog [pm] /namechange");
+	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /donate /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit /activity /kdreset");
 
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /support /forums /id /pay /help /donorperks /languages /l");
