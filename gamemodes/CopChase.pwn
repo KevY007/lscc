@@ -2279,7 +2279,8 @@ enum spectatorGameData
 	bool:ShotTag,
 	Int, VW, InsideTp,
 	Team, Skin,
-	bool:PutBack // identify if player should be put back into the game after doing /spec off
+	bool:PutBack, // identify if player should be put back into the game after doing /spec off
+	bool:inVeh, vehId, vehSeat
 };
 new SpecPlayer[MAX_PLAYERS][spectatorGameData];
 new SpecP_Weapons[MAX_PLAYERS][13];
@@ -2581,7 +2582,6 @@ new CarCmdCooldown[MAX_PLAYERS];
 new verifyCheckCooldown[MAX_PLAYERS];
 new unfreezeWarnCD[MAX_PLAYERS];
 new stuckCD[MAX_PLAYERS];
-new exitCooldown[MAX_PLAYERS];
 
 new LottoCooldown[MAX_PLAYERS];
 new JammerCooldown[MAX_PLAYERS];
@@ -3825,9 +3825,6 @@ SetPlayerWeaponPrint(playerid, iWepID, iChoice) {
 		case 31: SetPlayerAttachedObject(playerid, 7, 356, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
 		case 32: SetPlayerAttachedObject(playerid, 7, 372, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
 		case 33: SetPlayerAttachedObject(playerid, 7, 357, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
-		case 35: SetPlayerAttachedObject(playerid, 7, 359, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
-		case 36: SetPlayerAttachedObject(playerid, 7, 360, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
-		case 38: SetPlayerAttachedObject(playerid, 7, 362, 6, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, iWeaponTints[iChoice], iWeaponTints[iChoice]);
 
         default: return 1;
     }
@@ -10302,6 +10299,7 @@ Float:GetDoorsZCoordForFloor(floorid)
 
 ShowElevatorDialog(playerid)
 {
+	printf("elevator dialog");
 	new string[512];
 	for(new oi; oi < sizeof(ElevatorQueue); oi ++)
 	{
@@ -11933,7 +11931,6 @@ CMD:cancelproperty(playerid, const params[])
 
 CMD:enter(playerid)
 {
-	if(gettime() < exitCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before using this command.", (exitCooldown[playerid]-gettime()));
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid] || playerTazed[playerid]) return 1;
 	if(snakeCamInt[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while using a snake cam!");
 	if(GetTickDiff(GetTickCount(), PlayerInfo[playerid][lastEnterExitTick]) < 2000)
@@ -12283,7 +12280,6 @@ CMD:enter(playerid)
 		}
 	}
 	KillTimer(snakeUnfreezeTimer[playerid]);
-	exitCooldown[playerid] = gettime() + 2;
 	return 1;
 }
 
@@ -12620,7 +12616,6 @@ CMD:barricade(playerid, const params[])
 
 CMD:exit(playerid)
 {
-	if(gettime() < exitCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before using this command.", (exitCooldown[playerid]-gettime()));
 	if(PlayerInfo[playerid][Jailed] || playerWounded[playerid]) return 1;
 	if(snakeCamInt[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this while using a snake cam!");
 	if(IsPlayerInAnyVehicle(playerid)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You must be onfoot to use this!");
@@ -12801,7 +12796,6 @@ CMD:exit(playerid)
 
 		}
 	}
-	exitCooldown[playerid] = gettime() + 2;
 	return 1;
 }
 
@@ -26335,12 +26329,15 @@ public StopLookingAtKiller(playerid){
 public OnPlayerUpdate(playerid)
 {
 	// weapon tints
-	new pCurWeap = GetPlayerWeapon(playerid);
-    if(pCurWeap != pCurrentWeapon[playerid]) {
+	if(Tints_Enabled)
+	{
+		new pCurWeap = GetPlayerWeapon(playerid);
+		if(pCurWeap != pCurrentWeapon[playerid]) {
 
-        WepTint_OnPlayerChangeWeapon(playerid, pCurWeap);
-        pCurrentWeapon[playerid] = pCurWeap;
-    }
+			WepTint_OnPlayerChangeWeapon(playerid, pCurWeap);
+			pCurrentWeapon[playerid] = pCurWeap;
+		}
+	}
 
 	new Keys, ud, lr;
 	GetPlayerKeys(playerid, Keys, ud, lr);
@@ -38231,9 +38228,13 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 			new Float:pos[3];
 			GetPlayerPos(playerid, pos[0], pos[1], pos[2]);
 			if(pos[1] < -1301.4 && pos[1] > -1303.2417 && pos[0] < 1786.2131 && pos[0] > 1784.1555)    // He is using the elevator button
+			{
+				printf("elevator if condition");
 				return ShowElevatorDialog(playerid);
+			}
 			else    // Is he in a floor button?
 			{
+				printf("elevator else condition");
 				if(pos[1] > -1301.4 && pos[1] < -1299.1447 && pos[0] < 1785.6147 && pos[0] > 1781.9902)
 				{
 					// He is most likely using it, check floor:
@@ -51488,6 +51489,9 @@ ClearSpectatorData(playerid)
 	SpecPlayer[playerid][sAR] = 0.0;
 	SpecPlayer[playerid][Int] = 0;
 	SpecPlayer[playerid][VW] = 0;
+	SpecPlayer[playerid][inVeh] = false;
+	SpecPlayer[playerid][vehId] = 1;
+	SpecPlayer[playerid][vehSeat] = 0;
 	return 1;
 }
 ClearAllSpectators()
@@ -51517,6 +51521,14 @@ SaveSpectatorData(playerid)
 	SpecPlayer[playerid][InsideTp] = PlayerInfo[playerid][InsideTp];
 	SpecPlayer[playerid][Int] = GetPlayerInterior(playerid);
 	SpecPlayer[playerid][VW] = GetPlayerVirtualWorld(playerid);
+	SpecPlayer[playerid][inVeh] = false;
+
+	if(IsPlayerInAnyVehicle(playerid))
+	{
+		SpecPlayer[playerid][inVeh] = true;
+		SpecPlayer[playerid][vehId] = GetPlayerVehicleID(playerid);
+		SpecPlayer[playerid][vehSeat] = GetPlayerVehicleSeat(playerid);
+	}
 
 	// Saving the weapons the player has before spectating
 	new ammo = 0, weaponidd = 0;
@@ -51557,6 +51569,29 @@ public AddSpectatorBack(playerid)
 		{
 			SetPlayerShot(playerid, "(( SPECTATOR RETURNED TO GAME ))");
 		}
+	}
+
+	if(SpecPlayer[playerid][inVeh])
+	{
+		new bool:noCS = false, pSeat;
+		foreach(new i : Player)
+		{
+			if(IsPlayerInAnyVehicle(i))
+			{
+				if(GetPlayerVehicleID(i) == SpecPlayer[playerid][vehId])
+				{
+					pSeat = GetPlayerVehicleSeat(i);
+					if(pSeat == SpecPlayer[playerid][vehSeat])
+					{
+						noCS = true;
+						break;
+					}
+				}
+			}
+		}
+		if(noCS)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Someone was already in your seat, couldn't put you in the vehicle.");
+
+		SetTimerEx("PutPlayerInVehicleDelayedEx", GetPlayerPing(playerid)+50, false, "ddd", playerid, SpecPlayer[playerid][vehId], SpecPlayer[playerid][vehSeat]);	
 	}
 
 	// Giving the weapons and health/ar back
