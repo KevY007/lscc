@@ -280,9 +280,9 @@ new bool:checkingForAFK[MAX_PLAYERS] = false;
 
 new bool:propInactive = false;
 
-new bool:testingWeapTint[MAX_PLAYERS] = false;
+//new bool:testingWeapTint[MAX_PLAYERS] = false;
 
-new pCurrentWeapon[MAX_PLAYERS];
+//new pCurrentWeapon[MAX_PLAYERS];
 /*
 GetNearestTrain(playerid){
 	new Float:npcX, Float:npcY, Float:npcZ;
@@ -2486,7 +2486,7 @@ enum ePlayerData
 
 	WeeklyKills,
 
-	p_iWepTints[MAX_WEPTINTS],
+	//p_iWepTints[MAX_WEPTINTS],
 
 	WeaponsAtDeath[13],
 	WeaponsAmmoAtDeath[13],
@@ -2529,7 +2529,7 @@ new Float:TempFugChance[MAX_PLAYERS];
 new bool:WeaponAC_Enabled;
 new bool:HealthArmourAC_Enabled;
 new bool:unfreezeWarnings;
-new bool:Tints_Enabled;
+//new bool:Tints_Enabled;
 
 new RoundKills[MAX_PLAYERS][36]; // stores kills per round for the MVP system for each gun ; ID 35 - total kills.
 
@@ -3661,7 +3661,7 @@ new reviveTextTimer[MAX_PLAYERS];
 
 new Killstreak[MAX_PLAYERS];
 
-new iWeaponTints[11] = {
+/*new iWeaponTints[11] = {
     0xFFCFE8A3, // Light Lime
     0xFF00FF00, // Neon Green
     0xFFFFA500, // Gold
@@ -3673,7 +3673,7 @@ new iWeaponTints[11] = {
     0xFF8A2BE2, // Bright Purple
     0xFFFF0000, // Red
     0xFF8B0000  // Dark Red
-};
+};*/
 
 forward FakeKillCheckHack(playerid, deaths);
 public FakeKillCheckHack(playerid, deaths)
@@ -3763,7 +3763,7 @@ ResetCorpses()
     return 1;
 }
 
-WepTint_GetChoiceIDFromWeapon(iWeaponID) {
+/*WepTint_GetChoiceIDFromWeapon(iWeaponID) {
 
     new iChoiceID;
     switch(iWeaponID) {
@@ -3830,7 +3830,7 @@ SetPlayerWeaponPrint(playerid, iWepID, iChoice) {
     }
     PlayerInfo[playerid][p_iWepTints][WepTint_GetChoiceIDFromWeapon(iWepID)] = iChoice;
     return 1;
-}
+}*/
 
 PopPlayerTires(playerid)
 {
@@ -8127,7 +8127,7 @@ LoadTeleports()
 	mysql_tquery(Database, "SELECT * FROM `Teleports`", "OnLoadTeleports");
 }
 
-LoadPlayerWeaponTints(playerid)
+/*LoadPlayerWeaponTints(playerid)
 {
 	if(!Tints_Enabled)	return 1;
 	mysql_tquery(Database, sprintf("SELECT weaponID, tint FROM WeaponTints WHERE AccountID = %d AND active = 1", PlayerInfo[playerid][ID]),
@@ -8164,7 +8164,7 @@ public OnPlayerWeaponTintsLoaded(playerid, MySQLResult:result)
         }
     }
 	return 1;
-}
+}*/
 
 
 //
@@ -13623,7 +13623,7 @@ public OnGameModeInit()
 	WeaponAC_Enabled = true;
 	HealthArmourAC_Enabled = true;
 	unfreezeWarnings = true;
-	Tints_Enabled = false;
+	//Tints_Enabled = false;
 	ClearVoteKick(4);
 
 	RandomHostnamesEnabled = true;
@@ -16347,7 +16347,7 @@ CMD:lobby(playerid)
 			if(Iter_Contains(Rentals, vehicleid)) Iter_Remove(Rentals, vehicleid);
 		}
 	}
-	if(testingWeapTint[playerid])
+	/*if(testingWeapTint[playerid])
 	{
 		testingWeapTint[playerid] = false;
 
@@ -16356,7 +16356,7 @@ CMD:lobby(playerid)
 
 		ClearPlayerWeaponTints(playerid);
 		LoadPlayerWeaponTints(playerid);
-	}
+	}*/
 	if(PlayerInfo[playerid][inGame] == true)
 	{
 		// commented in case you wanna add it later
@@ -16497,7 +16497,7 @@ CMD:freeroam(playerid, const params[])
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in a clan war!!!");
 	if(PlayerInfo[playerid][inGame] == true) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are currently in a copchase!");
     if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
-	if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
+	//if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
 	if(PlayerInfo[playerid][InFreeroam] == true)
 	{
 	    return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in /freeroam! Use /lobby to exit.");
@@ -16763,7 +16763,7 @@ CMD:race(playerid)
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in a /race! Use /lobby to exit.");
 	if(inDM[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are in deathmatch! Use /lobby to exit first.");
-	if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
+	//if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
 
 	new RaceArenaCount[4] = 0;
 	foreach(new i : Player)
@@ -16795,7 +16795,7 @@ CMD:dm(playerid, const params[])
     if(PlayerInfo[playerid][Jailed] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(DMStatus == false)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Unfortunately, the DM arenas are disabled by an administrator.");
-	if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
+	//if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
 	if(inDM[playerid] > -1)
 	{
 	    return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are already in /dm! Use /lobby to exit.");
@@ -19640,18 +19640,18 @@ ClearPlayerData(playerid)
 	return 1;
 }
 
-stock ClearPlayerWeaponTints(playerid) {
+/*stock ClearPlayerWeaponTints(playerid) {
     for(new i = 0; i < MAX_WEPTINTS; i++) {
         PlayerInfo[playerid][p_iWepTints][i] = -1;
     }
-}
+}*/
 
 public OnPlayerConnect(playerid)
 {
 	//printf("playerid connected with admin %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
 
 	ClearPlayerData(playerid);
-	ClearPlayerWeaponTints(playerid);
+	//ClearPlayerWeaponTints(playerid);
 
 	//printf("playerid admin (pin) set to %d, pin %d", PlayerInfo[playerid][Admin], PlayerInfo[playerid][AdminPin]);
 	IsRammingDoor[playerid] = -1;
@@ -19659,7 +19659,7 @@ public OnPlayerConnect(playerid)
 	SpawnProtectionCooldown[playerid] = false;
 	KillTimer(SpawnProtectionCooldownTimer[playerid]);
 
-	testingWeapTint[playerid] = false;
+	//testingWeapTint[playerid] = false;
 
 	LookAtKiller[playerid] = -1;
 	LookingAtKiller[playerid] = false;
@@ -24028,7 +24028,7 @@ CMD:joincopchase(playerid)
 	{
 		return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You can't use this in freeroam, race, or deathmatch!");
 	}
-	if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
+	//if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
 
 	new target = playerid; // fuck it im too lazy to replace all of these
 
@@ -26329,7 +26329,7 @@ public StopLookingAtKiller(playerid){
 public OnPlayerUpdate(playerid)
 {
 	// weapon tints
-	if(Tints_Enabled)
+	/*if(Tints_Enabled)
 	{
 		new pCurWeap = GetPlayerWeapon(playerid);
 		if(pCurWeap != pCurrentWeapon[playerid]) {
@@ -26337,7 +26337,7 @@ public OnPlayerUpdate(playerid)
 			WepTint_OnPlayerChangeWeapon(playerid, pCurWeap);
 			pCurrentWeapon[playerid] = pCurWeap;
 		}
-	}
+	}*/
 
 	new Keys, ud, lr;
 	GetPlayerKeys(playerid, Keys, ud, lr);
@@ -27541,7 +27541,7 @@ CMD:parkour1(playerid)
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this in race or deathmatch!");
-	if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
+	//if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
 	SetPlayerPos(playerid, -3404.9995, 1569.8923, 18.5673);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -27582,7 +27582,7 @@ CMD:parkour2(playerid)
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this in race or deathmatch!");
-	if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
+	//if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
 	SetPlayerPos(playerid, -812.9838, -2149.4014, 152.2032);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -27615,7 +27615,7 @@ CMD:parkour3(playerid)
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this in race or deathmatch!");
-	if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
+	//if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
 	SetPlayerPos(playerid, 1475.7789, -1346.7761, 164.0319);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -27648,7 +27648,7 @@ CMD:parkour4(playerid)
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this in race or deathmatch!");
-	if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
+	//if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
 	SetPlayerPos(playerid, -4432.8271, 1437.2273, 130.4577);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
 	Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_LIMEGREEN, "Joining Parkour");
@@ -27681,7 +27681,7 @@ CMD:parkour5(playerid)
 	if(PlayerInfo[playerid][Jailed] >= 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You are jailed!");
 	if(warID[playerid] != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this during clan war!");
 	if(inDM[playerid] > -1 || inRace[playerid] > -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You can't use this in race or deathmatch!");
-	if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
+	//if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this while testing a weapon tint.");
 	SetPlayerPos(playerid, 365.9076,97.0561,3772.9099);
 	SetPlayerFacingAngle(playerid, 355.8596);
 	SetPlayerVirtualWorld(playerid, PARKOUR_VW);
@@ -51616,7 +51616,7 @@ CMD:spec(playerid, const params[])
 {
 	if(PlayerInfo[playerid][inGame] == true && PlayerInfo[playerid][Admin] <= 0) return SendClientMessageEx(playerid, COLOR_RED, "You cannot use this command (You have to leave game using /kill)!");
 	if(warID[playerid] != -1 && diedInWar[playerid] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this whilst still alive in clan war!");	
-	if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now! (/buytint cancel) first");
+	//if(testingWeapTint[playerid])	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You cannot use this right now! (/buytint cancel) first");
 
 	if(!strcmp(params, "off", true) && strlen(params) > 2)
 	{
@@ -55420,7 +55420,7 @@ CMD:rewardclans(playerid)
 	return 1;
 }*/
 
-CMD:testweaptint(playerid, params[])
+/*CMD:testweaptint(playerid, params[])
 {
     if (PlayerInfo[playerid][Admin] < 6)
         return SendClientMessage(playerid, COLOR_RED, "You are not authorized to use this command.");
@@ -55737,7 +55737,7 @@ Dialog:WEAPON_TINTS2(playerid, response, listitem, inputtext[])
     SetPlayerWeaponPrint(playerid, newweapon, listitem);
     SendClientMessage(playerid, COLOR_GREEN, "[SERVER]{FFFFFF} Weapon tint applied.");
 	return 1;
-}
+}*/
 
 CMD:rewardactivity(playerid)
 {
@@ -55771,13 +55771,13 @@ CMD:unfreezeac(playerid)
 	return 1;
 }
 
-CMD:toggletints(playerid)
+/*CMD:toggletints(playerid)
 {
 	if(PlayerInfo[playerid][Admin] < 6) return 0;
 	Tints_Enabled = !Tints_Enabled;
 	SendAdminMessage(sprintf("Management %s has %s weapon tints.", PlayerName(playerid), Tints_Enabled == true ? "enabled" : "disabled"), 6);
 	return 1;
-}
+}*/
 
 CMD:bombdebug(playerid, const params[])
 {
@@ -63216,7 +63216,7 @@ LoadPlayerStats(playerid)
 			PlayerInfo[playerid][MaxMedkits] = 5;
 		}
 
-		LoadPlayerWeaponTints(playerid);
+		//LoadPlayerWeaponTints(playerid);
 		return 1;
 }
 
