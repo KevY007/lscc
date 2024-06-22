@@ -53964,7 +53964,7 @@ CMD:requestban(playerid, const params[])
 	NewLog("requestban", PlayerInfo[playerid][NameBeforeHide], PlayerInfo[target][NameBeforeHide], "Requested ban for %s , reason: %s", PlayerName(target), reason);
 
 	DiscordEmbedLog("staffchat", sprintf("**%s**'s ban request", PlayerName(playerid)), 
-		sprintf("**Player Name:** %s\n**Reason:** %s\n\n **Command:** `.oipban %s %s`", PlayerName(target, true), reason, PlayerName(target, true), reason), "primary");
+		sprintf("**Player Name:** %s\n**Reason:** %s\n\n **Command:** `.oipban %s %s - %s`", PlayerName(target, true), reason, PlayerName(target, true), reason, PlayerName(playerid)), "primary");
 
 	#if defined dcconnector_included
 	DiscordLog("chat", "gm!requestban %s %s %s", PlayerName(playerid), PlayerName(target, true), reason);
@@ -55256,7 +55256,7 @@ AdminCommandsDialog(playerid, id)
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/sethpall /setarall /giveloadout /removegunsfromall /setskin", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)checkplayer /removeguns /bringteam /quiz /showanswer", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"=================[PUNISHMENT COMMANDS]=================", AdminLevelNameEx(2, true)));
-			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /oban /ipban /unban /banas /omute /owarn /(o)disableacc /enableacc", AdminLevelNameEx(2, true)));
+			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/ban /oban /ipban /unban /(o)banas /omute /owarn /(o)disableacc /enableacc", AdminLevelNameEx(2, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(un)banip /ounjail", AdminLevelNameEx(2, true)));
 	    }
 	    if(PlayerInfo[playerid][Admin] >= 3)
