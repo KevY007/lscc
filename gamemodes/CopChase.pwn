@@ -53966,6 +53966,9 @@ CMD:requestban(playerid, const params[])
 	DiscordEmbedLog("staffchat", sprintf("**%s**'s ban request", PlayerName(playerid)), 
 		sprintf("**Player Name:** %s\n**Reason:** %s\n\n **Command:** `.oipban %s %s`", PlayerName(target, true), reason, PlayerName(target, true), reason), "primary");
 
+	#if defined dcconnector_included
+	DiscordLog("chat", "gm!requestban %s %s %s", PlayerName(playerid), PlayerName(target, true), reason);
+	#endif
 	SetTimerEx("KickPlayerEx", 750, false, "i", target);
 	return 1;
 }
