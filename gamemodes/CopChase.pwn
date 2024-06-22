@@ -138,7 +138,7 @@ stock GetVehicleModelSeatCount(modelid) {
 
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
-#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
+//#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
 #define VERIFICATION // Comment if you want to disable verification process.
 
 #if !defined TEST_ENV
@@ -1010,7 +1010,7 @@ GetModifierName(mod)
 		case FRIENDLY_FIRE: format(name, 24, "Friendly Fire");
 		case NEED_FOR_SPEED: format(name, 24, "Need for Speed");
 		case STRANGER_DANGER: format(name, 24, "Stranger Danger");
-		case AMOGUS_MODE: format(name, 24, "Weirdos Mode");
+		case AMOGUS_MODE: format(name, 24, "Sponge Mode");
 		case CHAOS_MODE: format(name, 24, "Chaos Mode");
 	}
 	return name;
@@ -18471,7 +18471,7 @@ CMD:dcpm(playerid, const params[])
 	
 	if(!IsPlayerConnected(target))	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Target is not connected.");
 	if(target == playerid)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} Imagine reporting yourself.");
-	DiscordLog("chat", "!dcpm %s %d %s %s", PlayerName(playerid), playerid, PlayerName(target), iText);
+	DiscordLog("chat", "<@&1251989873749917799> | Player %s (%d): %s", PlayerName(playerid), playerid, iText);
 
 	SendClientMessage(playerid, COLOR_ACMD, "[!] {FFFFFF}You have sent the message to all the staff available in discord bot.");
 
@@ -55356,7 +55356,7 @@ ShowGameModifierDialog(playerid)
 	strcat(modsDialog, sprintf("{ffffff}Friendly Fire\t{ffffff}Killing teammates will auto-deduct tokens!\t%s\n", GameModifier[FRIENDLY_FIRE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Need for Speed\t{ffffff}Spawns cops & fugitives with sports cars (Bullet, Infernus...)!\t%s\n", GameModifier[NEED_FOR_SPEED] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{ffffff}Stranger Danger\t{ffffff}Everyone has masks which can't be taken off! Also, mask IDs are randomized.\t%s\n", GameModifier[STRANGER_DANGER] == true ? "{00ff00}ON" : "{ff0000}OFF"));
-	strcat(modsDialog, sprintf("{bfff47}Weirdos Mode\t{ffffff}All players will have weird skins.\t%s\n", GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
+	strcat(modsDialog, sprintf("{bfff47}Sponge Mode\t{ffffff}All players will have weird skins.\t%s\n", GameModifier[AMOGUS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 	strcat(modsDialog, sprintf("{AD0000}Chaos Mode\t{ffffff}Minigun for everyone!\t%s", GameModifier[CHAOS_MODE] == true ? "{00ff00}ON" : "{ff0000}OFF"));
 
 	Dialog_Show(playerid, D_GAMEMODIFIER, DIALOG_STYLE_TABLIST_HEADERS, "{9999ff}Copchase Modifiers", modsDialog, "Toggle", "Exit");
@@ -56372,19 +56372,27 @@ CMD:update(playerid)
     format(update, 2500, "");
 
     strcat(update, sprintf("{FFFF00}\t>>>>>>>>>>>>>>>>>>>>\t\t LS:CC %s \t\t<<<<<<<<<<<<<<<<<<<<\n", SCRIPT_VERSION));
-	strcat(update, "{00FF00}[+]{ffffff} A new and simple {FFFF00}VERIFICATION{FFFFFF} process.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} AFK Detector has been adjusted to be more accurate.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Temporarily disabled Mansion Raid and Bomb Situation until further updates.\n");
-	strcat(update, "{FFFF00}[~]{ffffff} Donator skins has been modified.\n");
-	strcat(update, "{FF0000}[-]{ffffff} Removed vice city map.\n");
-
+	strcat(update, "{00FF00}[+]{ffffff} AFK Warning, players who are idle near spawn will receive a warning before being killed.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Bomb Situation spawn points have been reverted to a previous version before VC map.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} AMOGUS Game Modifier renamed SPONGE due to removed \"Among Us\" skins.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Saint Jamal island is now back in East Los Santos.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Players will now spawn above the vehicle instead of below it to prevent falling through map.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} President skin was changed to Trump's skin.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Autojoin Notification: Players with autojoin disabled will be notified when a game starts.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Cops now spawn with donator wheels and clan callsigns after using /joincopchase.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Fixed issues with PM messages and Mansion Raid event cop spawn points.\n");
+	strcat(update, "{FFFF00}[~]{ffffff} Reduced minimum score requirement for (/votekick) command.\n");
+	strcat(update, "{FF0000}[-]{ffffff} Clan Vehicles removed, refunds available by opening a discord ticket.\n");
+	strcat(update, "{FF0000}[-]{ffffff} Trial Donators can no longer use (/skin donator).\n");
 
 	if(PlayerInfo[playerid][Admin] > 0)
 	{
 		strcat(update, "{FF7F00}\n--- Staff changelog ---\n");
-		strcat(update, "{00FF00}[+]{ffffff} BETA Unfreeze detector.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} /anonymous has been temporarily disabled.\n");
-		strcat(update, "{FFFF00}[~]{ffffff} Discord bot prefix changed to . instead of !\n");
+		strcat(update, "{00FF00}[+]{ffffff} New (/namelogs), a better way to detect namechange logs.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Aimbot checking (/abc) now works with MP5, AK-47 and M4 only.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} (/requestban) has been reworked.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Fixed unfreeze warnings spam and should be more accurate.\n");
+		strcat(update, "{FFFF00}[~]{ffffff} Fixed (/setteam) in some particular events, not setting correct spawn coordinates.\n");
 	}
  
 
