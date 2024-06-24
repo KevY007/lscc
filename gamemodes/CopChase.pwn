@@ -26337,7 +26337,7 @@ public OnPlayerUpdate(playerid)
 	GetPlayerKeys(playerid, Keys, ud, lr);
 	if(C_CheckCrouch[playerid] == 1) {
 		switch(C_WeaponID[playerid]) {
-		    case 23..25, 27, 29..34, 41: {
+		    case 23..25, 27, 33, 34: {
 		    	if((Keys & KEY_CROUCH) && !((Keys & KEY_FIRE) || (Keys & KEY_HANDBRAKE)) && GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK ) {
 		    		if(C_Ammo[playerid][GetPlayerWeapon(playerid)] > GetPlayerAmmo(playerid)) {
 						OnPlayerCBug(playerid);
@@ -37823,7 +37823,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 
 		if((newkeys & KEY_FIRE) && (oldkeys & KEY_CROUCH) && !((oldkeys & KEY_FIRE) || (newkeys & KEY_HANDBRAKE)) || (oldkeys & KEY_FIRE) && (newkeys & KEY_CROUCH) && !((newkeys & KEY_FIRE) || (newkeys & KEY_HANDBRAKE)) ) {
 			switch(GetPlayerWeapon(playerid)) {
-				case 23..25, 27, 29..34, 41: {
+				case 23..25, 27, 33, 34: {
 					if(C_Ammo[playerid][GetPlayerWeapon(playerid)] > GetPlayerAmmo(playerid)) {
 						OnPlayerCBug(playerid);
 					}
@@ -37834,7 +37834,7 @@ public OnPlayerKeyStateChange(playerid, newkeys, oldkeys)
 
 		if(C_CheckCrouch[playerid] == 1) {
 			switch(C_WeaponID[playerid]) {
-				case 23..25, 27, 29..34, 41: {
+				case 23..25, 27, 33, 34: {
 					if((newkeys & KEY_CROUCH) && !((newkeys & KEY_FIRE) || (newkeys & KEY_HANDBRAKE)) && GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_DUCK ) {
 						if(C_Ammo[playerid][GetPlayerWeapon(playerid)] > GetPlayerAmmo(playerid)) {
 							OnPlayerCBug(playerid);
