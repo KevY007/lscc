@@ -66,9 +66,9 @@
 #include <Anti_cheat_pack>
 #endif
 
-//#include <colandreas>
-//#include <mapandreas>
-//#include <FCNPC>
+#include <colandreas>
+#include <mapandreas>
+#include <FCNPC>
 
 #include <tick-difference>
 #include <sscanf2>
@@ -243,12 +243,12 @@ stock GetVehicleModelSeatCount(modelid) {
 #define MAX_STANDARD_NPC_TRAINDRIVERS			3
 #define MAX_STANDARD_NPC_PILOTS					3
 #define MAX_DRIVER_NPC							3
-//new TrainDriverVehicles[MAX_STANDARD_NPC_TRAINDRIVERS] = {INVALID_VEHICLE_ID, ...};
-//new PilotVehicles[MAX_STANDARD_NPC_PILOTS] = {INVALID_VEHICLE_ID, ...};
-//new TrainDriverNPCs[MAX_STANDARD_NPC_TRAINDRIVERS] = {INVALID_PLAYER_ID, ...};
-//new PilotNPCs[MAX_STANDARD_NPC_PILOTS] = {INVALID_PLAYER_ID, ...};
-//new TrainDriverPlaybackCycle[MAX_STANDARD_NPC_TRAINDRIVERS] = {0, ...};
-//new PilotPlaybackCycle[MAX_STANDARD_NPC_PILOTS] = {0, ...};
+new TrainDriverVehicles[MAX_STANDARD_NPC_TRAINDRIVERS] = {INVALID_VEHICLE_ID, ...};
+new PilotVehicles[MAX_STANDARD_NPC_PILOTS] = {INVALID_VEHICLE_ID, ...};
+new TrainDriverNPCs[MAX_STANDARD_NPC_TRAINDRIVERS] = {INVALID_PLAYER_ID, ...};
+new PilotNPCs[MAX_STANDARD_NPC_PILOTS] = {INVALID_PLAYER_ID, ...};
+new TrainDriverPlaybackCycle[MAX_STANDARD_NPC_TRAINDRIVERS] = {0, ...};
+new PilotPlaybackCycle[MAX_STANDARD_NPC_PILOTS] = {0, ...};
 
 new TrainDriverTimer[MAX_PLAYERS];
 new AssignedTrain[MAX_PLAYERS];
@@ -283,7 +283,7 @@ new bool:propInactive = false;
 //new bool:testingWeapTint[MAX_PLAYERS] = false;
 
 //new pCurrentWeapon[MAX_PLAYERS];
-/*
+
 GetNearestTrain(playerid){
 	new Float:npcX, Float:npcY, Float:npcZ;
 	for(new i = 0 ; i < MAX_STANDARD_NPC_TRAINDRIVERS ; i++){
@@ -294,7 +294,7 @@ GetNearestTrain(playerid){
 	}
 	return -1;
 }
-*/
+
 
 bool:IsPlayerBehindFreight(playerid){
 	new carid = GetPlayerSurfingVehicleID(playerid);
@@ -303,7 +303,7 @@ bool:IsPlayerBehindFreight(playerid){
 	if(modeltrain != 569) return false;
 	return true;
 }
-/*
+
 ResetAllTrainRobs(){
 	for(new i = 0 ; i < MAX_STANDARD_NPC_TRAINDRIVERS ; i++){
 		SetVehicleParamsEx(TrainDriverVehicles[i], 1, 1, 0, 1, 0, 0, 0);
@@ -318,7 +318,7 @@ ResetAllTrainRobs(){
 	}
 	return 1;
 }
-*/
+
 
 new PKiller_Timer[MAX_PLAYERS];
 
@@ -4374,8 +4374,8 @@ stock CreateDakarVehicles()
 public OnPlayerExitVehicle(playerid, vehicleid)
 {
 	if(IsNPC[playerid] == true){
-		//FCNPC_SetVirtualWorld(playerid, 0);
-		//FCNPC_PutInVehicle(playerid, vehicleid, 0);
+		FCNPC_SetVirtualWorld(playerid, 0);
+		FCNPC_PutInVehicle(playerid, vehicleid, 0);
 		printf("[BOT SHIT] %s (%d) tried to escape slavery train ID %D", PlayerName(playerid), playerid, vehicleid);
 		return 0;
 	}
@@ -13484,9 +13484,9 @@ public OnGameModeInit()
 	mysql_set_option(options, SERVER_PORT, 57540);
 	Database = mysql_connect(MYSQL_HOSTNAME, MYSQL_USERNAME, MYSQL_PASSWORD, MYSQL_DATABASE, options);
 
-	//CA_Init();
+	CA_Init();
 	//printf("3");
-	//MapAndreas_Init(MAP_ANDREAS_MODE_FULL);
+	MapAndreas_Init(MAP_ANDREAS_MODE_FULL);
 	//printf("4");
 
 
@@ -13502,18 +13502,18 @@ public OnGameModeInit()
 	HideAllLabels = false;
 	RoundCount = 0;
 
-	//ResetAllTrainRobs();
+	ResetAllTrainRobs();
 	// FCNPC STUFF
-	//TrainDriverVehicles[0] = AddStaticVehicleEx(537, 1462.0745, 2630.8787, 10.8203, 270.0, -1, -1, 0); // freight
-	//TrainDriverVehicles[1] = AddStaticVehicleEx(537, -1942.7950, 168.4164, 27.0006, 270.0, -1, -1, 0); // freight
-	//TrainDriverVehicles[2] = AddStaticVehicleEx(537, 1700.7551, -1953.6531, 14.8756, 270.0, -1, -1, 0); // freight
-	//TrainDriverNPCs[0] = FCNPC_Create("[NPC]_RotX");
-	//TrainDriverNPCs[1] = FCNPC_Create("[NPC]_tw1tch");
-	//TrainDriverNPCs[2] = FCNPC_Create("[NPC]_CodeName420");
+	TrainDriverVehicles[0] = AddStaticVehicleEx(537, 1462.0745, 2630.8787, 10.8203, 270.0, -1, -1, 0); // freight
+	TrainDriverVehicles[1] = AddStaticVehicleEx(537, -1942.7950, 168.4164, 27.0006, 270.0, -1, -1, 0); // freight
+	TrainDriverVehicles[2] = AddStaticVehicleEx(537, 1700.7551, -1953.6531, 14.8756, 270.0, -1, -1, 0); // freight
+	TrainDriverNPCs[0] = FCNPC_Create("[NPC]_RotX");
+	TrainDriverNPCs[1] = FCNPC_Create("[NPC]_tw1tch");
+	TrainDriverNPCs[2] = FCNPC_Create("[NPC]_CodeName420");
 
-	//SetTimer("SetTrainObjects", 10000, false);
+	SetTimer("SetTrainObjects", 10000, false);
 
-	/*for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
+	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
 		printf("loop %d", traindriver);
 		if(TrainDriverNPCs[traindriver] != INVALID_PLAYER_ID && TrainDriverVehicles[traindriver] != INVALID_VEHICLE_ID) {
 
@@ -13557,16 +13557,14 @@ public OnGameModeInit()
 			printf("[LS:CC] Successfully created NPC %s with ID %d.", PlayerName(TrainDriverNPCs[traindriver]), TrainDriverNPCs[traindriver]);			
 		}
 	}
-	*/
 
-	//PilotVehicles[0] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
-	//PilotVehicles[1] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
-	//PilotVehicles[2] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
-	//PilotNPCs[0] = FCNPC_Create("[NPC]_KevY");
-	//PilotNPCs[1] = FCNPC_Create("[NPC]_HB");
-	//PilotNPCs[2] = FCNPC_Create("[NPC]_unbelievable_10");
+	PilotVehicles[0] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
+	PilotVehicles[1] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
+	PilotVehicles[2] = AddStaticVehicleEx(577, 0.0, 0.0, 0.0, 315.1902, -1, -1, 0); // at400
+	PilotNPCs[0] = FCNPC_Create("[NPC]_KevY");
+	PilotNPCs[1] = FCNPC_Create("[NPC]_HB");
+	PilotNPCs[2] = FCNPC_Create("[NPC]_unbelievable_10");
 
-	/*
 	for(new pilot = 0; pilot < MAX_STANDARD_NPC_PILOTS; pilot++) {
 		if(PilotNPCs[pilot] != INVALID_PLAYER_ID && PilotVehicles[pilot] != INVALID_VEHICLE_ID) {
 			SetVehicleVirtualWorld(PilotVehicles[pilot], 0);
@@ -13574,7 +13572,7 @@ public OnGameModeInit()
 			SetPlayerVirtualWorld(PilotNPCs[pilot], 0);
 			SetVehicleParamsEx(PilotVehicles[pilot], 1, 1, 0, 1, 0, 0, 0);
 			FCNPC_Spawn(PilotNPCs[pilot], 61, 0.0, 0.0, 0.0);
-			//SetPlayerTeam(PilotNPCs[pilot], 69);
+			SetPlayerTeam(PilotNPCs[pilot], 69);
 			FCNPC_SetInvulnerable(PilotNPCs[pilot], true);
 			FCNPC_SetVirtualWorld(PilotNPCs[pilot], 0);
 			SetPlayerVirtualWorld(PilotNPCs[pilot], 0);
@@ -13584,7 +13582,6 @@ public OnGameModeInit()
 			PilotNextPlayback(pilot);
 		}
 	}
-	*/
 	// FCNPC STUFF END
 
 
@@ -16855,19 +16852,18 @@ CMD:toggledm(playerid, const params[])
 	return 1;
 }
 
-/*
+
 public FCNPC_OnDestroy(npcid){
-	//KillTimer(TrainDriverTimer[npcid]);
+	KillTimer(TrainDriverTimer[npcid]);
 	return 1;
 }
-*/
+
 
 
 public OnGameModeExit()
 {
-	//ResetAllTrainRobs();
+	ResetAllTrainRobs();
 	// FCNPC STUFF
-	/*
 	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
 		FCNPC_StopPlayingPlayback(TrainDriverVehicles[traindriver]);
 		DestroyVehicle(TrainDriverVehicles[traindriver]);
@@ -16884,7 +16880,6 @@ public OnGameModeExit()
 		PilotNPCs[pilot] = INVALID_PLAYER_ID;
 		PilotPlaybackCycle[pilot] = 0;
 	}
-	*/
 	// FCNPC STUFF END	
 
 	foreach(new p : Player)
@@ -19101,7 +19096,7 @@ CMD:streamforall(playerid, const params[])
 }
 
 // FCNPC STUFF FUNCTIONS
-/*
+
 public FCNPC_OnFinishPlayback(npcid)
 {
 	for(new traindriver = 0; traindriver < MAX_STANDARD_NPC_TRAINDRIVERS; traindriver++) {
@@ -19171,7 +19166,6 @@ PilotNextPlayback(index) {
 		PilotPlaybackCycle[index] = 0;
 	}
 }
-*/
 // FCNPC END
 
 #if defined SERVER_03DL
@@ -19583,27 +19577,27 @@ new Float:DEFAULT_FUGI_CHANCE = 10.0;
 forward CheckTrainDriver(npcid, trainid);
 public CheckTrainDriver(npcid, trainid){
 
-	//FCNPC_SetHealth(npcid, 65535.0);
-	//FCNPC_SetArmour(npcid, 65535.0);
+	FCNPC_SetHealth(npcid, 65535.0);
+	FCNPC_SetArmour(npcid, 65535.0);
 
 	if(GetVehicleVirtualWorld(trainid) != 0){
 		SetVehicleVirtualWorld(trainid, 0);
 		printf("Train %d's VW was not 0 so it reset.", trainid);
 	}
-	//if(FCNPC_GetVirtualWorld(npcid) != 0){
-	//	FCNPC_SetVirtualWorld(npcid, 0);
-	//	printf("NPC %d's VW was not 0 so it reset.", npcid);
-	//}
+	if(FCNPC_GetVirtualWorld(npcid) != 0){
+		FCNPC_SetVirtualWorld(npcid, 0);
+		printf("NPC %d's VW was not 0 so it reset.", npcid);
+	}
 	if(!IsPlayerInAnyVehicle(npcid)){
 
 		if(!IsValidVehicle(trainid)){
 			SendClientMessageToAllEx(COLOR_ACMD, "[!]{ffffff} %s's train has crashed and their body was never discovered again. RIP");
-			//FCNPC_Destroy(npcid);
+			FCNPC_Destroy(npcid);
 			KillTimer(TrainDriverTimer[npcid]);
 			return 1;
 		}
 
-		//FCNPC_PutInVehicle(npcid, trainid, 0);
+		FCNPC_PutInVehicle(npcid, trainid, 0);
 		printf("NPC %d was not in train %d so he was set.", npcid, trainid);
 	}
 	return 1;
@@ -34183,7 +34177,7 @@ ForceStopGame(){ // ONLY TO BE USED WHEN AN EVENT GLITCHES OUT
 	RealBombPos[1] = 0.0;
 	RealBombPos[2] = 0.0;
 
-	//ResetAllTrainRobs();  
+	ResetAllTrainRobs();  
 
 	foreach(new i : Player)
 	{
@@ -34940,7 +34934,7 @@ StopGame(reason)
 	new MVP_team;
 	new MVP_kills = 0;
 
-	//ResetAllTrainRobs();
+	ResetAllTrainRobs();
     foreach(new i : Player)
 	{
 		IsRammingDoor[i] = -1;
@@ -35440,8 +35434,8 @@ public OnPlayerStateChange(playerid, newstate, oldstate)
 	{
 		if(IsNPC[playerid] == true){
 			new train = AssignedTrain[playerid];
-			//FCNPC_SetVirtualWorld(playerid, 0);
-			//FCNPC_PutInVehicle(playerid, train, 0);
+			FCNPC_SetVirtualWorld(playerid, 0);
+			FCNPC_PutInVehicle(playerid, train, 0);
 			printf("%s %d tried to escape train %d", PlayerName(playerid), playerid, train);
 		}
 
@@ -39217,7 +39211,7 @@ StartGame() // Originally by KevY, last updated by CodeName420 (fucking dynamic 
 
 	// TBA: Clear only spectators that ware part of the copchase not admins or other people that ware spectating
 	ClearAllSpectators();
-	//ResetAllTrainRobs();
+	ResetAllTrainRobs();
 
 	if(RoundCount == 3)
 		RoundCount = 0;
@@ -42019,7 +42013,7 @@ public updateRevivingText(playerid, target, count)
 	reviveTextTimer[target] = SetTimerEx("updateRevivingText", 500, false, "ddd", playerid, target, ReviveStageCount[target]);
 	return 1;
 }
-/*
+
 CMD:robtrain(playerid)
 {
 	if(PlayerInfo[playerid][currentTeam] != 2) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You are not a fugitive!");
@@ -42139,7 +42133,6 @@ public TrackTrainForPlayer(playerid, trainid){
 	SetPlayerRaceCheckpoint(playerid, 2, fuckpos[0], fuckpos[1], fuckpos[2], fuckpos[0], fuckpos[1], fuckpos[2], 10.0);
 	return 1;
 }
-*/
 CMD:vfind(playerid, const params[])
 {
 	// needa check gamevehicle for squad members
@@ -54926,14 +54919,14 @@ CMD:recmove(playerid, const params[]){
 CMD:sexdick(playerid){
 	if(PlayerInfo[playerid][Admin] < 6)	return SendClientMessageEx(playerid, COLOR_ACMD, "dick sex");
 
-	//for(new i = 0 ; i < 3 ; i++){ 
-	//	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Train NPC %d VW: %d", i, FCNPC_GetVirtualWorld(TrainDriverNPCs[i]));
-	//	SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Pilot NPC %d VW: %d", i, FCNPC_GetVirtualWorld(PilotNPCs[i]));
-	//	SendClientMessageEx(playerid, COLOR_YELLOW, "Train %d speed: %.2f", i, FCNPC_GetVehicleTrainSpeed(TrainDriverNPCs[i]));
-//
-	//	FCNPC_SetVirtualWorld(TrainDriverNPCs[i], 0);
-	//	FCNPC_SetVirtualWorld(PilotNPCs[i], 0);
-	//}
+	for(new i = 0 ; i < 3 ; i++){ 
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Train NPC %d VW: %d", i, FCNPC_GetVirtualWorld(TrainDriverNPCs[i]));
+		SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "Pilot NPC %d VW: %d", i, FCNPC_GetVirtualWorld(PilotNPCs[i]));
+		SendClientMessageEx(playerid, COLOR_YELLOW, "Train %d speed: %.2f", i, FCNPC_GetVehicleTrainSpeed(TrainDriverNPCs[i]));
+
+		FCNPC_SetVirtualWorld(TrainDriverNPCs[i], 0);
+		FCNPC_SetVirtualWorld(PilotNPCs[i], 0);
+	}
 	return 1;
 }
 
