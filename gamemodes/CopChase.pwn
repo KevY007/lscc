@@ -37246,6 +37246,36 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, weaponid, bodypart)
 						}
 					}
 				}		
+			}
+
+			if(PlayerInfo[damagedid][currentTeam] == 2)
+			{
+				if(PlayerInfo[playerid][currentTeam] == 1)
+				{
+					if(gameMap != GMAP_HOODDEF && gameMap != GMAP_PABLOSATTAK) 
+					{
+						if(IsPlayerInAnyVehicle(playerid))
+						{
+							new vid = GetPlayerVehicleID(playerid);
+							foreach(new i : Player)
+							{
+								if(vid == GetPlayerVehicleID(i))
+								{
+									if(i != INVALID_PLAYER_ID)
+									{
+										if(GetPlayerVehicleSeat(i) == 0)
+										{
+											PlayerInfo[i][Tokens] += 3;
+											PlayerInfo[i][Score] += 1;
+											ShowPlayerRewards(i, "+3 TOKENS~n~+1 SCORE~n~+0.1% FUG. CHANCE");
+											IncreaseFugitiveChance(i, 0.1);
+										}
+									}
+								}
+							}
+						}
+					}
+				}
 			}			
 
 			if(PlayerInfo[damagedid][currentTeam] == 1)
@@ -61367,9 +61397,6 @@ CMD:colorcar(playerid, const params[])
 
 CMD:lock(playerid)
 {
-	if(gettime() < CarCmdCooldown[playerid]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] Please wait %d seconds before executing another car command.", (CarCmdCooldown[playerid]-gettime()));
-	CarCmdCooldown[playerid] = gettime() + 2;
-
     new vid = GetClosestVehicle(playerid, 3.0);
     new string[128];
     if(playerTazed[playerid] == true || playerCuffed[playerid] == true || !IsPlayerSpawned(playerid) || playerWounded[playerid] > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You cannot use this right now!");
