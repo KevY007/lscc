@@ -634,7 +634,7 @@ AntiDeAMX()
 
 
 #define SCRIPT_NAME                			"LS:CC"
-#define SCRIPT_VERSION             			"5.8.3-R1"
+#define SCRIPT_VERSION             			"5.8.4"
 #define SCRIPT_GMTEXT              			SCRIPT_NAME " " SCRIPT_VERSION
 #define SCRIPT_DISCORD             			"discord.ls-cc.com"
 #define SCRIPT_WEBSITE						"ls-cc.com"
@@ -2379,7 +2379,6 @@ enum ePlayerData
 	STIMBullets,
 	bool: UsingExplosiveBullets,
 	bool: UsingSTIMBullets,
-	AdminNotes[1560],
 	Muted,
 	MuteTimeLeft,
 	MuteReason[128],
@@ -9410,7 +9409,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	if(!IsPlayerConnected(playerid)) return 1;
 
     new 	
-		string[128], countryName[64], cityName[64], /*bool:isProxy, bool:isHosting,*/ theISP[64];
+		string[128], countryName[64], cityName[64], bool:isProxy, bool:isHosting, theISP[64];
 
 	if(!strcmp(PlayerInfo[playerid][IP], "192.168.", false, 8) || !strcmp(PlayerInfo[playerid][IP], "127.0.0", false, 6) 
 		|| !strcmp(PlayerInfo[playerid][IP], "255.255.255", false, 8)) return 1;
@@ -9436,23 +9435,17 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 		{
 			XML_GetXPathString(xml, "query/country", countryName);
 			XML_GetXPathString(xml, "query/city", cityName);
-			//isHosting = XML_GetXPathBool(xml, "query/hosting");
-			//isProxy = XML_GetXPathBool(xml, "query/proxy");
+			isHosting = XML_GetXPathBool(xml, "query/hosting");
+			isProxy = XML_GetXPathBool(xml, "query/proxy");
 			XML_GetXPathString(xml, "query/isp", theISP);
 
-			//printf("IS HOSTING: %s", (isHosting == false ? "yes" : "no"));
+			printf("IS HOSTING: %s", (isHosting == false ? "yes" : "no"));
 
 			format(PlayerInfo[playerid][ISP], 64, theISP);
 			NewLog("ISP", PlayerName(playerid), PlayerInfo[playerid][ISP], "Connected from ISP: %s", PlayerInfo[playerid][ISP]);
 
 			if(strlen(countryName) > 2 && strlen(cityName) > 2)
 			{
-				new szQuery[256];
-				mysql_format(Database, szQuery, sizeof szQuery, "INSERT INTO `LoginHistory` (`ID`, `Location`, `IP`) \
-					VALUES (%d, '%e', '%e', '%e')", 
-					PlayerInfo[playerid][ID], cityName, countryName, PlayerInfo[playerid][IP]);
-
-				mysql_tquery(Database, szQuery);
 
 				if(strcmp(PlayerInfo[playerid][Country], "Earth"))
 				{
@@ -9488,7 +9481,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 	}
 	IsPlayerTurk[playerid] = false;
 	IsPlayerRussian[playerid] = false;
-	/*if(ProxyCheck == 1)
+	if(ProxyCheck == 1)
 	{
 		if(!isProxy || !isHosting)
 		{
@@ -9500,7 +9493,7 @@ public IPLOC_HTTPREQUEST(playerid, response_code, data[])
 			SendAdminMessage(sprintf("%s tried to join with a VPN, they have been kicked!", PlayerName(playerid, true)));
 			Kick(playerid);			
 		}
-	}*/
+	}
 
 	/*if(!strcmp("Turkey", PlayerInfo[playerid][Country]))
 	{ 
@@ -10368,18 +10361,6 @@ AddToAdminRecordEx(accountid, const admin[], const entry[], {Float, _}:...)
 	return 1;
 }
 
-ShowLoginHistory(playerid, sqlid)
-{
-	new szQuery[128];
-	SetPVarInt(playerid, "LoginHistoryPage", 0);
-	SetPVarInt(playerid, "LoginHistoryPlayer", sqlid);
-
-	mysql_format(Database, szQuery, sizeof(szQuery), "SELECT * FROM `LoginHistory` WHERE `ID` = %d ORDER BY `Time` DESC LIMIT 10 OFFSET 0", sqlid);
-
-	mysql_pquery(Database, szQuery, "ViewLoginHistory", "dd", playerid, 0);
-	return 1;
-}
-
 ShowAdminRecord(playerid, sqlid)
 {
 	new szQuery[128];
@@ -10712,7 +10693,6 @@ ShowStats(toshow, playerid, Cache: cache = Cache: -1)
 
 		cache_get_value_name(0, "Banner", PlayerInfo[playerid][Banner], MAX_PLAYER_NAME);
 		cache_get_value_name(0, "Name", pName, MAX_PLAYER_NAME);
-		cache_get_value_name(0, "AdminNotes", PlayerInfo[playerid][AdminNotes], 1560);
 		cache_get_value_name(0, "BanDate", PlayerInfo[playerid][BanDate], 128);
 		cache_get_value_name(0, "BanReason", PlayerInfo[playerid][BanReason], 128);
 		cache_get_value_name(0, "JailReason", PlayerInfo[playerid][JailReason], 128);
@@ -10871,13 +10851,13 @@ SavePlayer(playerid, bool:disconnect = false)
 	DB_Query, PlayerInfo[playerid][RoundsPlayed], PlayerInfo[playerid][PistolKills], PlayerInfo[playerid][ShotgunKills], PlayerInfo[playerid][SMGKills], PlayerInfo[playerid][RifleKills], \
 	PlayerInfo[playerid][SniperKills], PlayerInfo[playerid][BombKills]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SniperAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `FugitiveCarColor1` = %d, `FugitiveCarColor2` = %d, `MOTD` = 'N/A', \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Arrests` = %d, `Escapes` = %d, `RifleAmmo` = %d, `DeagleShotgunAmmo` = %d, `SniperAmmo` = %d, `SpecialFlags` = %d, `CopCarColor1` = %d, `CopCarColor2` = %d, `FugitiveCarColor1` = %d, `FugitiveCarColor2` = %d, `MOTD` = 'n/a', \
 	`WeeklyKills` = %d, `BoosterExpiryTimestamp` = %d, `ClanVouchers` = %d", DB_Query, PlayerInfo[playerid][Arrests], PlayerInfo[playerid][Escapes], \
 	PlayerInfo[playerid][RifleAmmoBought], PlayerInfo[playerid][DeagleShotgunAmmoBought], PlayerInfo[playerid][SniperAmmoBought], PlayerInfo[playerid][SpecialFlags], PlayerInfo[playerid][CopCarCol][0], PlayerInfo[playerid][CopCarCol][1], PlayerInfo[playerid][FugitiveCarCol][0], PlayerInfo[playerid][FugitiveCarCol][1], \
 	PlayerInfo[playerid][WeeklyKills], PlayerInfo[playerid][BoosterExpiryTimestamp], PlayerInfo[playerid][ClanVouchers]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `AdminNotes` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `DMSpectate` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d, `KillDistanceBest` = %f, `DonatorTrialExpiry` = %d, `DonatorBeforeTrial` = %d, `DonatorTrialActive` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
-	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][AdminNotes], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `ClanTier` = %d, `ClanID` = %d, `ClanRank` = '%e', `LoadoutCop` = %d, `LoadoutFugitive` = %d, `Hitmarker` = %d, `Hitsounds` = %d, `DonorStatus` = %d, `DonorWeapons` = %d, `AutoBuyNOS` = %d, `AutoBuyMask` = %d, `DMSpectate` = %d, `Anonymous` = %d, `2FA_Enabled` = %d, `Bounty` = %d, `HasReadTutorial` = %d, `KillDistanceBest` = %f, `DonatorTrialExpiry` = %d, `DonatorBeforeTrial` = %d, `DonatorTrialActive` = %d", DB_Query, PlayerInfo[playerid][ClanTier], \
+	PlayerInfo[playerid][ClanID], PlayerInfo[playerid][ClanRank], PlayerInfo[playerid][LoadoutCop], PlayerInfo[playerid][LoadoutFugitive], HitmarkerOn[playerid] == true ? 1 : 0, DMHitsound[playerid] == true ? 1 : 0, \
 	PlayerInfo[playerid][DonatorStatus] == true ? 1 : 0, useDonorM4[playerid] == true ? 1 : 0, AutoBuyNOS[playerid] == true ? 1 : 0, AutoBuyMask[playerid] == true ? 1 : 0, PlayerInfo[playerid][DMSpec] == true ? 1 : 0, PlayerInfo[playerid][Anonymous] == true ? 1 : 0, PlayerInfo[playerid][_2FA_Enabled] == true ? 1 : 0, PlayerInfo[playerid][Bounty], PlayerInfo[playerid][HasReadTutorial] == true ? 1 : 0, PlayerInfo[playerid][KillDistanceBest], PlayerInfo[playerid][DonatorTrialExpiry], PlayerInfo[playerid][DonatorBeforeTrial], PlayerInfo[playerid][DonatorTrialActive]);
 
 	new eCustomLoadoutStr[128];
@@ -14006,7 +13986,6 @@ public OnGameModeInit()
     SetWorldTimeEx(7);
 	
 	// making sure in case server crashed to clear all launcher shit
-	mysql_tquery(Database, "UPDATE `Accounts` SET `UsingLauncher` = 0");
 	//mysql_tquery(Database, "CALL `ClearFolderData`(':::all:::')");
 
 	mysql_tquery(Database, "SET SQL_SAFE_UPDATES = 0;");
@@ -17308,54 +17287,6 @@ public OnPlayerModelSelection(playerid, response, listid, modelid)
 	return 1;
 }
 
-Dialog:LOGINHISTORY(playerid, response, listitem, inputtext[])
-{
-	if(!response) return 1;
-
-	new page, target;
-
-	page = GetPVarInt(playerid, "LoginHistoryPage");
-	target = GetPVarInt(playerid, "LoginHistoryPlayer");
-	page++;
-
-	new szQuery[128];
-
-	mysql_format(Database, szQuery, sizeof(szQuery), "SELECT * FROM `LoginHistory` WHERE `ID` = %d ORDER BY `Time` DESC LIMIT 10 OFFSET %d", target, page * 9);
-
-	mysql_pquery(Database, szQuery, "ViewLoginHistory", "dd", playerid, page);
-	return 1;
-}
-
-forward public ViewLoginHistory(seeplayer, page);
-public ViewLoginHistory(seeplayer, page)
-{
-	if(!cache_num_rows()) return SendClientMessageEx(seeplayer, COLOR_ACMD, "[!] {FFFFFF}Couldn't fetch (more) login history.");
-
-	static loginStr[1560];
-	format(loginStr, sizeof loginStr, "Location\tIP\tTime & Date\n\n");
-
-	new szLocation[64], szIp[64], szTime[64];
-	
-	for(new i = 0; i < cache_num_rows(); i++)
-	{
-		cache_get_value_name(i, "Location", szLocation);
-		cache_get_value_name(i, "IP", szIp);
-		cache_get_value_name(i, "Time", szTime);
-
-		format(loginStr, sizeof loginStr, "%s"COLOR_ADMINCOMMAND"%s\t{FFFFFF}%s\t%s\n", loginStr, szLocation, szIp, szTime);
-	}
-	Dialog_Show(seeplayer, LOGINHISTORY, DIALOG_STYLE_TABLIST_HEADERS, "Login History", loginStr, "Next", "Exit");
-
-	SetPVarInt(seeplayer, "LoginHistoryPage", page);
-	return 1;
-}
-
-CMD:loginhistory(playerid, const params[])
-{
-	ShowLoginHistory(playerid, PlayerInfo[playerid][ID]);
-  	return 1;
-}
-
 CMD:lastseen(playerid, const params[])
 {
 	if(gettime() < lastSeenCooldown[playerid])  return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Please wait before using this command again!");
@@ -17870,38 +17801,6 @@ CMD:serverlogs(playerid, const params[])
 	return 1;
 }
 
-CMD:viewloginhistory(playerid, const params[])
-{
-	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new target[128];
-	if(sscanf(params, "s[128]", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] viewloginhistory [target's name]");
-
-	new sQuery[92];
-	mysql_format(Database, sQuery, sizeof sQuery, "SELECT * FROM `Accounts` WHERE `Name` = '%e'", target);
-
-	new Cache: cache = mysql_query(Database, sQuery);
-
-	if(!cache_num_rows())
-	{
-		cache_delete(cache);
-		return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target account is not valid.");
-	}
-
-	new sqlID, adm;
-
-	cache_get_value_name_int(0, "ID", sqlID);
-	cache_get_value_name_int(0, "Admin", adm);
-
-	cache_delete(cache);
-
-	if (adm >= PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You can't use this on higher or equal admins!");
-
-	ShowLoginHistory(playerid, sqlID);
-
-	NewLog("logslogin", PlayerInfo[playerid][NameBeforeHide], target, "Checking loginhistory of %s.", target);
-  	return 1;
-}
-
 CMD:namelogs(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
@@ -18078,22 +17977,6 @@ CMD:clearadminrecord(playerid, const params[])
 	mysql_tquery(Database, szQuery);
 
 	SendClientMessageEx(playerid, COLOR_YELLOW, "Removed %s's admin record.", PlayerName(target, true));
-  	return 1;
-}
-
-CMD:clearloginhistory(playerid, const params[])
-{
-	if(PlayerInfo[playerid][Admin] < 5) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-	new target;
-	if(sscanf(params, "u", target)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] clearloginhistory [target]");
-	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
-
-	new szQuery[128];
-	mysql_format(Database, szQuery, sizeof szQuery, "DELETE FROM `LoginHistory` WHERE `ID` = %d", PlayerInfo[target][ID]);
-	mysql_tquery(Database, szQuery);
-
-	SendClientMessageEx(playerid, COLOR_YELLOW, "Removed %s's login history.", PlayerName(target, true));
   	return 1;
 }
 
@@ -19808,7 +19691,7 @@ public OnPlayerConnect(playerid)
 	squadPairing[playerid] = false;
 	locationTeamTP[playerid] = 1;
 	PredictedTeam[playerid] = -1;
-	format(TempMail[playerid], 321, "N/A");
+	format(TempMail[playerid], 321, "n/a");
 	HasRequestedCar[playerid] = false;
 	pickedNumber[playerid] = -1;
 	canSelfRevive[playerid] = false;
@@ -20004,7 +19887,7 @@ public OnPlayerConnect(playerid)
 
 	PlayerInfo[playerid][CarBombOn] = -1;
 
-	format(PlayerInfo[playerid][ISP], 64, "N/A");
+	format(PlayerInfo[playerid][ISP], 64, "n/a");
 
 	foreach(new p : Player)
 	{
@@ -20061,7 +19944,7 @@ public OnPlayerConnect(playerid)
 	PlayerInfo[playerid][ClanID] = -1;
 	PlayerInfo[playerid][WeeklyKills] = 0;
 	PlayerInfo[playerid][ClanTier] = 0;
-	format(PlayerInfo[playerid][ClanRank], 24, "N/A");
+	format(PlayerInfo[playerid][ClanRank], 24, "n/a");
 
 	Corrupt_Check[playerid]++;
 	if(Corrupt_Check[playerid] >= 1000) Corrupt_Check[playerid] = 0;
@@ -21189,9 +21072,6 @@ public OnPlayerDisconnect(playerid, reason)
 	mysql_format(Database, lchQuery2, sizeof(lchQuery2), "CALL `ClearFolderData`('%e')", PlayerInfo[playerid][NameBeforeHide]);
 	mysql_tquery(Database, lchQuery2);*/
 	// ------------------------------------------------------------
-	if(PlayerInfo[playerid][LoggedIn] == true){
-		DB_SetPlayerOnline(playerid, false);
-	}
 
 	if(IsRammingDoor[playerid] != -1){
 		DoorBeingRammed[IsRammingDoor[playerid]] = false;
@@ -26711,15 +26591,13 @@ public OnPlayerRegister(playerid, corrupt_check)
 	EnterExitKey[playerid] = true;
 	LockUnlockKey[playerid] = true;
 	MegaphoneKey[playerid] = true;
-	format(PlayerInfo[playerid][Email], 321, "N/A");
+	format(PlayerInfo[playerid][Email], 321, "n/a");
 	format(PlayerInfo[playerid][MusicKit], 321, "https://iradeo.com/stream/160195.pls");
 	SetPlayerFightingStyle(playerid, PlayerInfo[playerid][FightStyle]);
 	SetPlayerVirtualWorld(playerid, 1);
 
 	mysql_format(Database, Query, sizeof(Query), "DELETE FROM `PlayerToys` WHERE `OwnerID` = %d", PlayerInfo[playerid][ID]);
 	mysql_tquery(Database, Query);
-
-	DB_SetPlayerOnline(playerid, true);
 
 	for(new p = 0; p < MAX_PLAYER_TOY_SLOTS; p++)
 	{
@@ -26754,8 +26632,8 @@ public OnPlayerRegister(playerid, corrupt_check)
 	EvadeCheck(playerid);
 
 	new req[192];
-	format(req, sizeof(req),"www.ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
-	//printf("IPLOC REQUEST: %s", req);
+	format(req, sizeof(req),"ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
+	printf("IPLOC REQUEST: %s", req);
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
 
 	/*
@@ -27045,18 +26923,6 @@ public OnLoadToyData(playerid, corrupt_check)
 	return 1;
 }
 
-stock DB_SetPlayerOnline(playerid, bool:toggle){
-	new Query[256];
-	if(toggle == true){
-		mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `isOnline` = 1 WHERE `ID` = %d", PlayerInfo[playerid][ID]);
-		mysql_tquery(Database, Query);
-	}
-	else{
-		mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `isOnline` = 0 WHERE `ID` = %d", PlayerInfo[playerid][ID]);
-		mysql_tquery(Database, Query);
-	}
-}
-
 forward public OnPlayerLogin(playerid);
 public OnPlayerLogin(playerid)
 {
@@ -27096,8 +26962,6 @@ public OnPlayerLogin(playerid)
 	new Query[256];
 	mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `IP` = '%e', `GPCI` = '%e', `Last_Login` = NOW() WHERE `ID` = %d", PlayerInfo[playerid][IP], PlayerInfo[playerid][GPCI], PlayerInfo[playerid][ID]);
 	mysql_tquery(Database, Query);
-
-	DB_SetPlayerOnline(playerid, true);
 
 	mysql_format(Database, Query, sizeof(Query), "SELECT * FROM `Accounts` WHERE `ID` = %d", PlayerInfo[playerid][ID]);
 	new Cache: cache = mysql_query(Database, Query);
@@ -27258,14 +27122,9 @@ public OnPlayerLogin(playerid)
 		}		
 	}
 	new req[192];
-	format(req, sizeof(req),"www.ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
-	//printf("IPLOC REQUEST: %s", req);
+	format(req, sizeof(req),"ip-api.com/xml/%s?fields=city,country,proxy,hosting,isp", PlayerInfo[playerid][IP]);
+	printf("IPLOC REQUEST: %s", req);
 	HTTP(playerid, HTTP_GET, req,"","IPLOC_HTTPREQUEST");
-
-	if(strlen(PlayerInfo[playerid][AdminNotes]) >= 8)
-	{
-		SendAdminMessage(sprintf("%s has logged in with active admin notes on them.", PlayerName(playerid, true)));
-	}
 
 	#if !defined SERVER_03DL
 	if(PlayerInfo[playerid][CopSkin] > 311){
@@ -27325,7 +27184,7 @@ public OnPlayerLogin(playerid)
 	
 	SendClientMessageEx(playerid, COLOR_WHITE, "Welcome back, %s!", PlayerName(playerid, true));
 
-	if(!strcmp(PlayerInfo[playerid][Email], "N/A")) 
+	if(!strcmp(PlayerInfo[playerid][Email], "n/a")) 
 	{
 		SendClientMessage(playerid, COLOR_ACMD, "[E-MAIL] There is no e-mail linked to this account! Please set an e-mail using {ffff00}/email{FF413B} for security reasons!");
 		SendClientMessage(playerid, COLOR_ACMD, "Without an e-mail address, the LS-CC staff team will not be able to recover your account in case you lose your password or your account gets breached!");
@@ -27354,7 +27213,7 @@ public OnPlayerLogin(playerid)
 	else SendClientMessageEx(playerid, 0xFF0000FF, "[CHRISTMAS]{ffffff} You will be able to claim special gifts on 24th and 25th December, server-time! (/stime)");*/
 	
 
-	if(strcmp(PlayerInfo[playerid][MOTD], "N/A"))
+	if(strcmp(PlayerInfo[playerid][MOTD], "n/a"))
 	{
 		/*if(!strcmp(PlayerInfo[playerid][MOTD], "69420_WARN_DETECT_MOTD"))
 		{
@@ -27363,7 +27222,7 @@ public OnPlayerLogin(playerid)
 			CheckWarns(playerid);
 			
 			new Query2[256];
-			mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'N/A' WHERE `Name` = '%e'", PlayerName(playerid));
+			mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'n/a' WHERE `Name` = '%e'", PlayerName(playerid));
 			mysql_query(Database, Query2, false);
 			format(PlayerInfo[playerid][MOTD], 128, "N/A");
 		}
@@ -27375,9 +27234,9 @@ public OnPlayerLogin(playerid)
 			Dialog_Show(playerid, FREETOUSE, DIALOG_STYLE_MSGBOX, "MESSAGE OF THE DAY", MOTD_Dialog, "Close", "");
 
 			new Query2[256];
-			mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'N/A' WHERE `Name` = '%e'", PlayerName(playerid));
+			mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `MOTD` = 'n/a' WHERE `Name` = '%e'", PlayerName(playerid));
 			mysql_query(Database, Query2, false);
-			format(PlayerInfo[playerid][MOTD], 128, "N/A");
+			format(PlayerInfo[playerid][MOTD], 128, "n/a");
 		//}
 	}
 
@@ -27427,14 +27286,6 @@ public OnPlayerLogin(playerid)
 
 	SendClientMessageEx(playerid, 0x9999FFFF, "[LS:CC]{BBBBFF} Copchase percentage is currently at {ffffff}%.2f percent, {BBBBFF}next round will start when it reaches 100.", escapeValue);
 
-	if(PlayerInfo[playerid][UsingLauncher] != 0)
-	{
-		foreach(new a : Player){
-			if(PlayerInfo[a][Admin] > 0){
-				SendClientMessageEx(a, COLOR_LIGHTGREEN, "[LAUNCHER]{ffffff} %s {00ff00}is using{ffffff} the LS-CC launcher! Special checking commands {c9c9c9}(/lcmds){ffffff} can be used.", PlayerName(playerid));
-			}
-		}
-	}
 
 	if(PlayerInfo[playerid][FugitiveChance] == 10.0)
 		ResetFugitiveChance(playerid); // attempt for donators to set their fug chance to w/e they need
@@ -29191,7 +29042,7 @@ CMD:enableacc(playerid, const params[])
 			strreplace(name, "_", " ");
 		    if(banned >= 1)
 		    {
-		        mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `Disabled` = 0, `DisabledReason` = 'N/A', `DisabledTime` = 0 WHERE `ID` = %d", accid);
+		        mysql_format(Database, Query, sizeof Query, "UPDATE `Accounts` SET `Disabled` = 0, `DisabledReason` = 'n/a', `DisabledTime` = 0 WHERE `ID` = %d", accid);
 				mysql_tquery(Database, Query);
 
 				SendClientMessageEx(playerid, COLOR_LIGHTGREEN, "%s (Database ID %d) has been enabled.", name, accid);
@@ -29559,7 +29410,7 @@ CMD:owarn(playerid, const params[])
 			new reasonwadmin[128];
 			format(reasonwadmin, 128, "(%s) %s", PlayerInfo[playerid][NameBeforeHide], reason);
 			mysql_format(Database, string, sizeof(string), "UPDATE `Accounts` SET \
-			`adminWarn` = '69420_WARN_DETECT_MOTD', `LastWarnReason` = '%e' WHERE `ID` = %d",\
+			`AdminWarn` = '69420_WARN_DETECT_MOTD', `LastWarnReason` = '%e' WHERE `ID` = %d",\
 			reasonwadmin, accid);
 
 			mysql_query(Database, string);
@@ -32780,7 +32631,7 @@ CMD:managewords(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4)	return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
 
-	new Cache: cache = mysql_query(Database, "SELECT * FROM `bannedWords`");
+	new Cache: cache = mysql_query(Database, "SELECT * FROM `BannedWords`");
 
 	static bstr[4096];
 	format(bstr, 4096, "Word\tReplace With\n");
@@ -32810,7 +32661,7 @@ Dialog:BANNED_WORDS(playerid, response, listitem, inputtext[])
     }
 	else
 	{
-		new Cache: cache = mysql_query(Database, "SELECT * FROM `bannedWords`");
+		new Cache: cache = mysql_query(Database, "SELECT * FROM `BannedWords`");
 		new word[64];
 		new bool: FoundWord = false;
 		if(cache_num_rows())
@@ -32828,13 +32679,13 @@ Dialog:BANNED_WORDS(playerid, response, listitem, inputtext[])
 			if(FoundWord == true)
 			{
 				new queryIns[256];
-				mysql_format(Database, queryIns, 256, "SELECT * FROM `bannedWords` WHERE `Word` = '%e'", inputtext);
+				mysql_format(Database, queryIns, 256, "SELECT * FROM `BannedWords` WHERE `Word` = '%e'", inputtext);
 				new Cache: cachetwo = mysql_query(Database, queryIns);
 
 				if(cache_num_rows())
 				{
 					new removeQuery[128];
-					mysql_format(Database, removeQuery, sizeof(removeQuery), "DELETE FROM `bannedWords` WHERE `Word` = '%e'", inputtext);
+					mysql_format(Database, removeQuery, sizeof(removeQuery), "DELETE FROM `BannedWords` WHERE `Word` = '%e'", inputtext);
 					mysql_tquery(Database, removeQuery);
 					SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} %s word was removed.", inputtext);
 				}
@@ -32887,7 +32738,7 @@ Dialog:ADD_REPLACEWORD(playerid, response, listitem, inputtext[])
 	GetPVarString(playerid, "banTheWord", word, 32);
 
 	new querybWord[256];
-	mysql_format(Database, querybWord, sizeof(querybWord), "INSERT INTO `bannedWords` (`Word`, `replaceWith`, `byAdmin`) VALUES ('%e', '%e', '%e')", word, inputtext, PlayerName(playerid));
+	mysql_format(Database, querybWord, sizeof(querybWord), "INSERT INTO `BannedWords` (`Word`, `replaceWith`, `byAdmin`) VALUES ('%e', '%e', '%e')", word, inputtext, PlayerName(playerid));
 	mysql_tquery(Database, querybWord);
 
 	SendAdminMessage(sprintf("%s has added a word in the banned words. (%s, %s)", PlayerName(playerid), word, inputtext));
@@ -35192,7 +35043,7 @@ ShowMVP(playerid, mvp_id, mvp_team, totalkills, pistolkills, smgkills, shotgunki
 	}
 
 	StopAudioStreamForPlayer(playerid);
-	if(strcmp(PlayerInfo[mvp_id][MusicKit], "N/A")){ PlayAudioStreamForPlayer(playerid, PlayerInfo[mvp_id][MusicKit]); }
+	if(strcmp(PlayerInfo[mvp_id][MusicKit], "n/a")){ PlayAudioStreamForPlayer(playerid, PlayerInfo[mvp_id][MusicKit]); }
 	return 1;
 }
 
@@ -48441,7 +48292,7 @@ CMD:joinclan(playerid)
 	PlayerInfo[playerid][ClanID] = inviteID;
 	PlayerInfo[playerid][ClanTier] = 2;
 	PlayerInfo[playerid][WeeklyKills] = 0;
-	format(PlayerInfo[playerid][ClanRank], 24, "N/A");
+	format(PlayerInfo[playerid][ClanRank], 24, "n/a");
 
 	foreach(new p : Player)
 	{
@@ -48484,7 +48335,7 @@ Dialog:CLANKICK(playerid, response, listitem, inputtext[])
 	PlayerInfo[target][WeeklyKills] = 0;
 	PlayerInfo[target][ClanID] = -1;
 	PlayerInfo[target][ClanTier] = 2;
-	format(PlayerInfo[target][ClanRank], 24, "N/A");
+	format(PlayerInfo[target][ClanRank], 24, "n/a");
 
 	SavePlayer(target);
 
@@ -52050,7 +51901,7 @@ CMD:o(playerid, const params[])
 checkBannedWord(wtfSTEPBRO[256])
 {
 	new query[256];
-	mysql_format(Database, query, sizeof(query), "SELECT * FROM `bannedWords`");
+	mysql_format(Database, query, sizeof(query), "SELECT * FROM `BannedWords`");
 	new Cache: cache = mysql_query(Database, query);
 
 	for(new i = 0; i < cache_num_rows(); i++)
@@ -52245,7 +52096,7 @@ Dialog:MANAGESONGS(playerid, response, listitem, inputtext[])
 	{
 		SongRequests[found][Requested] = false;
 		format(SongRequests[found][Requester], 24, "NaN");
-		format(SongRequests[found][Song], 64, "N/A");
+		format(SongRequests[found][Song], 64, "n/a");
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Removed the selected song from the list.");
 	}
 	else SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Could not find the selected song.");
@@ -52795,7 +52646,7 @@ CMD:cleansonglist(playerid, const params[])
 	{
 		SongRequests[i][Requested] = false;
 		format(SongRequests[i][Requester], 24, "NaN");
-		format(SongRequests[i][Song], 64, "N/A");
+		format(SongRequests[i][Song], 64, "n/a");
 	}
 
 	new djStr[128];
@@ -55176,7 +55027,7 @@ AdminCommandsDialog(playerid, id)
 	    }
 	    if(PlayerInfo[playerid][Admin] >= 3)
 	    {
-	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)getip /(o)getgpci /ocheckstats /oipban /viewloginhistory /checkip /mask", AdminLevelNameEx(3, true)));
+	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)getip /(o)getgpci /ocheckstats /oipban /checkip /mask", AdminLevelNameEx(3, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/checkgpci /giveguntoall /giveguntolobby /serverlogs /playerstatus /poptires", AdminLevelNameEx(3, true)));
 	    	strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/getisp /jetpack /roadblocks /setskinall /setskinlobby /removeallvehs /arevive", AdminLevelNameEx(3, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/setteamgun /setteamskin /setteamhp /setteamar /gamemodifiers /forcespecoff", AdminLevelNameEx(3, true)));
@@ -55202,7 +55053,7 @@ AdminCommandsDialog(playerid, id)
         if(PlayerInfo[playerid][Admin] >= 5)
 	    {
 	    	strcat(cmdStr, sprintf("\n\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/(o)makeadmin (Mod-General only) /managedamages /seecmds(all) /agivetokens", AdminLevelNameEx(5, true)));
-	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearbounty /givenamechange /clearloginhistory /fireworks (X-MAS) /sopt", AdminLevelNameEx(5, true)));
+	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearbounty /givenamechange /fireworks (X-MAS) /sopt", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/clearadminrecord /ochangepin /anonmsg /setshot /stopwar /hidealllabels", AdminLevelNameEx(5, true)));
 	        strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/explosivebullet /stimbullet /randomhostname /setplayerclan /checkvotes", AdminLevelNameEx(5, true)));
 			strcat(cmdStr, sprintf("\n{FFFFFF}[%s{FFFFFF}] "COLOR_ADMINCOMMAND"/oadmins /(o)adminstats /setflags /spectating /checkvotes /ochangepass", AdminLevelNameEx(5, true)));
@@ -55937,7 +55788,7 @@ CMD:motd(playerid, params[])
 
 	if(!strcmp(msg, "clear"))
 	{
-		mysql_query(Database, "UPDATE `Accounts` SET `MOTD` = 'N/A'", false);
+		mysql_query(Database, "UPDATE `Accounts` SET `MOTD` = 'n/a'", false);
 		SendClientMessage(playerid, COLOR_ACMD, "[MOTD]{ffffff} You have cleared all messages of the day.");
 	}
 	else
@@ -59727,7 +59578,7 @@ ShowRedeemLogsDialog(playerid, page)
 {
     new aQuery[256];
     new offset = page * 10;
-    mysql_format(Database, aQuery, sizeof(aQuery), "SELECT * FROM `logs_codeRedeem` ORDER BY `LogTime` DESC LIMIT 10 OFFSET %d", offset);
+    mysql_format(Database, aQuery, sizeof(aQuery), "SELECT * FROM `logs_CodeRedeem` ORDER BY `LogTime` DESC LIMIT 10 OFFSET %d", offset);
     new Cache: cache = mysql_query(Database, aQuery);
 
     new string[2048];
@@ -59836,7 +59687,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 		return 1;
 	}
 
-	mysql_format(Database, redeem, sizeof(redeem), "SELECT * FROM `codes` WHERE `Code` = '%e'", inputtext);
+	mysql_format(Database, redeem, sizeof(redeem), "SELECT * FROM `Codes` WHERE `Code` = '%e'", inputtext);
 	new Cache:codeCache = mysql_query(Database, redeem, true);
 	if(!cache_num_rows())
 	{
@@ -60085,12 +59936,12 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 		new codeQuery[128];
 		if(uses == 0)
 		{
-			mysql_format(Database, codeQuery, sizeof(codeQuery), "DELETE FROM `codes` WHERE `Code` = '%e'", inputtext);
+			mysql_format(Database, codeQuery, sizeof(codeQuery), "DELETE FROM `Codes` WHERE `Code` = '%e'", inputtext);
 			mysql_tquery(Database, codeQuery);
 		}
 		else
 		{
-			mysql_format(Database, codeQuery, sizeof(codeQuery), "UPDATE `codes` SET `Uses` = %d WHERE `Code` = '%e'", uses, inputtext);
+			mysql_format(Database, codeQuery, sizeof(codeQuery), "UPDATE `Codes` SET `Uses` = %d WHERE `Code` = '%e'", uses, inputtext);
 			mysql_tquery(Database, codeQuery);
 		}
 		cache_delete(codeCache);
@@ -60098,7 +59949,7 @@ Dialog:CODE_REDEEM(playerid, response, listitem, inputtext[])
 		new redeemLogsCache[256];
 
 		mysql_format(Database, redeemLogsCache, sizeof(redeemLogsCache), 
-			"INSERT INTO `logs_codeRedeem` (`LogMessage`, `RewardType`, `RewardValue`, `UsesLeft`) VALUES ('%e used the code %e', %d, %d, %d)", 
+			"INSERT INTO `logs_CodeRedeem` (`LogMessage`, `RewardType`, `RewardValue`, `UsesLeft`) VALUES ('%e used the code %e', %d, %d, %d)", 
 			PlayerName(playerid), inputtext, type, value, uses);
 		mysql_tquery(Database, redeemLogsCache);
 	}
@@ -61020,7 +60871,7 @@ CMD:cmds(playerid)
 	strcat(cmdStr, "\n{3366FF}[COP] /callsign /destroycallsign /beanbag /dragout /cuff /taser /gps /copcarcolor /ram /defusekit");
 	strcat(cmdStr, "\n{3366FF}[COP] /remove /place - These are short & easy commands to place/remove barricades or spikes.");
 
-	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /loginhistory /donate /stats /streamermode /tog [pm] /namechange");
+	strcat(cmdStr, "\n\n{CCE6E6}[ACCOUNT] /tokens /donate /stats /streamermode /tog [pm] /namechange");
 	strcat(cmdStr, "\n{CCE6E6}[ACCOUNT] /sellcar /sellcartoplayer /buyvehicle /musickit /activity /kdreset");
 
 	strcat(cmdStr, "\n\n{ABF8DA}[MISC] /checkmyweapons /lottery /lotto /tog hitmarker /ooclanguage /discord /support /forums /id /pay /help /donorperks /languages /l");
@@ -62733,7 +62584,6 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "KDResets", PlayerInfo[playerid][KDResets]);
 		cache_get_value_name_int(0, "ClaimedGift", PlayerInfo[playerid][ClaimedGift]);
 		cache_get_value_name_int(0, "Kills", PlayerInfo[playerid][Kills]);
-		cache_get_value_name_int(0, "UsingLauncher", PlayerInfo[playerid][UsingLauncher]);
 		cache_get_value_name_int(0, "AutoLogin", PlayerInfo[playerid][AutoLogin]);
 		cache_get_value_name_int(0, "Deaths", PlayerInfo[playerid][Deaths]);
 		cache_get_value_name_int(0, "MVPs", PlayerInfo[playerid][MVPs]);
@@ -62887,7 +62737,7 @@ LoadPlayerStats(playerid)
 		cache_get_value_name(0, "MuteReason", PlayerInfo[playerid][MuteReason], 128);
 		cache_get_value_name(0, "LastWarnReason", PlayerInfo[playerid][LastWarnReason], 128);
 		new offlineWarn[64];
-		cache_get_value_name(0, "adminWarn", offlineWarn, 64);
+		cache_get_value_name(0, "AdminWarn", offlineWarn, 64);
 		cache_get_value_name(0, "SkinsUnlocked", PlayerInfo[playerid][SkinsUnlocked], 1024);
 		cache_get_value_name(0, "CarsUnlocked", PlayerInfo[playerid][CarsUnlocked], 1024);
 		cache_get_value_name(0, "ToysUnlocked", PlayerInfo[playerid][ToysUnlocked], 1024);
@@ -62961,7 +62811,7 @@ LoadPlayerStats(playerid)
 			CheckWarns(playerid);
 			
 			new Query2[128];
-			mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `adminWarn` = 'N/A' WHERE `Name` = '%e'", PlayerName(playerid));
+			mysql_format(Database, Query2, sizeof(Query2), "UPDATE `Accounts` SET `AdminWarn` = 'n/a' WHERE `Name` = '%e'", PlayerName(playerid));
 			mysql_query(Database, Query2, false);
 		}
 		
@@ -63072,7 +62922,6 @@ LoadPlayerStats(playerid)
 
 		cache_get_value_name(0, "UnlockedCarEquipment", PlayerInfo[playerid][UnlockedCarEquipment], 1024);
 		cache_get_value_name(0, "ClanRank", PlayerInfo[playerid][ClanRank], 24);
-		cache_get_value_name(0, "AdminNotes", PlayerInfo[playerid][AdminNotes], 1560);
 
 		new oldGPCI[41];
 		cache_get_value_name(0, "GPCI", oldGPCI, 41);
