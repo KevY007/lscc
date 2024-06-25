@@ -390,7 +390,6 @@ stock PlaySoundNear(soundid, Float:range, Float:soundx, Float:soundy, Float:soun
 	}
 }
 
-new YoutuberStartEvent = true;
 new PlayerVotedMap = 0;
 
 new bool:IsPlayerTurk[MAX_PLAYERS];
@@ -2333,7 +2332,6 @@ enum ePlayerData
 	AdminSkin,
 	Tokens,
 	FreeroamWorld,
-	Youtuber,
 	LoginTries,
 	VerifyTries,
 	Admin,
@@ -7582,7 +7580,7 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 	format(name, 64, "");
 	if(adminSetTag[playerid] == false || realname == true)
 	{
-		if(!strcmp(CustomDonorTag[playerid], "null") || realname == true)
+		if(!strcmp(CustomDonorTag[playerid], "n/a") || realname == true)
 		{
 			if(!color)
 			{
@@ -7616,10 +7614,6 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 					if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
 					{
 						format(name, sizeof(name), "Mapper");
-					}
-					if(PlayerInfo[playerid][Youtuber] >= 1)
-					{
-						format(name, sizeof(name), "[YouTube]");
 					}
 					if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
 					{
@@ -7674,10 +7668,6 @@ DonatorLevelName(playerid, bool:color = false, bool:realname = false)
 					if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER))
 					{
 						format(name, sizeof(name), "{4FF898}Mapper");
-					}
-					if(PlayerInfo[playerid][Youtuber] >= 1)
-					{
-						format(name, sizeof(name), "{ff0000}[You{ffffff}Tube{ff0000}]");
 					}
 					if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER))
 					{
@@ -10866,12 +10856,12 @@ SavePlayer(playerid, bool:disconnect = false)
 	`BanDate` = '%e', `BanReason` = '%e', `Language` = %d, `MusicKit` = '%e', `Disabled` = %d, `DisabledTime` = %d, `DisabledReason` = '%e'", DB_Query, PlayerInfo[playerid][Tokens], PlayerInfo[playerid][KDResets], PlayerInfo[playerid][LobbySkin], PlayerInfo[playerid][Banned], PlayerInfo[playerid][BanTime], PlayerInfo[playerid][Banner], \
 	PlayerInfo[playerid][BanDate], PlayerInfo[playerid][BanReason], PlayerInfo[playerid][Language], PlayerInfo[playerid][MusicKit], PlayerInfo[playerid][Disabled], PlayerInfo[playerid][DisabledTime], PlayerInfo[playerid][DisabledReason]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Youtuber` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `Jailed` = %d, `JailTimeLeft` = %d, `JailReason` = '%e', `CopCar` = %d, `FugitiveCar` = %d, `DJ` = %d, `Muted` = %d, `MuteTimeLeft` = %d, \
 		`MuteReason` = '%e', `PlayTime` = %f", DB_Query, PlayerInfo[playerid][Jailed], PlayerInfo[playerid][JailTimeLeft], PlayerInfo[playerid][JailReason], \
-		PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Youtuber], PlayerInfo[playerid][Muted], \
+		PlayerInfo[playerid][CopCar], PlayerInfo[playerid][FugitiveCar], PlayerInfo[playerid][DJ], PlayerInfo[playerid][Muted], \
 		PlayerInfo[playerid][MuteTimeLeft], PlayerInfo[playerid][MuteReason], PlayerInfo[playerid][PlayTime]);
 
-	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `donorTag` = '%e', `tagColor` = %d, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d, `Painkillers` = %d, `MaxPainkillers` = %d, `DonatorWheels` = %d", \
+	mysql_format(Database, DB_Query, sizeof(DB_Query), "%s, `DailyMinutes` = %d, `DonorTag` = '%e', `TagColor` = %d, `Medkits` = %d, `MaxMedkits` = %d, `Lockpicks` = %d, `FightingStyle` = %d, `InteriorsRobbed` = %d, `CarsRobbed` = %d, `Painkillers` = %d, `MaxPainkillers` = %d, `DonatorWheels` = %d", \
 	DB_Query, PlayerInfo[playerid][DailyMinutes], CustomDonorTag[playerid], PlayerInfo[playerid][tagColor], PlayerInfo[playerid][MedKit], PlayerInfo[playerid][MaxMedkits], PlayerInfo[playerid][Lockpicks], PlayerInfo[playerid][FightStyle], PlayerInfo[playerid][InteriorsRobbed], \
 	PlayerInfo[playerid][CarsRobbed], PlayerInfo[playerid][Painkillers], PlayerInfo[playerid][MaxPainkillers], PlayerInfo[playerid][DonatorWheels]);
 
@@ -13218,7 +13208,6 @@ public HourUpdateTimer()
 	{
 		ActiveLobbyMap = 4;
 	}
-	if(!YoutuberStartEvent) YoutuberStartEvent = true; // allowing them to start events again
 	if(PlayerVotedMap > 0) 
 	{
 		PlayerVotedMap--; // decreasing time before players can vote for next map
@@ -13624,8 +13613,6 @@ public OnGameModeInit()
 	ClearVoteKick(4);
 
 	RandomHostnamesEnabled = true;
-	YoutuberStartEvent = true;
-
 	longerCopChase = false;
 
 	SetTimer("MinuteUpdateTimer", 60000, true);
@@ -19626,7 +19613,6 @@ ClearPlayerData(playerid)
 	PlayerInfo[playerid][MaxMedkits] = 5;
 	PlayerInfo[playerid][MaxPainkillers] = 5;
 	PlayerInfo[playerid][DisabledTime] = 0;
-	PlayerInfo[playerid][Youtuber] = 0;
 	PlayerInfo[playerid][CarEquipment] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
 	PlayerInfo[playerid][_2FA_Enabled] = false;
@@ -19878,7 +19864,7 @@ public OnPlayerConnect(playerid)
 
 	SetWantedLevel(playerid, 0);
 
-	CustomDonorTag[playerid] = "null";
+	CustomDonorTag[playerid] = "n/a";
 
 	SetWantedLevel(playerid, 0);
 
@@ -24775,11 +24761,6 @@ public OnPlayerSpawn(playerid)
 			if(PlayerInfo[playerid][Donator] >= 5 && !PlayerInfo[playerid][DonatorStatus])
 				stringTag = "{E0115F}[Ruby Donator]";
 
-			if(PlayerInfo[playerid][Youtuber] >= 1 && !PlayerInfo[playerid][DonatorStatus])
-			{
-				stringTag = "{FF0000}[You{ffffff}Tube{ff0000}]";
-			}
-
 			if(!HideAllLabels)
 			{
 				Update3DTextLabelText(PlayerInfo[playerid][hasShotTag], COLOR_WHITE, sprintf("%s\n{CC3300}Ping: %d\n%s", \
@@ -26712,7 +26693,6 @@ public OnPlayerRegister(playerid, corrupt_check)
 	PlayerInfo[playerid][MaxMedkits] = 5;
 	PlayerInfo[playerid][MaxPainkillers] = 5;
 	PlayerInfo[playerid][DisabledTime] = 0;
-	PlayerInfo[playerid][Youtuber] = 0;
 	PlayerInfo[playerid][CarEquipment] = 0;
 	PlayerInfo[playerid][FightStyle] = 4;
 	PlayerInfo[playerid][BoosterExpiryTimestamp] = 0;
@@ -47046,8 +47026,8 @@ public UpdatePlayerVariables()
 				PlayerInfo[i][DonatorTrialExpiry] = 0;
 				SendClientMessageEx(i, COLOR_ACMD, "[DONATOR TRIAL] {ffffff}Unfortunately, your free donator trial has expired (1 hour passed).");
 				SendClientMessageEx(i, COLOR_ACMD, "[>] {ffffff}Your donator rank has been returned to your previous level (%d).", PlayerInfo[i][Donator]);
-    			if(strcmp(CustomDonorTag[i], "null")){
-					format(CustomDonorTag[i], 30, "null");
+    			if(strcmp(CustomDonorTag[i], "n/a")){
+					format(CustomDonorTag[i], 30, "n/a");
 					SendClientMessageEx(i, COLOR_ACMD, "[>] {ffffff}Your custom donor tag was also reset.");
 				}
 				SendClientMessageEx(i, COLOR_YELLOW, "[>] {ffffff}If you liked the perks of being a donator, please {ffff00}consider purchasing a donator rank{ffffff}.");
@@ -47611,7 +47591,7 @@ public restartSrv()
 
 CMD:countdown(playerid, const params[])
 {
-	if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
+	if(PlayerInfo[playerid][Admin] < 1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
 	CountdownCount = 0;
 	KillTimer(CountdownTimer);
 	CountdownTimer = SetTimerEx("Countdown", 900, true, "%d", 3);
@@ -49432,29 +49412,6 @@ CMD:makedj(playerid, const params[])
 	SavePlayer(target);
 	return 1;
 }
-CMD:makeyoutuber(playerid, const params[])
-{
-    if(PlayerInfo[playerid][Admin] < 4) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You're not allowed to use that command!");
-    new target, cash;
-	if(sscanf(params, "ud", target, cash)) return SendClientMessageEx(playerid, COLOR_USAGE, "[USAGE] makeyoutuber [target-id] [level 0 = no 1 = yes]");
-	if(!IsPlayerConnected(target)) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not connected!");
-	if(PlayerInfo[target][LoggedIn] == false) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}Target is not logged in!");
-	PlayerInfo[target][Youtuber] = cash;
-	
-	if(cash >= 1)
-	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have made %s a Youtuber!", PlayerName(target, true));
-		SendClientMessageEx(target, COLOR_YELLOW, "[!]{ffffff} %s %s has made you a Youtuber!", AdminLevelName(playerid),PlayerName(playerid, true));
-	}
-	else
-	{
-		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You revoked %s's Youtuber status!", PlayerName(target, true));
-		SendClientMessageEx(target, COLOR_YELLOW, "[!]{ffffff} %s %s has revoked your Youtuber status!", AdminLevelName(playerid),PlayerName(playerid, true));		
-	}
-
-	SavePlayer(target);
-	return 1;
-}
 
 CMD:snm_debug(playerid, const params[])
 {
@@ -49474,14 +49431,7 @@ Dialog:EVENT_SELECTION(playerid, response, listitem, inputtext[])
 	if(!response) return 1;
 	if(PlayerInfo[playerid][Admin] <= 0)
 	{
-		if(PlayerInfo[playerid][Youtuber] >= 1)
-		{
-			if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
-		}
-		else
-		{
-			if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
-		}
+		if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
 	}	
 
 	new pCount = 0;
@@ -49530,14 +49480,7 @@ Dialog:EVENT_SELECTION(playerid, response, listitem, inputtext[])
 
 	if(PlayerInfo[playerid][Admin] <= 0)
 	{
-		if(PlayerInfo[playerid][Youtuber] >= 1)
-		{
-			YoutuberStartEvent = false;
-		}
-		else
-		{
-			PlayerVotedMap = 10;
-		}
+		PlayerVotedMap = 10;
 	}
 	LogInstant("Map Change", "Server", "%s Next game map changed to event %d by %s", listitem, ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	return 1;
@@ -49547,14 +49490,7 @@ CMD:setevent(playerid)
 {
 	if(PlayerInfo[playerid][Admin] <= 0)
 	{
-		if(PlayerInfo[playerid][Youtuber] >= 1)
-		{
-			if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
-		}
-		else
-		{
-			if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
-		}
+		if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
 	}	
 
 	static eventsDialog[164] = "";
@@ -50385,14 +50321,7 @@ CMD:selectnextmap(playerid)
 {
 	if(PlayerInfo[playerid][Admin] <= 0)
 	{
-		if(PlayerInfo[playerid][Youtuber] >= 1)
-		{
-			if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
-		}
-		else
-		{
-			if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
-		}
+		if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
 	}
 	LastMapShown[playerid] = 0;
 	ShowMapsDialog(playerid, 1, 0);
@@ -50413,14 +50342,7 @@ Dialog:MAP_SELECTION(playerid, response, listitem, inputtext[])
 	//if(PlayerInfo[playerid][Admin] < 1 && PlayerInfo[playerid][Youtuber] == 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] You are not allowed to use this command!");
 	if(PlayerInfo[playerid][Admin] <= 0)
 	{
-		if(PlayerInfo[playerid][Youtuber] >= 1)
-		{
-			if(!YoutuberStartEvent) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Youtubers can start events every hour!");
-		}
-		else
-		{
-			if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
-		}
+		if(PlayerVotedMap > 0) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, players can vote for next map in cca {ffff00}%d{ffffff} hour(s)!", PlayerVotedMap);
 	}	  
 	if(listitem == 0)  {
 		ShowMapsDialog(playerid, MapsDialogPage[playerid]+1, LastMapShown[playerid]+1);
@@ -50438,14 +50360,7 @@ Dialog:MAP_SELECTION(playerid, response, listitem, inputtext[])
 		nextGameMap = selectedMap;
 		if(PlayerInfo[playerid][Admin] <= 0)
 		{
-			if(PlayerInfo[playerid][Youtuber] >= 1)
-			{
-				YoutuberStartEvent = false;
-			}
-			else
-			{
-				PlayerVotedMap = 10;
-			}
+			PlayerVotedMap = 10;
 		}
 		LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", GameMap[selectedMap][Name], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	}
@@ -52037,7 +51952,7 @@ CMD:o(playerid, const params[])
 	new name[64] = "Player";
 
 	name = DonatorLevelName(playerid, true);
-	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null") && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS)) name = AdminLevelName(playerid, true);
+	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "n/a") && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_JUNIORDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) && !HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS)) name = AdminLevelName(playerid, true);
 	if(!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && PlayerInfo[playerid][Admin] > 0 && PlayerInfo[playerid][Anonymous] == false)    name = AdminLevelName(playerid, true);
     if(!HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && PlayerInfo[playerid][Admin] > 0 && PlayerInfo[playerid][Anonymous] == true) name = DonatorLevelName(playerid, true);
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_MAPPER) && PlayerInfo[playerid][Anonymous] == false) name = "{2ECC71}Mapper";
@@ -52045,7 +51960,7 @@ CMD:o(playerid, const params[])
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_GAMEDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{3498DB}Game Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_WEBDEV) && PlayerInfo[playerid][Anonymous] == false) name = "{4FB4FF}Web Developer";
 	if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_HELPER) && PlayerInfo[playerid][Anonymous] == false)	name = "{009e00}Helper";
-    if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && strcmp(CustomDonorTag[playerid], "null"))    name = DonatorLevelName(playerid, true);
+    if(HasFlag(PlayerInfo[playerid][SpecialFlags], FLAG_TAGBYPASS) && strcmp(CustomDonorTag[playerid], "n/a"))    name = DonatorLevelName(playerid, true);
 
 	//format(text, 256, "{8bbc8b}(( {FFFFFF}[OOC] %s {FFFFFF}%s {c9c9c9}(%d){ffffff}: %s {8bbc8b}))", name, PlayerName(playerid, true), playerid, iText);
 	format(text, 256, "(( [OOC] %s {FFFFFF}%s (%d): %s ))", name, PlayerName(playerid, true), playerid, iText);
@@ -52195,7 +52110,7 @@ CMD:ann(playerid, const params[])
 	new name[64] = "Player";
 
 	if(PlayerInfo[playerid][Donator]) name = DonatorLevelName(playerid, true);
-	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "null")) name = AdminLevelName(playerid, true);
+	if(PlayerInfo[playerid][Admin] && !strcmp(CustomDonorTag[playerid], "n/a")) name = AdminLevelName(playerid, true);
 
 	/*	COLOR CODES IN ANNOUNCEMENTS - BASIC COLORS ONLY	*/
 	if(strfind(iText, "~r~", true) != -1){ strreplace(iText, "~r~", "{FF0000}"); }
@@ -53712,29 +53627,6 @@ CMD:donators(playerid)
 	}
 	if(cnt >= 1) Dialog_Show(playerid, MUTELIST, DIALOG_STYLE_TABLIST_HEADERS, "Donators", muteList, "OK", "");
 	else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Couldn't find any donators online!");
-	return 1;
-}
-
-CMD:youtubers(playerid)
-{
-	if(!PlayerInfo[playerid][Admin]) return SendClientMessageEx(playerid, COLOR_ACMD, "[!] {FFFFFF}You do not have the authority to use this command.");
-
-	new muteList[1500];
-	strcat(muteList, "Name\n");
-	new cnt = 0;
-	foreach(new i : Player)
-	{
-		if(PlayerInfo[i][Youtuber] > 0)
-		{
-			if(PlayerInfo[i][Admin] < 6)
-			{
-				strcat(muteList, sprintf("%s\n", PlayerName(i), DonatorLevelName(i, true)));
-				cnt++;
-			}
-		}
-	}
-	if(cnt >= 1) Dialog_Show(playerid, MUTELIST, DIALOG_STYLE_TABLIST_HEADERS, "Youtubers", muteList, "OK", "");
-	else SendClientMessage(playerid, COLOR_ACMD, "[!]{ffffff} Couldn't find any youtubers online!");
 	return 1;
 }
 
@@ -56752,10 +56644,10 @@ CMD:settag(playerid, const params[])
 {
 	if(PlayerInfo[playerid][Admin] < 4) return 0;
 	new tag[30], target;
-	if(sscanf(params, "us[30]", target, tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /settag <target> <tag name | 'null' to disable>");
+	if(sscanf(params, "us[30]", target, tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /settag <target> <tag name | 'n/a' to disable>");
 
 	format(CustomDonorTag[target], 30, "%s", tag);
-	if(!strcmp(tag, "null")) 
+	if(!strcmp(tag, "n/a")) 
 	{
 		SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have disabled %s's custom tag!", PlayerName(target, true));
 		adminSetTag[target] = false;
@@ -56799,7 +56691,7 @@ CMD:tagcolor(playerid, const params[])
 	if(sscanf(params, "s[12]", input))
 	{
 		new colDialog[256];
-		if(strcmp(CustomDonorTag[playerid], "null"))
+		if(strcmp(CustomDonorTag[playerid], "n/a"))
 		{
 			for(new i = 0 ; i < sizeof(DonorColors) ; i++)
 			{
@@ -56843,7 +56735,7 @@ CMD:tag(playerid, const params[])
 {
     if(PlayerInfo[playerid][Donator] < 3) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Sorry, gold donators+ only!");
     new tag[16];
-    if(sscanf(params, "s[16]", tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /tag <tag name | 'null' to disable>");
+    if(sscanf(params, "s[16]", tag)) return SendClientMessageEx(playerid, COLOR_ACMD, "USAGE:{ffffff} /tag <tag name | 'n/a' to disable>");
     if(strlen(params) > 16) {
         SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Maximum 16 characters allowed!");
         return 1;
@@ -56859,7 +56751,7 @@ CMD:tag(playerid, const params[])
 	if(strfind(tag, "Former Staff", true) != -1 || strfind(tag, "FormerStaff", true) != -1) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{FFFFFF} You used a forbidden word in the tag.");
 
     format(CustomDonorTag[playerid], 16, "%s", tag);
-    if(!strcmp(tag, "null")) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have disabled your custom donator tag!");
+    if(!strcmp(tag, "n/a")) SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} You have disabled your custom donator tag!");
     else SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} Donator tag set to %s !", tag);
     return 1;
 }
@@ -61160,10 +61052,6 @@ CMD:cmds(playerid)
     {
     	strcat(cmdStr, "\n\n{1C8EEC}[DJ]{FFFFFF} /djmode /streamforall /stopstreamforall /songlist (Delete option)");
    	}
-	if(PlayerInfo[playerid][Youtuber] >= 1)
-    {
-    	strcat(cmdStr, "\n\n{FF0000}[You{ffffff}Tube{ff0000}]{FFFFFF} /selectnextmap (/snm) /setevent /countdown");
-   	}
    	if(PlayerInfo[playerid][Donator] >= 1)
    	{
    		strcat(cmdStr, "\n\n{CD7F32}[Bronze Donator]{FFFFFF} /fix /flip /donorweapons /donatorspawning /donatorwheels /copcarcolor [col 1] [col 2]");
@@ -62729,14 +62617,7 @@ Dialog:NEXTMAP(playerid, response, listitem, inputtext[])
 	nextGameMap = listitem;
 	if(PlayerInfo[playerid][Admin] <= 0)
 	{
-		if(PlayerInfo[playerid][Youtuber] >= 1)
-		{
-			YoutuberStartEvent = false;
-		}
-		else
-		{
-			PlayerVotedMap = 10;
-		}
+		PlayerVotedMap = 10;
 	}
 	LogInstant("Map Change", "Server", "%s Next map changed to %s by %s.", GameMap[listitem][Name], ReplaceUnderscores(PlayerInfo[playerid][NameBeforeHide]));
 	return 1;
@@ -62889,7 +62770,6 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "MuteTimeLeft", PlayerInfo[playerid][MuteTimeLeft]);
 		cache_get_value_name_int(0, "Warns", PlayerInfo[playerid][Warns]);
 		cache_get_value_name_int(0, "DJ", PlayerInfo[playerid][DJ]);
-		cache_get_value_name_int(0, "Youtuber", PlayerInfo[playerid][Youtuber]);
 		cache_get_value_name_int(0, "Namechanges", PlayerInfo[playerid][Namechanges]);
 		cache_get_value_name_int(0, "Language", PlayerInfo[playerid][Language]);
 		cache_get_value_name_float(0, "PlayTime", PlayerInfo[playerid][PlayTime]);
@@ -62908,8 +62788,8 @@ LoadPlayerStats(playerid)
 		cache_get_value_name_int(0, "ClanTier", PlayerInfo[playerid][ClanTier]);
 		cache_get_value_name(0, "MOTD", PlayerInfo[playerid][MOTD], 128);
 		cache_get_value_name(0, "MusicKit", PlayerInfo[playerid][MusicKit], 255);
-		cache_get_value_name(0, "donorTag", CustomDonorTag[playerid], 16);
-		cache_get_value_name_int(0, "tagColor", PlayerInfo[playerid][tagColor]);
+		cache_get_value_name(0, "DonorTag", CustomDonorTag[playerid], 16);
+		cache_get_value_name_int(0, "TagColor", PlayerInfo[playerid][tagColor]);
 		//printf("Loading %s's color (debug) -> %06x && color = %d (where -1 is NO COL)", PlayerName(playerid, false), PlayerInfo[playerid][tagColor], PlayerInfo[playerid][tagColor]);
 
 		cache_get_value_name(0, "Country", PlayerInfo[playerid][Country], 64);
