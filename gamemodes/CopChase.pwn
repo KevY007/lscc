@@ -58870,7 +58870,7 @@ CMD:lotto(playerid, const params[])
 
 CMD:email(playerid)
 {
-	if(strcmp(PlayerInfo[playerid][Email], "N/A")) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} An e-mail is already linked to this account! {c9c9c9}(%s)", PlayerInfo[playerid][Email]);
+	if(strcmp(PlayerInfo[playerid][Email], "n/a")) return SendClientMessageEx(playerid, COLOR_ACMD, "[!]{ffffff} An e-mail is already linked to this account! {c9c9c9}(%s)", PlayerInfo[playerid][Email]);
 
 	new info[1024];
 	strcat(info, "{ffffff}With an e-mail address, the Los Santos Copchase staff team can easily confirm that you are the owner of your account!\n");
@@ -62804,7 +62804,7 @@ LoadPlayerStats(playerid)
 			PlayerInfo[playerid][AdminStats][i] = strval(admStats[i]);
 		}
 
-		if(strcmp(offlineWarn, "N/A"))
+		if(strcmp(offlineWarn, "n/a"))
 		{
 			SendClientMessageEx(playerid, COLOR_ACMD, "AdmCmd: You were offline warned. %s", PlayerInfo[playerid][LastWarnReason]);
 			PlayerInfo[playerid][Warns]++;
