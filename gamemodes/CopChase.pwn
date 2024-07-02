@@ -28889,6 +28889,25 @@ CMD:namechange(playerid, const params[])
 	    if(!IsValidName(newname)) return SendClientMessageEx(playerid, COLOR_RED, "That name is not valid!");
 		new nlength = strlen(newname);
 		if(nlength >= 21) return SendClientMessageEx(playerid, COLOR_RED, "That name is too long!");
+		if(strfind(newname, "Mask_", true) != -1)	return SendClientMessageEx(playerid, COLOR_RED, "Names containing 'Mask_' are not allowed!");
+        if(strfind(newname, "Admin", true) != -1)	return SendClientMessageEx(playerid, COLOR_RED, "Names containing 'Admin' are not allowed!");
+        new consecutive_underscores = 0;
+        for(new i = 0; i < nlength; i++)
+        {
+            if(newname[i] == '_')
+            {
+                consecutive_underscores++;
+                if(consecutive_underscores > 2)
+                {
+                    return SendClientMessageEx(playerid, COLOR_RED, "Names with many consecutive underscores are not allowed!");
+                }
+            }
+            else
+            {
+                consecutive_underscores = 0;
+            }
+        }
+
 	   	new string[512];
 		mysql_format(Database, string, sizeof(string), "SELECT * FROM `Accounts` WHERE `Name` = '%e'", newname);
 		new Cache: cache = mysql_query(Database, string);
