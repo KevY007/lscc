@@ -139,7 +139,7 @@ stock GetVehicleModelSeatCount(modelid) {
 #include <profiler> // To disable just comment this, the all functions this uses are put under if this is included.
 
 //#define TEST_SERVER // Use when uploading to test server - this will prevent major rewards such as weekly clan rewards, activity rewards, etc. from occurring.
-#define VERIFICATION // Comment if you want to disable verification process.
+//#define VERIFICATION // Comment if you want to disable verification process.
 
 #if !defined TEST_ENV
 //#include <discord-connector> // To disable just comment this, the all functions this uses are put under if this is included.
@@ -26747,6 +26747,20 @@ public OnPlayerRegister(playerid, corrupt_check)
 		GameTextForPlayer(playerid,"~r~~h~Join the discord server", 120000, 4);
 		SetTimerEx("KickPlayerEx", 750, false, "i", playerid);
 	}
+	#else
+	new spawnLoc = random(2);
+	SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+	SpawnPlayer(playerid);
+	TogglePlayerControllable(playerid, false);
+	SetTimerEx("Unfreeze", 2000, false, "i", playerid);
+	SetTimerEx("SetPlayerSpectatingDelayed", 750, false, "dd", playerid, false);
+
+	SendClientMessageEx(playerid, COLOR_WHITE, "Welcome to Los Santos Copchase! Please use /help & /rules to get started and know about the server.");
+
+	SendClientMessage(playerid, COLOR_ACMD, "SERVER: For security measures, please enter your e-mail using {ffff00}/email{FF413B}.");
+	SendClientMessage(playerid, COLOR_ACMD, "SERVER: To secure your account even further, please consider enabling {ffff00}two-factor authentification (/2fa)!");
+
+	GameTextForPlayer(playerid, "/help + /rules to get started", 3000, 6);
 	#endif
 	//GameTextForPlayer(playerid, "~p~~h~~h~Sever sponsored by ~y~RACE N CHASE ~w~(rnc.onl/discord)", 6000, 3);
 
@@ -27148,7 +27162,8 @@ public OnPlayerLogin(playerid)
 
 	if(cache_num_rows())
 	{
-		new verified[256];
+		// disabled verification check on login
+		/*new verified[256];
         cache_get_value_name(0, "Verified", verified, 256);
 
         if(!strcmp(verified, "0"))
@@ -27168,12 +27183,12 @@ public OnPlayerLogin(playerid)
 			Dialog_Show(playerid, VERIFY_DIALOG, DIALOG_STYLE_MSGBOX, "{ff0000}You must verify", verifyDlg, "Verified", "");
         }
 		else
-		{
-			TogglePlayerSpectating(playerid, false);
-			new spawnLoc = random(2);
-			SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
-			SpawnPlayer(playerid);
-		}
+		{*/
+		TogglePlayerSpectating(playerid, false);
+		new spawnLoc = random(2);
+		SetSpawnInfo(playerid, 0, PlayerInfo[playerid][CopSkin], LobbySpawns[ActiveLobbyMap][spawnLoc][0], LobbySpawns[ActiveLobbyMap][spawnLoc][1], LobbySpawns[ActiveLobbyMap][spawnLoc][2], LobbySpawns[ActiveLobbyMap][spawnLoc][3], 0, 0, 0, 0, 0, 0);
+		SpawnPlayer(playerid);
+		//}
 		cache_delete(verCache);
 	}
 	KillTimer(PlayerInfo[playerid][LoginTimer]);
