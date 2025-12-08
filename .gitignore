@@ -57,3 +57,9 @@ log-core2.dll
 samp-npc.exe
 samp-server.exe
 announce.exe
+
+# Local credentials and database dumps (never commit these)
+.env
+mysql.ini
+*.sql
+*.sql.zip
